@@ -5,16 +5,20 @@ import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -169,75 +173,97 @@ fun NetworkHomeScreen() {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp, bottom = 8.dp)
-                            .telosTechSurface(borderColor = if (on) TelosCyber.NeonCyan else TelosCyber.NeonMagenta)
-                            .padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        TelosDotMatrixText(
-                            text = stringResource(
-                                if (on) I18nR.string.net_hub_state_on else I18nR.string.net_hub_state_off
-                            ).uppercase(),
-                            color = if (on) TelosCyber.NeonCyan else TelosCyber.NeonMagenta,
-                            fontSize = 18.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                        )
-
-                        Button(
-                            onClick = {
-                                if (on) engine.stop() else { requested = true; engine.start() }
-                            },
-                            enabled = state !is NetState.Starting,
-                            shape = RoundedCornerShape(32.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (on) MaterialTheme.colorScheme.errorContainer else TelosCyber.NeonCyan,
-                                contentColor = if (on) MaterialTheme.colorScheme.onErrorContainer else Color.Black
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 60.dp)
-                                .padding(vertical = 4.dp),
-                        ) {
-                            Text(
-                                text = stringResource(if (on) I18nR.string.net_hub_stop else I18nR.string.net_hub_start),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 2.sp
+                            .padding(vertical = 8.dp)
+                            .telosTechSurface(
+                                borderColor = if (on) TelosCyber.NeonCyan else TelosCyber.NeonMagenta,
+                                shape = RoundedCornerShape(20.dp)
                             )
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(if (on) TelosCyber.NeonCyan else TelosCyber.NeonMagenta)
+                                )
+                                TelosDotMatrixText(
+                                    text = stringResource(
+                                        if (on) I18nR.string.net_hub_state_on else I18nR.string.net_hub_state_off
+                                    ).uppercase(),
+                                    color = if (on) TelosCyber.NeonCyan else TelosCyber.NeonMagenta,
+                                    fontSize = 15.sp,
+                                )
+                            }
+
+                            Button(
+                                onClick = {
+                                    if (on) engine.stop() else { requested = true; engine.start() }
+                                },
+                                enabled = state !is NetState.NeedsPermission && state !is NetState.Starting,
+                                shape = RoundedCornerShape(20.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (on) MaterialTheme.colorScheme.errorContainer else TelosCyber.NeonCyan,
+                                    contentColor = if (on) MaterialTheme.colorScheme.onErrorContainer else Color.Black
+                                ),
+                                modifier = Modifier
+                                    .height(42.dp)
+                                    .widthIn(min = 110.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(if (on) I18nR.string.net_hub_stop else I18nR.string.net_hub_start),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.sp
+                                )
+                            }
                         }
 
                         if (state is NetState.Error) {
-                            Text((state as NetState.Error).message, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
+                            Text(
+                                (state as NetState.Error).message,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(vertical = 2.dp)
+                            )
                             TextButton(onClick = { engine.acknowledgeError() }) { Text(stringResource(I18nR.string.net_hub_dismiss)) }
                         }
 
-                        var waveHistory by remember { mutableStateOf(List(24) { 0L to 0L }) }
-                        androidx.compose.runtime.LaunchedEffect(stats.dnsAllowed, stats.connectionsAllowed, stats.dnsBlocked, stats.connectionsBlocked) {
-                            val dl = (stats.dnsAllowed + stats.connectionsAllowed).coerceAtLeast(0L)
-                            val ul = (stats.dnsBlocked + stats.connectionsBlocked).coerceAtLeast(0L)
-                            waveHistory = (waveHistory.drop(1) + (dl to ul))
-                        }
-                        
-                        LiveTrafficGraph(modifier = Modifier.padding(top = 12.dp))
+                        LiveTrafficGraph(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.25f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
 
-                        FlowRow(
-                            modifier = Modifier.padding(top = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             TelosCyberStatChip(
                                 label = stringResource(I18nR.string.net_hub_stat_blocked_dns),
                                 value = number.format(stats.dnsBlocked),
                                 accent = TelosCyber.NeonMagenta,
                                 onClick = { backStack.add(NetworkLogsRoute) },
+                                modifier = Modifier.weight(1f)
                             )
                             TelosCyberStatChip(
                                 label = stringResource(I18nR.string.net_hub_stat_blocked_conn),
                                 value = number.format(stats.connectionsBlocked),
                                 accent = TelosCyber.NeonOrange,
                                 onClick = { backStack.add(NetworkLogsRoute) },
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }

@@ -36,7 +36,7 @@ fun LiveTrafficGraph(modifier: Modifier = Modifier) {
         if (txHistory.size > maxPoints) txHistory.removeAt(0)
     }
 
-    Canvas(modifier = modifier.fillMaxWidth().height(100.dp)) {
+    Canvas(modifier = modifier.fillMaxWidth()) {
         val width = size.width
         val height = size.height
 
