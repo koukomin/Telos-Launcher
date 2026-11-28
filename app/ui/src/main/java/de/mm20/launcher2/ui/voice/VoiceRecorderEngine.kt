@@ -65,6 +65,11 @@ class VoiceRecorderSettings(context: Context) {
         get() = prefs.getBoolean("speaker", true)
         set(value) = prefs.edit().putBoolean("speaker", value).apply()
 
+    /** Automatically start recording as soon as the app opens. Default OFF. */
+    var autoStart: Boolean
+        get() = prefs.getBoolean("auto_start", false)
+        set(value) = prefs.edit().putBoolean("auto_start", value).apply()
+
     /** Write `.nomedia` in the recordings folder so galleries and Telos Media skip it. Off by default. */
     var hideFromMedia: Boolean
         get() = prefs.getBoolean("hide_from_media", false)
