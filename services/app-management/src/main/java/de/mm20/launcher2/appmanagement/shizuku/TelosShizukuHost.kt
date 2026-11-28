@@ -26,8 +26,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
+import kotlin.jvm.Volatile
 import rikka.shizuku.Shizuku
 
 /**
@@ -261,9 +263,45 @@ object TelosShizukuHost {
         onPairingCodeRead(context, code, host, port)
     }
 
+    @Volatile
+    private var listenersRegistered = false
+
+    fun init(context: Context) {
+        val app = context.applicationContext
+        ShizukuProcesses.init(app)
+        if (!listenersRegistered) {
+            listenersRegistered = true
+            runCatching {
+                Shizuku.addBinderDeadListener {
+                    Log.w(TAG, "Shizuku binder died")
+                    _status.value = _status.value.copy(
+                        running = false,
+                        authorized = false,
+                        uid = -1,
+                        version = -1,
+                    )
+                    CoroutineScope(TelosDispatchers.Disk).launch {
+                        val autoStart = runCatching {
+                            org.koin.core.context.GlobalContext.get()
+                                .get<de.mm20.launcher2.preferences.ui.UiSettings>().shizukuAutoStart.first()
+                        }.getOrDefault(false)
+                        if (autoStart) {
+                            start(app, StartMethod.Auto)
+                        }
+                    }
+                }
+                Shizuku.addBinderReceivedListenerSticky {
+                    Log.i(TAG, "Shizuku binder received")
+                    refresh(app)
+                }
+            }
+        }
+    }
+
     fun refresh(context: Context) {
-        ShizukuProcesses.init(context.applicationContext)
-        val binder = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+        val app = context.applicationContext
+        init(app)
+        val binder = runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)
         val authorized = binder && runCatching {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(false)
@@ -288,8 +326,9 @@ object TelosShizukuHost {
     private suspend fun startLocked(context: Context, method: StartMethod): Result<String> =
         withContext(TelosDispatchers.Disk) {
             val app = context.applicationContext
-            ShizukuProcesses.init(app)
-            if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) {
+            init(app)
+            val isHealthy = runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)
+            if (isHealthy) {
                 refresh(app)
                 return@withContext Result.success("running")
             }
