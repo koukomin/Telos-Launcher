@@ -6,6 +6,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -102,11 +103,39 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                 searchExpanded = !searchExpanded
                 if (searchExpanded) scope.launch { gridState.animateScrollToItem(0) }
             }
+            val accountLoggedIn = remember(accountPanel) {
+                de.mm20.launcher2.comms.youtube.YouTubeAccountManager.isValid(context)
+            }
             IconButton(onClick = { accountPanel = true }) {
-                Icon(
-                    painterResource(BaseR.drawable.person_24px),
-                    stringResource(I18nR.string.hc_account)
-                )
+                Box(contentAlignment = Alignment.TopEnd) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(if (accountLoggedIn) TelosCyber.NeonGreen.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .border(
+                                width = 1.5.dp,
+                                color = if (accountLoggedIn) TelosCyber.NeonGreen else MaterialTheme.colorScheme.outline,
+                                shape = CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(BaseR.drawable.person_24px),
+                            contentDescription = stringResource(I18nR.string.hc_account),
+                            tint = if (accountLoggedIn) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    if (accountLoggedIn) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(TelosCyber.NeonGreen)
+                        )
+                    }
+                }
             }
         },
     ) {

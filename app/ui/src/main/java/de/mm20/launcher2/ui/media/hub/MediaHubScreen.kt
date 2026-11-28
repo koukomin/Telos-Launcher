@@ -370,14 +370,35 @@ fun MediaHubScreen(
                         space = target.id
                     },
                 )
-                if (!wide) HubBottomBar(
-                    current = current,
-                    groupSpaces = groupSpaces,
-                    haze = hazeState,
-                    blurRadius = blurRadius,
-                    onSelect = { dest -> space = dest.id },
-                    modifier = Modifier.zIndex(1f),
-                )
+                if (!wide) {
+                    var showBottomBar by rememberSaveable { mutableStateOf(true) }
+                    Column(modifier = Modifier.zIndex(1f)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showBottomBar = !showBottomBar }
+                                .padding(vertical = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(40.dp)
+                                    .height(4.dp)
+                                    .clip(CircleShape)
+                                    .background(TelosCyber.NeonCyan.copy(alpha = 0.7f))
+                            )
+                        }
+                        AnimatedVisibility(visible = showBottomBar) {
+                            HubBottomBar(
+                                current = current,
+                                groupSpaces = groupSpaces,
+                                haze = hazeState,
+                                blurRadius = blurRadius,
+                                onSelect = { dest -> space = dest.id },
+                            )
+                        }
+                    }
+                }
             }
         }
     }

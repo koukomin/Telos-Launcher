@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.media.stremio
 
 import de.mm20.launcher2.ui.component.telosTechCard
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -24,8 +25,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -48,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -606,6 +611,67 @@ private fun CyberTechStremioTabStrip(
     }
 }
 
+@Composable
+private fun CyberTechFilterDropdown(
+    label: String,
+    options: List<Pair<String, String>>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Surface(
+            modifier = Modifier.height(34.dp).clickable { expanded = true },
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = TelosCyber.NeonCyan,
+            border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan.copy(alpha = 0.5f))
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Icon(
+                    painter = painterResource(BaseR.drawable.arrow_drop_down_24px),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = TelosCyber.NeonCyan
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(de.mm20.launcher2.ui.component.virtualAppPopup())
+        ) {
+            options.forEach { item ->
+                val id = item.first
+                val optionLabel = item.second
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = optionLabel,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    onClick = {
+                        onSelect(id)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
 /** Home/Library/Calendar and search share one row, even with large fonts and narrow windows. */
 @Composable
 internal fun StremioBrowseControls(
@@ -619,38 +685,48 @@ internal fun StremioBrowseControls(
             Box(Modifier.weight(1f)) {
                 CyberTechStremioTabStrip(selectedTab = tab, onTabSelected = onTab)
             }
-            if (tab == 0) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
-                if (searchExpanded) onQuery("")
-                onSearchExpanded(!searchExpanded)
-            }
         }
 
         if (tab == 0) {
+            de.mm20.launcher2.ui.media.MediaSearchBar(query, onQuery, stringResource(I18nR.string.au22_stremio_search_hint),
+                expanded = true, onClose = { onQuery("") })
+
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                listOf("All" to I18nR.string.au22_stremio_filter_all, "Movies" to I18nR.string.au22_stremio_type_movie, "Series" to I18nR.string.au22_stremio_type_series).forEach { (t, res) ->
-                    FilterChip(
-                        selected = typeFilter == t,
-                        onClick = { onTypeFilter(t) },
-                        label = { Text(stringResource(res)) },
-                        shape = MaterialTheme.shapes.small
-                    )
+                val typeLabel = when (typeFilter) {
+                    "Movies" -> stringResource(I18nR.string.au22_stremio_type_movie)
+                    "Series" -> stringResource(I18nR.string.au22_stremio_type_series)
+                    else -> stringResource(I18nR.string.au22_stremio_filter_all)
                 }
-                Spacer(Modifier.width(8.dp))
-                listOf("All", "2026", "2025", "2024", "2020s", "2010s").forEach { y ->
-                    FilterChip(
-                        selected = yearFilter == y,
-                        onClick = { onYearFilter(y) },
-                        label = { Text(if (y == "All") stringResource(I18nR.string.au22_stremio_filter_all) else y) },
-                        shape = MaterialTheme.shapes.small
-                    )
-                }
+                CyberTechFilterDropdown(
+                    label = typeLabel,
+                    options = listOf(
+                        "All" to stringResource(I18nR.string.au22_stremio_filter_all),
+                        "Movies" to stringResource(I18nR.string.au22_stremio_type_movie),
+                        "Series" to stringResource(I18nR.string.au22_stremio_type_series),
+                    ),
+                    selectedId = typeFilter,
+                    onSelect = onTypeFilter,
+                )
+
+                val yearLabel = if (yearFilter == "All") stringResource(I18nR.string.au22_stremio_filter_all) else yearFilter
+                CyberTechFilterDropdown(
+                    label = yearLabel,
+                    options = listOf(
+                        "All" to stringResource(I18nR.string.au22_stremio_filter_all),
+                        "2020s" to "2020s",
+                        "2010s" to "2010s",
+                        "2026" to "2026",
+                        "2025" to "2025",
+                        "2024" to "2024",
+                    ),
+                    selectedId = yearFilter,
+                    onSelect = onYearFilter,
+                )
             }
-            de.mm20.launcher2.ui.media.MediaSearchBar(query, onQuery, stringResource(I18nR.string.au22_stremio_search_hint),
-                expanded = searchExpanded, onClose = { onQuery(""); onSearchExpanded(false) })
         }
     }
 }
@@ -670,56 +746,85 @@ private fun StremioDiscover(vm: StremioViewModel) {
     }
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf("movie" to I18nR.string.au22_stremio_type_movie, "series" to I18nR.string.au22_stremio_type_series).forEach { (id, res) ->
-                FilterChip(selected = type == id, onClick = { type = id }, label = { Text(stringResource(res)) }, shape = MaterialTheme.shapes.small)
+            val typeLabel = if (type == "series") stringResource(I18nR.string.au22_stremio_type_series) else stringResource(I18nR.string.au22_stremio_type_movie)
+            CyberTechFilterDropdown(
+                label = typeLabel,
+                options = listOf(
+                    "movie" to stringResource(I18nR.string.au22_stremio_type_movie),
+                    "series" to stringResource(I18nR.string.au22_stremio_type_series),
+                ),
+                selectedId = type,
+                onSelect = { type = it }
+            )
+
+            val sortLabel = when (sort) {
+                "new" -> stringResource(I18nR.string.au22_stremio_sort_new)
+                "trending" -> stringResource(I18nR.string.au22_stremio_sort_trending)
+                "featured" -> stringResource(I18nR.string.au22_stremio_sort_featured)
+                else -> stringResource(I18nR.string.au22_stremio_sort_popular)
             }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            listOf("popular", "new", "trending", "featured").forEach { id ->
-                val label = when (id) {
-                    "new" -> I18nR.string.au22_stremio_sort_new
-                    "trending" -> I18nR.string.au22_stremio_sort_trending
-                    "featured" -> I18nR.string.au22_stremio_sort_featured
-                    else -> I18nR.string.au22_stremio_sort_popular
+            CyberTechFilterDropdown(
+                label = sortLabel,
+                options = listOf(
+                    "popular" to stringResource(I18nR.string.au22_stremio_sort_popular),
+                    "trending" to stringResource(I18nR.string.au22_stremio_sort_trending),
+                    "new" to stringResource(I18nR.string.au22_stremio_sort_new),
+                    "featured" to stringResource(I18nR.string.au22_stremio_sort_featured),
+                ),
+                selectedId = sort,
+                onSelect = { sort = it }
+            )
+
+            val yearLabel = if (year == "All") stringResource(I18nR.string.au22_stremio_filter_all) else year
+            val allLabel = stringResource(I18nR.string.au22_stremio_filter_all)
+            val yearOptions = remember(allLabel) {
+                val list = mutableListOf<Pair<String, String>>()
+                list.add("All" to allLabel)
+                for (y in 2026 downTo 2018) {
+                    list.add(y.toString() to y.toString())
                 }
-                FilterChip(selected = sort == id, onClick = { sort = id }, label = { Text(stringResource(label)) }, shape = MaterialTheme.shapes.small)
+                list
             }
-            FilterChip(selected = traktOnly, onClick = { traktOnly = !traktOnly }, label = { Text(stringResource(I18nR.string.au22_stremio_sort_trakt)) }, shape = MaterialTheme.shapes.small)
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            (listOf("All") + (2026 downTo 2018).map { it.toString() }).forEach { y ->
-                FilterChip(selected = year == y, onClick = { year = y }, label = { Text(y) }, shape = MaterialTheme.shapes.small)
-            }
-        }
-        if (genres.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                FilterChip(selected = genre == "All", onClick = { genre = "All" }, label = { Text(stringResource(I18nR.string.au22_stremio_genre_all)) }, shape = MaterialTheme.shapes.small)
-                genres.take(24).forEach { g ->
-                    FilterChip(selected = genre == g, onClick = { genre = g }, label = { Text(g) }, shape = MaterialTheme.shapes.small)
+            CyberTechFilterDropdown(
+                label = yearLabel,
+                options = yearOptions,
+                selectedId = year,
+                onSelect = { year = it }
+            )
+
+            if (genres.isNotEmpty()) {
+                val genreLabel = if (genre == "All") stringResource(I18nR.string.au22_stremio_genre_all) else genre
+                val genreAllLabel = stringResource(I18nR.string.au22_stremio_genre_all)
+                val genreOptions = remember(genres, genreAllLabel) {
+                    val list = mutableListOf<Pair<String, String>>()
+                    list.add("All" to genreAllLabel)
+                    for (g in genres.take(24)) {
+                        list.add(g to g)
+                    }
+                    list
                 }
+                CyberTechFilterDropdown(
+                    label = genreLabel,
+                    options = genreOptions,
+                    selectedId = genre,
+                    onSelect = { genre = it }
+                )
             }
         }
+
         val list = items
         when {
             list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             list.isEmpty() -> Text(stringResource(I18nR.string.au22_stremio_no_results), modifier = Modifier.padding(16.dp))
             else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(140.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                columns = GridCells.Fixed(3),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 112.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 gridItems(list, key = { it.id }) { m -> Poster(vm, m, onClick = { vm.open(m) }, fillWidth = true) }
             }
