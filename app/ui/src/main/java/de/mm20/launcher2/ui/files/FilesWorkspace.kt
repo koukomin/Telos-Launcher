@@ -209,18 +209,23 @@ private typealias WsIcons = de.mm20.launcher2.base.R.drawable
 @Composable
 private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
     val scheme = MaterialTheme.colorScheme
-    Column(
+    if (workspace.tabs.size <= 1 && !workspace.dual) {
+        return
+    }
+    Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(28.dp))
-            .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .telosTechSurface(borderColor = TelosCyber.NeonCyan.copy(alpha = 0.5f), shape = RoundedCornerShape(20.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        TelosCyberSectionLabel(stringResource(I18nR.string.hc_telos_files), accent = TelosCyber.NeonCyan, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             workspace.tabs.forEachIndexed { index, tab ->
@@ -228,24 +233,24 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
                 val accent = TelosCyber.accentFor(index)
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(if (selected) accent.copy(alpha = 0.22f) else Color.Transparent)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (selected) accent.copy(alpha = 0.22f) else scheme.surfaceContainerHigh)
                         .then(
-                            if (selected) Modifier.border(1.2.dp, accent, RoundedCornerShape(20.dp))
+                            if (selected) Modifier.border(1.dp, accent, RoundedCornerShape(16.dp))
                             else Modifier
                         )
                         .clickable { workspace.select(tab.id) }
-                        .padding(start = 14.dp, end = if (workspace.tabs.size > 1) 4.dp else 14.dp, top = 8.dp, bottom = 8.dp),
+                        .padding(start = 12.dp, end = if (workspace.tabs.size > 1) 4.dp else 12.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         tab.browser.path?.let { nameOf(it) } ?: stringResource(I18nR.string.telos_files_tab, index + 1),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 128.dp),
+                        modifier = Modifier.widthIn(max = 110.dp),
                         color = if (selected) accent else scheme.onSurface,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     )
                     if (workspace.tabs.size > 1) {
                         Icon(
@@ -253,18 +258,16 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
                             contentDescription = stringResource(I18nR.string.telos_files_close_tab, index + 1),
                             tint = if (selected) accent else scheme.onSurfaceVariant,
                             modifier = Modifier
-                                .padding(start = 2.dp)
-                                .size(28.dp)
+                                .padding(start = 4.dp)
+                                .size(20.dp)
                                 .clip(CircleShape)
                                 .clickable { workspace.close(tab.id) }
-                                .padding(5.dp),
+                                .padding(2.dp),
                         )
                     }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically) {
         ChromeIcon(
             icon = WsIcons.add_24px,
             label = stringResource(I18nR.string.telos_files_new_tab),
@@ -280,7 +283,6 @@ private fun FilesWorkspaceChrome(workspace: FilesWorkspaceViewModel) {
             onClick = workspace::togglePanels,
         )
         FilesSettingsTransferButton(workspace)
-        }
     }
 }
 
