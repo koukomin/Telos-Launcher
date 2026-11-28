@@ -9,4 +9,8 @@
     <string name="wallpaper_set_night">Set for Night</string>
     <string name="wallpaper_day_selected">Day wallpaper</string>
     <string name="wallpaper_night_selected">Night wallpaper</string>
+    <string name="telos_headset_playback_title">Reprodução por fone de ouvido</string>
+    <string name="telos_headset_playback_summary">Retomar a última sessão do Telos permitida quando o Android enviar um comando de reprodução por fone.</string>
+    <string name="telos_headset_playback_enable">Encaminhar reprodução de fone para Telos Media</string>
+    <string name="telos_headset_playback_save_failed">Não foi possível salvar as configurações do fone.</string>
 </resources>

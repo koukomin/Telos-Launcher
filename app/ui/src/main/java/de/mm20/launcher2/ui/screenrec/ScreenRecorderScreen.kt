@@ -250,7 +250,7 @@ fun ScreenRecorderScreen() {
                         Box(
                             Modifier
                                 .size(88.dp)
-                                .shadow(20.dp, CircleShape, ambientColor = Color(0xFFE53935), spotColor = Color(0xFFE53935))
+                                .shadow(20.dp, CircleShape, ambientColor = TelosCyber.NeonMagenta, spotColor = TelosCyber.NeonMagenta)
                                 .clip(CircleShape)
                                 .background(Brush.verticalGradient(listOf(Color(0xFFFF7A6E), Color(0xFFE53935))))
                                 .clickable(onClickLabel = stringResource(I18nR.string.screenrec_start), onClick = ::start),
@@ -258,18 +258,24 @@ fun ScreenRecorderScreen() {
                         ) {
                             Icon(painterResource(BaseR.drawable.ic_glyph_screen_recorder), contentDescription = stringResource(I18nR.string.screenrec_start), tint = Color.White, modifier = Modifier.size(40.dp))
                         }
-                        Text(stringResource(I18nR.string.screenrec_start), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+                        TelosDotMatrixText(
+                            text = stringResource(I18nR.string.screenrec_start).uppercase(java.util.Locale.getDefault()),
+                            fontSize = 12.sp,
+                            color = TelosCyber.NeonCyan,
+                            modifier = Modifier.padding(top = 10.dp)
+                        )
                     }
                     ScreenRecStatus.Countdown -> {
-                        Text(state.countdown.toString(), fontSize = 72.sp, fontWeight = FontWeight.Light)
+                        TelosDotMatrixText(state.countdown.toString(), fontSize = 64.sp, color = TelosCyber.NeonCyan)
                         TextButton(onClick = { ScreenRecorderService.stop(context) }) { Text(stringResource(I18nR.string.voice_cancel)) }
                     }
                     ScreenRecStatus.Recording, ScreenRecStatus.Paused -> {
-                        Text(
-                            stringResource(if (state.status == ScreenRecStatus.Paused) I18nR.string.screenrec_paused else I18nR.string.screenrec_recording),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        TelosDotMatrixText(
+                            text = stringResource(if (state.status == ScreenRecStatus.Paused) I18nR.string.screenrec_paused else I18nR.string.screenrec_recording).uppercase(),
+                            fontSize = 11.sp,
+                            color = if (state.status == ScreenRecStatus.Paused) TelosCyber.NeonOrange else TelosCyber.NeonMagenta,
                         )
-                        Text(formatDuration(state.elapsedMs), fontSize = 56.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()), maxLines = 1, softWrap = false)
+                        Text(formatDuration(state.elapsedMs), fontSize = 44.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { ScreenRecorderService.togglePause(context) },
@@ -278,6 +284,7 @@ fun ScreenRecorderScreen() {
                                 Icon(
                                     painterResource(if (state.status == ScreenRecStatus.Paused) BaseR.drawable.ic_voice_play else BaseR.drawable.ic_voice_pause),
                                     contentDescription = stringResource(if (state.status == ScreenRecStatus.Paused) I18nR.string.voice_resume else I18nR.string.voice_pause),
+                                    tint = TelosCyber.NeonCyan
                                 )
                             }
                             Box(

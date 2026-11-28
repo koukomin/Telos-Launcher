@@ -9,4 +9,8 @@
     <string name="wallpaper_set_night">Für Nacht festlegen</string>
     <string name="wallpaper_day_selected">Tag-Hintergrundbild</string>
     <string name="wallpaper_night_selected">Nacht-Hintergrundbild</string>
+    <string name="telos_headset_playback_title">Headset-Wiedergabe</string>
+    <string name="telos_headset_playback_summary">Letzte erlaubte Telos-Sitzung fortsetzen, wenn Android ein Headset-Wiedergabesignal sendet.</string>
+    <string name="telos_headset_playback_enable">Headset-Wiedergabe zu Telos Media leiten</string>
+    <string name="telos_headset_playback_save_failed">Headset-Einstellungen konnten nicht gespeichert werden.</string>
 </resources>

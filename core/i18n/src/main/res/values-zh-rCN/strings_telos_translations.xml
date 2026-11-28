@@ -9,4 +9,8 @@
     <string name="wallpaper_set_night">Set for Night</string>
     <string name="wallpaper_day_selected">Day wallpaper</string>
     <string name="wallpaper_night_selected">Night wallpaper</string>
+    <string name="telos_headset_playback_title">耳机播放</string>
+    <string name="telos_headset_playback_summary">当 Android 发送耳机播放指令时恢复上次允许的 Telos 会话。</string>
+    <string name="telos_headset_playback_enable">将耳机播放路由至 Telos Media</string>
+    <string name="telos_headset_playback_save_failed">无法保存耳机设置。</string>
 </resources>

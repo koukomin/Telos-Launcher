@@ -43,7 +43,7 @@ data class WeatherSettingsData(
 
 /** What the weather alerts watch for, see [WeatherSettings.alerts] */
 data class WeatherAlertConfig(
-    val enabled: Boolean = false,
+    val enabled: Boolean = true,
     val rain: Boolean = true,
     val rainProbability: Int = 70,
     val heavyRain: Boolean = true,

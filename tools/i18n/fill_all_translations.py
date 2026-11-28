@@ -6,6 +6,138 @@ RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'core
 
 # Master translation dictionary for all missing keys per locale
 TRANSLATIONS = {
+    'dl_upload_cloud': {
+        'el': 'Ανέβασμα Αρχείου στο Cloud',
+        'en': 'Upload File to Cloud',
+    },
+    'dl_create_torrent': {
+        'el': 'Δημιουργία Torrent / Magnet',
+        'en': 'Create Torrent / Magnet',
+    },
+    'weather_section_next_hour': {
+        'el': 'ΠΡΟΓΝΩΣΗ ΒΡΟΧΟΠΤΩΣΗΣ (60 ΛΕΠΤΑ)',
+        'en': 'NEXT-HOUR PRECIPITATION (60 MIN)',
+    },
+    'weather_rain_expected_min': {
+        'el': '🌧️ Αναμένεται βροχή σε %1$d λεπτά',
+        'en': '🌧️ Rain expected in %1$d min',
+    },
+    'weather_no_rain_next_hour': {
+        'el': '🌤️ Χωρίς βροχή τα επόμενα 60 λεπτά',
+        'en': '🌤️ No rain next 60 min',
+    },
+    'weather_section_lifestyle': {
+        'el': 'ΔΕΙΚΤΗΣ ΕΝΔΥΣΗΣ &amp; ΔΡΑΣΤΗΡΙΟΤΗΤΩΝ',
+        'en': 'OUTFIT &amp; LIFESTYLE INDEX',
+    },
+    'weather_lifestyle_outfit': {
+        'el': '👕 Ένδυση',
+        'en': '👕 Outfit',
+    },
+    'weather_outfit_warm': {
+        'el': 'Μπουφάν &amp; Παλτό',
+        'en': 'Jacket &amp; Coat',
+    },
+    'weather_outfit_light': {
+        'el': 'Ελαφρύ Μπλουζάκι',
+        'en': 'Light Shirt',
+    },
+    'weather_lifestyle_sports': {
+        'el': '🏃 Αθλητισμός',
+        'en': '🏃 Outdoor Sports',
+    },
+    'weather_sports_fair': {
+        'el': 'Μέτριος / Εσωτερικός',
+        'en': 'Fair / Indoors',
+    },
+    'weather_sports_ideal': {
+        'el': 'Ιδανικός 🏃',
+        'en': 'Ideal 🏃',
+    },
+    'weather_lifestyle_car_wash': {
+        'el': '🚗 Πλύσιμο Αυτοκινήτου',
+        'en': '🚗 Car Wash',
+    },
+    'weather_car_wash_not_advised': {
+        'el': 'Δεν συνιστάται 🌧️',
+        'en': 'Not Advised 🌧️',
+    },
+    'weather_car_wash_recommended': {
+        'el': 'Συνιστάται 👍',
+        'en': 'Recommended 👍',
+    },
+    'weather_lifestyle_drying': {
+        'el': '🧺 Άπλωμα Ρούχων',
+        'en': '🧺 Drying Clothes',
+    },
+    'weather_drying_indoors': {
+        'el': 'Άπλωμα Εντός',
+        'en': 'Drying Indoors',
+    },
+    'weather_drying_fast': {
+        'el': 'Γρήγορο Στέγνωμα',
+        'en': 'Fast Outdoors',
+    },
+    'weather_section_pressure': {
+        'el': 'ΒΑΡΟΜΕΤΡΙΚΗ ΠΙΕΣΗ &amp; ΚΙΝΔΥΝΟΣ ΗΜΙΚΡΑΝΙΑΣ',
+        'en': 'BAROMETRIC PRESSURE &amp; MIGRAINE RISK',
+    },
+    'weather_pressure_falling': {
+        'el': 'Πτώση 📉',
+        'en': 'Falling 📉',
+    },
+    'weather_pressure_body': {
+        'el': 'Τρέχουσα Πίεση: %1$d hPa. Η πίεση πέφτει - άτομα ευαίσθητα στις μεταβολές της βαρομετρικής πίεσης ενδέχεται να εμφανίσουν ήπιους πονοκεφάλους.',
+        'en': 'Current Pressure: %1$d hPa. Pressure is dropping - individuals sensitive to barometric pressure shifts may experience mild headaches.',
+    },
+    'weather_section_beaufort': {
+        'el': 'ΚΛΙΜΑΚΑ ΑΝΕΜΟΥ BEAUFORT &amp; ΚΑΤΕΥΘΥΝΣΗ',
+        'en': 'BEAUFORT WIND SCALE &amp; DIRECTION',
+    },
+    'weather_section_aqi': {
+        'el': 'ΔΕΙΚΤΗΣ ΠΟΙΟΤΗΤΑΣ ΑΕΡΑ (AQI)',
+        'en': 'AIR QUALITY INDEX (AQI)',
+    },
+    'weather_aqi_good': {
+        'el': 'Καλή',
+        'en': 'Good',
+    },
+    'weather_section_astronomy': {
+        'el': 'ΑΣΤΡΟΝΟΜΙΑ &amp; ΦΑΣΕΙΣ ΣΕΛΗΝΗΣ',
+        'en': 'ASTRONOMY &amp; MOON PHASES',
+    },
+    'weather_astronomy_sunrise': {
+        'el': 'Ανατολή',
+        'en': 'Sunrise',
+    },
+    'weather_astronomy_sunset': {
+        'el': 'Δύση',
+        'en': 'Sunset',
+    },
+    'weather_astronomy_waxing_gibbous': {
+        'el': 'Αύξων Αμφίκυρτος',
+        'en': 'Waxing Gibbous',
+    },
+    'weather_section_soundscapes': {
+        'el': 'ΗΧΟΤΟΠΙΑ ΚΑΙΡΟΥ (AMBIENT SOUNDSCAPES)',
+        'en': 'WEATHER SOUNDSCAPES',
+    },
+    'weather_sound_soft_rain': {
+        'el': 'Ήπια Βροχή',
+        'en': 'Soft Rain',
+    },
+    'weather_sound_waves': {
+        'el': 'Κύματα',
+        'en': 'Waves',
+    },
+    'weather_sound_breeze': {
+        'el': 'Αεράκι',
+        'en': 'Breeze',
+    },
+    'weather_sound_birds': {
+        'el': 'Πουλιά',
+        'en': 'Birds',
+    },
     'telos_headset_playback_title': {
         'de': 'Headset-Wiedergabe',
         'es': 'Reproducción por auriculares',

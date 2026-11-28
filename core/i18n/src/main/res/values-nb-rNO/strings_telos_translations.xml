@@ -9,4 +9,12 @@
     <string name="wallpaper_set_night">Set for Night</string>
     <string name="wallpaper_day_selected">Day wallpaper</string>
     <string name="wallpaper_night_selected">Night wallpaper</string>
+    <string name="backup_group_apps">Apper (APK og Splits)</string>
+    <string name="backup_group_apps_summary">Installerbare pakker for valgte applikasjoner</string>
+    <string name="backup_group_app_data">Appdata (Root/Shizuku)</string>
+    <string name="backup_group_app_data_summary">Applikasjonsdata og innstillinger</string>
+    <string name="backup_group_system_data">Systemdata</string>
+    <string name="backup_group_system_data_summary">SMS, samtalelogger, Wi-Fi-nettverk</string>
+    <string name="backup_group_virtual_apps">Telos virtuelle apper</string>
+    <string name="backup_group_virtual_apps_summary">Konfigurasjoner for Telos Sync, Viewer, Kalkulator osv.</string>
 </resources>

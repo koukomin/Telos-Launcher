@@ -258,12 +258,19 @@ private fun WeatherNextHourRainCard(forecast: Forecast?) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TelosDotMatrixText("NEXT-HOUR PRECIPITATION (60 MIN)", fontSize = 11.sp, color = TelosCyber.NeonCyan)
+                TelosDotMatrixText(
+                    text = stringResource(I18nR.string.weather_section_next_hour),
+                    fontSize = 11.sp,
+                    color = TelosCyber.NeonCyan,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 Text(
-                    if (precipProb > 50) "🌧️ Rain expected in 12 min" else "🌤️ No rain next 60 min",
+                    text = if (precipProb > 50) stringResource(I18nR.string.weather_rain_expected_min, 12) else stringResource(I18nR.string.weather_no_rain_next_hour),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (precipProb > 50) TelosCyber.NeonCyan else Color.White
+                    color = if (precipProb > 50) TelosCyber.NeonCyan else Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
@@ -315,15 +322,27 @@ private fun WeatherActivityIndexCard(forecast: Forecast?) {
         colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            TelosDotMatrixText("OUTFIT & LIFESTYLE INDEX", fontSize = 11.sp, color = TelosCyber.NeonGreen)
+            TelosDotMatrixText(
+                text = stringResource(I18nR.string.weather_section_lifestyle),
+                fontSize = 11.sp,
+                color = TelosCyber.NeonGreen,
+            )
             Spacer(Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ActivityTile("👕 Outfit", if (tempC < 15.0) "Jacket & Coat" else "Light Shirt", Modifier.weight(1f))
-                ActivityTile("🏃 Outdoor Sports", if (precipProb > 50) "Fair / Indoors" else "Ideal 🏃", Modifier.weight(1f))
+                ActivityTile(
+                    title = stringResource(I18nR.string.weather_lifestyle_outfit),
+                    advice = if (tempC < 15.0) stringResource(I18nR.string.weather_outfit_warm) else stringResource(I18nR.string.weather_outfit_light),
+                    modifier = Modifier.weight(1f)
+                )
+                ActivityTile(
+                    title = stringResource(I18nR.string.weather_lifestyle_sports),
+                    advice = if (precipProb > 50) stringResource(I18nR.string.weather_sports_fair) else stringResource(I18nR.string.weather_sports_ideal),
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(Modifier.height(8.dp))
@@ -332,8 +351,16 @@ private fun WeatherActivityIndexCard(forecast: Forecast?) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ActivityTile("🚗 Car Wash", if (precipProb > 40) "Not Advised 🌧️" else "Recommended", Modifier.weight(1f))
-                ActivityTile("🧺 Drying Clothes", if (precipProb > 30) "Drying Indoors" else "Fast Outdoors", Modifier.weight(1f))
+                ActivityTile(
+                    title = stringResource(I18nR.string.weather_lifestyle_car_wash),
+                    advice = if (precipProb > 40) stringResource(I18nR.string.weather_car_wash_not_advised) else stringResource(I18nR.string.weather_car_wash_recommended),
+                    modifier = Modifier.weight(1f)
+                )
+                ActivityTile(
+                    title = stringResource(I18nR.string.weather_lifestyle_drying),
+                    advice = if (precipProb > 30) stringResource(I18nR.string.weather_drying_indoors) else stringResource(I18nR.string.weather_drying_fast),
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
@@ -347,9 +374,9 @@ private fun ActivityTile(title: String, advice: String, modifier: Modifier = Mod
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(10.dp)
     ) {
-        Text(title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TelosCyber.NeonGreen)
+        Text(title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TelosCyber.NeonGreen, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
-        Text(advice, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+        Text(advice, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
