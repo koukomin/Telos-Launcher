@@ -37,8 +37,36 @@ import de.mm20.launcher2.ui.comms.ContactQrImage
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlinx.coroutines.Dispatchers
+import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
+import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object SavedWifiPasswordsRoute : androidx.navigation3.runtime.NavKey
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SavedWifiPasswordsScreen() {
+    val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { TelosCyberAppBarTitle(title = stringResource(I18nR.string.telos_system_saved_wifi)) },
+                navigationIcon = {
+                    IconButton(onClick = { backStack.removeLastOrNull() }) {
+                        Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = null)
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            SavedWifiPasswordsPreference()
+        }
+    }
+}
 
 private enum class WifiFilter { All, Device, App }
 private enum class WifiSort { Az, Za }

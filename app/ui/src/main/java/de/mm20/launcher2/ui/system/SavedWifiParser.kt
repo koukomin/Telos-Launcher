@@ -41,16 +41,16 @@ internal object SavedWifiParser {
             WifiEntry(name, pass)
         }.toList()
 
-        val dumpsys = if (xml.isEmpty() && conf.isEmpty()) {
-            val blocks = raw.split(Regex("(?m)^(?=\\s*(?:Configured networks|Network|WifiConfiguration|SSID:))"))
-            blocks.mapNotNull { block ->
-                val name = dumpsysSsid.find(block)?.groupValues?.get(1)?.trim() ?: return@mapNotNull null
-                if (name == "null" || name.isBlank()) return@mapNotNull null
-                val pass = dumpsysKey.find(block)?.groupValues?.get(1)?.trim()
-                    ?.takeIf { it.isNotBlank() && it != "*" && it != "null" }
-                WifiEntry(name, pass)
-            }
-        } else emptyList()
+        val blocks = raw.split(Regex("(?m)^(?=\\s*(?:ID:|Network|WifiConfiguration|SSID:|targetConfigKey=))"))
+        val dumpsys = blocks.mapNotNull { block ->
+            val rawName = dumpsysSsid.find(block)?.groupValues?.get(1)?.trim() ?: return@mapNotNull null
+            val name = rawName.substringBefore("WPA_").substringBefore("WEP_").trim('"').trim()
+            if (name == "null" || name.isBlank() || name == "<unknown ssid>") return@mapNotNull null
+            val pass = dumpsysKey.find(block)?.groupValues?.get(1)?.trim()
+                ?.removeSurrounding("\"")
+                ?.takeIf { it.isNotBlank() && it != "*" && it != "null" }
+            WifiEntry(name, pass)
+        }
 
         return (xml + conf + dumpsys).filter { it.ssid.isNotBlank() }.distinctBy { it.ssid }
     }

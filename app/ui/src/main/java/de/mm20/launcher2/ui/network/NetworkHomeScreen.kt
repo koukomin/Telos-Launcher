@@ -365,6 +365,15 @@ fun NetworkHomeScreen() {
                 }
                 item {
                     TelosCyberHubTile(
+                        title = stringResource(I18nR.string.telos_system_saved_wifi),
+                        value = stringResource(I18nR.string.telos_system_reveal_wifi),
+                        icon = Icons.wifi_24px,
+                        accent = TelosCyber.accentFor(2),
+                        onClick = { backStack.add(de.mm20.launcher2.ui.system.SavedWifiPasswordsRoute) },
+                    )
+                }
+                item {
+                    TelosCyberHubTile(
                         title = stringResource(I18nR.string.net_hub_settings),
                         value = stringResource(I18nR.string.net_hub_settings_sum_short),
                         icon = Icons.settings_24px,
