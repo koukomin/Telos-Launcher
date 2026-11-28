@@ -354,10 +354,16 @@ fun PhotosScreen(
                         modifier = Modifier.weight(1f),
                     )
                 } else {
-                    TelosCyberSectionLabel(
-                        text = stringResource(I18nR.string.au_viewer_items, shown.size),
-                        accent = TelosCyber.NeonCyan,
-                    )
+                    Box(Modifier.weight(1f)) {
+                        TelosCyberSectionLabel(
+                            text = stringResource(I18nR.string.au_viewer_items, shown.size),
+                            accent = TelosCyber.NeonCyan,
+                        )
+                    }
+                }
+                var showSearchInput by rememberSaveable { mutableStateOf(false) }
+                IconButton(onClick = { showSearchInput = !showSearchInput }) {
+                    Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.ts_search))
                 }
             }
 

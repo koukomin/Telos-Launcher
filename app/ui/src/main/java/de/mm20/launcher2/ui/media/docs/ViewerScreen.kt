@@ -513,18 +513,12 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
                     IconButton(onClick = { deleteSelected = true }) { Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.hc_delete)) }
                     IconButton(onClick = { selected = emptyList() }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.hc_cancel)) }
                 }
-                if (selected.isNotEmpty()) {
+                if (selected.isEmpty()) {
                     IconButton(onClick = { picker.launch(arrayOf("*/*")) }) {
                         Icon(
                             painterResource(BaseR.drawable.folder_24px),
                             contentDescription = stringResource(I18nR.string.au20_viewer_open_file),
                         )
-                    }
-                } else {
-                    FilledTonalButton(onClick = { picker.launch(arrayOf("*/*")) }) {
-                        Icon(painterResource(BaseR.drawable.folder_24px), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(I18nR.string.au20_viewer_open_file))
                     }
                 }
             }
