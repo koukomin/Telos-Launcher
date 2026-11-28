@@ -69,7 +69,7 @@ internal fun FitSourcesPane(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        items(FitHealthHub.vendors, key = { it.packageName }) { vendor ->
+        items(FitHealthHub.vendors, key = { "${it.packageName}_${it.id}" }) { vendor ->
             val installed = FitHealthHub.isInstalled(context, vendor.packageName)
             val title = stringResource(
                 when (vendor.id) {

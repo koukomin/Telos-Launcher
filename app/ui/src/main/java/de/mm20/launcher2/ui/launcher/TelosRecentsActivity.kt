@@ -61,7 +61,7 @@ class TelosRecentsActivity : BaseActivity() {
                             }
                         ) { padding ->
                             LazyColumn(modifier = Modifier.padding(padding)) {
-                                items(tasks, key = { it.packageName }) { task ->
+                                items(tasks, key = { "${it.packageName}:${it.className}:${it.time}" }) { task ->
                                     val label = task.label?.toString()?.ifBlank { null }
                                         ?: task.packageName
                                     ListItem(

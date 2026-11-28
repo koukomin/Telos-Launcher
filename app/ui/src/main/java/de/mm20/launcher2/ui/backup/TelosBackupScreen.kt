@@ -174,7 +174,7 @@ private fun AppListTab(apps: List<AppBackupEntry>) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        items(apps, key = { it.packageName }) { app ->
+        items(apps, key = { "${it.packageName}_${apps.indexOf(it)}" }) { app ->
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -92,7 +92,7 @@ fun FilesAppManagerDialog(onDismiss: () -> Unit) {
                 if (loading || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (failed) Text(stringResource(I18nR.string.hc_export_failed), color = MaterialTheme.colorScheme.error)
             }
-            items(shown, key = { it.packageName }) { app ->
+            items(shown, key = { "${it.packageName}_${it.label}" }) { app ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                         Text(app.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
