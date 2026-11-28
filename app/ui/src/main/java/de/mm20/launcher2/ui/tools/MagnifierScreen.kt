@@ -20,6 +20,10 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -341,25 +345,40 @@ fun MagnifierScreen() {
                 }
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 ) {
-                    Box(Modifier.weight(1f)) {
-                        TelosTechPill(
-                            text = currentFilter.label,
-                            isSelected = filterMenu,
-                            onClick = { filterMenu = true },
-                            accentColor = neonMagenta,
-                            icon = painterResource(BaseR.drawable.palette_24px),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        )
+                    // 1. Color Filter Button
+                    Box {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            IconButton(
+                                onClick = { filterMenu = true },
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .clip(CircleShape)
+                                    .background(if (filterMenu) neonMagenta.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .border(1.2.dp, if (filterMenu) neonMagenta else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                            ) {
+                                Icon(painterResource(BaseR.drawable.palette_24px), contentDescription = currentFilter.label, tint = neonMagenta)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = currentFilter.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                         DropdownMenu(
                             expanded = filterMenu,
                             onDismissRequest = { filterMenu = false },
                             containerColor = virtualAppPopup(),
                             shape = RoundedCornerShape(20.dp),
                         ) {
-                            MagnifierFilter.entries.forEach { filter ->
+                            MagnifierFilter.values().forEach { filter ->
                                 DropdownMenuItem(
                                     text = { Text(filter.label) },
                                     onClick = { currentFilter = filter; filterMenu = false },
@@ -368,44 +387,82 @@ fun MagnifierScreen() {
                             }
                         }
                     }
-                    TelosTechPill(
-                        text = stringResource(I18nR.string.telos_flashlight_app_label),
-                        isSelected = torchOn,
-                        onClick = {
-                            val builder = previewRequestBuilder ?: return@TelosTechPill
-                            val session = captureSession ?: return@TelosTechPill
-                            if (!hasFlash || isFrozen || captureSession == null) return@TelosTechPill
-                            try {
-                                builder.set(
-                                    CaptureRequest.FLASH_MODE,
-                                    if (!torchOn) CaptureRequest.FLASH_MODE_TORCH else CaptureRequest.FLASH_MODE_OFF,
-                                )
-                                session.setRepeatingRequest(builder.build(), null, null)
-                                torchOn = !torchOn
-                            } catch (_: Exception) {}
-                        },
-                        accentColor = neonGreen,
-                        icon = painterResource(BaseR.drawable.light_mode_24px),
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    )
-                    TelosTechPill(
-                        text = stringResource(if (isFrozen) I18nR.string.virtual_magnifier_resume else I18nR.string.virtual_magnifier_freeze),
-                        isSelected = isFrozen,
-                        onClick = {
-                            val session = captureSession ?: return@TelosTechPill
-                            try {
-                                if (!isFrozen) session.stopRepeating()
-                                else {
-                                    val builder = previewRequestBuilder ?: return@TelosTechPill
+
+                    // 2. Flashlight Button
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        IconButton(
+                            onClick = {
+                                val builder = previewRequestBuilder ?: return@IconButton
+                                val session = captureSession ?: return@IconButton
+                                if (!hasFlash || isFrozen || captureSession == null) return@IconButton
+                                try {
+                                    builder.set(
+                                        CaptureRequest.FLASH_MODE,
+                                        if (!torchOn) CaptureRequest.FLASH_MODE_TORCH else CaptureRequest.FLASH_MODE_OFF,
+                                    )
                                     session.setRepeatingRequest(builder.build(), null, null)
-                                }
-                                isFrozen = !isFrozen
-                            } catch (_: Exception) {}
-                        },
-                        accentColor = neonCyan,
-                        icon = painterResource(if (isFrozen) BaseR.drawable.play_arrow_24px else BaseR.drawable.pause_24px),
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    )
+                                    torchOn = !torchOn
+                                } catch (_: Exception) {}
+                            },
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(if (torchOn) neonGreen.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .border(1.2.dp, if (torchOn) neonGreen else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        ) {
+                            Icon(
+                                painterResource(BaseR.drawable.light_mode_24px),
+                                contentDescription = stringResource(I18nR.string.telos_flashlight_app_label),
+                                tint = if (torchOn) neonGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(I18nR.string.telos_flashlight_app_label),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    // 3. Freeze Frame Button
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        IconButton(
+                            onClick = {
+                                val session = captureSession ?: return@IconButton
+                                try {
+                                    if (!isFrozen) session.stopRepeating()
+                                    else {
+                                        val builder = previewRequestBuilder ?: return@IconButton
+                                        session.setRepeatingRequest(builder.build(), null, null)
+                                    }
+                                    isFrozen = !isFrozen
+                                } catch (_: Exception) {}
+                            },
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(if (isFrozen) neonCyan.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .border(1.2.dp, if (isFrozen) neonCyan else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        ) {
+                            Icon(
+                                painterResource(if (isFrozen) BaseR.drawable.play_arrow_24px else BaseR.drawable.pause_24px),
+                                contentDescription = stringResource(if (isFrozen) I18nR.string.virtual_magnifier_resume else I18nR.string.virtual_magnifier_freeze),
+                                tint = if (isFrozen) neonCyan else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(if (isFrozen) I18nR.string.virtual_magnifier_resume else I18nR.string.virtual_magnifier_freeze),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
