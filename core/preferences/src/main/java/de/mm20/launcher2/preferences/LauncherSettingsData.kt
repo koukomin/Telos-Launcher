@@ -114,6 +114,7 @@ data class UiGroup(
     val uiColorsIdBeforePowerSave: UUID = UUID(0L, 0L),
     /** Home-screen System widget (Vulkan + Network). Off until enabled in Telos System. */
     val systemWidgetEnabled: Boolean = false,
+    val iridescentBordersEnabled: Boolean = true,
 )
 
 @Serializable

@@ -13,6 +13,7 @@ import android.net.Uri
 import android.provider.CalendarContract
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
@@ -390,12 +391,14 @@ private fun CalendarContent(vm: CalendarViewModel) {
                 IconButton(onClick = { searching = !searching; if (!searching) calQuery = "" }) {
                     Icon(painterResource(if (searching) BaseR.drawable.close_24px else BaseR.drawable.search_24px), stringResource(I18nR.string.ts_search))
                 }
-                IconButton(onClick = { showFontDialog = true }) {
-                    Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
-                }
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), null) }
-                    DropdownMenu(menu, { menu = false }) {
+                    DropdownMenu(menu, { menu = false }, containerColor = virtualAppPopup()) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.per_app_font_size)) },
+                            onClick = { menu = false; showFontDialog = true },
+                            leadingIcon = { Icon(painterResource(BaseR.drawable.settings_24px), null) }
+                        )
                         DropdownMenuItem(text = { Text(stringResource(if (agenda) I18nR.string.cal_view_month else I18nR.string.cal_view_agenda)) }, onClick = { menu = false; agenda = !agenda })
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.cal_calendars)) }, onClick = { menu = false; showCalendars = true })
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.cal_sync_now)) }, onClick = { menu = false; vm.repo.requestSync(); vm.message.value = "sync" })
@@ -505,57 +508,68 @@ private fun MonthGrid(month: YearMonth, selected: LocalDate, events: List<CalEve
     val offset = (first.dayOfWeek.value - week.firstDayOfWeek.value + 7) % 7
     val start = first.minusDays(offset.toLong())
     val today = LocalDate.now()
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val minCellWidth = maxOf(48.dp, 48.dp * density.fontScale)
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val calendarWidth = maxOf(maxWidth, minCellWidth * 7 + 16.dp)
-        Box(Modifier.horizontalScroll(rememberScrollState())) {
-        Column(Modifier.width(calendarWidth).padding(horizontal = 8.dp)) {
-            Row {
-                for (i in 0 until 7) {
-                    val dayName = week.firstDayOfWeek.plus(i.toLong()).getDisplayName(TextStyle.SHORT, Locale.getDefault())
-                    Text(
-                        text = dayName,
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Clip,
-                    )
-                }
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            for (i in 0 until 7) {
+                val dayName = week.firstDayOfWeek.plus(i.toLong()).getDisplayName(
+                    if (fontScale > 1.25f) TextStyle.NARROW else TextStyle.SHORT,
+                    Locale.getDefault()
+                )
+                Text(
+                    text = dayName,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                )
             }
-            for (w in 0 until 6) {
-                Row {
-                    for (d in 0 until 7) {
-                        val day = start.plusDays((w * 7 + d).toLong())
-                        val inMonth = day.month == month.month
-                        val colors = events.filter { day in it.firstDay..it.lastDay }.map { it.color }.distinct().take(3)
-                        Column(
-                            Modifier.weight(1f).heightIn(min = 52.dp).padding(2.dp).clip(RoundedCornerShape(12.dp))
-                                .background(if (day == selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                .clickable { onSelect(day) },
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        }
+        Spacer(Modifier.height(4.dp))
+        for (w in 0 until 6) {
+            Row(Modifier.fillMaxWidth()) {
+                for (d in 0 until 7) {
+                    val day = start.plusDays((w * 7 + d).toLong())
+                    val inMonth = day.month == month.month
+                    val colors = events.filter { day in it.firstDay..it.lastDay }.map { it.color }.distinct().take(3)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 44.dp)
+                            .padding(1.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (day == selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                            .clickable { onSelect(day) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text(
+                            text = day.dayOfMonth.toString(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = when {
+                                day == today -> MaterialTheme.colorScheme.primary
+                                inMonth -> MaterialTheme.colorScheme.onSurface
+                                else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+                            },
+                            fontWeight = if (day == today) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
+                        )
+                        Row(
+                            Modifier.height(6.dp).padding(top = 1.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Text(
-                                text = day.dayOfMonth.toString(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = when { day == today -> MaterialTheme.colorScheme.primary; inMonth -> MaterialTheme.colorScheme.onSurface; else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f) },
-                                fontWeight = if (day == today) androidx.compose.ui.text.font.FontWeight.Bold else null,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Clip,
-                            )
-                            Row(Modifier.height(8.dp).padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                colors.forEach { Box(Modifier.size(5.dp).clip(CircleShape).background(Color(it))) }
-                            }
+                            colors.forEach { Box(Modifier.size(4.dp).clip(CircleShape).background(Color(it))) }
                         }
                     }
                 }
             }
         }
-    }
     }
 }
 

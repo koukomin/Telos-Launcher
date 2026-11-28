@@ -56,7 +56,7 @@ fun NetworkSpeedTestScreen() {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var customUrl by rememberSaveable { mutableStateOf("") }
     var servers by remember { mutableStateOf(emptyList<LibreSpeedServer>()) }
-    var selectedServer by remember { mutableStateOf<LibreSpeedServer?>(null) }
+    var selectedServer by remember { mutableStateOf<LibreSpeedServer?>(LibreSpeedTestClient.DEFAULT_PRIVACY_SERVER) }
     var showServerPicker by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<NetworkSpeedTestResult?>(null) }
     var phase by remember { mutableStateOf<NetworkSpeedTestPhase?>(null) }

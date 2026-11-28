@@ -370,11 +370,21 @@ private fun ErmisMailbox() {
 @Composable
 private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: () -> Unit, onConnect: (ErmisAccount, String) -> Unit) {
     val activity = LocalActivity.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var authenticating by remember { mutableStateOf(false) }
+
+    val deviceGoogleAccounts: List<String> = remember {
+        runCatching {
+            val manager = AccountManager.get(context.applicationContext)
+            manager.getAccountsByType("com.google").map { it.name }
+        }.getOrDefault(emptyList())
+    }
+
     val googleChooser = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val email = result.data?.takeIf { it.getStringExtra(AccountManager.KEY_ACCOUNT_TYPE) == "com.google" }?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
-        if (result.resultCode == android.app.Activity.RESULT_OK && email != null && activity != null) scope.launch {
+        val email: String? = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+            ?: result.data?.getStringExtra("authAccount")
+        if (result.resultCode == android.app.Activity.RESULT_OK && email != null && email.isNotEmpty() && activity != null) scope.launch {
             authenticating = true
             try {
                 val token = ErmisGoogleAuth.consent(activity, email)
@@ -389,9 +399,31 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
     AlertDialog(onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_add_account))  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(I18nR.string.ermis_tls_help))
-            OutlinedButton(enabled = !busy && !authenticating && activity != null, onClick = {
-                runCatching { googleChooser.launch(AccountManager.newChooseAccountIntent(null, null, arrayOf("com.google"), null, null, null, null)) }.onFailure { onAuthError() }
-            }) { Text(stringResource(I18nR.string.ermis_google_sign_in)) }
+            if (deviceGoogleAccounts.size > 0 && activity != null) {
+                Text(stringResource(I18nR.string.ermis_select_account), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                deviceGoogleAccounts.forEach { googleEmail ->
+                    OutlinedButton(
+                        enabled = !busy && !authenticating,
+                        onClick = {
+                            scope.launch {
+                                authenticating = true
+                                try {
+                                    val token = ErmisGoogleAuth.consent(activity, googleEmail)
+                                    onConnect(ErmisAccount(UUID.randomUUID().toString(), googleEmail, googleEmail, "imap.gmail.com", 993, "smtp.gmail.com", googleAccount = googleEmail), token)
+                                } catch (e: CancellationException) { throw e } catch (_: Exception) { onAuthError() }
+                                finally { authenticating = false }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(googleEmail)
+                    }
+                }
+            } else {
+                OutlinedButton(enabled = !busy && !authenticating && activity != null, onClick = {
+                    runCatching { googleChooser.launch(AccountManager.newChooseAccountIntent(null, null, arrayOf("com.google"), null, null, null, null)) }.onFailure { onAuthError() }
+                }) { Text(stringResource(I18nR.string.ermis_google_sign_in)) }
+            }
             Text(stringResource(I18nR.string.ermis_google_help), style = MaterialTheme.typography.bodySmall)
             if (authenticating) LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedTextField(email, { email = it; if (it.trim().endsWith("@gmail.com", true) || it.trim().endsWith("@googlemail.com", true)) { imap = "imap.gmail.com"; smtp = "smtp.gmail.com" } }, label = { Text(stringResource(I18nR.string.ermis_email)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)

@@ -177,6 +177,10 @@ class LibreSpeedTestClient {
     }
 
     companion object {
+        val DEFAULT_PRIVACY_SERVER: LibreSpeedServer by lazy {
+            customServer("https://librespeed.org/backend/")!!.copy(name = "LibreSpeed Official (Public Privacy Server)")
+        }
+
         private const val SERVER_LIST_URL = "https://librespeed.org/backend-servers/servers.php"
         private const val MAX_SERVER_LIST_BYTES = 512L * 1024L
         private const val PING_SAMPLES = 5

@@ -206,10 +206,13 @@ class FreezeManager internal constructor(
         if (packageNames.isEmpty()) return emptySet()
         if (_activeBackend.value == null) refreshBackendState()
         val result = setSuspended(packageNames, false, userId)
-        if (fromUser) {
-            for (packageName in result) {
-                if (userId == Process.myUid() / 100000) settings.trackRecentsThaw(packageName)
+        for (packageName in result) {
+            if (fromUser) {
+                settings.setCandidateEnabled(packageName, false)
+                if (userId == Process.myUid() / 100000) settings.forgetRecentsThaw(setOf(packageName))
                 onUserUnfreeze?.invoke(packageName)
+            } else {
+                settings.setCandidateEnabled(packageName, true)
             }
         }
         return result
@@ -218,6 +221,9 @@ class FreezeManager internal constructor(
     suspend fun freeze(packageNames: List<String>, userId: Int = Process.myUid() / 100000): Set<String> {
         if (_activeBackend.value == null) refreshBackendState()
         val result = setSuspended(packageNames, true, userId)
+        for (packageName in result) {
+            settings.setCandidateEnabled(packageName, true)
+        }
         freezeHeldCompanions(result, userId)
         return result
     }
