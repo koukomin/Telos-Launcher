@@ -102,7 +102,6 @@ fun FlashlightScreen() {
 
     var isTorchOn by remember { mutableStateOf(false) }
     var targetMode by rememberSaveable { mutableStateOf(if (cameraId == null) FlashlightTarget.Screen else FlashlightTarget.Flash) }
-    var allowLandscape by rememberSaveable { mutableStateOf(false) }
 
     var screenBrightness by remember { mutableFloatStateOf(1.0f) }
     var selectedScreenColor by remember { mutableStateOf(Color.White) }
@@ -142,14 +141,10 @@ fun FlashlightScreen() {
         onDispose { activity?.volumeControlStream = previousStream }
     }
 
-    DisposableEffect(allowLandscape, activity) {
+    DisposableEffect(activity) {
         val previous = activity?.requestedOrientation
             ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        activity?.requestedOrientation = if (allowLandscape) {
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
         onDispose {
             activity?.requestedOrientation = previous
         }
@@ -357,12 +352,6 @@ fun FlashlightScreen() {
                         IconButton(onClick = { showFontDialog = true }) {
                             Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size), tint = MaterialTheme.colorScheme.onSurface)
                         }
-                        Text(stringResource(I18nR.string.desktop_mode_orientation_landscape), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                        Switch(
-                            checked = allowLandscape,
-                            onCheckedChange = { allowLandscape = it },
-                            modifier = Modifier.padding(horizontal = 8.dp)
-                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)

@@ -42,4 +42,14 @@
     <string name="weather_sound_birds">Πουλιά</string>
     <string name="dl_upload_cloud">Ανέβασμα Αρχείου στο Cloud</string>
     <string name="dl_create_torrent">Δημιουργία Torrent / Magnet</string>
+    <string name="sync_folder_full_sdcard">Πλήρης Εσωτερικός Χώρος (SD Card)</string>
+    <string name="sync_folder_default">Προεπιλεγμένος Φάκελος Συγχρονισμού</string>
+    <string name="sync_folder_camera">Φωτογραφίες Κάμερας</string>
+    <string name="sync_folder_documents">Έγγραφα Telos</string>
+    <string name="sync_folder_send_receive">Αποστολή &amp;amp; Λήψη</string>
+    <string name="sync_folder_send_only">Μόνο Αποστολή</string>
+    <string name="sync_folder_receive_only">Μόνο Λήψη</string>
+    <string name="sync_status_uptodate">Ενημερωμένο</string>
+    <string name="sync_status_paused">Σε παύση</string>
+    <string name="sync_webui_not_running">Το τοπικό WebUI του Syncthing δεν εκτελείται στη θύρα 8384. Ξεκινήστε την υπηρεσία συγχρονισμού.</string>
 </resources>

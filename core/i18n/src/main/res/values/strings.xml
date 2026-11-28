@@ -1298,6 +1298,13 @@
     <string name="weather_aqi_good">Good</string>
     <string name="dl_upload_cloud">Upload File to Cloud</string>
     <string name="dl_create_torrent">Create Torrent / Magnet</string>
+    <string name="sync_folder_full_sdcard">Full Internal Storage (SD Card)</string>
+    <string name="sync_folder_default">Default Sync Folder</string>
+    <string name="sync_folder_camera">Camera Photos</string>
+    <string name="sync_folder_documents">Telos Documents</string>
+    <string name="sync_folder_send_receive">Send &amp; Receive</string>
+    <string name="sync_folder_send_only">Send Only</string>
+    <string name="sync_folder_receive_only">Receive Only</string>
     <string name="weather_section_astronomy">ASTRONOMY &amp; MOON PHASES</string>
     <string name="weather_astronomy_sunrise">Sunrise</string>
     <string name="weather_astronomy_sunset">Sunset</string>
