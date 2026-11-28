@@ -170,7 +170,7 @@ class WeatherAlertManager(
         manager.notify(
             NOTIFICATION_BASE + alert.type.ordinal + if (test) 100 else 0,
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(de.mm20.launcher2.weather.R.drawable.ic_weather_alert)
+                .setSmallIcon(de.mm20.launcher2.base.R.drawable.ic_app_weather_fg)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))

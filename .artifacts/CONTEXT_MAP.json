@@ -1,0 +1,132 @@
+{
+  "launcher": {
+    "verify": "./gradlew :app:ui:compileDefaultDebugKotlin",
+    "scaffold": "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffold.kt",
+    "state": "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffoldState.kt",
+    "models": "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffoldModels.kt",
+    "search_vm": "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/SearchVM.kt",
+    "letter_index": "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/TelosLetterIndex.kt"
+  },
+  "navigation": {
+    "verify": "./gradlew :app:ui:compileDefaultDebugKotlin",
+    "intent_routes": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/SettingsStartRoute.kt",
+    "settings_routes": "app/ui/src/main/java/de/mm20/launcher2/ui/navigation/SettingsRoutes.kt",
+    "launcher_routes": "app/ui/src/main/java/de/mm20/launcher2/ui/navigation/LauncherRoutes.kt"
+  },
+  "theme": {
+    "verify": "./gradlew :app:ui:compileDefaultDebugKotlin",
+    "registry": "app/ui/src/main/java/de/mm20/launcher2/ui/theme/TelosThemeRegistry.kt",
+    "glass_blur": "app/ui/src/main/java/de/mm20/launcher2/ui/theme/TelosGlassBlur.kt",
+    "frame_rate": "app/ui/src/main/java/de/mm20/launcher2/ui/theme/TelosFrameRate.kt",
+    "color_extractor": "app/ui/src/main/java/de/mm20/launcher2/ui/theme/TelosColorExtractor.kt",
+    "luminance_detector": "app/ui/src/main/java/de/mm20/launcher2/ui/theme/TelosLuminanceDetector.kt"
+  },
+  "display": {
+    "cutout_padding": "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosCutoutPadding.kt"
+  },
+  "datastore": {
+    "guard": "core/preferences/src/main/java/de/mm20/launcher2/preferences/TelosDataStoreGuard.kt"
+  },
+  "badges": {
+    "batcher": "services/badges/src/main/java/de/mm20/launcher2/badges/TelosBadgeBatcher.kt"
+  },
+  "shapes": {
+    "path_cache": "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosShapePathCache.kt"
+  },
+  "haptics": {
+    "engine": "core/ktx/src/main/java/de/mm20/launcher2/ktx/TelosHaptics.kt"
+  },
+  "app_management": {
+    "stale_apk_cleaner": "services/app-management/src/main/java/de/mm20/launcher2/appmanagement/StaleApkCleaner.kt",
+    "url_sanitizer": "services/app-management/src/main/java/de/mm20/launcher2/appmanagement/TelosUrlSanitizer.kt",
+    "clipboard_guard": "services/app-management/src/main/java/de/mm20/launcher2/appmanagement/TelosClipboardGuard.kt",
+    "web_container": "services/app-management/src/main/java/de/mm20/launcher2/appmanagement/TelosWebContainer.kt"
+  },
+  "notifications": {
+    "channels": "core/ktx/src/main/java/de/mm20/launcher2/ktx/TelosNotificationChannels.kt"
+  },
+  "audio": {
+    "focus_manager": "core/ktx/src/main/java/de/mm20/launcher2/ktx/TelosAudioFocusManager.kt"
+  },
+  "backup": {
+    "verifier": "services/backup/src/main/java/de/mm20/launcher2/backup/TelosBackupVerifier.kt"
+  },
+  "memory": {
+    "trimmer": "core/base/src/main/java/de/mm20/launcher2/base/TelosMemoryTrimmer.kt"
+  },
+  "battery_health": {
+    "guard": "core/devicepose/src/main/java/de/mm20/launcher2/devicepose/TelosBatteryHealthGuard.kt"
+  },
+  "search_aliases": {
+    "engine": "services/comms/src/main/java/de/mm20/launcher2/comms/search/TelosSearchAliasEngine.kt"
+  },
+  "database": {
+    "maintenance": "data/database/src/main/java/de/mm20/launcher2/database/TelosDatabaseMaintenance.kt"
+  },
+  "i18n": {
+    "formatter": "core/i18n/src/main/java/de/mm20/launcher2/i18n/TelosFormatter.kt",
+    "date_interval": "core/i18n/src/main/java/de/mm20/launcher2/i18n/DateIntervalFormatter.kt"
+  },
+  "coroutines": {
+    "safe_launch": "core/base/src/main/java/de/mm20/launcher2/coroutines/SafeCoroutines.kt"
+  },
+  "accessibility": {
+    "semantics": "app/ui/src/main/java/de/mm20/launcher2/ui/component/TelosSemantics.kt"
+  },
+  "ktx": {
+    "context": "core/ktx/src/main/java/de/mm20/launcher2/ktx/Context.kt",
+    "network_client": "core/ktx/src/main/java/de/mm20/launcher2/ktx/TelosNetworkClient.kt",
+    "bitmap": "core/ktx/src/main/java/de/mm20/launcher2/ktx/BitmapKtx.kt"
+  },
+  "id_generator": {
+    "compact_id": "core/base/src/main/java/de/mm20/launcher2/base/TelosIdGenerator.kt"
+  },
+  "sensors": {
+    "gate": "core/devicepose/src/main/java/de/mm20/launcher2/devicepose/TelosSensorGate.kt"
+  },
+  "security": {
+    "secret_string": "core/base/src/main/java/de/mm20/launcher2/security/SecretString.kt",
+    "entropy_warmup": "core/base/src/main/java/de/mm20/launcher2/security/TelosEntropyWarmup.kt"
+  },
+  "store": {
+    "verify": "./gradlew :services:store:test",
+    "dashboard_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardScreen.kt",
+    "dashboard_components": "app/ui/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardComponents.kt",
+    "dashboard_helpers": "app/ui/src/main/java/de/mm20/launcher2/ui/store/StoreDashboardHelpers.kt",
+    "view_model": "app/ui/src/main/java/de/mm20/launcher2/ui/store/StoreViewModel.kt",
+    "repository": "services/store/src/main/java/de/mm20/launcher2/store/repository/StoreRepository.kt"
+  },
+  "comms": {
+    "verify": "./gradlew :services:comms:test",
+    "phone_dialer": "app/ui/src/main/java/de/mm20/launcher2/ui/comms/DialpadScreen.kt",
+    "messages": "app/ui/src/main/java/de/mm20/launcher2/ui/comms/MessagesScreen.kt",
+    "settings_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/comms/CommsSettingsScreen.kt",
+    "settings_vm": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/comms/CommsSettingsScreenVM.kt"
+  },
+  "files": {
+    "screen": "app/ui/src/main/java/de/mm20/launcher2/ui/files/FilesScreen.kt",
+    "dialogs": "app/ui/src/main/java/de/mm20/launcher2/ui/files/FilesDialogsComponents.kt",
+    "view_model": "app/ui/src/main/java/de/mm20/launcher2/ui/files/FilesViewModel.kt",
+    "model": "app/ui/src/main/java/de/mm20/launcher2/ui/files/FsModel.kt",
+    "repository": "data/files/src/main/java/de/mm20/launcher2/files/FilesRepository.kt"
+  },
+  "freeze": {
+    "verify": "./gradlew :services:freeze:testDebugUnitTest",
+    "screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/freeze/FreezeSettingsScreen.kt",
+    "dialog": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/freeze/FreezeAppPolicyDialog.kt",
+    "manager": "services/freeze/src/main/java/de/mm20/launcher2/freeze/FreezeManager.kt"
+  },
+  "search_engine": {
+    "verify": "./gradlew :services:search:compileDebugKotlin",
+    "matcher": "services/comms/src/main/java/de/mm20/launcher2/comms/search/TelosSearch.kt",
+    "greek_fold": "core/base/src/main/java/de/mm20/launcher2/search/GreekFold.kt",
+    "actions": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/searchactions/EditSearchActionSheet.kt",
+    "short_circuit_distance": "core/base/src/main/java/de/mm20/launcher2/search/TelosStringDistance.kt",
+    "token_scanner": "core/base/src/main/java/de/mm20/launcher2/search/TelosTokenScanner.kt"
+  },
+  "appearance_settings": {
+    "colorscheme_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/colorscheme/ColorSchemeSettingsScreen.kt",
+    "typography_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/typography/TypographySettingsScreen.kt",
+    "typography_components": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/typography/TypographyComponents.kt"
+  }
+}

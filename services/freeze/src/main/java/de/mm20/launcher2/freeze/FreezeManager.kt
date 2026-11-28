@@ -35,7 +35,6 @@ class FreezeManager internal constructor(
     private val usageStats: AppUsageStatsProvider,
     private val descriptions: BloatDescriptions,
 ) {
-    // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
     private val dhizukuProvider = DhizukuProvider(context)
     
     // Critical system packages to protect from freezing
@@ -51,12 +50,11 @@ class FreezeManager internal constructor(
         "io.github.muntashirakon.dhizuku",
         context.packageName
     )
-    // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
 
     private val operationMutex = Mutex()
     private val companionMutex = Mutex()
 
-    private val shizukuProvider = ShizukuProvider(context.packageName)
+    private val shizukuProvider = ShizukuProvider(context, context.packageName)
     private val rootProvider = RootProvider()
     private val islandProvider = IslandProvider(context)
     private val deviceOwnerProvider = DeviceOwnerProvider(context)
@@ -77,7 +75,7 @@ class FreezeManager internal constructor(
     suspend fun hasPendingFrozenUpdate(packageName: String) = settings.maintenance.first().values.any {
         it.packageName == packageName && it.userId == Process.myUid() / 100000 && it.operationId.isNotEmpty()
     }
-    suspend fun launchThawed(packageName: String, user: UserHandle, preferred: ComponentName,
+    suspend fun launchThawed(packageName: String, user: UserHandle, preferred: ComponentName?,
         launch: (ComponentName) -> Boolean): Boolean {
         val wasFrozen = user == Process.myUserHandle() && withContext(kotlinx.coroutines.Dispatchers.IO) { isFrozen(packageName) }
         val started = maintenance.launchThawed(packageName, user, preferred, launch)
@@ -108,10 +106,8 @@ class FreezeManager internal constructor(
             FreezeBackendPreference.ShizukuOnly ->
                 FreezeBackendType.Shizuku.takeIf { shizukuProvider.isAvailable() }
 
-            // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
             FreezeBackendPreference.DhizukuOnly ->
                 FreezeBackendType.Dhizuku.takeIf { dhizukuProvider.isAvailable() }
-            // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
 
             FreezeBackendPreference.RootOnly ->
                 FreezeBackendType.Root.takeIf { rootProvider.isAvailable() }
@@ -152,7 +148,6 @@ class FreezeManager internal constructor(
         null -> false
     }
 
-    // === TELOS_PENDING_REVIEW_START: multi_user_freeze ===
     suspend fun freeze(packageName: String, userId: Int = Process.myUid() / 100000): Set<String> {
         if (_activeBackend.value == null) refreshBackendState()
         val result = setSuspended(listOf(packageName), true, userId)
@@ -201,12 +196,24 @@ class FreezeManager internal constructor(
         packageName: String,
         userId: Int = Process.myUid() / 100000,
         fromUser: Boolean = true,
+    ): Set<String> = unfreeze(listOf(packageName), userId, fromUser)
+
+    suspend fun unfreeze(
+        packageNames: List<String>,
+        userId: Int = Process.myUid() / 100000,
+        fromUser: Boolean = false,
     ): Set<String> {
+        if (packageNames.isEmpty()) return emptySet()
         if (_activeBackend.value == null) refreshBackendState()
-        val result = setSuspended(listOf(packageName), false, userId)
-        if (fromUser && packageName in result) {
-            if (userId == Process.myUid() / 100000) settings.trackRecentsThaw(packageName)
-            onUserUnfreeze?.invoke(packageName)
+        val result = setSuspended(packageNames, false, userId)
+        for (packageName in result) {
+            if (fromUser) {
+                settings.setCandidateEnabled(packageName, false)
+                if (userId == Process.myUid() / 100000) settings.forgetRecentsThaw(setOf(packageName))
+                onUserUnfreeze?.invoke(packageName)
+            } else {
+                settings.setCandidateEnabled(packageName, true)
+            }
         }
         return result
     }
@@ -214,6 +221,9 @@ class FreezeManager internal constructor(
     suspend fun freeze(packageNames: List<String>, userId: Int = Process.myUid() / 100000): Set<String> {
         if (_activeBackend.value == null) refreshBackendState()
         val result = setSuspended(packageNames, true, userId)
+        for (packageName in result) {
+            settings.setCandidateEnabled(packageName, true)
+        }
         freezeHeldCompanions(result, userId)
         return result
     }
@@ -323,7 +333,6 @@ class FreezeManager internal constructor(
     ): Set<String> {
         if (packageNames.isEmpty()) return emptySet()
 
-        // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
         // Package names end up in shell commands (root / Shizuku fallbacks), so anything that is not a
         // well-formed package name is dropped here rather than trusted.
         val held = if (respectMaintenance) settings.maintenance.first().values.map { it.packageName }.toSet() else emptySet()
@@ -338,7 +347,6 @@ class FreezeManager internal constructor(
         val approved = if (suspended) settings.systemRiskApproved.first() else emptySet()
         val targetPackages = if (suspended) safePackages.filter { descriptions.allowsFreeze(it, it in approved, userId) } else safePackages
         if (targetPackages.isEmpty()) return emptySet()
-        // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
 
         val backend = _activeBackend.value
         if (backend == null) {
@@ -469,37 +477,49 @@ class FreezeManager internal constructor(
         }
 
     suspend fun forceStop(packageName: String, userId: Int = Process.myUid() / 100000): Boolean {
-        // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
         if (PROTECTED_PACKAGES.contains(packageName) || !VALID_PACKAGE_NAME.matches(packageName)) return false
-        // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
         return when (_activeBackend.value) {
             FreezeBackendType.Shizuku -> shizukuProvider.forceStopPackage(packageName, userId)
-            // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
             FreezeBackendType.Dhizuku -> dhizukuProvider.forceStopPackage(packageName, userId)
-            // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
             FreezeBackendType.Root -> rootProvider.forceStopPackage(packageName, userId)
             else -> false
         }
     }
 
     suspend fun clearCache(packageName: String, userId: Int = Process.myUid() / 100000): Boolean {
-        // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
         if (PROTECTED_PACKAGES.contains(packageName) || !VALID_PACKAGE_NAME.matches(packageName)) return false
-        // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
         return when (_activeBackend.value) {
             FreezeBackendType.Shizuku -> shizukuProvider.clearCache(packageName, userId)
-            // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
             FreezeBackendType.Dhizuku -> dhizukuProvider.clearCache(packageName, userId)
-            // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
             FreezeBackendType.Root -> rootProvider.clearCache(packageName, userId)
             else -> false
         }
     }
-    // === TELOS_PENDING_REVIEW_END: multi_user_freeze ===
 
     /** Live read of the OS-level frozen state (suspended OR disabled). */
-    fun isFrozen(packageName: String): Boolean {
-        return freezeState(packageName) != AppFreezeState.Normal
+    fun isFrozen(packageName: String, userId: Int = Process.myUid() / 100000): Boolean {
+        return freezeState(packageName, userId) != AppFreezeState.Normal
+    }
+
+    /** True when launch must thaw first: freeze, disable, or force-stop/standby. */
+    fun needsLaunchThaw(packageName: String, userId: Int = Process.myUid() / 100000): Boolean {
+        return try {
+            val flags = PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
+            val info = if (userId == Process.myUid() / 100000) {
+                context.packageManager.getApplicationInfo(packageName, flags)
+            } else {
+                val user = UserHandle.getUserHandleForUid(userId * 100000)
+                val apps = context.getSystemService(LauncherApps::class.java) ?: return isFrozen(packageName, userId)
+                apps.getApplicationInfo(packageName, flags, user)
+            }
+            needsLaunchThaw(
+                enabled = info.enabled,
+                suspended = info.flags and ApplicationInfo.FLAG_SUSPENDED != 0,
+                stopped = info.flags and ApplicationInfo.FLAG_STOPPED != 0,
+            ) || isFrozen(packageName, userId)
+        } catch (_: Exception) {
+            isFrozen(packageName, userId)
+        }
     }
 
     /**
@@ -509,7 +529,10 @@ class FreezeManager internal constructor(
      * even if the two have drifted apart (e.g. the method setting was changed after freezing,
      * without re-freezing).
      */
-    fun freezeState(packageName: String): AppFreezeState {
+    fun freezeState(packageName: String, userId: Int = Process.myUid() / 100000): AppFreezeState {
+        if (userId != Process.myUid() / 100000) {
+            return freezeStateForUser(packageName, userId)
+        }
         return try {
             val pm = context.packageManager
             val info = pm.getApplicationInfo(
@@ -526,13 +549,18 @@ class FreezeManager internal constructor(
                 launcherIntent,
                 PackageManager.MATCH_DISABLED_COMPONENTS,
             )?.activityInfo
-            val hasEnabledLauncher = pm.queryIntentActivities(launcherIntent, 0).any { it.activityInfo?.enabled == true }
-            val isComponentDisabled = isComponentFreeze(hasEnabledLauncher, launcherActivity != null && (
-                !launcherActivity.enabled ||
+            // Icon aliases can report ActivityInfo.enabled=false while they are the current
+            // launcher. Any match without MATCH_DISABLED is an enabled launcher.
+            val hasEnabledLauncher = pm.queryIntentActivities(launcherIntent, 0).isNotEmpty()
+            val disabledSetting = launcherActivity != null && (
+                pm.getComponentEnabledSetting(
+                    ComponentName(launcherActivity.packageName, launcherActivity.name)
+                ) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
                     pm.getComponentEnabledSetting(
                         ComponentName(launcherActivity.packageName, launcherActivity.name)
-                    ) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                ))
+                    ) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+                )
+            val isComponentDisabled = isComponentFreeze(hasEnabledLauncher, disabledSetting)
             when {
                 !info.enabled || isComponentDisabled -> AppFreezeState.Disabled
                 (info.flags and ApplicationInfo.FLAG_SUSPENDED) != 0 -> AppFreezeState.Suspended
@@ -552,6 +580,33 @@ class FreezeManager internal constructor(
                 AppFreezeState.Normal
             }
         }
+    }
+
+    private fun freezeStateForUser(packageName: String, userId: Int): AppFreezeState {
+        return try {
+            val user = UserHandle.getUserHandleForUid(userId * 100000)
+            val apps = context.getSystemService(LauncherApps::class.java) ?: return AppFreezeState.Normal
+            val flags = PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
+            val info = apps.getApplicationInfo(packageName, flags, user)
+            when {
+                !info.enabled -> AppFreezeState.Disabled
+                (info.flags and ApplicationInfo.FLAG_SUSPENDED) != 0 -> AppFreezeState.Suspended
+                else -> AppFreezeState.Normal
+            }
+        } catch (_: Exception) {
+            AppFreezeState.Normal
+        }
+    }
+
+    suspend fun copyFrozenList(
+        sourceUserId: Int,
+        destinationUserId: Int,
+        destinationInstalled: Set<String>,
+        sourceFrozen: Set<String>,
+    ): Set<String> {
+        val packages = FreezeProfileCopy.packagesToApply(sourceFrozen, destinationInstalled).toList()
+        if (packages.isEmpty()) return emptySet()
+        return freeze(packages, destinationUserId)
     }
 
     /** Whether this app currently holds device owner status - only ever true after the user has

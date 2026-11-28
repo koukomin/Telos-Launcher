@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -86,6 +85,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.base.BaseActivity
@@ -117,7 +117,6 @@ import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import de.mm20.launcher2.ui.media.photos.ViewerLibrary
-import de.mm20.launcher2.ui.theme.transparency.transparency
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.material3.TopAppBarDefaults
@@ -209,10 +208,6 @@ private class PdfDoc(val file: File) {
     // waits for a page that is being drawn: closing the renderer under it crashes
     @Synchronized
     fun close() { runCatching { renderer.close() }; runCatching { fd.close() } }
-}
-
-private fun convertedName(name: String): String = name.substringBeforeLast('.') + "." + when (name.substringAfterLast('.', "").lowercase()) {
-    "xls" -> "xlsx"; "ppt" -> "pptx"; else -> "docx"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -977,7 +972,7 @@ private fun TextView(text: String) {
     SelectionContainer {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
             items(lines.size) { i ->
-                Text(lines[i].ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp)
+                Text(lines[i].ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 1.4.em)
             }
         }
     }
@@ -991,7 +986,7 @@ private fun BigTextView(big: BigTextFile) {
             Text(stringResource(I18nR.string.od_text_too_big), Modifier.padding(bottom = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         items(big.lines) { i ->
-            Text(big.line(i).ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 6)
+            Text(big.line(i).ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 1.4.em, maxLines = 6)
         }
     }
 }

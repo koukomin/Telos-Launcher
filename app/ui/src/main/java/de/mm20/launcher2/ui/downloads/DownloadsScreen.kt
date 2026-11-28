@@ -4,6 +4,7 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -236,15 +237,36 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
             IconButton(onClick = { menu = true }) {
                 Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("Upload File to Cloud") }, onClick = { menu = false; showUploadSheet = true })
-                DropdownMenuItem(text = { Text("Create Torrent / Magnet") }, onClick = { menu = false; showTorrentCreatorSheet = true })
-                DropdownMenuItem(text = { Text(stringResource(I18nR.string.dl_pause_all)) }, onClick = { menu = false; manager.pauseAll() })
-                DropdownMenuItem(text = { Text(stringResource(I18nR.string.dl_resume_all)) }, onClick = { menu = false; manager.resumeAll() })
-                DropdownMenuItem(text = { Text(stringResource(I18nR.string.dl_clear_completed)) }, onClick = { menu = false; manager.clearFinished(false) })
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = virtualAppPopup()) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.dl_upload_cloud)) },
+                    onClick = { menu = false; showUploadSheet = true },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.cloud_20px), null) }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.dl_create_torrent)) },
+                    onClick = { menu = false; showTorrentCreatorSheet = true },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.share_24px), null) }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.dl_pause_all)) },
+                    onClick = { menu = false; manager.pauseAll() },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.pause_24px), null) }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.dl_resume_all)) },
+                    onClick = { menu = false; manager.resumeAll() },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.play_arrow_24px), null) }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.dl_clear_completed)) },
+                    onClick = { menu = false; manager.clearFinished(false) },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.check_circle_24px), null) }
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.dl_settings)) },
                     onClick = { menu = false; backStack.add(DownloadsSettingsRoute) },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.settings_24px), null) }
                 )
             }
         },

@@ -1,4 +1,3 @@
-// === TELOS_PENDING_REVIEW_START: sandbox_provisioning ===
 package de.mm20.launcher2.sandbox
 
 import android.app.admin.DeviceAdminReceiver
@@ -12,7 +11,6 @@ class SandboxDeviceAdminReceiver : DeviceAdminReceiver() {
     @Suppress("DEPRECATION")
     override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
         super.onProfileProvisioningComplete(context, intent)
-        Log.d("SandboxDeviceAdmin", "Profile provisioning complete")
         
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val admin = ComponentName(context, SandboxDeviceAdminReceiver::class.java)
@@ -29,4 +27,3 @@ class SandboxDeviceAdminReceiver : DeviceAdminReceiver() {
         }
     }
 }
-// === TELOS_PENDING_REVIEW_END: sandbox_provisioning ===

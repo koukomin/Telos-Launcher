@@ -1,7 +1,3 @@
-/*
- * Copyright (c) 2026 Telos contributors
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
 package de.mm20.launcher2.ui.aether
 
 import androidx.compose.material3.Icon
@@ -16,6 +12,7 @@ import androidx.navigation3.runtime.NavKey
 import com.vitorpamplona.amethyst.ui.EmbeddedAether
 import kotlinx.serialization.Serializable
 
+
 @Serializable
 data class AetherDashboardRoute(
     val sharedText: String? = null,
@@ -26,10 +23,10 @@ data class AetherDashboardRoute(
 fun AetherDashboardScreen() {
     VirtualAppWindow {
         EmbeddedAether(
-        card = { modifier, shape, container -> modifier.telosTechCard(shape = shape, backgroundColor = container) },
-        heading = { content -> TelosCyberHeading { content() } },
-        label = { text, modifier -> TelosDotMatrixText(text, modifier, color = MaterialTheme.colorScheme.primary) },
-        brandIcon = { modifier -> Icon(painterResource(de.mm20.launcher2.base.R.drawable.ic_glyph_aether), null, modifier, tint = MaterialTheme.colorScheme.primary) },
+            card = { modifier, shape, container -> modifier.telosTechCard(shape = shape, backgroundColor = container) },
+            heading = { content -> TelosCyberHeading { content() } },
+            label = { text, modifier -> TelosDotMatrixText(text, modifier, color = MaterialTheme.colorScheme.primary) },
+            brandIcon = { modifier -> Icon(painterResource(de.mm20.launcher2.base.R.drawable.ic_glyph_aether), null, modifier, tint = MaterialTheme.colorScheme.primary) },
         )
     }
 }

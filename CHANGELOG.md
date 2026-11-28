@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.45.79
+
+- Store: Shizuku/root silent updates, frozen apps stay frozen (`--skip-enable`), Network blocks then restores per-app rules during updates.
+- Fit: Health Connect hub for Google Fit/Health, Garmin Connect, Samsung Health and Huawei Health.
+- Keyboard: above the nav bar; accent color, size, key height and fonts; real swipe.
+- Virtual apps keep Rondo icons with an icon pack; labels drop a Telos prefix; search still matches “telos”.
+- Aether top and bottom bars use opaque `surfaceContainer`.
+
+## 1.45.78
+
+- Store uses Shizuku/root for silent updates when they are authorized, even if the installer setting is Session. Frozen or disabled apps (for example Nova Video Player) are enabled before install. The extra confirmation is skipped when silent install is possible.
+
+## 1.45.77
+
+- App Ops reads ColorOS / Android 16+ `dumpsys appops` (`AppOps Service state:` and Uid Op State) and skips restriction history.
+- Store updates run concurrently; frozen FOSS apps thaw for install; Play unfreezes in bulk and waits before opening.
+- Freeze Desk lists Work, Dual and Private apps, freeze/unfreeze by user, and copies the Personal frozen list to other profiles.
+- Work/Dual/Private icons use the Personal icon pack and circular adaptive shape.
+- AGP 9.5.2, CameraX 1.7.0, nextlib 0.19.0, Robolectric 4.18.1. Gradle stays 9.9.1 (9.9.2 broke Aether).
+
+## 1.45.76
+
+- Route headset Play to the latest available allowed Telos Media session. Choose Music, Radio, TV, YouTube, YouTube Music, Video and Stremio independently. Video and Stremio start disabled.
+
+## 1.45.75
+
+- Fix Kotlin compilation of the Cyber-Tech changes in Music, Stremio and Video.
+- Include the ColorOS and Aether changes from the 1.45.74 build candidate.
+
+## 1.45.74 (build candidate)
+
+- Keep system-managed launcher scheduling on ColorOS-family devices during app switching and Recents.
+- Use the installed host icon as the Aether web shortcut fallback so the library builds without an application mipmap.
+
 ## 1.45.71
 
 - Rebuild every Android Tor native ABI with Rustls 0.23.46; verify binary and

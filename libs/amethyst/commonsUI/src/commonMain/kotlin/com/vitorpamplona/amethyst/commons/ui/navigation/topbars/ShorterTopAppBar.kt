@@ -23,6 +23,7 @@ package com.vitorpamplona.amethyst.commons.ui.navigation.topbars
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
@@ -44,15 +45,23 @@ fun ShorterTopAppBar(
     actions: @Composable RowScope.() -> Unit = {},
     expandedHeight: Dp = TopBarSize,
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
+    colors: TopAppBarColors? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-) = TopAppBar(
-    { LocalHostChrome.current?.heading?.invoke(title) ?: title() },
-    modifier,
-    navigationIcon,
-    actions,
-    expandedHeight,
-    windowInsets,
-    colors,
-    scrollBehavior,
-)
+) {
+    val barColors =
+        colors
+            ?: TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f),
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f),
+            )
+    TopAppBar(
+        { LocalHostChrome.current?.heading?.invoke(title) ?: title() },
+        modifier,
+        navigationIcon,
+        actions,
+        expandedHeight,
+        windowInsets,
+        barColors,
+        scrollBehavior,
+    )
+}

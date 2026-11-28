@@ -51,6 +51,7 @@ import com.vitorpamplona.amethyst.commons.model.Account
 import com.vitorpamplona.amethyst.commons.model.NoteState
 import com.vitorpamplona.amethyst.commons.model.UiSettings
 import com.vitorpamplona.amethyst.commons.model.cache.LocalCache
+import com.vitorpamplona.amethyst.commons.model.cache.observeNewEvents
 import com.vitorpamplona.amethyst.commons.model.cache.MemoryTrimmingService
 import com.vitorpamplona.amethyst.commons.model.nip03Timestamp.BitcoinExplorerEndpoint
 import com.vitorpamplona.amethyst.commons.model.nip03Timestamp.IncomingOtsEventVerifier
@@ -186,6 +187,7 @@ import com.vitorpamplona.amethyst.service.uploads.blossom.BlossomSyncForegroundS
 import com.vitorpamplona.amethyst.service.uploads.nip95.Nip95CacheFactory
 import com.vitorpamplona.amethyst.service.wot.TrustNetworkSyncWorker
 import com.vitorpamplona.amethyst.ui.resourceCacheInit
+import com.vitorpamplona.amethyst.ui.tor.TorBackend
 import com.vitorpamplona.amethyst.ui.tor.TorManager
 import com.vitorpamplona.amethyst.ui.tor.TorProgressNotifier
 import com.vitorpamplona.amethyst.ui.tor.TorService
@@ -394,7 +396,13 @@ class AppModules(
         UiSettingsState(uiPrefs.value, connManager.isMobileOrFalse, applicationIOScope)
     }
 
-    private val torService = TorService(appContext, applicationIOScope)
+    private val torService: TorBackend = com.vitorpamplona.amethyst.ui.tor.TorBackendBridge.provider?.invoke(applicationIOScope)
+        ?: run {
+            check(com.vitorpamplona.amethyst.ui.AetherHostBridge.createHostIntent == null) {
+                "Embedded Aether requires a host Tor backend"
+            }
+            TorService(appContext, applicationIOScope)
+        }
     val torManager = TorManager(torPrefs, torService, applicationIOScope)
 
     // Opt-in Tor startup-progress notification (TorSettings.progressNotification). Watches the

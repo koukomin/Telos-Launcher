@@ -17,7 +17,7 @@ internal class TelosAdbPairingDiscovery(
     private val onFound: (host: String, port: Int) -> Unit,
 ) {
     private val contextApp = context.applicationContext
-    private val nsd = contextApp.getSystemService(NsdManager::class.java)
+    private val nsd = contextApp.getSystemService(Context.NSD_SERVICE) as? NsdManager
     private var running = false
 
     private val listener = object : NsdManager.DiscoveryListener {
@@ -28,13 +28,16 @@ internal class TelosAdbPairingDiscovery(
         override fun onServiceLost(serviceInfo: NsdServiceInfo) = Unit
         override fun onServiceFound(serviceInfo: NsdServiceInfo) {
             if (!running) return
-            nsd.resolveService(serviceInfo, object : NsdManager.ResolveListener {
+            nsd?.resolveService(serviceInfo, object : NsdManager.ResolveListener {
                 override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = Unit
                 override fun onServiceResolved(resolved: NsdServiceInfo) {
                     if (!running) return
                     val host = resolved.host?.hostAddress ?: return
                     val address = resolved.host ?: return
-                    if (!address.isLoopbackAddress && java.net.NetworkInterface.getByInetAddress(address) == null) return
+                    val isLocal = address.isLoopbackAddress || address.isSiteLocalAddress || address.isAnyLocalAddress ||
+                            host == "127.0.0.1" || host.startsWith("192.168.") || host.startsWith("10.") || host.startsWith("172.") ||
+                            runCatching { java.net.NetworkInterface.getByInetAddress(address) != null }.getOrDefault(false)
+                    if (!isLocal) return
                     val port = resolved.port
                     if (port in 1..65535) onFound(host, port)
                 }
@@ -46,13 +49,13 @@ internal class TelosAdbPairingDiscovery(
         if (running) return
         if (Build.VERSION.SDK_INT >= 37 && contextApp.checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") != android.content.pm.PackageManager.PERMISSION_GRANTED) return
         running = true
-        runCatching { nsd.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener) }
+        runCatching { nsd?.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener) }
     }
 
     fun stop() {
         if (!running) return
         running = false
-        runCatching { nsd.stopServiceDiscovery(listener) }
+        runCatching { nsd?.stopServiceDiscovery(listener) }
     }
 
     companion object {

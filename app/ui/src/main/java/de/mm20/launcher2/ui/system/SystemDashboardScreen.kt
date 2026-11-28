@@ -388,32 +388,6 @@ fun SystemDashboardScreen(initialTab: String = "") {
                         )
                     }
                 }
-                item {
-                    GlassCard {
-                        Text(stringResource(I18nR.string.telos_system_network), style = MaterialTheme.typography.titleMedium)
-                        val vpnOn = netState is NetState.On
-                        Text(
-                            stringResource(I18nR.string.net_hub_title) + " · " + stringResource(
-                                if (vpnOn) I18nR.string.net_hub_state_on else I18nR.string.net_hub_state_off,
-                            ),
-                            color = if (vpnOn) scheme.primary else scheme.onSurfaceVariant,
-                        )
-                        Text("${stringResource(I18nR.string.net_hub_stat_dns)} ${dnsServer.name}")
-                        Text("${stringResource(I18nR.string.net_hub_stat_blocked_dns)} ${netStats.dnsBlocked}  ·  ${stringResource(I18nR.string.net_hub_stat_blocked_conn)} ${netStats.connectionsBlocked}")
-                        Text("SSID: ${wifiSsid ?: "—"}")
-                        ips.forEach { Text(it) }
-                        Text(
-                            stringResource(I18nR.string.telos_system_saved_wifi),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                        )
-                        FilledTonalButton(onClick = {
-                            backStack.add(de.mm20.launcher2.ui.network.NetworkSettingsRoute)
-                        }) {
-                            Text(stringResource(I18nR.string.telos_system_reveal_wifi))
-                        }
-                    }
-                }
                 item { SystemToolsSection() }
                 item { TelosCyberSectionLabel(stringResource(I18nR.string.telos_system_processes), accent = TelosCyber.NeonOrange) }
                 items(processes.take(40), key = { it.pid }) { p ->

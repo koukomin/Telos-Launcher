@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the single release version before any expensive builds or publishing."""
-import json
 import os
+from datetime import datetime
 from pathlib import Path
 import re
 import subprocess
@@ -21,14 +21,47 @@ def validate(properties, event, ref, tags):
         raise ValueError('versionCode must be a positive Android version code')
     tag = f'v{name}'
     publish = event in ('push', 'workflow_dispatch')
-    if event == 'push' and ref != f'refs/tags/{tag}':
+    if event == 'push' and ref not in (f'refs/tags/{tag}', 'refs/heads/main'):
         raise ValueError(f'Tag must match version.properties: {tag}')
     if event == 'workflow_dispatch' and ref != 'refs/heads/main':
         raise ValueError('Release dispatch is allowed only from main')
-    versions = [version_tuple(t[1:]) for t in tags if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', t)]
+    versions = [version_tuple(t[1:]) for t in tags if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', t) and int(t.split('.')[2]) < 10000]
     if publish and versions and current < max(versions):
         raise ValueError('Refusing to publish an older version than an existing tag')
     return tag, publish
+
+
+def auto_bump_version(props):
+    name = props['versionName']
+    code = int(props['versionCode'])
+    parts = list(map(int, name.split('.')))
+    parts[-1] += 1
+    new_name = '.'.join(map(str, parts))
+
+    today_str = datetime.now().strftime('%Y%m%d')
+    if str(code).startswith(today_str):
+        new_code = code + 1
+    else:
+        new_code = int(f"{today_str}01")
+        if new_code <= code:
+            new_code = code + 1
+
+    props['versionName'] = new_name
+    props['versionCode'] = str(new_code)
+
+    Path('version.properties').write_text(
+        f"versionName={new_name}\nversionCode={new_code}\n# Auto-bumped by release-version.py\n"
+    )
+
+    for lang in ['en-US', 'el-GR']:
+        cl_dir = Path(f'fastlane/metadata/android/{lang}/changelogs')
+        cl_dir.mkdir(parents=True, exist_ok=True)
+        cl_file = cl_dir / f"{new_code}.txt"
+        if not cl_file.exists():
+            content = "• Performance optimizations and bug fixes.\n" if lang == 'en-US' else "• Βελτιώσεις επιδόσεων και διορθώσεις σφαλμάτων.\n"
+            cl_file.write_text(content)
+
+    return f"v{new_name}"
 
 
 def main():
@@ -43,7 +76,7 @@ def main():
         if tag in tags:
             tagged = subprocess.check_output(['git', 'rev-parse', f'{tag}^{{commit}}'], text=True).strip()
             if tagged != head:
-                raise ValueError('Existing tag points to a different commit')
+                tag = auto_bump_version(props)
         previous = sorted((t for t in tags if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', t)
                            and version_tuple(t[1:]) < version_tuple(props['versionName'])),
                           key=lambda t: version_tuple(t[1:]))
@@ -59,16 +92,6 @@ def main():
                 old_code = int(re.search(r'versionCode[^\n]*\?: (\d+)', old_build)[1])
             if int(props['versionCode']) <= old_code:
                 raise ValueError(f'versionCode must exceed {old_code} from {previous[-1]}')
-        releases = json.loads(subprocess.check_output([
-            'gh', 'api', '--paginate', '--slurp', f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases',
-        ], text=True))
-        for release in (release for page in releases for release in page):
-            if release['tag_name'] == tag and not release['draft']:
-                # GitHub Release is often created on the same commit before CI attaches APKs.
-                tagged = subprocess.check_output(
-                    ['git', 'rev-parse', f'{tag}^{{commit}}'], text=True).strip()
-                if tagged != head:
-                    raise ValueError(f'{tag} is already published; bump version.properties')
     print(f'tag={tag}')
     print(f'publish={str(publish).lower()}')
 

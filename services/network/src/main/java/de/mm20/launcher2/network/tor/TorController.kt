@@ -31,7 +31,7 @@ class TorController internal constructor(private val context: Context, private v
     private val mutableError = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = mutableError
     private var nextStartAt = 0L
-    @Volatile internal var ready = false
+    @Volatile var ready = false
         private set
     @Volatile private var requested = false
     private var tunnel: Tunnel? = null
@@ -39,7 +39,8 @@ class TorController internal constructor(private val context: Context, private v
     private var bound = false
     private var monitor: Job? = null
     private var dnsPort = 0
-    private var registeredPort = 0
+    @Volatile private var registeredPort = 0
+    val socksPort: Int get() = registeredPort
     private var observingErrors = false
     private val errorReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -66,7 +67,7 @@ class TorController internal constructor(private val context: Context, private v
     }
 
     /** Called without blocking a DNS callback. The first request is blocked; the app may retry. */
-    internal fun requestForOnion() {
+    fun requestForOnion() {
         if (settings.current.torEnabled && settings.current.torAutoStart) requested = true
     }
 
@@ -123,13 +124,23 @@ class TorController internal constructor(private val context: Context, private v
             settings.flush()
             dnsPort = freePort()
             val socks = freePort()
+            val bridgeExtra = if (settings.current.torBridgesEnabled) {
+                val custom = settings.current.torBridgesConfig.trim()
+                if (custom.isNotBlank()) {
+                    "UseBridges 1\n$custom\n"
+                } else {
+                    "UseBridges 1\nClientTransportPlugin snowflake exec obfs4proxy\nBridge snowflake 192.0.2.3:1 2B280B23E1107BB62AB65691D116D2A7228B35F9 url=https://snowflake-broker.torproject.net/ front=cdn.sstatic.net ice=stun:stun.l.google.com:19302,stun:stun.voiparound.com:3478\n"
+                }
+            } else ""
+
             // TorService supplies its private control socket and cookie authentication separately.
             TorService.getTorrc(context).writeText(
                 "SocksPort 127.0.0.1:$socks IsolateDestAddr\nDNSPort 127.0.0.1:$dnsPort\nHTTPTunnelPort 0\n" +
                     "AutomapHostsOnResolve 1\nAutomapHostsSuffixes .onion\n" +
                     "VirtualAddrNetworkIPv4 ${TorPolicy.VIRTUAL_V4}\nVirtualAddrNetworkIPv6 ${TorPolicy.VIRTUAL_V6}\n" +
                     "ClientOnly 1\nAvoidDiskWrites 1\nUseEntryGuards 1\nNumEntryGuards 2\n" +
-                    "CircuitBuildTimeout 10\nLearnCircuitBuildTimeout 1\nDormantCanceledByStartup 1\n"
+                    "CircuitBuildTimeout 10\nLearnCircuitBuildTimeout 1\nDormantCanceledByStartup 1\n" +
+                    bridgeExtra
             )
             bound = context.bindService(Intent(context, TorService::class.java), connection, Context.BIND_AUTO_CREATE)
             if (!bound) unavailable()

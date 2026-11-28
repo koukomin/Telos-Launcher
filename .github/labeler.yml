@@ -1,0 +1,26 @@
+UI:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'app/ui/**/*'
+Core:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'core/**/*'
+Services:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'services/**/*'
+Data:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'data/**/*'
+CI:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**/*'
+          - 'tools/**/*'
+Dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'gradle/libs.versions.toml'
+          - '**/*.gradle.kts'

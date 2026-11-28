@@ -34,6 +34,13 @@ data class GridSettings(
 class UiSettings internal constructor(
     private val launcherDataStore: LauncherDataStore,
 ) {
+    val iridescentBordersEnabled
+        get() = launcherDataStore.data.map { it.ui.iridescentBordersEnabled }.distinctUntilChanged()
+
+    fun setIridescentBordersEnabled(enabled: Boolean) {
+        launcherDataStore.update { it.copy(ui = it.ui.copy(iridescentBordersEnabled = enabled)) }
+    }
+
     val favoritesEnabled
         get() = launcherDataStore.data.map { it.favorites.favoritesEnabled || it.home.homeScreenDock }
 

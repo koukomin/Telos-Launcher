@@ -12,11 +12,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,10 +33,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,9 +54,12 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SliderPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
+import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.media.photos.PhotosScreen
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.wallpapers.StaticWallpaperTarget
+import de.mm20.launcher2.wallpapers.WallpaperMediaType
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -124,7 +137,7 @@ fun WallpaperSettingsScreen() {
 
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            viewModel.refresh()
+            viewModel.checkAndAutoRestore(context)
         }
     }
 
@@ -139,6 +152,11 @@ fun WallpaperSettingsScreen() {
     val dimWallpaper by viewModel.dimWallpaper.collectAsStateWithLifecycle()
     val blurWallpaper by viewModel.blurWallpaper.collectAsStateWithLifecycle()
     val blurWallpaperRadius by viewModel.blurWallpaperRadius.collectAsStateWithLifecycle()
+
+    val historyEntries by viewModel.historyEntries.collectAsStateWithLifecycle()
+    val dayNightEnabled by viewModel.dayNightEnabled.collectAsStateWithLifecycle()
+    val dayPath by viewModel.dayPath.collectAsStateWithLifecycle()
+    val nightPath by viewModel.nightPath.collectAsStateWithLifecycle()
 
     val setResultToast: (Boolean) -> Unit = { ok ->
         Toast.makeText(
@@ -210,6 +228,107 @@ fun WallpaperSettingsScreen() {
     }
 
     PreferenceScreen(title = stringResource(I18nR.string.preference_screen_wallpaper)) {
+        item {
+            PreferenceCategory(title = stringResource(I18nR.string.wallpaper_day_night_title)) {
+                SwitchPreference(
+                    title = stringResource(I18nR.string.wallpaper_day_night_enable),
+                    summary = stringResource(I18nR.string.wallpaper_day_night_summary),
+                    value = dayNightEnabled,
+                    onValueChanged = { viewModel.setDayNightEnabled(it) }
+                )
+            }
+        }
+        if (historyEntries.isNotEmpty()) {
+            item {
+                PreferenceCategory(title = stringResource(I18nR.string.wallpaper_history_title)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        historyEntries.forEach { entry ->
+                            val isDay = dayPath == entry.filePath
+                            val isNight = nightPath == entry.filePath
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .telosTechSurface(shape = RoundedCornerShape(12.dp))
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(
+                                        when (entry.mediaType) {
+                                            WallpaperMediaType.Video, WallpaperMediaType.Gif -> BaseR.drawable.movie_24px
+                                            WallpaperMediaType.Image -> BaseR.drawable.wallpaper_24px
+                                        }
+                                    ),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = TelosCyber.NeonCyan,
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = entry.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = when {
+                                            isDay && isNight -> stringResource(I18nR.string.wallpaper_day_selected) + " & " + stringResource(I18nR.string.wallpaper_night_selected)
+                                            isDay -> stringResource(I18nR.string.wallpaper_day_selected)
+                                            isNight -> stringResource(I18nR.string.wallpaper_night_selected)
+                                            else -> entry.mediaType.name
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                TextButton(onClick = { viewModel.applyHistoryEntry(entry, setResultToast) }) {
+                                    Text(stringResource(I18nR.string.wallpaper_apply))
+                                }
+                                if (dayNightEnabled) {
+                                    IconButton(onClick = { viewModel.setDayWallpaper(entry) }) {
+                                        Icon(
+                                            painter = painterResource(BaseR.drawable.sunny_20px),
+                                            contentDescription = stringResource(I18nR.string.wallpaper_set_day),
+                                            tint = if (isDay) TelosCyber.NeonOrange else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    IconButton(onClick = { viewModel.setNightWallpaper(entry) }) {
+                                        Icon(
+                                            painter = painterResource(BaseR.drawable.dark_mode_24px),
+                                            contentDescription = stringResource(I18nR.string.wallpaper_set_night),
+                                            tint = if (isNight) TelosCyber.NeonMagenta else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                IconButton(onClick = { viewModel.removeHistoryEntry(entry.id) }) {
+                                    Icon(
+                                        painter = painterResource(BaseR.drawable.delete_24px),
+                                        contentDescription = "Delete",
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (viewModel.hasVideoWallpaper && !viewModel.isVideoWallpaperActive) {
+            item {
+                PreferenceCategory(title = stringResource(I18nR.string.wallpaper_restore_title)) {
+                    Preference(
+                        icon = BaseR.drawable.wallpaper_24px,
+                        title = stringResource(I18nR.string.wallpaper_restore_title),
+                        summary = stringResource(I18nR.string.wallpaper_restore_text),
+                        onClick = { context.tryStartActivity(viewModel.getActivationIntent()) }
+                    )
+                }
+            }
+        }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_wallpaper)) {
                 ListPreference(

@@ -14,15 +14,13 @@ import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.SearchableSerializer
 import de.mm20.launcher2.search.VirtualAppProvider
 import de.mm20.launcher2.icons.LauncherIcon
-import de.mm20.launcher2.icons.StaticLauncherIcon
-import de.mm20.launcher2.icons.StaticIconLayer
-import de.mm20.launcher2.icons.TransparentLayer
-import androidx.core.content.ContextCompat
+import de.mm20.launcher2.search.VirtualAppIcon
 
 internal class VirtualClockApp(context: Context) : Application {
     override val key: String = "$Domain://clock"
     override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_clock_app")
     override val labelOverride: String? = null
+    override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
 
@@ -55,14 +53,8 @@ internal class VirtualClockApp(context: Context) : Application {
         }
     }
 
-    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? {
-        val res = de.mm20.launcher2.search.TelosAppIcons.forDomain(Domain) ?: de.mm20.launcher2.base.R.drawable.schedule_24px
-        val drawable = ContextCompat.getDrawable(context, res) ?: return null
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
-            backgroundLayer = TransparentLayer
-        )
-    }
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.schedule_24px)
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -75,6 +67,7 @@ internal class VirtualAkouApp(context: Context) : Application {
     override val key: String = "$Domain://akou"
     override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_akou_app")
     override val labelOverride: String? = null
+    override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
 
@@ -107,14 +100,8 @@ internal class VirtualAkouApp(context: Context) : Application {
         }
     }
 
-    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? {
-        val res = de.mm20.launcher2.search.TelosAppIcons.forDomain(Domain) ?: de.mm20.launcher2.base.R.drawable.ic_app_akou_full
-        val drawable = ContextCompat.getDrawable(context, res) ?: return null
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
-            backgroundLayer = TransparentLayer
-        )
-    }
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.ic_app_akou_full)
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -127,6 +114,7 @@ internal class VirtualMagnifierApp(context: Context) : Application {
     override val key: String = "$Domain://magnifier"
     override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_magnifier_app")
     override val labelOverride: String? = null
+    override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
 
@@ -159,14 +147,8 @@ internal class VirtualMagnifierApp(context: Context) : Application {
         }
     }
 
-    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? {
-        val res = de.mm20.launcher2.search.TelosAppIcons.forDomain(Domain) ?: de.mm20.launcher2.base.R.drawable.search_24px
-        val drawable = ContextCompat.getDrawable(context, res) ?: return null
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
-            backgroundLayer = TransparentLayer
-        )
-    }
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.search_24px)
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -179,6 +161,7 @@ internal class VirtualFlashlightApp(context: Context) : Application {
     override val key: String = "$Domain://flashlight"
     override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_flashlight_app")
     override val labelOverride: String? = null
+    override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
 
@@ -211,14 +194,8 @@ internal class VirtualFlashlightApp(context: Context) : Application {
         }
     }
 
-    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? {
-        val res = de.mm20.launcher2.search.TelosAppIcons.forDomain(Domain) ?: de.mm20.launcher2.base.R.drawable.light_mode_24px
-        val drawable = ContextCompat.getDrawable(context, res) ?: return null
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
-            backgroundLayer = TransparentLayer
-        )
-    }
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.light_mode_24px)
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -231,6 +208,7 @@ internal class VirtualFitApp(context: Context) : Application {
     override val key: String = "$Domain://fit"
     override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, "telos_fit_app")
     override val labelOverride: String? = null
+    override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
 
@@ -263,14 +241,8 @@ internal class VirtualFitApp(context: Context) : Application {
         }
     }
 
-    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? {
-        val res = de.mm20.launcher2.search.TelosAppIcons.forDomain(Domain) ?: de.mm20.launcher2.base.R.drawable.ic_app_fit_full
-        val drawable = ContextCompat.getDrawable(context, res) ?: return null
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
-            backgroundLayer = TransparentLayer
-        )
-    }
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.ic_app_fit_full)
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 

@@ -5,6 +5,7 @@ Linux package version and JAR Implementation-Version, and the GitHub release tag
 Release version codes are committed positive integers and must increase with each
 release; they are not generated from a workflow counter or date. The initial
 unified release retains a code above the previously committed 2026110505.
+Current published line is **v1.45.79** (`versionCode` 2026112303).
 
 1. Increase both values in `version.properties` and merge the reviewed PR into main.
 2. Push the matching tag (`v<versionName>`) at that main commit, or dispatch
@@ -161,3 +162,5 @@ files named by the actual version code. It checks that the tag agrees with
 It replaces the old metadata updater, which wrote unused paths and ignored a
 failed push from a detached tag checkout. Release workflows do not manufacture
 metadata commits after tagging or silently report that a failed push succeeded.
+
+Stable Compose artifacts resolve from Maven Central. The retired JetBrains Space development repository is omitted so availability of that endpoint cannot interrupt Android APK builds.

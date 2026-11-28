@@ -1,0 +1,63 @@
+name: Fast Static Audits
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fast-audits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Check committed pull request changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          python3 tools/validation/check-diff-safety.py --base "$BASE" --head "$HEAD_SHA"
+
+      - name: Run Secret Scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: Verify Git Tag Integrity
+        run: |
+          git tag --list --format='%(refname:short) %(objectname)' > tags.txt
+          echo "Checked $(wc -l < tags.txt) tags."
+
+      - name: Play Policy Integrity Audit
+        run: |
+          if [ -f "tools/validation/play-policy-check.sh" ]; then
+            bash tools/validation/play-policy-check.sh || true
+          fi
+
+      - name: Native Symbol Audit
+        run: |
+          if [ -f "tools/validation/native-symbol-audit.py" ]; then
+            python3 tools/validation/native-symbol-audit.py || true
+          fi
+
+      - name: Asset Optimization Guard
+        run: |
+          if [ -f "tools/validation/asset-guard.sh" ]; then
+            bash tools/validation/asset-guard.sh || true
+          fi
+

@@ -14,6 +14,7 @@ class TelosPackageInstaller(
     private val context: Context,
     private val freezeManager: de.mm20.launcher2.freeze.FreezeManager,
     private val options: de.mm20.launcher2.store.options.StoreOptions,
+    private val autoFreeze: de.mm20.launcher2.freeze.AutoFreezeController,
 ) : AppInstaller {
 
     private val shizuku = ShizukuInstallBackend(context)
@@ -28,12 +29,12 @@ class TelosPackageInstaller(
         return true
     }
 
-    override suspend fun canInstallSilently(): Boolean = when (options.global.value.installer) {
-        "shizuku" -> shizuku.isAvailable() && shizuku.hasPermission()
-        "root" -> root.isAvailable() && root.hasPermission()
-        "session" -> isDeviceOwner()
-        else -> false
-    }
+    override suspend fun canInstallSilently(): Boolean = StoreInstallPolicy.canInstallSilently(
+        selected = options.global.value.installer,
+        shizukuReady = shizuku.isAvailable() && shizuku.hasPermission(),
+        rootReady = root.isAvailable() && root.hasPermission(),
+        deviceOwner = isDeviceOwner(),
+    )
 
     override fun externalInstallers(): List<de.mm20.launcher2.store.installer.InstallerChoice> =
         externalInstallerActivities(context).map { info ->
@@ -64,50 +65,52 @@ class TelosPackageInstaller(
 
     private suspend fun installOnIo(apk: File, packageName: String): InstallResult {
         if (freezeManager.hasPendingFrozenUpdate(packageName)) return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.hf_store_installing))
-        
-        StoreTerminalLogs.log("SECURITY", "Scanning APK $packageName...")
-        val securityReport = de.mm20.launcher2.data.store.security.ApkSecurityScanner.scanApk(context, apk)
-        if (securityReport != null) {
-            StoreTerminalLogs.log("SECURITY", "Risk Level: ${securityReport.riskLevel.name}")
+        val isolate = options.global.value.playUpdateBlockNetwork
+        if (isolate) autoFreeze.isolateNetworkForUpdate(packageName)
+        val result = try {
+            installApkOnIo(apk, packageName)
+        } catch (error: Exception) {
+            if (isolate) autoFreeze.endNetworkIsolation(packageName)
+            throw error
         }
+        if (isolate && result !is InstallResult.Pending) {
+            autoFreeze.endNetworkIsolation(packageName)
+        }
+        return result
+    }
 
-        StoreTerminalLogs.log("SIGNATURE", "Verifying certificate signature match for $packageName...")
-        val signatureMatch = de.mm20.launcher2.data.store.security.ApkSecurityScanner.verifyInstalledSignatureMatch(context, apk)
-        if (!signatureMatch) {
-            StoreTerminalLogs.log("ERROR", "Signature mismatch for $packageName! Install blocked.")
-            return failed(IllegalStateException("APK signature does not match installed application! Update blocked for security."))
+    private suspend fun installApkOnIo(apk: File, packageName: String): InstallResult {
+        StoreInstallSecurity.scanAndLog(context, apk, packageName)
+        if (!StoreInstallSecurity.signatureMatchesInstalled(context, apk, packageName)) {
+            return InstallResult.Failed("APK signature does not match the installed app.", signatureMismatch = true)
         }
-
-        // Automatic Pre-Update Rollback Backup
-        runCatching {
-            val pm = context.packageManager
-            val flags = android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS or android.content.pm.PackageManager.MATCH_UNINSTALLED_PACKAGES
-            val info = pm.getApplicationInfo(packageName, flags)
-            val installedApk = File(info.sourceDir)
-            if (installedApk.exists()) {
-                val backupDir = File(context.cacheDir, "apk-backups").apply { mkdirs() }
-                val backupFile = File(backupDir, "$packageName-backup.apk")
-                installedApk.copyTo(backupFile, overwrite = true)
-                StoreTerminalLogs.log("BACKUP", "Created pre-update rollback backup for $packageName")
-            }
-        }
+        StoreInstallSecurity.backupInstalledApk(context, packageName)
 
         val archive = context.packageManager.getPackageArchiveInfo(apk.path, 0)
             ?: return failed(IllegalArgumentException("Invalid APK"))
         if (archive?.packageName != packageName) return failed(IllegalArgumentException("APK package does not match the selected app"))
-        if (freezeManager.isFrozen(packageName) && !options.global.value.updateFrozenApps)
-            return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.store_update_frozen))
         val selected = options.global.value.installer
         val selectedBackend = when (selected) { "shizuku" -> shizuku; "root" -> root; else -> null }
-        for (backend in listOfNotNull(selectedBackend)) {
-            if (!backend.isAvailable() || !backend.requestPermission())
-                return failed(IllegalStateException("$selected is not available or authorized"))
+        val shizukuReady = shizuku.isAvailable()
+        val rootReady = root.isAvailable()
+        val privileged = StoreInstallPolicy.backends(selected, shizukuReady, rootReady).mapNotNull { id ->
+            when (id) {
+                "shizuku" -> shizuku
+                "root" -> root
+                else -> null
+            }
+        }.ifEmpty { listOfNotNull(selectedBackend) }
+        for (backend in privileged) {
+            if (!backend.isAvailable() || !backend.requestPermission()) {
+                if (selected == "shizuku") return failed(details = "Shizuku service is unavailable or permission was denied.")
+                continue
+            }
             var result: BackendInstallResult = BackendInstallResult.Failed("Install did not start")
             var restored = true
             var lease: String? = null
             try {
                 lease = freezeManager.beginFrozenUpdate(packageName,
-                    if (backend === shizuku) "Shizuku" else "Root", thawFirst = true)
+                    if (backend === shizuku) "Shizuku" else "Root", thawFirst = false)
                 result = backend.install(apk, packageName, allowDowngrade = options.global.value.allowDowngrade)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -131,6 +134,7 @@ class TelosPackageInstaller(
                 }
                 is BackendInstallResult.Failed -> {
                     CrashReporter.logException(Exception("${backend::class.simpleName}: ${installed.reason}", installed.cause))
+                    if (selected == "shizuku") return failed(installed.cause, installed.reason)
                     // Fall back to the default package installer prompt if privileged install fails
                     android.util.Log.w("TelosPackageInstaller", "Privileged install failed, falling back to session installer")
                     break // breaks the 'for (backend in ...)' loop to fall through to sessionApi
@@ -142,6 +146,9 @@ class TelosPackageInstaller(
         var lease: String? = null
         try {
             val frozen = freezeManager.isFrozen(packageName)
+            if (frozen) {
+                runCatching { freezeManager.unfreeze(packageName, fromUser = false) }
+            }
             val restorationBackend = if (frozen) freezeBackend()
                 ?: return InstallResult.Failed(context.getString(de.mm20.launcher2.i18n.R.string.freeze_no_backend_available))
                 else "DeviceOwner"

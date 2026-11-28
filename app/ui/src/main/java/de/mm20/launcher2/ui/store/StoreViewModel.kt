@@ -26,7 +26,6 @@ import de.mm20.launcher2.freeze.FreezeManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -38,12 +37,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import androidx.compose.runtime.Immutable
 
 /** Per-item state of an in-progress/finished [StoreViewModel.onAppActionClicked] call. */
 enum class StoreInstallUiState {
@@ -63,6 +61,7 @@ enum class StoreInstallUiState {
 enum class StoreFilter { All, Updates, Installed, NotInstalled, TrackOnly }
 
 /** An app of the list together with its settings, ready to show. */
+@Immutable
 data class StoreRow(
     val item: StoreItem,
     val options: ItemOptions,
@@ -71,6 +70,7 @@ data class StoreRow(
 )
 
 /** An installed app that could be added to the Store. */
+@Immutable
 data class InstalledCandidate(val packageName: String, val label: String)
 
 /**
@@ -272,7 +272,6 @@ class StoreViewModel : ViewModel(), KoinComponent {
         if (_checking.value) return
         viewModelScope.launch {
             _checking.value = true
-            // === TELOS_PENDING_REVIEW_START: uninstall_cleanup ===
             try {
                 val items = repository.getAll()
                 val opts = options.items.value
@@ -289,7 +288,6 @@ class StoreViewModel : ViewModel(), KoinComponent {
                     }
                 }
             } catch (_: Exception) {}
-            // === TELOS_PENDING_REVIEW_END: uninstall_cleanup ===
 
             val summary = try {
                 runCatching { updater.checkAll(background = false) }.getOrNull()
@@ -327,7 +325,6 @@ class StoreViewModel : ViewModel(), KoinComponent {
 
     val pendingUpdates = MutableStateFlow<List<StoreItem>>(emptyList())
     private val activeInstalls = mutableSetOf<String>()
-    private val updateBatchMutex = Mutex()
 
     fun updateAll() {
         requestUpdates(
@@ -340,12 +337,16 @@ class StoreViewModel : ViewModel(), KoinComponent {
 
     private fun requestUpdates(targets: List<StoreItem>) {
         if (targets.isEmpty()) return
-        if (targets.any {
+        viewModelScope.launch {
+            val silent = runCatching { appInstaller.canInstallSilently() }.getOrDefault(false)
+            val needsConsent = !silent && targets.any {
                 !it.isTelosLauncher(context.packageName) &&
                     !(options.item(it.id).autoUpdate ?: global.value.autoInstall)
-            }) {
-            pendingUpdates.value = targets
-        } else performUpdates(targets)
+            }
+            if (needsConsent) {
+                pendingUpdates.value = mergePendingStoreUpdates(pendingUpdates.value, targets)
+            } else performUpdates(targets)
+        }
     }
 
     fun confirmUpdates(automatic: Boolean) {
@@ -358,30 +359,23 @@ class StoreViewModel : ViewModel(), KoinComponent {
 
     fun dismissUpdates() { pendingUpdates.value = emptyList() }
     private fun performUpdates(targets: List<StoreItem>) {
+        if (targets.isEmpty()) return
         viewModelScope.launch {
-            updateBatchMutex.withLock {
-                val (launcher, otherApps) = targets
-                    .sortedWith(storeBulkUpdateOrder(context.packageName))
-                    .partition { it.isTelosLauncher(context.packageName) }
-                if (global.value.parallelUpdates) {
-                    otherApps.chunked(MAX_PARALLEL_UPDATE_INSTALLS).forEach { batch ->
-                        coroutineScope {
-                            batch.map { item -> async { installForBatch(item) } }.awaitAll()
-                        }
-                    }
-                } else {
-                    otherApps.forEach { installForBatch(it) }
-                }
-                launcher.forEach { installForBatch(it) }
+            val (launcher, otherApps) = targets
+                .sortedWith(storeBulkUpdateOrder(context.packageName))
+                .partition { it.isTelosLauncher(context.packageName) }
+            coroutineScope {
+                otherApps.forEach { item -> launch { installForBatch(item, targets.size == 1) } }
             }
+            launcher.forEach { installForBatch(it, targets.size == 1) }
         }
     }
 
-    private suspend fun installForBatch(item: StoreItem) = coroutineScope {
+    private suspend fun installForBatch(item: StoreItem, openSourceOnMismatch: Boolean) = coroutineScope {
         val completion = async(start = CoroutineStart.UNDISPATCHED) {
             de.mm20.launcher2.store.installer.InstallEvents.events.first { it.packageName == item.packageName }
         }
-        installNow(item)
+        installNow(item, openSourceOnMismatch)
         if (_installStates.value[item.id] == StoreInstallUiState.Installing) {
             completion.await()
         } else {
@@ -416,7 +410,7 @@ class StoreViewModel : ViewModel(), KoinComponent {
         else viewModelScope.launch { installNow(item) }
     }
 
-    private suspend fun installNow(item: StoreItem) {
+    private suspend fun installNow(item: StoreItem, openSourceOnMismatch: Boolean = true) {
         if (!activeInstalls.add(item.id)) return
         try {
         setState(item.id, StoreInstallUiState.Downloading)
@@ -433,11 +427,31 @@ class StoreViewModel : ViewModel(), KoinComponent {
             is StoreAction.Installing -> setState(item.id, StoreInstallUiState.Installing)
             is StoreAction.LaunchedPlayStore -> setState(item.id, StoreInstallUiState.Idle)
             is StoreAction.Failed -> {
+                if (action.signatureMismatch && openSourceOnMismatch && openInstallingStore(item.packageName)) {
+                    setState(item.id, StoreInstallUiState.Idle)
+                    return
+                }
                 setState(item.id, StoreInstallUiState.Failed)
                 _installationError.value = "${item.displayName}: ${action.reason}"
             }
         }
         } finally { activeInstalls.remove(item.id) }
+    }
+
+    private suspend fun openInstallingStore(packageName: String): Boolean {
+        val installer = installedBy(context, packageName) ?: return false
+        if (installer == context.packageName || installer == packageName) return false
+        val preferred = context.packageManager.getLaunchIntentForPackage(installer)?.component
+        return freezeManager.launchThawed(installer, android.os.Process.myUserHandle(), preferred) { component ->
+            val details = android.content.Intent(android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse("market://details").buildUpon().appendQueryParameter("id", packageName).build())
+                .setPackage(installer).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(details) }.isSuccess ||
+                runCatching {
+                    context.startActivity(android.content.Intent.makeMainActivity(component)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.isSuccess
+        }
     }
 
     fun uninstall(item: StoreItem) = actionHandler.uninstall(item.packageName)
@@ -613,7 +627,6 @@ class StoreViewModel : ViewModel(), KoinComponent {
                         updateAvailable = PlayStoreInventory.updateAvailable(app.versionName, listing),
                     )
                     _playApps.value = updated.toList()
-                    delay(250)
                 }
             } finally {
                 playChecking.value = false
@@ -623,23 +636,42 @@ class StoreViewModel : ViewModel(), KoinComponent {
     }
 
     fun updatePlayApp(packageName: String) {
-        autoFreeze.pauseForPlayUpdates(
-            listOf(packageName),
-            blockNetwork = options.global.value.playUpdateBlockNetwork,
-        )
-        PlayStoreInventory.openPlayApp(context, packageName)
+        viewModelScope.launch {
+            autoFreeze.pauseForPlayUpdates(
+                listOf(packageName),
+                blockNetwork = options.global.value.playUpdateBlockNetwork,
+            )
+            waitUntilUnfrozen(listOf(packageName, PlayStoreInventory.PLAY_PACKAGE))
+            PlayStoreInventory.openPlayApp(context, packageName)
+        }
     }
 
     fun updateAllPlayApps() {
-        val pkgs = _playApps.value
-            .filter { it.updateAvailable == true || it.updateAvailable == null }
-            .map { it.packageName }
-        val thaw = pkgs.ifEmpty { _playApps.value.map { it.packageName } }
-        autoFreeze.pauseForPlayUpdates(
-            thaw,
-            blockNetwork = options.global.value.playUpdateBlockNetwork,
-        )
-        PlayStoreInventory.openPlayUpdates(context)
+        viewModelScope.launch {
+            val listed = _playApps.value.ifEmpty {
+                withContext(Dispatchers.IO) {
+                    PlayStoreInventory.installedFromPlay(context) { freezeManager.isFrozen(it) }
+                }.also { _playApps.value = it }
+            }
+            val thaw = listed.map { it.packageName }
+            autoFreeze.pauseForPlayUpdates(
+                thaw,
+                blockNetwork = options.global.value.playUpdateBlockNetwork,
+            )
+            waitUntilUnfrozen(thaw + PlayStoreInventory.PLAY_PACKAGE)
+            PlayStoreInventory.openPlayUpdates(context)
+        }
+    }
+
+    private suspend fun waitUntilUnfrozen(packages: Collection<String>) {
+        val deadline = System.currentTimeMillis() + PLAY_THAW_WAIT_MS
+        while (System.currentTimeMillis() < deadline) {
+            val stillFrozen = withContext(Dispatchers.IO) {
+                packages.filter { freezeManager.isFrozen(it) }
+            }
+            if (stillFrozen.isEmpty()) return
+            delay(200)
+        }
     }
 
     // ---- helpers ----
@@ -663,7 +695,7 @@ class StoreViewModel : ViewModel(), KoinComponent {
     }
 
     private companion object {
-        const val MAX_PARALLEL_UPDATE_INSTALLS = 3
+        const val PLAY_THAW_WAIT_MS = 20_000L
     }
 }
 
@@ -678,6 +710,11 @@ internal fun StoreItem.isTelosLauncher(launcherPackage: String): Boolean {
 internal fun storeBulkUpdateOrder(launcherPackage: String): Comparator<StoreItem> =
     compareBy<StoreItem> { it.isTelosLauncher(launcherPackage) }
         .thenBy { it.displayName.lowercase() }
+
+internal fun mergePendingStoreUpdates(
+    current: List<StoreItem>,
+    extra: List<StoreItem>,
+): List<StoreItem> = (current + extra).distinctBy { it.id }
 
 internal fun storeUpdateOrder(launcherPackage: String): Comparator<StoreRow> =
     compareByDescending<StoreRow> { it.updateAvailable && it.isTelosLauncher(launcherPackage) }

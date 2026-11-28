@@ -21,7 +21,6 @@ import androidx.core.content.getSystemService
 import de.mm20.launcher2.network.NetState
 import de.mm20.launcher2.network.NetworkEngine
 import de.mm20.launcher2.network.api.AppDirectory
-import de.mm20.launcher2.network.api.AppRule
 import de.mm20.launcher2.network.api.FirewallController
 import de.mm20.launcher2.preferences.freeze.FreezeSettings
 import kotlinx.coroutines.CoroutineScope
@@ -62,6 +61,7 @@ class AutoFreezeController internal constructor(
     private val networkEngine: NetworkEngine,
     private val usageStatsProvider: AppUsageStatsProvider,
 ) {
+    private val networkIsolation = FreezeNetworkIsolation(context, firewall, apps, networkEngine)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var idleJob: Job? = null
     private val screenCycle = java.util.concurrent.atomic.AtomicLong(0)
@@ -291,42 +291,42 @@ class AutoFreezeController internal constructor(
      * When [blockNetwork] is true and Telos Network VPN is on, those apps cannot use the internet
      * until the user opens them.
      */
-    fun pauseForPlayUpdates(
+    suspend fun pauseForPlayUpdates(
         packages: Collection<String>,
         durationMs: Long = PLAY_UPDATE_PAUSE_MS,
         blockNetwork: Boolean = false,
     ) {
-        scope.launch {
-            val vending = CompanionRules.PLAY_STORE
-            val playWasFrozen = freezeManager.isFrozen(vending)
-            if (playWasFrozen) freezeManager.unfreeze(vending, fromUser = false)
-            val thawed = packages.filter { freezeManager.isFrozen(it) }.toSet()
-            thawed.forEach { freezeManager.unfreeze(it, fromUser = false) }
-            val watch = thawed.ifEmpty { emptySet() }
-            val baselines = watch.associateWith { versionCode(it) }
-            val until = System.currentTimeMillis() + durationMs
-            val netBlocked = if (blockNetwork && networkEngine.state.value is NetState.On && watch.isNotEmpty()) {
-                applyPlayNetworkBlock(watch)
-            } else emptyMap()
-            settings.startPlayUpdatePause(
-                packages = watch,
-                untilMillis = until,
-                baselines = baselines,
-                netBlocked = netBlocked,
-                playStoreHeld = playWasFrozen,
-            )
-            val am = context.getSystemService<AlarmManager>()
-            val pi = PendingIntent.getBroadcast(
-                context,
-                1,
-                Intent(ACTION_PLAY_UPDATE_REFREEZE).setPackage(context.packageName),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            if (watch.isNotEmpty() || playWasFrozen) {
-                am?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + durationMs, pi)
-                notifyPlayUpdatePause(watch.size + if (playWasFrozen) 1 else 0, durationMs)
-                startPlayWatch(until)
-            }
+        val vending = CompanionRules.PLAY_STORE
+        val playWasFrozen = freezeManager.isFrozen(vending)
+        val thawed = packages.filter { freezeManager.isFrozen(it) }.toSet()
+        freezeManager.unfreeze(
+            (thawed + if (playWasFrozen) setOf(vending) else emptySet()).toList(),
+            fromUser = false,
+        )
+        val watch = thawed.ifEmpty { emptySet() }
+        val baselines = watch.associateWith { versionCode(it) }
+        val until = System.currentTimeMillis() + durationMs
+        val netBlocked = if (blockNetwork && networkEngine.state.value is NetState.On && watch.isNotEmpty()) {
+            networkIsolation.applyPlayNetworkBlock(watch)
+        } else emptyMap()
+        settings.startPlayUpdatePause(
+            packages = watch,
+            untilMillis = until,
+            baselines = baselines,
+            netBlocked = netBlocked,
+            playStoreHeld = playWasFrozen,
+        )
+        val am = context.getSystemService<AlarmManager>()
+        val pi = PendingIntent.getBroadcast(
+            context,
+            1,
+            Intent(ACTION_PLAY_UPDATE_REFREEZE).setPackage(context.packageName),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        if (watch.isNotEmpty() || playWasFrozen) {
+            am?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + durationMs, pi)
+            notifyPlayUpdatePause(watch.size + if (playWasFrozen) 1 else 0, durationMs)
+            startPlayWatch(until)
         }
     }
 
@@ -392,35 +392,22 @@ class AutoFreezeController internal constructor(
         }
     }
 
-    private suspend fun applyPlayNetworkBlock(packages: Set<String>): Map<String, Boolean> {
-        val result = HashMap<String, Boolean>()
-        for (pkg in packages) {
-            val appId = apps.byPackage(pkg)?.appId ?: runCatching {
-                context.packageManager.getApplicationInfo(pkg, 0).uid % 100000
-            }.getOrNull() ?: continue
-            val existing = firewall.appRules.value[appId] ?: AppRule(appId)
-            result[pkg] = existing.blockAll
-            if (!existing.blockAll) {
-                firewall.setAppRule(existing.copy(blockAll = true))
-            }
-        }
-        return result
-    }
+    suspend fun isolateNetworkForUpdate(packageName: String) =
+        networkIsolation.isolateNetworkForUpdate(packageName)
+
+    suspend fun endNetworkIsolation(packageName: String) =
+        networkIsolation.endNetworkIsolation(packageName)
+
+    suspend fun blockNetworkForPackages(packages: Collection<String>): Map<String, Boolean> =
+        networkIsolation.blockNetworkForPackages(packages)
+
+    suspend fun restoreNetworkForPackages(saved: Map<String, Boolean>) =
+        networkIsolation.restoreNetworkForPackages(saved)
 
     private suspend fun onUserOpenedApp(packageName: String) {
         val blocked = settings.playUpdateNetBlocked.first()
         val hadBlockAll = blocked[packageName] ?: return
-        if (!hadBlockAll) {
-            val appId = apps.byPackage(packageName)?.appId ?: runCatching {
-                context.packageManager.getApplicationInfo(packageName, 0).uid % 100000
-            }.getOrNull()
-            if (appId != null) {
-                val existing = firewall.appRules.value[appId]
-                if (existing != null && existing.blockAll) {
-                    firewall.setAppRule(existing.copy(blockAll = false))
-                }
-            }
-        }
+        networkIsolation.unblockIfWeBlocked(packageName, hadBlockAll)
         settings.clearPlayUpdateNetBlocked(listOf(packageName))
     }
 

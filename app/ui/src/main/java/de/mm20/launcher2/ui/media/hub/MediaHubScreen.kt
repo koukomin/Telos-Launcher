@@ -1,4 +1,18 @@
 package de.mm20.launcher2.ui.media.hub
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import de.mm20.launcher2.comms.media.HeadsetPlayback
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -19,7 +33,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -98,7 +111,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -223,10 +235,12 @@ fun MediaHubScreen(
     val musicVm: MusicViewModel = viewModel()
     val radioVm: RadioViewModel = viewModel()
     val tvVm: TvViewModel = viewModel()
-    // the mini player follows the players also while their space is not open
+    // the mini player follows the players also while their space is not open; pre-fetch feeds quietly in background
     LaunchedEffect(Unit) {
         runCatching { musicVm.connect(context) }
         runCatching { radioVm.initialize(context) }
+        runCatching { youtubeVm.loadHome(context, music = true, refresh = false) }
+        runCatching { youtubeVm.loadHome(context, music = false, refresh = false) }
     }
 
     var openMusicPlayer by remember { mutableStateOf(false) }
@@ -356,14 +370,35 @@ fun MediaHubScreen(
                         space = target.id
                     },
                 )
-                if (!wide) HubBottomBar(
-                    current = current,
-                    groupSpaces = groupSpaces,
-                    haze = hazeState,
-                    blurRadius = blurRadius,
-                    onSelect = { dest -> space = dest.id },
-                    modifier = Modifier.zIndex(1f),
-                )
+                if (!wide) {
+                    var showBottomBar by rememberSaveable { mutableStateOf(true) }
+                    Column(modifier = Modifier.zIndex(1f)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showBottomBar = !showBottomBar }
+                                .padding(vertical = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(40.dp)
+                                    .height(4.dp)
+                                    .clip(CircleShape)
+                                    .background(TelosCyber.NeonCyan.copy(alpha = 0.7f))
+                            )
+                        }
+                        AnimatedVisibility(visible = showBottomBar) {
+                            HubBottomBar(
+                                current = current,
+                                groupSpaces = groupSpaces,
+                                haze = hazeState,
+                                blurRadius = blurRadius,
+                                onSelect = { dest -> space = dest.id },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -383,6 +418,8 @@ private fun HubToolbar(
     blurRadius: Int,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var headsetSettings by rememberSaveable { mutableStateOf(false) }
+    if (headsetSettings) HeadsetSettingsDialog { headsetSettings = false }
     val t = MaterialTheme.transparency
     val glass = MaterialTheme.colorScheme.surface.copy(alpha = t.elevatedSurface)
     Column(Modifier.fillMaxWidth().hubGlass(haze, blurRadius, glass)) {
@@ -394,6 +431,10 @@ private fun HubToolbar(
             actions = actions,
             sourceMenu = {
                 androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
+                        onClick = { menu = false; headsetSettings = true },
+                    )
                     available.forEach { source ->
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(stringResource(source.label)) },
@@ -404,23 +445,6 @@ private fun HubToolbar(
                 }
             },
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            available.forEachIndexed { index, source ->
-                TelosTechPill(
-                    text = stringResource(source.label),
-                    isSelected = source == current,
-                    onClick = { onSelect(source) },
-                    accentColor = TelosCyber.accentFor(index),
-                    icon = painterResource(source.icon),
-                )
-            }
-        }
     }
 }
 
@@ -465,7 +489,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.Music)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.headphones_24px), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.headphones_24px),
+                        contentDescription = null,
+                        isSelected = current == MediaSpace.Music,
+                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text(stringResource(I18nR.string.au9_mediahub_space_music))
@@ -478,7 +509,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.Radio)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.ic_glyph_radio), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.ic_glyph_radio),
+                        contentDescription = null,
+                        isSelected = current == MediaSpace.Radio,
+                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonGreen,
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text(stringResource(I18nR.string.au9_mediahub_space_radio))
@@ -491,7 +529,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.YouTubeMusic)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.ic_glyph_youtube_music), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.ic_glyph_youtube_music),
+                        contentDescription = null,
+                        isSelected = current == MediaSpace.YouTubeMusic,
+                        accentColor = Color(0xFFFF1744),
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text("YT Music")
@@ -504,7 +549,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.Video)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.video_library_24px), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.video_library_24px),
+                        contentDescription = null,
+                        isSelected = false,
+                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta,
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text(stringResource(I18nR.string.telos_media_watch))
@@ -518,7 +570,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.Music)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.headphones_24px), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.headphones_24px),
+                        contentDescription = null,
+                        isSelected = false,
+                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text(stringResource(I18nR.string.telos_media_listen))
@@ -531,7 +590,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.Video)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.video_library_24px), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.video_library_24px),
+                        contentDescription = null,
+                        isSelected = current == MediaSpace.Video,
+                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta,
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text(stringResource(I18nR.string.au9_mediahub_space_video))
@@ -544,7 +610,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.YouTube)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.ic_glyph_youtube), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.ic_glyph_youtube),
+                        contentDescription = null,
+                        isSelected = current == MediaSpace.YouTube,
+                        accentColor = Color(0xFFFF1744),
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text("YouTube")
@@ -557,7 +630,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.Tv)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.tv_24px), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.tv_24px),
+                        contentDescription = null,
+                        isSelected = current == MediaSpace.Tv,
+                        accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonOrange,
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text(stringResource(I18nR.string.au12_tvui_space_tv))
@@ -570,7 +650,14 @@ private fun HubBottomBar(
                     onSelect(MediaSpace.Stremio)
                 },
                 icon = {
-                    Icon(painterResource(BaseR.drawable.theaters_24px), contentDescription = null, modifier = Modifier.size(22.dp))
+                    de.mm20.launcher2.ui.component.TelosCyberIcon(
+                        painter = painterResource(BaseR.drawable.theaters_24px),
+                        contentDescription = null,
+                        isSelected = current == MediaSpace.Stremio,
+                        accentColor = Color(0xFFD500F9),
+                        iconSize = 22.dp,
+                        showIndicator = false,
+                    )
                 },
                 label = {
                     Text("Stremio")
@@ -768,3 +855,76 @@ private fun HubMiniPlayer(
 @Suppress("UNUSED_PARAMETER")
 private fun Modifier.hubGlass(haze: de.mm20.launcher2.ui.component.VirtualAppBlur, blur: Int, color: Color): Modifier =
     this.frostedGlass(color)
+
+@Composable
+private fun HeadsetSettingsDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    var options by remember { mutableStateOf<HeadsetPlayback.Options?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(context) {
+        options = withContext(Dispatchers.IO) { HeadsetPlayback.load(context) }
+    }
+    val current = options ?: return
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        containerColor = virtualAppPopup(),
+        title = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(I18nR.string.telos_headset_playback_summary))
+                HeadsetOption(
+                    stringResource(I18nR.string.telos_headset_playback_enable),
+                    current.enabled,
+                    !saving,
+                ) { options = current.copy(enabled = it) }
+                HeadsetPlayback.Source.entries.forEach { source ->
+                    HeadsetOption(
+                        stringResource(MediaSpace.valueOf(source.name).label),
+                        source in current.sources,
+                        current.enabled && !saving,
+                    ) { checked ->
+                        options = current.copy(
+                            sources = if (checked) current.sources + source else current.sources - source,
+                        )
+                    }
+                }
+                if (failed) Text(stringResource(I18nR.string.telos_headset_playback_save_failed))
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !saving, onClick = {
+                saving = true
+                failed = false
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) { HeadsetPlayback.save(context, current) }
+                        onDismiss()
+                    } catch (_: java.io.IOException) {
+                        failed = true
+                    } finally {
+                        saving = false
+                    }
+                }
+            }) { Text(stringResource(android.R.string.ok)) }
+        },
+        dismissButton = {
+            TextButton(enabled = !saving, onClick = onDismiss) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun HeadsetOption(label: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
+        Text(label, Modifier.padding(start = 12.dp))
+    }
+}

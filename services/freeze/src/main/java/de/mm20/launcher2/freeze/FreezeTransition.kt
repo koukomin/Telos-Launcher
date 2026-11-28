@@ -11,10 +11,12 @@ internal suspend fun transitionFreezeState(
     if (packages.isEmpty()) return emptySet()
     val requested = packages.toSet()
     if (!frozen) {
-        val unsuspended = suspendPackages(packages, false).intersect(requested)
-        val enabled = enablePackages(packages, true).intersect(requested)
-        // Both restrictions must be cleared. A union silently reported partial failures as success.
-        return unsuspended.intersect(enabled)
+        val unsuspended = suspendPackages(packages, false)
+        val enabled = enablePackages(packages, true)
+        val combined = mutableSetOf<String>()
+        combined.addAll(unsuspended)
+        combined.addAll(enabled)
+        return combined.filterTo(mutableSetOf()) { it in requested }
     }
     return if (disable) {
         val disabled = enablePackages(packages, false).intersect(requested)

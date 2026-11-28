@@ -272,18 +272,19 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
             viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
                 val pkg = searchable.componentName.packageName
                 try {
-                    // Read persisted rules for this launch. A WhileSubscribed StateFlow without
-                    // collectors stays at its initial empty value and silently skips companions.
-                    val needsThaw =
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            searchable.isSuspended ||
-                                (searchable.user == android.os.Process.myUserHandle() &&
-                                    (freezeManager.isFrozen(pkg) ||
-                                        pkg in freezeSettings.companionEnabled.first()))
-                        }
-                    if (!needsThaw) {
+                    val currentUser = searchable.user == android.os.Process.myUserHandle()
+                    val userId = searchable.user.hashCode()
+                    val frozenNow = searchable.isSuspended ||
+                        freezeManager.needsLaunchThaw(pkg, if (currentUser) android.os.Process.myUid() / 100000 else userId)
+                    if (!frozenNow) {
                         if (searchable.launch(context, bundle)) reportUsage(searchable)
                         else favoritesService.reset(searchable)
+                        if (currentUser) {
+                            val companions = freezeSettings.companionEnabled.first()
+                            if (pkg in companions) {
+                                freezeManager.unfreezeCompanions(pkg, searchable.user.hashCode())
+                            }
+                        }
                         return@launch
                     }
                     freezeManager.unfreezeCompanions(pkg, searchable.user.hashCode())
@@ -375,7 +376,6 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
      * triggers (screen off, idle, battery saver - whichever the user has enabled) keep freezing it
      * going forward instead of this being a one-off action.
      */
-    // === TELOS_PENDING_REVIEW_START: multi_user_freeze ===
     fun freeze() {
         val searchable = searchable.value
         if (searchable is Application) {
@@ -421,24 +421,19 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
         }
     }
 
-    // === TELOS_PENDING_REVIEW_END: multi_user_freeze ===
 
-    // === TELOS_PENDING_REVIEW_START: sandbox_cloning_and_bridge ===
     fun cloneToSandbox(context: Context, workProfileUser: UserHandle) {
         val searchable = searchable.value
         if (searchable is Application) {
             viewModelScope.launch {
                 val success = AppCloner.cloneAppToWorkProfile(context, searchable, workProfileUser)
-                if (success) {
-                    Log.d("SmartFreeze", "Cloned successfully")
-                } else {
+                if (!success) {
                     Log.e("SmartFreeze", "Cloning failed")
                 }
             }
         }
     }
 
-    // === TELOS_PENDING_REVIEW_END: sandbox_cloning_and_bridge ===
 
     fun delete(context: Context) {
         val searchable = searchable.value ?: return
@@ -491,7 +486,6 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
                                     Toast.LENGTH_LONG,
                                 )
                                 .show()
-                            Log.d("requestUpdatedSearchable", "PermanentlyUnavailable", this.cause)
                         }
                     }
                 }

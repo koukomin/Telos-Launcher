@@ -37,12 +37,13 @@ data class WeatherSettingsData(
     val locationName: String? = null,
     val lastLocation: LatLon? = null,
     val lastUpdate: Long = 0L,
+    val ongoingNotificationEnabled: Boolean = true,
     val providerSettings: Map<String, ProviderSettings> = emptyMap(),
 )
 
 /** What the weather alerts watch for, see [WeatherSettings.alerts] */
 data class WeatherAlertConfig(
-    val enabled: Boolean = false,
+    val enabled: Boolean = true,
     val rain: Boolean = true,
     val rainProbability: Int = 70,
     val heavyRain: Boolean = true,
@@ -284,4 +285,36 @@ class WeatherSettings internal constructor(
     val timeFormat = launcherDataStore.data.map {
         it.locale.localeTimeFormat
     }.distinctUntilChanged()
+
+    val ongoingNotificationEnabled = launcherDataStore.data.map {
+        it.weather.weatherOngoingNotificationEnabled
+    }.distinctUntilChanged()
+
+    fun setOngoingNotificationEnabled(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(
+                weather = it.weather.copy(
+                    weatherOngoingNotificationEnabled = enabled
+                )
+            )
+        }
+    }
+
+    val savedLocations = launcherDataStore.data.map {
+        it.weather.weatherSavedLocations
+    }.distinctUntilChanged()
+
+    fun addSavedLocation(location: de.mm20.launcher2.preferences.WeatherSavedLocation) {
+        launcherDataStore.update {
+            val list = it.weather.weatherSavedLocations.filter { loc: de.mm20.launcher2.preferences.WeatherSavedLocation -> loc.name != location.name } + location
+            it.copy(weather = it.weather.copy(weatherSavedLocations = list))
+        }
+    }
+
+    fun removeSavedLocation(name: String) {
+        launcherDataStore.update {
+            val list = it.weather.weatherSavedLocations.filter { loc: de.mm20.launcher2.preferences.WeatherSavedLocation -> loc.name != name }
+            it.copy(weather = it.weather.copy(weatherSavedLocations = list))
+        }
+    }
 }

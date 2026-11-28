@@ -1,4 +1,3 @@
-// === TELOS_PENDING_REVIEW_START: comms_settings_engine ===
 package de.mm20.launcher2.preferences.comms
 
 import de.mm20.launcher2.preferences.CommsGroup
@@ -749,6 +748,24 @@ class CommsSettings internal constructor(
         }
     }
 
+    val mediaMusicFolder
+        get() = dataStore.data.map { it.comms.mediaMusicFolder }
+    fun setMediaMusicFolder(folder: String) {
+        dataStore.update { it.copy(comms = it.comms.copy(mediaMusicFolder = folder)) }
+    }
+
+    val mediaMusicFirstTimeAsked
+        get() = dataStore.data.map { it.comms.mediaMusicFirstTimeAsked }
+    fun setMediaMusicFirstTimeAsked(asked: Boolean) {
+        dataStore.update { it.copy(comms = it.comms.copy(mediaMusicFirstTimeAsked = asked)) }
+    }
+
+    val mediaIncludeHiddenAndNomedia
+        get() = dataStore.data.map { it.comms.mediaIncludeHiddenAndNomedia }
+    fun setMediaIncludeHiddenAndNomedia(include: Boolean) {
+        dataStore.update { it.copy(comms = it.comms.copy(mediaIncludeHiddenAndNomedia = include)) }
+    }
+
     val snapshot
         get() = dataStore.data.map { it.comms }
 
@@ -756,4 +773,3 @@ class CommsSettings internal constructor(
         dataStore.update { it.copy(comms = group) }
     }
 }
-// === TELOS_PENDING_REVIEW_END: comms_settings_engine ===

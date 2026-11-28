@@ -80,30 +80,31 @@ android {
         compose = true
         viewBinding = true
         buildConfig = true
-        // === TELOS_PENDING_REVIEW_START: sandbox_cloning_and_bridge ===
         aidl = true
-        // === TELOS_PENDING_REVIEW_END: sandbox_cloning_and_bridge ===
     }
 
     lint {
         abortOnError = false
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
     namespace = "de.mm20.launcher2.ui"
 }
 
 
 dependencies {
-    implementation("com.telos.amethyst:amethyst:1.21.0")
+    implementation("com.telos.amethyst:amethyst:" + providers.gradleProperty("telosAmethystVersion").getOrElse("1.21.0"))
     implementation(project(":libs:appops-next"))
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     // CameraX
-    implementation("androidx.camera:camera-core:1.6.2")
-    implementation("androidx.camera:camera-camera2:1.6.2")
-    implementation("androidx.camera:camera-lifecycle:1.6.2")
-    implementation("androidx.camera:camera-view:1.6.2")
-    implementation("androidx.camera:camera-video:1.6.2")
-    implementation("androidx.camera:camera-extensions:1.6.2")
-    implementation("androidx.health.connect:connect-client:1.1.0")
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.camera.video)
+    implementation(libs.androidx.camera.extensions)
+    implementation(libs.androidx.health.connect.client)
 
     implementation(libs.bundles.kotlin)
 
@@ -228,7 +229,6 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(project(":core:devicepose"))
 
-    // === TELOS_PENDING_REVIEW_START: radio_mini_player ===
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.ui)
@@ -238,7 +238,6 @@ dependencies {
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.exifinterface)
     implementation(libs.guava.android)
-    // === TELOS_PENDING_REVIEW_END: radio_mini_player ===
 
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
@@ -250,7 +249,7 @@ dependencies {
     testImplementation("org.json:json:20260814")
     
     implementation(project(":services:keepasstl"))
-    implementation(libs.kotpass)
+    implementation(project(path = ":libs:kotpass", configuration = "shadow"))
 }
 // Bouncy Castle comes in with several versions (sshj, other libraries); the parts must match or the classes are duplicated
 configurations.all {

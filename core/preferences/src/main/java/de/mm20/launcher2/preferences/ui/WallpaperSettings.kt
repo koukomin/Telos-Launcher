@@ -115,6 +115,47 @@ class WallpaperSettings internal constructor(
         dataStore.update { it.copy(videoWallpaper = it.videoWallpaper.copy(liveWallpaperWanted = wanted)) }
     }
 
+    val dayNightWallpaperEnabled
+        get() = dataStore.data.map { it.videoWallpaper.dayNightWallpaperEnabled }.distinctUntilChanged()
+
+    fun setDayNightWallpaperEnabled(enabled: Boolean) {
+        dataStore.update { it.copy(videoWallpaper = it.videoWallpaper.copy(dayNightWallpaperEnabled = enabled)) }
+    }
+
+    val dayWallpaperPath
+        get() = dataStore.data.map { it.videoWallpaper.dayWallpaperPath }.distinctUntilChanged()
+
+    val dayWallpaperType
+        get() = dataStore.data.map { it.videoWallpaper.dayWallpaperType }.distinctUntilChanged()
+
+    fun setDayWallpaper(path: String, type: String) {
+        dataStore.update {
+            it.copy(
+                videoWallpaper = it.videoWallpaper.copy(
+                    dayWallpaperPath = path,
+                    dayWallpaperType = type,
+                )
+            )
+        }
+    }
+
+    val nightWallpaperPath
+        get() = dataStore.data.map { it.videoWallpaper.nightWallpaperPath }.distinctUntilChanged()
+
+    val nightWallpaperType
+        get() = dataStore.data.map { it.videoWallpaper.nightWallpaperType }.distinctUntilChanged()
+
+    fun setNightWallpaper(path: String, type: String) {
+        dataStore.update {
+            it.copy(
+                videoWallpaper = it.videoWallpaper.copy(
+                    nightWallpaperPath = path,
+                    nightWallpaperType = type,
+                )
+            )
+        }
+    }
+
     val textColors
         get() = dataStore.data.map { it.wallpaper.wallpaperTextColors }.distinctUntilChanged()
 

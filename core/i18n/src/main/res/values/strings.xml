@@ -1158,6 +1158,7 @@
     <string name="apps_profile_main">Personal</string>
     <string name="apps_profile_work">Work</string>
     <string name="apps_profile_private">Private</string>
+    <string name="apps_profile_clone">Dual apps</string>
     <string name="favorites">Favorites</string>
     <string name="favorites_empty">Pinned and frequently used items will appear here</string>
     <string name="favorites_empty_tag">There are no items with this tag</string>
@@ -1260,11 +1261,59 @@
     <string name="weather_metric_humidity">Humidity</string>
     <string name="weather_metric_uv">UV index</string>
     <string name="weather_metric_pressure">Pressure</string>
+    <string name="weather_metric_feels_like">Feels like</string>
+    <string name="weather_metric_visibility">Visibility</string>
+    <string name="weather_metric_humidity_rel">Rel. humidity</string>
+    <string name="weather_section_details">DETAILS</string>
+    <string name="weather_section_hourly">HOURLY</string>
+    <string name="weather_section_daily">DAILY (14-DAY)</string>
+    <string name="preference_weather_ongoing_notification">Ongoing Notification</string>
+    <string name="preference_weather_ongoing_notification_summary">Show continuous weather status in the notification shade</string>
     <string name="weather_wind_gusts">Gusts up to %1$d km/h</string>
     <string name="weather_dew_point">Dew point: %1$s</string>
     <string name="weather_uv_high">High — wear sunscreen</string>
     <string name="weather_uv_moderate">Moderate</string>
     <string name="weather_barometer">Barometer</string>
+    <string name="weather_section_next_hour">NEXT-HOUR PRECIPITATION (60 MIN)</string>
+    <string name="weather_rain_expected_min">Rain expected in %1$d min</string>
+    <string name="weather_no_rain_next_hour">No rain next 60 min</string>
+    <string name="weather_section_lifestyle">OUTFIT &amp; LIFESTYLE INDEX</string>
+    <string name="weather_lifestyle_outfit">👕 Outfit</string>
+    <string name="weather_outfit_warm">Jacket &amp; Coat</string>
+    <string name="weather_outfit_light">Light Shirt</string>
+    <string name="weather_lifestyle_sports">🏃 Outdoor Sports</string>
+    <string name="weather_sports_fair">Fair / Indoors</string>
+    <string name="weather_sports_ideal">Ideal 🏃</string>
+    <string name="weather_lifestyle_car_wash">🚗 Car Wash</string>
+    <string name="weather_car_wash_not_advised">Not Advised 🌧️</string>
+    <string name="weather_car_wash_recommended">Recommended</string>
+    <string name="weather_lifestyle_drying">🧺 Drying Clothes</string>
+    <string name="weather_drying_indoors">Drying Indoors</string>
+    <string name="weather_drying_fast">Fast Outdoors</string>
+    <string name="weather_section_pressure">BAROMETRIC PRESSURE &amp; MIGRAINE RISK</string>
+    <string name="weather_pressure_falling">Falling 📉</string>
+    <string name="weather_pressure_body">Current Pressure: %1$d hPa. Pressure is dropping - individuals sensitive to barometric pressure shifts may experience mild headaches.</string>
+    <string name="weather_section_beaufort">BEAUFORT WIND SCALE &amp; DIRECTION</string>
+    <string name="weather_section_aqi">AIR QUALITY INDEX (AQI)</string>
+    <string name="weather_aqi_good">Good</string>
+    <string name="dl_upload_cloud">Upload File to Cloud</string>
+    <string name="dl_create_torrent">Create Torrent / Magnet</string>
+    <string name="sync_folder_full_sdcard">Full Internal Storage (SD Card)</string>
+    <string name="sync_folder_default">Default Sync Folder</string>
+    <string name="sync_folder_camera">Camera Photos</string>
+    <string name="sync_folder_documents">Telos Documents</string>
+    <string name="sync_folder_send_receive">Send &amp; Receive</string>
+    <string name="sync_folder_send_only">Send Only</string>
+    <string name="sync_folder_receive_only">Receive Only</string>
+    <string name="weather_section_astronomy">ASTRONOMY &amp; MOON PHASES</string>
+    <string name="weather_astronomy_sunrise">Sunrise</string>
+    <string name="weather_astronomy_sunset">Sunset</string>
+    <string name="weather_astronomy_waxing_gibbous">Waxing Gibbous</string>
+    <string name="weather_section_soundscapes">WEATHER SOUNDSCAPES</string>
+    <string name="weather_sound_soft_rain">Soft Rain</string>
+    <string name="weather_sound_waves">Waves</string>
+    <string name="weather_sound_breeze">Breeze</string>
+    <string name="weather_sound_birds">Birds</string>
     <string name="settings_shizuku_check_android11">Android 11+ (wireless debugging)</string>
     <string name="settings_shizuku_check_dev_opts">Developer options enabled</string>
     <string name="settings_shizuku_check_wifi">Wi-Fi connected</string>
@@ -2225,7 +2274,7 @@
     <string name="drawer_style_command_deck">Command Deck HUD</string>
     <string name="drawer_style_command_deck_sum">Tactical Cyber-HUD with live telemetry gauges</string>
     <string name="drawer_style_live_preview">Live Preview</string>
-    <string name="fit_title">Telos Fit</string>
+    <string name="fit_title">Fit</string>
     <string name="backup_group_fit">Telos Fit Health Data</string>
     <string name="backup_group_fit_summary">Steps, sleep, workouts and biometric records</string>
     <string name="fit_dashboard">Dashboard</string>
@@ -2242,5 +2291,14 @@
     <string name="fit_search_food">Search food, protein, supplement...</string>
     <string name="fit_add_food">+ Add Food</string>
     <string name="fit_meals">Today\'s Meals</string>
+    <string name="fit_cycle_tracker" translatable="false">Cycle Tracker 🌸</string>
+    <string name="fit_cycle_tracker_summary" translatable="false">Track menstrual cycle, fertility window and predictions</string>
+    <string name="fit_cycle_phase" translatable="false">Cycle Phase</string>
+    <string name="fit_cycle_day" translatable="false">Day %1$d of %2$d</string>
+    <string name="fit_log_period" translatable="false">Log Period Start Today</string>
+    <string name="fit_hydration_tracker" translatable="false">Hydration Tracker 💧</string>
+    <string name="fit_bmi_title" translatable="false">Body Mass Index (BMI)</string>
+    <string name="fit_medication_title" translatable="false">Medications &amp; Supplements 💊</string>
+    <string name="fit_hardware_sensor_active" translatable="false">SENSORS ACTIVE 👟</string>
 </resources>
 

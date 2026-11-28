@@ -19,7 +19,13 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-data class RecognizedSong(val title: String, val artist: String, val album: String, val recognizedAt: Long)
+data class RecognizedSong(
+    val title: String,
+    val artist: String,
+    val album: String,
+    val recognizedAt: Long,
+    val coverUrl: String = "",
+)
 
 /** Audile/SongRec interoperability: only an on-device fingerprint leaves the phone. */
 object AkouRecognition {
@@ -114,7 +120,10 @@ object AkouRecognition {
                 if (item.optString("title").equals("Album", true)) album = item.optString("text").take(500)
             }
         }
-        return RecognizedSong(title, track.optString("subtitle").trim().take(500), album, System.currentTimeMillis())
+        val images = track.optJSONObject("images")
+        val coverUrl = images?.optString("coverart").orEmpty()
+            .ifBlank { images?.optString("coverarthq").orEmpty() }
+        return RecognizedSong(title, track.optString("subtitle").trim().take(500), album, System.currentTimeMillis(), coverUrl)
     }
 
     private fun java.io.InputStream.readBytesBounded(limit: Int): ByteArray {

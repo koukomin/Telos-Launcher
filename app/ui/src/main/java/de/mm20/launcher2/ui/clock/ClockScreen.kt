@@ -296,11 +296,19 @@ private fun CyberAnalogClock(now: ZonedDateTime, modifier: Modifier = Modifier) 
 
 @Composable
 private fun ClockDigits(text: String, color: Color = MaterialTheme.colorScheme.primary) {
-    // Important time values remain full-size and can be panned on narrow windows.
-    Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
-        Text(text, style = MaterialTheme.typography.displayMedium,
-            fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = color,
-            maxLines = 1, softWrap = false)
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val calc = maxHeight.value * 0.35f
+        val maxSp = if (calc < 24f) 24f else if (calc > 52f) 52f else calc
+        Text(
+            text = text,
+            fontSize = maxSp.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
     }
 }
 

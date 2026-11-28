@@ -5,7 +5,35 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import de.mm20.launcher2.search.GreekFold
+import java.io.File
 import java.util.Locale
+
+object TelosSystemSuggestions {
+    @Volatile var extra: (String, KeyboardLanguage) -> List<String> = { _, _ -> emptyList() }
+
+    fun current(input: String, lang: KeyboardLanguage): List<String> =
+        runCatching { extra(input, lang) }.getOrDefault(emptyList())
+
+    fun fromUserDictionary(context: android.content.Context, prefix: String): List<String> {
+        if (prefix.length < 2) return emptyList()
+        return runCatching {
+            val uri = android.provider.UserDictionary.Words.CONTENT_URI
+            context.contentResolver.query(
+                uri,
+                arrayOf(android.provider.UserDictionary.Words.WORD),
+                "${android.provider.UserDictionary.Words.WORD} LIKE ?",
+                arrayOf("$prefix%"),
+                null,
+            )?.use { cursor ->
+                val col = cursor.getColumnIndex(android.provider.UserDictionary.Words.WORD)
+                if (col < 0) return@use emptyList()
+                buildList {
+                    while (cursor.moveToNext() && size < 5) add(cursor.getString(col))
+                }
+            }.orEmpty()
+        }.getOrDefault(emptyList())
+    }
+}
 
 object TelosKeyboardDictionary {
     private val greekWords = listOf(
@@ -23,18 +51,40 @@ object TelosKeyboardDictionary {
         "weather", "clock", "flashlight", "calculator", "how are you", "sounds good", "okay", "sorry"
     )
 
+    private val downloadedWords = java.util.concurrent.ConcurrentHashMap<KeyboardLanguage, List<String>>()
     private val learnedWords = mutableSetOf<String>()
+
+    fun loadDownloadedDictionary(lang: KeyboardLanguage, file: File) {
+        runCatching {
+            val lines = java.util.ArrayList<String>()
+            val br = java.io.BufferedReader(java.io.FileReader(file))
+            var line: String? = br.readLine()
+            while (line != null) {
+                if (line.trim().length > 0) lines.add(line.trim())
+                line = br.readLine()
+            }
+            br.close()
+            downloadedWords.put(lang, lines)
+        }
+    }
+
+    fun unloadDownloadedDictionary(lang: KeyboardLanguage) {
+        downloadedWords.remove(lang)
+    }
 
     fun suggestions(input: String, lang: KeyboardLanguage): List<String> {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return emptyList()
         val foldedInput = GreekFold.fold(trimmed.lowercase(Locale.ROOT))
 
-        val pool = when (lang) {
+        val staticPool = when (lang) {
             KeyboardLanguage.Greek -> greekWords
             KeyboardLanguage.English -> englishWords
-        } + learnedWords.toList()
+        }
+        val downloaded = downloadedWords[lang] ?: emptyList()
+        val pool = listOf(staticPool, downloaded, learnedWords.toList()).flatten()
 
+        val system = TelosSystemSuggestions.current(trimmed, lang)
         val exactPrefixes = pool.filter {
             GreekFold.fold(it.lowercase(Locale.ROOT)).startsWith(foldedInput)
         }
@@ -45,7 +95,7 @@ object TelosKeyboardDictionary {
             }
         } else emptyList()
 
-        return (exactPrefixes + fuzzyMatches).take(4)
+        return listOf(system, exactPrefixes, fuzzyMatches).flatten().distinct().take(5)
     }
 
     fun learnWord(word: String, isIncognito: Boolean) {
@@ -64,8 +114,8 @@ object TelosKeyboardBuffer {
     }
 
     fun backspace(lang: KeyboardLanguage) {
-        if (currentWordBuffer.isNotEmpty()) {
-            currentWordBuffer = currentWordBuffer.dropLast(1)
+        if (currentWordBuffer.length > 0) {
+            currentWordBuffer = (currentWordBuffer as java.lang.String).substring(0, currentWordBuffer.length - 1)
             updateSuggestions(lang)
         }
     }
@@ -77,7 +127,7 @@ object TelosKeyboardBuffer {
 
     fun updateSuggestions(lang: KeyboardLanguage) {
         activeSuggestions.clear()
-        if (currentWordBuffer.isNotBlank()) {
+        if (currentWordBuffer.length > 0) {
             activeSuggestions.addAll(TelosKeyboardDictionary.suggestions(currentWordBuffer, lang))
         }
     }

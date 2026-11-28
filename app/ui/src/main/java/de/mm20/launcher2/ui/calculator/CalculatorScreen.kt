@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -86,6 +88,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
@@ -196,7 +199,7 @@ private fun RoundKey(
     label: String,
     kind: KeyKind,
     modifier: Modifier = Modifier,
-    fontSize: Int = 30,
+    fontSize: Int = 28,
     selected: Boolean = false,
     iconRes: Int? = null,
     onClick: () -> Unit,
@@ -209,26 +212,39 @@ private fun RoundKey(
         KeyKind.Function -> scheme.surfaceContainer to (if (selected) scheme.primary else scheme.onSurfaceVariant)
         KeyKind.Equals -> scheme.primary to scheme.onPrimary
     }
-    Box(
+    val haptics = LocalHapticFeedback.current
+    BoxWithConstraints(
         modifier
-            .padding(3.dp)
+            .padding(2.dp)
             .fillMaxSize()
-            .heightIn(min = de.mm20.launcher2.ui.layout.UiSpacing.TouchTarget)
             .clip(MaterialTheme.shapes.large)
             .background(bg)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 2.dp),
+            .clickable(onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            })
+            .padding(2.dp),
         contentAlignment = Alignment.Center,
     ) {
+        val maxSp = (maxHeight.value * 0.40f).coerceIn(10f, 32f)
+        val calculatedSp = if (fontSize.toFloat() < maxSp) fontSize.toFloat() else maxSp
+        val iconDp = (maxHeight.value * 0.48f).coerceIn(16f, 28f).dp
         if (iconRes != null) {
-            Icon(painterResource(iconRes), contentDescription = label, tint = fg)
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = label,
+                tint = fg,
+                modifier = Modifier.size(iconDp)
+            )
         } else {
             Text(
-                label,
+                text = label,
                 color = fg,
-                fontSize = fontSize.sp,
+                fontSize = calculatedSp.sp,
                 fontWeight = if (kind == KeyKind.Clear || selected) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = false,
             )
         }
     }
@@ -257,7 +273,7 @@ private fun CalculatorPage(vm: CalculatorViewModel, onUnits: () -> Unit, onVat: 
                         Text(
                             text = if (scientific) "+ −\n× =" else "√ π\ne =",
                             fontSize = 13.sp,
-                            lineHeight = 14.sp,
+                            lineHeight = 1.1.em,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(2.dp),

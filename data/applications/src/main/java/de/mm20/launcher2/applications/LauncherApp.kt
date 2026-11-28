@@ -107,7 +107,6 @@ internal data class LauncherApp(
         themed: Boolean,
     ): LauncherIcon? {
         try {
-            // === TELOS_PENDING_REVIEW_START: dual_apps_and_multi_user_fix ===
             var icon =
                 withContext(Dispatchers.IO) {
                     if (launcherActivityInfo != null) {
@@ -121,10 +120,10 @@ internal data class LauncherApp(
                     }
                 } ?: return null
 
-            if (!isMainProfile) {
-                icon = context.packageManager.getUserBadgedIcon(icon, user)
-            }
-            // === TELOS_PENDING_REVIEW_END: dual_apps_and_multi_user_fix ===
+            // Work / Dual / Private copies use the same AdaptiveIconDrawable (and icon-pack
+            // mask) as Personal. Profile identity is the briefcase / lock / person badge,
+            // not PackageManager.getUserBadgedIcon, which flattens adaptive icons to a
+            // bitmap and drops circular packs.
 
             if (icon is AdaptiveIconDrawable) {
                 if (themed && isAtLeastApiLevel(33) && icon.monochrome != null) {
@@ -136,14 +135,15 @@ internal data class LauncherApp(
                         backgroundLayer = ColorLayer()
                     )
                 }
+                val missingPlate = de.mm20.launcher2.icons.adaptiveBackgroundIsMissing(icon.background)
                 return StaticLauncherIcon(
                     foregroundLayer = icon.foreground?.let {
                         StaticIconLayer(
                             icon = it,
-                            scale = 1.5f,
+                            scale = if (missingPlate) 1f else 1.5f,
                         )
                     } ?: TransparentLayer,
-                    backgroundLayer = icon.background?.let {
+                    backgroundLayer = if (missingPlate) TransparentLayer else icon.background?.let {
                         StaticIconLayer(
                             icon = it,
                             scale = 1.5f,
@@ -167,9 +167,6 @@ internal data class LauncherApp(
     override fun launch(context: Context, options: Bundle?): Boolean {
         de.mm20.launcher2.security.AppLaunchGate.notifyPreLaunch(context, componentName.packageName)
         val launcherApps = context.getSystemService<LauncherApps>()!!
-        if (isAtLeastApiLevel(31)) {
-            options?.putInt("android.activity.splashScreenStyle", 1)
-        }
         try {
             launcherApps.startMainActivity(
                 componentName,
@@ -323,7 +320,6 @@ internal data class LauncherApp(
             }
         }
 
-        // === TELOS_PENDING_REVIEW_START: dual_apps_and_multi_user_fix ===
         fun isSuspended(context: Context, packageName: String, user: UserHandle = Process.myUserHandle()): Boolean {
             return try {
                 val launcherApps = context.getSystemService<LauncherApps>()
@@ -341,7 +337,6 @@ internal data class LauncherApp(
                 false
             }
         }
-        // === TELOS_PENDING_REVIEW_END: dual_apps_and_multi_user_fix ===
 
         const val Domain = "app"
     }

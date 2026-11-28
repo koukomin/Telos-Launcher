@@ -9,13 +9,37 @@ Read this file only. Do not create or keep parallel instruction files
 `.cursor/rules/`, `CODEX.md`, `.windsurfrules`, Aider rule files, or extra
 `*-instructions.md`). Put every shared rule here so all agents stay in sync.
 
+## Find the instructions for your change
+
+Start with the feature entry point and verification command from
+`python3 tools/ai-cli.py locate <feature>`. Specialist rules stay in this file.
+
+- Build or dependency changes: [Gradle and libraries](#gradle--library-versioning-mandatory-for-all-agents) and [Dependabot alerts](#dependabot-alerts-mandatory-high-priority).
+- UI or launcher changes: [UI design](#ui-design-rules-for-every-agent), [performance](#performance-memory-and-apk-size-rules) and [translations](#translations).
+- Navigation or persistence: [restart and update continuity](#restart-and-update-continuity).
+- User-facing changes: [documentation](#documentation) and [README and Pages](#keeping-readme-docs-and-pages-up-to-date).
+
+## Working in this repository
+
+- Use `.artifacts/CONTEXT_MAP.json` to locate the feature and its entry points. Read the relevant section of `.artifacts/COMPONENT_REGISTRY.md` when looking for existing reusable behavior.
+- Keep each change scoped to the affected flow. Record durable decisions or known blockers in the session tracker when they matter to the next contributor.
+- Extract shared behavior when there are concrete callers with matching semantics. Migrate the callers and remove the replaced implementation in the same change. Split files along responsibilities.
+- Validate affected modules and existing entry points. For persisted data, check compatibility with existing values and schemas. During release, monitor the affected GitHub workflows and confirm signed artifacts.
+- Use scheduled upstream and dependency checks to identify maintenance work. Review upgrades separately unless the task depends on them.
+
+## Gradle & library versioning (Mandatory for all agents)
+
+1. **Prefer the newest stable Gradle and libraries.** Try the current stable Gradle wrapper (Gradle 10 when it is published; until then the newest 9.x) and the newest stable catalog pins in `gradle/libs.versions.toml` (and Amethyst’s catalog when that included build is touched). Prefer `tasks.register<Type>("name")` over `by tasks.registering(...)`.
+2. **Keep the last version that builds if the newest one fails.** If the latest Gradle, AGP, Compose, KSP, or an included-build library (Amethyst, AppOps, Nextlib) cannot resolve, compile, or pass the existing tests, **do not leave the tree broken**. Revert or pin that one artifact to the last known-good version, write the failure and the pin in `.artifacts/SESSION_TRACKER.md`, and keep using the working pin until a follow-up change lands the upgrade. Do not skip the newest version forever: retry it when the blocker is gone.
+3. **Do not mix an unproven Gradle jump with unrelated feature work.** Composite included builds (`libs/amethyst`) must still resolve (`com.telos.amethyst:amethyst`) after a wrapper bump. If they do not, keep the working wrapper.
+
 ## Project
 
 Telos — a search-focused, free and open source Android launcher (package `de.mm20.launcher2`). Kotlin/Gradle multi-module Android project. Licensed under GPL-3.0, except `plugins/sdk` and `core/shared` which are Apache-2.0.
 
 ## Build & common commands
 
-- Build environment: JDK 21 toolchain (see `gradle/gradle-daemon-jvm.properties`), Gradle 9.9.0 via wrapper.
+- Build environment: JDK 21 toolchain (see `gradle/gradle-daemon-jvm.properties`). Gradle version is whatever the wrapper currently ships (see `gradle/wrapper/gradle-wrapper.properties`); prefer the newest stable, keep the last working pin if a bump breaks the Amethyst included build or the Android build.
 - Build variants are a combination of a build type (`debug`, `release`, `nightly`) and a product flavor (`default`, `fdroid`), e.g. `assembleDefaultDebug`, `assembleFdroidRelease`.
 - Build a debug APK: `./gradlew assembleDefaultDebug`
 - Install to a connected device/emulator: `./gradlew installDefaultDebug`
@@ -63,15 +87,52 @@ Search is the core feature. `core/base` defines the common `Searchable`/`Savable
 
 External apps can extend Kvaesitso (weather, file/contact/places search, calendar) by implementing content providers using `plugins/sdk`, without needing the launcher's internal modules. `:data:plugins` holds low-level plugin APIs/access control; `:services:plugins` is the higher-level plugin management service (enable/disable/list). See `docs/docs/developer-guide/plugins/` for the plugin type contracts and `docs/docs/developer-guide/plugins/access-control.md` for the security model.
 
-## Telos Desktop — pending phases (do not forget)
+## Telos Target Platform
 
-Gradle module `:desktop-linux` hosts **Telos Desktop** (Compose for Desktop JVM). Linux labwc/niri session + vault-as-`$HOME` are in tree. Windows UberJar is a portable Host Home shell; macOS Intel/ARM ships only after Linux + Windows play correctly. See `docs/docs/developer-guide/desktop-roadmap.md` and `.github/workflows/build-desktop-binaries.yml`.
-
-If the user asks what is still pending for the Linux session stack: **none of P0–P4, Helix, Surface, or Wayland W0–W3**. Spec: `docs/docs/developer-guide/telos-wayland-shell.md`. Spec: `docs/docs/developer-guide/telos-helix.md`. Never depend `:app:app` on `:desktop-linux`. `:app:ui` may use `:ui-kmp`.
+Telos is exclusively an Android Launcher (`package de.mm20.launcher2`). Desktop (Windows/Linux/JVM) build workflows and release targets are retired to ensure 100% focus and rapid, reliable Android APK releases.
 
 ## Python tooling (do not scatter scripts)
 
 Keep Python under `tools/` (and `docs/scripts/` / `.github/scripts/` for docs/CI only). Supported trees: `tools/i18n/`, `tools/translations/`, `tools/validation/`, `tools/performance/`, plus release helpers `tools/release-*.py`. **Do not** leave one-shot `patch_*.py` / `fix_*.py` in the repository root — edit sources directly or add a maintained tool under `tools/` with a README.
+
+## Agent Engineering Rules & Release Guardrails (Mandatory)
+
+1. **Release Metadata & Fastlane Changelogs:**
+   - Whenever updating `versionName` or `versionCode` in `version.properties`, **ALWAYS create matching changelog files** for the version code in:
+     - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`
+     - `fastlane/metadata/android/el-GR/changelogs/<versionCode>.txt`
+   - Failing to commit matching Fastlane changelogs will cause `Validate release changes` in `.github/workflows/build-release.yml` to fail (`FileNotFoundError`).
+
+2. **Git Tag & Versioning Checks:**
+   - Before tagging a release (e.g. `v1.46.14`), verify that `versionName` in `version.properties` is strictly higher than all existing releases on GitHub.
+   - Legacy anomalous tags (e.g. `v1.0.1792243292`) are automatically filtered by `tools/release-version.py` (`int(t.split('.')[2]) < 10000`).
+
+3. **3rd-Party Store Unfreezing & Store Origin Display:**
+   - When triggering updates or launching external 3rd-party store apps (Google Play, F-Droid, Aurora, Obtainium, Droidify), always check if the store package is frozen (`freezeManager.isFrozen(pkg)`).
+   - If frozen, call `freezeManager.unfreeze(listOf(pkg), fromUser = true)` before starting the activity intent.
+   - Always display the store origin label and mini store icon on `StoreItemRow` and `AppDetailsScreen`.
+   - In `StoreDashboardScreen.kt`, Telos Store apps must be sorted alphabetically via `.sortedBy { it.localizedName(...) }`.
+
+4. **Keyboard Private / Incognito Mode Auto-Detection:**
+   - In `TelosKeyboardService.kt`, auto-detect private mode for password fields, `IME_FLAG_NO_PERSONALIZED_LEARNING`, and sensitive apps (Bitwarden, KeePass, Tutanota, Revolut, N26, ProtonMail, MetaMask, Exodus).
+   - Instantly suspend dictionary word learning and clear/disable clipboard snippet auto-preview when in private mode.
+
+5. **Multi-Language OpenFoodFacts Food Search:**
+   - In `OpenFoodFactsApi.kt`, search queries must pass `lc=<userLang>` and `cc=gr` (e.g., `el.openfoodfacts.org`).
+   - Include dictionary fallback mapping for localized food terms (e.g., Greek terms -> English) to ensure rich nutrition results are returned.
+
+6. **Home Screen Clock Weather Default:**
+   - Keep `clockWidgetWeatherPart = true` enabled by default in `LauncherSettingsData.kt` so weather appears on the home screen clock widget out of the box.
+
+7. **Mandatory Rule Update on Bug Fixes & Corrections:**
+   - Whenever an agent or developer fixes a bug, CI workflow failure, or code mistake, the agent MUST immediately update `AGENTS.md` with the new rule, root cause, and required fix.
+   - This ensures that all future AI agents and contributors are automatically notified and will never repeat the same mistake.
+
+8. **YouTube & YT Music UI, Thumbnails & Repeat Controls:**
+   - In `YouTubeScreen.kt` and `YouTubeMusicPlayerSheet.kt`, always expose Repeat controls (Off, All, One) mapped to `controller.repeatMode`.
+   - Keep playlist cards compact (`125.dp` width, `90.dp` image height) and always format playlist/track thumbnail URLs (prepend `https:` for relative URLs, fallback for Liked Music/Videos).
+   - Give the Mini Player an explicit Cyber-Tech neon line border (`BorderStroke(1.5.dp, TelosCyber.NeonGreen)`) so it stands out over dark backgrounds.
+   - Maintain `bottom = 110.dp` content padding in `LazyVerticalGrid` so list items and titles are never covered by the floating mini player.
 
 ## Documentation
 
@@ -197,11 +258,13 @@ The wallpaper blur belongs to the single shared root. Material container roles
 (lowest/low/normal/high/highest) inside virtual apps are opaque tonal surfaces;
 never apply another per-card alpha or use transparent surface as a text/icon
 color. Clear only root alpha, retaining its RGB tone for legacy opacity restoration.
-ListPreference, AlertDialog and other pickers over glass use `virtualAppPopup()`
-(`surfaceContainer` at alpha 1). Preference rows use opaque `surfaceContainerLow`.
+ListPreference, AlertDialog, Dialog, Scaffold, and other pickers/bars over glass use `virtualAppPopup()`
+(`surfaceContainer` at alpha 1) or `MaterialTheme.colorScheme.background`. Never leave Scaffolds, top bars,
+bottom bars, or dialogs transparent without an explicit container color.
+Preference rows use opaque `surfaceContainerLow`.
 Settings → Appearance (theme, shapes, transparency, dynamic-color source) must stay
 as frosted as other Telos surfaces; do not leave dialogs on the cleared root `surface`. Any scoped MaterialTheme must also provide LocalContentColor from its
-own onSurface. Radio's default appearance inherits the launcher palette. Its explicit appearance
+own onSurface. Embedded subprojects (like Aether/Amethyst) must NEVER define `app_name` or `ic_launcher` resources that collide with Telos Launcher's icon or label. Telos virtual app labels must remain clean in the UI (e.g. "Phone", "Network", "Store", "Files", "Fit"), while `TelosAppKeywords` retains `telos` as a search keyword so searching "Telos" lists all virtual apps. Push notifications in embedded apps must default to internal background connections without prompting for third-party UnifiedPush apps. Radio's default appearance inherits the launcher palette. Its explicit appearance
 override, station bar, popups and mini players must obey the same foreground/background pairing. Full-screen camera,
 video and screen-light content may intentionally own black or illuminated pixels.
 Keep zoom and utility actions compact in landscape without shrinking touch targets.
@@ -222,6 +285,7 @@ All Telos virtual apps, mini players, and launcher controls must adhere to the C
 - **Telemetry & Dot Matrix**: Header labels, status HUDs, and technical metrics must use `TelosDotMatrixText` and `TelosRadialGauge` / `CyberGauges` for visual hierarchy and high-tech telemetry readouts.
 - **Command HUD (mandatory for list apps)**: Search, filters and bulk actions (update all, pause all, refresh) use `TelosCommandHud` / `TelosHudIcon` in `app/ui/.../TelosCommandHud.kt`. Search is an icon until opened. Filters are 48dp icons with `contentDescription` and long-press `Tooltip` labels. Counts use badges. Status (last check, scanning) uses `TelosDotMatrixText` under the strip. Do not add a full-width search field plus a Filters button plus an Update-all button as three stacked rows. Categories that are names may be 1–2 letter `TelosTechPill`s with tooltip of the full name. Apply this in Store, Downloads, Freeze, ART Optimizer, and any new list/filter dashboard. Keep 48dp targets and font scale.
 - **Morphe-Style Tech Pills**: Destination tabs and short named modes still use `TelosTechPill`. Filter *rows* of many options belong on the command HUD, not a second chip row.
+- **Cyber-Tech Icon System**: All virtual app navigation bars, bottom bars, and icon controls must use `TelosCyberIcon`. When Cyber-Tech style is enabled, icons MUST dynamically use category neon accent colors (Neon Cyan `#00F0FF`, Neon Green `#00E676`, Neon Magenta `#FF007F`, Neon Orange `#FF9100`, Red `#FF1744`, Purple `#D500F9`), ambient halo glow, active scale micro-animations, and bracket/dot indicators instead of plain flat tinting.
 - **Mini Player Surface**: The mini player across Telos Media, Radio, Music, TV, and Stremio must feature `telosTechCard` translucent glass borders, neon playback status indicators, marquee titles, and instant full-surface touch controls.
 - **Opaque Popups Over Glass**: All dialogs, pickers, and popups over glass must use `virtualAppPopup()` (`surfaceContainer` at alpha 1) with opaque background tones to prevent background text bleed.
 
@@ -268,6 +332,52 @@ Weather.
   catalog, user-guide and this catalog, in the same change.
 - No gloss, gradients, brand logos, baked squircles, or Material Icons
   Extended. Honor a user-selected icon pack on launcher surfaces.
+
+## Mandatory Feature Reuse & Built-in Capabilities Catalog (All Coding Agents)
+
+Every AI coding agent (Claude, Codex, Copilot, Cursor, Devin, ChatGPT, Gemini, Grok) working in this repository MUST comply with the following rule:
+**NEVER write redundant or duplicate code from scratch when a built-in feature, service, or UI component already exists in Telos.** When implementing new requirements or capabilities, agents MUST inspect this index, reuse existing implementations via Koin DI / KMP interfaces, or extend and improve the built-in feature.
+
+### Comprehensive Telos Feature & Module Index
+
+1. **Search & Navigation (`:services:search`, `:core:base`, `:app:ui`)**:
+   - Tiered match ranking (exact > prefix > substring > fuzzy search across apps, files, contacts, calendar, notes, web, actions).
+   - 4 Cyber-Tech App Drawer animation styles (Classic Slide, Cyber-Matrix Reveal, Holo-Portal Expansion, Command Deck HUD) with live demo preview.
+   - Android desktop / Dex-style windowing (`:services:desktop-mode`). The JVM `:desktop-linux` module and desktop binary CI are retired.
+
+2. **Phone & Communications (`:services:comms`, `:data:contacts`)**:
+   - Telos Phone: Dialer, recents, contacts, dual SIM support, call recording (VOICE_CALL, silence retry, Shizuku/root CAPTURE_AUDIO_OUTPUT), call screening (prefix/regex/outgoing, max priority), SIP.
+   - Telos Messages: Default SMS/MMS conversations, scheduled messaging, spam repository.
+
+3. **File Management & Storage (`:data:files`, `:libs:webdav`, `:libs:nextcloud`, `:libs:owncloud`)**:
+   - Telos Files: Local/USB/remote storage, ISO/ZIP navigation, RAW/HEIC/HEVC previews, SMB by name/IP, archives, Cryptomator vaults, SSH keygen, Shizuku storage access, cross-storage search, direct network audio/video streaming.
+
+4. **Media Suite (`:services:music`, `:services:feed`, `:app:ui`)**:
+   - Telos Media: Central hub for Music, Radio, YouTube Music, local Video, YouTube, TV, and Stremio Fork. Features Listen/Watch/Live tabs, source chip memory, unified mini player, brightness/volume gesture rails.
+   - Telos TV: Live IPTV channels (iptv-org), M3U import, playlist failover, Greek EPG & playlists, background playback, reconnecting & TV static effects.
+   - Stremio Fork: Add-on manager & protocol client, stream discovery (web, torrent, YouTube), subtitles, Trakt watch sync, library/continue watching.
+   - Telos Music & Video & Radio: Local library, artwork-tinted Now Playing, scrobbling, lyrics, tag editor, stream recording, Media3 + NextLib FFmpeg decoders (AC3, DTS, TrueHD).
+
+5. **Network, Firewall & Tor (`:services:network`)**:
+   - Telos Network: Rethink DNS VPN firewall engine, NextDNS profile analytics, allow/deny lists, DNS rewrites, Android system Private DNS via Shizuku, per-app/connection-type firewall, WireGuard per app, LibreSpeed network test.
+   - Centralized Tor Service (`TorController`): Manages global Guardian Project Tor Android daemon (`org.torproject.jni.TorService`) with SOCKS5 & DNS proxy routing. Embedded modules (like Aether/Amethyst) MUST reuse `TorController` via `TorBackendBridge` instead of spinning separate native Arti instances.
+
+6. **Store, App Management & Smart Freeze (`:services:store`, `:services:freeze`, `:services:app-management`)**:
+   - Telos Store: GitHub, F-Droid & Play Store app manager. Unfreeze & update pipeline.
+   - Smart Freeze: Shizuku, root, Device Owner, and Island app freezing/hiding directly from launcher home screen.
+   - ART Optimizer: Background compilation / profile optimization via Shizuku/root.
+
+7. **Tools & Virtual Apps**:
+   - Ermis (`:services:comms`): Native IMAP/SMTP email client with verified TLS, offline HTML rendering, folder management, Cc/Bcc, attachment support.
+   - Telos Calendar (`:data:calendar`), Calculator (`:data:calculator`), Viewer (Photos & Documents), Camera (`:data:locations`), Voice Recorder, Notes, Screenshot & Screen Recorder, Keyboard (`:core:compat`).
+   - Telos System (`:app:ui/system`): System HUD (CPU, RAM, IP addresses, processes, saved Wi-Fi, AppOps, tweaks, Privacy Shield, screen-off battery governor, built-in Shizuku server).
+
+8. **Cyber-Tech UI Design System (`app/ui/.../component`)**:
+   - `Modifier.telosTechCard(...)` / `telosTechSurface(...)` for neon border glass cards.
+   - `TelosTechPill` for capsule tabs and mode choices.
+   - `TelosDotMatrixText` and `CyberGauges` / `TelosRadialGauge` for telemetry HUDs and metrics.
+   - `TelosCommandHud` / `TelosHudIcon` for search, filter strips, and bulk action HUDs.
+   - `virtualAppPopup()` for opaque popups over glass.
 
 ### Delivery gates
 

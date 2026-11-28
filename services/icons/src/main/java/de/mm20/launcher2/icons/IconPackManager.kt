@@ -66,8 +66,6 @@ class IconPackManager(
                 if (forceReinstall || !installer.isInstalledAndUpToDate(pack)) {
                     installer.install(pack)
                     iconsHaveBeenUpdated = true
-                } else {
-                    Log.d("MM20", "Icon pack ${pack.packageName} is up to date")
                 }
             }
             installedPacks.addAll(iconPacks)
@@ -313,14 +311,15 @@ class IconPackManager(
             }
 
             drawable is AdaptiveIconDrawable -> {
+                val missingPlate = adaptiveBackgroundIsMissing(drawable.background)
                 return StaticLauncherIcon(
                     foregroundLayer = drawable.foreground?.let {
                         StaticIconLayer(
                             icon = it,
-                            scale = 1.5f,
+                            scale = if (missingPlate) 1f else 1.5f,
                         )
                     } ?: TransparentLayer,
-                    backgroundLayer = drawable.background?.let {
+                    backgroundLayer = if (missingPlate) TransparentLayer else drawable.background?.let {
                         StaticIconLayer(
                             icon = it,
                             scale = 1.5f,

@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.comms.intent.MessengerIntentUtils
@@ -439,6 +440,7 @@ private fun DialpadKey(
     val digitSp = (26f / fontScale.coerceAtLeast(1f)).coerceAtLeast(18f).sp
     val sublabelSp = (11f / fontScale.coerceAtLeast(1f)).coerceAtLeast(8f).sp
 
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Box(
         modifier = Modifier
             .width(size)
@@ -446,7 +448,10 @@ private fun DialpadKey(
             .clip(CircleShape)
             .combinedClickable(
                 role = androidx.compose.ui.semantics.Role.Button,
-                onClick = onClick,
+                onClick = {
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
                 onLongClick = onLongClick,
             )
             .padding(vertical = 2.dp),
@@ -463,14 +468,7 @@ private fun DialpadKey(
             Text(
                 text = sublabel.ifEmpty { " " },
                 fontSize = sublabelSp,
-                lineHeight = sublabelSp * 1.15f,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = sublabel.ifEmpty { " " },
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
+                lineHeight = 1.2.em,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center,
             )

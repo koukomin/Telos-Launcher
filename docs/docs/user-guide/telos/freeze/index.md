@@ -127,6 +127,10 @@ Under **Settings > Advanced > Work profile**:
 Shizuku and root apply freezing to the user (profile) of the target app, so apps in a work profile can be targeted.
 Dhizuku and device owner act on the current user only.
 
+Freeze Desk (Telos System → Apps) lists Personal, Work, Private and Dual/clone apps with profile pills. Freeze and unfreeze use that profile’s user id. **Copy frozen list to other profiles** freezes, on Work / Dual / Private, the same packages that are frozen on Personal when those packages are installed there.
+
+Work, Dual and Private launcher icons use the same icon pack, circular adaptive shape and theme as Personal. Profile identity is the briefcase, person or lock badge.
+
 ::: warning Experimental
 "Clone to Sandbox" in an app's menu copies the app's APK into the work profile through a small bridge service of Telos.
 It is new and <Badge type="warning" text="experimental" /> and <Badge type="info" text="untested" /> across devices.
@@ -186,7 +190,7 @@ the current foreground app from automatic and manual freeze operations. It requi
 without it Telos cannot reliably identify that app. Other existing notification, media and core
 system-package protections remain separate. The check applies to the current Android profile.
 
-Frozen application targets assigned to icon shutters and folder children use the same app-lock and verified thaw-before-launch path as drawer and dock icons. An authorized freeze backend is required to thaw an app.
+Frozen, disabled or force-stopped (standby) targets assigned to icon shutters and folder children use the same thaw-before-launch path as drawer and dock icons. That applies to every package, including OEM galleries used as a camera shutter. An authorized freeze backend is required to thaw an app.
 
 ## Foreground permission and notification
 

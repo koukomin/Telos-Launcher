@@ -1,16 +1,25 @@
 pluginManagement {
     repositories {
-        google()
+        google {
+            // KSP publishes its marker and implementation to Maven Central.
+            // A failed lookup at Google Maven must not shadow those artifacts.
+            content { excludeGroup("com.google.devtools.ksp") }
+        }
         mavenCentral()
         gradlePluginPortal()
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev") {
-            content { includeGroupByRegex("org\\.jetbrains\\.compose.*") }
-        }
     }
 }
 
+val telosAmethystRepository = providers.gradleProperty("telosAmethystRepository").orNull
+
 dependencyResolutionManagement {
     repositories {
+        telosAmethystRepository?.let { repository ->
+            exclusiveContent {
+                forRepository { maven(repository) }
+                filter { includeGroup("com.telos.amethyst") }
+            }
+        }
         maven("https://raw.githubusercontent.com/guardianproject/gpmaven/master") {
             content { includeGroup("info.guardianproject") }
         }
@@ -27,9 +36,6 @@ dependencyResolutionManagement {
         }
         google()
         mavenCentral()
-        maven("https://maven.pkg.jetbrains.space/public/p/compose/dev") {
-            content { includeGroupByRegex("org\\.jetbrains\\.compose.*") }
-        }
     }
 }
 
@@ -169,14 +175,13 @@ include(":libs:shizuku-next")
 
 include(":ui-kmp")
 
-val isFdroidBuild = providers.gradleProperty("fdroidBuild").orNull?.toBoolean() == true
-if (!isFdroidBuild) {
-    include(":desktop-linux")
-}
+// JVM `:desktop-linux` is retired. Do not include it.
 include(":services:keepasstl")
+include(":libs:kotpass")
 
 // The full Aether client is compiled from source into the Telos APK.
-includeBuild("libs/amethyst") {
+if (telosAmethystRepository == null) includeBuild("libs/amethyst") {
+    name = "amethyst"
     dependencySubstitution {
         substitute(module("com.telos.amethyst:amethyst")).using(project(":amethyst"))
     }

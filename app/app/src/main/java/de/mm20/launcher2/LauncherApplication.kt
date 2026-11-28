@@ -110,6 +110,12 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
         // The video player's own process needs none of the launcher
         if (ProcessInfo.init(this)) return
 
+        com.vitorpamplona.amethyst.ui.tor.TorBackendBridge.provider = { scope ->
+            de.mm20.launcher2.ui.aether.TelosTorBackend(
+                org.koin.core.context.GlobalContext.get().get(),
+                scope,
+            )
+        }
         AetherHostBridge.createHostIntent = { context ->
             Intent().setClassName(context, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
                 .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_AETHER)
@@ -202,7 +208,9 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
         }
 
         // Self-optimize Telos bytecode via ART speed profile in background if updated
-        de.mm20.launcher2.art.TelosSelfOptimizer.checkAndSelfCompileAsync(this, this)
+        launch(Dispatchers.IO) {
+            de.mm20.launcher2.ui.performance.TelosSelfOptimizer.runBackgroundOptimizations(this@LauncherApplication)
+        }
         de.mm20.launcher2.appmanagement.stealth.TelosDevOptsCloak.start(this)
 
         launch(Dispatchers.IO) { de.mm20.launcher2.ui.system.restoreSystemAppOps(this@LauncherApplication) }
@@ -344,7 +352,6 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
      */
     private suspend fun guardVirtualApps() {
         val settings = get<CommsSettings>()
-        // === TELOS_PENDING_REVIEW_START: tablet_telephony_detection ===
         val hasTelephony = packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
         if (!hasTelephony) {
             runCatching {
@@ -354,7 +361,6 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
                 if ("telos_messages_app" !in current) settings.setVirtualAppEnabled("telos_messages_app", false)
             }
         }
-        // === TELOS_PENDING_REVIEW_END: tablet_telephony_detection ===
         val tripped = runCatching { VirtualAppGuard.collectTripped(this, GUARDED.keys) }.getOrDefault(emptyList())
         for (key in tripped) settings.setVirtualAppEnabled(key, false)
         if (tripped.isNotEmpty()) notifyTripped(tripped)

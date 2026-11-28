@@ -1,33 +1,20 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.component.telosTechCard
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Intent
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -35,14 +22,15 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,14 +40,11 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -67,10 +52,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -81,13 +64,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.stremio.Addon
-import de.mm20.launcher2.comms.stremio.Meta
 import de.mm20.launcher2.comms.stremio.MetaPreview
-import de.mm20.launcher2.comms.stremio.StreamItem
 import de.mm20.launcher2.comms.stremio.StremioAddons
-import de.mm20.launcher2.comms.stremio.streamKey
-import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.media.MediaFrame
 
 /**
@@ -566,6 +544,134 @@ private fun StremioWatchedCalendar(
     }
 }
 
+@Composable
+private fun CyberTechStremioTabStrip(
+    selectedTab: Int,
+    onTabSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tabs = remember {
+        listOf(
+            Triple(0, BaseR.drawable.movie_24px, I18nR.string.au22_stremio_home),
+            Triple(1, BaseR.drawable.video_library_24px, I18nR.string.au22_stremio_library),
+            Triple(3, BaseR.drawable.search_24px, I18nR.string.au22_stremio_discover),
+            Triple(2, BaseR.drawable.schedule_24px, I18nR.string.au22_stremio_calendar),
+        )
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        tabs.forEach { (index, iconRes, labelRes) ->
+            val isSelected = selectedTab == index
+            val accent = de.mm20.launcher2.ui.component.TelosCyber.accentFor(index)
+            val borderColor = if (isSelected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+            val containerColor = if (isSelected) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
+            val shape = RoundedCornerShape(12.dp)
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(shape)
+                    .background(containerColor)
+                    .telosTechCard(
+                        borderColor = borderColor,
+                        shape = shape,
+                        borderWidth = if (isSelected) 2.dp else 1.dp,
+                        alpha = if (isSelected) 0.9f else 0.4f,
+                    )
+                    .clickable { onTabSelected(index) }
+                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(iconRes),
+                        contentDescription = stringResource(labelRes),
+                        modifier = Modifier.size(20.dp),
+                        tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(labelRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CyberTechFilterDropdown(
+    label: String,
+    options: List<Pair<String, String>>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Surface(
+            modifier = Modifier.height(34.dp).clickable { expanded = true },
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = TelosCyber.NeonCyan,
+            border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan.copy(alpha = 0.5f))
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Icon(
+                    painter = painterResource(BaseR.drawable.arrow_drop_down_24px),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = TelosCyber.NeonCyan
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(de.mm20.launcher2.ui.component.virtualAppPopup())
+        ) {
+            options.forEach { item ->
+                val id = item.first
+                val optionLabel = item.second
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = optionLabel,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    onClick = {
+                        onSelect(id)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
 /** Home/Library/Calendar and search share one row, even with large fonts and narrow windows. */
 @Composable
 internal fun StremioBrowseControls(
@@ -576,44 +682,51 @@ internal fun StremioBrowseControls(
 ) {
     Column {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = tab == 0, onClick = { onTab(0) }, label = { Text(stringResource(I18nR.string.au22_stremio_home)) }, shape = MaterialTheme.shapes.large)
-                FilterChip(selected = tab == 1, onClick = { onTab(1) }, label = { Text(stringResource(I18nR.string.au22_stremio_library)) }, shape = MaterialTheme.shapes.large)
-                FilterChip(selected = tab == 3, onClick = { onTab(3) }, label = { Text(stringResource(I18nR.string.au22_stremio_discover)) }, shape = MaterialTheme.shapes.large)
-                FilterChip(selected = tab == 2, onClick = { onTab(2) }, label = { Text(stringResource(I18nR.string.au22_stremio_calendar)) }, shape = MaterialTheme.shapes.large)
-            }
-            if (tab == 0) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
-                if (searchExpanded) onQuery("")
-                onSearchExpanded(!searchExpanded)
+            Box(Modifier.weight(1f)) {
+                CyberTechStremioTabStrip(selectedTab = tab, onTabSelected = onTab)
             }
         }
 
         if (tab == 0) {
+            de.mm20.launcher2.ui.media.MediaSearchBar(query, onQuery, stringResource(I18nR.string.au22_stremio_search_hint),
+                expanded = true, onClose = { onQuery("") })
+
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                listOf("All", "Movies", "Series").forEach { t ->
-                    FilterChip(
-                        selected = typeFilter == t,
-                        onClick = { onTypeFilter(t) },
-                        label = { Text(t) },
-                        shape = MaterialTheme.shapes.small
-                    )
+                val typeLabel = when (typeFilter) {
+                    "Movies" -> stringResource(I18nR.string.au22_stremio_type_movie)
+                    "Series" -> stringResource(I18nR.string.au22_stremio_type_series)
+                    else -> stringResource(I18nR.string.au22_stremio_filter_all)
                 }
-                Spacer(Modifier.width(8.dp))
-                listOf("All", "2026", "2025", "2024", "2020s", "2010s").forEach { y ->
-                    FilterChip(
-                        selected = yearFilter == y,
-                        onClick = { onYearFilter(y) },
-                        label = { Text(y) },
-                        shape = MaterialTheme.shapes.small
-                    )
-                }
+                CyberTechFilterDropdown(
+                    label = typeLabel,
+                    options = listOf(
+                        "All" to stringResource(I18nR.string.au22_stremio_filter_all),
+                        "Movies" to stringResource(I18nR.string.au22_stremio_type_movie),
+                        "Series" to stringResource(I18nR.string.au22_stremio_type_series),
+                    ),
+                    selectedId = typeFilter,
+                    onSelect = onTypeFilter,
+                )
+
+                val yearLabel = if (yearFilter == "All") stringResource(I18nR.string.au22_stremio_filter_all) else yearFilter
+                CyberTechFilterDropdown(
+                    label = yearLabel,
+                    options = listOf(
+                        "All" to stringResource(I18nR.string.au22_stremio_filter_all),
+                        "2020s" to "2020s",
+                        "2010s" to "2010s",
+                        "2026" to "2026",
+                        "2025" to "2025",
+                        "2024" to "2024",
+                    ),
+                    selectedId = yearFilter,
+                    onSelect = onYearFilter,
+                )
             }
-            de.mm20.launcher2.ui.media.MediaSearchBar(query, onQuery, stringResource(I18nR.string.au22_stremio_search_hint),
-                expanded = searchExpanded, onClose = { onQuery(""); onSearchExpanded(false) })
         }
     }
 }
@@ -633,56 +746,85 @@ private fun StremioDiscover(vm: StremioViewModel) {
     }
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            listOf("movie" to I18nR.string.au22_stremio_type_movie, "series" to I18nR.string.au22_stremio_type_series).forEach { (id, res) ->
-                FilterChip(selected = type == id, onClick = { type = id }, label = { Text(stringResource(res)) }, shape = MaterialTheme.shapes.small)
+            val typeLabel = if (type == "series") stringResource(I18nR.string.au22_stremio_type_series) else stringResource(I18nR.string.au22_stremio_type_movie)
+            CyberTechFilterDropdown(
+                label = typeLabel,
+                options = listOf(
+                    "movie" to stringResource(I18nR.string.au22_stremio_type_movie),
+                    "series" to stringResource(I18nR.string.au22_stremio_type_series),
+                ),
+                selectedId = type,
+                onSelect = { type = it }
+            )
+
+            val sortLabel = when (sort) {
+                "new" -> stringResource(I18nR.string.au22_stremio_sort_new)
+                "trending" -> stringResource(I18nR.string.au22_stremio_sort_trending)
+                "featured" -> stringResource(I18nR.string.au22_stremio_sort_featured)
+                else -> stringResource(I18nR.string.au22_stremio_sort_popular)
             }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            listOf("popular", "new", "trending", "featured").forEach { id ->
-                val label = when (id) {
-                    "new" -> I18nR.string.au22_stremio_sort_new
-                    "trending" -> I18nR.string.au22_stremio_sort_trending
-                    "featured" -> I18nR.string.au22_stremio_sort_featured
-                    else -> I18nR.string.au22_stremio_sort_popular
+            CyberTechFilterDropdown(
+                label = sortLabel,
+                options = listOf(
+                    "popular" to stringResource(I18nR.string.au22_stremio_sort_popular),
+                    "trending" to stringResource(I18nR.string.au22_stremio_sort_trending),
+                    "new" to stringResource(I18nR.string.au22_stremio_sort_new),
+                    "featured" to stringResource(I18nR.string.au22_stremio_sort_featured),
+                ),
+                selectedId = sort,
+                onSelect = { sort = it }
+            )
+
+            val yearLabel = if (year == "All") stringResource(I18nR.string.au22_stremio_filter_all) else year
+            val allLabel = stringResource(I18nR.string.au22_stremio_filter_all)
+            val yearOptions = remember(allLabel) {
+                val list = mutableListOf<Pair<String, String>>()
+                list.add("All" to allLabel)
+                for (y in 2026 downTo 2018) {
+                    list.add(y.toString() to y.toString())
                 }
-                FilterChip(selected = sort == id, onClick = { sort = id }, label = { Text(stringResource(label)) }, shape = MaterialTheme.shapes.small)
+                list
             }
-            FilterChip(selected = traktOnly, onClick = { traktOnly = !traktOnly }, label = { Text(stringResource(I18nR.string.au22_stremio_sort_trakt)) }, shape = MaterialTheme.shapes.small)
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            (listOf("All") + (2026 downTo 2018).map { it.toString() }).forEach { y ->
-                FilterChip(selected = year == y, onClick = { year = y }, label = { Text(y) }, shape = MaterialTheme.shapes.small)
-            }
-        }
-        if (genres.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                FilterChip(selected = genre == "All", onClick = { genre = "All" }, label = { Text(stringResource(I18nR.string.au22_stremio_genre_all)) }, shape = MaterialTheme.shapes.small)
-                genres.take(24).forEach { g ->
-                    FilterChip(selected = genre == g, onClick = { genre = g }, label = { Text(g) }, shape = MaterialTheme.shapes.small)
+            CyberTechFilterDropdown(
+                label = yearLabel,
+                options = yearOptions,
+                selectedId = year,
+                onSelect = { year = it }
+            )
+
+            if (genres.isNotEmpty()) {
+                val genreLabel = if (genre == "All") stringResource(I18nR.string.au22_stremio_genre_all) else genre
+                val genreAllLabel = stringResource(I18nR.string.au22_stremio_genre_all)
+                val genreOptions = remember(genres, genreAllLabel) {
+                    val list = mutableListOf<Pair<String, String>>()
+                    list.add("All" to genreAllLabel)
+                    for (g in genres.take(24)) {
+                        list.add(g to g)
+                    }
+                    list
                 }
+                CyberTechFilterDropdown(
+                    label = genreLabel,
+                    options = genreOptions,
+                    selectedId = genre,
+                    onSelect = { genre = it }
+                )
             }
         }
+
         val list = items
         when {
             list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             list.isEmpty() -> Text(stringResource(I18nR.string.au22_stremio_no_results), modifier = Modifier.padding(16.dp))
             else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(140.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                columns = GridCells.Fixed(3),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 112.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 gridItems(list, key = { it.id }) { m -> Poster(vm, m, onClick = { vm.open(m) }, fillWidth = true) }
             }
@@ -691,12 +833,12 @@ private fun StremioDiscover(vm: StremioViewModel) {
 }
 
 @Composable
-private fun RowTitle(text: String) {
+internal fun RowTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp))
 }
 
 @Composable
-private fun Poster(
+internal fun Poster(
     vm: StremioViewModel,
     item: MetaPreview,
     onClick: () -> Unit,
@@ -730,159 +872,6 @@ private fun Poster(
         Text(item.name, style = MaterialTheme.typography.titleSmall, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         if (caption != null) Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         else if (item.releaseInfo != null) Text(item.releaseInfo!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun DetailPage(vm: StremioViewModel, d: DetailState) {
-    BackHandler { vm.closeDetail() }
-    val meta = d.meta
-    val preview = d.preview
-    val saved by vm.saved.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow, contentColor = MaterialTheme.colorScheme.onSurface) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(240.dp)) {
-                AsyncImage(
-                    model = meta?.background ?: meta?.poster ?: preview.poster,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.25f), MaterialTheme.colorScheme.surfaceContainerLow))))
-                IconButton(onClick = { vm.closeDetail() }, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
-                    Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back), tint = Color.White)
-                }
-            }
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(meta?.name ?: preview.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                if (preview.type == "movie") WatchMark(vm, preview.id)
-                if (meta == null) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                } else {
-                    val facts = listOfNotNull(meta.releaseInfo, meta.runtime, meta.imdbRating?.let { "★ $it" }, meta.genres.take(3).joinToString(", ").takeIf { it.isNotBlank() })
-                    if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!meta.isSeries) {
-                            Button(onClick = { vm.showStreams(meta, null) }) {
-                                Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(I18nR.string.hc_play))
-                            }
-                        }
-                        val isSaved = saved.any { it.id == meta.id }
-                        FilledTonalButton(onClick = { vm.toggleSaved(meta) }) {
-                            Icon(painterResource(if (isSaved) BaseR.drawable.star_24px_filled else BaseR.drawable.star_24px), contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(if (isSaved) I18nR.string.au22_stremio_saved else I18nR.string.au22_stremio_save))
-                        }
-                    }
-                    meta.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    if (meta.cast.isNotEmpty()) Text(meta.cast.take(8).joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (meta.isSeries) Episodes(vm, meta)
-                }
-                Spacer(Modifier.height(96.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun Episodes(vm: StremioViewModel, meta: Meta) {
-    val videoOrder = remember(meta.videos) { de.mm20.launcher2.comms.stremio.StremioProgressState.orderedVideoIds(meta.videos) }
-    val seasons = remember(meta) { meta.videos.mapNotNull { it.season }.distinct().sortedBy { if (it == 0) Int.MAX_VALUE else it } }
-    var season by rememberSaveable(meta.id) { mutableIntStateOf(seasons.firstOrNull { it != 0 } ?: seasons.firstOrNull() ?: 1) }
-    if (seasons.size > 1) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(seasons) { s ->
-                FilterChip(selected = season == s, onClick = { season = s }, label = { Text(stringResource(I18nR.string.au22_stremio_season, s)) }, shape = CircleShape)
-            }
-        }
-    }
-    val episodes = remember(meta, season) { meta.videos.filter { (it.season ?: 1) == season }.sortedBy { it.episode ?: 0 } }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        episodes.forEach { v ->
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { vm.showStreams(meta, v) }.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (v.thumbnail != null) {
-                    AsyncImage(model = v.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.width(104.dp).aspectRatio(1.77f).clip(RoundedCornerShape(8.dp)))
-                    Spacer(Modifier.width(12.dp))
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(listOfNotNull(v.episode?.toString(), v.title).joinToString(". "), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    WatchMark(vm, meta.id, v.id, videoOrder, v.season, v.episode)
-                    v.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                }
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
-    val context = LocalContext.current
-    val preferences by androidx.compose.runtime.produceState<de.mm20.launcher2.comms.stremio.StremioPlaybackSettings?>(null) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(context)
-        }
-    }
-    val visibleStreams = remember(state.items, preferences) {
-        preferences?.let { de.mm20.launcher2.comms.stremio.StremioStreamFilter.apply(state.items, it) } ?: state.items
-    }
-    ModalBottomSheet(onDismissRequest = { vm.closeStreams() }) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-            Text(stringResource(I18nR.string.au22_stremio_streams), style = MaterialTheme.typography.titleLarge)
-            Text(state.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.dp))
-            if (state.loading) {
-                Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (state.items.isEmpty()) {
-                Text(stringResource(I18nR.string.au22_stremio_no_streams), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 16.dp))
-            } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth().height(420.dp)) {
-                    items(visibleStreams, key = { it.streamKey() + "#" + state.items.indexOf(it) }) { s ->
-                        StreamRow(s, last = s.streamKey() == state.lastUsed, title = state.title) {
-                            vm.play(context, s, state) { opened ->
-                                if (opened) vm.closeStreams()
-                                else Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StreamRow(s: StreamItem, last: Boolean, title: String, onClick: () -> Unit) {
-    val supported = s.kind != StreamItem.Kind.Unsupported
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = supported, onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(s.name ?: s.addonName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (last) Text(stringResource(I18nR.string.au22_stremio_last_used), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        }
-        StremioStreamExtraActions(s, title)
-        s.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
-        Text(
-            when (s.kind) {
-                StreamItem.Kind.Torrent -> stringResource(I18nR.string.au22_stremio_p2p_warning)
-                StreamItem.Kind.External -> stringResource(I18nR.string.au22_stremio_opens_browser)
-                StreamItem.Kind.Unsupported -> stringResource(I18nR.string.au22_stremio_unsupported)
-                else -> s.addonName
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -1053,7 +1042,7 @@ private fun AddonRow(a: Addon, onRemove: () -> Unit) {
 }
 
 @Composable
-private fun WatchMark(vm: StremioViewModel, id: String, videoId: String? = null, videoIds: List<String> = emptyList(), season: Int? = null, episode: Int? = null) {
+internal fun WatchMark(vm: StremioViewModel, id: String, videoId: String? = null, videoIds: List<String> = emptyList(), season: Int? = null, episode: Int? = null) {
     val states by vm.accountWatched.collectAsStateWithLifecycle()
     val version by vm.traktVersion.collectAsStateWithLifecycle()
     val context = LocalContext.current

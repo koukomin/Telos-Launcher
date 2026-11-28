@@ -5,7 +5,18 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Offset
+import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -387,6 +398,50 @@ fun TrashScreen() {
 }
 
 @Composable
+private fun CyberScannerRadar(
+    active: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (!active) return
+    val infiniteTransition = rememberInfiniteTransition(label = "radarSweep")
+    val angle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "angle"
+    )
+    val cyan = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan
+    val magenta = de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta
+
+    Box(
+        modifier = modifier.fillMaxWidth().height(90.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(80.dp)) {
+            val center = Offset(size.width / 2, size.height / 2)
+            val radius = size.width / 2
+            
+            drawCircle(color = cyan.copy(alpha = 0.3f), radius = radius, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
+            drawCircle(color = cyan.copy(alpha = 0.2f), radius = radius * 0.65f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f))
+            drawCircle(color = cyan.copy(alpha = 0.15f), radius = radius * 0.35f, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1f))
+
+            val rad = Math.toRadians(angle.toDouble()).toFloat()
+            val endX = center.x + radius * kotlin.math.cos(rad)
+            val endY = center.y + radius * kotlin.math.sin(rad)
+            drawLine(
+                brush = androidx.compose.ui.graphics.Brush.radialGradient(listOf(magenta, cyan)),
+                start = center,
+                end = Offset(endX, endY),
+                strokeWidth = 3f
+            )
+        }
+    }
+}
+
+@Composable
 private fun TrashActionRow(
     busy: Boolean,
     scanning: Boolean,
@@ -397,26 +452,28 @@ private fun TrashActionRow(
     onFill: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      FilledTonalButton(
-        onClick = onScan,
-        enabled = !busy,
-        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-      ) { Text(stringResource(I18nR.string.trash_scan)) }
-      Button(
-        onClick = onFill,
-        enabled = !busy && junkNotEmpty && selectedCount > 0,
-        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-      ) { Text(stringResource(I18nR.string.trash_fill_bin)) }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(
+                onClick = onScan,
+                enabled = !busy,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            ) { Text(stringResource(I18nR.string.trash_scan)) }
+            Button(
+                onClick = onFill,
+                enabled = !busy && junkNotEmpty && selectedCount > 0,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            ) { Text(stringResource(I18nR.string.trash_fill_bin)) }
+        }
+        CyberScannerRadar(active = scanning || busy)
+        if (status.isNotBlank()) {
+            TelosDotMatrixText(
+                text = status.uppercase(),
+                fontSize = 11.sp,
+                color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+            )
+        }
     }
-    AnimatedVisibility(scanning || busy) {
-      LinearProgressIndicator(Modifier.fillMaxWidth())
-    }
-    if (status.isNotBlank()) {
-      Text(status, style = MaterialTheme.typography.bodySmall)
-    }
-  }
 }
 
 @Composable

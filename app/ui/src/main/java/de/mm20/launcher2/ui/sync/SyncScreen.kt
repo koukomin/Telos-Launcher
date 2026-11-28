@@ -267,6 +267,19 @@ private fun FoldersTab(folders: List<SyncthingFolder>, onTogglePause: (String) -
         modifier = Modifier.fillMaxSize()
     ) {
         items(folders, key = { it.id }) { folder ->
+            val displayLabel = when (folder.id) {
+                "full-sdcard" -> stringResource(I18nR.string.sync_folder_full_sdcard)
+                "default" -> stringResource(I18nR.string.sync_folder_default)
+                "camera-photos" -> stringResource(I18nR.string.sync_folder_camera)
+                "documents" -> stringResource(I18nR.string.sync_folder_documents)
+                else -> folder.label
+            }
+            val displayType = when (folder.type) {
+                "Send & Receive" -> stringResource(I18nR.string.sync_folder_send_receive)
+                "Send Only" -> stringResource(I18nR.string.sync_folder_send_only)
+                "Receive Only" -> stringResource(I18nR.string.sync_folder_receive_only)
+                else -> folder.type
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -274,29 +287,29 @@ private fun FoldersTab(folders: List<SyncthingFolder>, onTogglePause: (String) -
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                    Icon(
-                        painter = painterResource(BaseR.drawable.folder_24px),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(folder.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(folder.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Badge { Text(folder.type) }
-                            Badge(containerColor = MaterialTheme.colorScheme.tertiaryContainer) { Text(folder.sizeFormatted) }
-                        }
-                    }
-                    IconButton(onClick = { onTogglePause(folder.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(
-                            painter = painterResource(if (folder.isPaused) BaseR.drawable.play_arrow_24px else BaseR.drawable.pause_24px),
-                            contentDescription = "Toggle Pause"
-                        )
+                Icon(
+                    painter = painterResource(BaseR.drawable.folder_24px),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = TelosCyber.NeonGreen
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(displayLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(folder.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Badge { Text(displayType) }
+                        Badge(containerColor = MaterialTheme.colorScheme.tertiaryContainer) { Text(folder.sizeFormatted) }
                     }
                 }
+                IconButton(onClick = { onTogglePause(folder.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(
+                        painter = painterResource(if (folder.isPaused) BaseR.drawable.play_arrow_24px else BaseR.drawable.pause_24px),
+                        contentDescription = "Toggle Pause"
+                    )
+                }
+            }
         }
     }
 }

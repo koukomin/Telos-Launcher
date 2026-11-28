@@ -39,13 +39,11 @@ val dataStoreModule = module {
     single<de.mm20.launcher2.store.icons.StoreIconResolver> {
         de.mm20.launcher2.data.store.icons.StoreIconResolverImpl(get())
     }
-    single<AppInstaller> { TelosPackageInstaller(context = androidContext(), freezeManager = get(), options = get()) }
+    single<AppInstaller> { TelosPackageInstaller(context = androidContext(), freezeManager = get(), options = get(), autoFreeze = get()) }
     single<Downloader> { KtorDownloader(context = androidContext(), httpClient = get()) }
     single<StoreRepository> { StoreRepositoryImpl(context = androidContext()) }
 
-    // === TELOS_PENDING_REVIEW_START: virtual_app_koin_fix ===
     factory<VirtualAppProvider>(org.koin.core.qualifier.named("storeVirtualAppProvider")) { StoreVirtualAppProvider(context = androidContext()) }
-    // === TELOS_PENDING_REVIEW_END: virtual_app_koin_fix ===
     factory<de.mm20.launcher2.search.SearchableDeserializer>(org.koin.core.qualifier.named(VirtualStoreApp.Domain)) {
         de.mm20.launcher2.search.VirtualAppDeserializer(VirtualStoreApp.Domain) { getAll<VirtualAppProvider>() }
     }

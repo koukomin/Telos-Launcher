@@ -7,11 +7,14 @@ based on" table in `readme.md`.
 
 | Project | License | Copyright notice found in the project |
 | --- | --- | --- |
+| [Kotpass 0.13.0](https://github.com/keemobile/kotpass) | MIT | KeeMobile contributors. Telos relocates the Apache Commons Lang classes bundled by Kotpass to a private package. |
+| [Apache Commons Lang](https://commons.apache.org/proper/commons-lang/) | Apache-2.0 | The Apache Software Foundation. Kotpass bundles a subset, which Telos relocates at build time. |
+| [Shadow 9.6.1](https://github.com/GradleUp/shadow) | Apache-2.0 | GradleUp contributors. Build-time Gradle plugin for the Kotpass relocation. |
 | [Guava 33.8.0](https://github.com/google/guava) | Apache-2.0 | Copyright The Guava Authors. Used as unmodified Maven artifacts: `-android` in application dependencies and `-jre` in build-tool dependencies. The full upstream license is retained in `app/app/src/main/assets/licenses/guava-33.8.0-LICENSE.txt`. |
 | [jsoup 1.24.1](https://github.com/jhy/jsoup) | MIT | Copyright (c) 2009–2026 Jonathan Hedley. Used as an unmodified Maven dependency. The full upstream copyright and license are retained in `app/app/src/main/assets/licenses/jsoup-1.24.1-LICENSE.txt`. |
 | [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) (server, starter, JNI; based on [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) and thedjchi's fork) | Apache-2.0 | Copyright of RikkaW / RikkaApps, thedjchi, rushiranpise and Shizuku-Next contributors. Vendored under `libs/shizuku-next`. |
 | [Kvaesitso](https://github.com/MM2-0/Kvaesitso) | GPL-3.0 | Copyright (C) 2021-2026 MM2-0 and the Kvaesitso contributors |
-| [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) | Apache-2.0 | Copyright 2020-2026 JetBrains s.r.o. and Kotlin Programming Language contributors. Used only by `:desktop-linux` |
+| [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) | Apache-2.0 | Copyright 2020-2026 JetBrains s.r.o. and Kotlin Programming Language contributors. Used only by the retired `:desktop-linux` JVM module (not in the Android APK). |
 | [QEMU](https://www.qemu.org/) (Windows builds from [qemu.weilnetz.de](https://qemu.weilnetz.de/)) | GPL-2.0 | Copyright the QEMU authors and Stefan Weil. Downloaded by `tools/windows-qemu-android/fetch-toolchain.sh` into gitignored `vendor/qemu`; not shipped in the Android APK. |
 | [scrcpy](https://github.com/Genymobile/scrcpy) | Apache-2.0 | Copyright Genymobile / Romain Vimont. Downloaded into gitignored `vendor/scrcpy` with platform-tools adb. |
 | [BlissOS x86](https://blissos.org/) / [android-x86](https://www.android-x86.org/) | Apache-2.0 / GPL | Guest ISO downloaded into gitignored `images/`; not redistributed by the Telos APK. |
@@ -39,7 +42,7 @@ based on" table in `readme.md`.
 | [FairEmail](https://github.com/M66B/FairEmail) | GPL-3.0 | Copyright © 2018–2026 Marcel Bokhorst. Feature ideas only for Ermis; no FairEmail source was copied |
 | [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) | GPL-3.0 | Copyright the SD Maid SE authors (d4rken). Feature ideas for Fill the bin (caches, leftovers, scheduler); no SD Maid source was copied |
 | [GAMA](https://github.com/palincat/gama) | see project | Copyright the GAMA authors (palincat). Feature idea for the Vulkan/OpenGL HWUI switch; no GAMA source was copied |
-| [firestack](https://github.com/celzero/firestack) | MPL-2.0 | Copyright (c) Celzero / The Rethink DNS Open Source Project; used unchanged as a Maven dependency |
+| [firestack 525c343dde](https://github.com/celzero/firestack/tree/525c343dde) | MPL-2.0 | Copyright (c) Celzero / The Rethink DNS Open Source Project; used unchanged as a Maven dependency |
 | [WireGuard](https://www.wireguard.com) | see project | Implemented inside firestack; WireGuard is a registered trademark of Jason A. Donenfeld |
 | [Transistor](https://codeberg.org/y20k/transistor) | MIT | Copyright (c) 2015-22 - Y20K.org (full notice below) |
 | [TagLib](https://github.com/taglib/taglib) | LGPL-2.1 / MPL-1.1 | Audio tag library bundled by the Kyant0 wrapper below |

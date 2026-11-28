@@ -70,6 +70,7 @@ android {
         // Extract .so files so the Shizuku starter can be exec'd from nativeLibraryDir
         // (libshizuku.so) and so youtubedl-android can run Python/FFmpeg from disk.
         jniLibs.useLegacyPackaging = true
+        jniLibs.excludes.add("**/libarti_android.so")
         
         // Keep the selected ABI's native libraries; size filtering must not empty a 32-bit APK.
         listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
@@ -175,15 +176,13 @@ android {
     }
     buildFeatures {
         buildConfig = true
-        // === TELOS_PENDING_REVIEW_START: sandbox_cloning_and_bridge ===
         aidl = true
-        // === TELOS_PENDING_REVIEW_END: sandbox_cloning_and_bridge ===
     }
 }
 
 
 dependencies {
-    implementation("com.telos.amethyst:amethyst:1.21.0")
+    implementation("com.telos.amethyst:amethyst:" + providers.gradleProperty("telosAmethystVersion").getOrElse("1.21.0"))
     implementation(libs.bundles.kotlin)
 
     // Android Jetpack & Optimization
@@ -254,14 +253,10 @@ dependencies {
     implementation(project(":services:network"))
     implementation(project(":data:comms"))
 
-    // === TELOS_PENDING_REVIEW_START: smart_freeze_dependencies ===
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
-    // === TELOS_PENDING_REVIEW_END: smart_freeze_dependencies ===
 
-    // === TELOS_PENDING_REVIEW_START: thor_freezer_features ===
     implementation(libs.dhizuku.api)
-    // === TELOS_PENDING_REVIEW_END: thor_freezer_features ===
 
     // Uncomment this if you want annoying notifications in your debug builds
     //debugImplementation(libs.leakcanary)
