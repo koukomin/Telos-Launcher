@@ -121,6 +121,16 @@ class WallpaperSettingsScreenVM : ViewModel(), KoinComponent {
         isVideoWallpaperActive = wallpapersService.isVideoWallpaperActive()
     }
 
+    fun checkAndAutoRestore(context: android.content.Context) {
+        viewModelScope.launch {
+            refresh()
+            if (hasVideoWallpaper && !isVideoWallpaperActive) {
+                de.mm20.launcher2.wallpapers.WallpaperRestorer.restoreAfterUpgrade(context)
+                refresh()
+            }
+        }
+    }
+
     fun setStaticWallpaper(uri: Uri, target: StaticWallpaperTarget, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
             onResult(wallpapersService.setStaticWallpaper(uri, target))

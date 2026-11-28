@@ -124,7 +124,7 @@ fun WallpaperSettingsScreen() {
 
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            viewModel.refresh()
+            viewModel.checkAndAutoRestore(context)
         }
     }
 
@@ -210,6 +210,18 @@ fun WallpaperSettingsScreen() {
     }
 
     PreferenceScreen(title = stringResource(I18nR.string.preference_screen_wallpaper)) {
+        if (viewModel.hasVideoWallpaper && !viewModel.isVideoWallpaperActive) {
+            item {
+                PreferenceCategory(title = stringResource(I18nR.string.wallpaper_restore_title)) {
+                    Preference(
+                        icon = BaseR.drawable.wallpaper_24px,
+                        title = stringResource(I18nR.string.wallpaper_restore_title),
+                        summary = stringResource(I18nR.string.wallpaper_restore_text),
+                        onClick = { context.tryStartActivity(viewModel.getActivationIntent()) }
+                    )
+                }
+            }
+        }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_wallpaper)) {
                 ListPreference(
