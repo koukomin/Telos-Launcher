@@ -7,7 +7,9 @@ import android.content.Intent
 import android.net.Uri
 import de.mm20.launcher2.crashreporter.CrashReporter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlin.jvm.Volatile
 import java.io.File
 
 enum class StaticWallpaperTarget {
@@ -18,12 +20,53 @@ enum class StaticWallpaperTarget {
 
 class WallpapersService(private val context: Context) {
     val videoGlass = VideoGlass()
+    val historyStore = WallpaperHistoryStore(context.applicationContext)
     private val glass = GlassWallpaperStore(context.applicationContext)
     val glassRevision = glass.revision
     suspend fun loadGlassWallpaper(radius: Int, widthDp: Int, heightDp: Int): android.graphics.Bitmap? = withContext(Dispatchers.IO) {
         try { glass.load(radius, widthDp, heightDp) } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled } catch (_: Exception) { null }
     }
 
+    suspend fun applyFromHistory(entry: WallpaperHistoryEntry, target: StaticWallpaperTarget = StaticWallpaperTarget.Both): Boolean {
+        val file = File(entry.filePath)
+        if (!file.exists()) return false
+        val uri = Uri.fromFile(file)
+        return when (entry.mediaType) {
+            WallpaperMediaType.Video, WallpaperMediaType.Gif -> {
+                setVideoWallpaper(uri)
+            }
+            WallpaperMediaType.Image -> {
+                setStaticWallpaper(uri, target)
+            }
+        }
+    }
+
+    @Volatile
+    private var lastDayNightMode: Boolean? = null
+
+    suspend fun updateDayNightWallpaperIfNeeded(isDarkTheme: Boolean): Boolean = withContext(Dispatchers.IO) {
+        if (lastDayNightMode == isDarkTheme) return@withContext false
+        val settings = runCatching { org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.preferences.ui.WallpaperSettings>() }.getOrNull() ?: return@withContext false
+        val enabled = settings.dayNightWallpaperEnabled.first()
+        if (!enabled) return@withContext false
+        val path = if (isDarkTheme) settings.nightWallpaperPath.first() else settings.dayWallpaperPath.first()
+        if (path.isBlank()) return@withContext false
+        val file = File(path)
+        if (!file.exists()) return@withContext false
+        lastDayNightMode = isDarkTheme
+        val entry = WallpaperHistoryEntry(
+            id = "daynight",
+            name = file.name,
+            mediaType = when {
+                path.endsWith(".mp4") || path.endsWith(".webm") || path.endsWith(".mkv") -> WallpaperMediaType.Video
+                path.endsWith(".gif") -> WallpaperMediaType.Gif
+                else -> WallpaperMediaType.Image
+            },
+            filePath = path,
+            timestamp = System.currentTimeMillis()
+        )
+        applyFromHistory(entry)
+    }
 
     /**
      * Sets a static image wallpaper for the given target. Home and lock screen can be set
@@ -32,20 +75,26 @@ class WallpapersService(private val context: Context) {
     suspend fun setStaticWallpaper(uri: Uri, target: StaticWallpaperTarget): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                if (target != StaticWallpaperTarget.Lock) {
-                    return@withContext glass.set(uri, if (target == StaticWallpaperTarget.Both)
+                val ok = if (target != StaticWallpaperTarget.Lock) {
+                    glass.set(uri, if (target == StaticWallpaperTarget.Both)
                         WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM)
+                } else {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        val flags = when (target) {
+                            StaticWallpaperTarget.Home -> WallpaperManager.FLAG_SYSTEM
+                            StaticWallpaperTarget.Lock -> WallpaperManager.FLAG_LOCK
+                            StaticWallpaperTarget.Both ->
+                                WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
+                        }
+                        WallpaperManager.getInstance(context).setStream(stream, null, true, flags)
+                        true
+                    } == true
                 }
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val flags = when (target) {
-                        StaticWallpaperTarget.Home -> WallpaperManager.FLAG_SYSTEM
-                        StaticWallpaperTarget.Lock -> WallpaperManager.FLAG_LOCK
-                        StaticWallpaperTarget.Both ->
-                            WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK
-                    }
-                    WallpaperManager.getInstance(context).setStream(stream, null, true, flags)
-                    true
-                } == true
+                if (ok) {
+                    val name = uri.lastPathSegment?.substringAfterLast('/') ?: "Image"
+                    historyStore.addEntry(uri, name, WallpaperMediaType.Image)
+                }
+                ok
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled
             } catch (e: Exception) {
                 CrashReporter.logException(e)
@@ -95,6 +144,9 @@ class WallpapersService(private val context: Context) {
                 }
                 VideoWallpaperService.videoChanged.tryEmit(Unit)
                 WallpaperRestorer.markWanted(context)
+                val mediaType = if (gif) WallpaperMediaType.Gif else WallpaperMediaType.Video
+                val name = uri.lastPathSegment?.substringAfterLast('/') ?: if (gif) "GIF" else "Video"
+                historyStore.addEntry(uri, name, mediaType)
                 true
             } catch (e: Exception) {
                 CrashReporter.logException(e)

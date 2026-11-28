@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="wallpaper_history_title">Wallpaper history</string>
+    <string name="wallpaper_apply">Apply</string>
+    <string name="wallpaper_day_night_title">Day &amp; Night wallpaper</string>
+    <string name="wallpaper_day_night_enable">Different Day / Night wallpaper</string>
+    <string name="wallpaper_day_night_summary">Automatically switch wallpaper between Light and Dark mode</string>
+    <string name="wallpaper_set_day">Set for Day</string>
+    <string name="wallpaper_set_night">Set for Night</string>
+    <string name="wallpaper_day_selected">Day wallpaper</string>
+    <string name="wallpaper_night_selected">Night wallpaper</string>
+</resources>

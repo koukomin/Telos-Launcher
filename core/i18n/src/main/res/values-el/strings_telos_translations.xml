@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="wallpaper_history_title">Ιστορικό wallpapers</string>
+    <string name="wallpaper_apply">Εφαρμογή</string>
+    <string name="wallpaper_day_night_title">Wallpaper Ημέρας &amp; Νύχτας</string>
+    <string name="wallpaper_day_night_enable">Διαφορετικό φόντο Ημέρας / Νύχτας</string>
+    <string name="wallpaper_day_night_summary">Αυτόματη αλλαγή φόντου μεταξύ Φωτεινού και Σκοτεινού θέματος</string>
+    <string name="wallpaper_set_day">Ορισμός για Ημέρα</string>
+    <string name="wallpaper_set_night">Ορισμός για Νύχτα</string>
+    <string name="wallpaper_day_selected">Φόντο Ημέρας</string>
+    <string name="wallpaper_night_selected">Φόντο Νύχτας</string>
+</resources>

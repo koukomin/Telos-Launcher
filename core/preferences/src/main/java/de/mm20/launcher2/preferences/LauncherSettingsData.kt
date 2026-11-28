@@ -472,6 +472,11 @@ data class VideoWallpaperGroup(
     val videoWallpaperPauseOnDesktopMode: Boolean = false,
     /** User asked Telos to keep the video/GIF live wallpaper after APK updates. */
     val liveWallpaperWanted: Boolean = false,
+    val dayNightWallpaperEnabled: Boolean = false,
+    val dayWallpaperPath: String = "",
+    val dayWallpaperType: String = "",
+    val nightWallpaperPath: String = "",
+    val nightWallpaperType: String = "",
 )
 
 @Serializable

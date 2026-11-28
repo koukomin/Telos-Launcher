@@ -13,6 +13,8 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.preferences.ui.WallpaperSettings
 import de.mm20.launcher2.wallpapers.StaticWallpaperTarget
+import de.mm20.launcher2.wallpapers.WallpaperHistoryEntry
+import de.mm20.launcher2.wallpapers.WallpaperMediaType
 import de.mm20.launcher2.wallpapers.WallpapersService
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -23,6 +25,39 @@ import org.koin.core.component.inject
 class WallpaperSettingsScreenVM : ViewModel(), KoinComponent {
     private val wallpapersService: WallpapersService by inject()
     private val wallpaperSettings: WallpaperSettings by inject()
+
+    val historyEntries = wallpapersService.historyStore.entries
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val dayNightEnabled = wallpaperSettings.dayNightWallpaperEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val dayPath = wallpaperSettings.dayWallpaperPath
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
+    val nightPath = wallpaperSettings.nightWallpaperPath
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
+
+    fun setDayNightEnabled(enabled: Boolean) = wallpaperSettings.setDayNightWallpaperEnabled(enabled)
+
+    fun setDayWallpaper(entry: WallpaperHistoryEntry) = wallpaperSettings.setDayWallpaper(entry.filePath, entry.mediaType.name)
+
+    fun setNightWallpaper(entry: WallpaperHistoryEntry) = wallpaperSettings.setNightWallpaper(entry.filePath, entry.mediaType.name)
+
+    fun applyHistoryEntry(entry: WallpaperHistoryEntry, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val ok = wallpapersService.applyFromHistory(entry)
+            refresh()
+            onResult(ok)
+        }
+    }
+
+    fun removeHistoryEntry(id: String) {
+        viewModelScope.launch {
+            wallpapersService.historyStore.removeEntry(id)
+            refresh()
+        }
+    }
 
     var hasVideoWallpaper by mutableStateOf(false)
         private set
