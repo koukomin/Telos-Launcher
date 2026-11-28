@@ -199,7 +199,7 @@ private fun RoundKey(
     label: String,
     kind: KeyKind,
     modifier: Modifier = Modifier,
-    fontSize: Int = 30,
+    fontSize: Int = 28,
     selected: Boolean = false,
     iconRes: Int? = null,
     onClick: () -> Unit,
@@ -213,27 +213,34 @@ private fun RoundKey(
         KeyKind.Equals -> scheme.primary to scheme.onPrimary
     }
     val haptics = LocalHapticFeedback.current
-    Box(
+    BoxWithConstraints(
         modifier
-            .padding(3.dp)
+            .padding(2.dp)
             .fillMaxSize()
-            .heightIn(min = de.mm20.launcher2.ui.layout.UiSpacing.TouchTarget)
             .clip(MaterialTheme.shapes.large)
             .background(bg)
             .clickable(onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
             })
-            .padding(horizontal = 2.dp, vertical = 2.dp),
+            .padding(2.dp),
         contentAlignment = Alignment.Center,
     ) {
+        val maxSp = (maxHeight.value * 0.40f).coerceIn(10f, 32f)
+        val calculatedSp = if (fontSize.toFloat() < maxSp) fontSize.toFloat() else maxSp
+        val iconDp = (maxHeight.value * 0.48f).coerceIn(16f, 28f).dp
         if (iconRes != null) {
-            Icon(painterResource(iconRes), contentDescription = label, tint = fg)
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = label,
+                tint = fg,
+                modifier = Modifier.size(iconDp)
+            )
         } else {
             Text(
-                label,
+                text = label,
                 color = fg,
-                fontSize = fontSize.sp,
+                fontSize = calculatedSp.sp,
                 fontWeight = if (kind == KeyKind.Clear || selected) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
