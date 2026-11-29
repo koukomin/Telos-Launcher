@@ -1290,4 +1290,8 @@
     <string name="telos_youtube_empty_favorites">No favorites yet. Star a song in search.</string>
     <string name="telos_youtube_empty_playlists">No playlists yet. Create one from a song.</string>
     <string name="telos_youtube_library_local">Favorites and playlists stay on this phone. They are not your YouTube Music account.</string>
+    <string name="telos_headset_playback_title">耳机播放</string>
+    <string name="telos_headset_playback_summary">当 Android 发送耳机播放指令时恢复上次允许的 Telos 会话。</string>
+    <string name="telos_headset_playback_enable">将耳机播放路由至 Telos Media</string>
+    <string name="telos_headset_playback_save_failed">无法保存耳机设置。</string>
 </resources>

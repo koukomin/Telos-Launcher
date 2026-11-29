@@ -1339,4 +1339,8 @@
     <string name="telos_youtube_empty_favorites">No favorites yet. Star a song in search.</string>
     <string name="telos_youtube_empty_playlists">No playlists yet. Create one from a song.</string>
     <string name="telos_youtube_library_local">Favorites and playlists stay on this phone. They are not your YouTube Music account.</string>
+    <string name="telos_headset_playback_title">Headset-Wiedergabe</string>
+    <string name="telos_headset_playback_summary">Letzte erlaubte Telos-Sitzung fortsetzen, wenn Android ein Headset-Wiedergabesignal sendet.</string>
+    <string name="telos_headset_playback_enable">Headset-Wiedergabe zu Telos Media leiten</string>
+    <string name="telos_headset_playback_save_failed">Headset-Einstellungen konnten nicht gespeichert werden.</string>
 </resources>

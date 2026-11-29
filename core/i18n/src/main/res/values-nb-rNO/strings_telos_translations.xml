@@ -1529,4 +1529,12 @@
     <string name="unit_cup_symbol">cup</string>
     <string name="unit_tablespoon_symbol">tbsp</string>
     <string name="unit_teaspoon_symbol">tsp</string>
+    <string name="backup_group_apps">Apper (APK og Splits)</string>
+    <string name="backup_group_apps_summary">Installerbare pakker for valgte applikasjoner</string>
+    <string name="backup_group_app_data">Appdata (Root/Shizuku)</string>
+    <string name="backup_group_app_data_summary">Applikasjonsdata og innstillinger</string>
+    <string name="backup_group_system_data">Systemdata</string>
+    <string name="backup_group_system_data_summary">SMS, samtalelogger, Wi-Fi-nettverk</string>
+    <string name="backup_group_virtual_apps">Telos virtuelle apper</string>
+    <string name="backup_group_virtual_apps_summary">Konfigurasjoner for Telos Sync, Viewer, Kalkulator osv.</string>
 </resources>

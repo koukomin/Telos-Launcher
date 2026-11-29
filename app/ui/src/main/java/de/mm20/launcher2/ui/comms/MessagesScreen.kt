@@ -33,6 +33,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Scaffold
+import de.mm20.launcher2.ui.component.TelosCyber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import de.mm20.launcher2.comms.repository.SpamRepository
@@ -90,11 +93,102 @@ import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Date
 
+/** The kept messages of blocked numbers, and the blocked numbers with a way to unblock them */
+@Composable
+fun BlockedMessagesView(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val spam: SpamRepository = koinInject()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var version by remember { mutableStateOf(0) }
+    var messages by remember { mutableStateOf(emptyList<BlockedMessage>()) }
+    var numbers by remember { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(version) {
+        withContext(Dispatchers.IO) {
+            messages = BlockedMessages.list(context)
+            numbers = runCatching { spam.getAllBlocked() }.getOrDefault(emptyList())
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
+            TextButton(onClick = onBack) { Text(stringResource(I18nR.string.hc_back)) }
+            Text(stringResource(I18nR.string.au2_msg2_blocked_messages), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            if (numbers.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(I18nR.string.au2_msg2_blocked_numbers), style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+                items(numbers, key = { "n$it" }) { n ->
+                    ListItem(
+                        headlineContent = { Text(SmsThreads.displayNameOf(context, n) ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = if (SmsThreads.displayNameOf(context, n) != null) ({ Text(n) }) else null,
+                        trailingContent = {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        updateBlockedWithFeedback(context, spam, n, false)
+                                        BlockedMessages.restore(context, n)
+                                    }
+                                    version++
+                                }
+                            }) { Text(stringResource(I18nR.string.au2_msg2_unblock_number)) }
+                        },
+                    )
+                }
+                item {
+                    Text(
+                        stringResource(I18nR.string.au2_msg2_blocked_restore_hint), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            if (messages.isEmpty()) {
+                item {
+                    EmptyCommsTab(stringResource(I18nR.string.au2_msg2_blocked_empty_title), stringResource(I18nR.string.au2_msg2_blocked_empty_hint))
+                }
+            }
+            items(messages, key = { "m${it.id}" }) { m ->
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            SmsThreads.displayNameOf(context, m.address) ?: m.address,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    trailingContent = {
+                        TextButton(onClick = {
+                            scope.launch {
+                                withContext(Dispatchers.IO) { BlockedMessages.delete(context, m.id) }
+                                version++
+                            }
+                        }) { Text(stringResource(I18nR.string.hc_delete)) }
+                    },
+                    supportingContent = {
+                        Column {
+                            m.attachments.forEach { a ->
+                                if (a.mimeType.startsWith("image/")) AsyncImage(
+                                    model = a.uri, contentDescription = stringResource(I18nR.string.au_messages_attachment), contentScale = ContentScale.Fit,
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp),
+                                ) else Text(stringResource(I18nR.string.au_messages_attachment) + " (${a.mimeType})", style = MaterialTheme.typography.labelSmall)
+                            }
+                            if (m.body.isNotBlank()) Text(m.body, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                            Text(shortDate(m.date), style = MaterialTheme.typography.labelSmall)
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
 /**
  * The text and multimedia messages of the phone: the conversations, one conversation with a reply
- * field, and new messages. Conversations with a hidden contact are only listed while the hidden
- * contacts are unlocked. When Telos is not the default SMS app the system keeps the messages, and
- * its own messaging app still shows (and notifies about) every conversation.
+ * field, and new messages.
  */
 @Composable
 fun MessagesScreen(
@@ -243,33 +337,42 @@ fun MessagesScreen(
         return
     }
 
-    Column(Modifier.fillMaxSize()) {
-        if (!isDefault) {
-            Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(I18nR.string.hc_make_telos_your_sms_app_to_receive_messa),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Button(onClick = ::requestSmsRole) { Text(stringResource(if (roleSettingsFallback) I18nR.string.hc_settings else I18nR.string.hc_set)) }
-                }
+    Scaffold(
+        containerColor = Color.Transparent,
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { newMessage = true },
+                containerColor = TelosCyber.NeonCyan,
+                contentColor = Color.Black
+            ) {
+                Icon(painterResource(BaseR.drawable.sms_24px), contentDescription = stringResource(I18nR.string.hc_new_message))
             }
         }
-        androidx.compose.material3.FilledTonalButton(
-            onClick = { newMessage = true },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            Icon(painterResource(BaseR.drawable.sms_24px), contentDescription = null)
-            Text(stringResource(I18nR.string.hc_new_message), Modifier.padding(start = 12.dp))
-        }
-        if (blockedCount > 0) TextButton(
-            onClick = { showBlocked = true },
-            modifier = Modifier.padding(horizontal = 8.dp),
-        ) { Text(stringResource(I18nR.string.au2_msg2_blocked_messages_count, blockedCount)) }
-        TextButton(
-            onClick = { showArchived = !showArchived },
-            modifier = Modifier.padding(horizontal = 8.dp),
-        ) { Text(stringResource(if (showArchived) I18nR.string.comms_unarchive_conversation else I18nR.string.comms_archived)) }
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (!isDefault) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(I18nR.string.hc_make_telos_your_sms_app_to_receive_messa),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Button(onClick = ::requestSmsRole) { Text(stringResource(if (roleSettingsFallback) I18nR.string.hc_settings else I18nR.string.hc_set)) }
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (blockedCount > 0) TextButton(onClick = { showBlocked = true }) {
+                    Text(stringResource(I18nR.string.au2_msg2_blocked_messages_count, blockedCount))
+                }
+                TextButton(onClick = { showArchived = !showArchived }) {
+                    Text(stringResource(if (showArchived) I18nR.string.comms_unarchive_conversation else I18nR.string.comms_archived))
+                }
+            }
         when {
             shown == null -> Box(Modifier.fillMaxSize())
             shown.isEmpty() && listQuery.isNotBlank() -> SearchEmptyState(listQuery)
@@ -422,10 +525,11 @@ fun MessagesScreen(
             dismissButton = { TextButton(onClick = { newMessage = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
         )
     }
+    }
 }
 
 @Composable
-private fun ThreadView(
+fun ThreadView(
     conversation: SmsConversation,
     isDefault: Boolean,
     body: String,
@@ -777,16 +881,16 @@ private fun ThreadView(
                 }
             }
         }
-        }
+    }
     }
 }
 
-private fun shortDate(ms: Long): String =
+fun shortDate(ms: Long): String =
     if (ms <= 0) "" else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ms))
 
 /** The SIM that sends: one chip per active SIM (slot and carrier) */
 @Composable
-internal fun SimChooser(sims: List<SmsSims.Sim>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun SimChooser(sims: List<SmsSims.Sim>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(I18nR.string.au2_msg2_send_with), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         sims.forEach { sim ->
@@ -796,99 +900,6 @@ internal fun SimChooser(sims: List<SmsSims.Sim>, selected: Int, onSelect: (Int) 
                 label = { Text(sim.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.weight(1f, fill = false),
             )
-        }
-    }
-}
-
-/** The kept messages of blocked numbers, and the blocked numbers with a way to unblock them */
-@Composable
-private fun BlockedMessagesView(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val spam: SpamRepository = koinInject()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var version by remember { mutableStateOf(0) }
-    var messages by remember { mutableStateOf(emptyList<BlockedMessage>()) }
-    var numbers by remember { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(version) {
-        withContext(Dispatchers.IO) {
-            messages = BlockedMessages.list(context)
-            numbers = runCatching { spam.getAllBlocked() }.getOrDefault(emptyList())
-        }
-    }
-    Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-            TextButton(onClick = onBack) { Text(stringResource(I18nR.string.hc_back)) }
-            Text(stringResource(I18nR.string.au2_msg2_blocked_messages), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        }
-        LazyColumn(Modifier.fillMaxSize()) {
-            if (numbers.isNotEmpty()) {
-                item {
-                    Text(
-                        stringResource(I18nR.string.au2_msg2_blocked_numbers), style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-                items(numbers, key = { "n$it" }) { n ->
-                    ListItem(
-                        headlineContent = { Text(SmsThreads.displayNameOf(context, n) ?: n, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = if (SmsThreads.displayNameOf(context, n) != null) ({ Text(n) }) else null,
-                        trailingContent = {
-                            TextButton(onClick = {
-                                scope.launch {
-                                    withContext(Dispatchers.IO) {
-                                        updateBlockedWithFeedback(context, spam, n, false)
-                                        BlockedMessages.restore(context, n)
-                                    }
-                                    version++
-                                }
-                            }) { Text(stringResource(I18nR.string.au2_msg2_unblock_number)) }
-                        },
-                    )
-                }
-                item {
-                    Text(
-                        stringResource(I18nR.string.au2_msg2_blocked_restore_hint), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                }
-            }
-            if (messages.isEmpty()) {
-                item {
-                    EmptyCommsTab(stringResource(I18nR.string.au2_msg2_blocked_empty_title), stringResource(I18nR.string.au2_msg2_blocked_empty_hint))
-                }
-            }
-            items(messages, key = { "m${it.id}" }) { m ->
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            SmsThreads.displayNameOf(context, m.address) ?: m.address,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    trailingContent = {
-                        TextButton(onClick = {
-                            scope.launch {
-                                withContext(Dispatchers.IO) { BlockedMessages.delete(context, m.id) }
-                                version++
-                            }
-                        }) { Text(stringResource(I18nR.string.hc_delete)) }
-                    },
-                    supportingContent = {
-                        Column {
-                            m.attachments.forEach { a ->
-                                if (a.mimeType.startsWith("image/")) AsyncImage(
-                                    model = a.uri, contentDescription = stringResource(I18nR.string.au_messages_attachment), contentScale = ContentScale.Fit,
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp),
-                                ) else Text(stringResource(I18nR.string.au_messages_attachment) + " (${a.mimeType})", style = MaterialTheme.typography.labelSmall)
-                            }
-                            if (m.body.isNotBlank()) Text(m.body, maxLines = 4, overflow = TextOverflow.Ellipsis)
-                            Text(shortDate(m.date), style = MaterialTheme.typography.labelSmall)
-                        }
-                    },
-                )
-            }
         }
     }
 }

@@ -1181,4 +1181,8 @@
     <string name="telos_youtube_empty_favorites">No favorites yet. Star a song in search.</string>
     <string name="telos_youtube_empty_playlists">No playlists yet. Create one from a song.</string>
     <string name="telos_youtube_library_local">Favorites and playlists stay on this phone. They are not your YouTube Music account.</string>
+    <string name="telos_headset_playback_title">Reprodução por fone de ouvido</string>
+    <string name="telos_headset_playback_summary">Retomar a última sessão do Telos permitida quando o Android enviar um comando de reprodução por fone.</string>
+    <string name="telos_headset_playback_enable">Encaminhar reprodução de fone para Telos Media</string>
+    <string name="telos_headset_playback_save_failed">Não foi possível salvar as configurações do fone.</string>
 </resources>

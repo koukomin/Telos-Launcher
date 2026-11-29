@@ -1172,4 +1172,8 @@
     <string name="unit_cup_symbol">cup</string>
     <string name="unit_tablespoon_symbol">tbsp</string>
     <string name="unit_teaspoon_symbol">tsp</string>
+    <string name="telos_headset_playback_title">Lecture par casque</string>
+    <string name="telos_headset_playback_summary">Reprendre la dernière session Telos autorisée quand Android envoie une commande de lecture casque.</string>
+    <string name="telos_headset_playback_enable">Routage de la lecture casque vers Telos Media</string>
+    <string name="telos_headset_playback_save_failed">Impossible d\'enregistrer les paramètres du casque.</string>
 </resources>

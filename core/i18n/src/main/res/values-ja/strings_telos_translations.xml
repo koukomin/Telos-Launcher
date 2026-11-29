@@ -1910,4 +1910,8 @@
     <string name="unit_cup_symbol">cup</string>
     <string name="unit_tablespoon_symbol">tbsp</string>
     <string name="unit_teaspoon_symbol">tsp</string>
+    <string name="telos_headset_playback_title">ヘッドセット再生</string>
+    <string name="telos_headset_playback_summary">Androidがヘッドセット再生コマンドを送信したときに、許可された最新のTelosセッションを再開します。</string>
+    <string name="telos_headset_playback_enable">ヘッドセット再生をTelos Mediaにルーティング</string>
+    <string name="telos_headset_playback_save_failed">ヘッドセットの設定を保存できませんでした。</string>
 </resources>
