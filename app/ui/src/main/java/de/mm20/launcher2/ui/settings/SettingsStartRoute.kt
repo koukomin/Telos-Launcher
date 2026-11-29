@@ -87,6 +87,7 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsDeepLinkContract.ROUTE_SYSTEM -> de.mm20.launcher2.ui.system.SystemDashboardRoute(
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_SYSTEM_TAB).orEmpty(),
         )
+        "settings/apps" -> de.mm20.launcher2.ui.apps.AppsRoute
         SettingsDeepLinkContract.ROUTE_WEATHER -> de.mm20.launcher2.ui.weather.WeatherRoute
         SettingsDeepLinkContract.ROUTE_TRASH -> de.mm20.launcher2.ui.trash.TrashUnlockRoute
         SettingsActivity.ROUTE_CALCULATOR -> de.mm20.launcher2.ui.calculator.CalculatorRoute

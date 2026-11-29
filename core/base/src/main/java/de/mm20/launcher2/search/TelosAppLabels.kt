@@ -33,6 +33,7 @@ object TelosAppLabels {
         "telos_network_app" -> I18nR.string.hc_network
         "telos_store_app" -> I18nR.string.hf_store_title
         "telos_system_app" -> I18nR.string.telos_system_label
+        "telos_apps_app" -> I18nR.string.hc_apps
         "telos_weather_app" -> I18nR.string.widget_name_weather
         "telos_trash_app" -> I18nR.string.telos_trash_title
         "telos_tv_app" -> I18nR.string.au12_tvui_title

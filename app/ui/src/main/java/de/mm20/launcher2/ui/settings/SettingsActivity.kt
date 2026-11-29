@@ -375,6 +375,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.system.SystemDashboardRoute> {
                 de.mm20.launcher2.ui.system.SystemDashboardScreen(it.tab)
             }
+            entry<de.mm20.launcher2.ui.apps.AppsRoute> {
+                de.mm20.launcher2.ui.apps.AppsScreen()
+            }
             entry<de.mm20.launcher2.ui.weather.WeatherRoute> {
                 de.mm20.launcher2.ui.weather.WeatherScreen()
             }

@@ -89,6 +89,7 @@ object TelosAppKeywords {
         "telos_network_app" to "network",
         "telos_store_app" to "store",
         "telos_system_app" to "system",
+        "telos_apps_app" to "applications",
         "telos_trash_app" to "trash",
         "telos_akou_app" to "Akou",
         "telos_sync_app" to "Sync",

@@ -387,6 +387,12 @@
             android:label="@string/telos_system_label"
             android:icon="@drawable/ic_app_system_full" />
         <activity-alias
+            android:name=".settings.TelosApp_apps"
+            android:targetActivity=".settings.TelosAppActivity"
+            android:exported="false"
+            android:label="@string/hc_apps"
+            android:icon="@drawable/ic_app_apps_full" />
+        <activity-alias
             android:name=".settings.TelosApp_trash"
             android:targetActivity=".settings.TelosAppActivity"
             android:exported="false"
