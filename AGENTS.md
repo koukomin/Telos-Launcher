@@ -15,7 +15,7 @@ Start with the feature entry point and verification command from
 `python3 tools/ai-cli.py locate <feature>`. Specialist rules stay in this file.
 
 - Build or dependency changes: [Gradle and libraries](#gradle--library-versioning-mandatory-for-all-agents) and [Dependabot alerts](#dependabot-alerts-mandatory-high-priority).
-- UI or launcher changes: [UI design](#ui-design-rules-for-every-agent), [performance](#performance-memory-and-apk-size-rules) and [translations](#translations).
+- UI or launcher changes: [UI design](#ui-design-rules-for-every-agent), [performance](#performance-memory-and-apk-size-rules), [translations](#translations), and [per-app password protection](#per-app--per-tab-password-protection).
 - Navigation or persistence: [restart and update continuity](#restart-and-update-continuity).
 - User-facing changes: [documentation](#documentation) and [README and Pages](#keeping-readme-docs-and-pages-up-to-date).
 
@@ -218,7 +218,9 @@ Never use a cleared `surface` as an icon foreground: use paired Material roles
 (e.g. primaryContainer/onPrimaryContainer) for playback controls, including TV.
 Home clock, resting transparent search and dock page dots have no extra plate.
 Files workspace tabs get their own horizontally scrolling row, with actions in a
-separate row; preserve user font scale and minimum touch targets. Dialer Recents
+separate row; preserve user font scale and minimum touch targets.
+- **Per-App & Per-Tab Password Protection:** Every Telos Virtual App (and major sub-tabs like Video and Stremio in Telos Media, Photos and Documents in Telos View) MUST provide a "Password Protection" toggle in its settings/preferences (`lockOnOpen` / `lockTab`). If no lock method (device PIN/biometrics or custom lock) is configured on the device yet, toggling the switch must direct the user to Security & App Lock settings (`SettingsLockRoute`) to set up their PIN/biometrics first.
+Dialer Recents
 search shows live call matches first and matching contacts afterwards in one lazy
 list, retaining hidden-contact rules and call confirmation. Reuse translated
 labels. Verify bright/dark wallpaper, video wallpaper, Greek text, large fonts,

@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import de.mm20.launcher2.ui.component.telosTechCard
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -183,36 +186,30 @@ private fun LevelRail(
         Box(
             Modifier
                 .padding(vertical = 8.dp)
-                .width(28.dp)
+                .width(24.dp)
                 .height(height)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.Black.copy(alpha = 0.45f)),
+                .telosTechCard(borderColor = fill, shape = RoundedCornerShape(12.dp), borderWidth = 1.dp)
+                .background(Color.Black.copy(alpha = 0.6f)),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Box(
                 Modifier
-                    .fillMaxSize()
-                    .padding(4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White.copy(alpha = 0.12f)),
-            )
-            Box(
-                Modifier
-                    .padding(4.dp)
-                    .width(20.dp)
-                    .height(height * value.coerceIn(0.04f, 1f))
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Brush.verticalGradient(listOf(fill, fill.copy(alpha = 0.7f)))),
+                    .padding(2.dp)
+                    .fillMaxWidth()
+                    .fillMaxHeight(value.coerceIn(0.04f, 1f))
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Brush.verticalGradient(listOf(fill, fill.copy(alpha = 0.6f)))),
             )
         }
         Box(
             Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.45f)),
+                .background(Color.Black.copy(alpha = 0.6f))
+                .telosTechCard(borderColor = fill, shape = CircleShape, borderWidth = 1.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(icon), contentDescription = label, tint = fill, modifier = Modifier.size(20.dp))
+            Icon(painterResource(icon), contentDescription = label, tint = fill, modifier = Modifier.size(18.dp))
         }
     }
 }

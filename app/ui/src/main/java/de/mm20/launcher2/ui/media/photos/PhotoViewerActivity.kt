@@ -22,7 +22,14 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosTechCard
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material3.DropdownMenu
@@ -63,6 +70,14 @@ import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private fun formatDurationMs(ms: Long): String {
+    val total = ms / 1000
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    val s = total % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
+}
 
 /** Full screen photo viewer with pinch zoom, EXIF editor and metadata-free sharing. */
 class PhotoViewerActivity : BaseActivity() {
@@ -196,6 +211,10 @@ private fun ZoomableImage(
 @Composable
 private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
     val context = LocalContext.current
+    var isPlaying by remember { mutableStateOf(false) }
+    var currentPositionMs by remember { mutableLongStateOf(0L) }
+    var durationMs by remember { mutableLongStateOf(0L) }
+
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
@@ -211,16 +230,90 @@ private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
     DisposableEffect(Unit) {
         onDispose { player.release() }
     }
-    AndroidView(
-        factory = { ctx ->
-            PlayerView(ctx).apply {
-                this.player = player
-                useController = true
-                setOnClickListener { onTap() }
+
+    LaunchedEffect(player) {
+        while (true) {
+            isPlaying = player.isPlaying
+            currentPositionMs = player.currentPosition.coerceAtLeast(0L)
+            durationMs = player.duration.coerceAtLeast(0L)
+            delay(200)
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AndroidView(
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    this.player = player
+                    useController = false
+                    setOnClickListener { onTap() }
+                }
+            },
+            modifier = Modifier.fillMaxSize().clickable { onTap() },
+        )
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .telosTechCard(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(18.dp))
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                IconButton(
+                    onClick = {
+                        if (player.isPlaying) player.pause() else player.play()
+                    },
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .border(1.dp, TelosCyber.NeonCyan, CircleShape)
+                ) {
+                    Icon(
+                        painter = painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
+                        contentDescription = null,
+                        tint = TelosCyber.NeonCyan,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                Text(
+                    text = formatDurationMs(currentPositionMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Slider(
+                    value = currentPositionMs.toFloat(),
+                    onValueChange = { seekVal ->
+                        player.seekTo(seekVal.toLong())
+                        currentPositionMs = seekVal.toLong()
+                    },
+                    valueRange = 0f..kotlin.math.max(1f, durationMs.toFloat()),
+                    colors = SliderDefaults.colors(
+                        thumbColor = TelosCyber.NeonCyan,
+                        activeTrackColor = TelosCyber.NeonCyan,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.2f)
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+
+                Text(
+                    text = formatDurationMs(durationMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.8f)
+                )
             }
-        },
-        modifier = Modifier.fillMaxSize(),
-    )
+        }
+    }
 }
 
 private val staticPhotoWallpaperTargets = listOf(
@@ -374,7 +467,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
                     }
                 }
             }
-            ViewerPillBar(blur, Modifier.align(Alignment.BottomCenter)) {
+            ViewerPillBar(blur, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp)) {
                 ViewerAction(BaseR.drawable.share_24px, stringResource(I18nR.string.hc_share)) { share(current) }
                 if (!isVideo) {
                     ViewerAction(BaseR.drawable.tune_24px, stringResource(I18nR.string.hc_edit)) {
