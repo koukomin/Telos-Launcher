@@ -2300,5 +2300,9 @@
     <string name="fit_bmi_title" translatable="false">Body Mass Index (BMI)</string>
     <string name="fit_medication_title" translatable="false">Medications &amp; Supplements 💊</string>
     <string name="fit_hardware_sensor_active" translatable="false">SENSORS ACTIVE 👟</string>
+    <!-- Virtual App Lock -->
+    <string name="preference_password_protection">Password Protection</string>
+    <string name="preference_password_protection_summary">Require authentication to open this app</string>
+
 </resources>
 

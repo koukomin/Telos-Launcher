@@ -29,6 +29,8 @@ import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
+import de.mm20.launcher2.ui.component.preferences.VirtualAppTabLockPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
@@ -59,6 +61,13 @@ fun FileSearchSettingsScreen() {
 
     val loading by viewModel.loading
     PreferenceScreen(title = stringResource(I18nR.string.preference_search_files)) {
+        item {
+            PreferenceCategory(title = stringResource(I18nR.string.preference_password_protection)) {
+                VirtualAppLockPreference(appId = "view", title = stringResource(I18nR.string.preference_password_protection))
+                VirtualAppTabLockPreference(tabId = "view_photos", title = "Photos")
+                VirtualAppTabLockPreference(tabId = "view_documents", title = "Documents")
+            }
+        }
         if (loading == true) {
             item {
                 LinearProgressIndicator(

@@ -43,6 +43,7 @@ import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
+import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
@@ -77,6 +78,7 @@ fun WeatherIntegrationSettingsScreen() {
     ) {
         item {
             PreferenceCategory {
+                VirtualAppLockPreference(appId = "weather")
                 val state = pluginState?.state
                 if (state is PluginState.SetupRequired) {
                     Banner(

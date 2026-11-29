@@ -117,28 +117,40 @@ fun ContactsScreen(
     val query = if (showLocalSearch) localQuery else searchQuery
     val starredFilter = starredOnly || localStarred
 
-    if (!hasPermission) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                stringResource(I18nR.string.comms_contacts_permission),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = {
-                (context as? AppCompatActivity)?.let {
-                    permissionsManager.requestPermission(it, PermissionGroup.Contacts)
+
+    val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
+    val lockedApps by appLockVm.lockedVirtualApps.collectAsStateWithLifecycle()
+    val isLocked = lockedApps.contains("contacts")
+    var authGateUnlocked by remember { mutableStateOf(false) }
+
+    de.mm20.launcher2.ui.component.AuthGate(
+        enabled = isLocked,
+        title = stringResource(I18nR.string.contact_details_title),
+        unlocked = authGateUnlocked,
+        onUnlocked = { authGateUnlocked = true },
+        onCancelled = { (context as? android.app.Activity)?.finish() }
+    ) {
+        if (!hasPermission) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    stringResource(I18nR.string.comms_contacts_permission),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = {
+                    (context as? AppCompatActivity)?.let {
+                        permissionsManager.requestPermission(it, PermissionGroup.Contacts)
+                    }
+                }) {
+                    Text(stringResource(I18nR.string.permission_grant))
                 }
-            }) {
-                Text(stringResource(I18nR.string.permission_grant))
             }
-        }
-        return
-    }
+        } else {
 
     val filtered = remember(contacts, query, starredFilter, selectedAccounts) {
         val visible = contacts.filter { it.isInAccounts(selectedAccounts) }
@@ -426,11 +438,13 @@ fun ContactsScreen(
             )
         }
     }
+    }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun ContactRow(
+fun ContactRow(
     contact: DialerContact,
     query: String,
     onOpen: () -> Unit,

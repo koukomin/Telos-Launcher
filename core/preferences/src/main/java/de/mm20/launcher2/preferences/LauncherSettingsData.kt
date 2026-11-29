@@ -689,6 +689,8 @@ data class AppLockGroup(
     val appLockEnabled: Boolean = false,
     val appLockMethod: SettingsLockMethod = SettingsLockMethod.DeviceCredential,
     val appLockDetectionMode: AppLockDetectionMode = AppLockDetectionMode.Hybrid,
+    val appLockLockedVirtualApps: Set<String> = emptySet(),
+    val appLockLockedVirtualAppTabs: Set<String> = emptySet(),
     val appLockLockedPackages: Set<String> = emptySet(),
     /** Default grace period (ms): how long after leaving a locked app it can be returned to
      * without re-authenticating. 0 = immediately re-lock. Per-app overrides in [appLockGracePeriodOverrides]. */

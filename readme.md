@@ -615,13 +615,11 @@ Backup and restore ask first **what** to include: **Launcher** (settings and the
 
 Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/system-catalogue).
 
-### Desktop mode and overlays
 
 Telos can draw things in other places than the home screen. Much of this is marked experimental and needs verifying on real hardware (see [Honest status](#honest-status)).
 
 | Feature | Where | What it does |
 | --- | --- | --- |
-| Desktop mode | A connected external display | Desktop shell with a workspace grid, taskbar with a start menu, running-app dots, system tray and clock. Orientation, icon size and wallpaper settings. Switches itself on at the first display |
 | Freeform windows | Whole device, via Shizuku | Snap left, snap right, maximize and close from the taskbar menu. Changes windowing for every app while on |
 | Floating launcher (Smart Sidebar) | Over every app | A thin handle on the left or right edge that opens a card of your tools, apps and widgets, modeled on the Smart Sidebar of OxygenOS: File Dock on top, one or two columns, an All list of tools, an Edit tile that opens an editor with search (tools, widgets, apps, drag to reorder). Tools: screenshot, partial screenshot, scrolling screenshot, screen recorder, voice recorder, recent files, flashlight, quick settings, notifications, lock screen, power menu. Widgets of the launcher can be put in it. No AI Summary, AI Speak or Private Tab. Off by default, no search field in the card by design |
 | Dynamic Island | Top of the screen | A pill showing the most relevant live item by priority: call, timer, media, charging |
@@ -634,11 +632,9 @@ Telos can draw things in other places than the home screen. Much of this is mark
 
 - **Context profile triggers:** manual, time of day, WiFi network name, Bluetooth device, Battery Saver, charging. Triggers are checked only while the launcher is open (on resume, then about once a minute), so a profile can lag behind the real situation.
 - **A profile can change:** gestures, the freeze profile, which home widget page opens, Do Not Disturb, brightness, and launch an app once. Profile icons: Home, Work, Car, Gaming, Battery saver, Sleep, Custom.
-- **Floating launcher settings:** side and position of the handle, handle size, width, color and transparency, hide the handle, two columns, show app names, panel transparency, icon size, rows before scrolling, File Dock, open apps in floating windows (needs freeform mode, see Desktop mode), haptic feedback, hide during a Gaming profile, Edit the sidebar. The handle opens with a tap or a drag, and the card opens next to it. If a bug ever locks the screen, it can be disabled without touch input with `adb shell am broadcast -a de.mm20.launcher2.action.DISABLE_FLOATING_LAUNCHER -p <application id>`.
 - **Dynamic Island:** also shows active calls (needs the phone state permission). The timer slot exists, but nothing in this build starts it.
 - **Web app browsing settings:** block ads and trackers (a built-in host blocklist plus optional downloadable block lists, domain rules only, not a full filter list engine), pinch to zoom, strip tracking parameters, top bar position, swipe to switch web apps, user agent (default, desktop or custom), cookie control (accept cookies, third-party cookies off by default, clear cookies and site data), also per web app (use global, accept or block) with isolated cookie and site storage per web app (WebView profiles), several web apps with the same URL for multiple accounts, a Duplicate button, and a choice of web app as the cookie source for downloads. The ad blocker can also be set per web app (global, on or off, embedded browser only). **Block lists:** optional lists (StevenBlack, AdGuard DNS, Peter Lowe, OISD small, EasyList domain rules, URLhaus) that are downloaded only after you switch them on, directly from the list's own server, with your own lists by https address or file, and automatic updates (off, daily or weekly, Wi-Fi only by default). Suggested category folders (Social, Email, Messaging, Video & Music, Productivity & Work) can be added with one tap; they are normal web apps and folders that can be edited or deleted, and nothing is added automatically. Web apps can be locked with App Lock and customized per item.
 - **Overlay services** (floating launcher, Dynamic Island, App Lock) are foreground services that only run while switched on and need the display-over-other-apps permission.
-- Desktop quarter snapping is in the code but not in the taskbar menu.
 
 </details>
 
@@ -793,7 +789,6 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 - **Home screen widgets:** recent calls and direct call (dialpad)
 - **Settings page** in the Right Dialer style (accent section captions, rounded cards)
 - **SIP / VoIP (experimental):** a SIP account (for example a FRITZ!Box IP telephone) on top of [baresip](https://github.com/baresip/baresip), kept registered in the background only while it is switched on. **Verify the server certificate** (TLS) is on for new accounts and stays off for accounts saved earlier; a FRITZ!Box with a self-signed certificate usually needs it off, and a certificate-looking registration failure shows a clear message. Incoming SIP calls with a call screen, notification and call log entries. Outgoing as a separate SIP button, as the default, or not at all so that it only receives calls. Opus and G.711, one SIP call at a time, no hold, merge or recording. TLS certificates are not verified, so use it only on networks you trust.
-- **Remote phonebook:** caller names from an AVM FRITZ!Box telephone book (TR-064), cached locally and used for incoming calls and recents. The password is kept in the Android Keystore. Traffic to the FRITZ!Box is plain HTTP, so use it only on your home network.
 
 </details>
 
@@ -845,7 +840,6 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 
 File searches reuse a compiled query across results to reduce repeated text normalization and temporary allocations.
 
-File scans, duplicate checks and resumable transfers reuse bounded scratch buffers to reduce allocation churn. [Runtime measurements](docs/dev-notes/runtime-performance.md) distinguish local JVM results from device measurements.
 
 
 - Persistent local transfer queue with progress, pause/resume and history. Interrupted transfers require explicit resume after restarting the app; completed files are verified before move removes their originals. Network/archive/vault transfers remain separate and do not have persistent resume.
@@ -1260,12 +1254,10 @@ Some features are new and not tested on every device. This is what the project's
 
 ## TelosAndroidVm
 
-Portable **BlissOS x86_64** guest: headless QEMU, window is **scrcpy**. Encrypted userdata is `images/android-data.qcow2` and survives wrapper and opt-in ISO updates. Not the APK and not Telos Desktop.
 
 | Host | Start | Acceleration |
 | --- | --- | --- |
 | Windows 10/11 x64 | `TelosAndroidVm.exe` | WHPX → HAXM → TCG |
-| Linux x86_64 | `python3 telos_android_vm.py` | KVM + host CPU |
 | macOS Apple Silicon | `python3 telos_android_vm.py` | TCG (x86_64 guest) |
 
 Intel Macs are unsupported. Step-by-step packages for Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch, Gentoo, Windows Hypervisor Platform, and Homebrew: [user guide](docs/docs/user-guide/telos/android-vm.md) (Pages: [TelosAndroidVm](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/android-vm)).
@@ -1303,7 +1295,6 @@ See [dependency security checks](docs/docs/developer-guide/dependabot.md) and
 ./gradlew :core:base:test           # run the tests of a single module
 ```
 
-Telos ships as an Android launcher. Standalone Telos Desktop development is paused. Its source remains in `desktop-linux/`, outside the active Gradle build, and its workflow is archived outside GitHub Actions' workflow directory. [Desktop development notes](docs/docs/developer-guide/telos-wayland-shell.md).
 
 Developer documentation (module structure, plugin contracts) lives in `docs/docs/developer-guide/`.
 
@@ -1332,10 +1323,6 @@ adapted, the original license is respected.
 | --- | --- | --- |
 | [libarchive](https://libarchive.org) with [libarchive-android](https://github.com/zhanghai/libarchive-android) | BSD-2-Clause, Apache-2.0 | RAR and RAR5 reading in Telos Files (standard version only, prebuilt library, used unchanged) |
 | [Kvaesitso](https://github.com/MM2-0/Kvaesitso) | GPL-3.0 | The whole launcher, plugin SDK and architecture |
-| [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) | Apache-2.0 | Was used by the retired `:desktop-linux` JVM shell (not packaged in the Android APK) |
-| [QEMU](https://www.qemu.org/) + [scrcpy](https://github.com/Genymobile/scrcpy) + [BlissOS](https://blissos.org/) | GPL-2.0 / Apache-2.0 / Apache-2.0 | Optional TelosAndroidVm guest (`tools/windows-qemu-android/`) on Windows, Linux KVM, and Apple Silicon; gitignored vendor ISO/binaries; not in the APK |
-| [BreezeX_Cursor](https://github.com/ful1e5/BreezeX_Cursor) / [Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor) | GPL-3.0-or-later | Optional Telos Desktop XCursor theme downloads (not bundled; user-initiated) |
-| [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) / [Tela](https://github.com/vinceliuice/Tela-icon-theme) / [candy-icons](https://github.com/EliverLara/candy-icons) | GPL-3.0 | Optional Telos Desktop icon-theme catalog downloads (not bundled); CandyCyber chrome glyphs are Telos originals |
 | [Amethyst](https://github.com/vitorpamplona/amethyst) | MIT | F-Droid Android client embedded in the **Aether** virtual app inside Telos, including multiple accounts and settings (1.45.71) |
 | [QUIK](https://github.com/quik-sms/quik) | GPL-3.0 | Ideas for Telos Messages: pin, archive, delayed send, any-file attachments, speech-to-text (written in Compose, no QUIK code copied) |
 | [Right Dialer (Goodwy/Dialer)](https://github.com/Goodwy/Dialer) | GPL-3.0 | Phone app layout and look: recents, contacts, dialpad, call screens |
@@ -1399,7 +1386,6 @@ adapted, the original license is respected.
 | [Solid Explorer](https://play.google.com/store/apps/details?id=pl.solidexplorer2) and [MiXplorer](https://forum.xda-developers.com/t/app-2-2-mixplorer-v6-x-released-fully-featured-file-manager.1523691/) | proprietary / freeware | Layout and feature ideas for Telos Files (no code) |
 | [sshj](https://github.com/hierynomus/sshj), [smbj](https://github.com/hierynomus/smbj), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), [Zip4j](https://github.com/srikanth-lingala/zip4j), [XZ for Java](https://tukaani.org/xz/java.html), [OkHttp](https://square.github.io/okhttp/), [Bouncy Castle](https://www.bouncycastle.org/) | Apache-2.0 / MIT / 0BSD | SFTP, SMB, FTP, archives (password-protected zip, xz and LZMA), WebDAV and cloud HTTP, cryptography (libraries) |
 | [Cryptomator](https://cryptomator.org) vault format | specification (GPL-3.0 reference code, none used) | Reading Cryptomator vaults, implemented from the published format description |
-| AVM FRITZ!Box [TR-064](https://avm.de/service/schnittstellen/) | specification | Remote phonebook |
 
 The copyright notices of these projects are kept in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

@@ -45,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import de.mm20.launcher2.ui.comms.DuplicateContactsRoute
 import de.mm20.launcher2.ui.comms.FakeCallSettingsRoute
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
@@ -214,6 +215,12 @@ fun CommsSettingsScreen() {
     }
 
     PreferenceScreen(title = { Text(stringResource(I18nR.string.hc_settings)) }) {
+        item {
+            PreferenceCategory {
+                VirtualAppLockPreference(appId = "comms")
+            }
+        }
+
         item {
             T9AlphabetSettings(t9Alphabet, viewModel::setT9Alphabet)
         }

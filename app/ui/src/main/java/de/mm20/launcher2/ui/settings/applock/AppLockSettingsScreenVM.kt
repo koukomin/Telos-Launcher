@@ -40,6 +40,18 @@ class AppLockSettingsScreenVM : ViewModel(), KoinComponent {
     val lockedPackages = appLockSettings.lockedPackages
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
+    val lockedVirtualApps = appLockSettings.lockedVirtualApps
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+    val lockedVirtualAppTabs = appLockSettings.lockedVirtualAppTabs
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+    fun setLockedVirtualApp(appId: String, locked: Boolean) =
+        appLockSettings.setLockedVirtualApp(appId, locked)
+
+    fun setLockedVirtualAppTab(tabId: String, locked: Boolean) =
+        appLockSettings.setLockedVirtualAppTab(tabId, locked)
+
     val lockedWebAppShortcuts = appLockSettings.lockedWebAppShortcuts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 

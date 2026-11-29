@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -141,7 +142,22 @@ fun CalculatorScreen() {
         page = if (page == Page.UnitDetail) Page.Units else Page.Calculator
     }
 
+
+    val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
+    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value
+    val isLocked = lockedApps.contains("calculator")
+    var authGateUnlocked by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    de.mm20.launcher2.ui.component.AuthGate(
+        enabled = isLocked,
+        title = stringResource(I18nR.string.calculator_title),
+        unlocked = authGateUnlocked,
+        onUnlocked = { authGateUnlocked = true },
+        onCancelled = { (context as? android.app.Activity)?.finish() }
+    ) {
     de.mm20.launcher2.ui.component.VirtualAppWindow {
+
     Box(
         Modifier
             .fillMaxSize()
@@ -153,6 +169,7 @@ fun CalculatorScreen() {
             Page.UnitDetail -> UnitDetailPage(vm, category, onBack = { page = Page.Units })
             Page.Vat -> VatPage(vm, onBack = { page = Page.Calculator }, onUseInCalculator = { vm.replaceExpression(it); page = Page.Calculator })
         }
+    }
     }
     }
 }

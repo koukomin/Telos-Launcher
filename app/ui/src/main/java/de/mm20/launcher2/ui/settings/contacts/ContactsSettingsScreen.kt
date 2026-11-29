@@ -20,6 +20,7 @@ import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.serialization.Serializable
 
@@ -45,6 +46,7 @@ fun ContactsSettingsScreen() {
     ) {
         item {
             PreferenceCategory {
+                VirtualAppLockPreference(appId = "contacts")
                 GuardedPreference(
                     locked = hasContactsPermission == false,
                     onUnlock = {

@@ -48,6 +48,36 @@ class AppLockSettings internal constructor(
         get() = dataStore.data.map { it.appLock.appLockLockedPackages }
             .distinctUntilChanged()
 
+    val lockedVirtualApps
+        get() = dataStore.data.map { it.appLock.appLockLockedVirtualApps }
+            .distinctUntilChanged()
+
+    val lockedVirtualAppTabs
+        get() = dataStore.data.map { it.appLock.appLockLockedVirtualAppTabs }
+            .distinctUntilChanged()
+
+    fun setLockedVirtualApp(appId: String, locked: Boolean) {
+        dataStore.update {
+            val current = it.appLock.appLockLockedVirtualApps
+            it.copy(
+                appLock = it.appLock.copy(
+                    appLockLockedVirtualApps = if (locked) current + appId else current - appId
+                )
+            )
+        }
+    }
+
+    fun setLockedVirtualAppTab(tabId: String, locked: Boolean) {
+        dataStore.update {
+            val current = it.appLock.appLockLockedVirtualAppTabs
+            it.copy(
+                appLock = it.appLock.copy(
+                    appLockLockedVirtualAppTabs = if (locked) current + tabId else current - tabId
+                )
+            )
+        }
+    }
+
     fun setLocked(packageName: String, locked: Boolean) {
         dataStore.update {
             val current = it.appLock.appLockLockedPackages

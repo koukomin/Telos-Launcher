@@ -20,6 +20,7 @@ import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
@@ -45,6 +46,7 @@ fun CalendarSearchSettingsScreen() {
     PreferenceScreen(title = stringResource(I18nR.string.preference_search_calendar)) {
         item {
             PreferenceCategory {
+                VirtualAppLockPreference(appId = "calendar")
                 GuardedPreference(
                     locked = hasCalendarPermission == false,
                     onUnlock = {

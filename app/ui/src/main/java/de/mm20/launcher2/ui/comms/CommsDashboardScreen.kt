@@ -147,7 +147,21 @@ fun CommsDashboardScreen(
         de.mm20.launcher2.comms.intent.MessengerApps.listLaunchers(context)
     }
 
+
+    val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
+    val lockedApps by appLockVm.lockedVirtualApps.collectAsStateWithLifecycle()
+    val isLocked = lockedApps.contains("comms")
+    var authGateUnlocked by remember { mutableStateOf(false) }
+
+    de.mm20.launcher2.ui.component.AuthGate(
+        enabled = isLocked,
+        title = stringResource(I18nR.string.virtual_app_phone),
+        unlocked = authGateUnlocked,
+        onUnlocked = { authGateUnlocked = true },
+        onCancelled = { (context as? android.app.Activity)?.finish() }
+    ) {
     de.mm20.launcher2.ui.component.VirtualAppWindow {
+
     var showFontDialog by remember { mutableStateOf(false) }
     if (showFontDialog) {
         de.mm20.launcher2.ui.component.PerAppFontScaleDialog(
@@ -179,11 +193,7 @@ fun CommsDashboardScreen(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 NavigationDrawerItem(
                     icon = {
-                        ThemedDrawerIcon(
-                            iconRes = BaseR.drawable.mic_24px,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        Icon(painterResource(BaseR.drawable.mic_24px), contentDescription = null)
                     },
                     label = { Text(stringResource(I18nR.string.hc_call_recordings)) },
                     selected = selectedTab == CommsTab.Recordings,
@@ -194,11 +204,7 @@ fun CommsDashboardScreen(
                 )
                 NavigationDrawerItem(
                     icon = {
-                        ThemedDrawerIcon(
-                            iconRes = BaseR.drawable.settings_24px,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
+                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = null)
                     },
                     label = { Text(stringResource(I18nR.string.hc_settings)) },
                     selected = false,
@@ -209,11 +215,7 @@ fun CommsDashboardScreen(
                 )
                 NavigationDrawerItem(
                     icon = {
-                        ThemedDrawerIcon(
-                            iconRes = BaseR.drawable.text_fields_24px,
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
+                        Icon(painterResource(BaseR.drawable.text_fields_24px), contentDescription = null)
                     },
                     label = { Text("Font Size / Γραμματοσειρά") },
                     selected = false,
@@ -224,11 +226,7 @@ fun CommsDashboardScreen(
                 )
                 NavigationDrawerItem(
                     icon = {
-                        ThemedDrawerIcon(
-                            iconRes = BaseR.drawable.delete_24px,
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                        )
+                        Icon(painterResource(BaseR.drawable.delete_24px), contentDescription = null)
                     },
                     label = { Text(stringResource(I18nR.string.comms_clear_history)) },
                     selected = false,
@@ -246,7 +244,7 @@ fun CommsDashboardScreen(
                 )
                 if (messagesEnabled) {
                     NavigationDrawerItem(
-                        icon = { DefaultSmsLauncherIcon() },
+                        icon = { Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null) },
                         label = { Text(stringResource(I18nR.string.hc_messages)) },
                         selected = selectedTab == CommsTab.Messages,
                         onClick = {
@@ -258,7 +256,7 @@ fun CommsDashboardScreen(
                 messengers.forEach { app ->
                     NavigationDrawerItem(
                         icon = {
-                            CommsLauncherIcon(app.component.packageName, app.user)
+                            Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null)
                         },
                         label = {
                             val dual = app.user != android.os.Process.myUserHandle()
@@ -416,7 +414,7 @@ fun CommsDashboardScreen(
                                 },
                                 icon = {
                                     if (tab == CommsTab.Messages) {
-                                        DefaultSmsLauncherIcon()
+                                        Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null)
                                     } else {
                                         de.mm20.launcher2.ui.component.TelosCyberIcon(
                                             painter = painterResource(icon),
@@ -530,12 +528,13 @@ fun CommsDashboardScreen(
         )
     }
     }
+    }
 }
 
 /** Use the same live custom-icon/icon-pack pipeline as launcher search and the dock. */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @Composable
-private fun CommsLauncherIcon(packageName: String?, user: android.os.UserHandle = android.os.Process.myUserHandle()) {
+fun CommsLauncherIcon(packageName: String?, user: android.os.UserHandle = android.os.Process.myUserHandle()) {
     val applications: AppRepository = koinInject()
     val icons: IconService = koinInject()
     val pixels = with(LocalDensity.current) { 28.dp.roundToPx() }
@@ -550,7 +549,7 @@ private fun CommsLauncherIcon(packageName: String?, user: android.os.UserHandle 
 }
 
 @Composable
-private fun ThemedDrawerIcon(
+fun ThemedDrawerIcon(
     iconRes: Int,
     containerColor: Color,
     contentColor: Color
@@ -573,7 +572,7 @@ private fun ThemedDrawerIcon(
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @Composable
-private fun DefaultSmsLauncherIcon() {
+fun DefaultSmsLauncherIcon() {
     val context = LocalContext.current
     var packageName by remember { mutableStateOf(android.provider.Telephony.Sms.getDefaultSmsPackage(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {

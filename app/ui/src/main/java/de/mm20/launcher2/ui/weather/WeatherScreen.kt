@@ -88,7 +88,21 @@ fun WeatherScreen() {
         )
     }
 
-    VirtualAppWindow {
+
+    val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
+    val lockedApps by appLockVm.lockedVirtualApps.collectAsStateWithLifecycle()
+    val isLocked = lockedApps.contains("weather")
+    var authGateUnlocked by remember { mutableStateOf(false) }
+
+    de.mm20.launcher2.ui.component.AuthGate(
+        enabled = isLocked,
+        title = stringResource(I18nR.string.widget_name_weather),
+        unlocked = authGateUnlocked,
+        onUnlocked = { authGateUnlocked = true },
+        onCancelled = { (context as? android.app.Activity)?.finish() }
+    ) {
+        VirtualAppWindow {
+
         val currentForecast = forecasts.firstOrNull()
         val locationName = location?.name ?: currentForecast?.location ?: "Athens"
 
@@ -187,6 +201,7 @@ fun WeatherScreen() {
                 }
             }
         }
+    }
     }
 }
 

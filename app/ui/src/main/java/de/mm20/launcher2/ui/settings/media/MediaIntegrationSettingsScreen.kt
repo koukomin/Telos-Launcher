@@ -31,6 +31,8 @@ import de.mm20.launcher2.ui.component.preferences.CheckboxPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
+import de.mm20.launcher2.ui.component.preferences.VirtualAppTabLockPreference
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -59,6 +61,16 @@ fun MediaIntegrationSettingsScreen() {
         stringResource(I18nR.string.preference_media_integration),
         helpUrl = "https://koukomin.github.io/Telos-Launcher/docs/user-guide/integrations/mediacontrol"
     ) {
+        item {
+            PreferenceCategory(title = stringResource(I18nR.string.preference_password_protection)) {
+                VirtualAppLockPreference(appId = "media", title = stringResource(I18nR.string.preference_password_protection))
+                VirtualAppTabLockPreference(tabId = "media_music", title = "Music")
+                VirtualAppTabLockPreference(tabId = "media_radio", title = "Radio")
+                VirtualAppTabLockPreference(tabId = "media_video", title = "Video")
+                VirtualAppTabLockPreference(tabId = "media_stremio", title = "Stremio")
+                VirtualAppTabLockPreference(tabId = "media_tv", title = "TV")
+            }
+        }
         if (loading) {
             item {
                 LinearProgressIndicator(

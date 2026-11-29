@@ -1,0 +1,326 @@
+{
+"freeze_ready_notification_title": {
+"one": "%1$d app ready to freeze",
+"other": "%1$d apps ready to freeze"
+},
+"calendar_widget_running_tasks": {
+"one": "+%1$d unfinished task",
+"other": "+%1$d unfinished tasks"
+},
+"floating_launcher_zone_apps_count": {
+"one": "%1$d app",
+"other": "%1$d apps"
+},
+"battery_part_remaining_charge_time": {
+"one": "Full in %1$s minute",
+"other": "Full in %1$s minutes"
+},
+"tag_selected_items": {
+"one": "%1$d item selected",
+"other": "%1$d items selected"
+},
+"app_lock_apps_locked_count": {
+"one": "%1$d app locked",
+"other": "%1$d apps locked"
+},
+"app_lock_web_apps_locked_count": {
+"one": "%1$d web app locked",
+"other": "%1$d web apps locked"
+},
+"intruder_photo_count": {
+"one": "%1$d photo",
+"other": "%1$d photos"
+},
+"contact_phone_numbers": {
+"one": "%1$s phone number",
+"other": "%1$s phone numbers"
+},
+"contact_email_addresses": {
+"one": "%1$s email address",
+"other": "%1$s email addresses"
+},
+"contact_postal_addresses": {
+"one": "%1$s postal address",
+"other": "%1$s postal addresses"
+},
+"app_info_notifications": {
+"one": "%1$s notification",
+"other": "%1$s notifications"
+},
+"calendar_search_enabled_lists": {
+"one": "%1$s list selected",
+"other": "%1$s lists selected"
+},
+"departure_time_in": {
+"one": "in one minute",
+"other": "in %1$d minutes"
+},
+"unit_kilometer": {
+"one": "kilometer",
+"other": "kilometers"
+},
+"unit_inch": {
+"one": "inch",
+"other": "inches"
+},
+"unit_foot": {
+"one": "foot",
+"other": "feet"
+},
+"unit_yard": {
+"one": "yard",
+"other": "yards"
+},
+"unit_mile": {
+"one": "mile",
+"other": "miles"
+},
+"unit_nautic_mile": {
+"one": "nautical mile",
+"other": "nautical miles"
+},
+"unit_sqmeter": {
+"one": "square meter",
+"other": "square meters"
+},
+"unit_sqkilometer": {
+"one": "square kilometer",
+"other": "square kilometers"
+},
+"unit_sqcentimeter": {
+"one": "square centimeter",
+"other": "square centimeters"
+},
+"unit_sqmillimeter": {
+"one": "square millimeter",
+"other": "square millimeters"
+},
+"unit_sqinch": {
+"one": "square inch",
+"other": "square inches"
+},
+"unit_sqfoot": {
+"one": "square foot",
+"other": "square feet"
+},
+"unit_sqyard": {
+"one": "square yard",
+"other": "square yards"
+},
+"unit_hectare": {
+"one": "hectare",
+"other": "hectares"
+},
+"unit_acre": {
+"one": "acre",
+"other": "acres"
+},
+"unit_second": {
+"one": "second",
+"other": "seconds"
+},
+"unit_millisecond": {
+"one": "millisecond",
+"other": "milliseconds"
+},
+"unit_minute": {
+"one": "minute",
+"other": "minutes"
+},
+"unit_hour": {
+"one": "hour",
+"other": "hours"
+},
+"unit_day": {
+"one": "day",
+"other": "days"
+},
+"unit_year": {
+"one": "year",
+"other": "years"
+},
+"unit_byte": {
+"one": "byte",
+"other": "bytes"
+},
+"unit_kilobyte": {
+"one": "kilobyte",
+"other": "kilobytes"
+},
+"unit_megabyte": {
+"one": "megabyte",
+"other": "megabytes"
+},
+"unit_gigabyte": {
+"one": "gigabyte",
+"other": "gigabytes"
+},
+"unit_terabyte": {
+"one": "terabyte",
+"other": "terabytes"
+},
+"unit_kibibyte": {
+"one": "kibibyte",
+"other": "kibibytes"
+},
+"unit_mebibyte": {
+"one": "mebibytes",
+"other": "mebibytes"
+},
+"unit_gibibyte": {
+"one": "gibiyte",
+"other": "gibibytes"
+},
+"unit_tebibyte": {
+"one": "tebibyte",
+"other": "tebibytes"
+},
+"unit_bit": {
+"one": "bit",
+"other": "bits"
+},
+"unit_kilobit": {
+"one": "kilobit",
+"other": "kilobits"
+},
+"unit_megabit": {
+"one": "megabit",
+"other": "megabits"
+},
+"unit_gigabit": {
+"one": "gigabit",
+"other": "gigabits"
+},
+"unit_terabit": {
+"one": "terabit",
+"other": "terabits"
+},
+"unit_meter_per_second": {
+"one": "meter per second",
+"other": "meters per second"
+},
+"unit_kilometer_per_hour": {
+"one": "kilometer per hour",
+"other": "kilometers per hour"
+},
+"unit_mile_per_hour": {
+"one": "mile per hour",
+"other": "miles per hour"
+},
+"unit_knot": {
+"one": "knot",
+"other": "knots"
+},
+"unit_kilogram": {
+"one": "kilogram",
+"other": "kilograms"
+},
+"unit_gram": {
+"one": "gram",
+"other": "grams"
+},
+"unit_metric_ton": {
+"one": "metric ton",
+"other": "metric tons"
+},
+"unit_long_ton": {
+"one": "long ton",
+"other": "long tons"
+},
+"unit_stone": {
+"one": "stone",
+"other": "stones"
+},
+"unit_pound": {
+"one": "pound",
+"other": "pounds"
+},
+"unit_ounce": {
+"one": "ounce",
+"other": "ounces"
+},
+"unit_short_ton": {
+"one": "short ton",
+"other": "short tons"
+},
+"unit_degree_celsius": {
+"one": "degree celsius",
+"other": "degrees celsius"
+},
+"unit_degree_fahrenheit": {
+"one": "degree fahrenheit",
+"other": "degrees fahrenheit"
+},
+"unit_kelvin": {
+"one": "kelvin",
+"other": "kelvins"
+},
+"unit_liter": {
+"one": "liter",
+"other": "liters"
+},
+"unit_milliliter": {
+"one": "milliliter",
+"other": "milliliters"
+},
+"unit_cubic_meter": {
+"one": "cubic meter",
+"other": "cubic meters"
+},
+"unit_cubic_centimeter": {
+"one": "cubic centimeter",
+"other": "cubic centimeters"
+},
+"unit_cubic_millimeter": {
+"one": "cubic millimeter",
+"other": "cubic millimeters"
+},
+"unit_cubic_inch": {
+"one": "cubic inch",
+"other": "cubic inches"
+},
+"unit_cubic_foot": {
+"one": "cubic foot",
+"other": "cubic feet"
+},
+"unit_cubic_yard": {
+"one": "cubic yard",
+"other": "cubic yards"
+},
+"unit_gallon_us": {
+"one": "gallon (US)",
+"other": "gallons (US)"
+},
+"unit_gallon_imp": {
+"one": "gallon (imperial)",
+"other": "gallons (imperial)"
+},
+"unit_pint_us": {
+"one": "pint (US)",
+"other": "pints (US)"
+},
+"unit_pint_imp": {
+"one": "pint (imperial)",
+"other": "pints (imperial)"
+},
+"unit_fluid_ounce_us": {
+"one": "fluid ounce (US)",
+"other": "fluid ounces (US)"
+},
+"unit_fluid_ounce_imp": {
+"one": "fluid ounce (imperial)",
+"other": "fluid ounces (imperial)"
+},
+"unit_cup": {
+"one": "cup (US)",
+"other": "cups (US)"
+},
+"unit_tablespoon": {
+"one": "tablespoon (US)",
+"other": "tablespoons (US)"
+},
+"unit_teaspoon": {
+"one": "teaspoon (US)",
+"other": "teaspoons (US)"
+}
+}

@@ -205,19 +205,33 @@ fun CalendarScreen() {
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { granted = hasPermission(context) }
     LaunchedEffect(granted) { if (granted) vm.reload() }
 
-    Box(Modifier.fillMaxSize().background(de.mm20.launcher2.ui.component.virtualAppSurface()).systemBarsPadding()) {
-        if (!granted) {
-            Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                Text(stringResource(I18nR.string.cal_permission), textAlign = TextAlign.Center)
-                if (blocked) {
-                    Button(onClick = {
-                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }, modifier = Modifier.padding(top = 16.dp)) { Text(stringResource(I18nR.string.au_planner_open_settings)) }
-                } else Button(onClick = { permLauncher.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) }, modifier = Modifier.padding(top = 16.dp)) {
-                    Text(stringResource(I18nR.string.cal_grant))
+
+    val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
+    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value
+    val isLocked = lockedApps.contains("calendar")
+    var authGateUnlocked by remember { mutableStateOf(false) }
+
+    de.mm20.launcher2.ui.component.AuthGate(
+        enabled = isLocked,
+        title = stringResource(I18nR.string.widget_name_calendar),
+        unlocked = authGateUnlocked,
+        onUnlocked = { authGateUnlocked = true },
+        onCancelled = { (context as? android.app.Activity)?.finish() }
+    ) {
+        Box(Modifier.fillMaxSize().background(de.mm20.launcher2.ui.component.virtualAppSurface()).systemBarsPadding()) {
+            if (!granted) {
+                Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                    Text(stringResource(I18nR.string.cal_permission), textAlign = TextAlign.Center)
+                    if (blocked) {
+                        Button(onClick = {
+                            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }, modifier = Modifier.padding(top = 16.dp)) { Text(stringResource(I18nR.string.au_planner_open_settings)) }
+                    } else Button(onClick = { permLauncher.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) }, modifier = Modifier.padding(top = 16.dp)) {
+                        Text(stringResource(I18nR.string.cal_grant))
+                    }
                 }
-            }
-        } else CalendarContent(vm)
+            } else CalendarContent(vm)
+        }
     }
 }
 

@@ -31,7 +31,6 @@ The pages above explain how the launcher works. These three list every feature a
 | [Favorites and tags](./favorites-tags) | Pinning, frequently used items, tags, folders, hiding items | Organize apps and results your own way |
 | [Customization](./customization) | Themes, colors, shapes, fonts, grid, icons, badges, animations, per-item changes, language | Change how Telos looks |
 | [Plugins and integrations](./plugins-integrations) | Plugin types, weather, media control, Nextcloud, ownCloud, Wikipedia, Tasks, Breezy, Smartspacer | Connect other apps and services |
-| [Desktop mode and overlays](./desktop-and-overlays) | External display shell, floating launcher, Dynamic Island, web apps, context profiles | Use Telos on a monitor or over other apps |
 | [Privacy and protection](./privacy-protection) | Settings lock, launcher lock, App Lock, hidden items, crash guard, idle behavior, backup | Protect your data and the launcher itself |
 | [Performance](./performance) | Tuning settings, startup, baseline profile, APK size choices | Make Telos faster or lighter |
 
@@ -76,7 +75,6 @@ in detail. In short:
 | Fallback icon packs | Supported by the icon service, but no setting in the UI |
 | Floating launcher settings | Linked from the main settings list ("Floating launcher") |
 | Dynamic Island timer | Slot exists, nothing starts it |
-| Desktop quarter snapping | In the code, not in the taskbar menu |
 | Overlays, desktop mode, App Lock, context profiles | Marked experimental, source comments say they need real-hardware verification |
 
 ::: tip Reading the badges

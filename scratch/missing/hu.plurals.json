@@ -1,0 +1,22 @@
+{
+"freeze_ready_notification_title": {
+"one": "%1$d app ready to freeze",
+"other": "%1$d apps ready to freeze"
+},
+"floating_launcher_zone_apps_count": {
+"one": "%1$d app",
+"other": "%1$d apps"
+},
+"app_lock_apps_locked_count": {
+"one": "%1$d app locked",
+"other": "%1$d apps locked"
+},
+"app_lock_web_apps_locked_count": {
+"one": "%1$d web app locked",
+"other": "%1$d web apps locked"
+},
+"intruder_photo_count": {
+"one": "%1$d photo",
+"other": "%1$d photos"
+}
+}

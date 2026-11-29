@@ -1,0 +1,46 @@
+{
+"freeze_ready_notification_title": {
+"one": "%1$d app ready to freeze",
+"other": "%1$d apps ready to freeze"
+},
+"floating_launcher_zone_apps_count": {
+"one": "%1$d app",
+"other": "%1$d apps"
+},
+"app_lock_apps_locked_count": {
+"one": "%1$d app locked",
+"other": "%1$d apps locked"
+},
+"app_lock_web_apps_locked_count": {
+"one": "%1$d web app locked",
+"other": "%1$d web apps locked"
+},
+"intruder_photo_count": {
+"one": "%1$d photo",
+"other": "%1$d photos"
+},
+"unit_pint_imp": {
+"one": "pint (imperial)",
+"other": "pints (imperial)"
+},
+"unit_fluid_ounce_us": {
+"one": "fluid ounce (US)",
+"other": "fluid ounces (US)"
+},
+"unit_fluid_ounce_imp": {
+"one": "fluid ounce (imperial)",
+"other": "fluid ounces (imperial)"
+},
+"unit_cup": {
+"one": "cup (US)",
+"other": "cups (US)"
+},
+"unit_tablespoon": {
+"one": "tablespoon (US)",
+"other": "tablespoons (US)"
+},
+"unit_teaspoon": {
+"one": "teaspoon (US)",
+"other": "teaspoons (US)"
+}
+}
