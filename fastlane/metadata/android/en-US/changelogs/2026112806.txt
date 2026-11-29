@@ -1,0 +1,1 @@
+Applications virtual app with Freeze, AppOps, Firewall, and Dexor Dex Optimization tabs, per-app/per-tab password protection, responsive video controls.
