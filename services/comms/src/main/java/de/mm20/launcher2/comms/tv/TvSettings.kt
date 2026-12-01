@@ -22,6 +22,7 @@ class TvSettings(context: Context) {
     private val _extraPlaylists = MutableStateFlow(true)
     private val _epg = MutableStateFlow(true)
     private val _background = MutableStateFlow(true)
+    private val _sortFavoritesByUsage = MutableStateFlow(true)
 
     /** Countries whose channels are shown; empty means "use the suggestion for the locale" */
     val selectedCountries: StateFlow<List<String>> get() = _countries
@@ -34,6 +35,8 @@ class TvSettings(context: Context) {
     val epgEnabled: StateFlow<Boolean> get() = _epg
     /** Keep playing with the screen off / when the app is left (foreground service with notification); default on */
     val keepPlayingInBackground: StateFlow<Boolean> get() = _background
+    /** Favorites list: alphabetical, with recently/frequently played first. Default on. */
+    val sortFavoritesByUsage: StateFlow<Boolean> get() = _sortFavoritesByUsage
 
     private var bad: Map<String, Long> = emptyMap()
 
@@ -47,6 +50,7 @@ class TvSettings(context: Context) {
         _background.value = TvBackgroundPolicy.backgroundAfterUpgrade(
             j.optBoolean("background", true), j.optInt("backgroundPolicyVersion", 0),
         )
+        _sortFavoritesByUsage.value = j.optBoolean("sortFavoritesByUsage", true)
         val b = j.optJSONObject("bad")
         bad = buildMap {
             if (b != null) {
@@ -84,6 +88,11 @@ class TvSettings(context: Context) {
 
     fun setKeepPlayingInBackground(enabled: Boolean) {
         _background.value = enabled
+        save()
+    }
+
+    fun setSortFavoritesByUsage(enabled: Boolean) {
+        _sortFavoritesByUsage.value = enabled
         save()
     }
 
@@ -132,6 +141,7 @@ class TvSettings(context: Context) {
         .put("extraPlaylists", _extraPlaylists.value)
         .put("epg", _epg.value)
         .put("background", _background.value)
+        .put("sortFavoritesByUsage", _sortFavoritesByUsage.value)
 
     fun restoreJson(j: JSONObject) {
         setSelectedCountries(j.optJSONArray("countries").toStrings())
@@ -142,6 +152,7 @@ class TvSettings(context: Context) {
         if (j.has("extraPlaylists")) setExtraPlaylistsEnabled(j.optBoolean("extraPlaylists", true))
         if (j.has("epg")) setEpgEnabled(j.optBoolean("epg", true))
         if (j.has("background")) setKeepPlayingInBackground(j.optBoolean("background", true))
+        if (j.has("sortFavoritesByUsage")) setSortFavoritesByUsage(j.optBoolean("sortFavoritesByUsage", true))
     }
 
     private fun readLocked(): JSONObject = synchronized(lock) {
@@ -158,6 +169,7 @@ class TvSettings(context: Context) {
                     .put("extraPlaylists", _extraPlaylists.value)
                     .put("epg", _epg.value)
                     .put("background", _background.value)
+                    .put("sortFavoritesByUsage", _sortFavoritesByUsage.value)
                     .put("backgroundPolicyVersion", 1)
                 val b = JSONObject()
                 for ((k, v) in bad) b.put(k, v)

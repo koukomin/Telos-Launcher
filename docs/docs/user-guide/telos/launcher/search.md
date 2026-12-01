@@ -56,6 +56,12 @@ ordered using a **Tiered Match Architecture** (`matchScore + normalizedUsageWeig
 - **Tier 3 — Substring Matches** (`score` 2.0 – 2.5): Items containing your typed query as a substring.
 - **Tier 4 — Fuzzy Matches / Typos** (`score` 0.3 – 0.7): Typos and phonetic similar-sounding names via Jaro-Winkler similarity and Greek/Greeklish folding (`GreekFold`).
 
+Favorite radio stations and TV channels match Greeklish as well as Greek and English names (`skai` finds ΣΚΑΪ, `ert` finds ΕΡΤ).
+
+Apps also match their English / non-localized package name when the launcher is in another language
+(for example `maps` finds Χάρτες). Greeklish still finds Greek labels (`tilefono`). Results that
+match the letters you typed (exact, prefix, substring) are ranked above Greeklish-only folds.
+
 **Usage Weight Normalization**:
 Historical launch frequency (`weight`) is normalized to `[0.0, 0.9]` and acts strictly as a **tie-breaker within the same match tier**. This guarantees that exact and prefix query matches **always rank above fuzzy or unrelated historical items**.
 
@@ -220,8 +226,9 @@ Quick actions. A text classifier decides which built-in actions fit what you typ
 ## Search bar behavior
 
 Tap the magnifying-glass icon to open search and focus the field. Matching allows small spelling
-mistakes and Greeklish: Latin spellings such as `tilefono` or `anazitisi` find Greek labels. Wikipedia
-retries a Greeklish-to-Greek query when the Latin spelling finds nothing.
+mistakes and Greeklish: Latin spellings such as `tilefono` or `anazitisi` find Greek labels, and the
+English app name matches even when the launcher language is not English. Matches of the typed
+spelling come first. Wikipedia retries a Greeklish-to-Greek query when the Latin spelling finds nothing.
 
 | Setting | Where | Default | What it does |
 | --- | --- | --- | --- |

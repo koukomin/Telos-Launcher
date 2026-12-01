@@ -366,13 +366,18 @@ object TelosShizukuHost {
                 val disableWireless = runCatching {
                     org.koin.core.context.GlobalContext.get()
                         .get<de.mm20.launcher2.preferences.ui.UiSettings>().shizukuDisableWirelessAfterStart.first()
-                }.getOrDefault(false)
-                if (chosen == StartMethod.Wireless && disableWireless && ShizukuProcesses.available()) {
-                    // Only after a verified live binder; never disable the user's ADB on failure.
-                    val disabled = runCatching {
-                        TelosShellEngine.execResult("settings put global adb_wifi_enabled 0", timeoutMs = 5_000L)
-                    }.getOrNull()
-                    if (disabled?.isSuccess != true) log.appendLine("Wireless debugging unchanged")
+                }.getOrDefault(true)
+                if (chosen == StartMethod.Wireless && disableWireless &&
+                    runCatching { Shizuku.pingBinder() }.getOrDefault(false)
+                ) {
+                    delay(800)
+                    val viaShizuku = if (ShizukuProcesses.available()) {
+                        runCatching {
+                            TelosShellEngine.execResult("settings put global adb_wifi_enabled 0", timeoutMs = 5_000L)
+                        }.getOrNull()
+                    } else null
+                    val disabled = viaShizuku?.isSuccess == true || TelosWirelessAdb.disableWirelessDebugging(app)
+                    if (!disabled) log.appendLine("Wireless debugging unchanged")
                 }
                 Result.success(log.toString())
             } else {

@@ -6,5 +6,6 @@
     <string name="startup_script_code">Script shell (massimo 16.384 caratteri)</string>
     <string name="startup_script_exit">Codice di uscita: %1$d</string>
     <string name="startup_wireless_off">Disattiva il debug wireless dopo l’avvio di Shizuku</string>
+    <string name="startup_wireless_off_summary">Il debug wireless serve solo per avviare Shizuku, non per tenerlo in esecuzione. Disattivarlo dopo un avvio riuscito evita la richiesta di Android a ogni Wi-Fi. Dopo un riavvio senza root, riattivalo perché l’avvio automatico si riconnetta.</string>
     <string name="startup_shizuku_help">Esegui un abbinamento in Debug wireless. Dopo ogni riavvio, abilita il debug wireless e autorizza la rete Wi-Fi se Android lo richiede. L’avvio automatico si riconnette con la chiave salvata; non può aggirare le autorizzazioni di Android. Root non richiede il debug wireless.</string>
 </resources>

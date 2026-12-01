@@ -289,6 +289,20 @@ object TelosApps {
             route = SettingsDeepLinkContract.ROUTE_NETWORK,
         ),
         TelosApp(
+            key = "telos_apps_app://apps",
+            name = "Applications",
+            description = "Manage installed packages: freeze, AppOps, per-app Network firewall rules, and ART/dex optimization.",
+            features = listOf(
+                "Installed app list and details",
+                "Smart Freeze",
+                "AppOps",
+                "Per-app firewall rules stored in Telos Network",
+                "ART / dex optimization",
+            ),
+            iconRes = de.mm20.launcher2.base.R.drawable.ic_app_apps_full,
+            route = SettingsDeepLinkContract.ROUTE_APPS,
+        ),
+        TelosApp(
             key = "telos_system_app://system",
             name = "System",
             description = "Live OS status: CPU, RAM, IPs, running processes, and saved Wi-Fi passwords (root or Shizuku) with QR share.",

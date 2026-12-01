@@ -158,13 +158,13 @@ open class VideoPlayerActivity : AppCompatActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (isPlayingState) {
-            runCatching {
-                enterPictureInPictureMode(
-                    PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()
-                )
-            }
+        val pipApp = if (intent.getBooleanExtra("stremio_playback", false)) {
+            de.mm20.launcher2.ui.media.MediaPipApp.Stremio
+        } else {
+            de.mm20.launcher2.ui.media.MediaPipApp.Video
         }
+        de.mm20.launcher2.ui.media.MediaPip.setPlaying(pipApp, isPlayingState)
+        de.mm20.launcher2.ui.media.MediaPip.enterIfNeeded(this)
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {

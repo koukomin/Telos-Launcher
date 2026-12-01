@@ -83,7 +83,12 @@ class RadioDashboardScreenVM : ViewModel(), KoinComponent {
             _isSearching.value = true
             delay(500) // Debounce
             try {
-                _searchResults.value = repository.searchStations(query)
+                val greek = de.mm20.launcher2.search.GreekFold.greeklishToGreek(query)
+                val remote = repository.searchStations(query)
+                val extra = if (greek != query && de.mm20.launcher2.search.GreekFold.hasGreek(greek)) {
+                    repository.searchStations(greek)
+                } else emptyList()
+                _searchResults.value = (remote + extra).distinctBy { it.id }
                 _searchError.value = null
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

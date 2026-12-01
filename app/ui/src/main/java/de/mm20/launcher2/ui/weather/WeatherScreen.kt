@@ -106,6 +106,32 @@ fun WeatherScreen() {
         val currentForecast = forecasts.firstOrNull()
         val locationName = location?.name ?: currentForecast?.location ?: "Athens"
 
+        Box(Modifier.fillMaxSize()) {
+        de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
+            kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
+                currentForecast?.icon,
+                currentForecast?.night == true,
+                currentForecast?.condition.orEmpty(),
+            ),
+            modifier = Modifier.fillMaxSize(),
+        )
+        androidx.compose.runtime.DisposableEffect(currentForecast?.icon, currentForecast?.night) {
+            val kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
+                currentForecast?.icon,
+                currentForecast?.night == true,
+                currentForecast?.condition.orEmpty(),
+            )
+            val sound = when (kind) {
+                de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Rain -> de.mm20.launcher2.weather.SoundscapeType.SoftRain
+                de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Storm, de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Hail -> de.mm20.launcher2.weather.SoundscapeType.Thunderstorm
+                de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Moon, de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Cold -> de.mm20.launcher2.weather.SoundscapeType.NightCrickets
+                else -> de.mm20.launcher2.weather.SoundscapeType.None
+            }
+            if (sound != de.mm20.launcher2.weather.SoundscapeType.None) {
+                de.mm20.launcher2.weather.WeatherSoundscapes.play(sound)
+            }
+            onDispose { de.mm20.launcher2.weather.WeatherSoundscapes.stop() }
+        }
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
@@ -200,6 +226,7 @@ fun WeatherScreen() {
                     DailyForecastCard(dailyForecasts.take(14), unitSystem)
                 }
             }
+        }
         }
     }
     }

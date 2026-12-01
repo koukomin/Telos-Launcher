@@ -93,15 +93,22 @@ class LauncherAppDeserializer(val context: Context) : SearchableDeserializer {
                     null
                 }
                 if (info != null) {
+                    val localized = info.loadLabel(pm).toString()
                     return LauncherApp(
                         componentName = componentName,
-                        label = info.loadLabel(pm).toString(),
+                        label = localized,
                         user = user,
                         launcherActivityInfo = null,
                         applicationInfo = info.applicationInfo,
                         versionName = LauncherApp.getPackageVersionName(context, pkg),
                         isSuspended = true,
                         userSerialNumber = userSerial,
+                        searchAliases = LauncherApp.extraSearchLabels(
+                            context,
+                            info.applicationInfo,
+                            localized,
+                            info.labelRes,
+                        ),
                     )
                 }
             }

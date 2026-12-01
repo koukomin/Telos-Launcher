@@ -12,4 +12,19 @@ class PairingCodeParserTest {
         assertNull(PairingCodeParser.extract(listOf("192.168.12.34:12345", "123", "456")))
         assertNull(PairingCodeParser.extract(listOf("1234567", "12345", "IP address: 123456")))
     }
+
+    @Test fun hostsColorOsAndAospSettingsPackages() {
+        assertTrue(PairingCodeParser.hostsPairingDialog("com.android.settings"))
+        assertTrue(PairingCodeParser.hostsPairingDialog("com.oplus.wirelesssettings"))
+        assertTrue(PairingCodeParser.hostsPairingDialog("com.android.tv.settings"))
+        assertFalse(PairingCodeParser.hostsPairingDialog("com.android.chrome"))
+        assertFalse(PairingCodeParser.hostsPairingDialog(null))
+    }
+
+    @Test fun recognizesGreekAndEnglishPairingCopy() {
+        assertTrue(PairingCodeParser.looksLikePairingDialog("Wi-Fi pairing code"))
+        assertTrue(PairingCodeParser.looksLikePairingDialog("Κωδικός σύζευξης"))
+        assertTrue(PairingCodeParser.looksLikePairingDialog("Pair device with pairing code"))
+        assertFalse(PairingCodeParser.looksLikePairingDialog("IP address and port"))
+    }
 }

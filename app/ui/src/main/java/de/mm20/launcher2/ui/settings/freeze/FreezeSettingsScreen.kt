@@ -277,6 +277,13 @@ private fun FreezeSettingsContent(section: Int, tabs: @Composable () -> Unit) {
                     enabled = !enrollmentBusy && importFrozen == null,
                     onValueChanged = { viewModel.setAutoFreezeEnabled(it) }
                 )
+                val restoreOwned by viewModel.restoreTelosOwned.collectAsStateWithLifecycle(true)
+                SwitchPreference(
+                    title = stringResource(I18nR.string.preference_freeze_restore_owned),
+                    summary = stringResource(I18nR.string.preference_freeze_restore_owned_summary),
+                    value = restoreOwned,
+                    onValueChanged = viewModel::setRestoreTelosOwned,
+                )
                 if (enrollmentBusy) LinearProgressIndicator(androidx.compose.ui.Modifier.fillMaxWidth())
                 AnimatedVisibility(autoFreezeEnabled == true) {
                     Column {

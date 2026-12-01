@@ -10,7 +10,8 @@
     <string name="telos_media_help_desc">Αναπαραγωγή μουσικής και βίντεο και διαχείριση της βιβλιοθήκης σας.</string>
     <string name="telos_files_help_desc">Διαχείριση αρχείων, εγγράφων και εξωτερικού αποθηκευτικού χώρου.</string>
     <string name="telos_notes_help_desc">Σημειώσεις, συγχρονισμός συσκευών και οργάνωση ιδεών.</string>
-    <string name="telos_system_help_desc">Προχωρημένες ρυθμίσεις συστήματος, Freeze Manager και AppOps.</string>
+    <string name="telos_system_help_desc">CPU, RAM, Shizuku, tweaks, Privacy Shield και Battery.</string>
+    <string name="telos_apps_help_desc">Πάγωμα, AppOps, κανόνες firewall ανά εφαρμογή στο Telos Network και ART/dex.</string>
     <string name="telos_network_help_desc">VPN, DNS, τείχος προστασίας και ιδιωτικότητα δικτύου.</string>
     <string name="telos_store_help_desc">Εγκατάσταση και ενημερώσεις εφαρμογών με Shizuku στο παρασκήνιο.</string>
     <string name="telos_phone_help_desc">Κλήσεις, ιστορικό και αποκλεισμός ανεπιθύμητων αριθμών.</string>

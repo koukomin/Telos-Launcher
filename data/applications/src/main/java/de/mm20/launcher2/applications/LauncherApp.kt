@@ -43,6 +43,7 @@ internal data class LauncherApp(
     override val isSuspended: Boolean = false,
     internal val userSerialNumber: Long,
     override val labelOverride: String? = null,
+    override val searchAliases: List<String> = emptyList(),
     override val score: ResultScore = ResultScore.Unspecified,
     /**
      * Set only for entries discovered through the disabled-components fallback scan (frozen
@@ -77,6 +78,14 @@ internal data class LauncherApp(
         ),
         isSuspended = launcherActivityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SUSPENDED != 0,
         userSerialNumber = launcherActivityInfo.user.getSerialNumber(context),
+        searchAliases = extraSearchLabels(
+            context,
+            launcherActivityInfo.applicationInfo,
+            launcherActivityInfo.label.toString(),
+            activityLabelRes = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                launcherActivityInfo.activityInfo?.labelRes ?: 0
+            } else 0,
+        ),
         score = score,
     )
 
@@ -281,6 +290,39 @@ internal data class LauncherApp(
     }
 
     companion object {
+        internal fun extraSearchLabels(
+            context: Context,
+            applicationInfo: ApplicationInfo,
+            localizedLabel: String,
+            activityLabelRes: Int = 0,
+        ): List<String> {
+            val extras = LinkedHashSet<String>()
+            applicationInfo.nonLocalizedLabel?.toString()?.trim()?.let { name ->
+                if (name.isNotEmpty() && !name.equals(localizedLabel, ignoreCase = true)) extras += name
+            }
+            val res = activityLabelRes.takeIf { it != 0 } ?: applicationInfo.labelRes
+            val english = labelInLocale(context, applicationInfo.packageName, res, java.util.Locale.ENGLISH)
+            if (!english.isNullOrBlank() && !english.equals(localizedLabel, ignoreCase = true)) {
+                extras += english
+            }
+            return extras.toList()
+        }
+
+        private fun labelInLocale(
+            context: Context,
+            packageName: String,
+            labelRes: Int,
+            locale: java.util.Locale,
+        ): String? {
+            if (labelRes == 0) return null
+            return runCatching {
+                val pkg = context.createPackageContext(packageName, 0)
+                val config = android.content.res.Configuration(pkg.resources.configuration)
+                config.setLocale(locale)
+                pkg.createConfigurationContext(config).resources.getString(labelRes)
+            }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+        }
+
         private fun getStoreLinkForInstaller(
             installerPackage: String?,
             packageName: String?

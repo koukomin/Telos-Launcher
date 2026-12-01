@@ -43,6 +43,10 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
         override fun onEvents(player: Player, events: Player.Events) {
             nowPlaying.value = player.currentMediaItem
             playing.value = player.isPlaying
+            de.mm20.launcher2.ui.media.MediaPip.setPlaying(
+                de.mm20.launcher2.ui.media.MediaPipApp.Youtube,
+                player.isPlaying,
+            )
             buffering.value = player.playbackState == Player.STATE_BUFFERING
         }
         override fun onPlayerError(error: PlaybackException) { message.value = playbackErrorMessage }

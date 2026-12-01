@@ -68,7 +68,7 @@ fun SystemShizukuTab() {
     val ui: UiSettings = koinInject()
     val host by TelosShizukuHost.status.collectAsStateWithLifecycle()
     val auto by ui.shizukuAutoStart.collectAsStateWithLifecycle(false)
-    val disableWireless by ui.shizukuDisableWirelessAfterStart.collectAsStateWithLifecycle(false)
+    val disableWireless by ui.shizukuDisableWirelessAfterStart.collectAsStateWithLifecycle(true)
     var log by remember { mutableStateOf("") }
     var shellCmd by remember { mutableStateOf("id") }
     var shellOut by remember { mutableStateOf("") }
@@ -389,6 +389,7 @@ fun SystemShizukuTab() {
                 )
                 SwitchPreference(
                     title = stringResource(I18nR.string.startup_wireless_off),
+                    summary = stringResource(I18nR.string.startup_wireless_off_summary),
                     value = disableWireless,
                     onValueChanged = ui::setShizukuDisableWirelessAfterStart,
                 )

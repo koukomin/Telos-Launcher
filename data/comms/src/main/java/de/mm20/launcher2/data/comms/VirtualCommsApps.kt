@@ -951,6 +951,41 @@ internal class VirtualSystemApp(private val context: Context) : VirtualApplicati
     }
 }
 
+internal class VirtualAppsApp(private val context: Context) : VirtualApplication {
+
+    override val key: String = "$Domain://apps"
+    override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
+    override val keywords: List<String> = TelosAppKeywords.forDomain(Domain)
+    override val domain: String = Domain
+    override val score: ResultScore = ResultScore.Unspecified
+
+    override val componentName: ComponentName = ComponentName(
+        context.packageName,
+        "de.mm20.launcher2.comms.VirtualAppsApp",
+    )
+
+    override fun launch(context: Context, options: Bundle?): Boolean {
+        return try {
+            val intent = Intent().apply {
+                setClassName(context.packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
+                putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_APPS)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent, options)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.disc(context, de.mm20.launcher2.base.R.drawable.ic_app_apps_fg, 0xFF1B5E20.toInt())
+
+    companion object {
+        const val Domain = "telos_apps_app"
+    }
+}
+
 internal class VirtualHelpApp(private val context: Context) : VirtualApplication {
     override val key: String = "telos_help_app://help"
     override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
@@ -1164,6 +1199,7 @@ internal class CommsVirtualAppProvider(private val context: Context) : VirtualAp
         VirtualDownloadsApp(context),
         VirtualNetworkApp(context),
         VirtualSystemApp(context),
+        VirtualAppsApp(context),
         VirtualBackupApp(context),
         VirtualKeyboardApp(context),
         VirtualKeePassApp(context),

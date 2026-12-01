@@ -95,10 +95,6 @@ internal class FreezeMaintenance(
         for (component in if (hasLauncher) emptyList() else entry.components.keys.take(1)) {
             if (!backend.setComponentSetting(component, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, userId)) return false
         }
-        repeat(5) {
-            if (capture(pkg) == null) return true
-            kotlinx.coroutines.delay(20)
-        }
         return true
     }
 
@@ -260,8 +256,8 @@ internal class FreezeMaintenance(
     /** Survives removal of the old app row after enablement; waits for an actual launcher activity. */
     suspend fun launchThawed(packageName: String, user: android.os.UserHandle, preferred: ComponentName?,
         launch: (ComponentName) -> Boolean): Boolean = withContext(NonCancellable) {
+        val apps = requireNotNull(context.getSystemService(android.content.pm.LauncherApps::class.java))
         mutex.withLock {
-            val apps = requireNotNull(context.getSystemService(android.content.pm.LauncherApps::class.java))
             if (user == Process.myUserHandle()) {
                 val entry = withContext(Dispatchers.IO) { capture(packageName) }
                 if (entry != null) {
@@ -283,24 +279,25 @@ internal class FreezeMaintenance(
                     }
                 }
             }
-            launchWhenReady(
-                find = {
-                    val ready = runCatching {
-                        val info = apps.getApplicationInfo(packageName, flags, user)
-                        info.enabled && apps.isPackageEnabled(packageName, user) &&
-                            info.flags and ApplicationInfo.FLAG_SUSPENDED == 0
-                    }.getOrDefault(false)
-                    val activities = if (ready) runCatching {
-                        apps.getActivityList(packageName, user)
-                    }.getOrDefault(emptyList()) else emptyList()
-                    val found = activities.firstOrNull { it.componentName == preferred }?.componentName
-                        ?: activities.firstOrNull()?.componentName
-                    found ?: runCatching {
-                        context.packageManager.getLaunchIntentForPackage(packageName)?.component
-                    }.getOrNull() ?: preferred
-                }, launch = launch,
-            )
         }
+        if (preferred != null && runCatching { launch(preferred) }.getOrDefault(false)) return@withContext true
+        launchWhenReady(
+            find = {
+                val ready = runCatching {
+                    val info = apps.getApplicationInfo(packageName, flags, user)
+                    info.enabled && apps.isPackageEnabled(packageName, user) &&
+                        info.flags and ApplicationInfo.FLAG_SUSPENDED == 0
+                }.getOrDefault(false)
+                val activities = if (ready) runCatching {
+                    apps.getActivityList(packageName, user)
+                }.getOrDefault(emptyList()) else emptyList()
+                val found = activities.firstOrNull { it.componentName == preferred }?.componentName
+                    ?: activities.firstOrNull()?.componentName
+                found ?: runCatching {
+                    context.packageManager.getLaunchIntentForPackage(packageName)?.component
+                }.getOrNull() ?: preferred
+            }, launch = launch,
+        )
     }
 
 }

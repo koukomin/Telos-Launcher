@@ -335,6 +335,8 @@
             android:taskAffinity=""
             android:label="@string/app_name"
             android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+            android:supportsPictureInPicture="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
             android:enableOnBackInvokedCallback="true" />
 
         <!-- Static per-app metadata also supports OEM Recents which ignore dynamic task labels. -->

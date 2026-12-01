@@ -27,7 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -35,11 +39,35 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.min
+
+enum class TelosTechBorderEffect {
+    Sweep,
+    Pulse,
+    Chase,
+    Solid,
+    Off,
+    ;
+
+    companion object {
+        fun fromPref(value: String?): TelosTechBorderEffect =
+            entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: Sweep
+    }
+}
+
+val LocalTelosTechBorderEffect = compositionLocalOf { TelosTechBorderEffect.Sweep }
+
+private val NeonStops = listOf(
+    Color(0xFF00F0FF),
+    Color(0xFFFF007F),
+    Color(0xFF00E676),
+    Color(0xFFFF9100),
+    Color(0xFF00F0FF),
+)
 
 /**
- * Modifier for Morphe-style fine glowing iridescent borders with dark translucent glass container backgrounds.
+ * Cyber-Tech card: neon border over an opaque/glass fill. Border motion follows
+ * [LocalTelosTechBorderEffect] (default orbiting sweep around the perimeter).
  */
 fun Modifier.telosTechCard(
     borderColor: Color = Color(0xFF00F0FF),
@@ -49,41 +77,63 @@ fun Modifier.telosTechCard(
     backgroundColor: Color = Color(0xFF0D0E15).copy(alpha = 0.92f),
     iridescent: Boolean = true,
 ): Modifier = composed {
-    val infiniteTransition = rememberInfiniteTransition(label = "iridescentBorder")
+    val effect = if (iridescent) LocalTelosTechBorderEffect.current else TelosTechBorderEffect.Solid
+    val infiniteTransition = rememberInfiniteTransition(label = "techBorder")
     val angle by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(4000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
+            animation = tween(if (effect == TelosTechBorderEffect.Pulse) 2200 else 4800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
         ),
-        label = "borderAngle"
+        label = "borderAngle",
+    )
+    val pulse by infiniteTransition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
+        label = "borderPulse",
     )
 
-    val borderBrush = if (iridescent) {
-        val colors = listOf(
-            Color(0xFF00F0FF).copy(alpha = alpha),
-            Color(0xFFFF007F).copy(alpha = alpha),
-            Color(0xFF00E676).copy(alpha = alpha),
-            Color(0xFFFF9100).copy(alpha = alpha),
-            Color(0xFF00F0FF).copy(alpha = alpha)
-        )
-        val rad = Math.toRadians(angle.toDouble()).toFloat()
-        val c = cos(rad)
-        val s = sin(rad)
-        Brush.linearGradient(
-            colors = colors,
-            start = Offset(200f * (1f - c), 200f * (1f - s)),
-            end = Offset(200f * (1f + c), 200f * (1f + s))
-        )
-    } else {
-        SolidColor(borderColor.copy(alpha = alpha))
+    val brush = when (effect) {
+        TelosTechBorderEffect.Off -> SolidColor(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+        TelosTechBorderEffect.Solid -> SolidColor(borderColor.copy(alpha = alpha))
+        TelosTechBorderEffect.Pulse -> SolidColor(borderColor.copy(alpha = alpha * pulse))
+        TelosTechBorderEffect.Chase,
+        TelosTechBorderEffect.Sweep -> null
     }
 
-    this
-        .clip(shape)
-        .border(borderWidth, borderBrush, shape)
-        .background(backgroundColor)
+    val clipped = this.clip(shape).background(backgroundColor)
+    if (brush != null) {
+        clipped.border(borderWidth, brush, shape)
+    } else {
+        clipped.drawWithContent {
+            drawContent()
+            val stroke = Stroke(width = borderWidth.toPx())
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val colors = if (effect == TelosTechBorderEffect.Chase) {
+                listOf(
+                    Color.Transparent,
+                    borderColor.copy(alpha = alpha),
+                    TelosCyber.NeonMagenta.copy(alpha = alpha),
+                    Color.Transparent,
+                    borderColor.copy(alpha = alpha),
+                    Color.Transparent,
+                )
+            } else {
+                NeonStops.map { it.copy(alpha = alpha) }
+            }
+            rotate(angle, center) {
+                drawRoundRect(
+                    brush = Brush.sweepGradient(colors, center),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(
+                        min(size.minDimension * 0.22f, 36f),
+                    ),
+                    style = stroke,
+                )
+            }
+        }
+    }
 }
 
 /**

@@ -27,7 +27,9 @@ class KtorDownloader internal constructor(
     private val failureMessage: () -> String = { "The APK could not be downloaded" },
 ) : Downloader {
     constructor(context: Context, httpClient: HttpClient = HttpClient()) : this(
-        File(context.filesDir, "store_downloads"), httpClient,
+        File(context.filesDir, "store_downloads").also {
+            StoreApkCleanup.sweep(context)
+        }, httpClient,
         { context.getString(de.mm20.launcher2.i18n.R.string.telos_store_download_failed) },
     )
     private val states = MutableStateFlow<Map<String, StoreDownloadProgress>>(emptyMap())

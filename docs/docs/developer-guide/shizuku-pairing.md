@@ -70,15 +70,19 @@ submodules. The managers are Apache-2.0; API/Rish is MIT; Telos changes remain G
    **Enter code** starts a manual session even if accessibility is enabled.
    A persistent notification waits for the code. Manual entry uses its reply action; no overlay
    or draw-over-other-apps permission is used.
-4. The optional reader examines only Settings windows during the session. It accepts a standalone
-   six-digit code (including a space between two groups of three), never digits combined from
-   unrelated labels. Android 17 dialogs without a printed IP use mDNS to find the pairing service.
+4. The optional reader examines Settings-hosted windows (`com.android.settings` and OEM hosts
+   whose package name contains `settings`, including `com.oplus.wirelesssettings`) during the
+   session. It accepts a standalone six-digit code (including a space between two groups of three),
+   never digits combined from unrelated labels. Android 17 dialogs without a printed IP use mDNS
+   to find the pairing service. Wireless start reuses the last connect port when still open and
+   replaces a leftover `shizuku_server` instead of asking for a new pairing code.
 5. Pairing uses SPAKE2/TLS and the persisted software RSA identity, encrypted at rest with Android Keystore AES-GCM. The native binding has an
    explicit keep rule. Sockets have connect/read timeouts, and discovery stops on completion or
    cancellation. Discovered endpoints are restricted to addresses belonging to this device.
 6. A separate connection-service discovery authenticates an ADB TLS stream with the same identity,
    runs the starter using `shell:`, then waits for a responding Shizuku binder. Command completion
-   alone is not server-start success.
+   alone is not server-start success. After that verified start, the default setting turns wireless
+   debugging off through Shizuku or a second ADB shell command.
 7. Manual submit and IME Done/Enter use the same serialized transaction. Submission hides the IME,
    clears focus and collapses the pill before network work. Stop removes the overlay; the pairing
    service expires after three minutes. Failed/replayed intents do not silently restart pairing.

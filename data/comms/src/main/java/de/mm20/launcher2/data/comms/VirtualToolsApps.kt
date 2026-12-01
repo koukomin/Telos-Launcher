@@ -251,9 +251,57 @@ internal class VirtualFitApp(context: Context) : Application {
     }
 }
 
+internal class VirtualWeatherApp(context: Context) : Application {
+    override val key: String = "$Domain://weather"
+    override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
+    override val labelOverride: String? = null
+    override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
+    override val domain: String = Domain
+    override val score: ResultScore = ResultScore.Unspecified
+
+    override val componentName: ComponentName = ComponentName(
+        context.packageName,
+        "de.mm20.launcher2.tools.VirtualWeatherApp",
+    )
+    override val isSuspended: Boolean = false
+    override val user: UserHandle = Process.myUserHandle()
+    override val versionName: String? = null
+
+    override val canUninstall: Boolean = false
+    override fun uninstall(context: Context) {}
+    override fun openAppDetails(context: Context) {}
+    override val canShareApk: Boolean = false
+
+    override fun overrideLabel(label: String): SavableSearchable = this
+
+    override fun launch(context: Context, options: Bundle?): Boolean {
+        return try {
+            val intent = Intent().apply {
+                setClassName(context.packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
+                putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_WEATHER)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent, options)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.disc(context, de.mm20.launcher2.base.R.drawable.ic_app_weather_fg, 0xFF0288D1.toInt())
+
+    override fun getSerializer(): SearchableSerializer = NullSerializer()
+
+    companion object {
+        const val Domain = "telos_weather_app"
+    }
+}
+
 internal class ToolsVirtualAppProvider(private val context: Context) : VirtualAppProvider {
     override fun getVirtualApps(): List<Application> = listOf(
         VirtualClockApp(context),
+        VirtualWeatherApp(context),
         VirtualAkouApp(context),
         VirtualMagnifierApp(context),
         VirtualFlashlightApp(context),

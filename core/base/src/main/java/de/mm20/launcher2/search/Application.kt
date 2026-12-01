@@ -30,6 +30,13 @@ interface Application: SavableSearchable {
      */
     val keywords: List<String>
         get() = emptyList()
+
+    /**
+     * Additional display names to match (English / non-localized package labels). The shown
+     * [label] stays the launcher-locale name.
+     */
+    val searchAliases: List<String>
+        get() = emptyList()
     val user: UserHandle
     val versionName: String?
 

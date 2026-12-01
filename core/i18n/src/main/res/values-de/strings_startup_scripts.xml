@@ -6,5 +6,6 @@
     <string name="startup_script_code">Shellskript (höchstens 16.384 Zeichen)</string>
     <string name="startup_script_exit">Exit-Code: %1$d</string>
     <string name="startup_wireless_off">Drahtloses Debugging nach dem Start von Shizuku ausschalten</string>
+    <string name="startup_wireless_off_summary">Wireless-Debugging wird nur zum Starten von Shizuku gebraucht, nicht zum Weiterlaufen. Nach erfolgreichem Start ausgeschaltet, fragt Android nicht mehr bei jeder WLAN-Verbindung. Nach einem Neustart ohne Root wieder einschalten, damit Autostart verbinden kann.</string>
     <string name="startup_shizuku_help">Kopple einmal unter Drahtloses Debugging. Aktiviere nach jedem Neustart drahtloses Debugging und bestätige das WLAN, falls Android danach fragt. Autostart verbindet erneut mit dem gespeicherten Schlüssel; Android-Berechtigungen können nicht umgangen werden. Root benötigt kein drahtloses Debugging.</string>
 </resources>

@@ -61,6 +61,7 @@ fun AppearanceSettingsScreen() {
     val drawerBlur by uiSettings.drawerBackgroundBlur.collectAsStateWithLifecycle(32)
     val drawerOpacity by uiSettings.drawerBackgroundOpacity.collectAsStateWithLifecycle(0.35f)
     val pageEffects by uiSettings.virtualAppPageEffects.collectAsStateWithLifecycle(false)
+    val borderEffect by uiSettings.cyberTechBorderEffect.collectAsStateWithLifecycle("sweep")
     val viewModel: AppearanceSettingsScreenVM = viewModel()
     val backStack = LocalBackStack.current
     val colorThemeName by viewModel.colorThemeName.collectAsStateWithLifecycle(null)
@@ -106,6 +107,19 @@ fun AppearanceSettingsScreen() {
                     summary = stringResource(I18nR.string.preference_virtual_app_page_effects_summary),
                     value = pageEffects,
                     onValueChanged = uiSettings::setVirtualAppPageEffects,
+                )
+                ListPreference(
+                    title = stringResource(I18nR.string.preference_cyber_border_effect),
+                    summary = stringResource(I18nR.string.preference_cyber_border_effect_summary),
+                    items = listOf(
+                        stringResource(I18nR.string.cyber_border_sweep) to "sweep",
+                        stringResource(I18nR.string.cyber_border_pulse) to "pulse",
+                        stringResource(I18nR.string.cyber_border_chase) to "chase",
+                        stringResource(I18nR.string.cyber_border_solid) to "solid",
+                        stringResource(I18nR.string.cyber_border_off) to "off",
+                    ),
+                    value = borderEffect,
+                    onValueChanged = { uiSettings.setCyberTechBorderEffect(it) },
                 )
             }
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_widgets)) {

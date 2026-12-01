@@ -346,6 +346,8 @@ private fun StremioHome(vm: StremioViewModel) {
     var yearFilter by rememberSaveable { mutableStateOf("All") }
     var typeFilter by rememberSaveable { mutableStateOf("All") }
 
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val posterMin = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.mediaPosterMinDp(maxWidth.value).dp
     Column(Modifier.fillMaxSize()) {
         StremioBrowseControls(
             tab = tab,
@@ -386,7 +388,7 @@ private fun StremioHome(vm: StremioViewModel) {
                     if (query.isBlank() && watching.isNotEmpty()) item(key = "continue") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             RowTitle(stringResource(I18nR.string.au22_stremio_continue))
-                            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(watching, key = { it.id }) { p ->
                                     val resume = remember(p.positionMs, p.durationMs, p.resumePercent) {
                                         de.mm20.launcher2.comms.stremio.StremioProgressState.resumeUi(
@@ -416,6 +418,7 @@ private fun StremioHome(vm: StremioViewModel) {
                                         caption = caption,
                                         progress = resume?.fraction,
                                         onClick = { vm.openProgress(p) },
+                                        tileWidth = posterMin,
                                     )
                                 }
                             }
@@ -430,8 +433,8 @@ private fun StremioHome(vm: StremioViewModel) {
                             } else if (list.isEmpty()) {
                                 Text(stringResource(I18nR.string.au22_stremio_no_results), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
                             } else {
-                                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    items(list, key = { it.id }) { m -> Poster(vm, m, onClick = { vm.open(m) }) }
+                                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(list, key = { it.id }) { m -> Poster(vm, m, onClick = { vm.open(m) }, tileWidth = posterMin) }
                                 }
                             }
                         }
@@ -443,10 +446,10 @@ private fun StremioHome(vm: StremioViewModel) {
                     Text(stringResource(I18nR.string.au22_stremio_library_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
                 } else {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(164.dp),
+                        columns = GridCells.Adaptive(posterMin),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         gridItems(saved, key = { it.id }) { e -> Poster(vm, MetaPreview(e.id, e.type, e.name, e.poster), onClick = { vm.openSaved(e) }, fillWidth = true) }
                     }
@@ -457,6 +460,7 @@ private fun StremioHome(vm: StremioViewModel) {
                 StremioWatchedCalendar(vm = vm, history = history, upcoming = upcoming)
             }
         }
+    }
     }
 }
 
@@ -820,13 +824,16 @@ private fun StremioDiscover(vm: StremioViewModel) {
         when {
             list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             list.isEmpty() -> Text(stringResource(I18nR.string.au22_stremio_no_results), modifier = Modifier.padding(16.dp))
-            else -> LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
+            else -> BoxWithConstraints(Modifier.fillMaxSize()) {
+                val posterMin = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.mediaPosterMinDp(maxWidth.value).dp
+                LazyVerticalGrid(
+                columns = GridCells.Adaptive(posterMin),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 112.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 gridItems(list, key = { it.id }) { m -> Poster(vm, m, onClick = { vm.open(m) }, fillWidth = true) }
+            }
             }
         }
     }
@@ -845,6 +852,7 @@ internal fun Poster(
     caption: String? = null,
     fillWidth: Boolean = false,
     progress: Float? = null,
+    tileWidth: Dp = 112.dp,
 ) {
     val ratio = when (item.posterShape) {
         "landscape" -> 1.77f
@@ -853,24 +861,24 @@ internal fun Poster(
     }
     val posterInteraction = remember { MutableInteractionSource() }
     Column(
-        (if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(if (ratio > 1f) 272.dp else 156.dp))
+        (if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(if (ratio > 1f) tileWidth * 1.6f else tileWidth))
             .clickable(interactionSource = posterInteraction, indication = LocalIndication.current, onClick = onClick)
             .focusable(interactionSource = posterInteraction),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(ratio).clip(RoundedCornerShape(8.dp)).background(Color.Black)) {
             AsyncImage(model = item.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (progress != null) {
                 LinearProgressIndicator(
                     progress = { progress.coerceIn(0f, 1f) },
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
+                    color = TelosCyber.NeonMagenta,
+                    trackColor = Color.Black.copy(alpha = 0.45f),
                 )
             }
         }
         if (item.type == "movie") WatchMark(vm, item.id)
-        Text(item.name, style = MaterialTheme.typography.titleSmall, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        if (caption != null) Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(item.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        if (caption != null) Text(caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         else if (item.releaseInfo != null) Text(item.releaseInfo!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }

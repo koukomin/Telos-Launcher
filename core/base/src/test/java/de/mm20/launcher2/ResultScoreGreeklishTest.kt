@@ -20,6 +20,21 @@ class ResultScoreGreeklishTest {
     }
 
     @Test
+    fun englishAliasFindsLocalizedLabel() {
+        val maps = ResultScore.from("maps", listOf("Χάρτες"), listOf("Maps"))
+        assertTrue(maps.isExact || maps.isPrefix)
+        assertTrue(maps.score >= ResultScore.MATCH_THRESHOLD)
+    }
+
+    @Test
+    fun typedSpellingRanksAboveGreeklishFold() {
+        val typed = ResultScore.from("set", listOf("Settings", "Ρυθμίσεις"))
+        val folded = ResultScore.from("set", listOf("Ρυθμίσεις"))
+        assertTrue(typed.score >= folded.score)
+        assertTrue(typed.isPrefix)
+    }
+
+    @Test
     fun greeklishToGreekHelpsNetworkQueries() {
         assertTrue(de.mm20.launcher2.search.GreekFold.hasGreek(de.mm20.launcher2.search.GreekFold.greeklishToGreek("athina")))
     }

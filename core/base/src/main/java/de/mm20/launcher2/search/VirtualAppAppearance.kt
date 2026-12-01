@@ -40,6 +40,7 @@ object VirtualAppAppearance {
         "telos_downloads_app" -> R.drawable.ic_app_downloads_fg
         "telos_network_app" -> R.drawable.ic_app_network_fg
         "telos_system_app" -> R.drawable.ic_app_system_fg
+        "telos_apps_app" -> R.drawable.ic_app_apps_fg
         "telos_media_app" -> R.drawable.ic_app_media_fg
         "telos_store_app" -> R.drawable.ic_app_store_fg
         "telos_akou_app" -> R.drawable.ic_app_akou_fg

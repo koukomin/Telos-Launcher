@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import de.mm20.launcher2.appmanagement.art.TelosArtOptimizer
 import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.first
+import java.io.File
 
 class InstallResultReceiver : BroadcastReceiver() {
 
@@ -84,6 +85,8 @@ class InstallResultReceiver : BroadcastReceiver() {
                 if (uiSettings != null && uiSettings.artOptimizationStorePostInstall.first()) {
                     TelosArtOptimizer.optimizePackage(appContext, packageName, profile = TelosArtOptimizer.PROFILE_SPEED)
                 }
+                StoreApkCleanup.sweep(appContext)
+                File(appContext.cacheDir, "apk-backups/$packageName-backup.apk").let { StoreApkCleanup.delete(it) }
             } catch (e: Exception) {
                 CrashReporter.logException(e)
             } finally {

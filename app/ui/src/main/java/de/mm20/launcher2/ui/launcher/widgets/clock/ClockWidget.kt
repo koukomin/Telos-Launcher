@@ -262,7 +262,7 @@ fun ClockWidget(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 16.dp)
+                                .padding(bottom = 12.dp)
                         ) {
                             dockProvider?.Component(false)
                         }

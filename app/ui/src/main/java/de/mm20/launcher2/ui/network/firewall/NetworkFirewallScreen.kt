@@ -90,7 +90,7 @@ private const val FILTER_BLOCKED = 5
 
 /** Per app firewall: switches for every connection type, bulk actions, and the way to the rule pages. */
 @Composable
-fun NetworkFirewallScreen(packageName: String? = null) {
+fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = false) {
     val fw: FirewallController = koinInject()
     val directory: AppDirectory = koinInject()
     val engine: de.mm20.launcher2.network.NetworkEngine = koinInject()
@@ -214,7 +214,11 @@ fun NetworkFirewallScreen(packageName: String? = null) {
     }
 
     PreferenceScreen(
-        bottomBar = { de.mm20.launcher2.ui.network.NetworkNavigationBar(de.mm20.launcher2.ui.network.NetworkSection.Apps) },
+        bottomBar = {
+            if (!embedInApps) {
+                de.mm20.launcher2.ui.network.NetworkNavigationBar(de.mm20.launcher2.ui.network.NetworkSection.Apps)
+            }
+        },
         title = stringResource(I18nR.string.netfw_title),
         topBarActions = {
             Box {
@@ -250,8 +254,24 @@ fun NetworkFirewallScreen(packageName: String? = null) {
         if (packageName == null) {
         item {
             Preference(title = stringResource(I18nR.string.net_hub_title),
-                summary = stringResource(if (engineState is de.mm20.launcher2.network.NetState.On) I18nR.string.net_hub_state_on else I18nR.string.net_hub_summary_off),
-                onClick = { backStack.add(de.mm20.launcher2.ui.network.NetworkRoute) })
+                summary = stringResource(
+                    if (embedInApps) I18nR.string.telos_apps_firewall_managed
+                    else if (engineState is de.mm20.launcher2.network.NetState.On) I18nR.string.net_hub_state_on
+                    else I18nR.string.net_hub_summary_off
+                ),
+                onClick = {
+                    if (embedInApps) {
+                        context.startActivity(
+                            Intent().apply {
+                                setClassName(context.packageName, de.mm20.launcher2.applock.SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
+                                putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_ROUTE, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_NETWORK)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                        )
+                    } else {
+                        backStack.add(de.mm20.launcher2.ui.network.NetworkRoute)
+                    }
+                })
         }
         item {
             PreferenceCategory {

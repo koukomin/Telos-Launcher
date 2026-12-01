@@ -76,6 +76,8 @@ class TvViewModel : ViewModel(), KoinComponent {
     val keepInBackground: StateFlow<Boolean> get() = settings.keepPlayingInBackground
 
     fun setKeepInBackground(enabled: Boolean) = settings.setKeepPlayingInBackground(enabled)
+    val sortFavoritesByUsage: StateFlow<Boolean> get() = settings.sortFavoritesByUsage
+    fun setSortFavoritesByUsage(enabled: Boolean) = settings.setSortFavoritesByUsage(enabled)
     val epgVersion: StateFlow<Int> get() = epg.epgVersion
     private val homeHint = MutableStateFlow("")
 
@@ -258,8 +260,19 @@ class TvViewModel : ViewModel(), KoinComponent {
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TvHome())
 
-    val favorites: StateFlow<List<TvChannel>> = library.observeFavorites().map { l -> l.distinctBy { it.id } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val favorites: StateFlow<List<TvChannel>> = combine(
+        library.observeFavorites(),
+        library.observeRecents(),
+        settings.sortFavoritesByUsage,
+    ) { favs, recents, byUsage ->
+        val unique = favs.distinctBy { it.id }
+        if (!byUsage) return@combine unique
+        val recentRank = recents.mapIndexed { i, ch -> ch.id to i }.toMap()
+        unique.sortedWith(
+            compareBy<TvChannel> { recentRank[it.id] ?: Int.MAX_VALUE }
+                .thenBy { it.name.lowercase() },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val favoriteIds: StateFlow<Set<String>> = favorites.map { l -> l.mapTo(HashSet()) { it.id } as Set<String> }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
     val recents: StateFlow<List<TvChannel>> = library.observeRecents().map { l -> l.distinctBy { it.id } }

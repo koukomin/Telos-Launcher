@@ -6,5 +6,6 @@
     <string name="startup_script_code">Skripta ljuske (najviše 16.384 znaka)</string>
     <string name="startup_script_exit">Izlazni kôd: %1$d</string>
     <string name="startup_wireless_off">Isključi bežično otklanjanje pogrešaka nakon pokretanja Shizukua</string>
+    <string name="startup_wireless_off_summary">Bežično otklanjanje pogrešaka treba samo za pokretanje Shizukua, ne za rad. Isključivanje nakon uspješnog pokretanja zaustavlja Androidov upit pri svakom Wi-Fi spoju. Nakon ponovnog pokretanja bez roota uključite ga ponovo da se autostart spoji.</string>
     <string name="startup_shizuku_help">Jednom uparite u postavkama bežičnog otklanjanja pogrešaka. Nakon svakog ponovnog pokretanja omogućite bežično otklanjanje pogrešaka i odobrite Wi-Fi mrežu ako Android to zatraži. Automatsko pokretanje ponovno se povezuje spremljenim ključem; ne može zaobići dopuštenja Androida. Root ne zahtijeva bežično otklanjanje pogrešaka.</string>
 </resources>

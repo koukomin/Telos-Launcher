@@ -65,9 +65,13 @@
     <string name="telos_help_store_3">Οι εγκαταστάσεις συνεδρίας στο απόθεμα Android ζητούν ακόμη επιβεβαίωση.</string>
     <string name="telos_help_store_not">Δεν παίρνει τις εγκαταστάσεις που ήδη διαχειρίζεται το Google Play.</string>
     <string name="telos_help_system_1">CPU, RAM, δίκτυο και αποθηκευμένα Wi-Fi σε έναν πίνακα.</string>
-    <string name="telos_help_system_2">Tweaks και AppOps είναι προαιρετικά και θέλουν Shizuku ή root.</string>
+    <string name="telos_help_system_2">Τα tweaks θέλουν Shizuku ή root. Το AppOps είναι στις Εφαρμογές.</string>
     <string name="telos_help_system_3">Αναζήτησε «Shizuku» για να ανοίξεις το Telos System.</string>
     <string name="telos_help_system_not">Δεν χρειάζεσαι το System ή το Shizuku για καθημερινές κλήσεις, αρχεία ή σημειώσεις.</string>
+    <string name="telos_help_apps_1">Πάγωμα, απόψυξη και έλεγχος εγκατεστημένων πακέτων από τις Εφαρμογές.</string>
+    <string name="telos_help_apps_2">Το AppOps και οι κανόνες firewall ανά εφαρμογή είναι σε δικές τους καρτέλες. Οι κανόνες αποθηκεύονται στο Telos Network.</string>
+    <string name="telos_help_apps_3">Άνοιξε το VPN στο Telos Network. Οι Εφαρμογές αλλάζουν μόνο τους κανόνες ανά εφαρμογή.</string>
+    <string name="telos_help_apps_not">Δεν αντικαθιστά το Telos Network. Το DNS, το VPN και οι λίστες αποκλεισμού μένουν εκεί.</string>
     <string name="telos_help_network_1">DNS, τείχος προστασίας και VPN βρίσκονται στο Telos Network.</string>
     <string name="telos_help_network_2">Το VPN μένει κλειστό μέχρι να το ανοίξεις. Αν σταματήσει, το διαδίκτυο γυρίζει όπως πριν.</string>
     <string name="telos_help_network_3">Κανόνες ανά εφαρμογή μπορούν να μπλοκάρουν Wi-Fi ή κινητά δεδομένα.</string>

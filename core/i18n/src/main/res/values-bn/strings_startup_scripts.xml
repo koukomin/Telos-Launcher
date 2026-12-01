@@ -6,5 +6,6 @@
     <string name="startup_script_code">শেল স্ক্রিপ্ট (সর্বোচ্চ ১৬,৩৮৪ অক্ষর)</string>
     <string name="startup_script_exit">প্রস্থান কোড: %1$d</string>
     <string name="startup_wireless_off">Shizuku চালু হওয়ার পর ওয়্যারলেস ডিবাগিং বন্ধ করুন</string>
+    <string name="startup_wireless_off_summary">ওয়্যারলেস ডিবাগিং শুধু Shizuku চালু করতে লাগে, চালু রাখতে নয়। সফল শুরুর পর এটি বন্ধ করলে প্রতিবার Wi-Fi-তে যোগ দিলে Android অনুমতি চাইবে না। রুট ছাড়া রিবুটের পর অটোস্টার্ট আবার সংযোগ করতে এটি চালু করুন।</string>
     <string name="startup_shizuku_help">ওয়্যারলেস ডিবাগিংয়ে একবার পেয়ার করুন। প্রতিবার রিবুটের পর ওয়্যারলেস ডিবাগিং চালু করুন এবং Android চাইলে Wi-Fi নেটওয়ার্ক অনুমোদন করুন। স্বয়ংক্রিয় সূচনা সংরক্ষিত কী দিয়ে আবার সংযোগ করে; এটি Android-এর অনুমতি এড়াতে পারে না। Root-এর জন্য ওয়্যারলেস ডিবাগিং লাগে না।</string>
 </resources>

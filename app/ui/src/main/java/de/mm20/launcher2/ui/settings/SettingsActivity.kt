@@ -828,6 +828,7 @@ open class SettingsActivity : BaseActivity() {
             ROUTE_NETWORK, SettingsDeepLinkContract.ROUTE_NETWORK_SPEED_TEST,
             SettingsDeepLinkContract.ROUTE_NETWORK_PRIVATE_DNS -> "telos_network_app"
             SettingsDeepLinkContract.ROUTE_SYSTEM, ROUTE_SECURITY_HUB -> "telos_system_app"
+            SettingsDeepLinkContract.ROUTE_APPS -> "telos_apps_app"
             SettingsDeepLinkContract.ROUTE_WEATHER -> "telos_weather_app"
             SettingsDeepLinkContract.ROUTE_SYNC -> "telos_sync_app"
             SettingsDeepLinkContract.ROUTE_BACKUP -> "telos_backup_app"

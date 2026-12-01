@@ -43,21 +43,15 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null || pairing || event.packageName?.toString() != "com.android.settings") return
+        if (event == null || pairing) return
+        val pkg = event.packageName?.toString()
+        if (!PairingCodeParser.hostsPairingDialog(pkg)) return
         val age = android.os.SystemClock.elapsedRealtime() - TelosShizukuHost.wirelessNavigationRequestedAt
         val now = android.os.SystemClock.elapsedRealtime()
         if (age in 0..15_000 && TelosShizukuHost.wirelessNavigationRequestedAt != 0L && now - lastNavigationAttempt >= 500) {
             lastNavigationAttempt = now
-            rootInActiveWindow?.takeIf { it.packageName?.toString() == "com.android.settings" }?.let { root ->
-                val resources = packageManager.getResourcesForApplication("com.android.settings")
-                val id = resources.getIdentifier("enable_adb_wireless", "string", "com.android.settings")
-                val label = if (id != 0) resources.getString(id) else getString(I18nR.string.telos_shizuku_wireless)
-                for (node in root.findAccessibilityNodeInfosByText(label)) {
-                    if (node.text?.toString() != label) continue
-                    var row: AccessibilityNodeInfo? = node
-                    while (row != null && !row.isClickable) row = row.parent
-                    if (row?.isCheckable == false) row.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                }
+            rootInActiveWindow?.takeIf { PairingCodeParser.hostsPairingDialog(it.packageName?.toString()) }?.let { root ->
+                clickWirelessDebuggingRow(root)
             }
         }
         val phase = TelosShizukuHost.status.value.pairing.phase
@@ -67,6 +61,22 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
         readsLeft = 20
         readScheduled = true
         handler.postDelayed(readAgain, 120)
+    }
+
+    private fun clickWirelessDebuggingRow(root: AccessibilityNodeInfo) {
+        val packages = listOf("com.android.settings", root.packageName?.toString().orEmpty())
+        for (pkg in packages.distinct()) {
+            if (pkg.isEmpty()) continue
+            val resources = runCatching { packageManager.getResourcesForApplication(pkg) }.getOrNull() ?: continue
+            val id = resources.getIdentifier("enable_adb_wireless", "string", pkg)
+            val label = if (id != 0) resources.getString(id) else getString(I18nR.string.telos_shizuku_wireless)
+            for (node in root.findAccessibilityNodeInfosByText(label)) {
+                if (node.text?.toString() != label) continue
+                var row: AccessibilityNodeInfo? = node
+                while (row != null && !row.isClickable) row = row.parent
+                if (row?.isCheckable == false) row.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+        }
     }
 
     override fun onInterrupt() = Unit
@@ -118,10 +128,10 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
         val windows = runCatching { windows }.getOrNull().orEmpty()
         for (window in windows) {
             val root = window?.root ?: continue
-            if (root.packageName?.toString() != "com.android.settings") continue
+            if (!PairingCodeParser.hostsPairingDialog(root.packageName?.toString())) continue
             val texts = mutableListOf<String>()
             collectText(root, texts)
-            if (texts.none { looksLikePairingDialog(it) }) continue
+            if (texts.none { PairingCodeParser.looksLikePairingDialog(it) }) continue
             val code = extractCode(texts).orEmpty()
             val hostPort = texts.asSequence().mapNotNull { HOST_PORT.find(it) }.firstOrNull()
             return Dialog(
@@ -134,22 +144,6 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
     }
 
     private fun extractCode(texts: List<String>): String? = PairingCodeParser.extract(texts)
-
-    private fun looksLikePairingDialog(text: String): Boolean {
-        val t = text.lowercase()
-        val greek = (t.contains("κωδικ") && (t.contains("συζευξ") || t.contains("ζευξ") || t.contains("σύζευξ") || t.contains("ζεύξ")))
-        return t.contains("pairing code") ||
-            t.contains("pair with device") ||
-            t.contains("pair device with pairing") ||
-            t.contains("wifi pairing") ||
-            t.contains("wi-fi pairing") ||
-            t.contains("pairing-code") ||
-            t.contains("kopplungscode") ||
-            t.contains("code d'association") ||
-            t.contains("codigo de emparej") ||
-            t.contains("código de emparej") ||
-            greek
-    }
 
     private fun collectText(node: AccessibilityNodeInfo, out: MutableList<String>) {
         node.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { out += it }

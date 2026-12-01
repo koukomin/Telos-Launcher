@@ -6,5 +6,6 @@
     <string name="startup_script_code">Skalskript (högst 16 384 tecken)</string>
     <string name="startup_script_exit">Avslutningskod: %1$d</string>
     <string name="startup_wireless_off">Stäng av trådlös felsökning när Shizuku har startat</string>
+    <string name="startup_wireless_off_summary">Trådlös felsökning behövs bara för att starta Shizuku, inte för att hålla den igång. Stäng av den efter en lyckad start så frågar inte Android vid varje Wi-Fi. Efter omstart utan root, slå på den igen så att autostart kan ansluta.</string>
     <string name="startup_shizuku_help">Parkoppla en gång under Trådlös felsökning. Aktivera trådlös felsökning efter varje omstart och godkänn Wi-Fi-nätverket om Android frågar. Automatisk start återansluter med den sparade nyckeln; den kan inte kringgå Android-behörigheter. Root kräver inte trådlös felsökning.</string>
 </resources>

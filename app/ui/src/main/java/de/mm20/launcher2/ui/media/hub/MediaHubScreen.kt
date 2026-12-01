@@ -748,12 +748,14 @@ private fun HubMiniPlayer(
         }
         val miniShape = RoundedCornerShape(24.dp)
 
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Surface(
             shape = miniShape,
             color = Color.Transparent,
             contentColor = scheme.onSurface,
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = 640.dp)
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .telosTechSurface(borderColor = miniAccent, shape = miniShape),
         ) {
@@ -770,26 +772,26 @@ private fun HubMiniPlayer(
                         .padding(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (isTv && lastTv != null) {
+                        de.mm20.launcher2.ui.media.tv.TvLogo(
+                            lastTv!!,
+                            modifier = Modifier.size(48.dp),
+                            corner = 8.dp,
+                            plate = false,
+                        )
+                    } else {
                     Box(
                         Modifier.size(48.dp).clip(RoundedCornerShape(6.dp)).background(scheme.secondaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            painterResource(if (isMusic) BaseR.drawable.music_note_24px else if (isTv) BaseR.drawable.tv_24px else BaseR.drawable.ic_glyph_radio),
+                            painterResource(if (isMusic) BaseR.drawable.music_note_24px else BaseR.drawable.ic_glyph_radio),
                             contentDescription = null,
                             tint = scheme.onSecondaryContainer,
                         )
                         val art = artUrl
                         if (art != null) AsyncImage(model = art, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        val logo = if (isTv) lastTv?.logoUrl?.takeIf { it.isNotBlank() } else null
-                        if (logo != null) {
-                            AsyncImage(
-                                model = logo,
-                                contentDescription = null,
-                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                                modifier = Modifier.fillMaxSize().padding(4.dp),
-                            )
-                        }
+                    }
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -848,6 +850,7 @@ private fun HubMiniPlayer(
                 }
             }
             }
+        }
         }
     }
 }

@@ -71,4 +71,12 @@ class AdaptiveLayoutPolicyTest {
         assertTrue(AdaptiveLayoutPolicy.keypadWidth(320f, 5, 3f) > AdaptiveLayoutPolicy.keypadWidth(320f, 5, 2f))
         assertTrue(AdaptiveLayoutPolicy.columns(840f, 72f * 3f) < AdaptiveLayoutPolicy.columns(840f, 72f * 2f))
     }
+
+    @Test
+    fun mediaPosterMinGrowsOnWideWindows() {
+        assertEquals(112f, AdaptiveLayoutPolicy.mediaPosterMinDp(400f))
+        assertEquals(132f, AdaptiveLayoutPolicy.mediaPosterMinDp(700f))
+        assertEquals(148f, AdaptiveLayoutPolicy.mediaPosterMinDp(900f))
+        assertTrue(AdaptiveLayoutPolicy.mediaLandscapePosterMinDp(900f) > AdaptiveLayoutPolicy.mediaPosterMinDp(900f))
+    }
 }

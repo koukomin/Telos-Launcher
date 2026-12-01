@@ -176,6 +176,7 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
           { text: 'Sources and updates', link: '/docs/user-guide/telos/store/sources-updates' },
         ],
       },
+      { text: 'Applications', link: '/docs/user-guide/telos/apps/' },
       { text: 'System', link: '/docs/user-guide/telos/system/' },
       {
         text: 'Smart Freeze',

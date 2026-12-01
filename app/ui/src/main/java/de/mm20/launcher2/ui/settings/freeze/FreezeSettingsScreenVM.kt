@@ -188,6 +188,8 @@ class FreezeSettingsScreenVM : ViewModel(), KoinComponent {
         freezeSettings.setExclusionStrictness(strictness)
 
     val autoFreezeEnabled = freezeSettings.autoFreezeEnabled
+    val restoreTelosOwned = freezeSettings.restoreTelosOwned
+    fun setRestoreTelosOwned(enabled: Boolean) = freezeSettings.setRestoreTelosOwned(enabled)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val freezeOnScreenOff = freezeSettings.freezeOnScreenOff
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)

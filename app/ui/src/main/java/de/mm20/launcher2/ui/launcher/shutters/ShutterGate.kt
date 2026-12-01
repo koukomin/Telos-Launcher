@@ -12,7 +12,9 @@ import de.mm20.launcher2.preferences.ui.ShutterSettings
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.ui.common.SearchablePicker
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
+import android.os.Process
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
 
 /**
@@ -33,13 +35,19 @@ fun ShutterGate(
 
     if (shutterKey != null) {
         LaunchedEffect(shutterKey) {
-            val target = searchableRepository.getByKeys(listOf(shutterKey)).firstOrNull()?.firstOrNull()
-                ?: apps.findMany().firstOrNull()?.firstOrNull { it.key == shutterKey }
+            val fromDb = withTimeoutOrNull(2_000) {
+                searchableRepository.getByKeys(listOf(shutterKey)).firstOrNull()?.firstOrNull()
+            }
+            val pkg = shutterKey.substringAfter("://", "").substringBefore(":").substringBefore("/")
+            val fromApps = if (fromDb == null && pkg.isNotEmpty()) {
+                withTimeoutOrNull(2_000) {
+                    apps.findOne(pkg, Process.myUserHandle()).firstOrNull()
+                }
+            } else null
+            val target = fromDb ?: fromApps
             if (target != null) {
                 launcher.launchTarget(context, target)
             } else {
-                // Stale reference (e.g. the assigned shortcut/app was uninstalled) - clear it so
-                // the next swipe-up shows the picker instead of silently doing nothing.
                 shutterSettings.setApp(packageName, null)
             }
             onDismiss()

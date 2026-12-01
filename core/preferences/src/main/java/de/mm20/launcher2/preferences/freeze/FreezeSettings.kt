@@ -398,6 +398,29 @@ class FreezeSettings internal constructor(
     fun setGameBoosterApps(packages: Set<String>) {
         dataStore.update { it.copy(freeze = it.freeze.copy(freezeGameBoosterApps = packages)) }
     }
+
+    val telosOwnedFrozen get() = dataStore.data.map { it.freeze.freezeTelosOwned }
+    val restoreTelosOwned get() = dataStore.data.map { it.freeze.freezeRestoreTelosOwned }
+
+    fun setRestoreTelosOwned(enabled: Boolean) {
+        dataStore.update { it.copy(freeze = it.freeze.copy(freezeRestoreTelosOwned = enabled)) }
+    }
+
+    suspend fun markTelosOwned(userId: Int, packageName: String) {
+        val key = "$userId:$packageName"
+        dataStore.updateAndWait { current ->
+            current.copy(freeze = current.freeze.copy(
+                freezeTelosOwned = (current.freeze.freezeTelosOwned + key).takeLastBounded(),
+            ))
+        }
+    }
+
+    suspend fun forgetTelosOwned(userId: Int, packageName: String) {
+        val key = "$userId:$packageName"
+        dataStore.updateAndWait {
+            it.copy(freeze = it.freeze.copy(freezeTelosOwned = it.freeze.freezeTelosOwned - key))
+        }
+    }
 }
 
 private fun Set<String>.takeLastBounded(): Set<String> = if (size <= 1000) this else toList().takeLast(1000).toSet()

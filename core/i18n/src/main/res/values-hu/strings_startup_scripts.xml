@@ -6,5 +6,6 @@
     <string name="startup_script_code">Rendszerhéj-parancsfájl (legfeljebb 16 384 karakter)</string>
     <string name="startup_script_exit">Kilépési kód: %1$d</string>
     <string name="startup_wireless_off">Vezeték nélküli hibakeresés kikapcsolása a Shizuku indítása után</string>
+    <string name="startup_wireless_off_summary">A vezeték nélküli hibakeresés csak a Shizuku indításához kell, a futáshoz nem. Sikeres indítás után kikapcsolva az Android nem kérdez minden Wi-Fi-csatlakozáskor. Root nélküli újraindítás után kapcsolja be újra, hogy az automatikus indítás csatlakozzon.</string>
     <string name="startup_shizuku_help">Párosítson egyszer a Vezeték nélküli hibakeresés beállításaiban. Minden újraindítás után kapcsolja be a vezeték nélküli hibakeresést, és hagyja jóvá a Wi-Fi-hálózatot, ha az Android kéri. Az automatikus indítás a mentett kulccsal kapcsolódik újra; nem kerülheti meg az Android engedélyeit. A root nem igényel vezeték nélküli hibakeresést.</string>
 </resources>

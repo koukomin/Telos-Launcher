@@ -31,6 +31,22 @@ class TvExtraTest {
         assertEquals("Ειδήσεις", e[1].group)
     }
 
+    @Test fun greekLogoFallbacksCoverSkaiAndMajors() {
+        assertTrue(TvLogoFallbacks.urlFor("Σκάι", "Skai.gr").contains("Skai"))
+        assertTrue(TvLogoFallbacks.urlFor("SKAI HD").isNotBlank())
+        assertTrue(TvLogoFallbacks.urlFor("ANT1").isNotBlank())
+        assertTrue(TvLogoFallbacks.urlFor("Unknown Local").isEmpty())
+    }
+
+    @Test fun mergeFillsBlankLogoFromExtra() {
+        val base = TvIndex(listOf(ch("SKAI.gr", "Σκάι", "https://iptv.example/skai.m3u8")))
+        val extra = TvExtraMerge.Source("x", listOf(
+            TvM3uEntry("SKAI HD", "https://g.example/skai2.m3u8", "https://l.example/skai.png", ""),
+        ))
+        val m = TvExtraMerge.merge(base, TvExtraMerge.Extras(listOf(extra)), emptyMap(), 0L)
+        assertEquals("https://l.example/skai.png", m.channel("SKAI.gr")!!.logoUrl)
+    }
+
     @Test fun nameKeyIgnoresCaseAccentsSuffixAndGreeklish() {
         assertEquals(TvExtraMerge.nameKey("ERT1 HD"), TvExtraMerge.nameKey("ert1"))
         assertEquals(TvExtraMerge.nameKey("Σκάι"), TvExtraMerge.nameKey("SKAI TV"))

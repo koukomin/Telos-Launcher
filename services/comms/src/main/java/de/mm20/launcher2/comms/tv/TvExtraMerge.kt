@@ -101,6 +101,7 @@ object TvExtraMerge {
         for (c in base.all) for (s in c.streams) { known.add(s.url); if (c.country == "GR") knownGreek.add(s.url) }
 
         val added = LinkedHashMap<String, MutableList<TvStream>>()
+        val logos = HashMap<String, String>()
         val pendings = LinkedHashMap<String, Pending>()
         val fuzzyCache = HashMap<String, TvChannel?>()
 
@@ -125,6 +126,7 @@ object TvExtraMerge {
                     ?: byKey[nameKey(label)]
                     ?: fuzzy(e.name, key)
                 if (match != null) {
+                    if (match.logoUrl.isBlank() && e.logo.isNotBlank()) logos.putIfAbsent(match.id, e.logo)
                     if (e.url in known) continue
                     known.add(e.url)
                     added.getOrPut(match.id) { ArrayList() }.add(stream)
@@ -146,7 +148,14 @@ object TvExtraMerge {
         val channels = ArrayList<TvChannel>(base.size + pendings.size)
         for (c in base.all) {
             val more = added[c.id]
-            channels.add(if (more == null) c else c.copy(streams = c.streams + more))
+            val logo = c.logoUrl.ifBlank { logos[c.id].orEmpty() }.ifBlank { TvLogoFallbacks.urlFor(c.name, c.id) }
+            channels.add(
+                when {
+                    more == null && logo == c.logoUrl -> c
+                    more == null -> c.copy(logoUrl = logo)
+                    else -> c.copy(streams = c.streams + more, logoUrl = logo)
+                }
+            )
         }
         for (p in pendings.values) {
             // Keep an offline channel visible; playback failover tracks failed streams separately.

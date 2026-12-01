@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
@@ -57,8 +58,11 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import de.mm20.launcher2.comms.tv.TvChannel
+import de.mm20.launcher2.comms.tv.TvLogoFallbacks
 import de.mm20.launcher2.comms.tv.TvProgrammes
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosTechCard
 
 /** Actions of the long-press menu of a channel; null entries are not shown */
 class TvCardActions(
@@ -84,16 +88,19 @@ val LocalTvCardInfo = compositionLocalOf { TvCardInfo() }
 
 /** Rounded tile with the channel logo; the first letter of the name when there is no logo or it fails to load */
 @Composable
-fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp) {
+fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp, plate: Boolean = true) {
     val context = LocalContext.current
-    var failed by remember(channel.logoUrl) { mutableStateOf(false) }
+    val resolved = remember(channel.id, channel.logoUrl, channel.name) {
+        channel.logoUrl.ifBlank { TvLogoFallbacks.urlFor(channel.name, channel.id) }
+    }
+    var failed by remember(resolved) { mutableStateOf(false) }
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            .then(if (plate) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        if (channel.logoUrl.isBlank() || failed) {
+        if (resolved.isBlank() || failed) {
             Text(
                 channel.name.trim().take(1).uppercase(),
                 style = MaterialTheme.typography.headlineSmall,
@@ -101,11 +108,11 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            val request = remember(channel.logoUrl) {
+            val request = remember(resolved) {
                 ImageRequest.Builder(context)
-                    .data(channel.logoUrl)
+                    .data(resolved)
                     .size(256)
-                    .memoryCacheKey(channel.logoUrl)
+                    .memoryCacheKey(resolved)
                     .crossfade(false)
                     .build()
             }
@@ -114,7 +121,7 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 onError = { failed = true },
-                modifier = Modifier.fillMaxSize().padding(10.dp),
+                modifier = Modifier.fillMaxSize().padding(if (plate) 10.dp else 2.dp),
             )
         }
     }
@@ -149,6 +156,8 @@ fun TvEqualizer(reduceAnimations: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
+internal val TvTileWidth = 112.dp
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TvChannelCard(
@@ -163,7 +172,7 @@ fun TvChannelCard(
 ) {
     var menu by remember { mutableStateOf(false) }
     val pressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val cardShape = RoundedCornerShape(8.dp)
+    val cardShape = RoundedCornerShape(10.dp)
     val info = LocalTvCardInfo.current
     val nowTitle = remember(info.key, channel.id) { info.nowNext(channel.id)?.current?.title }
     val offline = remember(info.badUrls, channel.id) {
@@ -174,21 +183,32 @@ fun TvChannelCard(
             Modifier
                 .fillMaxWidth()
                 .tvPressScale(pressSource, reduceAnimations)
-
-                .clip(cardShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .combinedClickable(
                     interactionSource = pressSource,
                     indication = androidx.compose.foundation.LocalIndication.current,
                     onClick = onClick,
                     onLongClick = { menu = true },
-                )
-                .padding(6.dp),
+                ),
         ) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).heightIn(min = logoHeight)) {
-                TvLogo(channel, Modifier.fillMaxSize())
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .heightIn(min = logoHeight.coerceAtMost(112.dp))
+                    .clip(cardShape)
+                    .then(
+                        if (playing) Modifier.telosTechCard(
+                            borderColor = TelosCyber.NeonMagenta,
+                            shape = cardShape,
+                            borderWidth = 1.5.dp,
+                            alpha = 0.95f,
+                            backgroundColor = Color.Transparent,
+                        ) else Modifier
+                    ),
+            ) {
+                TvLogo(channel, Modifier.fillMaxSize(), corner = 10.dp, plate = false)
                 if (offline) {
-                    TvStaticMini(Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).alpha(0.6f))
+                    TvStaticMini(Modifier.fillMaxSize().clip(cardShape).alpha(0.6f))
                 }
                 if (channel.isExtra) {
                     val desc = stringResource(I18nR.string.au13_tvextra_marker_description)
@@ -207,39 +227,23 @@ fun TvChannelCard(
                     )
                 }
                 if (playing) {
-                    TvEqualizer(reduceAnimations, Modifier.align(Alignment.BottomStart).padding(6.dp))
-                }
-                IconButton(
-                    onClick = { actions.onFavorite(!favorite) },
-                    modifier = Modifier.align(Alignment.TopEnd).size(48.dp),
-                ) {
-                    Icon(
-                        painterResource(if (favorite) BaseR.drawable.star_24px_filled else BaseR.drawable.star_24px_outlined),
-                        contentDescription = stringResource(
-                            if (favorite) I18nR.string.au12_tvui_favorite_remove else I18nR.string.au12_tvui_favorite_add
-                        ),
-                        tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
+                    TvEqualizer(reduceAnimations, Modifier.align(Alignment.BottomStart).padding(4.dp))
                 }
             }
             Text(
                 channel.name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 3,
-                minLines = 2,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             )
             if (nowTitle != null) {
                 Text(
-                    stringResource(I18nR.string.au13_tvextraui_now_line, nowTitle),
+                    nowTitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Start,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

@@ -8,8 +8,10 @@ import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.LauncherApps
 import android.os.Build
 import android.os.Process
+import android.os.UserManager
 import androidx.core.content.ContextCompat
 import de.mm20.launcher2.network.api.AppDirectory
 import de.mm20.launcher2.network.api.AppEntry
@@ -103,6 +105,21 @@ internal class DefaultAppDirectory(private val context: Context) : AppDirectory 
         } else {
             pm.getInstalledPackages(PackageManager.MATCH_DISABLED_COMPONENTS)
         }
+        val userIdsByPackage = linkedMapOf<String, MutableSet<Int>>()
+        runCatching {
+            val launcherApps = context.getSystemService(LauncherApps::class.java)
+            val profiles = context.getSystemService(UserManager::class.java)?.userProfiles
+                ?: listOf(Process.myUserHandle())
+            for (handle in profiles) {
+                val userId = handle.hashCode()
+                val activities = launcherApps?.getActivityList(null, handle).orEmpty()
+                for (info in activities) {
+                    val pkg = info.applicationInfo.packageName
+                    userIdsByPackage.getOrPut(pkg) { linkedSetOf() }.add(userId)
+                }
+            }
+        }
+        val personalUser = Process.myUid() / 100000
         return packages
             .mapNotNull { info -> info.applicationInfo?.let { info to it } }
             .groupBy { (_, app) -> app.uid % FlowInfo.PER_USER_RANGE }
@@ -111,6 +128,10 @@ internal class DefaultAppDirectory(private val context: Context) : AppDirectory 
                 val hasInternet = group.any { (i, _) ->
                     pm.checkPermission(android.Manifest.permission.INTERNET, i.packageName) == PackageManager.PERMISSION_GRANTED
                 }
+                val users = group.flatMap { (_, application) ->
+                    userIdsByPackage[application.packageName].orEmpty()
+                }.toMutableSet()
+                if (users.isEmpty()) users += personalUser
                 AppEntry(
                     appId = appId,
                     packageName = info.packageName,
@@ -120,6 +141,7 @@ internal class DefaultAppDirectory(private val context: Context) : AppDirectory 
                     hasInternet = hasInternet,
                     installedAtMs = group.minOf { it.first.firstInstallTime },
                     category = group.map { it.second.category }.distinct().singleOrNull() ?: ApplicationInfo.CATEGORY_UNDEFINED,
+                    userIds = users,
                 )
             }
             .sortedBy { it.label.lowercase() }

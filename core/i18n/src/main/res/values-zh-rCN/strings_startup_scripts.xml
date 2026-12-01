@@ -6,5 +6,6 @@
     <string name="startup_script_code">Shell 脚本（最多 16,384 个字符）</string>
     <string name="startup_script_exit">退出代码：%1$d</string>
     <string name="startup_wireless_off">Shizuku 启动后关闭无线调试</string>
+    <string name="startup_wireless_off_summary">无线调试只用于启动 Shizuku，不必一直开着。启动成功后关闭，Android 就不会在每次连接 Wi-Fi 时询问。无 root 重启后请再打开，以便自动启动重新连接。</string>
     <string name="startup_shizuku_help">在“无线调试”中配对一次。每次重启后，请开启无线调试，并在 Android 提示时授权 Wi-Fi 网络。自动启动会使用保存的密钥重新连接，但无法绕过 Android 权限。Root 不需要无线调试。</string>
 </resources>

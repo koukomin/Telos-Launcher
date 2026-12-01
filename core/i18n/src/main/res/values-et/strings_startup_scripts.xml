@@ -6,5 +6,6 @@
     <string name="startup_script_code">Kestaskript (kuni 16 384 märki)</string>
     <string name="startup_script_exit">Väljumiskood: %1$d</string>
     <string name="startup_wireless_off">Lülita juhtmeta silumine pärast Shizuku käivitumist välja</string>
+    <string name="startup_wireless_off_summary">Juhtmevaba silumine on vajalik ainult Shizuku käivitamiseks, mitte töös hoidmiseks. Pärast edukat käivitust väljalülitamine peatab Androidi küsimuse igal Wi-Fi-ühendusel. Pärast taaskäivitust ilma rootita lülitage see uuesti sisse, et autostart ühenduks.</string>
     <string name="startup_shizuku_help">Seo üks kord juhtmeta silumise seadetes. Pärast iga taaskäivitust luba juhtmeta silumine ja kinnita Wi-Fi-võrk, kui Android seda küsib. Automaatne käivitus ühendub salvestatud võtmega; see ei saa Androidi õigustest mööda minna. Root ei vaja juhtmeta silumist.</string>
 </resources>

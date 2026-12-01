@@ -15,7 +15,7 @@ import de.mm20.launcher2.ui.R
 internal fun FreezeManagementTabs(selected: Int, select: (Int) -> Unit) {
     PrimaryScrollableTabRow(selectedTabIndex = selected, edgePadding = 0.dp,
         modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        // Tab 0 is the Rules alias that links to Freeze Desk (System → Apps).
+        // Tab 0 is the Rules alias that links to Applications (Freeze Desk).
         listOf(I18nR.string.dl_settings_rules, I18nR.string.preference_freeze_auto_category,
             I18nR.string.settings).forEachIndexed { index, label ->
             Tab(selected = selected == index, onClick = { select(index) },

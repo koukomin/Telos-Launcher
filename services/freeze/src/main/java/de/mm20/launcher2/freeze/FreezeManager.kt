@@ -75,14 +75,19 @@ class FreezeManager internal constructor(
     suspend fun hasPendingFrozenUpdate(packageName: String) = settings.maintenance.first().values.any {
         it.packageName == packageName && it.userId == Process.myUid() / 100000 && it.operationId.isNotEmpty()
     }
+    private val launchGraceUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    fun isLaunching(packageName: String): Boolean =
+        android.os.SystemClock.elapsedRealtime() < (launchGraceUntil[packageName] ?: 0L)
+
     suspend fun launchThawed(packageName: String, user: UserHandle, preferred: ComponentName?,
         launch: (ComponentName) -> Boolean): Boolean {
+        launchGraceUntil[packageName] = android.os.SystemClock.elapsedRealtime() + 60_000L
+        settings.trackRecentsThaw(packageName)
         val wasFrozen = user == Process.myUserHandle() && withContext(kotlinx.coroutines.Dispatchers.IO) { isFrozen(packageName) }
         val started = maintenance.launchThawed(packageName, user, preferred, launch)
-        if (started && wasFrozen) {
-            settings.trackRecentsThaw(packageName)
-            onUserUnfreeze?.invoke(packageName)
-        }
+        if (started && wasFrozen) onUserUnfreeze?.invoke(packageName)
+        if (!started) launchGraceUntil.remove(packageName)
         return started
     }
 
@@ -151,6 +156,7 @@ class FreezeManager internal constructor(
     suspend fun freeze(packageName: String, userId: Int = Process.myUid() / 100000): Set<String> {
         if (_activeBackend.value == null) refreshBackendState()
         val result = setSuspended(listOf(packageName), true, userId)
+        for (pkg in result) settings.markTelosOwned(userId, pkg)
         freezeHeldCompanions(result, userId)
         return result
     }
@@ -209,6 +215,7 @@ class FreezeManager internal constructor(
         for (packageName in result) {
             if (fromUser) {
                 settings.setCandidateEnabled(packageName, false)
+                settings.forgetTelosOwned(userId, packageName)
                 if (userId == Process.myUid() / 100000) settings.forgetRecentsThaw(setOf(packageName))
                 onUserUnfreeze?.invoke(packageName)
             } else {
@@ -223,6 +230,7 @@ class FreezeManager internal constructor(
         val result = setSuspended(packageNames, true, userId)
         for (packageName in result) {
             settings.setCandidateEnabled(packageName, true)
+            settings.markTelosOwned(userId, packageName)
         }
         freezeHeldCompanions(result, userId)
         return result

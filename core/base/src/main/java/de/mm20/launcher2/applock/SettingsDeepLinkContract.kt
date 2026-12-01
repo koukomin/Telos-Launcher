@@ -61,7 +61,9 @@ object SettingsDeepLinkContract {
     const val ROUTE_NETWORK_SPEED_TEST = "settings/network/speedtest"
     const val ROUTE_NETWORK_PRIVATE_DNS = "settings/network/private_dns"
     const val ROUTE_SYSTEM = "settings/system"
-    /** Optional System tab: `shield`, `shizuku`, `apps`, `tweaks`. Empty opens the dashboard. */
+    /** Applications: freeze, AppOps, Network firewall rules, ART/dex. */
+    const val ROUTE_APPS = "settings/apps"
+    /** Optional System tab: `shield`, `shizuku`, `tweaks`, `battery`. Empty opens the dashboard. `apps` redirects to [ROUTE_APPS]. */
     const val EXTRA_SYSTEM_TAB = "de.mm20.launcher2.settings.SYSTEM_TAB"
     const val ROUTE_WEATHER = "settings/weather"
     const val ROUTE_TRASH = "settings/trash"
@@ -83,6 +85,7 @@ object SettingsDeepLinkContract {
         ROUTE_STORE -> "store"
         ROUTE_NETWORK, ROUTE_NETWORK_SPEED_TEST, ROUTE_NETWORK_PRIVATE_DNS -> "network"
         ROUTE_SYSTEM -> "system"
+        ROUTE_APPS -> "apps"
         ROUTE_WEATHER -> "weather"
         ROUTE_TRASH -> "trash"
         ROUTE_CALCULATOR -> "calculator"

@@ -6,5 +6,6 @@
     <string name="startup_script_code">Script shell (maximum 16.384 de caractere)</string>
     <string name="startup_script_exit">Cod de ieșire: %1$d</string>
     <string name="startup_wireless_off">Dezactivează depanarea wireless după pornirea Shizuku</string>
+    <string name="startup_wireless_off_summary">Depanarea wireless e necesară doar pentru a porni Shizuku, nu pentru a-l menține pornit. Oprirea după un start reușit oprește Android să întrebe la fiecare Wi-Fi. După o repornire fără root, porniți-o din nou ca autostartul să se reconecteze.</string>
     <string name="startup_shizuku_help">Asociați o singură dată în Depanare wireless. După fiecare repornire, activați depanarea wireless și aprobați rețeaua Wi-Fi dacă Android solicită acest lucru. Pornirea automată se reconectează cu cheia salvată; nu poate ocoli permisiunile Android. Root nu necesită depanare wireless.</string>
 </resources>

@@ -28,6 +28,7 @@ fun PerAppFontsSettingsScreen() {
                 PerAppFontScaleSetting(appKey = "store", modifier = Modifier.padding(8.dp))
                 PerAppFontScaleSetting(appKey = "files", modifier = Modifier.padding(8.dp))
                 PerAppFontScaleSetting(appKey = "network", modifier = Modifier.padding(8.dp))
+                PerAppFontScaleSetting(appKey = "apps", modifier = Modifier.padding(8.dp))
                 PerAppFontScaleSetting(appKey = "clock", modifier = Modifier.padding(8.dp))
                 PerAppFontScaleSetting(appKey = "calculator", modifier = Modifier.padding(8.dp))
                 PerAppFontScaleSetting(appKey = "notes", modifier = Modifier.padding(8.dp))

@@ -6,5 +6,6 @@
     <string name="startup_script_code">Script bhlaoisce (16,384 carachtar ar a mhéad)</string>
     <string name="startup_script_exit">Cód scoir: %1$d</string>
     <string name="startup_wireless_off">Múch dífhabhtú gan sreang tar éis do Shizuku tosú</string>
+    <string name="startup_wireless_off_summary">Níl an dífhabhtú gan sreang de dhíth ach chun Shizuku a thosú, ní chun é a choinneáil ag rith. Má mhúchtar é tar éis tosaithe rathúil, stopann Android ag fiafraí ag gach Wi-Fi. Tar éis atosaigh gan root, cas air arís ionas gur féidir leis an uath-thosú nascadh.</string>
     <string name="startup_shizuku_help">Péireáil uair amháin i nDífhabhtú gan sreang. Tar éis gach atosaithe, cumasaigh dífhabhtú gan sreang agus ceadaigh an líonra Wi-Fi má iarrann Android ort é. Athcheanglaíonn an tús uathoibríoch leis an eochair shábháilte; ní féidir leis ceadanna Android a sheachaint. Ní theastaíonn dífhabhtú gan sreang ó root.</string>
 </resources>

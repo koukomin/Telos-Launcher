@@ -130,6 +130,8 @@ class TelosPackageInstaller(
                     val versionCode = resolveInstalledVersionCode(context, packageName)
                     AppDatabase.getInstance(context).storeItemDao()
                         .updateInstalledVersion(packageName, versionCode)
+                    StoreApkCleanup.delete(apk)
+                    File(context.cacheDir, "apk-backups/$packageName-backup.apk").let { StoreApkCleanup.delete(it) }
                     InstallResult.Success
                 }
                 is BackendInstallResult.Failed -> {

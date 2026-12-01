@@ -106,6 +106,7 @@ fun telosFontKeyFromPageKey(pageKey: String): String? {
         "downloads" -> "downloads"
         "network" -> "network"
         "system" -> "system"
+        "apps" -> "apps"
         "voice_recorder",
         "voice" -> "voice_recorder"
         "screen_recorder" -> "screen_recorder"

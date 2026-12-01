@@ -6,5 +6,6 @@
     <string name="startup_script_code">Shellscript (maximaal 16.384 tekens)</string>
     <string name="startup_script_exit">Afsluitcode: %1$d</string>
     <string name="startup_wireless_off">Draadloze foutopsporing uitschakelen nadat Shizuku start</string>
+    <string name="startup_wireless_off_summary">Draadloos debuggen is alleen nodig om Shizuku te starten, niet om het actief te houden. Uitschakelen na een geslaagde start voorkomt dat Android bij elk Wi-Fi vraagt. Na een herstart zonder root weer inschakelen zodat autostart kan verbinden.</string>
     <string name="startup_shizuku_help">Koppel eenmaal via Draadloze foutopsporing. Schakel na elke herstart draadloze foutopsporing in en sta het wifi-netwerk toe als Android daarom vraagt. Automatisch starten maakt opnieuw verbinding met de opgeslagen sleutel; Android-machtigingen kunnen niet worden omzeild. Root vereist geen draadloze foutopsporing.</string>
 </resources>

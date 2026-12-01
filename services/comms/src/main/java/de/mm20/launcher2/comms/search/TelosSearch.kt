@@ -1,5 +1,6 @@
 package de.mm20.launcher2.comms.search
 
+import de.mm20.launcher2.search.GreekFold
 import de.mm20.launcher2.search.TelosTokenScanner
 
 /**
@@ -47,9 +48,14 @@ object TelosSearch {
     fun <T> filter(items: List<T>, query: String, fields: (T) -> List<String?>): List<T> {
         if (query.isBlank()) return items
         val matcher = compile(query)
+        val folded = GreekFold.fold(query)
         val scored = ArrayList<Pair<T, Int>>()
         for (item in items) {
-            val s = matcher.scoreFields(fields(item))
+            val itemFields = fields(item)
+            var s = matcher.scoreFields(itemFields)
+            if (s == 0 && folded.length >= 2 && itemFields.any { GreekFold.matches(it, folded) }) {
+                s = 8
+            }
             if (s > 0) scored.add(item to s)
         }
         return scored.sortedByDescending { it.second }.map { it.first }
