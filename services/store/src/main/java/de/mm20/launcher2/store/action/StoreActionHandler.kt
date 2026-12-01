@@ -80,8 +80,7 @@ class StoreActionHandler(
                 }
             }
         } finally {
-            de.mm20.launcher2.data.store.installer.StoreApkCleanup.delete(apkFile)
-            de.mm20.launcher2.data.store.installer.StoreApkCleanup.sweep(context)
+            runCatching { if (apkFile.exists()) apkFile.delete() }
         }
     }
 
