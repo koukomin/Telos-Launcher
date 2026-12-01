@@ -103,8 +103,9 @@ class WeatherOngoingNotifier(
 
         val bigText = "$title\n$summaryLine\n${context.getString(I18nR.string.weather_metric_wind)}: $windSpeedStr  ${context.getString(I18nR.string.weather_metric_uv)}: $uv  ${context.getString(I18nR.string.weather_metric_pressure)}: $pressure hPa\n\n$hourlyItems"
 
-        val launchIntent = Intent(Intent.ACTION_VIEW, Uri.parse("telos_weather_app://weather")).apply {
-            setPackage(context.packageName)
+        val launchIntent = Intent().apply {
+            setClassName(context.packageName, de.mm20.launcher2.applock.SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
+            putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_ROUTE, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_WEATHER)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val pendingIntent = PendingIntent.getActivity(
