@@ -28,7 +28,7 @@ import java.util.UUID
 @Serializable(with = LauncherSettingsDataKSerializer::class)
 @ConsistentCopyVisibility
 data class LauncherSettingsData internal constructor(
-    val schemaVersion: Int = 12,
+    val schemaVersion: Int = 14,
 
     val ui: UiGroup = UiGroup(),
     val wallpaper: WallpaperGroup = WallpaperGroup(),
@@ -381,9 +381,11 @@ data class MiscGroup(
     val crashReporterEnabled: Boolean = true,
     /** Retry root/previously paired wireless startup after unlock or launcher foreground. */
     val shizukuAutoStart: Boolean = false,
-    val shizukuDisableWirelessAfterStart: Boolean = false,
+    val shizukuDisableWirelessAfterStart: Boolean = true,
     /** Slide/scale when changing screens inside Telos apps. Off by default. */
     val virtualAppPageEffects: Boolean = false,
+    /** Cyber-Tech card border: sweep (orbiting neon, default), pulse, chase, solid, off. */
+    val cyberTechBorderEffect: String = "sweep",
     val artOptimizerMasterEnabled: Boolean = false,
     val artOptimizationProfile: String = "speed-profile",
     val artOptimizationScheduled: Boolean = false,
@@ -626,7 +628,7 @@ data class FeedGroup(
 data class FreezeGroup(
     val freezeBackend: FreezeBackendPreference = FreezeBackendPreference.Auto,
     val freezeAutoFreezeEnabled: Boolean = false,
-    val freezeOnRecentsRemoval: Boolean = false,
+    val freezeOnRecentsRemoval: Boolean = true,
     val freezeRecentsThawed: Set<String> = emptySet(),
     val freezeOnScreenOff: Boolean = false,
     val freezeOnIdle: Boolean = false,
@@ -673,6 +675,10 @@ data class FreezeGroup(
     val freezeCompanionHolds: Map<String, String> = emptyMap(),
     val freezeGameBoosterPackage: String = "",
     val freezeGameBoosterApps: Set<String> = emptySet(),
+    /** Packages Telos Freeze marked frozen (`userId:package`). Restored if another app thaws them. */
+    val freezeTelosOwned: Set<String> = emptySet(),
+    /** When true (default), thaw outside Telos Freeze is ignored and the package is frozen again. */
+    val freezeRestoreTelosOwned: Boolean = true,
 )
 
 @Serializable
@@ -690,7 +696,7 @@ data class AppLockGroup(
     val appLockMethod: SettingsLockMethod = SettingsLockMethod.DeviceCredential,
     val appLockDetectionMode: AppLockDetectionMode = AppLockDetectionMode.Hybrid,
     val appLockLockedVirtualApps: Set<String> = emptySet(),
-    val appLockLockedVirtualAppTabs: Set<String> = emptySet(),
+    val appLockLockedVirtualAppTabs: Set<String> = setOf("apps:work", "apps:private", "apps:clone"),
     val appLockLockedPackages: Set<String> = emptySet(),
     /** Default grace period (ms): how long after leaving a locked app it can be returned to
      * without re-authenticating. 0 = immediately re-lock. Per-app overrides in [appLockGracePeriodOverrides]. */

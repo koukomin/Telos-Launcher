@@ -6,5 +6,6 @@
     <string name="startup_script_code">शेल स्क्रिप्ट (अधिकतम 16,384 अक्षर)</string>
     <string name="startup_script_exit">निकास कोड: %1$d</string>
     <string name="startup_wireless_off">Shizuku शुरू होने के बाद वायरलेस डीबगिंग बंद करें</string>
+    <string name="startup_wireless_off_summary">वायरलेस डिबगिंग केवल Shizuku शुरू करने के लिए चाहिए, चलते रखने के लिए नहीं। सफल स्टार्ट के बाद बंद करने से हर Wi-Fi पर Android अनुमति नहीं माँगेगा। रूट के बिना रीबूट के बाद ऑटोस्टार्ट के लिए इसे फिर चालू करें।</string>
     <string name="startup_shizuku_help">वायरलेस डीबगिंग में एक बार पेयर करें। हर रीबूट के बाद वायरलेस डीबगिंग सक्षम करें और Android के पूछने पर Wi-Fi नेटवर्क की अनुमति दें। अपने-आप शुरू करने की सुविधा सहेजी गई कुंजी से फिर जुड़ती है; यह Android की अनुमतियों को दरकिनार नहीं कर सकती। Root को वायरलेस डीबगिंग की ज़रूरत नहीं है।</string>
 </resources>

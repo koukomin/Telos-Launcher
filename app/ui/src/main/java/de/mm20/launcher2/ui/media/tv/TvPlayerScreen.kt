@@ -98,6 +98,11 @@ fun TvPlayerDialog(
     val player by controller.player.collectAsStateWithLifecycle()
     val channel by controller.currentChannel.collectAsStateWithLifecycle()
     val playing by controller.isPlaying.collectAsStateWithLifecycle()
+    androidx.compose.runtime.DisposableEffect(playing) {
+        de.mm20.launcher2.ui.media.MediaPip.setPlaying(de.mm20.launcher2.ui.media.MediaPipApp.Tv, playing)
+        onDispose { de.mm20.launcher2.ui.media.MediaPip.setPlaying(de.mm20.launcher2.ui.media.MediaPipApp.Tv, false) }
+    }
+    val inPip by de.mm20.launcher2.ui.media.MediaPip.inPip.collectAsStateWithLifecycle()
     val buffering by controller.isBuffering.collectAsStateWithLifecycle()
     val recovering by controller.isRecovering.collectAsStateWithLifecycle()
     val error by controller.error.collectAsStateWithLifecycle()
@@ -194,12 +199,11 @@ fun TvPlayerDialog(
                 onRelease = { view -> view.player = null },
             )
 
-            // no picture and nothing left to try: analog TV noise
-            if (error != null && !reconnecting) {
+            if (!inPip && error != null && !reconnecting) {
                 TvStatic(Modifier.fillMaxSize(), reduceAnimations = reduceAnimations)
             }
 
-            // gestures: tap toggles the controls, swipe left / right zaps
+            if (inPip) return@Box
             Box(
                 Modifier
                     .fillMaxSize()

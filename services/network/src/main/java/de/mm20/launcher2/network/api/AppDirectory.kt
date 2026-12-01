@@ -19,6 +19,8 @@ data class AppEntry(
     val installedAtMs: Long = 0L,
     /** Android application category; -1 when absent or mixed across a shared UID. */
     val category: Int = -1,
+    /** Android user ids that have this package (Personal 0, Work, Private, clones). */
+    val userIds: Set<Int> = emptySet(),
 )
 
 /**

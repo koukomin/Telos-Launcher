@@ -1,18 +1,12 @@
 # Telos System
 
-Telos System is a virtual app: CPU, RAM, network addresses, processes, AppOps, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
+Telos System is a virtual app: CPU, RAM, network addresses, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
 
 After a Telos update, Android often unbinds a **video or GIF live wallpaper** even though the file is still in Telos storage. Telos tries to bind it again (Shizuku/root) and otherwise shows a notification to confirm the live wallpaper. Static image wallpapers set through Telos stay as the system wallpaper.
 
-## Apps and frozen apps
+## Applications
 
-The Apps tab offers a rounded icon grid inspired by the Thor freezer layout, with a snowflake badge for frozen apps and a dot for observed running processes. Status is also exposed to accessibility services. Running-process visibility is limited by Android; absence of a dot does not prove an app is stopped.
-
-Search names or package IDs, filter frozen/running/user/system/bloat apps, or enable **Show apps in a list**. Tap a tile to open its action sheet: freeze/unfreeze, AppOps, firewall, and the app-details heading. Existing backend protection and exclusion rules still apply. Controls scroll with the apps in short windows; large text increases the minimum tile width.
-
-Opening firewall for one package resolves its shared UID even when the package has no Internet permission. The general firewall list still shows Internet-capable apps only. The installed-app directory includes disabled apps and refreshes on returning to the screen and on package changes. Network rules remain UID-based and can affect shared-UID siblings.
-
-AppOps reads retry through the privileged shell after a native/UserService failure. This requires an available authorized privileged transport. Failures remain visible if both transports fail; diagnostics record the first command's exit status, timeout and bounded error text. After a successful retry, subsequent commands use that working transport until reconnection. Mode-changing commands are never retried automatically.
+Package freeze, AppOps, per-app firewall and ART/dex moved to the **Applications** virtual app. A System deep link with tab `apps` opens Applications. See [Applications](../apps/).
 
 ## Battery
 
@@ -43,7 +37,7 @@ There is no AI. Telos copies Shizuku-Next: stay on the system pairing dialog (le
 2. In system Settings, **Pair device with pairing code**. Keep that dialog on screen.
 3. Telos reads the 6-digit code automatically. If it does not, use the reply action in the Telos notification.
 4. Grant the Shizuku permission when asked, then **Start server**.
-5. Turn on **Autostart** to retry startup after unlock/opening Telos. After reboot, enable Wireless debugging and approve the Wi-Fi network if Android asks. Pairing is not needed again unless its saved key is revoked.
+5. Turn on **Autostart** to retry startup after unlock/opening Telos. After reboot, enable Wireless debugging and approve the Wi-Fi network if Android asks. Pairing is not needed again unless its saved key is revoked. After a successful wireless start, wireless debugging is turned off by default so the Wi-Fi allow prompt stays away.
 
 Manual fallback: type the 6-digit code on a computer with `adb pair IP:PORT`.
 
@@ -120,7 +114,11 @@ Each command has a 30-second shell timeout (35-second independent collection lim
 and a maximum of 16,384 characters; ten entries are supported. Use finite foreground commands.
 Older Android versions may not terminate every background descendant, so this is not a daemon manager.
 
-**Turn off wireless debugging after Shizuku starts** is optional and disabled by default. It acts
-only after a verified successful start. You may need to enable wireless debugging again if Shizuku
-later stops. Android permissions, Wi-Fi trust and OEM boot restrictions cannot be bypassed.
+**Turn off wireless debugging after Shizuku starts** is on by default. After a verified pairing
+or wireless start (live Shizuku binder), Telos writes `adb_wifi_enabled=0` through Shizuku or the
+same wireless ADB shell. That stops Android asking to allow wireless debugging on every Wi-Fi join.
+Enable wireless debugging again after a reboot if Shizuku later stops. Android permissions, Wi-Fi
+trust and OEM boot restrictions cannot be bypassed.
+The pairing accessibility reader looks at Settings packages (`com.android.settings` and OEM
+hosts such as `com.oplus.wirelesssettings`) during an explicit pairing session.
 See the [startup implementation and prerequisites](../../../developer-guide/startup-scripts).

@@ -102,7 +102,18 @@ value class ResultScore private constructor(private val packed: Long) : Comparab
                 } else Zero
             )
 
-            return maxOf(literal, greeklish)
+            return preferAsTyped(literal, greeklish)
+        }
+
+        /**
+         * Rank matches of the typed spelling (exact / prefix / substring) above Greeklish-only
+         * folds, while still allowing `tilefono` to find `Τηλέφωνο`.
+         */
+        private fun preferAsTyped(literal: ResultScore, folded: ResultScore): ResultScore {
+            if (literal.isExact) return literal
+            if (literal.isPrefix && !folded.isExact) return literal
+            if (literal.isSubstring && !folded.isExact && !folded.isPrefix) return literal
+            return maxOf(literal, folded)
         }
 
         private fun expandTokens(fields: Iterable<String>): List<String> {

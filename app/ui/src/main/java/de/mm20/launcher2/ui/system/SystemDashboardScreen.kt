@@ -138,14 +138,18 @@ fun SystemDashboardScreen(initialTab: String = "") {
     var currentTab by androidx.compose.runtime.saveable.rememberSaveable {
         mutableStateOf(
             when (initialTab.lowercase()) {
-                "apps" -> 1
-                "tweaks" -> 2
-                "shield", "privacy", "security" -> 3
-                "shizuku" -> 4
-                "battery" -> 5
+                "tweaks" -> 1
+                "shield", "privacy", "security" -> 2
+                "shizuku" -> 3
+                "battery" -> 4
                 else -> 0
             }
         )
+    }
+    androidx.compose.runtime.LaunchedEffect(initialTab) {
+        if (initialTab.equals("apps", ignoreCase = true)) {
+            backStack.add(de.mm20.launcher2.ui.apps.AppsRoute)
+        }
     }
     val pulse = rememberInfiniteTransition(label = "sysPulse")
     val t by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "t")
@@ -219,47 +223,39 @@ fun SystemDashboardScreen(initialTab: String = "") {
                     accentColor = TelosCyber.NeonCyan,
                 )
                 TelosTechPill(
-                    text = stringResource(I18nR.string.hc_apps),
+                    text = stringResource(I18nR.string.preference_screen_tweaks),
                     isSelected = currentTab == 1,
                     onClick = { currentTab = 1 },
-                    accentColor = TelosCyber.NeonGreen,
-                )
-                TelosTechPill(
-                    text = stringResource(I18nR.string.preference_screen_tweaks),
-                    isSelected = currentTab == 2,
-                    onClick = { currentTab = 2 },
                     accentColor = TelosCyber.NeonOrange,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.security_hub_tab_title),
-                    isSelected = currentTab == 3,
-                    onClick = { currentTab = 3 },
+                    isSelected = currentTab == 2,
+                    onClick = { currentTab = 2 },
                     accentColor = TelosCyber.NeonMagenta,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.telos_shizuku_title),
-                    isSelected = currentTab == 4,
-                    onClick = { currentTab = 4 },
+                    isSelected = currentTab == 3,
+                    onClick = { currentTab = 3 },
                     accentColor = TelosCyber.NeonCyan,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.battery_tab),
-                    isSelected = currentTab == 5,
-                    onClick = { currentTab = 5 },
+                    isSelected = currentTab == 4,
+                    onClick = { currentTab = 4 },
                     accentColor = TelosCyber.NeonOrange,
                 )
             }
             if (currentTab == 1) {
-                SystemAppsTab(onOpenDetails = { pkg -> backStack.add(SystemAppDetailsRoute(pkg)) })
-            } else if (currentTab == 2) {
                 de.mm20.launcher2.ui.settings.tweaks.TweaksSettingsScreen()
-            } else if (currentTab == 3) {
+            } else if (currentTab == 2) {
                 androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize()) {
                     item { de.mm20.launcher2.ui.settings.security.TelosSecurityHubBody() }
                 }
-            } else if (currentTab == 4) {
+            } else if (currentTab == 3) {
                 SystemShizukuTab()
-            } else if (currentTab == 5) {
+            } else if (currentTab == 4) {
                 SystemBatteryTab()
             } else {
             LazyColumn(

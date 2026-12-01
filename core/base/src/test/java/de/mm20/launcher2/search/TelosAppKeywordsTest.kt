@@ -42,6 +42,12 @@ class TelosAppKeywordsTest {
         assertTrue("future feature" in aliases)
         assertTrue(TelosAppKeywords.forDomain("third_party_app").isEmpty())
     }
+    @Test fun applicationsIsSearchable() {
+        val aliases = TelosAppKeywords.forDomain("telos_apps_app")
+        for (name in listOf("telos", "applications", "apps", "εφαρμογές", "freeze"))
+            assertTrue(name, name in aliases)
+    }
+
     @Test fun clockIsSearchableInGreekAndGreeklish() {
         val aliases = TelosAppKeywords.forDomain("telos_clock_app")
         for (name in listOf("clock", "ρολόι", "ρολοι", "roloi", "ξυπνητήρι", "ora"))

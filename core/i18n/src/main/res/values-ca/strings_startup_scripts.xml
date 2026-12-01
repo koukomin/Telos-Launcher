@@ -6,5 +6,6 @@
     <string name="startup_script_code">Script d’intèrpret d’ordres (màxim 16.384 caràcters)</string>
     <string name="startup_script_exit">Codi de sortida: %1$d</string>
     <string name="startup_wireless_off">Desactiva la depuració sense fil després d’iniciar Shizuku</string>
+    <string name="startup_wireless_off_summary">La depuració sense fil només cal per iniciar Shizuku, no per mantenir-lo en marxa. Desactivar-la després d’un inici correcte evita que Android demani permís a cada xarxa Wi-Fi. Després d’un reinici sense root, torneu-la a activar perquè l’inici automàtic es reconnecti.</string>
     <string name="startup_shizuku_help">Vinculeu un cop a Depuració sense fil. Després de cada reinici, activeu la depuració sense fil i autoritzeu la xarxa Wi-Fi si Android ho demana. L’inici automàtic torna a connectar amb la clau desada; no pot eludir els permisos d’Android. Root no requereix depuració sense fil.</string>
 </resources>

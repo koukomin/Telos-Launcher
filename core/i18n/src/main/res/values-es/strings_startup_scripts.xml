@@ -6,5 +6,6 @@
     <string name="startup_script_code">Script de shell (máximo 16.384 caracteres)</string>
     <string name="startup_script_exit">Código de salida: %1$d</string>
     <string name="startup_wireless_off">Desactivar la depuración inalámbrica después de iniciar Shizuku</string>
+    <string name="startup_wireless_off_summary">La depuración inalámbrica solo hace falta para iniciar Shizuku, no para mantenerlo en marcha. Desactivarla tras un inicio correcto evita el aviso de Android en cada Wi-Fi. Tras un reinicio sin root, actívala de nuevo para que el arranque automático reconecte.</string>
     <string name="startup_shizuku_help">Vincula una vez en Depuración inalámbrica. Después de cada reinicio, activa la depuración inalámbrica y autoriza la red Wi-Fi si Android lo solicita. El inicio automático vuelve a conectar con la clave guardada; no puede eludir los permisos de Android. Root no requiere depuración inalámbrica.</string>
 </resources>

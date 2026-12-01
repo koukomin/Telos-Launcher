@@ -45,6 +45,10 @@ object TelosAppKeywords {
             "shizuku", "shizuko", "shizukou", "shizukku", "shizukuu", "sizuku", "sizuuku", "shizuk",
             "σιζούκου", "σιζουκου", "σιζούκο", "σιζουκο", "σιζούκκου", "σίζουκου",
         ),
+        "telos_apps_app" to listOf(
+            "applications", "apps", "freeze", "appops", "firewall", "dex", "art", "packages",
+            "εφαρμογές", "εφαρμογες", "πάγωμα", "παγωμα", "τείχος", "τειχος",
+        ),
         "telos_trash_app" to listOf("trash", "bin", "recycle", "κάδος", "ανακύκλωση"),
         "telos_voice_recorder_app" to listOf("recorder", "recording", "dictaphone", "audio", "καταγραφή ήχου", "εγγραφή φωνής"),
         "telos_akou_app" to listOf("akou", "shazam", "identify", "song finder", "music recognition", "άκου", "αναγνώριση μουσικής"),

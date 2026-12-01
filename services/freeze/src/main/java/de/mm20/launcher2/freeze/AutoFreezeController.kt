@@ -122,6 +122,9 @@ class AutoFreezeController internal constructor(
             ) {
                 scope.launch { maybeRefreezeUpdated(pkg) }
             }
+            if (intent.action == Intent.ACTION_PACKAGES_UNSUSPENDED) {
+                scope.launch { restoreTelosOwnedFrozen() }
+            }
         }
     }
 
@@ -184,6 +187,19 @@ class AutoFreezeController internal constructor(
                 throw e
             } catch (e: Exception) {
                 android.util.Log.w("AutoFreezeController", "backend refresh failed", e)
+            }
+        }
+
+        scope.launch {
+            while (true) {
+                try {
+                    restoreTelosOwnedFrozen()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.w("AutoFreezeController", "owned freeze restore failed", e)
+                }
+                delay(20_000L)
             }
         }
 
@@ -448,8 +464,13 @@ class AutoFreezeController internal constructor(
 
     /** A confirmed last-task removal; independent of screen-off timing and the master auto switch. */
     suspend fun freezeAfterRecentsRemoval(packageName: String, stillRemoved: suspend () -> Boolean = { true }) {
-        if (!settings.freezeOnRecentsRemoval.first() || freezeManager.isFrozen(packageName) || !stillRemoved()) return
-        if (packageName !in settings.candidates.first() && packageName !in settings.recentsThawed.first()) return
+        if (!settings.freezeOnRecentsRemoval.first() || freezeManager.isFrozen(packageName) ||
+            freezeManager.isLaunching(packageName) || !stillRemoved()) return
+        val owned = settings.telosOwnedFrozen.first().any { it.substringAfter(":") == packageName }
+        if (packageName !in settings.candidates.first() &&
+            packageName !in settings.recentsThawed.first() &&
+            !owned
+        ) return
         if (packageName in settings.neverFreezeApps.first() ||
             packageName in settings.companionHolds.first() ||
             settings.maintenance.first().values.any { it.packageName == packageName } ||
@@ -474,6 +495,24 @@ class AutoFreezeController internal constructor(
             .filterNot { it in companionHolds }
             .filterNot { freezeManager.isFrozen(it) }
             .filterNot { exclusionChecker.isExcluded(it) }
+    }
+
+    /** Re-freeze packages Telos Freeze owns if another app thawed them. Skip Telos-initiated thaws. */
+    private suspend fun restoreTelosOwnedFrozen() {
+        if (!settings.restoreTelosOwned.first()) return
+        val owned = settings.telosOwnedFrozen.first()
+        if (owned.isEmpty()) return
+        val recents = settings.recentsThawed.first()
+        freezeManager.refreshBackendState()
+        for (key in owned) {
+            val userId = key.substringBefore(":").toIntOrNull() ?: continue
+            val pkg = key.substringAfter(":")
+            if (pkg.isBlank() || pkg in recents) continue
+            if (freezeManager.isLaunching(pkg)) continue
+            if (runCatching { exclusionChecker.isExcluded(pkg) }.getOrDefault(false)) continue
+            if (freezeManager.isFrozen(pkg, userId)) continue
+            freezeManager.freeze(pkg, userId)
+        }
     }
 
     private suspend fun freezeCandidates(onlyPackages: Set<String>? = null) {

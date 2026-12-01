@@ -190,7 +190,15 @@ fun WeatherWidget(widget: WeatherWidget) {
         }
 
 
-        CurrentWeather(forecast, measurementSystem, timeFormat)
+        Box {
+            de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
+                kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
+                    forecast.icon, forecast.night, forecast.condition,
+                ),
+                modifier = Modifier.matchParentSize(),
+            )
+            CurrentWeather(forecast, measurementSystem, timeFormat)
+        }
 
         if (!compactMode) {
 

@@ -296,12 +296,7 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
                                                                         )
                                                                 )
                                                             } else {
-                                                                // Placeholder icon
-                                                                Icon(
-                                                                    painter = androidx.compose.ui.res.painterResource(BaseR.drawable.add_24px),
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                                                )
+                                                                Box(Modifier.fillMaxSize())
                                                             }
                                                         }
                                                         is DockItem.Widget -> {

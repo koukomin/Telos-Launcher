@@ -58,9 +58,11 @@ not scan a port range or connect to other devices.
 4. Opening Telos starts reconnection using the saved key. The enabled watchdog also attempts
    startup after `BOOT_COMPLETED`/package replacement, when Android permits foreground services.
    Locked boot is deliberately excluded: credentials and script preferences are unavailable then.
-5. Optional **Turn off wireless debugging after Shizuku starts** runs only after a verified live,
-   authorized Shizuku binder. It is off by default. It never disables wireless debugging after a
-   failed start. If enabled, a later server restart may require enabling Wireless debugging again.
+5. **Turn off wireless debugging after Shizuku starts** is on by default. It runs only after a
+   verified live Shizuku binder from a wireless start (including the pairing → start path). It
+   uses Shizuku when already authorized, otherwise the still-open wireless ADB shell. It never
+   disables wireless debugging after a failed start. A later restart may require enabling
+   Wireless debugging again.
 
 The watchdog reads the opt-in before starting from a receiver and stops if the setting is disabled.
 Failed retries back off from one minute to five minutes; a running server is checked every 30

@@ -57,4 +57,21 @@
     <string name="aether_attached_media">Attached media: %1$s</string>
     <string name="aether_dm_unavailable_title">Direct messages unavailable</string>
     <string name="aether_dm_unavailable_summary">Encrypted DMs need a live Nostr session. This build keeps conversations local-only.</string>
+    <string name="telos_apps_tab_appops">AppOps</string>
+    <string name="telos_apps_firewall_managed">Per-app rules use Telos Network. Turn the VPN and global firewall on in Network.</string>
+    <string name="apps_copy_policies_result">Copied freeze %1$d, AppOps %2$d, ART %3$d to other profiles</string>
+    <string name="apps_hud_status">Applications · freeze · appops · network firewall</string>
+    <string name="preference_freeze_restore_owned">Re-freeze packages thawed outside Telos</string>
+    <string name="preference_freeze_restore_owned_summary">Packages frozen in Applications stay frozen if another app thaws them. Only a thaw in Telos Freeze/Applications is kept. On by default.</string>
+    <string name="preference_cyber_border_effect">Cyber-Tech card border</string>
+    <string name="preference_cyber_border_effect_summary">Neon line around cards. Orbiting rainbow is the default.</string>
+    <string name="cyber_border_sweep">Orbiting rainbow</string>
+    <string name="cyber_border_pulse">Pulse</string>
+    <string name="cyber_border_chase">Twin chase</string>
+    <string name="cyber_border_solid">Solid neon</string>
+    <string name="cyber_border_off">Off</string>
+    <string name="au_tv_sort_favorites_usage">Sort favorites by watching</string>
+    <string name="au_tv_sort_favorites_usage_summary">Alphabetical list, with recently watched favorites first. On by default. Continue watching and recents shelves stay off the home tab.</string>
+    <string name="au_media_pip_on_leave">Mini screen when leaving</string>
+    <string name="au_media_pip_on_leave_summary">Keep this app playing in a system mini window when you leave. On by default. Each of Video, TV, YouTube and Stremio has its own switch.</string>
 </resources>

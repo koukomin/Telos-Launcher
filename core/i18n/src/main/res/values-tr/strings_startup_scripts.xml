@@ -6,5 +6,6 @@
     <string name="startup_script_code">Kabuk betiği (en fazla 16.384 karakter)</string>
     <string name="startup_script_exit">Çıkış kodu: %1$d</string>
     <string name="startup_wireless_off">Shizuku başladıktan sonra kablosuz hata ayıklamayı kapat</string>
+    <string name="startup_wireless_off_summary">Kablosuz hata ayıklama yalnızca Shizuku’yu başlatmak için gerekir, çalışır tutmak için değil. Başarılı başlangıçtan sonra kapatmak, her Wi-Fi bağlantısında Android’in sormasını durdurur. Root olmadan yeniden başlattıktan sonra otomatik başlatmanın bağlanması için tekrar açın.</string>
     <string name="startup_shizuku_help">Kablosuz hata ayıklamada bir kez eşleştirin. Her yeniden başlatmadan sonra kablosuz hata ayıklamayı açın ve Android isterse Wi-Fi ağına izin verin. Otomatik başlatma kayıtlı anahtarla yeniden bağlanır; Android izinlerini atlayamaz. Root için kablosuz hata ayıklama gerekmez.</string>
 </resources>

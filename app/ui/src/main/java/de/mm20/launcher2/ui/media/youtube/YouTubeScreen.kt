@@ -106,6 +106,32 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             val accountLoggedIn = remember(accountPanel) {
                 de.mm20.launcher2.comms.youtube.YouTubeAccountManager.isValid(context)
             }
+            if (!music) {
+                var pipOnLeave by remember {
+                    mutableStateOf(
+                        de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(
+                            context,
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_YOUTUBE,
+                        )
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        pipOnLeave = !pipOnLeave
+                        de.mm20.launcher2.comms.media.video.VideoPrefs.setPipOnLeave(
+                            context,
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_YOUTUBE,
+                            pipOnLeave,
+                        )
+                    },
+                ) {
+                    Icon(
+                        painterResource(BaseR.drawable.settings_24px),
+                        contentDescription = stringResource(I18nR.string.au_media_pip_on_leave),
+                        tint = if (pipOnLeave) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             IconButton(onClick = { accountPanel = true }) {
                 Box(contentAlignment = Alignment.TopEnd) {
                     Box(
@@ -149,14 +175,15 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
         ) {
             if (!music && now?.mediaMetadata?.extras?.getBoolean("audioOnly") == false && controller != null) {
                 item(key = "youtube-player", span = { GridItemSpan(maxLineSpan) }) {
+                        val inPip by de.mm20.launcher2.ui.media.MediaPip.inPip.collectAsStateWithLifecycle()
                         AndroidView(
-                            factory = { PlayerView(it).apply { player = controller; useController = true } },
-                            update = { it.player = controller },
+                            factory = { PlayerView(it).apply { player = controller; useController = !inPip } },
+                            update = { it.player = controller; it.useController = !inPip },
                             onRelease = { it.player = null },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .aspectRatio(16f / 9)
-                                .clip(RoundedCornerShape(24.dp))
+                                .then(if (inPip) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9))
+                                .clip(RoundedCornerShape(if (inPip) 0.dp else 24.dp))
                         )
                 }
                     }

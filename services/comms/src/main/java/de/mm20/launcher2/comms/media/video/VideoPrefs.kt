@@ -98,6 +98,21 @@ object VideoPrefs {
     fun resumeAfterVideo(context: Context): Boolean = read(context).optBoolean("resumeAfterVideo", false)
     fun setResumeAfterVideo(context: Context, on: Boolean) = write(context) { put("resumeAfterVideo", on) }
 
+    const val PIP_VIDEO = "video"
+    const val PIP_TV = "tv"
+    const val PIP_YOUTUBE = "youtube"
+    const val PIP_STREMIO = "stremio"
+
+    /** Per-app mini window when leaving. Default on. Legacy `pipOnLeave` applies until an app is set. */
+    fun pipOnLeave(context: Context, app: String): Boolean {
+        val j = read(context)
+        val key = "pipOnLeave_$app"
+        if (j.has(key)) return j.optBoolean(key, true)
+        return j.optBoolean("pipOnLeave", true)
+    }
+
+    fun setPipOnLeave(context: Context, app: String, on: Boolean) = write(context) { put("pipOnLeave_$app", on) }
+
     // --- network sources of the library ---
     fun networkSources(context: Context): List<String> {
         val array = read(context).optJSONArray("netSources") ?: return emptyList()

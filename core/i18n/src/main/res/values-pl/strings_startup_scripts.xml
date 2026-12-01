@@ -6,5 +6,6 @@
     <string name="startup_script_code">Skrypt powłoki (maksymalnie 16 384 znaki)</string>
     <string name="startup_script_exit">Kod zakończenia: %1$d</string>
     <string name="startup_wireless_off">Wyłącz debugowanie bezprzewodowe po uruchomieniu Shizuku</string>
+    <string name="startup_wireless_off_summary">Debugowanie bezprzewodowe jest potrzebne tylko do uruchomienia Shizuku, nie do jego działania. Wyłączenie po udanym starcie zatrzymuje pytanie Androida przy każdym Wi-Fi. Po restarcie bez roota włącz je ponownie, aby autostart się połączył.</string>
     <string name="startup_shizuku_help">Sparuj raz w ustawieniach debugowania bezprzewodowego. Po każdym ponownym uruchomieniu włącz debugowanie bezprzewodowe i zatwierdź sieć Wi-Fi, jeśli Android o to poprosi. Autostart łączy się ponownie za pomocą zapisanego klucza; nie może omijać uprawnień Androida. Root nie wymaga debugowania bezprzewodowego.</string>
 </resources>

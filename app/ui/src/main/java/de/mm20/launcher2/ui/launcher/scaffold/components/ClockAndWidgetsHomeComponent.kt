@@ -124,11 +124,6 @@ internal class ClockAndWidgetsHomeComponent(
                             .padding(top = topPadding)
                             .padding(pageInsets),
                     ) {
-                        val bottomPadding by animateDpAsState(
-                            if (fillHeight == true && scrollState.value == 0) pageInsets.calculateBottomPadding()
-                            else 0.dp
-                        )
-
                         val clockHeight = (state.size.height.toDp() - pageInsets.calculateTopPadding() - pageInsets.calculateBottomPadding()).coerceAtLeast(0.dp)
                         val fillClockArea = fillHeight == true && clockHeight >=
                             (300f * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
@@ -136,9 +131,7 @@ internal class ClockAndWidgetsHomeComponent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 then if (fillClockArea) {
-                                    Modifier
-                                        .padding(bottom = bottomPadding)
-                                        .height(clockHeight)
+                                    Modifier.height(clockHeight)
                             } else Modifier,
                             editMode = editMode,
                             fillScreenHeight = fillClockArea,

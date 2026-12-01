@@ -6,5 +6,6 @@
     <string name="startup_script_code">Qabıq skripti (ən çox 16.384 simvol)</string>
     <string name="startup_script_exit">Çıxış kodu: %1$d</string>
     <string name="startup_wireless_off">Shizuku başladıqdan sonra simsiz sazlamanı söndür</string>
+    <string name="startup_wireless_off_summary">Simsiz sazlama yalnız Shizuku-nu başlatmaq üçün lazımdır, işlək saxlamaq üçün deyil. Uğurlu başlanğıcdan sonra onu söndürmək Wi-Fi-yə hər qoşulmada Android-in icazə sorğusunu dayandırır. Root olmadan yenidən başladıqdan sonra avtomatik başlanğıcın qoşulması üçün onu yenidən yandırın.</string>
     <string name="startup_shizuku_help">Simsiz sazlamada bir dəfə qoşalaşdırın. Hər yenidən başlatmadan sonra simsiz sazlamanı aktivləşdirin və Android soruşarsa Wi-Fi şəbəkəsinə icazə verin. Avtomatik başlatma saxlanmış açarla yenidən qoşulur; Android icazələrini keçə bilməz. Root üçün simsiz sazlama tələb olunmur.</string>
 </resources>

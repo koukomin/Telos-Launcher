@@ -769,6 +769,15 @@ class UiSettings internal constructor(
         }
     }
 
+    val cyberTechBorderEffect
+        get() = launcherDataStore.data.map { it.misc.cyberTechBorderEffect }.distinctUntilChanged()
+
+    fun setCyberTechBorderEffect(effect: String) {
+        launcherDataStore.update {
+            it.copy(misc = it.misc.copy(cyberTechBorderEffect = effect))
+        }
+    }
+
     val artOptimizerMasterEnabled
         get() = launcherDataStore.data.map { it.misc.artOptimizerMasterEnabled }
 

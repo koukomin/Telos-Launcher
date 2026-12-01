@@ -25,4 +25,17 @@ object AdaptiveLayoutPolicy {
 
     /** Center reading/form content without constraining media, editors or workspace canvases. */
     fun contentGutter(width: Float): Float = maxOf(Gap, (width - ContentWidth) / 2f)
+
+    /**
+     * Minimum cell for Stremio posters / TV channel tiles. Phone stays compact (~112 dp);
+     * wider windows grow the cell so a tablet does not pack ten tiny columns.
+     */
+    fun mediaPosterMinDp(availableWidth: Float): Float = when {
+        availableWidth >= ContentWidth -> 148f
+        availableWidth >= 600f -> 132f
+        else -> 112f
+    }
+
+    fun mediaLandscapePosterMinDp(availableWidth: Float): Float =
+        mediaPosterMinDp(availableWidth) * 1.6f
 }

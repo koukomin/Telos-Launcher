@@ -144,7 +144,7 @@ internal class ShizukuProvider(
         de.mm20.launcher2.ktx.ShizukuProcesses.init(context.applicationContext)
         return de.mm20.launcher2.ktx.TelosShellEngine.execArgsResult(
             args = arrayOf("pm", action, "--user", userId.toString(), packageName),
-            timeoutMs = 10_000L,
+            timeoutMs = if (action == "unsuspend" || action == "enable" || action == "unhide") 4_000L else 10_000L,
         ).isSuccess
     }
 

@@ -6,5 +6,6 @@
     <string name="startup_script_code">Shell script (maximum 16,384 characters)</string>
     <string name="startup_script_exit">Exit code: %1$d</string>
     <string name="startup_wireless_off">Turn off wireless debugging after Shizuku starts</string>
-    <string name="startup_shizuku_help">Pair once in Wireless debugging. After each reboot, enable wireless debugging and approve the Wi-Fi network if Android asks. Autostart reconnects using the saved key; it cannot bypass Android permissions. Root does not require wireless debugging.</string>
+    <string name="startup_wireless_off_summary">Wireless debugging is only needed to start Shizuku, not to keep it running. Turning it off after a successful start stops Android from asking to allow wireless debugging every time you join Wi-Fi. Enable it again after a reboot (without root) so Autostart can reconnect.</string>
+    <string name="startup_shizuku_help">Pair once in Wireless debugging. After each reboot, enable wireless debugging and approve the Wi-Fi network if Android asks. Autostart reconnects using the saved key; it cannot bypass Android permissions. Root does not require wireless debugging. After Shizuku is running you can turn wireless debugging off.</string>
 </resources>

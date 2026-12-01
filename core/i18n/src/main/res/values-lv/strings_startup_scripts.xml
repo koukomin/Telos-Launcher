@@ -6,5 +6,6 @@
     <string name="startup_script_code">Čaulas skripts (līdz 16 384 rakstzīmēm)</string>
     <string name="startup_script_exit">Izejas kods: %1$d</string>
     <string name="startup_wireless_off">Izslēgt bezvadu atkļūdošanu pēc Shizuku palaišanas</string>
+    <string name="startup_wireless_off_summary">Bezvadu atkļūdošana vajadzīga tikai Shizuku palaišanai, ne darbības uzturēšanai. Pēc veiksmīgas palaišanas izslēdzot, Android vairs nejautā katrā Wi-Fi savienojumā. Pēc restartēšanas bez root ieslēdziet to atkal, lai autostarts savienotos.</string>
     <string name="startup_shizuku_help">Vienreiz savienojiet pārī bezvadu atkļūdošanas iestatījumos. Pēc katras pārstartēšanas iespējojiet bezvadu atkļūdošanu un apstipriniet Wi-Fi tīklu, ja Android to pieprasa. Automātiskā palaišana atkārtoti savienojas ar saglabāto atslēgu; tā nevar apiet Android atļaujas. Root nav nepieciešama bezvadu atkļūdošana.</string>
 </resources>

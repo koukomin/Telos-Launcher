@@ -515,8 +515,8 @@ internal fun LauncherScaffold(
                 )
         ) {
             val searchBarInsets = WindowInsets(
-                top = if (config.searchBarPosition == SearchBarPosition.Top) searchBarHeight + 8.dp else 8.dp,
-                bottom = if (config.searchBarPosition == SearchBarPosition.Bottom) searchBarHeight + 8.dp else 8.dp
+                top = if (config.searchBarPosition == SearchBarPosition.Top) searchBarHeight + 6.dp else 6.dp,
+                bottom = if (config.searchBarPosition == SearchBarPosition.Bottom) searchBarHeight + 6.dp else 6.dp
             )
 
             val filterBarInsets = WindowInsets(

@@ -6,5 +6,6 @@
     <string name="startup_script_code">برنامج نصي للصدفة (بحد أقصى 16,384 محرفًا)</string>
     <string name="startup_script_exit">رمز الخروج: %1$d</string>
     <string name="startup_wireless_off">إيقاف تصحيح الأخطاء اللاسلكي بعد بدء Shizuku</string>
+    <string name="startup_wireless_off_summary">تصحيح الأخطاء اللاسلكي مطلوب فقط لبدء Shizuku وليس لإبقائه قيد التشغيل. إيقافه بعد بدء ناجح يمنع أندرويد من طلب السماح عند كل اتصال بشبكة Wi-Fi. فعّله مرة أخرى بعد إعادة التشغيل بدون روت حتى يعيد التشغيل التلقائي الاتصال.</string>
     <string name="startup_shizuku_help">أجرِ الاقتران مرة واحدة في تصحيح الأخطاء اللاسلكي. بعد كل إعادة تشغيل، فعّل تصحيح الأخطاء اللاسلكي واسمح بشبكة Wi-Fi إذا طلب Android ذلك. يعيد التشغيل التلقائي الاتصال بالمفتاح المحفوظ؛ ولا يمكنه تجاوز أذونات Android. لا يتطلب root تصحيح الأخطاء اللاسلكي.</string>
 </resources>

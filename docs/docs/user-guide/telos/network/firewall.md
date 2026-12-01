@@ -15,6 +15,8 @@ After the firewall allowed a connection, the app's [WireGuard](wireguard.md) cho
 
 If the firewall itself fails to decide, the connection is let through.
 
+Per-app rules can also be edited from **Applications → Firewall**. That tab uses this same engine. Start or stop the VPN in Telos Network. Installed packages on Work, Private and clone profiles are listed with the Personal app id, so the same rule applies on every profile of that package.
+
 ## Rules per app
 
 For each app: **Block everything**, and block when using **Wi-Fi**, **mobile data**, **roaming**, **the local network**, **another VPN**,

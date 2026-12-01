@@ -6,5 +6,6 @@
     <string name="startup_script_code">Skript tal-qoxra (massimu ta’ 16,384 karattru)</string>
     <string name="startup_script_exit">Kodiċi tal-ħruġ: %1$d</string>
     <string name="startup_wireless_off">Itfi d-debugging bla fili wara li jibda Shizuku</string>
+    <string name="startup_wireless_off_summary">Id-debugging mingħajr fili jinħtieġ biss biex tibda Shizuku, mhux biex jibqa’ jaħdem. Jekk titfiha wara bidu b’suċċess, Android jieqaf jistaqsi f’kull Wi-Fi. Wara reboot mingħajr root, ixgħelha mill-ġdid biex l-awtostart terġa’ tqabbad.</string>
     <string name="startup_shizuku_help">Agħmel tqabbil darba fid-debugging bla fili. Wara kull startjar mill-ġdid, attiva d-debugging bla fili u approva n-netwerk Wi-Fi jekk Android jitlob hekk. Il-bidu awtomatiku jerġa’ jikkonnettja biċ-ċavetta ssejvjata; ma jistax jevita l-permessi ta’ Android. Root ma jeħtieġx debugging bla fili.</string>
 </resources>

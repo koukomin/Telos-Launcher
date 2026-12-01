@@ -636,7 +636,8 @@ class SearchVM : ViewModel(), KoinComponent {
                 is de.mm20.launcher2.search.SettingsSearchItem -> item.keywords
                 else -> emptyList()
             }
-            val primary = listOfNotNull(item.labelOverride, item.label)
+            val primary = listOfNotNull(item.labelOverride, item.label) +
+                ((item as? de.mm20.launcher2.search.Application)?.searchAliases ?: emptyList())
             val computedScore = ResultScore.from(
                 query = query,
                 primaryFields = primary,

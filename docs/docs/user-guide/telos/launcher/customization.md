@@ -169,6 +169,7 @@ Settings > Language and region.
 | --- | --- |
 | Language | Any of the launcher's languages. Greek and German come with Telos in addition to the original locales |
 | Form of address | Neutral, feminine or masculine, for every language that ships feminine and masculine variants |
+| Cyber-Tech card border | Appearance | Orbiting rainbow | Neon line around tech cards: orbiting rainbow (default), pulse, twin chase, solid, off |
 | Preferred transliteration | Which transliterator normalizes text for search. Automatic by default |
 | Measurement system | System, metric, UK or US |
 | Time format | System, 12-hour or 24-hour |

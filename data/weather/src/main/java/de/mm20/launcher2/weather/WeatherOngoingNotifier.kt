@@ -64,14 +64,17 @@ class WeatherOngoingNotifier(
         val uv = current.uvIndex?.roundToInt() ?: 2
         val pressure = current.pressure?.roundToInt() ?: 1013
 
-        // Build channel
+        manager.deleteNotificationChannel("weather_ongoing_channel")
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 context.getString(I18nR.string.preference_weather_ongoing_notification),
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
             manager.createNotificationChannel(channel)
         }
@@ -100,8 +103,9 @@ class WeatherOngoingNotifier(
 
         val bigText = "$title\n$summaryLine\n${context.getString(I18nR.string.weather_metric_wind)}: $windSpeedStr  ${context.getString(I18nR.string.weather_metric_uv)}: $uv  ${context.getString(I18nR.string.weather_metric_pressure)}: $pressure hPa\n\n$hourlyItems"
 
-        val launchIntent = Intent(Intent.ACTION_VIEW, Uri.parse("telos_weather_app://weather")).apply {
-            setPackage(context.packageName)
+        val launchIntent = Intent().apply {
+            setClassName(context.packageName, de.mm20.launcher2.applock.SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
+            putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_ROUTE, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_WEATHER)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val pendingIntent = PendingIntent.getActivity(
@@ -111,17 +115,38 @@ class WeatherOngoingNotifier(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val smallIconRes = VirtualAppAppearance.glyph("telos_weather_app") ?: BaseR.drawable.ic_app_weather_fg
+        val smallIconRes = de.mm20.launcher2.base.R.drawable.ic_glyph_weather
+        val compact = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_compact).apply {
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_temp, tempStr)
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_condition, current.condition.ifBlank { minMaxStr })
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_location, locationName)
+        }
+        val expanded = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_expanded).apply {
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_temp, tempStr)
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_condition, current.condition.ifBlank { minMaxStr })
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_location, locationName)
+            setTextViewText(
+                de.mm20.launcher2.weather.R.id.weather_notif_metrics,
+                "${context.getString(I18nR.string.weather_metric_feels_like)} $feelsStr  $minMaxStr  $humidity%  $windSpeedStr"
+            )
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_hourly, hourlyItems)
+        }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(smallIconRes)
+            .setLargeIcon(VirtualAppAppearance.largeIcon(context, "telos_weather_app"))
             .setContentTitle(title)
             .setContentText(summaryLine)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+            .setCustomContentView(compact)
+            .setCustomBigContentView(expanded)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setSortKey("!")
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pendingIntent)
             .build()
 
@@ -134,7 +159,7 @@ class WeatherOngoingNotifier(
     }
 
     companion object {
-        const val CHANNEL_ID = "weather_ongoing_channel"
+        const val CHANNEL_ID = "weather_ongoing_heads"
         const val NOTIFICATION_ID = 6150
         private const val KELVIN = 273.15
     }

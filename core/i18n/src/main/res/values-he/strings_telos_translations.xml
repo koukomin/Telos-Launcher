@@ -6047,6 +6047,7 @@
     <string name="startup_script_code">Shell script (maximum 16,384 characters)</string>
     <string name="startup_script_exit">Exit code: %1$d</string>
     <string name="startup_wireless_off">Turn off wireless debugging after Shizuku starts</string>
+    <string name="startup_wireless_off_summary">ניפוי באגים אלחוטי דרוש רק כדי להפעיל את Shizuku, לא כדי להשאיר אותו פעיל. כיבוי אחרי הפעלה מוצלחת עוצר את Android מלשאול בכל חיבור Wi-Fi. אחרי הפעלה מחדש בלי root, הפעילו שוב כדי שההפעלה האוטומטית תתחבר.</string>
     <string name="startup_shizuku_help">Pair once in Wireless debugging. After each reboot, enable wireless debugging and approve the Wi-Fi network if Android asks. Autostart reconnects using the saved key; it cannot bypass Android permissions. Root does not require wireless debugging.</string>
     <string name="telos_torrent_connecting">Connecting to the torrent</string>
     <string name="telos_torrent_peers">Peers: %1$d · Seeds: %2$d</string>

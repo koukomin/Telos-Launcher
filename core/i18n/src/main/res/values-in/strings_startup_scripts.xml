@@ -6,5 +6,6 @@
     <string name="startup_script_code">Skrip shell (maksimal 16.384 karakter)</string>
     <string name="startup_script_exit">Kode keluar: %1$d</string>
     <string name="startup_wireless_off">Matikan proses debug nirkabel setelah Shizuku dimulai</string>
+    <string name="startup_wireless_off_summary">Debugging nirkabel hanya diperlukan untuk memulai Shizuku, bukan untuk menjaganya tetap berjalan. Mematikannya setelah mulai berhasil menghentikan Android meminta izin di setiap Wi-Fi. Setelah reboot tanpa root, nyalakan lagi agar autostart tersambung.</string>
     <string name="startup_shizuku_help">Sandingkan sekali di Proses debug nirkabel. Setelah setiap mulai ulang, aktifkan proses debug nirkabel dan izinkan jaringan Wi-Fi jika Android memintanya. Mulai otomatis menyambungkan kembali dengan kunci tersimpan; ini tidak dapat melewati izin Android. Root tidak memerlukan proses debug nirkabel.</string>
 </resources>

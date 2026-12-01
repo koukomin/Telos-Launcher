@@ -91,6 +91,15 @@ class TelosSearchTest {
         val items = listOf("Γιάννης", "Κώστας", "Giannis")
         assertEquals(listOf("Γιάννης", "Giannis"), TelosSearch.filter(items, "giannis") { listOf(it) })
     }
+
+    @Test fun filterMatchesGreeklishRadioAndTvNames() {
+        val stations = listOf("ΣΚΑΪ 100.3", "ΕΡΤ Πρώτο", "BBC Radio")
+        assertEquals(listOf("ΣΚΑΪ 100.3"), TelosSearch.filter(stations, "skai") { listOf(it) })
+        assertEquals(listOf("ΕΡΤ Πρώτο"), TelosSearch.filter(stations, "ert proto") { listOf(it) })
+        val channels = listOf("ΕΡΤ1", "ANT1", "Mega")
+        assertTrue(TelosSearch.filter(channels, "ert") { listOf(it) }.contains("ΕΡΤ1"))
+        assertTrue(TelosSearch.filter(channels, "αντενα") { listOf("ANTENNA", "ANT1") }.isNotEmpty())
+    }
     @Test fun compiledQueryCanBeReusedWithoutRetainingPreviousFields() {
         val matcher = TelosSearch.compile("giannis 697")
         assertTrue(matcher.matches("Γιάννης", "+30 697 123 4567"))

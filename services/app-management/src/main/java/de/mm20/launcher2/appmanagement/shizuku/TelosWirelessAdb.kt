@@ -31,27 +31,78 @@ internal object TelosWirelessAdb {
         runCatching {
             Connection(endpoint.first, endpoint.second, TelosAdbKey(context)).use { client ->
                 client.connect()
-                val output = client.shell(command)
+                val restart = "killall shizuku_server >/dev/null 2>&1; $command"
+                val output = client.shell(restart)
                 TelosShizukuHost.saveLastPort(context, endpoint.second)
                 output
+            }
+        }.recoverCatching { error ->
+            val message = error.message.orEmpty()
+            if (message.contains("authentication failed", ignoreCase = true)) {
+                throw IllegalStateException(
+                    "Wireless ADB key is not trusted on this network. Pair once more, then Start server. Pairing is not needed on every Wi-Fi join.",
+                )
+            }
+            throw error
+        }
+    }
+
+    /** Shell UID can write `adb_wifi_enabled` while the connect service is still up. */
+    suspend fun disableWirelessDebugging(context: Context): Boolean = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT < 30) return@withContext false
+        val endpoint = discover(context) ?: return@withContext false
+        runCatching {
+            Connection(endpoint.first, endpoint.second, TelosAdbKey(context)).use { client ->
+                client.connect()
+                client.shell("settings put global adb_wifi_enabled 0")
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    @RequiresApi(30)
+    private suspend fun discover(context: Context): Pair<String, Int>? {
+        val last = TelosShizukuHost.lastPort(context)
+        if (last in 1..65535) {
+            for (host in rememberedHosts()) {
+                if (tcpOpen(host, last)) return host to last
+            }
+        }
+        return withTimeoutOrNull(12_000L) {
+            suspendCancellableCoroutine { cont ->
+                lateinit var discovery: TelosAdbPairingDiscovery
+                discovery = TelosAdbPairingDiscovery(context, "_adb-tls-connect._tcp") { host, port ->
+                    if (cont.isActive) {
+                        discovery.stop()
+                        cont.resume(host to port)
+                    }
+                }
+                cont.invokeOnCancellation { discovery.stop() }
+                discovery.start()
             }
         }
     }
 
-    @RequiresApi(30)
-    private suspend fun discover(context: Context): Pair<String, Int>? = withTimeoutOrNull(12_000L) {
-        suspendCancellableCoroutine { cont ->
-            lateinit var discovery: TelosAdbPairingDiscovery
-            discovery = TelosAdbPairingDiscovery(context, "_adb-tls-connect._tcp") { host, port ->
-                if (cont.isActive) {
-                    discovery.stop()
-                    cont.resume(host to port)
+    private fun rememberedHosts(): List<String> {
+        val hosts = linkedSetOf("127.0.0.1")
+        runCatching {
+            java.net.NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().forEach { nic ->
+                nic.inetAddresses.toList().forEach { address ->
+                    if (address is java.net.Inet4Address && (address.isSiteLocalAddress || address.isLoopbackAddress)) {
+                        hosts += address.hostAddress
+                    }
                 }
             }
-            cont.invokeOnCancellation { discovery.stop() }
-            discovery.start()
         }
+        return hosts.toList()
     }
+
+    private fun tcpOpen(host: String, port: Int): Boolean = runCatching {
+        java.net.Socket().use { socket ->
+            socket.connect(java.net.InetSocketAddress(host, port), 400)
+            true
+        }
+    }.getOrDefault(false)
 
     /** TLS only: the certificate is the same persisted identity used for SPAKE2 pairing. */
     @RequiresApi(30)
@@ -77,7 +128,7 @@ internal object TelosWirelessAdb {
             secured.startHandshake()
             input = DataInputStream(secured.inputStream)
             output = DataOutputStream(secured.outputStream)
-            check(read().command == CNXN) { "Wireless ADB authentication failed; pair again" }
+            check(read().command == CNXN) { "Wireless ADB authentication failed" }
         }
 
         fun shell(command: String): String {

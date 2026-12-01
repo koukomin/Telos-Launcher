@@ -17,7 +17,6 @@ import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.system.SystemDashboardRoute
 import kotlinx.serialization.Serializable
 
 /** Legacy route retained for navigation/backups; opens Freeze Manager Rules entry. */
@@ -26,7 +25,7 @@ data object SmartFreezeDashboardRoute : NavKey
 
 /**
  * Thin Rules alias for Freeze Manager tab 0.
- * Per-app freeze lives on Telos System → Apps (Freeze Desk).
+ * Per-app freeze lives in Applications (Freeze Desk).
  */
 @Composable
 fun SmartFreezeDashboardScreen(tabs: @Composable () -> Unit = {}) {
@@ -45,7 +44,7 @@ fun SmartFreezeDashboardScreen(tabs: @Composable () -> Unit = {}) {
             Preference(
                 title = stringResource(I18nR.string.freeze_desk_title),
                 summary = stringResource(I18nR.string.freeze_desk_open_summary),
-                onClick = { backStack.add(SystemDashboardRoute("apps")) },
+                onClick = { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
             )
             Preference(
                 title = stringResource(I18nR.string.hf_freeze_backend_status),

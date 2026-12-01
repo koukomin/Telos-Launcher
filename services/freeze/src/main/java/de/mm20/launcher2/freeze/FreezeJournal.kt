@@ -17,10 +17,10 @@ internal fun ownsFrozenUpdate(stored: String, received: String): Boolean =
     stored.matches(Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")) && stored == received
 
 internal suspend fun <T> launchWhenReady(
-    attempts: Int = 40,
+    attempts: Int = 8,
     find: suspend () -> T?,
     launch: (T) -> Boolean,
-    wait: suspend () -> Unit = { kotlinx.coroutines.delay(25) },
+    wait: suspend () -> Unit = { kotlinx.coroutines.delay(50) },
 ): Boolean {
     require(attempts in 1..100)
     repeat(attempts) { index ->

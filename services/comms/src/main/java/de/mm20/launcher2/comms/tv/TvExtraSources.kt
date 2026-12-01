@@ -89,7 +89,7 @@ class TvExtraSources(
                 name = "ΣΚΑΪ",
                 tvgName = "SKAI",
                 tvgId = "skai.gr",
-                logo = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Skai_TV.svg/512px-Skai_TV.svg.png",
+                logo = TvLogoFallbacks.urlFor("SKAI", "Skai.gr"),
                 group = "General",
                 url = "https://skai-live.siliconweb.com/media/cambria4/index.m3u8"
             ),
@@ -97,7 +97,7 @@ class TvExtraSources(
                 name = "ERT 1",
                 tvgName = "ERT1",
                 tvgId = "ert1.gr",
-                logo = "https://i.imgur.com/x1WjE9Y.png",
+                logo = TvLogoFallbacks.urlFor("ERT 1", "ERT1.gr"),
                 group = "General",
                 url = "https://ert-live-ott.akamaized.net/out/v1/4762c47c13dc400cb59f71c4091c530b/index.m3u8"
             ),
@@ -105,7 +105,7 @@ class TvExtraSources(
                 name = "ERT 2",
                 tvgName = "ERT2",
                 tvgId = "ert2.gr",
-                logo = "https://i.imgur.com/x1WjE9Y.png",
+                logo = TvLogoFallbacks.urlFor("ERT 2", "ERT2.gr"),
                 group = "General",
                 url = "https://ert-live-ott.akamaized.net/out/v1/71f65bb1b2e6423594b2382103eb8b22/index.m3u8"
             ),
@@ -113,7 +113,7 @@ class TvExtraSources(
                 name = "ERT 3",
                 tvgName = "ERT3",
                 tvgId = "ert3.gr",
-                logo = "https://i.imgur.com/x1WjE9Y.png",
+                logo = TvLogoFallbacks.urlFor("ERT 3", "ERT3.gr"),
                 group = "General",
                 url = "https://ert-live-ott.akamaized.net/out/v1/157d1976a4384bfb904d9c7d42cf38a0/index.m3u8"
             ),
@@ -121,7 +121,7 @@ class TvExtraSources(
                 name = "ERT NEWS",
                 tvgName = "ERTNews",
                 tvgId = "ertnews.gr",
-                logo = "https://i.imgur.com/x1WjE9Y.png",
+                logo = TvLogoFallbacks.urlFor("ERT NEWS", "ERTNews.gr"),
                 group = "News",
                 url = "https://ert-live-ott.akamaized.net/out/v1/37fa59a4c0a54441b315264332997103/index.m3u8"
             ),
@@ -129,7 +129,7 @@ class TvExtraSources(
                 name = "ANT1",
                 tvgName = "ANT1",
                 tvgId = "ant1.gr",
-                logo = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/ANT1_logo.svg/512px-ANT1_logo.svg.png",
+                logo = TvLogoFallbacks.urlFor("ANT1", "ANT1.gr"),
                 group = "General",
                 url = "https://mcdn.antennaplus.gr/live/media0/Ant1/HLS/Ant1.m3u8"
             ),

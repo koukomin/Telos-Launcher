@@ -51,7 +51,8 @@
     <string name="telos_media_help_desc">Find out how to play music, videos, and manage your media library.</string>
     <string name="telos_files_help_desc">Manage your files, documents, and external storage easily.</string>
     <string name="telos_notes_help_desc">Create notes, sync across devices, and organize your thoughts.</string>
-    <string name="telos_system_help_desc">Control advanced system settings like Freeze Manager and AppOps.</string>
+    <string name="telos_system_help_desc">CPU, RAM, Shizuku, tweaks, Privacy Shield and Battery.</string>
+    <string name="telos_apps_help_desc">Freeze, AppOps, per-app Network firewall rules and ART/dex for installed packages.</string>
     <string name="telos_network_help_desc">Manage VPN, DNS, Firewall rules, and network privacy.</string>
     <string name="telos_store_help_desc">Install and update apps seamlessly with background Shizuku installation.</string>
     <string name="telos_phone_help_desc">Make calls, view call history, and block spam numbers.</string>
@@ -86,9 +87,13 @@
     <string name="telos_help_store_3">Session installs still need your confirmation on stock Android.</string>
     <string name="telos_help_store_not">It does not take over installs that Google Play already manages.</string>
     <string name="telos_help_system_1">See CPU, RAM, network and saved Wi-Fi on one dashboard.</string>
-    <string name="telos_help_system_2">Tweaks and AppOps are optional and need Shizuku or root.</string>
+    <string name="telos_help_system_2">Tweaks need Shizuku or root. AppOps lives in Applications.</string>
     <string name="telos_help_system_3">Search “Shizuku” to jump into Telos System.</string>
     <string name="telos_help_system_not">You do not need System or Shizuku for daily calling, files or notes.</string>
+    <string name="telos_help_apps_1">Freeze, unfreeze and inspect installed packages from Applications.</string>
+    <string name="telos_help_apps_2">AppOps and per-app firewall rules are on their own tabs. Firewall rules are stored in Telos Network.</string>
+    <string name="telos_help_apps_3">Turn the Network VPN on in Telos Network. Applications only edits per-app rules.</string>
+    <string name="telos_help_apps_not">It does not replace Telos Network. Global DNS, VPN and blocklists stay there.</string>
     <string name="telos_help_network_1">DNS, firewall and VPN tools live in Telos Network.</string>
     <string name="telos_help_network_2">The VPN stays off until you turn it on. If it stops, normal internet returns.</string>
     <string name="telos_help_network_3">Per-app rules can block Wi-Fi or mobile data.</string>

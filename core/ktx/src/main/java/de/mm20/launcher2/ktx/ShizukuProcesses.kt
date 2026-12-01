@@ -66,7 +66,10 @@ object ShizukuProcesses {
                 }
             }
         }
-        check(current.ready.await(8, TimeUnit.SECONDS)) { "Shizuku UserService connection timed out" }
+        if (!current.ready.await(8, TimeUnit.SECONDS)) {
+            synchronized(monitor) { if (binding === current) binding = null }
+            error("Shizuku UserService connection timed out")
+        }
         val service = checkNotNull(current.service) { "Shizuku UserService unavailable" }
         val remote = runCatching {
             IRemoteProcess.Stub.asInterface(service.start(args, environment, directory))

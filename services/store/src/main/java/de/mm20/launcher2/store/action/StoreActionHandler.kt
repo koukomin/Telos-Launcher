@@ -70,13 +70,18 @@ class StoreActionHandler(
         val packageName = detected ?: item.packageName
 
         onInstalling()
-        return when (val result = installer.install(apkFile, packageName)) {
-            is InstallResult.Success -> StoreAction.Installed
-            is InstallResult.Pending -> StoreAction.Installing
-            is InstallResult.Failed -> {
-                result.cause?.let { CrashReporter.logException(Exception(result.reason, it)) }
-                StoreAction.Failed(result.reason, result.cause, result.signatureMismatch)
+        return try {
+            when (val result = installer.install(apkFile, packageName)) {
+                is InstallResult.Success -> StoreAction.Installed
+                is InstallResult.Pending -> StoreAction.Installing
+                is InstallResult.Failed -> {
+                    result.cause?.let { CrashReporter.logException(Exception(result.reason, it)) }
+                    StoreAction.Failed(result.reason, result.cause, result.signatureMismatch)
+                }
             }
+        } finally {
+            de.mm20.launcher2.data.store.installer.StoreApkCleanup.delete(apkFile)
+            de.mm20.launcher2.data.store.installer.StoreApkCleanup.sweep(context)
         }
     }
 

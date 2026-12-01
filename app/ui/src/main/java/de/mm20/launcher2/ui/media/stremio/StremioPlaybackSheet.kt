@@ -57,6 +57,27 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
                         items = choices, onValueChanged = { settings = s.copy(subtitles = it) })
                     ListPreference(title = stringResource(I18nR.string.hc_subtitles) + " · " + stringResource(I18nR.string.au3_appearance_cs_secondary), value = s.subtitleFallback,
                         items = choices, onValueChanged = { settings = s.copy(subtitleFallback = it) })
+                    var pipOnLeave by remember {
+                        mutableStateOf(
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(
+                                context,
+                                de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_STREMIO,
+                            )
+                        )
+                    }
+                    SwitchPreference(
+                        title = stringResource(I18nR.string.au_media_pip_on_leave),
+                        summary = stringResource(I18nR.string.au_media_pip_on_leave_summary),
+                        value = pipOnLeave,
+                        onValueChanged = {
+                            pipOnLeave = it
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.setPipOnLeave(
+                                context,
+                                de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_STREMIO,
+                                it,
+                            )
+                        },
+                    )
                     SwitchPreference(title = stringResource(I18nR.string.stremio_auto_next), value = s.autoNextEpisode,
                         onValueChanged = { settings = s.copy(autoNextEpisode = it) })
                     ListPreference(title = stringResource(I18nR.string.screenrec_resolution), value = s.resolution,

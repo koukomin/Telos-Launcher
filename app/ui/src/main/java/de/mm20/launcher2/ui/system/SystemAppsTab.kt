@@ -104,14 +104,22 @@ internal data class InstalledSystemRow(
     val rowKey: String get() = "$userId:$pkg"
 }
 
-/** Telos System → Apps hub: Freeze Desk (search, filter pills, one-tap freeze). */
+/** Applications hub: Freeze Desk (search, filter pills, one-tap freeze). */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun SystemAppsTab(onOpenDetails: (String) -> Unit) {
+fun SystemAppsTab(
+    onOpenDetails: (String) -> Unit,
+    selectedProfile: Int? = null,
+    onSelectedProfile: ((Int) -> Unit)? = null,
+    hudQuery: String? = null,
+    onHudQuery: ((String) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val backStack = LocalBackStack.current
     val freeze: FreezeManager = koinInject()
+    val firewall: de.mm20.launcher2.network.api.FirewallController = koinInject()
+    val directory: de.mm20.launcher2.network.api.AppDirectory = koinInject()
     val descriptions: BloatDescriptions = koinInject()
     val settings: FreezeSettings = koinInject()
     val profileManager: ProfileManager = koinInject()
@@ -120,10 +128,14 @@ fun SystemAppsTab(onOpenDetails: (String) -> Unit) {
     val backend by freeze.activeBackend.collectAsStateWithLifecycle()
     var listView by rememberSaveable { mutableStateOf(false) }
     var selectedPackage by rememberSaveable { mutableStateOf<String?>(null) }
-    var query by rememberSaveable { mutableStateOf("") }
+    var localQuery by rememberSaveable { mutableStateOf("") }
+    val query = hudQuery ?: localQuery
+    val setQuery: (String) -> Unit = onHudQuery ?: { localQuery = it }
     var filterOrdinal by rememberSaveable { mutableIntStateOf(FreezeDeskFilter.All.ordinal) }
     val filter = FreezeDeskFilter.entries.getOrElse(filterOrdinal) { FreezeDeskFilter.All }
-    var profileFilter by rememberSaveable { mutableIntStateOf(-1) }
+    var localProfileFilter by rememberSaveable { mutableIntStateOf(-1) }
+    val profileFilter = selectedProfile ?: localProfileFilter
+    val setProfileFilter: (Int) -> Unit = onSelectedProfile ?: { localProfileFilter = it }
     var apps by remember { mutableStateOf<List<InstalledSystemRow>>(emptyList()) }
     var revision by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(true) }
@@ -262,9 +274,10 @@ fun SystemAppsTab(onOpenDetails: (String) -> Unit) {
                         color =
                             if (backend == null) TelosCyber.NeonMagenta else TelosCyber.NeonCyan,
                     )
+                    if (onHudQuery == null) {
                     OutlinedTextField(
                         value = query,
-                        onValueChange = { query = it },
+                        onValueChange = setQuery,
                         modifier = Modifier.fillMaxWidth().heightIn(min = UiSpacing.TouchTarget),
                         placeholder = { Text(stringResource(I18nR.string.hf_freeze_search_apps)) },
                         leadingIcon = {
@@ -276,16 +289,17 @@ fun SystemAppsTab(onOpenDetails: (String) -> Unit) {
                         singleLine = true,
                         shape = MaterialTheme.shapes.extraLarge,
                     )
+                    }
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (profileTypes.size > 1) {
+                        if (profileTypes.size > 1 && onSelectedProfile == null) {
                             TelosTechPill(
                                 text = stringResource(I18nR.string.filter_all),
                                 isSelected = profileFilter < 0,
-                                onClick = { profileFilter = -1 },
+                                onClick = { setProfileFilter(-1) },
                                 accentColor = TelosCyber.NeonCyan,
                             )
                             profileTypes.forEach { type ->
@@ -299,7 +313,7 @@ fun SystemAppsTab(onOpenDetails: (String) -> Unit) {
                                         }
                                     ),
                                     isSelected = profileFilter == type.ordinal,
-                                    onClick = { profileFilter = type.ordinal },
+                                    onClick = { setProfileFilter(type.ordinal) },
                                     accentColor = when (type) {
                                         Profile.Type.Personal -> TelosCyber.NeonCyan
                                         Profile.Type.Work -> TelosCyber.NeonOrange
@@ -361,21 +375,23 @@ fun SystemAppsTab(onOpenDetails: (String) -> Unit) {
                                         }.map { it.pkg }.toSet()
                                         val dests = apps.filter { it.profile != Profile.Type.Personal }
                                             .groupBy { it.userId }
-                                        var applied = 0
+                                        var freezeCount = 0
+                                        var opsCount = 0
+                                        var artCount = 0
                                         withContext(Dispatchers.IO) {
                                             dests.forEach { (userId, rows) ->
                                                 val installed = rows.map { it.pkg }.toSet()
-                                                applied += freeze.copyFrozenList(
-                                                    Process.myUid() / 100000,
-                                                    userId,
-                                                    installed,
-                                                    personalFrozen,
-                                                ).size
+                                                val copied = de.mm20.launcher2.freeze.ProfilePolicyCopy.copyToUser(
+                                                    freeze, firewall, directory, userId, installed, personalFrozen,
+                                                )
+                                                freezeCount += copied.freeze
+                                                opsCount += copied.appOps
+                                                artCount += copied.art
                                             }
                                         }
                                         outcome = context.getString(
-                                            I18nR.string.freeze_copy_list_result,
-                                            applied,
+                                            I18nR.string.apps_copy_policies_result,
+                                            freezeCount, opsCount, artCount,
                                         )
                                         revision++
                                     }

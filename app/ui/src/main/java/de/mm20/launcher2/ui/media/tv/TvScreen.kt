@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -400,12 +402,14 @@ private fun TvFavoritesBody(
     )
 
     val hero = recents.firstOrNull() ?: favorites.firstOrNull()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val tile = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.mediaPosterMinDp(maxWidth.value).dp
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(224.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
+        columns = GridCells.Adaptive(tile),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (favorites.isEmpty()) {
             item(key = "empty:fav", span = { GridItemSpan(maxLineSpan) }) {
@@ -418,62 +422,17 @@ private fun TvFavoritesBody(
                     Button(onClick = onBrowse) { Text(stringResource(I18nR.string.au14_tvhome_view_browse)) }
                 }
             }
-        }
-        if (hero != null) {
-            item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
-                val now = remember(info.key, hero.id) { info.nowNext(hero.id)?.current?.title }
-                TvHeroCard(
-                    hero, now, reduceAnimations,
-                    onPlay = { vm.play(hero, if (hero.id in favoriteIds) favorites else recents) },
-                )
-            }
-        }
-        if (favorites.isNotEmpty()) {
-            header("h:fav", { stringResource(I18nR.string.au12_tvui_shelf_favorites) })
-            itemsIndexed(favorites, key = { _, c -> "f:" + c.id }) { i, ch ->
+        } else {
+            items(favorites, key = { "f:" + it.id }) { ch ->
                 TvChannelCard(
                     ch, playing = ch.id == playingId, favorite = true,
                     reduceAnimations = reduceAnimations,
-                    actions = actionsFor(
-                        ch,
-                        moveBefore = if (i > 0) ({ vm.moveFavorite(ch.id, i - 1) }) else null,
-                        moveAfter = if (i < favorites.lastIndex) ({ vm.moveFavorite(ch.id, i + 1) }) else null,
-                    ),
+                    actions = actionsFor(ch),
                     onClick = { vm.play(ch, favorites) },
-                    logoHeight = 96.dp,
                 )
             }
         }
-        if (recents.isNotEmpty()) {
-            header("h:rec", { stringResource(I18nR.string.au12_tvui_shelf_recents) })
-            item(key = "s:rec", span = { GridItemSpan(maxLineSpan) }) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-                    items(recents.distinctBy { it.id }, key = { it.id }) { ch ->
-                        TvChannelCard(
-                            ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
-                            reduceAnimations = reduceAnimations, actions = actionsFor(ch),
-                            onClick = { vm.play(ch, recents) },
-                            modifier = Modifier.width(120.dp),
-                        )
-                    }
-                }
-            }
-        }
-        if (custom.isNotEmpty()) {
-            header("h:cus", { stringResource(I18nR.string.au12_tvui_shelf_custom) })
-            item(key = "s:cus", span = { GridItemSpan(maxLineSpan) }) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-                    items(custom.distinctBy { it.id }, key = { it.id }) { ch ->
-                        TvChannelCard(
-                            ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
-                            reduceAnimations = reduceAnimations, actions = actionsFor(ch),
-                            onClick = { vm.play(ch, custom) },
-                            modifier = Modifier.width(120.dp),
-                        )
-                    }
-                }
-            }
-        }
+    }
     }
 }
 
@@ -519,11 +478,13 @@ private fun TvHomeBody(
     )
 
     Box(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val tile = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.mediaPosterMinDp(maxWidth.value).dp
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(224.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
+            columns = GridCells.Adaptive(tile),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = topHeight, bottom = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val results = home.results
@@ -555,7 +516,7 @@ private fun TvHomeBody(
                                         ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
                                         reduceAnimations = reduceAnimations, actions = actionsFor(ch),
                                         onClick = { vm.play(ch, recents) },
-                                        modifier = Modifier.width(136.dp),
+                                        modifier = Modifier.width(tile),
                                     )
                                 }
                             }
@@ -570,7 +531,7 @@ private fun TvHomeBody(
                                         ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
                                         reduceAnimations = reduceAnimations, actions = actionsFor(ch),
                                         onClick = { vm.play(ch, custom) },
-                                        modifier = Modifier.width(136.dp),
+                                        modifier = Modifier.width(tile),
                                     )
                                 }
                             }
@@ -603,6 +564,7 @@ private fun TvHomeBody(
                     )
                 }
             }
+        }
         }
 
         // translucent top: search, chips and the status line
@@ -817,6 +779,32 @@ private fun TvPlaybackSheet(vm: TvViewModel, onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
+            val pipOnLeave = remember {
+                mutableStateOf(
+                    de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(
+                        context,
+                        de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_TV,
+                    )
+                )
+            }
+            ExtraSwitchRow(
+                stringResource(I18nR.string.au_media_pip_on_leave),
+                stringResource(I18nR.string.au_media_pip_on_leave_summary),
+                pipOnLeave.value,
+            ) {
+                pipOnLeave.value = it
+                de.mm20.launcher2.comms.media.video.VideoPrefs.setPipOnLeave(
+                    context,
+                    de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_TV,
+                    it,
+                )
+            }
+            val sortUsage by vm.sortFavoritesByUsage.collectAsStateWithLifecycle()
+            ExtraSwitchRow(
+                stringResource(I18nR.string.au_tv_sort_favorites_usage),
+                stringResource(I18nR.string.au_tv_sort_favorites_usage_summary),
+                sortUsage,
+            ) { vm.setSortFavoritesByUsage(it) }
             ExtraSwitchRow(
                 stringResource(I18nR.string.au15_tvbg_title),
                 stringResource(I18nR.string.au15_tvbg_summary),

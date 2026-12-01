@@ -309,6 +309,12 @@ internal class AppRepositoryImpl(
                         versionName = LauncherApp.getPackageVersionName(context, pkg),
                         isSuspended = isSuspended || !isAppEnabled || !isActivityEnabled,
                         userSerialNumber = userHandle.getSerialNumber(context),
+                        searchAliases = LauncherApp.extraSearchLabels(
+                            context,
+                            activityInfo.applicationInfo,
+                            label,
+                            activityInfo.labelRes,
+                        ),
                         disabledActivityInfo = activityInfo,
                     )
                 )
@@ -398,6 +404,7 @@ internal class AppRepositoryImpl(
                     versionName = LauncherApp.getPackageVersionName(context, appInfo.packageName),
                     isSuspended = (appInfo.flags and ApplicationInfo.FLAG_SUSPENDED) != 0 || !appInfo.enabled,
                     userSerialNumber = profile.userHandle.getSerialNumber(context),
+                    searchAliases = LauncherApp.extraSearchLabels(context, appInfo, label),
                     disabledActivityInfo = null,
                 )
             }
@@ -428,14 +435,16 @@ internal class AppRepositoryImpl(
                             }
                         }
                         val keywords = (app.keywords + de.mm20.launcher2.search.TelosAppKeywords.forKey(app.key)).map { stringNormalizer.normalize(it) }
+                        val aliases = app.searchAliases.map { stringNormalizer.normalize(it) }
                         val score = ResultScore.from(
                             query = query,
-                            primaryFields = listOf(labelStr),
+                            primaryFields = listOf(labelStr) + aliases,
                             secondaryFields = keywords
                         )
                         val foldedQuery = de.mm20.launcher2.search.GreekFold.fold(query)
                         val matchesFolded = foldedQuery.length >= 2 && (
                             de.mm20.launcher2.search.GreekFold.matches(app.label, foldedQuery) ||
+                                aliases.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) } ||
                                 keywords.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) }
                         )
                         if (score.score < ResultScore.MATCH_THRESHOLD && !matchesFolded) return@mapNotNullTo null

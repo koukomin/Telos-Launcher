@@ -241,6 +241,28 @@ internal fun PlaybackMenu(
                     Text(stringResource(I18nR.string.vn_match_frame_rate), modifier = Modifier.weight(1f))
                     Switch(checked = matchFps, onCheckedChange = onMatchFps)
                 }
+                var pipOnLeave by remember {
+                    mutableStateOf(
+                        de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(
+                            context,
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_VIDEO,
+                        )
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(stringResource(I18nR.string.au_media_pip_on_leave), modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = pipOnLeave,
+                        onCheckedChange = {
+                            pipOnLeave = it
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.setPipOnLeave(
+                                context,
+                                de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_VIDEO,
+                                it,
+                            )
+                        },
+                    )
+                }
                 var resumeAfter by remember { mutableStateOf(de.mm20.launcher2.comms.media.video.VideoPrefs.resumeAfterVideo(context)) }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                     Text(stringResource(I18nR.string.au9_playback_resume_after_video), modifier = Modifier.weight(1f))

@@ -16,7 +16,7 @@ is launched again (and unfrozen) the next time you open it from the launcher.
 Smart Freeze is a feature of the launcher settings, not a separate Telos app, so it does not appear in
 [Telos Store](../store/). Open **Settings > Freeze Manager**. The legacy dashboard and manager routes both resolve to this same screen.
 
-Per-app freeze now lives on **Telos System → Apps (Freeze Desk)**: search, tech-pill filters (All / Frozen / Running / System / Bloat), a frozen badge, and one-tap freeze/unfreeze through the existing Freeze backend, with deep links to AppOps Next and the package firewall. Freeze Manager’s first tab is a **Rules** alias that opens Freeze Desk and keeps backend status plus list visibility switches; Auto-freeze and Settings tabs are unchanged.
+Per-app freeze now lives in **Applications**: search, tech-pill filters (All / Frozen / Running / System / Bloat), a frozen badge, and one-tap freeze/unfreeze through the existing Freeze backend, with deep links to AppOps and the package firewall (Telos Network). Freeze Manager’s first tab is a **Rules** alias that opens Applications and keeps backend status plus list visibility switches; Auto-freeze and Settings tabs are unchanged.
 
 | Tab | Purpose |
 | --- | --- |
@@ -127,7 +127,7 @@ Under **Settings > Advanced > Work profile**:
 Shizuku and root apply freezing to the user (profile) of the target app, so apps in a work profile can be targeted.
 Dhizuku and device owner act on the current user only.
 
-Freeze Desk (Telos System → Apps) lists Personal, Work, Private and Dual/clone apps with profile pills. Freeze and unfreeze use that profile’s user id. **Copy frozen list to other profiles** freezes, on Work / Dual / Private, the same packages that are frozen on Personal when those packages are installed there.
+Applications lists Personal, Work, Private and Dual/clone apps with profile pills. Freeze and unfreeze use that profile’s user id. **Copy frozen list to other profiles** freezes, on Work / Dual / Private, the same packages that are frozen on Personal when those packages are installed there.
 
 Work, Dual and Private launcher icons use the same icon pack, circular adaptive shape and theme as Personal. Profile identity is the briefcase, person or lock badge.
 

@@ -6,5 +6,6 @@
     <string name="startup_script_code">シェルスクリプト（最大 16,384 文字）</string>
     <string name="startup_script_exit">終了コード: %1$d</string>
     <string name="startup_wireless_off">Shizuku の起動後にワイヤレスデバッグをオフにする</string>
+    <string name="startup_wireless_off_summary">ワイヤレスデバッグは Shizuku の起動にだけ必要で、動作の維持には不要です。起動成功後に切ると、Wi-Fi 接続のたびに Android が許可を求めません。root なしの再起動後は、自動起動が再接続できるよう再びオンにしてください。</string>
     <string name="startup_shizuku_help">「ワイヤレスデバッグ」で一度ペア設定してください。再起動のたびにワイヤレスデバッグを有効にし、Android に求められた場合は Wi-Fi ネットワークを許可してください。自動起動は保存された鍵で再接続しますが、Android の権限を回避できません。Root ではワイヤレスデバッグは不要です。</string>
 </resources>
