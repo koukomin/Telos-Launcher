@@ -850,6 +850,7 @@ private fun TvSaveResult.messageRes(): Int? = when (this) {
     TvSaveResult.INVALID_LOGO_URL -> I18nR.string.au11_tvdata_save_invalid_logo
     TvSaveResult.DUPLICATE_URL -> I18nR.string.au11_tvdata_save_duplicate
     TvSaveResult.LIMIT_REACHED -> I18nR.string.au11_tvdata_save_limit
+    else -> null
 }
 
 @Composable

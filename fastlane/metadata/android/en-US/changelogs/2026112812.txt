@@ -1,0 +1,1 @@
+Auto-resolve TV channel logos, compact Stremio search toggle with no-keyboard launch, MediaSearchBar autoFocus control.

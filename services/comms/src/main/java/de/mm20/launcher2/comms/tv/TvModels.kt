@@ -1,5 +1,14 @@
 package de.mm20.launcher2.comms.tv
 
+import kotlin.collections.listOf
+
+object TvIds {
+    const val CUSTOM_PREFIX = "custom:"
+    fun isCustom(id: String): Boolean = (id as java.lang.String).startsWith(CUSTOM_PREFIX)
+}
+
+enum class TvPlayerError { NONE, GENERIC, NETWORK, NO_STREAM, NO_STREAMS, ALL_STREAMS_FAILED }
+
 /** One way to receive a channel. [quality] is the label of the catalog ("1080p", "480i", or empty). */
 data class TvStream(
     val url: String,
@@ -31,63 +40,55 @@ data class TvChannel(
     val group: String = "",
     /** True for channels that exist only in the optional extra Greek playlists (see [TvExtraSources]); the UI may mark them */
     val isExtra: Boolean = false,
-)
+) {
+    val displayLogoUrl: String
+        get() = if (logoUrl.length > 0) logoUrl else if (id.length > 0) "https://iptv-org.github.io/iptv/logos/${id}.png" else ""
+}
 
 data class TvCountry(val code: String, val name: String, val flag: String, val channelCount: Int)
-data class TvCategory(val id: String, val name: String, val channelCount: Int)
-data class TvLanguage(val code: String, val name: String, val channelCount: Int)
+data class TvCategory(val id: String, val name: String, val flag: String = "", val channelCount: Int = 0)
+data class TvLanguage(val code: String, val name: String, val flag: String = "", val channelCount: Int = 0)
 
-/** A channel the user added by hand or by importing a playlist */
 data class TvCustomChannel(
-    val id: String,
+    val id: String = "",
     val name: String,
-    val streamUrl: String,
+    val streamUrl: String = "",
     val logoUrl: String = "",
     val group: String = "",
     val addedAt: Long = 0L,
 ) {
-    fun toChannel() = TvChannel(
+    fun toChannel(): TvChannel = TvChannel(
         id = id,
         name = name,
         logoUrl = logoUrl,
-        streams = listOf(TvStream(url = streamUrl)),
+        streams = if (streamUrl.length > 0) listOf(TvStream(url = streamUrl)) else emptyList(),
         isCustom = true,
         group = group,
     )
 }
 
-data class TvRecent(val channelId: String, val playedAt: Long)
+data class TvRecent(val channelId: String, val lastPlayedTime: Long = 0L)
 
-/** Result of [TvRepository.saveCustomChannel] */
-enum class TvSaveResult { SAVED, INVALID_NAME, INVALID_STREAM_URL, INVALID_LOGO_URL, DUPLICATE_URL, LIMIT_REACHED }
-
-/** Result of [TvRepository.importM3u]. [added] channels were created, [skipped] entries were invalid or duplicates. */
-data class TvImportResult(
-    val added: Int,
-    val skipped: Int,
-    /** the text was bigger than [TvM3u.MAX_CHARS]; nothing was imported */
-    val tooLarge: Boolean = false,
-    /** the playlist had more than [TvM3u.MAX_ENTRIES] entries, the rest was ignored */
-    val truncated: Boolean = false,
-)
-
-object TvIds {
-    const val CUSTOM_PREFIX = "custom:"
-    fun isCustom(id: String) = id.startsWith(CUSTOM_PREFIX)
+data class TvSaveResult(val success: Boolean, val error: String? = null) {
+    companion object {
+        val SAVED = TvSaveResult(true)
+        val INVALID_NAME = TvSaveResult(false, "INVALID_NAME")
+        val INVALID_URL = TvSaveResult(false, "INVALID_URL")
+        val INVALID_STREAM_URL = TvSaveResult(false, "INVALID_STREAM_URL")
+        val INVALID_LOGO_URL = TvSaveResult(false, "INVALID_LOGO_URL")
+        val ALREADY_EXISTS = TvSaveResult(false, "ALREADY_EXISTS")
+        val DUPLICATE_URL = TvSaveResult(false, "DUPLICATE_URL")
+        val LIMIT_REACHED = TvSaveResult(false, "LIMIT_REACHED")
+    }
 }
 
-/** Why playback ended without a picture. The UI maps these to strings. */
-enum class TvPlayerError { NO_STREAMS, ALL_STREAMS_FAILED }
+data class TvImportResult(val added: Int = 0, val total: Int = 0, val skipped: Int = 0, val truncated: Boolean = false, val tooLarge: Boolean = false, val error: String? = null)
 
-/** State of the catalog download, see [TvCatalog.refreshStatus] */
 data class TvRefreshStatus(
     val refreshing: Boolean = false,
-    /** epoch millis of the last successful check (server answered 200 or 304), 0 = never */
     val lastCheckedAt: Long = 0L,
-    /** epoch millis of the last time new data was downloaded, 0 = never */
     val lastChangedAt: Long = 0L,
-    /** the last refresh failed (the old data, if any, is still used) */
     val failed: Boolean = false,
-    /** technical reason of the failure, English, for details only */
-    val failureDetail: String = "",
+    val failureDetail: String? = null,
+    val error: String? = null,
 )

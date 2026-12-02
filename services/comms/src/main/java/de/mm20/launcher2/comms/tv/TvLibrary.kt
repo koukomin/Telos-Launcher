@@ -14,21 +14,21 @@ class TvLibrary(private val catalog: TvCatalog, private val repository: TvReposi
 
     /** Favorites in the user's order */
     fun observeFavorites(): Flow<List<TvChannel>> =
-        combine(repository.observeFavorites(), repository.observeCustomChannels(), catalog.index) { ids, custom, index ->
+        combine(repository.observeFavorites(), repository.observeCustomChannels(), catalog.index) { ids: List<String>, custom: List<TvCustomChannel>, index: TvIndex? ->
             val customById = custom.associateBy { it.id }
             ids.mapNotNull { resolve(it, customById, index) }
         }
 
     /** Recently played channels, newest first */
     fun observeRecents(): Flow<List<TvChannel>> =
-        combine(repository.observeRecents(), repository.observeCustomChannels(), catalog.index) { recents, custom, index ->
+        combine(repository.observeRecents(), repository.observeCustomChannels(), catalog.index) { recents: List<TvRecent>, custom: List<TvCustomChannel>, index: TvIndex? ->
             val customById = custom.associateBy { it.id }
             recents.mapNotNull { resolve(it.channelId, customById, index) }
         }
 
     /** The user's custom channels as channels, sorted by name */
     fun observeCustomChannels(): Flow<List<TvChannel>> =
-        repository.observeCustomChannels().map { list -> list.map { it.toChannel() }.sortedBy { it.name.lowercase() } }
+        repository.observeCustomChannels().map { list: List<TvCustomChannel> -> list.map { it.toChannel() }.sortedBy { it.name.lowercase() } }
 
     /** One channel by id (catalog or custom); the catalog index must have been opened for catalog ids */
     suspend fun channel(id: String): TvChannel? {

@@ -690,11 +690,32 @@ internal fun StremioBrowseControls(
             Box(Modifier.weight(1f)) {
                 CyberTechStremioTabStrip(selectedTab = tab, onTabSelected = onTab)
             }
+            if (tab == 0) {
+                IconButton(onClick = {
+                    val next = !searchExpanded
+                    onSearchExpanded(next)
+                    if (!next) onQuery("")
+                }) {
+                    Icon(
+                        painter = painterResource(if (searchExpanded || query.isNotBlank()) BaseR.drawable.close_24px else BaseR.drawable.search_24px),
+                        contentDescription = stringResource(I18nR.string.au22_stremio_search_hint),
+                        tint = if (searchExpanded || query.isNotBlank()) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         if (tab == 0) {
-            de.mm20.launcher2.ui.media.MediaSearchBar(query, onQuery, stringResource(I18nR.string.au22_stremio_search_hint),
-                expanded = true, onClose = { onQuery("") })
+            if (searchExpanded || query.isNotBlank()) {
+                de.mm20.launcher2.ui.media.MediaSearchBar(
+                    value = query,
+                    onValueChange = onQuery,
+                    placeholder = stringResource(I18nR.string.au22_stremio_search_hint),
+                    expanded = true,
+                    onClose = { onQuery(""); onSearchExpanded(false) },
+                    autoFocus = false
+                )
+            }
 
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).horizontalScroll(rememberScrollState()),

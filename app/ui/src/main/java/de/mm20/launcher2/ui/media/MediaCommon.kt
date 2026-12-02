@@ -138,6 +138,7 @@ fun MediaSearchBar(
     onClose: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
     searchEnabled: Boolean = true,
+    autoFocus: Boolean = true,
 ) {
     var localExpanded by rememberSaveable { mutableStateOf(false) }
     val open = expanded ?: localExpanded
@@ -154,7 +155,7 @@ fun MediaSearchBar(
             MediaSearchAction(false, value.isNotBlank()) { localExpanded = true }
         }
         if (open) {
-            de.mm20.launcher2.ui.component.TelosSearchBar(value, onValueChange, placeholder, autoFocus = true,
+            de.mm20.launcher2.ui.component.TelosSearchBar(value, onValueChange, placeholder, autoFocus = autoFocus,
                 onSearch = onSearch,
                 leading = {
                     IconButton(onClick = close, modifier = Modifier.size(48.dp)) {

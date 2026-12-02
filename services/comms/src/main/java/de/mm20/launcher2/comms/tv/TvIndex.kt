@@ -66,12 +66,12 @@ class TvIndex(channels: List<TvChannel>, internal val categoryNames: Map<String,
 
     /** Categories that have channels, sorted by name */
     fun categories(): List<TvCategory> =
-        categoryMap.map { (id, list) -> TvCategory(id, categoryNames[id] ?: prettify(id), list.size) }
+        categoryMap.map { (id, list) -> TvCategory(id, categoryNames[id] ?: prettify(id), "", list.size) }
             .sortedBy { it.name.lowercase() }
 
     /** Languages that have channels, names in [locale], sorted by name */
     fun languages(locale: Locale = Locale.getDefault()): List<TvLanguage> =
-        languageMap.map { (code, list) -> TvLanguage(code, languageName(code, locale), list.size) }
+        languageMap.map { (code, list) -> TvLanguage(code, languageName(code, locale), "", list.size) }
             .sortedBy { it.name.lowercase(locale) }
 
     companion object {

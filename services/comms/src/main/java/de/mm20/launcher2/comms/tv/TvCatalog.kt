@@ -38,7 +38,7 @@ class TvCatalog(context: Context) {
     private val _index = MutableStateFlow<TvIndex?>(null)
     private var baseIndex: TvIndex? = null
     private var extras: TvExtraMerge.Extras? = null
-    private var extrasBad: () -> Map<String, Long> = { emptyMap() }
+    private var extrasBad: () -> Map<String, Long> = { kotlin.collections.emptyMap<String, Long>() }
 
     /** Set by the Koin module: called (never blocking) when TV is opened, to load the optional extra sources */
     @Volatile var openHook: (() -> Unit)? = null
