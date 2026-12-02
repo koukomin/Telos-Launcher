@@ -171,7 +171,7 @@ Still missing vs Nova / documented Telos Video limitations:
 - [ ] Android TV / Leanback UI, D-pad and colour-key player shortcuts, Google TV Watch Next / Continue Watching cards.
 - [x] MPlayer-style keys: 0–9 seek, Z/X subtitle delay, A/# audio, S/J subtitles, F format, O overlay.
 - [ ] TheTVDB scrape for series (Telos is TMDB/Wikipedia only).
-- [ ] NFO sidecars and local artwork (`poster.jpg`, `fanart.jpg`, `seasonNN-poster.jpg`).
+- [x] NFO sidecars and local artwork (`poster.jpg`, `fanart.jpg`, `seasonNN-poster.jpg`).
 - [ ] UPnP / DLNA browse, Chromecast, offline downloads.
 - [ ] USB library restore on `ACTION_MEDIA_SCANNER_FINISHED`; scheduled network-folder rescan; auto-scrape durations/thumbnails on network videos.
 - [ ] Multi-device network resume; [x] private mode that stops writing playback history.

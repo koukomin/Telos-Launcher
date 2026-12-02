@@ -1,0 +1,1 @@
+Προσθήκη ανάγνωσης NFO sidecar και τοπικών εξωφύλλων (poster.jpg, fanart.jpg) στο Telos Video.

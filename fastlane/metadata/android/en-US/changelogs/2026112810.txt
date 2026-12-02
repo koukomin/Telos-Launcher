@@ -1,0 +1,1 @@
+Added NFO sidecar and local artwork parsing (poster.jpg, fanart.jpg) in Telos Video.
