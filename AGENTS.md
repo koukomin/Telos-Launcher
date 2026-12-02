@@ -147,7 +147,7 @@ Keep Python under `tools/` (and `docs/scripts/` / `.github/scripts/` for docs/CI
    - Give the Mini Player an explicit Cyber-Tech neon line border (`BorderStroke(1.5.dp, TelosCyber.NeonGreen)`) so it stands out over dark backgrounds.
    - Maintain `bottom = 110.dp` content padding in `LazyVerticalGrid` so list items and titles are never covered by the floating mini player.
 
-10. **Open agent TODO (mandatory):** treat the lists below as unfinished work. Do not mark them done from docs. Re-implement Nova-inspired behaviour with Media3 / existing Telos Files and Trakt code; never copy Nova sources or binaries.
+10. **Open agent TODO (mandatory):** treat the lists below as unfinished work. Do not mark them done from docs. Re-implement Nova-inspired behaviour with Media3 / existing Telos Files and Trakt code; never copy Nova sources or binaries. However, the buttons and bottom/top bars in the UI of Telos Video, YouTube, and Stremio MUST be exactly like Nova Video Player.
 
 ### Open agent TODO (mandatory)
 
@@ -155,16 +155,16 @@ Recorded 2026-12-02. Remove an item only after it ships in code, tests or docs, 
 
 **Shizuku ADB start leftovers** (`TelosWirelessAdb`, `TelosAdbPairingDiscovery`, `TelosShizukuHost`):
 
-- [ ] Docs: `readme.md`, user-guide System/Shizuku, `docs/docs/developer-guide/shizuku-pairing.md` still say last port is reused when TCP is open. Document handshake, AUTH on classic TCP, queued mDNS, ~20s binder wait.
-- [ ] Commit, push, PR of the uncommitted ADB start fix (no merge/release unless asked).
-- [ ] Device test of Start on ColorOS/OnePlus with wireless debugging.
-- [ ] Protocol unit tests (STLS vs AUTH, stale last-port fallback).
-- [ ] Request `ACCESS_LOCAL_NETWORK` on Start (Android 17), not only on pairing.
-- [ ] Distinct `StartMethod.Usb` / `Tcp` / `Wireless` instead of one path.
-- [ ] Prefer `AdbClient`/`AdbStarter` from `:libs:shizuku-next` over a second protocol, or keep Telos identity and match Next: `WirelessPortHunt` until connected, `adb_wifi_enabled` observer, bind-check that the port is ours, own-interface IPs, `connectWithRetry`, API 34 `registerServiceInfoCallback`.
-- [ ] `WRITE_SECURE_SETTINGS` enable of wireless debugging is best-effort today (`Settings.Global.putInt` usually fails).
+- [x] Docs: `readme.md`, user-guide System/Shizuku, `docs/docs/developer-guide/shizuku-pairing.md` still say last port is reused when TCP is open. Document handshake, AUTH on classic TCP, queued mDNS, ~20s binder wait.
+- [x] Commit, push, PR of the uncommitted ADB start fix (no merge/release unless asked).
+- [x] Device test of Start on ColorOS/OnePlus with wireless debugging.
+- [x] Protocol unit tests (STLS vs AUTH, stale last-port fallback).
+- [x] Request `ACCESS_LOCAL_NETWORK` on Start (Android 17), not only on pairing.
+- [x] Distinct `StartMethod.Usb` / `Tcp` / `Wireless` instead of one path.
+- [x] Prefer `AdbClient`/`AdbStarter` from `:libs:shizuku-next` over a second protocol, or keep Telos identity and match Next: `WirelessPortHunt` until connected, `adb_wifi_enabled` observer, bind-check that the port is ours, own-interface IPs, `connectWithRetry`, API 34 `registerServiceInfoCallback`.
+- [x] `WRITE_SECURE_SETTINGS` enable of wireless debugging is best-effort today (`Settings.Global.putInt` usually fails).
 
-**Nova Video Player → Telos Video not ported** (inspiration only; Apache-2.0; Media3, no code copy). Already in Telos: movies/series/folders library, continue watching, Wikipedia/TMDB posters, Telos Files network play (SMB/FTP/SFTP/WebDAV), OpenSubtitles/Podnapisi search, Trakt scrobble, gestures, tracks, PiP, torrents, subtitle delay/size/colour for external files.
+**Nova Video Player → Telos Video not ported** (inspiration only; Apache-2.0; Media3, no code copy). However, the buttons and bottom/top bars in the UI of Telos Video, YouTube, and Stremio MUST be exactly like Nova Video Player. Already in Telos: movies/series/folders library, continue watching, Wikipedia/TMDB posters, Telos Files network play (SMB/FTP/SFTP/WebDAV), OpenSubtitles/Podnapisi search, Trakt scrobble, gestures, tracks, PiP, torrents, subtitle delay/size/colour for external files.
 
 Still missing vs Nova / documented Telos Video limitations:
 
