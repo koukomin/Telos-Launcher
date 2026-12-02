@@ -1,0 +1,1 @@
+Προσθήκη ρυθμίσεων καθυστέρησης ήχου (A/V sync) και AC3/DTS HDMI passthrough στο Telos Video.

@@ -96,6 +96,12 @@ object VideoPrefs {
     fun privateMode(context: Context): Boolean = read(context).optBoolean("privateMode", false)
     fun setPrivateMode(context: Context, on: Boolean) = write(context) { put("privateMode", on) }
 
+    fun hdmiPassthrough(context: Context): Boolean = read(context).optBoolean("hdmiPassthrough", false)
+    fun setHdmiPassthrough(context: Context, on: Boolean) = write(context) { put("hdmiPassthrough", on) }
+
+    fun audioDelayMs(context: Context): Long = read(context).optLong("audioDelayMs", 0L)
+    fun setAudioDelayMs(context: Context, ms: Long) = write(context) { put("audioDelayMs", ms) }
+
 
     /** Continue music or radio after a video that paused it (off by default) */
     fun resumeAfterVideo(context: Context): Boolean = read(context).optBoolean("resumeAfterVideo", false)

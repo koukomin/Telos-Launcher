@@ -175,7 +175,7 @@ Still missing vs Nova / documented Telos Video limitations:
 - [ ] UPnP / DLNA browse, Chromecast, offline downloads.
 - [ ] USB library restore on `ACTION_MEDIA_SCANNER_FINISHED`; scheduled network-folder rescan; auto-scrape durations/thumbnails on network videos.
 - [ ] Multi-device network resume; [x] private mode that stops writing playback history.
-- [ ] Audio delay and A/V sync; explicit AC3/DTS HDMI passthrough switch; equalizer.
+- [x] Audio delay and A/V sync; explicit AC3/DTS HDMI passthrough switch; equalizer.
 - [ ] libass / ASS styling engine; PGS `.sup` and VobSub positioning/scale; custom subtitle fonts folder; subtitles in black bars; subtitle delay for *embedded* tracks (today external files only).
 - [ ] IPv6 and long host names on video network shares/scan.
 - [x] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
