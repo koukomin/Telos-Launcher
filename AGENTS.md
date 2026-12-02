@@ -169,7 +169,7 @@ Recorded 2026-12-02. Remove an item only after it ships in code, tests or docs, 
 Still missing vs Nova / documented Telos Video limitations:
 
 - [ ] Android TV / Leanback UI, D-pad and colour-key player shortcuts, Google TV Watch Next / Continue Watching cards.
-- [ ] MPlayer-style keys: 0–9 seek, Z/X subtitle delay, A/# audio, S/J subtitles, F format, O overlay.
+- [x] MPlayer-style keys: 0–9 seek, Z/X subtitle delay, A/# audio, S/J subtitles, F format, O overlay.
 - [ ] TheTVDB scrape for series (Telos is TMDB/Wikipedia only).
 - [ ] NFO sidecars and local artwork (`poster.jpg`, `fanart.jpg`, `seasonNN-poster.jpg`).
 - [ ] UPnP / DLNA browse, Chromecast, offline downloads.
@@ -178,7 +178,7 @@ Still missing vs Nova / documented Telos Video limitations:
 - [ ] Audio delay and A/V sync; explicit AC3/DTS HDMI passthrough switch; equalizer.
 - [ ] libass / ASS styling engine; PGS `.sup` and VobSub positioning/scale; custom subtitle fonts folder; subtitles in black bars; subtitle delay for *embedded* tracks (today external files only).
 - [ ] IPv6 and long host names on video network shares/scan.
-- [ ] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
+- [x] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
 - [ ] Library browse by genre, year, duration, rating.
 - [ ] Forced display mode / HDMI refresh-rate switch for frame matching.
 
