@@ -692,7 +692,43 @@ private fun PlayerContent(
         )
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .androidx.compose.ui.focus.focusable()
+            .androidx.compose.ui.input.key.onKeyEvent { event ->
+                if (event.androidx.compose.ui.input.key.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
+                    val duration = player.duration.coerceAtLeast(1L)
+                    val audio = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+                    val maxVolume = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+                    val currentVolume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+                    when (event.androidx.compose.ui.input.key.key) {
+                        androidx.compose.ui.input.key.Key.Zero -> player.seekTo((duration * 0.0f).toLong())
+                        androidx.compose.ui.input.key.Key.One -> player.seekTo((duration * 0.1f).toLong())
+                        androidx.compose.ui.input.key.Key.Two -> player.seekTo((duration * 0.2f).toLong())
+                        androidx.compose.ui.input.key.Key.Three -> player.seekTo((duration * 0.3f).toLong())
+                        androidx.compose.ui.input.key.Key.Four -> player.seekTo((duration * 0.4f).toLong())
+                        androidx.compose.ui.input.key.Key.Five -> player.seekTo((duration * 0.5f).toLong())
+                        androidx.compose.ui.input.key.Key.Six -> player.seekTo((duration * 0.6f).toLong())
+                        androidx.compose.ui.input.key.Key.Seven -> player.seekTo((duration * 0.7f).toLong())
+                        androidx.compose.ui.input.key.Key.Eight -> player.seekTo((duration * 0.8f).toLong())
+                        androidx.compose.ui.input.key.Key.Nine -> player.seekTo((duration * 0.9f).toLong())
+                        androidx.compose.ui.input.key.Key.Z -> changeDelay(subDelay - 100L)
+                        androidx.compose.ui.input.key.Key.X -> changeDelay(subDelay + 100L)
+                        androidx.compose.ui.input.key.Key.A -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume - 1).coerceAtLeast(0), 0)
+                        androidx.compose.ui.input.key.Key.Pound -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume + 1).coerceAtMost(maxVolume), 0)
+                        androidx.compose.ui.input.key.Key.S -> { /* TODO Subtitle switch */ }
+                        androidx.compose.ui.input.key.Key.J -> { /* TODO Subtitle switch */ }
+                        androidx.compose.ui.input.key.Key.F -> playerView?.resizeMode = if (playerView?.resizeMode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        androidx.compose.ui.input.key.Key.O -> showMenu = !showMenu
+                        androidx.compose.ui.input.key.Key.Spacebar -> if (player.isPlaying) player.pause() else player.play()
+                        else -> return@onKeyEvent false
+                    }
+                    true
+                } else false
+            }
+    ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->

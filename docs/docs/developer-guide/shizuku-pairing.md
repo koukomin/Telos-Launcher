@@ -74,8 +74,8 @@ submodules. The managers are Apache-2.0; API/Rish is MIT; Telos changes remain G
    whose package name contains `settings`, including `com.oplus.wirelesssettings`) during the
    session. It accepts a standalone six-digit code (including a space between two groups of three),
    never digits combined from unrelated labels. Android 17 dialogs without a printed IP use mDNS
-   to find the pairing service. Wireless start reuses the last connect port when still open and
-   replaces a leftover `shizuku_server` instead of asking for a new pairing code.
+   to find the pairing service. Wireless start reuses the last connect port if it accepts a TLS or AUTH handshake, and
+   replaces a leftover `shizuku_server` instead of asking for a new pairing code. If classic AUTH is needed (no STLS), it uses `service.adb.tcp.port` or 5555. It queues mDNS resolutions correctly and waits ~20s for the binder.
 5. Pairing uses SPAKE2/TLS and the persisted software RSA identity, encrypted at rest with Android Keystore AES-GCM. The native binding has an
    explicit keep rule. Sockets have connect/read timeouts, and discovery stops on completion or
    cancellation. Discovered endpoints are restricted to addresses belonging to this device.

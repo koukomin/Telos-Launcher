@@ -144,10 +144,25 @@ internal fun attachGestures(
         }
     })
 
+    val scaleDetector = android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
+            val currentScale = view.scaleX
+            val newScale = (currentScale * detector.scaleFactor).coerceIn(0.25f, 4f)
+            view.scaleX = newScale
+            view.scaleY = newScale
+            // onHint("Zoom: ${(newScale * 100).toInt()}%")
+            return true
+        }
+    })
+
     view.setOnTouchListener { _, event ->
         if (event.actionMasked == MotionEvent.ACTION_DOWN) doubleTapped = false
-        detector.onTouchEvent(event)
-        var consumed = mode != 0 || longPressed || doubleTapped
+        scaleDetector.onTouchEvent(event)
+        if (!scaleDetector.isInProgress) {
+            detector.onTouchEvent(event)
+        }
+        if (event.pointerCount > 1) return@setOnTouchListener true
+        var consumed = mode != 0 || longPressed || doubleTapped || scaleDetector.isInProgress
         if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
             if (mode == 1) player.seekTo(seekTarget)
             if (longPressed) player.setPlaybackSpeed(userSpeed())
