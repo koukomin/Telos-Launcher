@@ -38,6 +38,7 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import de.mm20.launcher2.comms.media.video.ResumeStore
 import de.mm20.launcher2.comms.media.video.VideoItem
+import kotlin.collections.*
 import de.mm20.launcher2.comms.media.video.VideoMeta
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import de.mm20.launcher2.ui.R
@@ -90,7 +91,7 @@ internal object PosterTint {
     }
 }
 
-internal enum class HomeChip { Movies, Series, Other, Recent, Unwatched, Folders }
+internal enum class HomeChip { Movies, Series, Other, Recent, Unwatched, Folders, Year, Rating, Duration }
 
 /** A translucent gradient from [tint] at the top to nothing, behind a header. Animated unless animations are reduced. */
 @Composable
@@ -119,6 +120,15 @@ internal fun VideoHome(
     val context = LocalContext.current
     val recent = remember(all) { all.sortedByDescending { it.dateAddedSeconds }.take(60) }
     val unwatched = remember(all, libraryVersion.intValue) { all.filter { ResumeStore.progress(context, it.uri) < 0.02f } }
+    val sortedByYear = remember(movies, metas) {
+        movies.sortedBy { -(metas[metaKey(it)]?.year?.toIntOrNull() ?: it.year ?: 0) }
+    }
+    val sortedByRating = remember(movies, metas) {
+        movies.sortedBy { -(metas[metaKey(it)]?.rating?.toInt() ?: 0) }
+    }
+    val sortedByDuration = remember(all) {
+        all.sortedByDescending { it.durationMs }
+    }
     val chips = remember(movies, series, others, recent, unwatched, folders) {
         buildList {
             if (movies.isNotEmpty()) add(HomeChip.Movies)
@@ -127,6 +137,9 @@ internal fun VideoHome(
             if (recent.isNotEmpty()) add(HomeChip.Recent)
             if (unwatched.isNotEmpty()) add(HomeChip.Unwatched)
             if (folders.isNotEmpty()) add(HomeChip.Folders)
+            if (movies.isNotEmpty()) add(HomeChip.Year)
+            if (movies.isNotEmpty()) add(HomeChip.Rating)
+            if (all.isNotEmpty()) add(HomeChip.Duration)
         }
     }
     var selected by rememberSaveable { mutableStateOf<HomeChip?>(null) }
@@ -145,16 +158,17 @@ internal fun VideoHome(
                     colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     label = {
                         Text(
-                            stringResource(
-                                when (c) {
-                                    HomeChip.Movies -> I18nR.string.au_video_tab_movies
-                                    HomeChip.Series -> I18nR.string.au_video_tab_series
-                                    HomeChip.Other -> I18nR.string.au7_vidfolders_tab_other
-                                    HomeChip.Recent -> I18nR.string.au10_video_chip_recent
-                                    HomeChip.Unwatched -> I18nR.string.au10_video_chip_unwatched
-                                    HomeChip.Folders -> I18nR.string.au_video_tab_folders
-                                }
-                            )
+                            when (c) {
+                                HomeChip.Movies -> stringResource(I18nR.string.au_video_tab_movies)
+                                HomeChip.Series -> stringResource(I18nR.string.au_video_tab_series)
+                                HomeChip.Other -> stringResource(I18nR.string.au7_vidfolders_tab_other)
+                                HomeChip.Recent -> stringResource(I18nR.string.au10_video_chip_recent)
+                                HomeChip.Unwatched -> stringResource(I18nR.string.au10_video_chip_unwatched)
+                                HomeChip.Folders -> stringResource(I18nR.string.au_video_tab_folders)
+                                HomeChip.Year -> "Year"
+                                HomeChip.Rating -> "Rating"
+                                HomeChip.Duration -> "Duration"
+                            }
                         )
                     },
                 )
@@ -169,6 +183,9 @@ internal fun VideoHome(
                 HomeChip.Recent -> VideoList(recent) { openPlayer(context, recent, it) }
                 HomeChip.Unwatched -> VideoList(unwatched) { openPlayer(context, unwatched, it) }
                 HomeChip.Folders -> GroupList(folders, empty, onOpenGroup)
+                HomeChip.Year -> PosterGrid(sortedByYear, metas, empty, onOpenGroup)
+                HomeChip.Rating -> PosterGrid(sortedByRating, metas, empty, onOpenGroup)
+                HomeChip.Duration -> VideoList(sortedByDuration) { openPlayer(context, sortedByDuration, it) }
                 null -> LazyColumn(
                     contentPadding = PaddingValues(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp),

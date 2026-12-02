@@ -5,12 +5,15 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.ui.res.stringResource
+import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.view.View
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -623,7 +627,7 @@ private fun PlayerContent(
     // when the user turned it on, one is fetched from the sources (in their order)
     LaunchedEffect(currentFileName) {
         if (stremio && playbackRuntime?.first?.subtitleLanguages?.isEmpty() == true) return@LaunchedEffect
-        if (privateMode) return
+        if (privateMode) return@LaunchedEffect
         val item = player.currentMediaItem ?: return@LaunchedEffect
         val config = VideoServices.config()
         val query = SubtitleService.queryFor(context, item.localConfiguration?.uri, currentFileName,
@@ -722,33 +726,33 @@ private fun PlayerContent(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .androidx.compose.ui.focus.focusable()
-            .androidx.compose.ui.input.key.onKeyEvent { event ->
-                if (event.androidx.compose.ui.input.key.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
+            .focusable()
+            .onKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) {
                     val duration = player.duration.coerceAtLeast(1L)
                     val audio = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
                     val maxVolume = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
                     val currentVolume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
-                    when (event.androidx.compose.ui.input.key.key) {
-                        androidx.compose.ui.input.key.Key.Zero -> player.seekTo((duration * 0.0f).toLong())
-                        androidx.compose.ui.input.key.Key.One -> player.seekTo((duration * 0.1f).toLong())
-                        androidx.compose.ui.input.key.Key.Two -> player.seekTo((duration * 0.2f).toLong())
-                        androidx.compose.ui.input.key.Key.Three -> player.seekTo((duration * 0.3f).toLong())
-                        androidx.compose.ui.input.key.Key.Four -> player.seekTo((duration * 0.4f).toLong())
-                        androidx.compose.ui.input.key.Key.Five -> player.seekTo((duration * 0.5f).toLong())
-                        androidx.compose.ui.input.key.Key.Six -> player.seekTo((duration * 0.6f).toLong())
-                        androidx.compose.ui.input.key.Key.Seven -> player.seekTo((duration * 0.7f).toLong())
-                        androidx.compose.ui.input.key.Key.Eight -> player.seekTo((duration * 0.8f).toLong())
-                        androidx.compose.ui.input.key.Key.Nine -> player.seekTo((duration * 0.9f).toLong())
-                        androidx.compose.ui.input.key.Key.Z -> changeDelay(subDelay - 100L)
-                        androidx.compose.ui.input.key.Key.X -> changeDelay(subDelay + 100L)
-                        androidx.compose.ui.input.key.Key.A -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume - 1).coerceAtLeast(0), 0)
-                        androidx.compose.ui.input.key.Key.Pound -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume + 1).coerceAtMost(maxVolume), 0)
-                        androidx.compose.ui.input.key.Key.S -> { /* TODO Subtitle switch */ }
-                        androidx.compose.ui.input.key.Key.J -> { /* TODO Subtitle switch */ }
-                        androidx.compose.ui.input.key.Key.F -> playerView?.resizeMode = if (playerView?.resizeMode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        androidx.compose.ui.input.key.Key.O -> showMenu = !showMenu
-                        androidx.compose.ui.input.key.Key.Spacebar -> if (player.isPlaying) player.pause() else player.play()
+                    when (event.key) {
+                        Key.Zero -> player.seekTo((duration * 0.0f).toLong())
+                        Key.One -> player.seekTo((duration * 0.1f).toLong())
+                        Key.Two -> player.seekTo((duration * 0.2f).toLong())
+                        Key.Three -> player.seekTo((duration * 0.3f).toLong())
+                        Key.Four -> player.seekTo((duration * 0.4f).toLong())
+                        Key.Five -> player.seekTo((duration * 0.5f).toLong())
+                        Key.Six -> player.seekTo((duration * 0.6f).toLong())
+                        Key.Seven -> player.seekTo((duration * 0.7f).toLong())
+                        Key.Eight -> player.seekTo((duration * 0.8f).toLong())
+                        Key.Nine -> player.seekTo((duration * 0.9f).toLong())
+                        Key.Z -> changeDelay(subDelay - 100L)
+                        Key.X -> changeDelay(subDelay + 100L)
+                        Key.A -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume - 1).coerceAtLeast(0), 0)
+                        Key.Pound -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume + 1).coerceAtMost(maxVolume), 0)
+                        Key.S -> { /* TODO Subtitle switch */ }
+                        Key.J -> { /* TODO Subtitle switch */ }
+                        Key.F -> playerView?.resizeMode = if (playerView?.resizeMode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+                        Key.O -> showMenu = !showMenu
+                        Key.Spacebar -> if (player.isPlaying) player.pause() else player.play()
                         else -> return@onKeyEvent false
                     }
                     true
@@ -774,7 +778,8 @@ private fun PlayerContent(
                     setShowSubtitleButton(true)
                     setShowNextButton(true)
                     setShowPreviousButton(true)
-                    controllerAutoShow = false\n                    useController = false
+                    controllerAutoShow = false
+                    useController = false
                     controllerShowTimeoutMs = 2500
                     hideController()
                     setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
@@ -848,7 +853,7 @@ private fun PlayerContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         // Current time (placeholder for now, you need state)
-                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs)), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
                         
                         // Seekbar placeholder
                         Slider(
@@ -859,7 +864,7 @@ private fun PlayerContent(
                         )
                         
                         // Duration placeholder
-                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs)), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
                     }
                     
                     Row(
@@ -878,7 +883,7 @@ private fun PlayerContent(
                         }
                         Spacer(Modifier.weight(1f))
                         IconButton(onClick = { subtitleMenu = true }) {
-                            Icon(painterResource(BaseR.drawable.subtitles_24px), contentDescription = "Subtitles", tint = Color.White)
+                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Subtitles", tint = Color.White)
                         }
                         IconButton(onClick = { showMenu = true }) {
                             Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Settings", tint = Color.White)

@@ -179,7 +179,7 @@ Still missing vs Nova / documented Telos Video limitations:
 - [ ] libass / ASS styling engine; PGS `.sup` and VobSub positioning/scale; custom subtitle fonts folder; subtitles in black bars; subtitle delay for *embedded* tracks (today external files only).
 - [ ] IPv6 and long host names on video network shares/scan.
 - [x] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
-- [ ] Library browse by genre, year, duration, rating.
+- [x] Library browse by genre, year, duration, rating.
 - [x] Forced display mode / HDMI refresh-rate switch for frame matching.
 
 When a Nova-inspired item lands, update `readme.md`, `docs/docs/user-guide/telos/video/`, `THIRD_PARTY_NOTICES.md` (already lists Nova), and this checklist.

@@ -1,4 +1,9 @@
-import androidx.compose.material3.Slider\nimport androidx.compose.material3.SliderDefaults\npackage de.mm20.launcher2.ui.media.youtube
+package de.mm20.launcher2.ui.media.youtube
+
+import kotlin.ranges.*
+import kotlin.collections.*
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -9,6 +14,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -173,29 +179,30 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (!music && now?.mediaMetadata?.extras?.getBoolean("audioOnly") == false && controller != null) {
+            val ctrl = controller
+            if (!music && now?.mediaMetadata?.extras?.getBoolean("audioOnly") == false && ctrl != null) {
                 item(key = "youtube-player", span = { GridItemSpan(maxLineSpan) }) {
-                        val inPip by de.mm20.launcher2.ui.media.MediaPip.inPip.collectAsStateWithLifecycle()
+                    val inPip by de.mm20.launcher2.ui.media.MediaPip.inPip.collectAsStateWithLifecycle()
                     Box(modifier = Modifier
                                 .fillMaxWidth()
                                 .then(if (inPip) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9))
                                 .clip(RoundedCornerShape(if (inPip) 0.dp else 24.dp))) {
                         AndroidView(
-                            factory = { PlayerView(it).apply { player = controller; useController = false } },
-                            update = { it.player = controller; it.useController = false },
+                            factory = { PlayerView(it).apply { player = ctrl; useController = false } },
+                            update = { it.player = ctrl; it.useController = false },
                             onRelease = { it.player = null },
                             modifier = Modifier.fillMaxSize()
                         )
                         var controlsVisible by remember { mutableStateOf(false) }
-                        var isPlaying by remember { mutableStateOf(controller.isPlaying) }
-                        var currentPositionMs by remember { mutableLongStateOf(controller.currentPosition) }
-                        var durationMs by remember { mutableLongStateOf(controller.duration) }
+                        var isPlaying by remember { mutableStateOf(ctrl.isPlaying) }
+                        var currentPositionMs by remember { mutableLongStateOf(ctrl.currentPosition) }
+                        var durationMs by remember { mutableLongStateOf(ctrl.duration) }
                         
-                        LaunchedEffect(controller) {
+                        LaunchedEffect(ctrl) {
                             while(true) {
-                                isPlaying = controller.isPlaying
-                                currentPositionMs = controller.currentPosition.coerceAtLeast(0)
-                                durationMs = controller.duration.coerceAtLeast(0)
+                                isPlaying = ctrl.isPlaying
+                                currentPositionMs = ctrl.currentPosition.coerceAtLeast(0)
+                                durationMs = ctrl.duration.coerceAtLeast(0)
                                 kotlinx.coroutines.delay(200)
                             }
                         }
@@ -226,7 +233,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                                     Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     Slider(
                                         value = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
-                                        onValueChange = { fraction -> controller.seekTo((durationMs * fraction).toLong()) },
+                                        onValueChange = { fraction -> ctrl.seekTo((durationMs * fraction).toLong()) },
                                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                                         colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
                                     )
@@ -238,13 +245,13 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceEvenly
                                 ) {
-                                    IconButton(onClick = { controller.seekTo((controller.currentPosition - 10000).coerceAtLeast(0)) }) {
+                                    IconButton(onClick = { ctrl.seekTo((ctrl.currentPosition - 10000).coerceAtLeast(0)) }) {
                                         Icon(painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px), contentDescription = "Rewind", tint = Color.White)
                                     }
-                                    IconButton(onClick = { if (controller.isPlaying) controller.pause() else controller.play() }) {
+                                    IconButton(onClick = { if (ctrl.isPlaying) ctrl.pause() else ctrl.play() }) {
                                         Icon(painterResource(if (isPlaying) de.mm20.launcher2.base.R.drawable.pause_24px else de.mm20.launcher2.base.R.drawable.play_arrow_24px), contentDescription = "Play/Pause", tint = Color.White, modifier = Modifier.size(48.dp))
                                     }
-                                    IconButton(onClick = { controller.seekTo((controller.currentPosition + 10000).coerceAtMost(controller.duration)) }) {
+                                    IconButton(onClick = { ctrl.seekTo((ctrl.currentPosition + 10000).coerceAtMost(ctrl.duration)) }) {
                                         Icon(painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px), contentDescription = "Forward", tint = Color.White)
                                     }
                                 }

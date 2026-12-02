@@ -1,0 +1,1 @@
+Added library browsing and sorting by Year, Rating, and Duration in Telos Video, fixed YouTube player inline controls.
