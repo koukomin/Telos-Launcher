@@ -6,8 +6,9 @@
 
 ## 📍 Τρέχουσα Κατάσταση (Active State)
 
-- **Ημερομηνία/Ώρα**: `2026-11-24`
-- **Τρέχουσα Εργασία**: [Phase 23] Συγχώνευση PR #139 (EventCache imports & Upstream Sentinel alignment), bump έκδοσης σε `v1.46.07`, tagging και έναρξη release στο GitHub.
+- **Ημερομηνία/Ώρα**: `2026-12-02`
+- **Τρέχουσα Εργασία**: Open agent TODO στο `AGENTS.md`: Shizuku ADB leftovers (docs/PR/device/mDNS hunt) και Nova Video Player → Telos Video gaps (TV UI, TVDB/NFO, UPnP/Cast, libass/PGS, audio delay, κ.λπ.). Uncommitted ADB start fix στο working tree.
+- **Canonical list**: `AGENTS.md` → *Open agent TODO (mandatory)*.
 
 ---
 

@@ -403,8 +403,8 @@ object TelosShizukuHost {
     }
 
     private suspend fun waitBinder(): Boolean {
-        repeat(20) {
-            if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) return true
+        repeat(40) {
+            if (runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)) return true
             delay(500)
         }
         return false

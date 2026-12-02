@@ -25,6 +25,7 @@ import java.security.cert.X509Certificate
 import java.security.interfaces.RSAPublicKey
 import java.security.spec.RSAKeyGenParameterSpec
 import java.security.spec.RSAPublicKeySpec
+import javax.crypto.Cipher
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLSocket
@@ -229,6 +230,17 @@ internal class TelosAdbKey(context: Context) {
 
     val adbPublicKey: ByteArray = publicKey.adbEncoded(if (context.packageName.endsWith(".test")) "telos-pairing-test" else "telos")
 
+    /**
+     * Classic (non-TLS) ADB AUTH signature. Same PKCS#1 v1.5 SHA-1 padding as
+     * Shizuku-Next [moe.shizuku.manager.adb.AdbKey.sign].
+     */
+    fun sign(token: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance("RSA/ECB/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, privateKey)
+        cipher.update(ADB_AUTH_PADDING)
+        return cipher.doFinal(token)
+    }
+
     private val keyManager = object : X509ExtendedKeyManager() {
         override fun chooseClientAlias(keyTypes: Array<out String>, issuers: Array<out Principal>?, socket: Socket?) =
             if (keyTypes.contains("RSA")) "key" else null
@@ -257,6 +269,28 @@ internal class TelosAdbKey(context: Context) {
 
 private const val MODULUS_WORDS = 64
 private const val RSA_PUBKEY_SIZE = 524
+
+private val ADB_AUTH_PADDING = byteArrayOf(
+    0x00, 0x01, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0x00,
+    0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00,
+    0x04, 0x14,
+)
 
 private fun BigInteger.toAdbEncoded(): IntArray {
     val encoded = IntArray(MODULUS_WORDS)

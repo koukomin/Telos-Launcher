@@ -18,6 +18,7 @@ Start with the feature entry point and verification command from
 - UI or launcher changes: [UI design](#ui-design-rules-for-every-agent), [performance](#performance-memory-and-apk-size-rules), [translations](#translations), and [per-app password protection](#per-app--per-tab-password-protection).
 - Navigation or persistence: [restart and update continuity](#restart-and-update-continuity).
 - User-facing changes: [documentation](#documentation) and [README and Pages](#keeping-readme-docs-and-pages-up-to-date).
+- Open leftover work: [Open agent TODO](#open-agent-todo-mandatory).
 
 ## Working in this repository
 
@@ -132,7 +133,7 @@ Keep Python under `tools/` (and `docs/scripts/` / `.github/scripts/` for docs/CI
    - Pairing accessibility must include OEM Settings packages (`com.android.settings`, `com.oplus.wirelesssettings`, `com.android.tv.settings`, `com.coloros.settings`) via `packageNames` and `PairingCodeParser.hostsPairingDialog`. Matching only `com.android.settings` misses ColorOS wireless-debugging windows.
    - Automatic code reading runs only during an explicit pairing session. Greek/OEM pairing copy must match `PairingCodeParser.looksLikePairingDialog`.
    - A timed-out Shizuku UserService bind must clear the cached `Binding`. Reusing a latch whose `count` is still 1 after timeout loops Recents freeze with `UserService connection timed out` every few seconds.
-   - Wireless start may reuse the last connect port and kill a leftover `shizuku_server` before exec. TLS handshake failure is not a reason to wipe the saved identity; ask for pairing only when the device no longer trusts the key.
+   - Wireless start may reuse the last connect port and kill a leftover `shizuku_server` before exec. A TCP-open last port is not enough: handshake it, then fall back to `_adb-tls-connect._tcp` and classic `service.adb.tcp.port` / 5555 AUTH. Do not require the first ADB packet to be STLS (classic adbd sends AUTH). NsdManager resolves one service at a time (queue the rest). Prefer IPv4. TLS handshake failure is not a reason to wipe the saved identity; ask for pairing only when the device no longer trusts the key. Wait up to ~20s for the binder after the starter returns.
    - Store deletes downloaded APKs after install success, failure, or session commit (`StoreApkCleanup`). Leftover `store_downloads`, `store-handoff`, `apk-backups`, and `store-install-*.apk` older than 24 hours are swept on download start and install result. Do not keep APKs on disk after PackageInstaller has copied them into a session.
    - Applications (`telos_apps_app`) owns freeze, AppOps, per-app firewall and ART/dex. Register VirtualAppsApp, Store catalog, `ROUTE_APPS`, Recents alias, `TelosPages`. Rondo Apps icon uses Phone/Files disc + long shadow. Cyber-Tech HUD for profile filters. Work/Private/Clone tabs lock by default (`apps:work` / `apps:private` / `apps:clone`). Copy Personal freeze/AppOps/ART onto other profiles via `ProfilePolicyCopy`. Firewall rules stay in Network (`appId`); `AppDirectory.userIds` lists Work/clone users. `freezeTelosOwned` + `freezeRestoreTelosOwned` (default true) re-freeze packages thawed outside Telos Freeze; only `unfreeze(..., fromUser = true)` drops ownership. `freezeOnRecentsRemoval` is default true: last Recents swipe of a candidate or Telos-owned app freezes it (Shizuku/root).
    - App search matches the launcher-locale label, Greeklish, and the English/non-localized package label regardless of UI language. Rank as-typed exact/prefix/substring hits above Greeklish-only folds (`ResultScore.preferAsTyped`). Cache English aliases on `LauncherApp` at scan time, not per keystroke.
@@ -145,6 +146,43 @@ Keep Python under `tools/` (and `docs/scripts/` / `.github/scripts/` for docs/CI
    - Keep playlist cards compact (`125.dp` width, `90.dp` image height) and always format playlist/track thumbnail URLs (prepend `https:` for relative URLs, fallback for Liked Music/Videos).
    - Give the Mini Player an explicit Cyber-Tech neon line border (`BorderStroke(1.5.dp, TelosCyber.NeonGreen)`) so it stands out over dark backgrounds.
    - Maintain `bottom = 110.dp` content padding in `LazyVerticalGrid` so list items and titles are never covered by the floating mini player.
+
+10. **Open agent TODO (mandatory):** treat the lists below as unfinished work. Do not mark them done from docs. Re-implement Nova-inspired behaviour with Media3 / existing Telos Files and Trakt code; never copy Nova sources or binaries.
+
+### Open agent TODO (mandatory)
+
+Recorded 2026-12-02. Remove an item only after it ships in code, tests or docs, and Fastlane when `versionCode` changes.
+
+**Shizuku ADB start leftovers** (`TelosWirelessAdb`, `TelosAdbPairingDiscovery`, `TelosShizukuHost`):
+
+- [ ] Docs: `readme.md`, user-guide System/Shizuku, `docs/docs/developer-guide/shizuku-pairing.md` still say last port is reused when TCP is open. Document handshake, AUTH on classic TCP, queued mDNS, ~20s binder wait.
+- [ ] Commit, push, PR of the uncommitted ADB start fix (no merge/release unless asked).
+- [ ] Device test of Start on ColorOS/OnePlus with wireless debugging.
+- [ ] Protocol unit tests (STLS vs AUTH, stale last-port fallback).
+- [ ] Request `ACCESS_LOCAL_NETWORK` on Start (Android 17), not only on pairing.
+- [ ] Distinct `StartMethod.Usb` / `Tcp` / `Wireless` instead of one path.
+- [ ] Prefer `AdbClient`/`AdbStarter` from `:libs:shizuku-next` over a second protocol, or keep Telos identity and match Next: `WirelessPortHunt` until connected, `adb_wifi_enabled` observer, bind-check that the port is ours, own-interface IPs, `connectWithRetry`, API 34 `registerServiceInfoCallback`.
+- [ ] `WRITE_SECURE_SETTINGS` enable of wireless debugging is best-effort today (`Settings.Global.putInt` usually fails).
+
+**Nova Video Player → Telos Video not ported** (inspiration only; Apache-2.0; Media3, no code copy). Already in Telos: movies/series/folders library, continue watching, Wikipedia/TMDB posters, Telos Files network play (SMB/FTP/SFTP/WebDAV), OpenSubtitles/Podnapisi search, Trakt scrobble, gestures, tracks, PiP, torrents, subtitle delay/size/colour for external files.
+
+Still missing vs Nova / documented Telos Video limitations:
+
+- [ ] Android TV / Leanback UI, D-pad and colour-key player shortcuts, Google TV Watch Next / Continue Watching cards.
+- [ ] MPlayer-style keys: 0–9 seek, Z/X subtitle delay, A/# audio, S/J subtitles, F format, O overlay.
+- [ ] TheTVDB scrape for series (Telos is TMDB/Wikipedia only).
+- [ ] NFO sidecars and local artwork (`poster.jpg`, `fanart.jpg`, `seasonNN-poster.jpg`).
+- [ ] UPnP / DLNA browse, Chromecast, offline downloads.
+- [ ] USB library restore on `ACTION_MEDIA_SCANNER_FINISHED`; scheduled network-folder rescan; auto-scrape durations/thumbnails on network videos.
+- [ ] Multi-device network resume; private mode that stops writing playback history.
+- [ ] Audio delay and A/V sync; explicit AC3/DTS HDMI passthrough switch; equalizer.
+- [ ] libass / ASS styling engine; PGS `.sup` and VobSub positioning/scale; custom subtitle fonts folder; subtitles in black bars; subtitle delay for *embedded* tracks (today external files only).
+- [ ] IPv6 and long host names on video network shares/scan.
+- [ ] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
+- [ ] Library browse by genre, year, duration, rating.
+- [ ] Forced display mode / HDMI refresh-rate switch for frame matching.
+
+When a Nova-inspired item lands, update `readme.md`, `docs/docs/user-guide/telos/video/`, `THIRD_PARTY_NOTICES.md` (already lists Nova), and this checklist.
 
 ## Documentation
 

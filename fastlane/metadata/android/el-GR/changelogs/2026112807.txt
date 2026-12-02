@@ -1,1 +1,2 @@
 Ανασχεδιασμός Telos SMS σε στυλ Google Messages, πλήρεις μεταφράσεις για όλες τις virtual εφαρμογές σε 47 γλώσσες, rondo εικονίδιο Εφαρμογών.
+Διόρθωση εκκίνησης ενσωματωμένου Shizuku μέσω wireless/USB ADB: handshake στο τελευταίο port, AUTH στο κλασικό TCP, ουρά mDNS, μεγαλύτερη αναμονή binder.

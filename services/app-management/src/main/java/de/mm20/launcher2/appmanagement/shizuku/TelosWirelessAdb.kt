@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * ADB TLS transport; protocol reviewed against Shizuku-Next (Apache-2.0).
+ * ADB TLS/AUTH transport; protocol reviewed against Shizuku-Next (Apache-2.0).
  */
 package de.mm20.launcher2.appmanagement.shizuku
 
 import android.content.Context
 import android.os.Build
+import android.provider.Settings
+import android.util.Log
 import androidx.annotation.RequiresApi
 import java.io.Closeable
 import java.io.DataInputStream
@@ -13,46 +15,104 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLSocket
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 internal object TelosWirelessAdb {
+    private const val TAG = "TelosWirelessAdb"
+
     suspend fun start(context: Context, command: String): Result<String> = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT < 30) return@withContext Result.failure(
             IllegalStateException("Wireless pairing requires Android 11; use computer ADB or root"),
         )
-        val endpoint = discover(context) ?: return@withContext Result.failure(
-            IllegalStateException("Wireless ADB connection service not found; enable Wireless debugging"),
-        )
-        runCatching {
-            Connection(endpoint.first, endpoint.second, TelosAdbKey(context)).use { client ->
-                client.connect()
-                val restart = "killall shizuku_server >/dev/null 2>&1; $command"
-                val output = client.shell(restart)
-                TelosShizukuHost.saveLastPort(context, endpoint.second)
-                output
-            }
-        }.recoverCatching { error ->
-            val message = error.message.orEmpty()
-            if (message.contains("authentication failed", ignoreCase = true)) {
-                throw IllegalStateException(
-                    "Wireless ADB key is not trusted on this network. Pair once more, then Start server. Pairing is not needed on every Wi-Fi join.",
-                )
-            }
-            throw error
+        enableWirelessDebuggingBestEffort(context)
+        val key = TelosAdbKey(context)
+        val failedPorts = linkedSetOf<Int>()
+        val errors = StringBuilder()
+        val hosts = rememberedHosts()
+        val last = TelosShizukuHost.lastPort(context)
+
+        suspend fun runOn(host: String, port: Int): Result<String>? {
+            if (port !in 1..65535 || port in failedPorts) return null
+            if (!tcpOpen(host, port)) return null
+            return runCatching {
+                Connection(host, port, key).use { client ->
+                    client.connect()
+                    val restart = "killall shizuku_server >/dev/null 2>&1; $command"
+                    val output = client.shell(restart)
+                    TelosShizukuHost.saveLastPort(context, port)
+                    output
+                }
+            }.fold(
+                onSuccess = { Result.success(it) },
+                onFailure = { error ->
+                    failedPorts += port
+                    val mapped = mapConnectError(error)
+                    Log.w(TAG, "ADB $host:$port failed: ${mapped.message}")
+                    errors.appendLine("${host}:${port}: ${mapped.message}")
+                    Result.failure(mapped)
+                },
+            )
         }
+
+        if (last in 1..65535) {
+            for (host in hosts) {
+                val ok = runOn(host, last)
+                if (ok?.isSuccess == true) return@withContext ok
+            }
+        }
+        for (port in classicTcpPorts()) {
+            for (host in hosts) {
+                val ok = runOn(host, port)
+                if (ok?.isSuccess == true) return@withContext ok
+            }
+        }
+
+        repeat(3) { round ->
+            val endpoint = discoverMdns(context, failedPorts) ?: return@repeat
+            val ok = runOn(endpoint.first, endpoint.second)
+            if (ok?.isSuccess == true) return@withContext ok
+            delay(400L * (round + 1))
+        }
+
+        val lastError = errors.toString().trim()
+        Result.failure(
+            IllegalStateException(
+                lastError.ifBlank {
+                    "Wireless ADB connection service not found; enable Wireless debugging, pair once, then Start server"
+                },
+            ),
+        )
     }
 
     /** Shell UID can write `adb_wifi_enabled` while the connect service is still up. */
     suspend fun disableWirelessDebugging(context: Context): Boolean = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT < 30) return@withContext false
-        val endpoint = discover(context) ?: return@withContext false
+        val last = TelosShizukuHost.lastPort(context)
+        val hosts = rememberedHosts()
+        val key = TelosAdbKey(context)
+        if (last in 1..65535) {
+            for (host in hosts) {
+                if (!tcpOpen(host, last)) continue
+                val ok = runCatching {
+                    Connection(host, last, key).use { client ->
+                        client.connect()
+                        client.shell("settings put global adb_wifi_enabled 0")
+                    }
+                    true
+                }.getOrDefault(false)
+                if (ok) return@withContext true
+            }
+        }
+        val endpoint = discoverMdns(context, emptySet()) ?: return@withContext false
         runCatching {
-            Connection(endpoint.first, endpoint.second, TelosAdbKey(context)).use { client ->
+            Connection(endpoint.first, endpoint.second, key).use { client ->
                 client.connect()
                 client.shell("settings put global adb_wifi_enabled 0")
             }
@@ -60,18 +120,43 @@ internal object TelosWirelessAdb {
         }.getOrDefault(false)
     }
 
-    @RequiresApi(30)
-    private suspend fun discover(context: Context): Pair<String, Int>? {
-        val last = TelosShizukuHost.lastPort(context)
-        if (last in 1..65535) {
-            for (host in rememberedHosts()) {
-                if (tcpOpen(host, last)) return host to last
-            }
+    private fun enableWirelessDebuggingBestEffort(context: Context) {
+        runCatching {
+            Settings.Global.putInt(context.contentResolver, "adb_wifi_enabled", 1)
         }
-        return withTimeoutOrNull(12_000L) {
+    }
+
+    private fun classicTcpPorts(): List<Int> {
+        val named = runCatching {
+            val clazz = Class.forName("android.os.SystemProperties")
+            val get = clazz.getMethod("get", String::class.java, String::class.java)
+            (get.invoke(null, "service.adb.tcp.port", "") as? String)?.toIntOrNull()
+        }.getOrNull()
+        return listOfNotNull(named?.takeIf { it in 1..65535 }, 5555).distinct()
+    }
+
+    private fun mapConnectError(error: Throwable): Throwable {
+        val text = generateSequence(error) { it.cause }.joinToString(" ") { it.message.orEmpty() }
+        if (
+            text.contains("CERTIFICATE_UNKNOWN", ignoreCase = true) ||
+            text.contains("SSLV3_ALERT", ignoreCase = true) ||
+            text.contains("authentication failed", ignoreCase = true)
+        ) {
+            return IllegalStateException(
+                "Wireless ADB key is not trusted on this network. Pair once more, then Start server. Pairing is not needed on every Wi-Fi join.",
+                error,
+            )
+        }
+        return if (error is IllegalStateException) error else IllegalStateException(error.message ?: error.javaClass.simpleName, error)
+    }
+
+    @RequiresApi(30)
+    private suspend fun discoverMdns(context: Context, exclude: Set<Int>): Pair<String, Int>? {
+        return withTimeoutOrNull(15_000L) {
             suspendCancellableCoroutine { cont ->
                 lateinit var discovery: TelosAdbPairingDiscovery
                 discovery = TelosAdbPairingDiscovery(context, "_adb-tls-connect._tcp") { host, port ->
+                    if (port in exclude) return@TelosAdbPairingDiscovery
                     if (cont.isActive) {
                         discovery.stop()
                         cont.resume(host to port)
@@ -89,7 +174,7 @@ internal object TelosWirelessAdb {
             java.net.NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().forEach { nic ->
                 nic.inetAddresses.toList().forEach { address ->
                     if (address is java.net.Inet4Address && (address.isSiteLocalAddress || address.isLoopbackAddress)) {
-                        hosts += address.hostAddress
+                        address.hostAddress?.let { hosts += it }
                     }
                 }
             }
@@ -104,7 +189,7 @@ internal object TelosWirelessAdb {
         }
     }.getOrDefault(false)
 
-    /** TLS only: the certificate is the same persisted identity used for SPAKE2 pairing. */
+    /** TLS or classic AUTH; certificate is the same persisted identity used for SPAKE2 pairing. */
     @RequiresApi(30)
     private class Connection(private val host: String, private val port: Int, private val key: TelosAdbKey) : Closeable {
         private val socket = Socket()
@@ -120,25 +205,47 @@ internal object TelosWirelessAdb {
             input = DataInputStream(socket.getInputStream())
             output = DataOutputStream(socket.getOutputStream())
             write(CNXN, 0x01000000, 4096, "host::\u0000".toByteArray())
-            check(read().command == STLS) { "Wireless ADB requires a paired TLS endpoint" }
-            write(STLS, 0x01000000, 0)
-            val secured = (key.sslContext.socketFactory.createSocket(socket, host, port, true) as SSLSocket)
-            tls = secured
-            secured.soTimeout = 15_000
-            secured.startHandshake()
-            input = DataInputStream(secured.inputStream)
-            output = DataOutputStream(secured.outputStream)
-            check(read().command == CNXN) { "Wireless ADB authentication failed" }
+            var message = read()
+            if (message.command == STLS) {
+                write(STLS, 0x01000000, 0)
+                val secured = (key.sslContext.socketFactory.createSocket(socket, host, port, true) as SSLSocket)
+                tls = secured
+                secured.soTimeout = 15_000
+                try {
+                    secured.startHandshake()
+                } catch (error: SSLException) {
+                    throw error
+                }
+                input = DataInputStream(secured.inputStream)
+                output = DataOutputStream(secured.outputStream)
+                message = read()
+            }
+            if (message.command == AUTH) {
+                check(message.arg0 == AUTH_TOKEN) { "Wireless ADB authentication failed" }
+                write(AUTH, AUTH_SIGNATURE, 0, key.sign(message.bytes))
+                message = read()
+                if (message.command != CNXN) {
+                    write(AUTH, AUTH_RSAPUBLICKEY, 0, key.adbPublicKey)
+                    message = read()
+                }
+            }
+            check(message.command == CNXN) { "Wireless ADB authentication failed" }
         }
 
         fun shell(command: String): String {
             write(OPEN, 1, 0, "shell:$command\u0000".toByteArray())
             val first = read()
-            check(first.command == OKAY) { "ADB rejected the starter command" }
+            when (first.command) {
+                CLSE -> {
+                    write(CLSE, 1, first.arg0)
+                    error("ADB rejected the starter command")
+                }
+                OKAY -> Unit
+                else -> error("ADB rejected the starter command")
+            }
             val result = java.io.ByteArrayOutputStream()
             while (true) {
                 val message = read()
-                check(message.arg1 == 1) { "Unexpected ADB stream" }
                 when (message.command) {
                     WRTE -> {
                         val count = minOf(message.bytes.size, 64 * 1024 - result.size())
@@ -189,4 +296,8 @@ internal object TelosWirelessAdb {
     private const val OKAY = 0x59414b4f
     private const val WRTE = 0x45545257
     private const val CLSE = 0x45534c43
+    private const val AUTH = 0x48545541
+    private const val AUTH_TOKEN = 1
+    private const val AUTH_SIGNATURE = 2
+    private const val AUTH_RSAPUBLICKEY = 3
 }

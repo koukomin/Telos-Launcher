@@ -1,1 +1,2 @@
 Google Messages style chat redesign for Telos SMS, complete translations for all virtual apps across 47 locales, rondo icon for Applications.
+Fix built-in Shizuku start over wireless/USB ADB: handshake the last port, AUTH on classic TCP, queued mDNS, longer binder wait.
