@@ -174,13 +174,13 @@ Still missing vs Nova / documented Telos Video limitations:
 - [ ] NFO sidecars and local artwork (`poster.jpg`, `fanart.jpg`, `seasonNN-poster.jpg`).
 - [ ] UPnP / DLNA browse, Chromecast, offline downloads.
 - [ ] USB library restore on `ACTION_MEDIA_SCANNER_FINISHED`; scheduled network-folder rescan; auto-scrape durations/thumbnails on network videos.
-- [ ] Multi-device network resume; private mode that stops writing playback history.
+- [ ] Multi-device network resume; [x] private mode that stops writing playback history.
 - [ ] Audio delay and A/V sync; explicit AC3/DTS HDMI passthrough switch; equalizer.
 - [ ] libass / ASS styling engine; PGS `.sup` and VobSub positioning/scale; custom subtitle fonts folder; subtitles in black bars; subtitle delay for *embedded* tracks (today external files only).
 - [ ] IPv6 and long host names on video network shares/scan.
 - [x] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
 - [ ] Library browse by genre, year, duration, rating.
-- [ ] Forced display mode / HDMI refresh-rate switch for frame matching.
+- [x] Forced display mode / HDMI refresh-rate switch for frame matching.
 
 When a Nova-inspired item lands, update `readme.md`, `docs/docs/user-guide/telos/video/`, `THIRD_PARTY_NOTICES.md` (already lists Nova), and this checklist.
 

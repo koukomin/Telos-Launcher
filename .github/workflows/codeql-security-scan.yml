@@ -71,7 +71,7 @@ jobs:
         run: |
           bash gradlew :app:app:compileDefaultDebugSources --no-daemon --no-build-cache --no-configuration-cache \
             --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process \
-            '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
+            '-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -Pkotlin.incremental=false
 
       - name: Perform CodeQL Analysis

@@ -177,6 +177,7 @@ object ResumeStore {
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun save(context: Context, uri: Uri, positionMs: Long, durationMs: Long) {
+        if (VideoPrefs.privateMode(context)) return
         if (de.mm20.launcher2.base.ProcessInfo.isolatedPlayer) {
             // the main process owns the stored positions
             PlayerBridge.send(context, PlayerBridge.ACTION_RESUME) {
@@ -194,6 +195,7 @@ object ResumeStore {
 
     /** Marks a video as seen (also when it was never started) */
     fun markWatched(context: Context, uri: Uri, durationMs: Long) {
+        if (VideoPrefs.privateMode(context)) return
         val d = durationMs.takeIf { it > 0 } ?: 1L
         prefs(context).edit().putLong("p:$uri", d).putLong("d:$uri", d).putLong("t:$uri", System.currentTimeMillis()).apply()
     }

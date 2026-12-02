@@ -173,6 +173,7 @@ private fun PlayerContent(
     externalSubtitles: List<ExternalSubtitle> = emptyList(),
 ) {
     val context = LocalContext.current
+    var privateMode by remember { mutableStateOf(VideoPrefs.privateMode(context)) }
     val uris = media.uris
     val titles = media.titles
     val startIndex = media.startIndex
@@ -308,6 +309,7 @@ private fun PlayerContent(
     // last Trakt action and the item it was about, so a stop is not sent twice
     val traktState = remember { arrayOfNulls<Any>(2) }
     fun scrobble(action: String, finished: Boolean = false, forItem: MediaItem? = null) {
+        if (privateMode) return
         val item = forItem ?: player.currentMediaItem ?: return
         if (action == "stop" && traktState[0] == "stop" && traktState[1] == item.mediaId) return
         val duration = player.duration
@@ -351,6 +353,7 @@ private fun PlayerContent(
     var watchedTimeMs by remember(player) { mutableStateOf(stremioIntent?.getLongExtra("stremio_watched_ms", 0L)?.coerceAtLeast(0L) ?: 0L) }
 
     fun saveProgress(force: Boolean = true, ended: Boolean = false) {
+        if (privateMode) return
         val item = player.currentMediaItem ?: return
         val now = android.os.SystemClock.elapsedRealtime()
         if (watchWasPlaying) watchedTimeMs += ((now - watchSampleAt).coerceIn(0, 15_000) * player.playbackParameters.speed).toLong()
@@ -620,6 +623,7 @@ private fun PlayerContent(
     // when the user turned it on, one is fetched from the sources (in their order)
     LaunchedEffect(currentFileName) {
         if (stremio && playbackRuntime?.first?.subtitleLanguages?.isEmpty() == true) return@LaunchedEffect
+        if (privateMode) return
         val item = player.currentMediaItem ?: return@LaunchedEffect
         val config = VideoServices.config()
         val query = SubtitleService.queryFor(context, item.localConfiguration?.uri, currentFileName,
@@ -701,6 +705,8 @@ private fun PlayerContent(
             subStyle = subStyle,
             onSubStyle = { subStyle = it; VideoPrefs.setSubtitleStyle(context, it) },
             matchFps = matchFps,
+            privateMode = privateMode,
+            onPrivateMode = { privateMode = it; VideoPrefs.setPrivateMode(context, it) },
             onMatchFps = {
                 matchFps = it
                 VideoPrefs.setMatchFrameRate(context, it)

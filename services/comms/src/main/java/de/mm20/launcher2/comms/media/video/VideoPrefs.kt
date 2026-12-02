@@ -93,6 +93,9 @@ object VideoPrefs {
 
     fun matchFrameRate(context: Context): Boolean = read(context).optBoolean("matchFps", true)
     fun setMatchFrameRate(context: Context, on: Boolean) = write(context) { put("matchFps", on) }
+n    fun privateMode(context: Context): Boolean = read(context).optBoolean("privateMode", false)
+    fun setPrivateMode(context: Context, on: Boolean) = write(context) { put("privateMode", on) }
+
 
     /** Continue music or radio after a video that paused it (off by default) */
     fun resumeAfterVideo(context: Context): Boolean = read(context).optBoolean("resumeAfterVideo", false)

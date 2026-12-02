@@ -195,6 +195,8 @@ internal fun PlaybackMenu(
     subStyle: de.mm20.launcher2.comms.media.video.VideoPrefs.SubtitleStyle,
     onSubStyle: (de.mm20.launcher2.comms.media.video.VideoPrefs.SubtitleStyle) -> Unit,
     matchFps: Boolean,
+    privateMode: Boolean,
+    onPrivateMode: (Boolean) -> Unit,
     onMatchFps: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -255,6 +257,13 @@ internal fun PlaybackMenu(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                     Text(stringResource(I18nR.string.vn_match_frame_rate), modifier = Modifier.weight(1f))
                     Switch(checked = matchFps, onCheckedChange = onMatchFps)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(stringResource(I18nR.string.apps_profile_private), modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = privateMode,
+                        onCheckedChange = onPrivateMode
+                    )
                 }
                 var pipOnLeave by remember {
                     mutableStateOf(
