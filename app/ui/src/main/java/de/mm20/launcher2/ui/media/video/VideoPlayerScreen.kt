@@ -658,6 +658,26 @@ private fun PlayerContent(
     var gestureBrightness by remember { mutableStateOf<Float?>(null) }
     var gestureVolume by remember { mutableStateOf<Float?>(null) }
     var speed by remember { mutableStateOf(1f) }
+    var currentPositionMs by remember { mutableLongStateOf(0L) }
+    var durationMs by remember { mutableLongStateOf(0L) }
+    var isPlaying by remember { mutableStateOf(false) }
+
+    LaunchedEffect(player) {
+        while (true) {
+            isPlaying = player.isPlaying
+            currentPositionMs = player.currentPosition.coerceAtLeast(0L)
+            durationMs = player.duration.coerceAtLeast(0L)
+            kotlinx.coroutines.delay(200)
+        }
+    }
+    
+    fun formatTime(ms: Long): String {
+        val totalSecs = ms / 1000
+        val h = totalSecs / 3600
+        val m = (totalSecs % 3600) / 60
+        val s = totalSecs % 60
+        return if (h > 0) String.format("%d:%02d:%02d", h, m, s) else String.format("%02d:%02d", m, s)
+    }
     var sleepMinutes by remember { mutableStateOf(0) }
     var showMenu by remember { mutableStateOf(false) }
     LaunchedEffect(sleepMinutes) {
@@ -748,7 +768,7 @@ private fun PlayerContent(
                     setShowSubtitleButton(true)
                     setShowNextButton(true)
                     setShowPreviousButton(true)
-                    controllerAutoShow = false
+                    controllerAutoShow = false\n                    useController = false
                     controllerShowTimeoutMs = 2500
                     hideController()
                     setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
@@ -784,6 +804,84 @@ private fun PlayerContent(
                 }
             },
         )
+        if (controlsVisible && !inPictureInPicture) {
+            Box(Modifier.fillMaxSize()) {
+                // Top Bar (Nova Style)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha=0.7f), Color.Transparent)))
+                        .padding(horizontal = 16.dp, vertical = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onClose) {
+                        Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = "Back", tint = Color.White)
+                    }
+                    Text(
+                        text = currentFileName,
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                    )
+                }
+                
+                // Bottom Bar (Nova Style)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha=0.8f))))
+                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        // Current time (placeholder for now, you need state)
+                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs)), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                        
+                        // Seekbar placeholder
+                        Slider(
+                            value = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
+                            onValueChange = { fraction -> player.seekTo((durationMs * fraction).toLong()) },
+                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                        )
+                        
+                        // Duration placeholder
+                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs)), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        IconButton(onClick = { player.seekTo((player.currentPosition - 10000).coerceAtLeast(0)) }) {
+                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Rewind", tint = Color.White)
+                        }
+                        IconButton(onClick = { if (player.isPlaying) player.pause() else player.play() }) {
+                            Icon(painterResource(if (player.isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px), contentDescription = "Play/Pause", tint = Color.White, modifier = Modifier.size(48.dp))
+                        }
+                        IconButton(onClick = { player.seekTo((player.currentPosition + 10000).coerceAtMost(player.duration)) }) {
+                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Forward", tint = Color.White)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        IconButton(onClick = { subtitleMenu = true }) {
+                            Icon(painterResource(BaseR.drawable.subtitles_24px), contentDescription = "Subtitles", tint = Color.White)
+                        }
+                        IconButton(onClick = { showMenu = true }) {
+                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Settings", tint = Color.White)
+                        }
+                    }
+                }
+            }
+        }
+        
         PlayerLevelControls(
             visible = (controlsVisible || levelsActive) && !inPictureInPicture,
             window = context.findActivity()?.window,
