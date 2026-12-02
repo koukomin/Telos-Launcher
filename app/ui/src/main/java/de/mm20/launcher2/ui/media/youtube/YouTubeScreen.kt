@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.media.youtube
+import androidx.compose.material3.Slider\nimport androidx.compose.material3.SliderDefaults\npackage de.mm20.launcher2.ui.media.youtube
 
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -176,15 +176,81 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             if (!music && now?.mediaMetadata?.extras?.getBoolean("audioOnly") == false && controller != null) {
                 item(key = "youtube-player", span = { GridItemSpan(maxLineSpan) }) {
                         val inPip by de.mm20.launcher2.ui.media.MediaPip.inPip.collectAsStateWithLifecycle()
-                        AndroidView(
-                            factory = { PlayerView(it).apply { player = controller; useController = !inPip } },
-                            update = { it.player = controller; it.useController = !inPip },
-                            onRelease = { it.player = null },
-                            modifier = Modifier
+                    Box(modifier = Modifier
                                 .fillMaxWidth()
                                 .then(if (inPip) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9))
-                                .clip(RoundedCornerShape(if (inPip) 0.dp else 24.dp))
+                                .clip(RoundedCornerShape(if (inPip) 0.dp else 24.dp))) {
+                        AndroidView(
+                            factory = { PlayerView(it).apply { player = controller; useController = false } },
+                            update = { it.player = controller; it.useController = false },
+                            onRelease = { it.player = null },
+                            modifier = Modifier.fillMaxSize()
                         )
+                        var controlsVisible by remember { mutableStateOf(false) }
+                        var isPlaying by remember { mutableStateOf(controller.isPlaying) }
+                        var currentPositionMs by remember { mutableLongStateOf(controller.currentPosition) }
+                        var durationMs by remember { mutableLongStateOf(controller.duration) }
+                        
+                        LaunchedEffect(controller) {
+                            while(true) {
+                                isPlaying = controller.isPlaying
+                                currentPositionMs = controller.currentPosition.coerceAtLeast(0)
+                                durationMs = controller.duration.coerceAtLeast(0)
+                                kotlinx.coroutines.delay(200)
+                            }
+                        }
+                        
+                        fun formatTime(ms: Long): String {
+                            val totalSecs = ms / 1000
+                            val h = totalSecs / 3600
+                            val m = (totalSecs % 3600) / 60
+                            val s = totalSecs % 60
+                            return if (h > 0) String.format("%d:%02d:%02d", h, m, s) else String.format("%02d:%02d", m, s)
+                        }
+                        
+                        Box(Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible })
+                        
+                        if (controlsVisible && !inPip) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.BottomCenter)
+                                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha=0.8f))))
+                                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                                    Slider(
+                                        value = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
+                                        onValueChange = { fraction -> controller.seekTo((durationMs * fraction).toLong()) },
+                                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                                        colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                                    )
+                                    Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                                }
+                                
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    IconButton(onClick = { controller.seekTo((controller.currentPosition - 10000).coerceAtLeast(0)) }) {
+                                        Icon(painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px), contentDescription = "Rewind", tint = Color.White)
+                                    }
+                                    IconButton(onClick = { if (controller.isPlaying) controller.pause() else controller.play() }) {
+                                        Icon(painterResource(if (isPlaying) de.mm20.launcher2.base.R.drawable.pause_24px else de.mm20.launcher2.base.R.drawable.play_arrow_24px), contentDescription = "Play/Pause", tint = Color.White, modifier = Modifier.size(48.dp))
+                                    }
+                                    IconButton(onClick = { controller.seekTo((controller.currentPosition + 10000).coerceAtMost(controller.duration)) }) {
+                                        Icon(painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px), contentDescription = "Forward", tint = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                     }
 
