@@ -60,18 +60,11 @@ class NetworkScannerClient {
             1883 to "MQTT",
             3000 to "WEB-APP",
             8000 to "HTTP-DEV",
+            8008 to "Chromecast",
+            32400 to "Plex",
+            5353 to "mDNS",
+            631 to "IPP Printer",
         )
-
-        fun isLanAddress(target: String): Boolean {
-            val ip = target.trim()
-            if (ip == "localhost" || ip == "127.0.0.1" || ip.endsWith(".local")) return true
-            if (ip.startsWith("192.168.") || ip.startsWith("10.")) return true
-            if (ip.startsWith("172.")) {
-                val second = ip.split(".").getOrNull(1)?.toIntOrNull() ?: 0
-                if (second in 16..31) return true
-            }
-            return false
-        }
 
         fun resolveVendor(mac: String?): String? {
             if (mac.isNullOrBlank()) return null
@@ -91,6 +84,35 @@ class NetworkScannerClient {
                 else -> null
             }
         }
+
+        fun deviceCategory(host: DiscoveredHost): String {
+            if (host.isGateway) return "Router / Gateway 🌐"
+            val ports = host.openPorts
+            val vendor = java.lang.String(host.vendor ?: "").toLowerCase(java.util.Locale.ROOT).toString()
+            val name = java.lang.String(host.hostname).toLowerCase(java.util.Locale.ROOT).toString()
+            return when {
+                ports.contains(8008) || ports.contains(32400) || name.indexOf("tv") >= 0 || name.indexOf("chromecast") >= 0 || name.indexOf("roku") >= 0 || vendor.indexOf("lg") >= 0 || vendor.indexOf("sony") >= 0 -> "TV & Media 📺"
+                ports.contains(631) || name.indexOf("printer") >= 0 || vendor.indexOf("epson") >= 0 || vendor.indexOf("hp") >= 0 || vendor.indexOf("canon") >= 0 || vendor.indexOf("brother") >= 0 -> "Printer 🖨️"
+                ports.contains(445) || ports.contains(2049) || name.indexOf("nas") >= 0 || vendor.indexOf("synology") >= 0 || vendor.indexOf("qnap") >= 0 -> "NAS / Storage 💾"
+                ports.contains(1883) || vendor.indexOf("espressif") >= 0 || vendor.indexOf("shelly") >= 0 || vendor.indexOf("sonoff") >= 0 -> "Smart Home / IoT 💡"
+                vendor.indexOf("apple") >= 0 || vendor.indexOf("samsung") >= 0 || vendor.indexOf("xiaomi") >= 0 || name.indexOf("pixel") >= 0 -> "Mobile Device 📱"
+                ports.contains(22) || ports.contains(3389) || vendor.indexOf("intel") >= 0 || vendor.indexOf("dell") >= 0 || vendor.indexOf("lenovo") >= 0 -> "PC / Server 💻"
+                else -> "Network Device 🔌"
+            }
+        }
+
+        fun isLanAddress(target: String): Boolean {
+            val ip = target.trim()
+            if (ip == "localhost" || ip == "127.0.0.1" || ip.endsWith(".local")) return true
+            if (ip.startsWith("192.168.") || ip.startsWith("10.")) return true
+            if (ip.startsWith("172.")) {
+                val second = ip.split(".").getOrNull(1)?.toIntOrNull() ?: 0
+                if (second in 16..31) return true
+            }
+            return false
+        }
+
+
     }
 
     /**
