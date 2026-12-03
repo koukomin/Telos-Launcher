@@ -401,12 +401,15 @@ internal object PrivilegedWifiStore {
             "/data/vendor/wifi/wpa_supplicant.conf",
             "/data/misc/wifi/p2p_supplicant.conf",
         )
-        val fileOutputs = files.mapNotNull { PrivilegedShell.run("cat $it 2>/dev/null")?.output?.takeIf { out -> out.isNotBlank() } } +
-            listOfNotNull(PrivilegedShell.run("cat /data/misc_ce/*/wifi/WifiConfigStore.xml /data/misc_ce/*/apexdata/com.android.wifi/WifiConfigStore.xml /data/misc_de/*/apexdata/com.android.wifi/WifiConfigStore.xml 2>/dev/null")?.output?.takeIf { it.isNotBlank() })
+        val fileOutputs = files.mapNotNull { f: String ->
+            de.mm20.launcher2.ktx.TelosShellEngine.execResult("cat $f 2>/dev/null", timeoutMs = 5000L).stdout.takeIf { it.isNotBlank() }
+        } + listOfNotNull(
+            de.mm20.launcher2.ktx.TelosShellEngine.execResult("cat /data/misc_ce/*/wifi/WifiConfigStore.xml /data/misc_ce/*/apexdata/com.android.wifi/WifiConfigStore.xml /data/misc_de/*/apexdata/com.android.wifi/WifiConfigStore.xml 2>/dev/null", timeoutMs = 5000L).stdout.takeIf { it.isNotBlank() }
+        )
         val dumpsysOutput = listOfNotNull(
-            PrivilegedShell.run("dumpsys wifi 2>/dev/null")?.output?.takeIf { it.isNotBlank() },
-            PrivilegedShell.run("dumpsys wifi_config 2>/dev/null")?.output?.takeIf { it.isNotBlank() },
-            PrivilegedShell.run("dumpsys wificond 2>/dev/null")?.output?.takeIf { it.isNotBlank() },
+            de.mm20.launcher2.ktx.TelosShellEngine.execResult("dumpsys wifi 2>/dev/null", timeoutMs = 8000L).stdout.takeIf { it.isNotBlank() },
+            de.mm20.launcher2.ktx.TelosShellEngine.execResult("dumpsys wifi_config 2>/dev/null", timeoutMs = 8000L).stdout.takeIf { it.isNotBlank() },
+            de.mm20.launcher2.ktx.TelosShellEngine.execResult("dumpsys wificond 2>/dev/null", timeoutMs = 8000L).stdout.takeIf { it.isNotBlank() },
         )
         val raw = fileOutputs + dumpsysOutput
         return raw.flatMap(SavedWifiParser::parse).distinctBy { it.ssid }
