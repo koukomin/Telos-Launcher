@@ -74,6 +74,15 @@
             </intent-filter>
         </receiver>
         <receiver
+            android:name=".shizuku.TelosShizukuAutomationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.action.SHIZUKU_START" />
+                <action android:name="de.mm20.launcher2.action.SHIZUKU_STOP" />
+                <action android:name="de.mm20.launcher2.action.SHIZUKU_EXEC_SHELL" />
+            </intent-filter>
+        </receiver>
+        <receiver
             android:name=".ObtainiumUpdateReceiver"
             android:exported="true">
             <intent-filter>

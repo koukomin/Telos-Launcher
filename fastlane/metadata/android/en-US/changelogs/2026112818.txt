@@ -1,0 +1,1 @@
+Integrated Shizuku-Next & Stellar features: tasker/macrodroid automation receiver, local adb proxy, su bridge, and custom app drawer favorite media page.

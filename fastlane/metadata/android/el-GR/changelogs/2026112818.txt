@@ -1,0 +1,1 @@
+Ενσωμάτωση δυνατοτήτων Shizuku-Next & Stellar: αυτοματισμοί Tasker/MacroDroid, local adb proxy, su bridge, και νέα καρτέλα αγαπημένων media στο Drawer.
