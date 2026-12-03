@@ -1,0 +1,1 @@
+Introduced a Hybrid Multi-Instance (App Cloning) Engine with OEM Dual-App detection, Shizuku profile creation, BlackBox fallback, and a dedicated Virtual Apps manager.

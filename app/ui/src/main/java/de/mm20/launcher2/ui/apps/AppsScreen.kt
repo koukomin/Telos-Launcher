@@ -211,6 +211,12 @@ fun AppsScreen() {
                         onClick = { currentTab = 5 },
                         accentColor = TelosCyber.NeonCyan,
                     )
+                    TelosTechPill(
+                        text = "Virtual Apps",
+                        isSelected = currentTab == 6,
+                        onClick = { currentTab = 6 },
+                        accentColor = TelosCyber.NeonGreen,
+                    )
                 }
 
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -237,6 +243,7 @@ fun AppsScreen() {
                     else if (currentTab == 3) NetworkFirewallScreen(embedInApps = true)
                     else if (currentTab == 4) DexOptimizationTab()
                     else if (currentTab == 5) FavoriteMediaDrawerPage()
+                    else if (currentTab == 6) VirtualAppsManagerScreen()
                 }
             }
         }
