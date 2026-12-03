@@ -44,7 +44,7 @@ internal object TelosWirelessAdb {
             return runCatching {
                 Connection(host, port, key).use { client ->
                     client.connect()
-                    val restart = "killall shizuku_server >/dev/null 2>&1; $command"
+                    val restart = "killall shizuku_server >/dev/null 2>&1; (nohup $command >/dev/null 2>&1 &)"
                     val output = client.shell(restart)
                     TelosShizukuHost.saveLastPort(context, port)
                     output

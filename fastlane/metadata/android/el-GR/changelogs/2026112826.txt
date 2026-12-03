@@ -1,0 +1,1 @@
+Διόρθωση εκτέλεσης Wireless ADB Shizuku starter με αποσύνδεση του daemon process ώστε να μην κολλάει η σύνδεση adbd.

@@ -1,0 +1,1 @@
+Fixed Wireless ADB Shizuku starter execution by detaching starter daemon output to prevent adbd socket hangs and connection termination.
