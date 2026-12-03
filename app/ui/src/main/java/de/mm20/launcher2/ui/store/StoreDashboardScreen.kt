@@ -88,7 +88,13 @@ import de.mm20.launcher2.ui.media.MediaFrame
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
-/** [addUrl] is an address or obtainium:// link to add right away (from a link that opened the Store). */
+/**
+ * INVARIANT: Telos Store apps in StoreDashboardScreen must always remain sorted alphabetically via .sortedBy { it.localizedName(...) }.
+ * Store origin labels and mini-icons must be displayed on StoreItemRow and AppDetailsScreen, and any frozen 3rd-party store
+ * package must be unfrozen via freezeManager.unfreeze(..., fromUser = true) prior to launching store intents.
+ *
+ * [addUrl] is an address or obtainium:// link to add right away (from a link that opened the Store).
+ */
 @Serializable
 data class StoreDashboardRoute(val addUrl: String = "", val initialQuery: String = "") : NavKey
 

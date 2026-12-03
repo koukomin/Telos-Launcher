@@ -33,6 +33,10 @@ data class SearchResponse(
     val products: List<FoodProduct> = emptyList()
 )
 
+/**
+ * INVARIANT: OpenFoodFacts query uses localized domain search (el.openfoodfacts.org with cc=gr)
+ * and falls back to translated English food terms via getGreekFallback when localized queries return empty results.
+ */
 object OpenFoodFactsApi {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 

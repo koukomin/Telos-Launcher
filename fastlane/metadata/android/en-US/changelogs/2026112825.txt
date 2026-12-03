@@ -1,0 +1,1 @@
+Refactored AGENTS.md guidelines, added automated GitHub Security Release Gate, and subsystem invariants documentation.

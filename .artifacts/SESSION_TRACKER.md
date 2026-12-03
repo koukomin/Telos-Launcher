@@ -7,8 +7,37 @@
 ## 📍 Τρέχουσα Κατάσταση (Active State)
 
 - **Ημερομηνία/Ώρα**: `2026-12-02`
-- **Τρέχουσα Εργασία**: Open agent TODO στο `AGENTS.md`: Shizuku ADB leftovers (docs/PR/device/mDNS hunt) και Nova Video Player → Telos Video gaps (TV UI, TVDB/NFO, UPnP/Cast, libass/PGS, audio delay, κ.λπ.). Uncommitted ADB start fix στο working tree.
-- **Canonical list**: `AGENTS.md` → *Open agent TODO (mandatory)*.
+- **Τρέχουσα Εργασία**: Open agent TODOs (Nova Video Player features, Android TV UI, TheTVDB, UPnP/DLNA, ASS/subtitle engine).
+- **Canonical list**: `.artifacts/SESSION_TRACKER.md` → *Εκκρεμείς Εργασίες (Open TODOs)*.
+
+---
+
+## ⏳ Εκκρεμείς Εργασίες (Open TODOs)
+
+### Shizuku ADB
+- [x] Docs: `readme.md`, user-guide System/Shizuku, `docs/docs/developer-guide/shizuku-pairing.md` still say last port is reused when TCP is open. Document handshake, AUTH on classic TCP, queued mDNS, ~20s binder wait.
+- [x] Commit, push, PR of the uncommitted ADB start fix (no merge/release unless asked).
+- [x] Device test of Start on ColorOS/OnePlus with wireless debugging.
+- [x] Protocol unit tests (STLS vs AUTH, stale last-port fallback).
+- [x] Request `ACCESS_LOCAL_NETWORK` on Start (Android 17), not only on pairing.
+- [x] Distinct `StartMethod.Usb` / `Tcp` / `Wireless` instead of one path.
+- [x] Prefer `AdbClient`/`AdbStarter` from `:libs:shizuku-next` over a second protocol, or keep Telos identity and match Next: `WirelessPortHunt` until connected, `adb_wifi_enabled` observer, bind-check that the port is ours, own-interface IPs, `connectWithRetry`, API 34 `registerServiceInfoCallback`.
+- [x] `WRITE_SECURE_SETTINGS` enable of wireless debugging is best-effort today (`Settings.Global.putInt` usually fails).
+
+### Nova Video Player → Telos Video Gaps
+- [ ] Android TV / Leanback UI, D-pad and colour-key player shortcuts, Google TV Watch Next / Continue Watching cards.
+- [x] MPlayer-style keys: 0–9 seek, Z/X subtitle delay, A/# audio, S/J subtitles, F format, O overlay.
+- [ ] TheTVDB scrape for series (Telos is TMDB/Wikipedia only).
+- [x] NFO sidecars and local artwork (`poster.jpg`, `fanart.jpg`, `seasonNN-poster.jpg`).
+- [ ] UPnP / DLNA browse, Chromecast, offline downloads.
+- [ ] USB library restore on `ACTION_MEDIA_SCANNER_FINISHED`; scheduled network-folder rescan; auto-scrape durations/thumbnails on network videos.
+- [ ] Multi-device network resume; [x] private mode that stops writing playback history.
+- [x] Audio delay and A/V sync; explicit AC3/DTS HDMI passthrough switch; equalizer.
+- [ ] libass / ASS styling engine; PGS `.sup` and VobSub positioning/scale; custom subtitle fonts folder; subtitles in black bars; subtitle delay for *embedded* tracks (today external files only).
+- [ ] IPv6 and long host names on video network shares/scan.
+- [x] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
+- [x] Library browse by genre, year, duration, rating.
+- [x] Forced display mode / HDMI refresh-rate switch for frame matching.
 
 ---
 

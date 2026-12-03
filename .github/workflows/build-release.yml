@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/build-release.yml'
       - 'tools/release-*'
+      - 'tools/validation/check_github_security_gate.py'
+      - 'tools/validation/security-dependencies.init.gradle'
       - 'version.properties'
       - 'app/app/src/main/baseline-prof.txt'
       - 'app/app/build.gradle.kts'
@@ -43,8 +45,40 @@ jobs:
           python3 tools/release-version-test.py
           python3 tools/release-version.py >> "$GITHUB_OUTPUT"
 
+  security-gate:
+    if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.action != 'closed')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Verify GitHub Security & Quality Gate (0 open alerts)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SECURITY_GATE_TOKEN: ${{ secrets.SECURITY_GATE_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            python3 tools/validation/check_github_security_gate.py --require-full-access
+          else
+            python3 tools/validation/check_github_security_gate.py
+          fi
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+          cache-read-only: false
+      - uses: android-actions/setup-android@v4
+      - name: Verify Dokka Security Dependencies
+        run: ./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache
+
   build:
-    needs: version
+    needs: [version, security-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:

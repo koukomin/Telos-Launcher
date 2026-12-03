@@ -1,8 +1,6 @@
 # AGENTS.md
 
-**Single source of truth for every AI coding agent** working in this repository
-(Claude, Codex, Copilot, Cursor, Devin, ChatGPT, Gemini, Grok, and any other
-assistant).
+**Single source of truth for every AI coding agent** working in this repository.
 
 Read this file only. Do not create or keep parallel instruction files
 (`CLAUDE.md`, `.github/copilot-instructions.md`, `GEMINI.md`, `.cursorrules`,
@@ -14,29 +12,58 @@ Read this file only. Do not create or keep parallel instruction files
 Start with the feature entry point and verification command from
 `python3 tools/ai-cli.py locate <feature>`. Specialist rules stay in this file.
 
-- Build or dependency changes: [Gradle and libraries](#gradle--library-versioning-mandatory-for-all-agents) and [Dependabot alerts](#dependabot-alerts-mandatory-high-priority).
-- UI or launcher changes: [UI design](#ui-design-rules-for-every-agent), [performance](#performance-memory-and-apk-size-rules), [translations](#translations), and [per-app password protection](#per-app--per-tab-password-protection).
-- Navigation or persistence: [restart and update continuity](#restart-and-update-continuity).
-- User-facing changes: [documentation](#documentation) and [README and Pages](#keeping-readme-docs-and-pages-up-to-date).
-- Open leftover work: [Open agent TODO](#open-agent-todo-mandatory).
+- [Hard Guardrails (Never Violate)](#hard-guardrails-never-violate)
+- Build or dependency changes: [Gradle & library versioning](#gradle--library-versioning) and [Pre-Merge & Pre-Release Security & Quality Gate](#pre-merge--pre-release-security--quality-gate).
+- UI or launcher changes: [UI design rules for every agent](#ui-design-rules-for-every-agent), [Performance, memory and APK size rules](#performance-memory-and-apk-size-rules), [Translations](#translations), and [Per-App & Per-Tab Password Protection](#per-app--per-tab-password-protection).
+- Navigation or persistence: [Restart and update continuity](#restart-and-update-continuity).
+- User-facing changes: [Documentation](#documentation) and [Keeping README, docs and Pages up to date](#keeping-readme-docs-and-pages-up-to-date).
+- Knowledge retention: [3-Tier Bugfix Knowledge Retention Rule](#3-tier-bugfix-knowledge-retention-rule).
+- Open leftover work: [Open leftover work](#open-leftover-work).
+
+## Project & Target Platform
+
+Telos — a search-focused, free and open source Android launcher (`package de.mm20.launcher2`). Kotlin/Gradle multi-module Android project. Licensed under GPL-3.0, except `plugins/sdk` and `core/shared` which are Apache-2.0. Telos is a fork maintaining plugin compatibility.
+
+Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build workflows and release targets are retired to ensure 100% focus and rapid, reliable Android APK releases.
+
+## Hard Guardrails (Never Violate)
+
+1. **Namespace & SDK Coordinate Lock:** Never rename `package de.mm20.launcher2`, ContentProvider authorities, or published Maven coordinates (`de.mm20.launcher2:plugin-sdk`).
+2. **Scoped PRs:** Keep each change tightly scoped to the requested feature or bugfix. Never mix speculative Gradle wrapper bumps, library upgrades, or sweeping reformatting into unrelated feature/bugfix PRs.
+3. **Koin Runtime DI Safety:** Any constructor parameter modification in a Koin-wired class MUST immediately update its corresponding module definition in `Module.kt`. Koin resolves dependencies at runtime in `LauncherApplication.onCreate()`, so constructor mismatches cause instant application startup crashes.
+4. **Room Database Safety (`:data:database`):** Never modify existing `Migration` classes or enable `fallbackToDestructiveMigration()`. Every entity schema change requires bumping the database version, providing an explicit `Migration`, and committing the updated Room schema JSON.
+5. **Release Metadata & Fastlane Changelogs:** Updating `versionName` or `versionCode` in `version.properties` ALWAYS requires matching Fastlane changelog files in:
+   - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`
+   - `fastlane/metadata/android/el-GR/changelogs/<versionCode>.txt`
+   `versionName` must be strictly higher than all existing releases on GitHub. Legacy anomalous tags (e.g. `v1.0.1792243292`) are automatically filtered by `tools/release-version.py` (`int(t.split('.')[2]) < 10000`).
+6. **Zero Open Security & Quality Alerts Gate:** Never merge a PR to `main` or publish a release while open Code Scanning/Quality, Secret Scanning, or Dependabot alerts exist on GitHub.
 
 ## Working in this repository
 
-- Use `.artifacts/CONTEXT_MAP.json` to locate the feature and its entry points. Read the relevant section of `.artifacts/COMPONENT_REGISTRY.md` when looking for existing reusable behavior.
-- Keep each change scoped to the affected flow. Record durable decisions or known blockers in the session tracker when they matter to the next contributor.
+- Use `.artifacts/CONTEXT_MAP.json` to locate the feature and its entry points. Read `.artifacts/COMPONENT_REGISTRY.md` when looking for existing reusable behavior. Read `.artifacts/SUBSYSTEM_INVARIANTS.md` for subsystem and OEM-specific edge cases.
+- Keep each change scoped to the affected flow. Record durable decisions or known blockers in `.artifacts/SESSION_TRACKER.md`.
 - Extract shared behavior when there are concrete callers with matching semantics. Migrate the callers and remove the replaced implementation in the same change. Split files along responsibilities.
 - Validate affected modules and existing entry points. For persisted data, check compatibility with existing values and schemas. During release, monitor the affected GitHub workflows and confirm signed artifacts.
 - Use scheduled upstream and dependency checks to identify maintenance work. Review upgrades separately unless the task depends on them.
 
-## Gradle & library versioning (Mandatory for all agents)
+## Gradle & library versioning
 
-1. **Prefer the newest stable Gradle and libraries.** Try the current stable Gradle wrapper (Gradle 10 when it is published; until then the newest 9.x) and the newest stable catalog pins in `gradle/libs.versions.toml` (and Amethyst’s catalog when that included build is touched). Prefer `tasks.register<Type>("name")` over `by tasks.registering(...)`.
-2. **Keep the last version that builds if the newest one fails.** If the latest Gradle, AGP, Compose, KSP, or an included-build library (Amethyst, AppOps, Nextlib) cannot resolve, compile, or pass the existing tests, **do not leave the tree broken**. Revert or pin that one artifact to the last known-good version, write the failure and the pin in `.artifacts/SESSION_TRACKER.md`, and keep using the working pin until a follow-up change lands the upgrade. Do not skip the newest version forever: retry it when the blocker is gone.
-3. **Do not mix an unproven Gradle jump with unrelated feature work.** Composite included builds (`libs/amethyst`) must still resolve (`com.telos.amethyst:amethyst`) after a wrapper bump. If they do not, keep the working wrapper.
+1. **Do NOT upgrade the Gradle wrapper or `gradle/libs.versions.toml` during feature or bugfix tasks** unless explicitly requested or required to resolve a blocking CVE.
+2. During dedicated build-maintenance tasks, prefer the newest stable Gradle wrapper (Gradle 10 when published; until then newest 9.x) and the newest stable catalog pins in `gradle/libs.versions.toml` (and Amethyst's catalog when that included build is touched). Prefer `tasks.register<Type>("name")` over `by tasks.registering(...)`.
+3. **Keep the last version that builds if the newest one fails.** If the latest Gradle, AGP, Compose, KSP, or an included-build library (Amethyst, AppOps, Nextlib) cannot resolve, compile, or pass tests, **do not leave the tree broken**. Revert or pin that artifact to the last known-good version, write the failure and pin in `.artifacts/SESSION_TRACKER.md`, and continue using the working pin until a follow-up change lands the upgrade. Composite included builds (`libs/amethyst`) must still resolve (`com.telos.amethyst:amethyst`).
 
-## Project
+## Pre-Merge & Pre-Release Security & Quality Gate
 
-Telos — a search-focused, free and open source Android launcher (package `de.mm20.launcher2`). Kotlin/Gradle multi-module Android project. Licensed under GPL-3.0, except `plugins/sdk` and `core/shared` which are Apache-2.0.
+Every coding agent must treat open GitHub Dependabot alerts, Code Scanning, and Secret Scanning alerts as mandatory work to do, not optional reading. During scoped feature/bugfix coding, if GitHub security API calls fail due to sandbox or 403 permissions, continue local coding cleanly. Before PR merge or release tag/workflow execution, the Security & Quality Gate is mandatory.
+
+Run `python3 tools/validation/check_github_security_gate.py` to audit all 3 security categories:
+
+1. **Code Scanning & Quality Alerts:** `/repos/koukomin/Telos-Launcher/code-scanning/alerts?state=open` — fix all open CodeQL, static analysis, security, and code quality findings.
+2. **Secret Scanning Alerts:** `/repos/koukomin/Telos-Launcher/secret-scanning/alerts?state=open` — if any credential, key, or secret is flagged, abort immediately, purge from code and history, and rotate the secret. Never log or print secret strings.
+3. **Dependabot Alerts:** `/repos/koukomin/Telos-Launcher/dependabot/alerts?state=open` — fix ordered `CRITICAL -> HIGH -> MODERATE -> LOW`. CRITICAL and HIGH go before unrelated feature work. Direct versions in `gradle/libs.versions.toml` can be patched while transitives are pinned in the root `allprojects { configurations.configureEach { resolutionStrategy.eachDependency { … } } }` block, including root Dokka generator/publication resolvers, keeping Bouncy Castle / Jackson / Guava / jsoup on one version. App modules that still `useVersion` Bouncy Castle must use `libs.versions.bouncycastle`. Run `./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache` before submitting the dependency graph.
+   - Docs site (`docs/package.json`): bump VitePress/Vue and `overrides` for vite, esbuild, postcss, nanoid, rollup, immutable, then regenerate `docs/package-lock.json`. Run `npm audit` in `docs/` until remaining issues are explained.
+   - Do not dismiss an alert without writing why it is a false positive. Do not upgrade a GPL-incompatible library.
+   - Update `readme.md`, `docs/docs/developer-guide/dependabot.md`, and `THIRD_PARTY_NOTICES.md` when a library version or license changes.
 
 ## Build & common commands
 
@@ -44,6 +71,7 @@ Telos — a search-focused, free and open source Android launcher (package `de.m
 - Build variants are a combination of a build type (`debug`, `release`, `nightly`) and a product flavor (`default`, `fdroid`), e.g. `assembleDefaultDebug`, `assembleFdroidRelease`.
 - Build a debug APK: `./gradlew assembleDefaultDebug`
 - Install to a connected device/emulator: `./gradlew installDefaultDebug`
+- **Verification Rule:** Note that `./gradlew :module:test` returns `NO-SOURCE` on untested modules (including `:app:ui`). When modifying `:app:ui` or untested modules, run `./gradlew :app:ui:compileDefaultDebugKotlin` or `./gradlew assembleDefaultDebug`. Run `./gradlew assembleFdroidDebug` when touching dependencies, flavors, permissions, or store/updater code.
 - Run all unit tests: `./gradlew test`
 - Run tests for a single module: `./gradlew :core:base:test` (module paths mirror the directory structure, e.g. `:data:locations:test`)
 - Run a single test class: `./gradlew :core:base:test --tests "de.mm20.launcher2.OpeningScheduleTest"`
@@ -51,24 +79,14 @@ Telos — a search-focused, free and open source Android launcher (package `de.m
 - Unit tests exist in `core/ktx`, `core/base`, `data/locations`, `services/comms`, `services/store` and `data/store`; most other modules have no test suite.
 - CI (`.github/workflows/build-nightly.yml`) builds `assembleDefaultNightly` nightly.
 - Automated Daily Dependency Check: Scheduled GitHub Action (`.github/workflows/daily-dependency-check.yml`) executes daily at 06:00 UTC and updates `.github/daily-dependency-check.json`. That stamp is not the vulnerability list.
-
-## Dependabot alerts (mandatory, high priority)
-
-Every coding agent (Grok, Claude, Codex, Copilot, Devin, ChatGPT) must treat open GitHub Dependabot alerts as work to do, not as optional reading.
-
-1. At the start of a session, and whenever you can call the GitHub API, list **open** Dependabot alerts for `koukomin/Telos-Launcher`. GraphQL `vulnerabilityAlerts(states: OPEN)` or REST `/repos/koukomin/Telos-Launcher/dependabot/alerts`. Do not stop at `.github/daily-dependency-check.json`.
-2. Fix them **automatically** in this session, ordered **CRITICAL → HIGH → MODERATE → LOW**. CRITICAL and HIGH go before unrelated feature work. MODERATE and LOW go in the same change when you already touch the catalog, Gradle pins, or `docs/package-lock.json`.
-3. Direct versions in `gradle/libs.versions.toml` can already be patched while transitives stay old. Check the SBOM / resolved graph. Pin transitives in the root `allprojects { configurations.configureEach { resolutionStrategy.eachDependency { … } } }` block, including root Dokka generator/publication resolvers, and keep Bouncy Castle / Jackson / Guava / jsoup on one version. App modules that still `useVersion` Bouncy Castle must use `libs.versions.bouncycastle`. Run `./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache` before submitting the dependency graph.
-4. Docs site (`docs/package.json`): bump VitePress/Vue and `overrides` for vite, esbuild, postcss, nanoid, rollup, immutable, then regenerate `docs/package-lock.json`. Run `npm audit` in `docs/` until remaining issues are explained.
-5. Do not dismiss an alert without writing why it is a false positive. Do not upgrade a GPL-incompatible library. Do not merge or release unless the user asked.
-6. Update `readme.md`, `docs/docs/developer-guide/dependabot.md`, and `THIRD_PARTY_NOTICES.md` when a library version or license changes. Push to the working PR branch.
+- Automated pre-push AI audit: `python3 tools/ai-cli.py audit` or `python3 tools/validation/ai-audit.py`.
 
 ## Architecture
 
 The codebase is split into ~4 dozen Gradle modules under four top-level groups, from highest to lowest level:
 
 - **`:app`** — `:app:app` is almost empty, just the `Application` class (`LauncherApplication`, in `app/app/src/main/java/de/mm20/launcher2/LauncherApplication.kt`). `:app:ui` contains almost the entire UI and is the only module using Jetpack Compose.
-- **`:services`** — higher-level business-logic APIs, one module per feature area (`:search`, `:icons`, `:widgets`, `:favorites`, `:tags`, `:badges`, `:music`, `:accounts`, `:backup`, `:plugins`, `:global-actions`, `:feed`).
+- **`:services`** — higher-level business-logic APIs, one module per feature area (`:search`, `:icons`, `:widgets`, `:favorites`, `:tags`, `:badges`, `:music`, `:accounts`, `:backup`, `:plugins`, `:global-actions`, `:feed`, `:store`, `:freeze`, `:app-management`).
 - **`:data`** — lower-level implementations, usually implementing interfaces defined in `:core:base` so that `:services` don't need to depend on `:data` directly (e.g. `:data:applications`, `:data:files`, `:data:calendar`, `:data:contacts`, `:data:websites`, `:data:wikipedia`, `:data:widgets`, `:data:database` (Room), `:data:plugins`, `:data:locations`).
 - **`:core`** — foundational, mostly UI-agnostic building blocks: `:core:base` (core interfaces like `Searchable`/`SavableSearchable`, common data classes, utilities), `:core:preferences` (AndroidX Datastore), `:core:permissions`, `:core:i18n`, `:core:ktx`, `:core:compat`, `:core:profiles`, `:core:devicepose`, `:core:crashreporter`.
 - **`:libs`** — standalone modules/forked third-party code with no dependency on `:core:base` (`:material-color-utilities`, `:nextcloud`, `:owncloud`, `:webdav`, `:address-formatter`).
@@ -88,101 +106,21 @@ Search is the core feature. `core/base` defines the common `Searchable`/`Savable
 
 External apps can extend Kvaesitso (weather, file/contact/places search, calendar) by implementing content providers using `plugins/sdk`, without needing the launcher's internal modules. `:data:plugins` holds low-level plugin APIs/access control; `:services:plugins` is the higher-level plugin management service (enable/disable/list). See `docs/docs/developer-guide/plugins/` for the plugin type contracts and `docs/docs/developer-guide/plugins/access-control.md` for the security model.
 
-## Telos Target Platform
-
-Telos is exclusively an Android Launcher (`package de.mm20.launcher2`). Desktop (Windows/Linux/JVM) build workflows and release targets are retired to ensure 100% focus and rapid, reliable Android APK releases.
-
 ## Python tooling (do not scatter scripts)
 
 Keep Python under `tools/` (and `docs/scripts/` / `.github/scripts/` for docs/CI only). Supported trees: `tools/i18n/`, `tools/translations/`, `tools/validation/`, `tools/performance/`, plus release helpers `tools/release-*.py`. **Do not** leave one-shot `patch_*.py` / `fix_*.py` in the repository root — edit sources directly or add a maintained tool under `tools/` with a README.
 
-## Agent Engineering Rules & Release Guardrails (Mandatory)
+## 3-Tier Bugfix Knowledge Retention Rule
 
-1. **Release Metadata & Fastlane Changelogs:**
-   - Whenever updating `versionName` or `versionCode` in `version.properties`, **ALWAYS create matching changelog files** for the version code in:
-     - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`
-     - `fastlane/metadata/android/el-GR/changelogs/<versionCode>.txt`
-   - Failing to commit matching Fastlane changelogs will cause `Validate release changes` in `.github/workflows/build-release.yml` to fail (`FileNotFoundError`).
+Do NOT append class-level bugfixes or narrow implementation notes to `AGENTS.md`. Place every new guardrail at the lowest tier that enforces it:
 
-2. **Git Tag & Versioning Checks:**
-   - Before tagging a release (e.g. `v1.46.14`), verify that `versionName` in `version.properties` is strictly higher than all existing releases on GitHub.
-   - Legacy anomalous tags (e.g. `v1.0.1792243292`) are automatically filtered by `tools/release-version.py` (`int(t.split('.')[2]) < 10000`).
+- **Tier 1 (Class or logic invariant):** Add a unit test + concise `// INVARIANT:` KDoc in the Kotlin source file above the relevant class or function.
+- **Tier 2 (Subsystem or OEM quirk):** Record in `.artifacts/SUBSYSTEM_INVARIANTS.md` (or `docs/docs/developer-guide/`) and link in `.artifacts/CONTEXT_MAP.json`.
+- **Tier 3 (Repo-wide build, CI, architecture, or release failure):** Record in `AGENTS.md`.
 
-3. **3rd-Party Store Unfreezing & Store Origin Display:**
-   - When triggering updates or launching external 3rd-party store apps (Google Play, F-Droid, Aurora, Obtainium, Droidify), always check if the store package is frozen (`freezeManager.isFrozen(pkg)`).
-   - If frozen, call `freezeManager.unfreeze(listOf(pkg), fromUser = true)` before starting the activity intent.
-   - Always display the store origin label and mini store icon on `StoreItemRow` and `AppDetailsScreen`.
-   - In `StoreDashboardScreen.kt`, Telos Store apps must be sorted alphabetically via `.sortedBy { it.localizedName(...) }`.
+## Open leftover work
 
-4. **Keyboard Private / Incognito Mode Auto-Detection:**
-   - In `TelosKeyboardService.kt`, auto-detect private mode for password fields, `IME_FLAG_NO_PERSONALIZED_LEARNING`, and sensitive apps (Bitwarden, KeePass, Tutanota, Revolut, N26, ProtonMail, MetaMask, Exodus).
-   - Instantly suspend dictionary word learning and clear/disable clipboard snippet auto-preview when in private mode.
-
-5. **Multi-Language OpenFoodFacts Food Search:**
-   - In `OpenFoodFactsApi.kt`, search queries must pass `lc=<userLang>` and `cc=gr` (e.g., `el.openfoodfacts.org`).
-   - Include dictionary fallback mapping for localized food terms (e.g., Greek terms -> English) to ensure rich nutrition results are returned.
-
-6. **Home Screen Clock Weather Default:**
-   - Keep `clockWidgetWeatherPart = true` enabled by default in `LauncherSettingsData.kt` so weather appears on the home screen clock widget out of the box.
-
-7. **Mandatory Rule Update on Bug Fixes & Corrections:**
-   - Whenever an agent or developer fixes a bug, CI workflow failure, or code mistake, the agent MUST immediately update `AGENTS.md` with the new rule, root cause, and required fix.
-   - This ensures that all future AI agents and contributors are automatically notified and will never repeat the same mistake.
-
-8. **Built-in Shizuku pairing and wireless ADB (ColorOS / OnePlus):**
-   - Pairing accessibility must include OEM Settings packages (`com.android.settings`, `com.oplus.wirelesssettings`, `com.android.tv.settings`, `com.coloros.settings`) via `packageNames` and `PairingCodeParser.hostsPairingDialog`. Matching only `com.android.settings` misses ColorOS wireless-debugging windows.
-   - Automatic code reading runs only during an explicit pairing session. Greek/OEM pairing copy must match `PairingCodeParser.looksLikePairingDialog`.
-   - A timed-out Shizuku UserService bind must clear the cached `Binding`. Reusing a latch whose `count` is still 1 after timeout loops Recents freeze with `UserService connection timed out` every few seconds.
-   - Wireless start may reuse the last connect port and kill a leftover `shizuku_server` before exec. A TCP-open last port is not enough: handshake it, then fall back to `_adb-tls-connect._tcp` and classic `service.adb.tcp.port` / 5555 AUTH. Do not require the first ADB packet to be STLS (classic adbd sends AUTH). NsdManager resolves one service at a time (queue the rest). Prefer IPv4. TLS handshake failure is not a reason to wipe the saved identity; ask for pairing only when the device no longer trusts the key. Wait up to ~20s for the binder after the starter returns.
-   - Store deletes downloaded APKs after install success, failure, or session commit (`StoreApkCleanup`). Leftover `store_downloads`, `store-handoff`, `apk-backups`, and `store-install-*.apk` older than 24 hours are swept on download start and install result. Do not keep APKs on disk after PackageInstaller has copied them into a session.
-   - Applications (`telos_apps_app`) owns freeze, AppOps, per-app firewall and ART/dex. Register VirtualAppsApp, Store catalog, `ROUTE_APPS`, Recents alias, `TelosPages`. Rondo Apps icon uses Phone/Files disc + long shadow. Cyber-Tech HUD for profile filters. Work/Private/Clone tabs lock by default (`apps:work` / `apps:private` / `apps:clone`). Copy Personal freeze/AppOps/ART onto other profiles via `ProfilePolicyCopy`. Firewall rules stay in Network (`appId`); `AppDirectory.userIds` lists Work/clone users. `freezeTelosOwned` + `freezeRestoreTelosOwned` (default true) re-freeze packages thawed outside Telos Freeze; only `unfreeze(..., fromUser = true)` drops ownership. `freezeOnRecentsRemoval` is default true: last Recents swipe of a candidate or Telos-owned app freezes it (Shizuku/root).
-   - App search matches the launcher-locale label, Greeklish, and the English/non-localized package label regardless of UI language. Rank as-typed exact/prefix/substring hits above Greeklish-only folds (`ResultScore.preferAsTyped`). Cache English aliases on `LauncherApp` at scan time, not per keystroke.
-   - Home dock empty slots stay blank (long-press still assigns). Do not draw a faint add/plus glyph on the home dock. Keep the extra gap from dock to a bottom search bar at three-quarters of the previous 16.dp + 8.dp extras, and do not apply the search-bar inset twice on the fill-height clock.
-   - Swipe-up shutter launch must not wait on `AppRepository.findMany()` (full frozen-app scan). Resolve the assigned key from the searchable DB or `findOne(package)`. Thaw under the freeze mutex, then launch with the known component immediately; do not hold the mutex across `launchWhenReady`. Frozen Gecko browsers (IronFox) stay slow after thaw because of process cold start.
-   - Wireless debugging is required to *start* Shizuku without root (and again after reboot). It is not required to *keep* the running `shizuku_server`. The Wi-Fi “allow wireless debugging on this network” dialog is Android SystemUI (`WifiDebuggingActivity`); Telos cannot dismiss it. Turning wireless debugging off after a verified start (`shizukuDisableWirelessAfterStart`, default true) stops that prompt. Disable via Shizuku shell when authorized, otherwise the still-open wireless ADB connection. Do not require `ShizukuProcesses.available()` alone or disable before the binder is live. Do not promise a silent always-allow of wireless ADB.
-
-9. **YouTube & YT Music UI, Thumbnails & Repeat Controls:**
-   - In `YouTubeScreen.kt` and `YouTubeMusicPlayerSheet.kt`, always expose Repeat controls (Off, All, One) mapped to `controller.repeatMode`.
-   - Keep playlist cards compact (`125.dp` width, `90.dp` image height) and always format playlist/track thumbnail URLs (prepend `https:` for relative URLs, fallback for Liked Music/Videos).
-   - Give the Mini Player an explicit Cyber-Tech neon line border (`BorderStroke(1.5.dp, TelosCyber.NeonGreen)`) so it stands out over dark backgrounds.
-   - Maintain `bottom = 110.dp` content padding in `LazyVerticalGrid` so list items and titles are never covered by the floating mini player.
-
-10. **Open agent TODO (mandatory):** treat the lists below as unfinished work. Do not mark them done from docs. Re-implement Nova-inspired behaviour with Media3 / existing Telos Files and Trakt code; never copy Nova sources or binaries. However, the buttons and bottom/top bars in the UI of Telos Video, YouTube, and Stremio MUST be exactly like Nova Video Player.
-
-### Open agent TODO (mandatory)
-
-Recorded 2026-12-02. Remove an item only after it ships in code, tests or docs, and Fastlane when `versionCode` changes.
-
-**Shizuku ADB start leftovers** (`TelosWirelessAdb`, `TelosAdbPairingDiscovery`, `TelosShizukuHost`):
-
-- [x] Docs: `readme.md`, user-guide System/Shizuku, `docs/docs/developer-guide/shizuku-pairing.md` still say last port is reused when TCP is open. Document handshake, AUTH on classic TCP, queued mDNS, ~20s binder wait.
-- [x] Commit, push, PR of the uncommitted ADB start fix (no merge/release unless asked).
-- [x] Device test of Start on ColorOS/OnePlus with wireless debugging.
-- [x] Protocol unit tests (STLS vs AUTH, stale last-port fallback).
-- [x] Request `ACCESS_LOCAL_NETWORK` on Start (Android 17), not only on pairing.
-- [x] Distinct `StartMethod.Usb` / `Tcp` / `Wireless` instead of one path.
-- [x] Prefer `AdbClient`/`AdbStarter` from `:libs:shizuku-next` over a second protocol, or keep Telos identity and match Next: `WirelessPortHunt` until connected, `adb_wifi_enabled` observer, bind-check that the port is ours, own-interface IPs, `connectWithRetry`, API 34 `registerServiceInfoCallback`.
-- [x] `WRITE_SECURE_SETTINGS` enable of wireless debugging is best-effort today (`Settings.Global.putInt` usually fails).
-
-**Nova Video Player → Telos Video not ported** (inspiration only; Apache-2.0; Media3, no code copy). However, the buttons and bottom/top bars in the UI of Telos Video, YouTube, and Stremio MUST be exactly like Nova Video Player. Already in Telos: movies/series/folders library, continue watching, Wikipedia/TMDB posters, Telos Files network play (SMB/FTP/SFTP/WebDAV), OpenSubtitles/Podnapisi search, Trakt scrobble, gestures, tracks, PiP, torrents, subtitle delay/size/colour for external files.
-
-Still missing vs Nova / documented Telos Video limitations:
-
-- [ ] Android TV / Leanback UI, D-pad and colour-key player shortcuts, Google TV Watch Next / Continue Watching cards.
-- [x] MPlayer-style keys: 0–9 seek, Z/X subtitle delay, A/# audio, S/J subtitles, F format, O overlay.
-- [ ] TheTVDB scrape for series (Telos is TMDB/Wikipedia only).
-- [x] NFO sidecars and local artwork (`poster.jpg`, `fanart.jpg`, `seasonNN-poster.jpg`).
-- [ ] UPnP / DLNA browse, Chromecast, offline downloads.
-- [ ] USB library restore on `ACTION_MEDIA_SCANNER_FINISHED`; scheduled network-folder rescan; auto-scrape durations/thumbnails on network videos.
-- [ ] Multi-device network resume; [x] private mode that stops writing playback history.
-- [x] Audio delay and A/V sync; explicit AC3/DTS HDMI passthrough switch; equalizer.
-- [ ] libass / ASS styling engine; PGS `.sup` and VobSub positioning/scale; custom subtitle fonts folder; subtitles in black bars; subtitle delay for *embedded* tracks (today external files only).
-- [ ] IPv6 and long host names on video network shares/scan.
-- [x] Per-video pinch / proportional zoom; seek-preview thumbnails while scrubbing; mark watched at credits start.
-- [x] Library browse by genre, year, duration, rating.
-- [x] Forced display mode / HDMI refresh-rate switch for frame matching.
-
-When a Nova-inspired item lands, update `readme.md`, `docs/docs/user-guide/telos/video/`, `THIRD_PARTY_NOTICES.md` (already lists Nova), and this checklist.
+Active tasks, uncompleted items, and session logs are tracked in `.artifacts/SESSION_TRACKER.md`. Treat `.artifacts/SESSION_TRACKER.md` as the canonical living TODO list.
 
 ## Documentation
 
@@ -202,11 +140,34 @@ Check `docs/docs/developer-guide/` before structural changes. Do not describe an
 4. **Preserve Working Features & Prevent Regressions (Mandatory):** All AI coding agents must be extremely careful to preserve existing working features and behaviors in Telos Launcher. Never break, regress, or accidentally delete features or settings that worked in previous versions unless the user explicitly requested their removal. Always verify that edits maintain compatibility with all existing flows.
 5. **Mandatory High-Contrast Text on Selected Pills/Chips:** When rendering selectable pills, chips, or tab buttons (`TelosTechPill`, `FilterChip`, `Surface`), text color MUST ALWAYS have high contrast against the pill container background color. Never render white text on a light/bright neon pill background (e.g. AMOLED theme white-on-white bug). If the selected container color is light or bright neon (`NeonCyan`, `NeonGreen`, `NeonYellow`, `White`), the text color MUST be dark (`Color.Black` or dark `onPrimary`).
 
+Read `docs/docs/developer-guide/virtual-app-surfaces.md` before changing launcher,
+widget or Telos app chrome. Preserve the shared static/video wallpaper blur and
+single root backing. Only root background/surface roles may be transparent;
+`surfaceContainer` must retain an opaque tonal color for popup menus. Navigation
+drawers explicitly use that container so underlying text cannot show through.
+Never use a cleared `surface` as an icon foreground: use paired Material roles
+(e.g. primaryContainer/onPrimaryContainer) for playback controls, including TV.
+Home clock, resting transparent search and dock page dots have no extra plate.
+Files workspace tabs get their own horizontally scrolling row, with actions in a
+separate row; preserve user font scale and minimum touch targets.
+
+Dialer Recents search shows live call matches first and matching contacts afterwards in one lazy
+list, retaining hidden-contact rules and call confirmation. Reuse translated
+labels. Verify bright/dark wallpaper, video wallpaper, Greek text, large fonts,
+narrow screens, menu/drawer overlays and playing/paused states. Clearly state
+when build or device validation could not be performed.
+
 ## Contributing conventions
 
 - For bug fixes and smaller enhancements, PRs can be sent directly.
 - For bigger new features, an issue should be opened first to discuss design before implementation.
 - All contributed code must be GPL-3.0-or-later licensed (except contributions to `plugins/sdk` / `core/shared`, which are Apache-2.0).
+
+## User workflow preferences
+
+- Add necessary UI translations for every change, for all supported languages, with Greek as the priority alongside English.
+- Update README, docs and Pages source content when the behavior changes.
+- Push development changes to the working PR branch. Do not merge or create a release without the user explicitly asking.
 
 ## Performance, memory and APK size rules
 
@@ -259,32 +220,9 @@ Use `tools/i18n/` (see its README): `extract.py` for missing keys, `build.py` to
 
 Do not duplicate translated text. For common labels (Cancel, Save, Settings, Search, Close) reuse existing keys (`hc_cancel`, `hc_save`, `action_settings`, …) or alias with `@string/hc_cancel`. Do not add a second copy of the same English (or Greek) sentence.
 
-## User workflow preferences
+## Per-App & Per-Tab Password Protection
 
-- Add necessary UI translations for every change, for all supported languages, with Greek as the priority alongside English.
-- Update README, docs and Pages source content when the behavior changes.
-- Push development changes to the working PR branch. Do not merge or create a release without the user explicitly asking.
-
-## UI design rules for every agent
-
-Read `docs/docs/developer-guide/virtual-app-surfaces.md` before changing launcher,
-widget or Telos app chrome. Preserve the shared static/video wallpaper blur and
-single root backing. Only root background/surface roles may be transparent;
-`surfaceContainer` must retain an opaque tonal color for popup menus. Navigation
-drawers explicitly use that container so underlying text cannot show through.
-Never use a cleared `surface` as an icon foreground: use paired Material roles
-(e.g. primaryContainer/onPrimaryContainer) for playback controls, including TV.
-Home clock, resting transparent search and dock page dots have no extra plate.
-Files workspace tabs get their own horizontally scrolling row, with actions in a
-separate row; preserve user font scale and minimum touch targets.
-- **Per-App & Per-Tab Password Protection:** Every Telos Virtual App (and major sub-tabs like Video and Stremio in Telos Media, Photos and Documents in Telos View) MUST provide a "Password Protection" toggle in its settings/preferences (`lockOnOpen` / `lockTab`). If no lock method (device PIN/biometrics or custom lock) is configured on the device yet, toggling the switch must direct the user to Security & App Lock settings (`SettingsLockRoute`) to set up their PIN/biometrics first.
-Dialer Recents
-search shows live call matches first and matching contacts afterwards in one lazy
-list, retaining hidden-contact rules and call confirmation. Reuse translated
-labels. Verify bright/dark wallpaper, video wallpaper, Greek text, large fonts,
-narrow screens, menu/drawer overlays and playing/paused states. Clearly state
-when build or device validation could not be performed.
-
+Every Telos Virtual App (and major sub-tabs like Video and Stremio in Telos Media, Photos and Documents in Telos View) MUST provide a "Password Protection" toggle in its settings/preferences (`lockOnOpen` / `lockTab`). If no lock method (device PIN/biometrics or custom lock) is configured on the device yet, toggling the switch must direct the user to Security & App Lock settings (`SettingsLockRoute`) to set up their PIN/biometrics first.
 
 ## Restart and update continuity
 
@@ -363,6 +301,7 @@ persist, log or copy them to telemetry. Associate keys with their own network bl
 never fall back to the first saved password for an unknown current SSID. Clear
 revealed values on backgrounding. Shizuku availability does not guarantee that an
 OEM permits reading its Wi-Fi store; show a failure rather than fabricated data.
+
 ## Mandatory Telos UI and icon design contract (all coding agents)
 
 These instructions are binding for any AI coding assistant or contributor working in this repository. Read `AGENTS.md` and `docs/ICON_DESIGN.md` before editing any Telos virtual app, Dialer, launcher icon, UI resource or icon pipeline. Treat these as acceptance criteria, not suggestions. Do not claim implementation from documentation alone.
@@ -395,7 +334,7 @@ Weather.
 
 ## Mandatory Feature Reuse & Built-in Capabilities Catalog (All Coding Agents)
 
-Every AI coding agent (Claude, Codex, Copilot, Cursor, Devin, ChatGPT, Gemini, Grok) working in this repository MUST comply with the following rule:
+Every AI coding agent working in this repository MUST comply with the following rule:
 **NEVER write redundant or duplicate code from scratch when a built-in feature, service, or UI component already exists in Telos.** When implementing new requirements or capabilities, agents MUST inspect this index, reuse existing implementations via Koin DI / KMP interfaces, or extend and improve the built-in feature.
 
 ### Comprehensive Telos Feature & Module Index
@@ -445,10 +384,6 @@ Every AI coding agent (Claude, Codex, Copilot, Cursor, Devin, ChatGPT, Gemini, G
 - Preserve existing launcher functionality and avoid unrelated UI changes.
 - Submit changes in a PR; do not merge or release unless explicitly instructed.
 
-## Mandatory UI design for all AI coding agents
-
-Before modifying virtual apps, Dialer, icons or app surfaces, read `docs/ICON_DESIGN.md` and `docs/docs/developer-guide/rondo-icons.md` and comply with their acceptance criteria. A new virtual app always includes the three Rondo drawables in the same change. Dialer must show a large contact photo (Google Phone-inspired prominence, no copied proprietary assets) on incoming, outgoing and active calls; provide initials fallback, responsive layout, safe controls, large-text accessibility and tests. Keep user-selected icon packs and custom icons on launcher-controlled surfaces. Update translations, README and docs with implemented changes. Never claim completion without build and visual QA.
-
 ## UI consistency and adaptation (mandatory)
 
 Read [the adaptive UI contract](docs/docs/developer-guide/adaptive-ui.md) before UI changes and
@@ -490,3 +425,19 @@ Launcher typography stores lineHeight in em. Never call Density.toDp() on an
 arbitrary TextUnit: it only accepts sp. For header/toolbar sizing, measure text
 with the actual TextStyle and font scale; cover em, sp and unspecified heights in
 Settings regression tests, including the real MainSettingsScreen.
+
+## Pre-Submit Checklist
+
+- [ ] Scoped change: Only affected files modified.
+- [ ] Koin DI: Updated `Module.kt` if constructor parameters changed.
+- [ ] Room DB: Added explicit `Migration` and bumped version if DB schema changed.
+- [ ] Verification: Ran `./gradlew :app:ui:compileDefaultDebugKotlin` (or `./gradlew assembleDefaultDebug` / `test`).
+- [ ] Fastlane: Created `<versionCode>.txt` in `en-US` and `el-GR` if `version.properties` changed.
+- [ ] KDoc Invariants: Added `// INVARIANT:` for class/logic rules (Tier 1) or `.artifacts/SUBSYSTEM_INVARIANTS.md` (Tier 2).
+
+## Pre-Merge / Pre-Release Gate Checklist
+
+- [ ] Security Gate: Ran `python3 tools/validation/check_github_security_gate.py` — verified 0 open alerts.
+- [ ] Dependencies: Ran `./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache`.
+- [ ] Versioning: Verified `versionName` in `version.properties` is strictly higher than all existing releases.
+- [ ] Documentation & Translations: Updated `readme.md`, `docs/`, `THIRD_PARTY_NOTICES.md`, and all `values-*` translations.

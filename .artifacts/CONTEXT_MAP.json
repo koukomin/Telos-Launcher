@@ -7,6 +7,9 @@
     "search_vm": "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/SearchVM.kt",
     "letter_index": "app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/TelosLetterIndex.kt"
   },
+  "subsystem_invariants": {
+    "doc": ".artifacts/SUBSYSTEM_INVARIANTS.md"
+  },
   "navigation": {
     "verify": "./gradlew :app:ui:compileDefaultDebugKotlin",
     "intent_routes": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/SettingsStartRoute.kt",

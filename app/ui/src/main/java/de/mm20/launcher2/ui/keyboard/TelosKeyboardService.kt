@@ -43,6 +43,11 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import de.mm20.launcher2.ui.theme.LauncherTheme
 
+/**
+ * INVARIANT: Auto-detect private/incognito mode for password fields, IME_FLAG_NO_PERSONALIZED_LEARNING,
+ * and sensitive app packages (Bitwarden, KeePass, Tutanota, Revolut, N26, ProtonMail, MetaMask, Exodus).
+ * Immediately suspend dictionary word learning and clear/disable clipboard snippet auto-preview when in private mode.
+ */
 class TelosKeyboardService :
     InputMethodService(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
 

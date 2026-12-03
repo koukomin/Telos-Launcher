@@ -156,7 +156,8 @@ data class ClockGroup internal constructor(
     val clockWidgetBatteryPart: BatteryStatusVisibility = BatteryStatusVisibility.Show,
     val clockWidgetMusicPart: Boolean = true,
     val clockWidgetDatePart: Boolean = true,
-    val clockWidgetWeatherPart: Boolean = false,
+    // INVARIANT: Keep clockWidgetWeatherPart = true by default so weather appears on home screen clock widget out of the box.
+    val clockWidgetWeatherPart: Boolean = true,
     val clockWidgetFillHeight: Boolean = false,
     val clockWidgetAlignment: ClockWidgetAlignment = ClockWidgetAlignment.Bottom,
 )
