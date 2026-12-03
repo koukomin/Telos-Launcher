@@ -1,0 +1,1 @@
+Enhanced weather particle effects and removed soundscapes, fixed Akou audio capture on Samsung tablets, improved Telos Media sidebar for tablet landscape, larger Rondo launcher icons, Favorite Media drawer tab, and added Agent rules for UI, crash protection, and regression prevention.

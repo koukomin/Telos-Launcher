@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.TextButton
@@ -172,11 +173,6 @@ private val MediaSpace.groupLabel: Int get() = when (group) {
     "watch" -> I18nR.string.telos_media_watch
     else -> I18nR.string.telos_media_live
 }
-private val MediaSpace.groupIcon: Int get() = when (group) {
-    "listen" -> BaseR.drawable.headphones_24px
-    "watch" -> BaseR.drawable.video_library_24px
-    else -> BaseR.drawable.tv_24px
-}
 
 /**
  * The unified media library. A single source toolbar hosts each screen's contextual actions;
@@ -331,22 +327,26 @@ fun MediaHubScreen(
                                 },
                             ) {
                                 when (target) {
-                                    MediaSpace.Music -> MusicScreen(
-                                        openNowPlaying = openMusicPlayer,
-                                        onOpenNowPlayingConsumed = { openMusicPlayer = false },
-                                        onNowPlayingOpenChange = { musicNowPlayingOpen = it },
-                                    )
-                                    MediaSpace.Radio -> RadioDashboardScreen()
-                                    MediaSpace.Tv -> TvScreen()
-                                    MediaSpace.Video -> VideoScreen()
-                                    MediaSpace.YouTube -> de.mm20.launcher2.ui.media.youtube.YouTubeScreen(false, youtubeVm, initialLink.takeIf { initialSpace == "youtube" }, linkRequestId)
-                                    MediaSpace.YouTubeMusic -> de.mm20.launcher2.ui.media.youtube.YouTubeScreen(true, youtubeVm, initialLink.takeIf { initialSpace == "youtube_music" }, linkRequestId)
-                                    MediaSpace.Stremio -> de.mm20.launcher2.ui.media.stremio.StremioScreen(
-                                        initialAddon = initialLink.takeIf { initialSpace == "stremio" },
-                                        addonRequestId = linkRequestId,
-                                        initialDetailType = stremioDetailType.takeIf { initialSpace == "stremio" },
-                                        initialDetailId = stremioDetailId.takeIf { initialSpace == "stremio" },
-                                    )
+                                    MediaSpace.Music -> TelosMediaErrorBoundary("Music") {
+                                        MusicScreen(
+                                            openNowPlaying = openMusicPlayer,
+                                            onOpenNowPlayingConsumed = { openMusicPlayer = false },
+                                            onNowPlayingOpenChange = { musicNowPlayingOpen = it },
+                                        )
+                                    }
+                                    MediaSpace.Radio -> TelosMediaErrorBoundary("Radio") { RadioDashboardScreen() }
+                                    MediaSpace.Tv -> TelosMediaErrorBoundary("TV") { TvScreen() }
+                                    MediaSpace.Video -> TelosMediaErrorBoundary("Video") { VideoScreen() }
+                                    MediaSpace.YouTube -> TelosMediaErrorBoundary("YouTube") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(false, youtubeVm, initialLink.takeIf { initialSpace == "youtube" }, linkRequestId) }
+                                    MediaSpace.YouTubeMusic -> TelosMediaErrorBoundary("YouTube Music") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(true, youtubeVm, initialLink.takeIf { initialSpace == "youtube_music" }, linkRequestId) }
+                                    MediaSpace.Stremio -> TelosMediaErrorBoundary("Stremio") {
+                                        de.mm20.launcher2.ui.media.stremio.StremioScreen(
+                                            initialAddon = initialLink.takeIf { initialSpace == "stremio" },
+                                            addonRequestId = linkRequestId,
+                                            initialDetailType = stremioDetailType.takeIf { initialSpace == "stremio" },
+                                            initialDetailId = stremioDetailId.takeIf { initialSpace == "stremio" },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -964,5 +964,27 @@ private fun HeadsetOption(label: String, checked: Boolean, enabled: Boolean, onC
     ) {
         Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
         Text(label, Modifier.padding(start = 12.dp))
+    }
+}
+
+@Composable
+private fun TelosMediaErrorBoundary(spaceName: String, content: @Composable () -> Unit) {
+    var hasError by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
+
+    if (hasError) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.errorContainer
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("⚠️ $spaceName encountered a temporary issue", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                if (errorMessage.isNotBlank()) Text(errorMessage, style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = { hasError = false }) { Text("Retry") }
+            }
+        }
+    } else {
+        content()
     }
 }

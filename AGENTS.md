@@ -198,6 +198,8 @@ Check `docs/docs/developer-guide/` before structural changes. Do not describe an
 
 1. **Always build UI for new features (Mandatory):** Every new feature, engine, or system capability added by any agent MUST include a corresponding, functional, and user-facing UI interface (Settings toggle, status card, preference category, or control panel) whenever applicable. Never leave a feature as a silent background capability without explicit user control, configuration, or status feedback in the UI.
 2. **Follow Cyber-Tech design language:** Use existing UI components (`.telosTechCard`, `TelosCyber.NeonCyan`, `PreferenceCategory`, `SwitchPreference`, `TextPreference`, `ShapedLauncherIcon`) so new UI elements blend seamlessly with the launcher's glass/HUD aesthetics.
+3. **Mandatory Crash Protection & Error Isolation:** Every Telos application and module (Telos Media, Radio, TV, YouTube, Stremio, Weather, Akou, Files, Network, etc.) MUST implement defensive crash protection. Wrap all external IPC, network calls, media player initialization, stream extraction, and database reads in `runCatching { ... }` or `try-catch` blocks with safe fallback states. Never allow a stream failure, missing artwork, corrupted cache, or OEM audio/media exception to crash the launcher or SystemUI.
+4. **Preserve Working Features & Prevent Regressions (Mandatory):** All AI coding agents must be extremely careful to preserve existing working features and behaviors in Telos Launcher. Never break, regress, or accidentally delete features or settings that worked in previous versions unless the user explicitly requested their removal. Always verify that edits maintain compatibility with all existing flows.
 
 ## Contributing conventions
 
