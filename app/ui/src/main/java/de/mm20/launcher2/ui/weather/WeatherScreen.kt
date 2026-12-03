@@ -115,22 +115,8 @@ fun WeatherScreen() {
             ),
             modifier = Modifier.fillMaxSize(),
         )
-        androidx.compose.runtime.DisposableEffect(currentForecast?.icon, currentForecast?.night) {
-            val kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
-                currentForecast?.icon,
-                currentForecast?.night == true,
-                currentForecast?.condition.orEmpty(),
-            )
-            val sound = when (kind) {
-                de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Rain -> de.mm20.launcher2.weather.SoundscapeType.SoftRain
-                de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Storm, de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Hail -> de.mm20.launcher2.weather.SoundscapeType.Thunderstorm
-                de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Moon, de.mm20.launcher2.ui.component.weather.WeatherAtmosphereKind.Cold -> de.mm20.launcher2.weather.SoundscapeType.NightCrickets
-                else -> de.mm20.launcher2.weather.SoundscapeType.None
-            }
-            if (sound != de.mm20.launcher2.weather.SoundscapeType.None) {
-                de.mm20.launcher2.weather.WeatherSoundscapes.play(sound)
-            }
-            onDispose { de.mm20.launcher2.weather.WeatherSoundscapes.stop() }
+        LaunchedEffect(Unit) {
+            de.mm20.launcher2.weather.WeatherSoundscapes.stop()
         }
         Scaffold(
             containerColor = Color.Transparent,

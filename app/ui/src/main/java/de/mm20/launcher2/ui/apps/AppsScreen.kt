@@ -205,6 +205,12 @@ fun AppsScreen() {
                         onClick = { currentTab = 4 },
                         accentColor = TelosCyber.NeonCyan,
                     )
+                    TelosTechPill(
+                        text = "Favorite Media",
+                        isSelected = currentTab == 5,
+                        onClick = { currentTab = 5 },
+                        accentColor = TelosCyber.NeonCyan,
+                    )
                 }
 
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -230,6 +236,7 @@ fun AppsScreen() {
                     else if (currentTab == 2) EmbeddedAppOpsScreen()
                     else if (currentTab == 3) NetworkFirewallScreen(embedInApps = true)
                     else if (currentTab == 4) DexOptimizationTab()
+                    else if (currentTab == 5) FavoriteMediaDrawerPage()
                 }
             }
         }

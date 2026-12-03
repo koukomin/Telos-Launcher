@@ -210,7 +210,7 @@ fun ShapedLauncherIcon(
                 Canvas(
                     modifier = Modifier
                         .requiredSize(defaultIconSize)
-                        .scale(size / defaultIconSize, TransformOrigin.Center)
+                        .scale(size / defaultIconSize * 1.12f, TransformOrigin.Center)
                 ) {
                     val brush = BitmapShaderBrush(bmp)
                     if (ic.backgroundLayer is TransparentLayer) {

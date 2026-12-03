@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.rememberCoroutineScope
@@ -452,14 +453,47 @@ private fun HubToolbar(
 @Composable
 private fun HubNavigationRail(current: MediaSpace, spaces: List<MediaSpace>, onSelect: (MediaSpace) -> Unit) {
     androidx.compose.material3.NavigationRail(
-        modifier = Modifier.statusBarsPadding().navigationBarsPadding(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.statusBarsPadding().navigationBarsPadding().width(100.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
     ) {
-        spaces.forEach { source ->
-            androidx.compose.material3.NavigationRailItem(selected = current.group == source.group,
-                onClick = { onSelect(source) },
-                icon = { Icon(painterResource(source.groupIcon), null) },
-                label = { Text(stringResource(source.groupLabel)) })
+        Column(
+            modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            spaces.forEach { source ->
+                val isSelected = current == source
+                androidx.compose.material3.NavigationRailItem(
+                    selected = isSelected,
+                    onClick = { onSelect(source) },
+                    icon = {
+                        de.mm20.launcher2.ui.component.TelosCyberIcon(
+                            painter = painterResource(source.icon),
+                            contentDescription = stringResource(source.label),
+                            isSelected = isSelected,
+                            accentColor = TelosCyber.NeonCyan,
+                            iconSize = 24.dp,
+                            showIndicator = false,
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(source.label),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    colors = androidx.compose.material3.NavigationRailItemDefaults.colors(
+                        selectedIconColor = TelosCyber.NeonCyan,
+                        selectedTextColor = TelosCyber.NeonCyan,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    )
+                )
+            }
         }
     }
 }

@@ -78,13 +78,13 @@ fun TelosWeatherAtmosphere(
     accent: Color = Color(0xFF00F2FE),
 ) {
     val count = when (kind) {
-        WeatherAtmosphereKind.Rain, WeatherAtmosphereKind.Storm -> 22
-        WeatherAtmosphereKind.Snow -> 16
-        WeatherAtmosphereKind.Hail -> 14
-        WeatherAtmosphereKind.Sun, WeatherAtmosphereKind.Moon -> 10
-        WeatherAtmosphereKind.Fog, WeatherAtmosphereKind.Overcast -> 8
-        WeatherAtmosphereKind.Cold -> 12
-        WeatherAtmosphereKind.Heat, WeatherAtmosphereKind.Wind -> 10
+        WeatherAtmosphereKind.Rain, WeatherAtmosphereKind.Storm -> 70
+        WeatherAtmosphereKind.Snow -> 55
+        WeatherAtmosphereKind.Hail -> 45
+        WeatherAtmosphereKind.Sun, WeatherAtmosphereKind.Moon -> 20
+        WeatherAtmosphereKind.Fog, WeatherAtmosphereKind.Overcast -> 18
+        WeatherAtmosphereKind.Cold -> 35
+        WeatherAtmosphereKind.Heat, WeatherAtmosphereKind.Wind -> 25
     }
     val seeds = remember(kind, count) {
         List(count) {
@@ -120,7 +120,7 @@ fun TelosWeatherAtmosphere(
                 drawRain(seeds, t, w, h, heavy = true)
                 val bolt = flash % 1f
                 if (bolt in 0.08f..0.14f || bolt in 0.16f..0.19f) {
-                    drawRect(Color.White.copy(alpha = if (bolt < 0.14f) 0.28f else 0.14f))
+                    drawRect(Color.White.copy(alpha = if (bolt < 0.14f) 0.55f else 0.30f))
                 }
             }
             WeatherAtmosphereKind.Snow -> drawSnow(seeds, t, w, h)
@@ -130,7 +130,7 @@ fun TelosWeatherAtmosphere(
             WeatherAtmosphereKind.Fog, WeatherAtmosphereKind.Overcast -> drawFog(seeds, t, w, h)
             WeatherAtmosphereKind.Cold -> {
                 drawSnow(seeds, t, w, h)
-                drawRect(Color(0xFF90CAF9).copy(alpha = 0.08f))
+                drawRect(Color(0xFF90CAF9).copy(alpha = 0.15f))
             }
             WeatherAtmosphereKind.Heat -> drawHeat(seeds, t, w, h)
             WeatherAtmosphereKind.Wind -> drawWind(seeds, t, w, h, accent)
@@ -139,16 +139,16 @@ fun TelosWeatherAtmosphere(
 }
 
 private fun DrawScope.drawRain(seeds: List<FloatArray>, t: Float, w: Float, h: Float, heavy: Boolean) {
-    val len = if (heavy) 22f else 14f
-    val wind = if (heavy) 9f else 5f
+    val len = if (heavy) 35f else 22f
+    val wind = if (heavy) 12f else 7f
     for (s in seeds) {
         val y = ((s[1] + t * (1.4f + s[2])) % 1f) * h
         val x = ((s[0] + t * 0.08f) % 1f) * w
         drawLine(
-            color = Color(0xFFB3E5FC).copy(alpha = 0.28f + s[3] * 0.25f),
+            color = Color(0xFFB3E5FC).copy(alpha = 0.65f + s[3] * 0.35f),
             start = Offset(x, y),
             end = Offset(x - wind, y + len),
-            strokeWidth = if (heavy) 2.2f else 1.4f,
+            strokeWidth = if (heavy) 3.5f else 2.2f,
             cap = StrokeCap.Round,
         )
     }
@@ -158,7 +158,7 @@ private fun DrawScope.drawSnow(seeds: List<FloatArray>, t: Float, w: Float, h: F
     for (s in seeds) {
         val y = ((s[1] + t * (0.35f + s[2] * 0.25f)) % 1f) * h
         val x = ((s[0] + sin((t * 2f * PI + s[3] * 6).toDouble()).toFloat() * 0.04f) % 1f + 1f) % 1f * w
-        drawCircle(Color.White.copy(alpha = 0.35f + s[3] * 0.4f), radius = 1.8f + s[2] * 3.2f, center = Offset(x, y))
+        drawCircle(Color.White.copy(alpha = 0.75f + s[3] * 0.25f), radius = 3.5f + s[2] * 4.5f, center = Offset(x, y))
     }
 }
 
@@ -166,7 +166,7 @@ private fun DrawScope.drawHail(seeds: List<FloatArray>, t: Float, w: Float, h: F
     for (s in seeds) {
         val y = ((s[1] + t * (1.8f + s[2])) % 1f) * h
         val x = ((s[0] + t * 0.12f) % 1f) * w
-        drawCircle(Color.White.copy(alpha = 0.7f), radius = 2.4f + s[2] * 2.2f, center = Offset(x, y))
+        drawCircle(Color.White.copy(alpha = 0.95f), radius = 3.5f + s[2] * 3.5f, center = Offset(x, y))
     }
 }
 
