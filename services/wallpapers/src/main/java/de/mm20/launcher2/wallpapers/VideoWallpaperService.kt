@@ -386,7 +386,12 @@ class VideoWallpaperService : WallpaperService() {
                 // so the common case has zero extra GPU cost.
                 val effects = buildEffects()
                 if (effects.isNotEmpty()) {
-                    p.setVideoEffects(effects)
+                    kotlin.runCatching {
+                        p.setVideoEffects(effects)
+                    }.onFailure { err: Throwable ->
+                        CrashReporter.logException((err as? Exception) ?: Exception(err))
+                        p.videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
+                    }
                 } else {
                     p.videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
                 }
@@ -395,7 +400,7 @@ class VideoWallpaperService : WallpaperService() {
                 if (lastPositionMs > 0) p.seekTo(lastPositionMs)
 
                 player = p
-                p.playWhenReady = true
+                p.playWhenReady = shouldPlay()
             } catch (e: Exception) {
                 CrashReporter.logException(e)
                 p.release()

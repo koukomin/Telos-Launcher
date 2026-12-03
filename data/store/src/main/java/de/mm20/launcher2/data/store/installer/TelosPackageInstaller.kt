@@ -8,6 +8,8 @@ import de.mm20.launcher2.store.installer.AppInstaller
 import de.mm20.launcher2.store.installer.InstallResult
 import java.io.File
 import java.io.InputStream
+import kotlin.text.startsWith
+import kotlin.text.removePrefix
 
 /** User-selected installation path, with journaled freeze restoration. */
 class TelosPackageInstaller(
@@ -102,8 +104,8 @@ class TelosPackageInstaller(
         }.ifEmpty { listOfNotNull(selectedBackend) }
         for (backend in privileged) {
             if (!backend.isAvailable() || !backend.requestPermission()) {
-                if (selected == "shizuku") return failed(details = "Shizuku service is unavailable or permission was denied.")
-                continue
+                android.util.Log.w("TelosPackageInstaller", "Shizuku/Root unavailable, falling back to native PackageInstaller")
+                break
             }
             var result: BackendInstallResult = BackendInstallResult.Failed("Install did not start")
             var restored = true
@@ -136,10 +138,8 @@ class TelosPackageInstaller(
                 }
                 is BackendInstallResult.Failed -> {
                     CrashReporter.logException(Exception("${backend::class.simpleName}: ${installed.reason}", installed.cause))
-                    if (selected == "shizuku") return failed(installed.cause, installed.reason)
-                    // Fall back to the default package installer prompt if privileged install fails
-                    android.util.Log.w("TelosPackageInstaller", "Privileged install failed, falling back to session installer")
-                    break // breaks the 'for (backend in ...)' loop to fall through to sessionApi
+                    android.util.Log.w("TelosPackageInstaller", "Privileged install failed (${installed.reason}), falling back to native PackageInstaller")
+                    break
                 }
             }
         }

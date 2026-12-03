@@ -183,7 +183,8 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(dockContentHeight),
+                            .height(dockContentHeight)
+                            .padding(top = 12.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (dockBackgroundEnabled) {
