@@ -412,7 +412,7 @@ private fun StremioHome(vm: StremioViewModel) {
                                     }
                                     val caption = remember(p.videoTitle, remainingCaption) {
                                         listOfNotNull(p.videoTitle.takeIf { it.isNotBlank() }, remainingCaption)
-                                            .joinToString(" · ").ifBlank { null }
+                                            .joinToString("\n").ifBlank { null }
                                     }
                                     Poster(
                                         vm, MetaPreview(p.id, p.type, p.name, p.poster),
@@ -588,29 +588,15 @@ private fun CyberTechStremioTabStrip(
                         alpha = if (isSelected) 0.9f else 0.4f,
                     )
                     .clickable { onTabSelected(index) }
-                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                    .padding(vertical = 12.dp, horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = stringResource(labelRes),
-                        modifier = Modifier.size(20.dp),
-                        tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(labelRes),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = stringResource(labelRes),
+                    modifier = Modifier.size(24.dp),
+                    tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -626,19 +612,20 @@ private fun CyberTechFilterDropdown(
     var expanded by remember { mutableStateOf(false) }
     Box {
         Surface(
-            modifier = Modifier.height(34.dp).clickable { expanded = true },
-            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.height(42.dp).clickable { expanded = true },
+            shape = RoundedCornerShape(21.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = TelosCyber.NeonCyan,
             border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan.copy(alpha = 0.5f))
         ) {
             Row(
+                modifier = Modifier.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -647,7 +634,7 @@ private fun CyberTechFilterDropdown(
                 Icon(
                     painter = painterResource(BaseR.drawable.arrow_drop_down_24px),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = TelosCyber.NeonCyan
                 )
             }

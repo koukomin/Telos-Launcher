@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -240,6 +241,7 @@ fun PhotosScreen(
             kinded.sortedByDescending { it.uri.toString() in taggedUris }
         } else kinded
     }
+    var showSearchInput by rememberSaveable { mutableStateOf(false) }
     val albums = remember(filteredItems) {
         filteredItems.groupBy { it.folder }.map { (name, list) -> Album(name.ifBlank { context.getString(I18nR.string.au_viewer_other) }, list) }
             .sortedByDescending { it.items.size }
@@ -361,14 +363,15 @@ fun PhotosScreen(
                         )
                     }
                 }
-                var showSearchInput by rememberSaveable { mutableStateOf(false) }
                 IconButton(onClick = { showSearchInput = !showSearchInput }) {
                     Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.ts_search))
                 }
             }
 
             if (hasPermission && items.isNotEmpty()) {
-                de.mm20.launcher2.ui.media.MediaSearchBar(query, { query = it }, stringResource(I18nR.string.tsm_search_photos))
+                AnimatedVisibility(visible = showSearchInput) {
+                    de.mm20.launcher2.ui.media.MediaSearchBar(query, { query = it }, stringResource(I18nR.string.tsm_search_photos))
+                }
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

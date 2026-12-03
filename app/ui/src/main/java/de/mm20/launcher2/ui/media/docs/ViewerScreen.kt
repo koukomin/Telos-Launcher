@@ -528,7 +528,6 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
                 onValueChange = { query = it },
                 placeholder = stringResource(I18nR.string.au20_viewer_search_hint),
                 trailing = {
-                    TextButton(onClick = { showTrash = true }) { Text(stringResource(I18nR.string.telos_trash_title)) }
                     var sortMenu by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { sortMenu = true }) {

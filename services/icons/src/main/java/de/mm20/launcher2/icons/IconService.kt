@@ -77,7 +77,7 @@ class IconService(
 
     private val scope = CoroutineScope(Job() + TelosDispatchers.Icon)
 
-    private val cache = LruCache<String, LauncherIcon>(200)
+    private val cache = LruCache<String, LauncherIcon>(2000)
 
     private val iconProviders: MutableStateFlow<List<IconProvider>> = MutableStateFlow(listOf())
 
@@ -170,6 +170,18 @@ class IconService(
 
                     iconProviders.value = providers
                     this@IconService.transformations.value = transformations
+                    scope.launch { precacheInstalledApps() }
+                }
+            }
+        }
+    }
+
+    private suspend fun precacheInstalledApps() {
+        kotlin.runCatching {
+            val apps = searchableRepository.get(includeTypes = listOf("application")).first()
+            for (app in apps) {
+                kotlin.runCatching {
+                    getIcon(app, 192).first()
                 }
             }
         }

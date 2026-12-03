@@ -5,6 +5,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.ui.res.stringResource
+import de.mm20.launcher2.ui.component.TelosCyber
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -69,6 +70,7 @@ val LocalMediaHubToolbar = androidx.compose.runtime.staticCompositionLocalOf<
 @Composable
 fun MediaFrame(
     title: String,
+    subtitle: String? = null,
     askNotifications: Boolean = false,
     guardKey: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -99,7 +101,20 @@ fun MediaFrame(
             CenterAlignedTopAppBar(
                 modifier = Modifier.virtualAppGlass(blur, bar),
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                title = { TelosCyberHeading {  Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)  } },
+                title = {
+                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        TelosCyberHeading { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        if (subtitle != null && subtitle.isNotBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TelosCyber.NeonCyan,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                },
                 navigationIcon = {
                     if (backStack.size > 1) {
                         IconButton(onClick = { backStack.removeLastOrNull() }) {

@@ -1,0 +1,1 @@
+Automatic background pre-caching of all installed app icons for zero drawer lag, updated top bars in Telos Music and Video, removed duplicate search in Photos, and added pill text contrast rules.

@@ -182,27 +182,20 @@ fun MusicScreen(
     }
 
     val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
-    de.mm20.launcher2.ui.media.MediaFrame(stringResource(I18nR.string.au_music_title), askNotifications = true, guardKey = "telos_music_app://music", actions = {
-        if (hasPermission && group == null && !showNowPlaying) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
-            if (searchExpanded) query = ""
-            searchExpanded = !searchExpanded
-        }
-        val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
-        val spectrumOn by commsSettingsEarly.mediaMusicSpectrum.collectAsState(true)
-        val musicFolderPref by commsSettingsEarly.mediaMusicFolder.collectAsState("")
-        val includeHiddenPref by commsSettingsEarly.mediaIncludeHiddenAndNomedia.collectAsState(false)
-        val firstTimeAskedPref by commsSettingsEarly.mediaMusicFirstTimeAsked.collectAsState(false)
-        var showFolderChooserHeader by remember { mutableStateOf(false) }
+    de.mm20.launcher2.ui.media.MediaFrame(
+        title = stringResource(I18nR.string.au_music_title),
+        subtitle = stringResource(I18nR.string.telos_media_listen),
+        askNotifications = true,
+        guardKey = "telos_music_app://music",
+        actions = {
+            if (hasPermission && group == null && !showNowPlaying) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
+                if (searchExpanded) query = ""
+                searchExpanded = !searchExpanded
+            }
+            val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
+            val spectrumOn by commsSettingsEarly.mediaMusicSpectrum.collectAsState(true)
 
-        IconButton(onClick = { showFolderChooserHeader = true }) {
-            Icon(
-                painterResource(BaseR.drawable.folder_24px),
-                contentDescription = stringResource(I18nR.string.au7_vidfolders_action),
-                tint = if (musicFolderPref.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        IconButton(onClick = {
+            IconButton(onClick = {
             commsSettingsEarly.setMediaMusicSpectrum(!spectrumOn)
             de.mm20.launcher2.comms.media.PlaybackSpectrum.setCaptureEnabled(!spectrumOn)
         }) {
@@ -241,7 +234,7 @@ fun MusicScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(BaseR.drawable.headphones_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
                     Spacer(Modifier.width(8.dp))
-                    TelosCyberHeading { Text("Telos Music Setup") }
+                    TelosCyberHeading { Text("Telos Music") }
                 }
             },
             text = {

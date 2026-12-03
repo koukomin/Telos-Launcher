@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -150,9 +151,11 @@ fun TelosTechPill(
     compact: Boolean = false,
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainerLow
-    val bg = if (isSelected) accentColor.copy(alpha = 0.16f).compositeOver(container) else container
+    val bg = if (isSelected) accentColor.copy(alpha = 0.22f).compositeOver(container) else container
     val borderCol = if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-    val textCol = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+    val textCol = if (isSelected) {
+        if (accentColor.luminance() > 0.5f) MaterialTheme.colorScheme.onSurface else accentColor
+    } else MaterialTheme.colorScheme.onSurfaceVariant
 
     Surface(
         modifier = modifier

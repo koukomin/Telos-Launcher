@@ -24,7 +24,9 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
     val routeName = if (intent.data?.host == "kvaesitso.mm20.de") {
         intent.data?.getQueryParameter("route") ?: return null
     } else {
-        intent.getStringExtra(SettingsActivity.EXTRA_ROUTE) ?: return null
+        intent.getStringExtra(SettingsActivity.EXTRA_ROUTE) ?: if (intent.data?.scheme == "telos-task") {
+            "settings/${intent.data?.lastPathSegment}"
+        } else return null
     }
     return when(routeName) {
         SettingsActivity.ROUTE_WEATHER_INTEGRATION -> WeatherIntegrationSettingsRoute
