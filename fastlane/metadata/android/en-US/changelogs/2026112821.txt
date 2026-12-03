@@ -1,0 +1,1 @@
+Integrated ShizuWall features: Android 11+ chain3 zero-VPN OS kernel package firewall and tracker detection.
