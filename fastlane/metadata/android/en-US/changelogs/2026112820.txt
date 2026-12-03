@@ -1,0 +1,1 @@
+Integrated WG Tunnel features: Local SOCKS5 / HTTP Proxy Mode UI card and AmneziaWG / WireGuard obfuscation support.

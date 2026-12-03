@@ -166,6 +166,23 @@ fun NetworkWireguardScreen() {
         ) {
             item { de.mm20.launcher2.ui.network.NetworkRouteChooser() }
             item {
+                val localProxy: de.mm20.launcher2.network.api.WireguardLocalProxy = koinInject()
+                val localProxyState by localProxy.state.collectAsState()
+                ListItem(
+                    headlineContent = { Text("Local SOCKS5 / HTTP Proxy Mode") },
+                    supportingContent = {
+                        val text = when (val s = localProxyState) {
+                            is de.mm20.launcher2.network.api.LocalProxyState.Ready -> "Active on ${s.endpoint.host}:${s.endpoint.port} (Tunnel #${s.configId})"
+                            is de.mm20.launcher2.network.api.LocalProxyState.Blocked -> "Blocked: ${s.reason}"
+                            else -> "Expose a WireGuard tunnel as a local SOCKS5/HTTP proxy without system VPN"
+                        }
+                        Text(text)
+                    },
+                    leadingContent = { Icon(painterResource(IconsNetworkWireguardScreen.language_24px), contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                )
+            }
+            item {
                 ListItem(
                     headlineContent = { Text(stringResource(I18nR.string.nwg_apps)) },
                     supportingContent = { Text(stringResource(I18nR.string.nwg_apps_summary)) },
