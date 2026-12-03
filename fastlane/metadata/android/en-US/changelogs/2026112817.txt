@@ -1,0 +1,1 @@
+Automatic fallback to native installer when Shizuku unavailable, fixed video wallpaper scaling, enlarged inner app icons, lowered home dock bar position.
