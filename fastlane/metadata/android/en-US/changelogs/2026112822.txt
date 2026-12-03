@@ -1,0 +1,1 @@
+Integrated Quintz Wi-Fi Band Steering (5GHz/6GHz preference) and BSSID Pinning controls in Telos Network.

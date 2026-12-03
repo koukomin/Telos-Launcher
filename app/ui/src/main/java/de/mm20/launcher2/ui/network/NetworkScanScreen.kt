@@ -271,6 +271,43 @@ fun NetworkScanScreen() {
 
                 Spacer(Modifier.height(8.dp))
 
+                // Quintz Wi-Fi Band Steering & BSSID Pinning
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "Quintz Wi-Fi Band Steering & BSSID Pinning",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                        )
+                        Text(
+                            text = "Prefer 5GHz / 6GHz radios or pin connection to specific Access Point BSSID",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch { de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer5GHz) }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Prefer 5GHz") }
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch { de.mm20.launcher2.network.impl.WifiMeshRoamer.setBandPreference(de.mm20.launcher2.network.impl.WifiMeshRoamer.BandPreference.Prefer6GHz) }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Prefer 6GHz") }
+                        }
+                    }
+                }
+
                 // Ping Section
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
