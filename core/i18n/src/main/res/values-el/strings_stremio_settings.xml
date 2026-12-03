@@ -3,17 +3,6 @@
     <string name="stremio_http_cache">Προσωρινή μνήμη HTTP</string>
     <string name="stremio_auto_next">Αυτόματη αναπαραγωγή επόμενου επεισοδίου</string>
     <string name="stremio_hide_screeners">Εξαίρεση CAM / Screener</string>
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
+    <string name="stremio_auto_delete_watched_cache">Αυτόματη διαγραφή βίντεο από την cache μετά την προβολή</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Αυτόματος καθαρισμός των ληφθέντων αρχείων ροής από την τοπική μνήμη όταν ολοκληρωθεί η αναπαραγωγή</string>
 </resources>

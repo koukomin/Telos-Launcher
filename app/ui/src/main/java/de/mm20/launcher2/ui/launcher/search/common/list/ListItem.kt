@@ -114,13 +114,23 @@ fun ListItem(
                     )
                 }
                 is Contact -> {
+                    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+                    val focus = androidx.compose.ui.platform.LocalFocusManager.current
                     ContactItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .combinedClickable(
                                 enabled = !showDetails,
-                                onClick = { onShowDetails(true) },
-                                onLongClick = { onShowDetails(true) }
+                                onClick = {
+                                    keyboard?.hide()
+                                    focus.clearFocus()
+                                    onShowDetails(true)
+                                },
+                                onLongClick = {
+                                    keyboard?.hide()
+                                    focus.clearFocus()
+                                    onShowDetails(true)
+                                }
                             ),
                         contact = item,
                         showDetails = showDetails,

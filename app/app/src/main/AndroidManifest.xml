@@ -56,13 +56,13 @@
 
     <permission-group
         android:name="moe.shizuku.manager.permission-group.API"
-        tools:node="remove" />
-    <permission
-        android:name="moe.shizuku.manager.permission.MANAGER"
-        tools:node="remove" />
+        android:label="Shizuku"
+        android:protectionLevel="normal" />
     <permission
         android:name="moe.shizuku.manager.permission.API_V23"
-        tools:node="remove" />
+        android:label="Shizuku API"
+        android:permissionGroup="moe.shizuku.manager.permission-group.API"
+        android:protectionLevel="normal" />
 
     <uses-permission android:name="moe.shizuku.manager.permission.MANAGER" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
@@ -107,6 +107,14 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:usesCleartextTraffic="true"
         tools:ignore="GoogleAppIndexingWarning">
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="moe.shizuku.manager.shizuku;rikka.shizuku.server;moe.shizuku.privileged.api;${applicationId}.shizuku"
+            tools:replace="android:authorities"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false" />
 
         <meta-data
             android:name="android.webkit.WebView.MetricsOptOut"

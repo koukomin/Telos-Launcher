@@ -269,6 +269,7 @@ object TelosShizukuHost {
     fun init(context: Context) {
         val app = context.applicationContext
         ShizukuProcesses.init(app)
+        TelosAdbWifiObserver.register(app)
         if (!listenersRegistered) {
             listenersRegistered = true
             runCatching {
@@ -338,7 +339,10 @@ object TelosShizukuHost {
                 return@withContext Result.failure(IllegalStateException("libshizuku.so missing"))
             }
             val apk = app.applicationInfo.sourceDir
-            val cmd = "${starter.absolutePath} --apk=$apk"
+            val tmpStarter = "/data/local/tmp/shizuku_starter"
+            val copyCmd = "cp ${starter.absolutePath} $tmpStarter 2>/dev/null || cat ${starter.absolutePath} > $tmpStarter; chmod 755 $tmpStarter"
+            val runCmd = "$tmpStarter --apk=$apk"
+            val cmd = "$copyCmd; $runCmd"
             val chosen = when (method) {
                 StartMethod.Root -> StartMethod.Root
                 StartMethod.Wireless, StartMethod.Usb, StartMethod.Tcp -> method
@@ -362,6 +366,7 @@ object TelosShizukuHost {
             }
             refresh(app)
             if (ok || _status.value.running) {
+                TelosLocalAdbProxy.start(app)
                 runCatching { Shizuku.requestPermission(0x51) }
                 val disableWireless = runCatching {
                     org.koin.core.context.GlobalContext.get()

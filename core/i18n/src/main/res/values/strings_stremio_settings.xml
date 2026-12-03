@@ -3,4 +3,6 @@
     <string name="stremio_http_cache">HTTP cache</string>
     <string name="stremio_auto_next">Autoplay next episode</string>
     <string name="stremio_hide_screeners">Exclude CAM / Screener</string>
+    <string name="stremio_auto_delete_watched_cache">Auto-delete video from cache after watching</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Automatically purge downloaded stream files from local storage when playback reaches the end</string>
 </resources>

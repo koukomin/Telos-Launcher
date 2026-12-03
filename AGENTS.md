@@ -194,6 +194,11 @@ Docs live in `docs/` (a VitePress site, published as GitHub Pages at https://kou
 
 Check `docs/docs/developer-guide/` before structural changes. Do not describe anything that is not implemented.
 
+## UI design rules for every agent
+
+1. **Always build UI for new features (Mandatory):** Every new feature, engine, or system capability added by any agent MUST include a corresponding, functional, and user-facing UI interface (Settings toggle, status card, preference category, or control panel) whenever applicable. Never leave a feature as a silent background capability without explicit user control, configuration, or status feedback in the UI.
+2. **Follow Cyber-Tech design language:** Use existing UI components (`.telosTechCard`, `TelosCyber.NeonCyan`, `PreferenceCategory`, `SwitchPreference`, `TextPreference`, `ShapedLauncherIcon`) so new UI elements blend seamlessly with the launcher's glass/HUD aesthetics.
+
 ## Contributing conventions
 
 - For bug fixes and smaller enhancements, PRs can be sent directly.

@@ -13,6 +13,7 @@ data class StremioPlaybackSettings(
     val subtitles: String = Locale.getDefault().language,
     val subtitleFallback: String = "en",
     val cacheGb: Int = 5,
+    val autoDeleteWatchedCache: Boolean = true,
     val autoNextEpisode: Boolean = false,
     val resolution: Int = 0,
     val maxSizeGb: Int = 0,
@@ -41,6 +42,7 @@ data class StremioPlaybackSettings(
                 resolution = j.optInt("resolution", 0).takeIf { it in listOf(0, 480, 720, 1080, 1440, 2160) } ?: 0,
                 maxSizeGb = j.optInt("maxSizeGb", 0).takeIf { it in listOf(0, 1, 2, 5, 10, 20, 50) } ?: 0,
                 hideScreeners = j.optBoolean("hideScreeners", false),
+                autoDeleteWatchedCache = j.optBoolean("autoDeleteWatchedCache", true),
                 notifyNewEpisodes = j.optBoolean("notifyNewEpisodes", true),
                 sharedServer = j.optBoolean("sharedServer", false),
                 streamingServer = StremioStreamingServer.normalizeAddress(j.optString("streamingServer")) ?: StremioStreamingServer.DEFAULT_ADDRESS)
@@ -53,6 +55,7 @@ data class StremioPlaybackSettings(
                 .put("cacheGb", settings.cacheGb).put("autoNextEpisode", settings.autoNextEpisode)
                 .put("resolution", settings.resolution).put("maxSizeGb", settings.maxSizeGb)
                 .put("hideScreeners", settings.hideScreeners)
+                .put("autoDeleteWatchedCache", settings.autoDeleteWatchedCache)
                 .put("notifyNewEpisodes", settings.notifyNewEpisodes)
                 .put("sharedServer", settings.sharedServer)
                 .put("streamingServer", settings.streamingServer).toString())

@@ -1,4 +1,6 @@
 package de.mm20.launcher2.ui.system
+
+import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -392,6 +394,27 @@ fun SystemShizukuTab() {
                     summary = stringResource(I18nR.string.startup_wireless_off_summary),
                     value = disableWireless,
                     onValueChanged = ui::setShizukuDisableWirelessAfterStart,
+                )
+            }
+        }
+
+        // Shizuku+ Advanced Features
+        item {
+            var proxyRunning by remember { mutableStateOf(de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.isRunning) }
+            PreferenceCategory(title = "Shizuku+ Features") {
+                SwitchPreference(
+                    title = "Local ADB Proxy (Port 15555)",
+                    summary = if (proxyRunning) "Active on port 15555 - ADB apps connect without Wireless ADB" else "Emulate local ADB server on port 15555 for ADB-dependent apps",
+                    value = proxyRunning,
+                    onValueChanged = { enabled ->
+                        proxyRunning = enabled
+                        if (enabled) de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.start(context)
+                        else de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.stop()
+                    },
+                )
+                Preference(
+                    title = "SU Bridge (Root Emulation)",
+                    summary = "Apps requesting root ('su' command) execute via Shizuku+ engine",
                 )
             }
         }

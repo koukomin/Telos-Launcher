@@ -136,7 +136,14 @@ fun ContactItem(
                     Column(
                         modifier = Modifier.padding(horizontal = 16.dp)
                     ) {
-                        var expandedSection by remember { mutableStateOf(-1) }
+                        var expandedSection by remember {
+                            mutableStateOf(
+                                if (contact.phoneNumbers.isNotEmpty()) 0
+                                else if (contact.emailAddresses.isNotEmpty()) 1
+                                else if (contact.postalAddresses.isNotEmpty()) 2
+                                else -1
+                            )
+                        }
                         if (contact.phoneNumbers.isNotEmpty()) {
                             ContactInfo(
                                 icon = BaseR.drawable.call_24px,

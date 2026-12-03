@@ -78,6 +78,12 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
                             )
                         },
                     )
+                    SwitchPreference(
+                        title = stringResource(I18nR.string.stremio_auto_delete_watched_cache),
+                        summary = stringResource(I18nR.string.stremio_auto_delete_watched_cache_summary),
+                        value = s.autoDeleteWatchedCache,
+                        onValueChanged = { settings = s.copy(autoDeleteWatchedCache = it) }
+                    )
                     SwitchPreference(title = stringResource(I18nR.string.stremio_auto_next), value = s.autoNextEpisode,
                         onValueChanged = { settings = s.copy(autoNextEpisode = it) })
                     ListPreference(title = stringResource(I18nR.string.screenrec_resolution), value = s.resolution,
