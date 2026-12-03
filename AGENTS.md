@@ -437,7 +437,7 @@ Settings regression tests, including the real MainSettingsScreen.
 
 ## Pre-Merge / Pre-Release Gate Checklist
 
-- [ ] Security Gate: Ran `python3 tools/validation/check_github_security_gate.py` — verified 0 open alerts.
+- [ ] Security Gate: Ran `python3 tools/ai-cli.py audit --strict-security` (or `python3 tools/validation/check_github_security_gate.py`) — verified 0 open alerts.
 - [ ] Dependencies: Ran `./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache`.
 - [ ] Versioning: Verified `versionName` in `version.properties` is strictly higher than all existing releases.
 - [ ] Documentation & Translations: Updated `readme.md`, `docs/`, `THIRD_PARTY_NOTICES.md`, and all `values-*` translations.

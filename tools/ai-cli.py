@@ -21,7 +21,10 @@ def cmd_audit(args):
     if not audit_script.exists():
         print("❌ Audit script not found.")
         sys.exit(1)
-    res = subprocess.run([sys.executable, str(audit_script)], cwd=ROOT_DIR)
+    cmd = [sys.executable, str(audit_script)]
+    if getattr(args, "strict_security", False):
+        cmd.append("--strict-security")
+    res = subprocess.run(cmd, cwd=ROOT_DIR)
     sys.exit(res.returncode)
 
 def cmd_upstream(args):
@@ -103,6 +106,7 @@ def main():
 
     # audit
     p_audit = subparsers.add_parser("audit", help="Run AI pre-push audit system")
+    p_audit.add_argument("--strict-security", action="store_true", help="Enforce strict blocking security gate")
     p_audit.set_defaults(func=cmd_audit)
 
     # upstream

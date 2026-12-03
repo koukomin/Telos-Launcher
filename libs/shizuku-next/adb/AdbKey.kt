@@ -181,6 +181,11 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
         return privateKey
     }
 
+    /**
+     * INVARIANT: Classic ADB AUTH token signature requires raw RSA encryption
+     * per AOSP adbd specification (CWE-780 / CodeQL java/rsa-without-oaep).
+     */
+    // lgtm[java/rsa-without-oaep] ADB protocol mandates raw RSA/ECB/NoPadding for adbd token authentication.
     fun sign(data: ByteArray?): ByteArray {
         val cipher = Cipher.getInstance("RSA/ECB/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, privateKey)

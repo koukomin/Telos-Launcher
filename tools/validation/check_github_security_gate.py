@@ -9,17 +9,34 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
 
 
 def resolve_token():
-    return (
-        os.environ.get("SECURITY_GATE_TOKEN")
-        or os.environ.get("GH_TOKEN")
-        or os.environ.get("GITHUB_TOKEN")
-    )
+    if os.environ.get("SECURITY_GATE_TOKEN"):
+        return os.environ["SECURITY_GATE_TOKEN"], "SECURITY_GATE_TOKEN"
+    if os.environ.get("GH_TOKEN"):
+        return os.environ["GH_TOKEN"], "GH_TOKEN"
+    if os.environ.get("GITHUB_TOKEN"):
+        return os.environ["GITHUB_TOKEN"], "GITHUB_TOKEN"
+
+    # Local dev / Git hooks fallback using gh CLI
+    try:
+        res = subprocess.run(
+            ["gh", "auth", "token"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip(), "gh_cli"
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+    return None, None
 
 
 def parse_next_link(link_header):
@@ -65,10 +82,10 @@ def fetch_paginated_alerts(api_url, token):
     return alerts
 
 
-def check_security_gate(repo, require_full_access=False):
-    token = resolve_token()
-    has_custom_token = bool(
-        os.environ.get("SECURITY_GATE_TOKEN") or require_full_access
+def check_security_gate(repo, require_full_access=False, advisory=False):
+    token, source = resolve_token()
+    is_full_access = (
+        source in ("SECURITY_GATE_TOKEN", "gh_cli") or require_full_access
     )
 
     base_api = f"https://api.github.com/repos/{repo}"
@@ -106,23 +123,40 @@ def check_security_gate(repo, require_full_access=False):
                 print(f"✅ {category}: 0 open alerts")
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                if not has_custom_token:
+                if not is_full_access and not advisory:
                     print(
                         f"::warning:: {category} API returned {e.code} (restricted/missing token or fork PR). "
                         "Provide SECURITY_GATE_TOKEN with read access for complete gate enforcement."
                     )
+                elif advisory:
+                    print(f"⚠️ {category} API warning (HTTP {e.code}): skipped in advisory mode.")
                 else:
                     print(f"❌ {category} API failed with HTTP {e.code}: {e.reason}")
                     sys.exit(1)
             else:
-                print(f"❌ {category} API error: HTTP {e.code} - {e.reason}")
+                if advisory:
+                    print(f"⚠️ {category} API error (HTTP {e.code}): skipped in advisory mode.")
+                else:
+                    print(f"❌ {category} API error: HTTP {e.code} - {e.reason}")
+                    sys.exit(1)
+        except urllib.error.URLError as e:
+            if advisory or (not os.environ.get("CI") and not require_full_access):
+                print(f"⚠️ {category} API offline/unreachable: {e.reason}")
+            else:
+                print(f"❌ {category} API unreachable (offline): {e.reason}")
                 sys.exit(1)
 
     if total_alerts > 0:
-        print(
-            f"\n💥 SECURITY GATE FAILED: {total_alerts} open alert(s) across {', '.join(failures)}!"
-        )
-        sys.exit(1)
+        if advisory:
+            print(
+                f"\n⚠️ ADVISORY WARNING: {total_alerts} open alert(s) across {', '.join(failures)} — must be 0 before merging to main or releasing!"
+            )
+            sys.exit(0)
+        else:
+            print(
+                f"\n💥 SECURITY GATE FAILED: {total_alerts} open alert(s) across {', '.join(failures)}!"
+            )
+            sys.exit(1)
 
     print("\n🎉 SECURITY GATE PASSED: Zero open alerts detected!")
     sys.exit(0)
@@ -140,8 +174,13 @@ def main():
         action="store_true",
         help="Require full access to all security endpoints",
     )
+    parser.add_argument(
+        "--advisory",
+        action="store_true",
+        help="Advisory mode: report open alerts without returning exit code 1",
+    )
     args = parser.parse_args()
-    check_security_gate(args.repo, args.require_full_access)
+    check_security_gate(args.repo, args.require_full_access, args.advisory)
 
 
 if __name__ == "__main__":

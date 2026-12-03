@@ -78,4 +78,7 @@ allprojects {
         }
     }
 
+    tasks.matching { it.name.contains("PartiallyResolvedDependenciesChecker") }.configureEach {
+        outputs.dir(layout.buildDirectory.dir("reports/kmpPartiallyResolvedDependenciesChecker/$name"))
+    }
 }

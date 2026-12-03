@@ -2,30 +2,36 @@
 """
 Pre-Push AI Audit Script for Telos Launcher.
 Executes token budget check, git diff safety, Koin DI audit, GitHub health (PRs, Actions, Pages),
-release notes validation, and core unit tests in a single command before git push operations.
+GitHub Security & Quality Gate (Code Scanning, Secret Scanning, Dependabot), release notes validation,
+and core unit tests in a single command before git push operations.
 """
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
+
 def run_command(description: str, cmd: list, *, show_summary: bool = False) -> bool:
     result = subprocess.run(cmd, cwd=ROOT_DIR, capture_output=True, text=True)
     print(f"{description}: {'PASS' if result.returncode == 0 else 'FAIL'}")
     if result.returncode:
         lines = (result.stdout + "\n" + result.stderr).strip().splitlines()
-        errors = [line for line in lines if line.startswith("e: ") or "::error" in line]
-        print("\n".join((*errors[:3], *lines[-18:])))
+        errors = [line for line in lines if line.startswith("e: ") or "::error" in line or "❌" in line or "💥" in line]
+        print("\n".join((*errors[:5], *lines[-18:])))
     elif show_summary and result.stdout.strip():
         print(result.stdout.strip())
     return result.returncode == 0
 
 
 def git(*args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=ROOT_DIR, text=True).rstrip("\n")
+    try:
+        return subprocess.check_output(["git", *args], cwd=ROOT_DIR, text=True).rstrip("\n")
+    except Exception:
+        return ""
 
 
 def pushed_ranges(remote: str) -> list[tuple[str, str]]:
@@ -48,6 +54,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run Telos development checks.")
     parser.add_argument("--pre-push", action="store_true")
     parser.add_argument("--remote", default="origin")
+    parser.add_argument("--strict-security", action="store_true", help="Enforce strict blocking security gate")
     args = parser.parse_args()
 
     success = True
@@ -80,18 +87,45 @@ def main():
         )
 
     # 3. Koin DI Graph Audit
-    koin_script = ROOT_DIR / "tools" / "validation" / "check-koin-graph.py"
+    koin_script = validation / "check-koin-graph.py"
     if koin_script.exists():
         if not run_command("Auditing Koin Dependency Injection Graph", [sys.executable, str(koin_script)]):
             success = False
 
-    # 4. GitHub Health, PRs, Pages & Security Audit
-    gh_health_script = ROOT_DIR / "tools" / "validation" / "check-github-health.py"
+    # 4. GitHub Health (Actions, PRs, Pages)
+    gh_health_script = validation / "check-github-health.py"
     if gh_health_script.exists():
-        if not run_command("Auditing GitHub Actions, PRs, Pages & Security Status", [sys.executable, str(gh_health_script)], show_summary=True):
+        if not run_command("Auditing GitHub Actions, PRs & Pages Status", [sys.executable, str(gh_health_script)], show_summary=True):
             success = False
 
-    # 5. Fastlane release notes check
+    # 5. GitHub Security & Quality Gate (Code Scanning, Secret Scanning, Dependabot)
+    gate_script = validation / "check_github_security_gate.py"
+    if gate_script.exists():
+        branch = git("rev-parse", "--abbrev-ref", "HEAD")
+        diff_v = git("diff", "--name-only", "origin/main...HEAD", "--", "version.properties")
+        wt_diff_v = git("diff", "--name-only", "HEAD", "--", "version.properties")
+        version_bumped = bool(diff_v or wt_diff_v)
+
+        tags = git("tag", "--points-at", "HEAD")
+        has_release_tag = any(t.startswith("v") for t in tags.splitlines() if t.strip())
+
+        pushing_security_fix = os.environ.get("TELOS_PUSHING_SECURITY_FIX") == "1"
+
+        strict_security = args.strict_security or version_bumped or has_release_tag or (branch == "main" and not pushing_security_fix)
+
+        gate_cmd = [sys.executable, str(gate_script)]
+        if strict_security:
+            gate_cmd.append("--require-full-access")
+        else:
+            gate_cmd.append("--advisory")
+
+        gate_pass = run_command("Auditing GitHub Security & Quality Gate", gate_cmd, show_summary=True)
+        if not gate_pass:
+            if strict_security and branch == "main" and not version_bumped and not has_release_tag:
+                print("\n💡 HINT: Fix open alerts via a PR branch, or if pushing the security fix commit itself directly to main without bumping version.properties, run: TELOS_PUSHING_SECURITY_FIX=1 git push (never use --no-verify).")
+            success = False
+
+    # 6. Fastlane release notes check
     validator_code = """
 import os, sys
 from pathlib import Path
@@ -108,7 +142,7 @@ for locale in ['en-US', 'el-GR']:
     if not run_command("Validating Release Metadata", [sys.executable, "-c", validator_code]):
         success = False
 
-    # 6. Core Unit Tests
+    # 7. Core Unit Tests
     gradlew = ROOT_DIR / "gradlew"
     if gradlew.exists():
         if not run_command("Running Core Unit Tests", [str(gradlew), ":core:base:test", "--no-daemon", "--no-configuration-cache"]):
@@ -123,6 +157,7 @@ for locale in ['en-US', 'el-GR']:
         print("💥 AI Pre-Push Audit Failed! Please fix the errors before pushing.")
         print("=" * 60)
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

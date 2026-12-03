@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize open alerts and the current branch's latest CI results."""
+"""Summarize current branch's latest CI results, Actions, PRs, and Pages status."""
 
 import json
 import subprocess
@@ -39,11 +39,6 @@ def audit() -> None:
                 ))
                 for diagnostic in diagnostics[:3]:
                     print(diagnostic[:300])
-    raw = run("gh", "api", "--paginate", "repos/{owner}/{repo}/dependabot/alerts?state=open",
-              "--jq", ".[] | [.number, .security_advisory.severity, .dependency.package.name] | @tsv")
-    if raw:
-        for alert in raw.splitlines()[:3]:
-            print(f"Open Dependabot alert: {alert.replace(chr(9), ' ')}")
 
 
 if __name__ == "__main__":

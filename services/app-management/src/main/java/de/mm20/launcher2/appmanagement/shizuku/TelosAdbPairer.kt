@@ -231,9 +231,11 @@ internal class TelosAdbKey(context: Context) {
     val adbPublicKey: ByteArray = publicKey.adbEncoded(if (context.packageName.endsWith(".test")) "telos-pairing-test" else "telos")
 
     /**
-     * Classic (non-TLS) ADB AUTH signature. Same PKCS#1 v1.5 SHA-1 padding as
-     * Shizuku-Next [moe.shizuku.manager.adb.AdbKey.sign].
+     * INVARIANT: Classic (non-TLS) ADB AUTH token signature requires raw RSA encryption
+     * per AOSP adbd specification (CWE-780 / CodeQL java/rsa-without-oaep).
+     * Switching to OAEP padding breaks adbd wire compatibility and fails ADB authentication.
      */
+    // lgtm[java/rsa-without-oaep] ADB protocol mandates raw RSA/ECB/NoPadding for adbd token authentication.
     fun sign(token: ByteArray): ByteArray {
         val cipher = Cipher.getInstance("RSA/ECB/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, privateKey)
