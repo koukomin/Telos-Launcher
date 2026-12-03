@@ -43,7 +43,8 @@ Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build work
 - Use `.artifacts/CONTEXT_MAP.json` to locate the feature and its entry points. Read `.artifacts/COMPONENT_REGISTRY.md` when looking for existing reusable behavior. Read `.artifacts/SUBSYSTEM_INVARIANTS.md` for subsystem and OEM-specific edge cases.
 - Keep each change scoped to the affected flow. Record durable decisions or known blockers in `.artifacts/SESSION_TRACKER.md`.
 - Extract shared behavior when there are concrete callers with matching semantics. Migrate the callers and remove the replaced implementation in the same change. Split files along responsibilities.
-- Validate affected modules and existing entry points. For persisted data, check compatibility with existing values and schemas. During release, monitor the affected GitHub workflows and confirm signed artifacts.
+- Validate affected modules and existing entry points. For persisted data, check compatibility with existing values and schemas.
+- **Token Efficiency & Fast Verification:** Prefer targeted `grep` / symbol lookup and bounded line reads (`startLine`/`endLine`) over reading huge files (>500 lines) in full. Prefer module-scoped compile/test tasks (e.g., `./gradlew :<module>:compileDefaultDebugKotlin` or `./gradlew :<module>:test`) during iterative edits; reserve full `./gradlew assembleDefaultDebug` for final pre-commit verification or manifest/resource/DI/packaging changes. Keep prompts concise and avoid repeating rules already stated in `AGENTS.md`.
 - Use scheduled upstream and dependency checks to identify maintenance work. Review upgrades separately unless the task depends on them.
 
 ## Gradle & library versioning

@@ -64,7 +64,9 @@
     "engine": "services/comms/src/main/java/de/mm20/launcher2/comms/search/TelosSearchAliasEngine.kt"
   },
   "database": {
-    "maintenance": "data/database/src/main/java/de/mm20/launcher2/database/TelosDatabaseMaintenance.kt"
+    "verify": "./gradlew :data:database:compileDebugKotlin",
+    "maintenance": "data/database/src/main/java/de/mm20/launcher2/database/TelosDatabaseMaintenance.kt",
+    "database": "data/database/src/main/java/de/mm20/launcher2/database/AppDatabase.kt"
   },
   "i18n": {
     "formatter": "core/i18n/src/main/java/de/mm20/launcher2/i18n/TelosFormatter.kt",
@@ -131,5 +133,29 @@
     "colorscheme_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/colorscheme/ColorSchemeSettingsScreen.kt",
     "typography_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/typography/TypographySettingsScreen.kt",
     "typography_components": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/typography/TypographyComponents.kt"
+  },
+  "weather": {
+    "verify": "./gradlew :data:weather:compileDebugKotlin",
+    "repository": "data/weather/src/main/java/de/mm20/launcher2/weather/WeatherRepository.kt",
+    "notifier": "data/weather/src/main/java/de/mm20/launcher2/weather/WeatherOngoingNotifier.kt",
+    "screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/weather/WeatherIntegrationSettingsScreen.kt"
+  },
+  "keyboard": {
+    "verify": "./gradlew :app:ui:compileDefaultDebugKotlin",
+    "service": "app/ui/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardService.kt",
+    "view": "app/ui/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardView.kt",
+    "settings_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardSettingsScreen.kt"
+  },
+  "shizuku": {
+    "verify": "./gradlew :services:app-management:compileDebugKotlin",
+    "host": "services/app-management/src/main/java/de/mm20/launcher2/appmanagement/shizuku/TelosShizukuHost.kt",
+    "wireless_adb": "services/app-management/src/main/java/de/mm20/launcher2/appmanagement/shizuku/TelosWirelessAdb.kt",
+    "pairer": "services/app-management/src/main/java/de/mm20/launcher2/appmanagement/shizuku/TelosAdbPairer.kt"
+  },
+  "video_media": {
+    "verify": "./gradlew :app:ui:compileDefaultDebugKotlin",
+    "screen": "app/ui/src/main/java/de/mm20/launcher2/ui/media/video/VideoScreen.kt",
+    "player_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/media/video/VideoPlayerScreen.kt",
+    "home": "app/ui/src/main/java/de/mm20/launcher2/ui/media/video/VideoHome.kt"
   }
 }
