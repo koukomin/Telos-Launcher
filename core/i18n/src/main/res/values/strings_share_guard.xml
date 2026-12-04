@@ -6,4 +6,6 @@
     <string name="share_guard_stripped_exif">Scrubbed GPS &amp; EXIF metadata from shared images</string>
     <string name="share_guard_copy">Copy clean text</string>
     <string name="share_guard_forward">Forward to target app</string>
+    <string name="ermis_search_locked_title">Search in Ermis (Locked)</string>
+    <string name="ermis_search_locked_summary">Tap to unlock Ermis and view email search results</string>
 </resources>

@@ -1,0 +1,1 @@
+Added unified, privacy-gated Cross-Vault local search for Ermis emails, Telos Notes, and Viewer documents, strictly respecting per-app AppLock settings.

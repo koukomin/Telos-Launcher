@@ -6,4 +6,6 @@
     <string name="share_guard_stripped_exif">Αφαιρέθηκαν τα μεταδεδομένα GPS &amp; EXIF από τις εικόνες</string>
     <string name="share_guard_copy">Αντιγραφή καθαρού κειμένου</string>
     <string name="share_guard_forward">Προώθηση σε εφαρμογή</string>
+    <string name="ermis_search_locked_title">Αναζήτηση στο Ermis (Κλειδωμένο)</string>
+    <string name="ermis_search_locked_summary">Πατήστε για ξεκλείδωμα του Ermis και εμφάνιση αποτελεσμάτων email</string>
 </resources>

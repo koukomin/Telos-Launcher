@@ -160,4 +160,31 @@ class SearchUiSettings internal constructor(
         }
     }
 
+    val searchErmisMails
+        get() = launcherDataStore.data.map { it.searchResults.searchErmisMails }.distinctUntilChanged()
+
+    fun setSearchErmisMails(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(searchResults = it.searchResults.copy(searchErmisMails = enabled))
+        }
+    }
+
+    val searchNotes
+        get() = launcherDataStore.data.map { it.searchResults.searchNotes }.distinctUntilChanged()
+
+    fun setSearchNotes(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(searchResults = it.searchResults.copy(searchNotes = enabled))
+        }
+    }
+
+    val searchDocuments
+        get() = launcherDataStore.data.map { it.searchResults.searchDocuments }.distinctUntilChanged()
+
+    fun setSearchDocuments(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(searchResults = it.searchResults.copy(searchDocuments = enabled))
+        }
+    }
+
 }

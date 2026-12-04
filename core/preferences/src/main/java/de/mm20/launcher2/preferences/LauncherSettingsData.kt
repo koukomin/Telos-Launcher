@@ -351,6 +351,9 @@ data class SearchResultsGroup(
     val searchAndroidSettings: Boolean = true,
     val searchTelosSettings: Boolean = true,
     val searchTelosAppSettings: Boolean = true,
+    val searchErmisMails: Boolean = true,
+    val searchNotes: Boolean = true,
+    val searchDocuments: Boolean = true,
 )
 
 @Serializable
