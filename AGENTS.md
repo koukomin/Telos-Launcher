@@ -44,6 +44,7 @@ Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build work
 - Keep each change scoped to the affected flow. Record durable decisions or known blockers in `.artifacts/SESSION_TRACKER.md`.
 - Extract shared behavior when there are concrete callers with matching semantics. Migrate the callers and remove the replaced implementation in the same change. Split files along responsibilities.
 - Validate affected modules and existing entry points. For persisted data, check compatibility with existing values and schemas.
+- **Parallel Agent Synchronization Rule:** Always run `git fetch origin main release` and check `git log origin/main..HEAD` / `git status` before committing or pushing to ensure local tree remains 100% synchronized with concurrent cloud/agent pushes (ChatGPT / Devin / Grok / Copilot).
 - **Token Efficiency & Fast Verification:** Prefer targeted `grep` / symbol lookup and bounded line reads (`startLine`/`endLine`) over reading huge files (>500 lines) in full. Prefer module-scoped compile/test tasks (e.g., `./gradlew :<module>:compileDefaultDebugKotlin` or `./gradlew :<module>:test`) during iterative edits; reserve full `./gradlew assembleDefaultDebug` for final pre-commit verification or manifest/resource/DI/packaging changes. Keep prompts concise and avoid repeating rules already stated in `AGENTS.md`.
 - Use scheduled upstream and dependency checks to identify maintenance work. Review upgrades separately unless the task depends on them.
 
@@ -429,6 +430,7 @@ Settings regression tests, including the real MainSettingsScreen.
 
 ## Pre-Submit Checklist
 
+- [ ] Synchronization: Ran `git fetch origin main release` and confirmed zero remote conflicts with cloud agents.
 - [ ] Scoped change: Only affected files modified.
 - [ ] Koin DI: Updated `Module.kt` if constructor parameters changed.
 - [ ] Room DB: Added explicit `Migration` and bumped version if DB schema changed.
