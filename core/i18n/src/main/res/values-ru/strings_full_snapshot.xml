@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Полный снимок Telos</string>
+    <string name="snapshot_summary">Сохраните данные лаунчера и настройки приложений Telos в файл.</string>
+    <string name="snapshot_export_remote">Экспорт в Telos Files</string>
+    <string name="snapshot_import_remote">Импорт из Telos Files</string>
+    <string name="snapshot_schedule">Снимки по расписанию</string>
+    <string name="snapshot_schedule_summary">Сохраняйте периодические снимки в папку, выбранную через Android или Telos Files.</string>
+    <string name="snapshot_schedule_interval">Интервал (дни)</string>
+    <string name="snapshot_schedule_retention">Количество сохраняемых снимков</string>
+    <string name="snapshot_schedule_disable">Отключить расписание</string>
+    <string name="snapshot_failed">Не удалось обработать снимок. Проверьте файл, парольную фразу и подключение к хранилищу.</string>
+    <string name="snapshot_privacy">Пароли Ermis и учётные данные подключения исключены.</string>
+    <string name="snapshot_store">Telos Store и аккаунты Ermis</string>
+    <string name="snapshot_schedule_encrypted">Для резервных копий по расписанию используется указанная здесь парольная фраза, если она задана.</string>
+    <string name="snapshot_restore_confirm">Заменить выбранные данные данными из снимка?</string>
+    <string name="snapshot_confirm_passphrase">Подтвердите парольную фразу</string>
+    <string name="snapshot_unencrypted">Без парольной фразы любой, у кого есть доступ к файлу, сможет его прочитать или изменить.</string>
+    <string name="snapshot_no_mounts">Сначала добавьте подключение SMB, WebDAV или Nextcloud в Telos Files.</string>
+    <string name="snapshot_no_files">В этой папке нет файлов снимков.</string>
+    <string name="snapshot_inspect">Проверить снимок</string>
+    <string name="snapshot_saf_export">Сохранить через Android</string>
+    <string name="snapshot_saf_import">Открыть через Android</string>
+    <string name="snapshot_schedule_saved">Расписание снимков сохранено.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

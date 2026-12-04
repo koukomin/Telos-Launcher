@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Instantánea completa de Telos</string>
+    <string name="snapshot_summary">Guarda los datos del lanzador y la configuración de las aplicaciones Telos en un archivo.</string>
+    <string name="snapshot_export_remote">Exportar a Telos Files</string>
+    <string name="snapshot_import_remote">Importar desde Telos Files</string>
+    <string name="snapshot_schedule">Instantáneas programadas</string>
+    <string name="snapshot_schedule_summary">Guarda instantáneas periódicas en una carpeta elegida mediante Android o Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervalo (días)</string>
+    <string name="snapshot_schedule_retention">Instantáneas que conservar</string>
+    <string name="snapshot_schedule_disable">Desactivar la programación</string>
+    <string name="snapshot_failed">No se pudo completar la instantánea. Comprueba el archivo, la frase de contraseña y la conexión al almacenamiento.</string>
+    <string name="snapshot_privacy">Se excluyen las contraseñas de Ermis y las credenciales de conexión.</string>
+    <string name="snapshot_store">Telos Store y cuentas de Ermis</string>
+    <string name="snapshot_schedule_encrypted">Las copias programadas usan la frase de contraseña que se introduzca aquí.</string>
+    <string name="snapshot_restore_confirm">¿Reemplazar los datos seleccionados por los de la instantánea?</string>
+    <string name="snapshot_confirm_passphrase">Confirmar frase de contraseña</string>
+    <string name="snapshot_unencrypted">Sin una frase de contraseña, cualquiera que tenga acceso al archivo puede leerlo o modificarlo.</string>
+    <string name="snapshot_no_mounts">Añade primero una conexión SMB, WebDAV o Nextcloud en Telos Files.</string>
+    <string name="snapshot_no_files">Esta carpeta no contiene archivos de instantánea.</string>
+    <string name="snapshot_inspect">Verificar instantánea</string>
+    <string name="snapshot_saf_export">Guardar con Android</string>
+    <string name="snapshot_saf_import">Abrir con Android</string>
+    <string name="snapshot_schedule_saved">Programación de instantáneas guardada.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

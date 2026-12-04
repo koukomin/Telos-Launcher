@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telos 完整快照</string>
+    <string name="snapshot_summary">将启动器数据和 Telos 应用设置备份到文件。</string>
+    <string name="snapshot_export_remote">导出到 Telos Files</string>
+    <string name="snapshot_import_remote">从 Telos Files 导入</string>
+    <string name="snapshot_schedule">计划快照</string>
+    <string name="snapshot_schedule_summary">定期将快照保存到通过 Android 或 Telos Files 选择的文件夹。</string>
+    <string name="snapshot_schedule_interval">间隔（天）</string>
+    <string name="snapshot_schedule_retention">保留快照数</string>
+    <string name="snapshot_schedule_disable">关闭计划</string>
+    <string name="snapshot_failed">快照操作失败。请检查文件、密码短语和存储连接。</string>
+    <string name="snapshot_privacy">Ermis 密码和连接凭据不包含在内。</string>
+    <string name="snapshot_store">Telos Store 和 Ermis 账户</string>
+    <string name="snapshot_schedule_encrypted">如果在此输入密码短语，计划备份将使用该密码短语。</string>
+    <string name="snapshot_restore_confirm">要用快照中的数据替换所选数据吗？</string>
+    <string name="snapshot_confirm_passphrase">确认密码短语</string>
+    <string name="snapshot_unencrypted">如果没有密码短语，任何能访问文件的人都可以读取或修改它。</string>
+    <string name="snapshot_no_mounts">请先在 Telos Files 中添加 SMB、WebDAV 或 Nextcloud 连接。</string>
+    <string name="snapshot_no_files">此文件夹中没有快照文件。</string>
+    <string name="snapshot_inspect">验证快照</string>
+    <string name="snapshot_saf_export">通过 Android 保存</string>
+    <string name="snapshot_saf_import">通过 Android 打开</string>
+    <string name="snapshot_schedule_saved">快照计划已保存。</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

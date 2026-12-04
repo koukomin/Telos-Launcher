@@ -115,38 +115,70 @@ class SmbRemoteClient(private val connection: RemoteConnection) : RemoteClient {
         return sh
     }
 
-    override fun mkdir(path: String) = runCatching { share().mkdir(p(path)); true }.getOrDefault(false)
+    /** A server-only SMB connection uses its first path segment as the share name. */
+    private fun accessPath(path: String): Pair<String?, String> {
+        val (_, urlShare) = SmbLan.parseHost(connection.host)
+        if (connection.path.isNotBlank() || urlShare.isNotBlank()) return null to p(path)
+        val absolute = path.trim('/')
+        val shareName = absolute.substringBefore('/')
+        if (shareName.isEmpty()) throw IOException("Choose a shared folder first")
+        return shareName to p(absolute.substringAfter('/', ""))
+    }
+
+    private fun openShare(name: String?): DiskShare = if (name == null) share() else connectShare(name)
+
+    override fun mkdir(path: String) = runCatching {
+        val (name, relative) = accessPath(path)
+        openShare(name).mkdir(relative)
+        true
+    }.getOrDefault(false)
 
     override fun delete(path: String) = runCatching {
-        val s = share()
-        if (s.folderExists(p(path))) s.rmdir(p(path), true) else s.rm(p(path))
+        val (name, relative) = accessPath(path)
+        val storage = openShare(name)
+        if (storage.folderExists(relative)) storage.rmdir(relative, true) else storage.rm(relative)
         true
     }.getOrDefault(false)
 
     override fun rename(from: String, to: String) = runCatching {
-        val s = share()
+        val (fromShare, fromRelative) = accessPath(from)
+        val (toShare, toRelative) = accessPath(to)
+        if (fromShare != toShare) return@runCatching false
+        val storage = openShare(fromShare)
         val access = EnumSet.of(AccessMask.DELETE, AccessMask.GENERIC_WRITE)
-        val dir = s.folderExists(p(from))
-        if (dir) s.openDirectory(p(from), access, null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null).use { it.rename(p(to)) }
-        else s.openFile(p(from), access, null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null).use { it.rename(p(to)) }
+        if (storage.folderExists(fromRelative)) {
+            storage.openDirectory(fromRelative, access, null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null)
+                .use { it.rename(toRelative) }
+        } else {
+            storage.openFile(fromRelative, access, null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null)
+                .use { it.rename(toRelative) }
+        }
         true
     }.getOrDefault(false)
 
     override fun openRead(path: String): InputStream {
-        val file = share().openFile(p(path), EnumSet.of(AccessMask.GENERIC_READ), null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null)
+        val (name, relative) = accessPath(path)
+        val file = openShare(name).openFile(relative, EnumSet.of(AccessMask.GENERIC_READ), null, SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OPEN, null)
         return object : FilterInputStream(file.inputStream) {
             override fun close() { runCatching { super.close() }; runCatching { file.close() } }
         }
     }
 
     override fun openWrite(path: String): OutputStream {
-        val file = share().openFile(
-            p(path), EnumSet.of(AccessMask.GENERIC_WRITE), EnumSet.of(FileAttributes.FILE_ATTRIBUTE_NORMAL),
+        val (name, relative) = accessPath(path)
+        val file = openShare(name).openFile(
+            relative, EnumSet.of(AccessMask.GENERIC_WRITE), EnumSet.of(FileAttributes.FILE_ATTRIBUTE_NORMAL),
             SMB2ShareAccess.ALL, SMB2CreateDisposition.FILE_OVERWRITE_IF, null,
         )
         return object : FilterOutputStream(file.outputStream) {
             override fun write(b: ByteArray, off: Int, len: Int) { out.write(b, off, len) }
-            override fun close() { runCatching { super.close() }; runCatching { file.close() } }
+            override fun close() {
+                try {
+                    super.close()
+                } finally {
+                    file.close()
+                }
+            }
         }
     }
 

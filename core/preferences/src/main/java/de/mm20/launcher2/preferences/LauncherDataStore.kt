@@ -16,7 +16,10 @@ import de.mm20.launcher2.preferences.migrations.Migration11
 import de.mm20.launcher2.preferences.migrations.Migration12
 import de.mm20.launcher2.preferences.migrations.Migration13
 import de.mm20.launcher2.preferences.migrations.Migration14
+import de.mm20.launcher2.backup.FullSnapshotComponent
+import de.mm20.launcher2.backup.FullSnapshotGroup
 import de.mm20.launcher2.settings.BaseSettings
+import kotlinx.coroutines.flow.first
 import java.io.File
 
 internal class LauncherDataStore(
@@ -61,7 +64,7 @@ internal class LauncherDataStore(
 
     // Backups are plain files that can end up anywhere. Passwords and keys are encrypted with a key
     // that exists only on this device (useless elsewhere), and the hidden contacts are private.
-    override fun forBackup(data: LauncherSettingsData): LauncherSettingsData = data.copy(
+    public override fun forBackup(data: LauncherSettingsData): LauncherSettingsData = data.copy(
         freeze = data.freeze.copy(freezeMaintenance = emptyMap(), freezeScreenOffPending = emptyMap(),
             freezeScreenOffBoot = -1, freezeRecentsThawed = emptySet(), freezeCompanionHolds = emptyMap(), freezeSystemRiskApproved = emptySet()),
         comms = data.comms.copy(
@@ -82,7 +85,7 @@ internal class LauncherDataStore(
         ),
     )
 
-    override fun forRestore(restored: LauncherSettingsData, current: LauncherSettingsData): LauncherSettingsData {
+    public override fun forRestore(restored: LauncherSettingsData, current: LauncherSettingsData): LauncherSettingsData {
         // keep what this device already has: its passwords and its hidden contacts
         val c = current.comms
         val comms = restored.comms.copy(
@@ -113,6 +116,32 @@ internal class LauncherDataStore(
                 remotePhonebookEnabled = comms.remotePhonebookEnabled && comms.remotePhonebookPasswordEnc.isNotBlank(),
             )
         )
+    }
+
+    val launcherSnapshot: FullSnapshotComponent = object : FullSnapshotComponent {
+        override val id = "launcher-settings"
+        override val group = FullSnapshotGroup.Launcher
+
+        private val serializer = LauncherSettingsDataSerializer(context)
+
+        override suspend fun backup(toDir: File) {
+            val current = data.first()
+            val portable = forBackup(current).copy(freeze = FreezeGroup())
+            File(toDir, "settings.json").outputStream().use { serializer.writeTo(portable, it) }
+        }
+
+        override suspend fun validate(fromDir: File) {
+            read(fromDir)
+        }
+
+        override suspend fun restore(fromDir: File) {
+            val restored = read(fromDir)
+            // DataStore commits the validated data through its own atomic file replacement.
+            updateAndWait { current -> forRestore(restored, current).copy(freeze = current.freeze) }
+        }
+
+        private suspend fun read(fromDir: File): LauncherSettingsData =
+            File(fromDir, "settings.json").inputStream().use { serializer.readFrom(it) }
     }
 
     val data

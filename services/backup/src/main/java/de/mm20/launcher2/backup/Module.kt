@@ -4,5 +4,6 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val backupModule = module {
-    single { BackupManager(androidContext(), getAll()) }
+    single { BackupManager(androidContext(), getAll(), getAll()) }
+    single { SnapshotSchedule(androidContext(), getOrNull()) }
 }

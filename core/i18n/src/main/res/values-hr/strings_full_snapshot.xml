@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Potpuna snimka stanja Telosa</string>
+    <string name="snapshot_summary">Izradite sigurnosnu kopiju podataka pokretača i postavki aplikacija Telos u datoteci.</string>
+    <string name="snapshot_export_remote">Izvezi u Telos Files</string>
+    <string name="snapshot_import_remote">Uvezi iz Telos Filesa</string>
+    <string name="snapshot_schedule">Zakazane snimke stanja</string>
+    <string name="snapshot_schedule_summary">Povremeno spremajte snimke u mapu odabranu putem Androida ili aplikacije Telos Files.</string>
+    <string name="snapshot_schedule_interval">Razmak (dani)</string>
+    <string name="snapshot_schedule_retention">Broj snimki za zadržavanje</string>
+    <string name="snapshot_schedule_disable">Isključi raspored</string>
+    <string name="snapshot_failed">Rad sa snimkom nije uspio. Provjerite datoteku, pristupnu frazu i vezu s pohranom.</string>
+    <string name="snapshot_privacy">Lozinke za Ermis i vjerodajnice za povezivanje nisu uključene.</string>
+    <string name="snapshot_store">Telos Store i računi Ermis</string>
+    <string name="snapshot_schedule_encrypted">Zakazane sigurnosne kopije upotrebljavaju ovdje unesenu pristupnu frazu ako je navedena.</string>
+    <string name="snapshot_restore_confirm">Zamijeniti odabrane podatke podacima iz snimke?</string>
+    <string name="snapshot_confirm_passphrase">Potvrdi pristupnu frazu</string>
+    <string name="snapshot_unencrypted">Bez pristupne fraze svatko tko ima pristup datoteci može je čitati ili mijenjati.</string>
+    <string name="snapshot_no_mounts">Najprije u aplikaciji Telos Files dodajte SMB, WebDAV ili Nextcloud vezu.</string>
+    <string name="snapshot_no_files">U ovoj mapi nema datoteka snimki.</string>
+    <string name="snapshot_inspect">Provjeri snimku</string>
+    <string name="snapshot_saf_export">Spremi putem Androida</string>
+    <string name="snapshot_saf_import">Otvori putem Androida</string>
+    <string name="snapshot_schedule_saved">Raspored snimki spremljen je.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

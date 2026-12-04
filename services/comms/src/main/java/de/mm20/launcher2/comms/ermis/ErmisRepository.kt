@@ -69,7 +69,10 @@ class ErmisRepository private constructor(private val context: Context) {
     private fun account(id: String) = state.value.accounts.first { it.id == id }
     private fun session(a: ErmisAccount? = null): Session = ErmisMailSession.create(
         oauth = a?.googleAccount != null, tls13 = android.os.Build.VERSION.SDK_INT >= 29)
-    private fun secret(a: ErmisAccount): String = a.googleAccount?.let { ErmisGoogleAuth.token(context, it) } ?: passwords.getValue(a.id)
+    private fun secret(a: ErmisAccount): String {
+        check(!a.needsReconnect) { "Reconnect this account before accessing mail" }
+        return a.googleAccount?.let { ErmisGoogleAuth.token(context, it) } ?: passwords.getValue(a.id)
+    }
     private fun <T> authenticate(a: ErmisAccount, password: String, connect: (String) -> T): T =
         ErmisAuthRetry.connect(password, a.googleAccount != null,
             invalidate = { ErmisGoogleAuth.invalidate(context, it) }, refresh = { secret(a) }, connect = connect)
@@ -192,13 +195,34 @@ class ErmisRepository private constructor(private val context: Context) {
             persist()
         } finally { store.close() }
     }
+    internal suspend fun backupAccountMetadata(): List<ErmisAccount> {
+        ready.await()
+        return mutex.withLock { state.value.accounts.map { it.copy(needsReconnect = true) } }
+    }
+
+    internal suspend fun restoreAccountMetadata(accounts: List<ErmisAccount>) = operation {
+        val current = state.value
+        val connected = current.accounts.filterNot { it.needsReconnect }
+        val restored = accounts
+            .filter { incoming -> connected.none {
+                it.id == incoming.id || (it.email.equals(incoming.email, true) &&
+                    it.imapHost.equals(incoming.imapHost, true) && it.imapPort == incoming.imapPort &&
+                    it.username == incoming.username)
+            } }
+            .take((20 - connected.size).coerceAtLeast(0))
+            .map { it.copy(needsReconnect = true) }
+        val replacement = current.copy(accounts = connected + restored)
+        persist(replacement)
+        mutable.update { replacement }
+    }
+
     suspend fun addAccount(account: ErmisAccount, password: String) = operation {
         ErmisValidation.validate(account); require(password.isNotBlank())
         require(state.value.accounts.size < 20 || state.value.accounts.any { it.id == account.id }) { "Account limit reached" }
         store(account, password).close()
         transport(account, password).close()
         passwords = if (account.googleAccount == null) passwords + (account.id to password) else passwords - account.id
-        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == account.id } + account) }
+        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == account.id } + account.copy(needsReconnect = false)) }
         persist(); ErmisWorker.schedule(context)
     }
     suspend fun removeAccount(id: String) = operation {
@@ -211,7 +235,7 @@ class ErmisRepository private constructor(private val context: Context) {
     suspend fun sync(accountId: String? = null, folder: String = "INBOX") = operation {
         val canonical = ErmisMailboxPolicy.folder(folder)
         require(accountId != null || canonical == "INBOX")
-        for (a in state.value.accounts.filter { accountId == null || it.id == accountId }) {
+        for (a in state.value.accounts.filter { !it.needsReconnect && (accountId == null || it.id == accountId) }) {
             mailbox(a, canonical, Folder.READ_ONLY) { mailbox, uids ->
                 checkValidity(a.id, canonical, uids, replaceChanged = true)
                 val count = mailbox.messageCount

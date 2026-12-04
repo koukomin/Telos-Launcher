@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Πλήρες στιγμιότυπο Telos</string>
+    <string name="snapshot_summary">Δημιουργία αντιγράφου των δεδομένων του launcher και των ρυθμίσεων των εφαρμογών Telos σε αρχείο.</string>
+    <string name="snapshot_export_remote">Εξαγωγή στα Αρχεία Telos</string>
+    <string name="snapshot_import_remote">Εισαγωγή από τα Αρχεία Telos</string>
+    <string name="snapshot_schedule">Προγραμματισμένα στιγμιότυπα</string>
+    <string name="snapshot_schedule_summary">Αποθήκευση περιοδικών στιγμιοτύπων σε φάκελο που επιλέγετε μέσω Android ή των Αρχείων Telos.</string>
+    <string name="snapshot_schedule_interval">Διάστημα (ημέρες)</string>
+    <string name="snapshot_schedule_retention">Στιγμιότυπα προς διατήρηση</string>
+    <string name="snapshot_schedule_disable">Απενεργοποίηση προγράμματος</string>
+    <string name="snapshot_failed">Αποτυχία στιγμιοτύπου. Ελέγξτε το αρχείο, τη φράση πρόσβασης και τη σύνδεση με τον χώρο αποθήκευσης.</string>
+    <string name="snapshot_privacy">Οι κωδικοί του Ermis και τα διαπιστευτήρια σύνδεσης εξαιρούνται.</string>
+    <string name="snapshot_store">Telos Store και λογαριασμοί Ermis</string>
+    <string name="snapshot_schedule_encrypted">Τα προγραμματισμένα αντίγραφα χρησιμοποιούν τη φράση πρόσβασης που εισάγετε εδώ, εφόσον υπάρχει.</string>
+    <string name="snapshot_restore_confirm">Να αντικατασταθούν τα επιλεγμένα δεδομένα με το στιγμιότυπο;</string>
+    <string name="snapshot_confirm_passphrase">Επιβεβαίωση φράσης πρόσβασης</string>
+    <string name="snapshot_unencrypted">Χωρίς φράση πρόσβασης, όποιος έχει πρόσβαση στο αρχείο μπορεί να το διαβάσει ή να το τροποποιήσει.</string>
+    <string name="snapshot_no_mounts">Προσθέστε πρώτα μια σύνδεση SMB, WebDAV ή Nextcloud στα Αρχεία Telos.</string>
+    <string name="snapshot_no_files">Δεν υπάρχουν αρχεία στιγμιοτύπων σε αυτόν τον φάκελο.</string>
+    <string name="snapshot_inspect">Επαλήθευση στιγμιοτύπου</string>
+    <string name="snapshot_saf_export">Αποθήκευση μέσω Android</string>
+    <string name="snapshot_saf_import">Άνοιγμα μέσω Android</string>
+    <string name="snapshot_schedule_saved">Το πρόγραμμα στιγμιοτύπων αποθηκεύτηκε.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

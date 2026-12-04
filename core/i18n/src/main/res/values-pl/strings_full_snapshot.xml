@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Pełna migawka Telos</string>
+    <string name="snapshot_summary">Zapisz w pliku dane launchera i ustawienia aplikacji Telos.</string>
+    <string name="snapshot_export_remote">Eksportuj do Telos Files</string>
+    <string name="snapshot_import_remote">Importuj z Telos Files</string>
+    <string name="snapshot_schedule">Zaplanowane migawki</string>
+    <string name="snapshot_schedule_summary">Zapisuj okresowe migawki w folderze wybranym w Androidzie lub w Telos Files.</string>
+    <string name="snapshot_schedule_interval">Odstęp (dni)</string>
+    <string name="snapshot_schedule_retention">Liczba migawek do zachowania</string>
+    <string name="snapshot_schedule_disable">Wyłącz harmonogram</string>
+    <string name="snapshot_failed">Operacja migawki nie powiodła się. Sprawdź plik, hasło i połączenie z pamięcią.</string>
+    <string name="snapshot_privacy">Hasła Ermis i dane uwierzytelniające połączeń są pomijane.</string>
+    <string name="snapshot_store">Telos Store i konta Ermis</string>
+    <string name="snapshot_schedule_encrypted">Zaplanowane kopie korzystają z wprowadzonego tutaj hasła, jeśli je podano.</string>
+    <string name="snapshot_restore_confirm">Zastąpić wybrane dane danymi z migawki?</string>
+    <string name="snapshot_confirm_passphrase">Potwierdź hasło</string>
+    <string name="snapshot_unencrypted">Bez hasła każda osoba z dostępem do pliku może go odczytać lub zmienić.</string>
+    <string name="snapshot_no_mounts">Najpierw dodaj połączenie SMB, WebDAV lub Nextcloud w Telos Files.</string>
+    <string name="snapshot_no_files">Ten folder nie zawiera plików migawek.</string>
+    <string name="snapshot_inspect">Sprawdź migawkę</string>
+    <string name="snapshot_saf_export">Zapisz przez Androida</string>
+    <string name="snapshot_saf_import">Otwórz przez Androida</string>
+    <string name="snapshot_schedule_saved">Harmonogram migawek został zapisany.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

@@ -93,6 +93,7 @@ private fun ErmisMailbox() {
     var starred by rememberSaveable { mutableStateOf(false) }
     var accounts by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
+    var reconnecting by remember { mutableStateOf<ErmisAccount?>(null) }
     var composing by remember { mutableStateOf(false) }
     var showingDrafts by remember { mutableStateOf(false) }
     var editingDraft by remember { mutableStateOf<ErmisSavedDraft?>(null) }
@@ -275,12 +276,32 @@ private fun ErmisMailbox() {
                 if (googleAccount != null && activity != null) TextButton(enabled = !state.loading, onClick = {
                     task { repository.addAccount(account, ErmisGoogleAuth.consent(activity, googleAccount)); repository.sync(account.id) }
                 }) { Text(stringResource(I18nR.string.ermis_google_sign_in)) }
+                if (account.needsReconnect && googleAccount == null) {
+                    TextButton(enabled = !state.loading, onClick = {
+                        reconnecting = account
+                        accounts = false
+                        adding = true
+                    }) { Text(stringResource(I18nR.string.ermis_connect)) }
+                }
                 TextButton(onClick = { task { repository.removeAccount(account.id); if (accountId == account.id) accountId = null } }) { Text(stringResource(I18nR.string.ermis_remove)) }
             }
-            Button(onClick = { adding = true; accounts = false }) { Text(stringResource(I18nR.string.ermis_add_account)) }
+            Button(onClick = { reconnecting = null; adding = true; accounts = false }) { Text(stringResource(I18nR.string.ermis_add_account)) }
         }
     }, confirmButton = { TextButton(onClick = { accounts = false }) { Text(stringResource(I18nR.string.hc_close)) } })
-    if (adding) AddAccountDialog(state.loading, onDismiss = { adding = false }, onAuthError = { error = context.getString(I18nR.string.ermis_google_unavailable) }) { account, password -> task { repository.addAccount(account, password); adding = false; if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS); repository.sync(account.id) } }
+    if (adding) AddAccountDialog(
+        busy = state.loading,
+        onDismiss = { adding = false; reconnecting = null },
+        onAuthError = { error = context.getString(I18nR.string.ermis_google_unavailable) },
+        reconnecting = reconnecting,
+    ) { account, password ->
+        task {
+            repository.addAccount(account, password)
+            adding = false
+            reconnecting = null
+            if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            repository.sync(account.id)
+        }
+    }
     fun closeComposer() { composing = false; reply = null; editingDraft = null; forwarding = null; replyAll = false }
     if (composing) ComposeDialog(state.accounts, accountId, reply, replyAll, forwarding, editingDraft, state.loading,
         onDismiss = { closeComposer() },
@@ -368,7 +389,7 @@ private fun ErmisMailbox() {
 }
 
 @Composable
-private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: () -> Unit, onConnect: (ErmisAccount, String) -> Unit) {
+private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: () -> Unit, reconnecting: ErmisAccount? = null, onConnect: (ErmisAccount, String) -> Unit) {
     val activity = LocalActivity.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -393,13 +414,18 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
             finally { authenticating = false }
         } else if (result.resultCode == android.app.Activity.RESULT_OK) onAuthError()
     }
-    var email by rememberSaveable { mutableStateOf("") }; var password by remember { mutableStateOf("") }
-    var username by rememberSaveable { mutableStateOf("") }; var imap by rememberSaveable { mutableStateOf("") }; var smtp by rememberSaveable { mutableStateOf("") }
-    var imapPort by rememberSaveable { mutableStateOf("993") }; var smtpPort by rememberSaveable { mutableStateOf("465") }; var startTls by rememberSaveable { mutableStateOf(false) }
+    var email by rememberSaveable { mutableStateOf(reconnecting?.email.orEmpty()) }
+    var password by remember { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf(reconnecting?.username.orEmpty()) }
+    var imap by rememberSaveable { mutableStateOf(reconnecting?.imapHost.orEmpty()) }
+    var smtp by rememberSaveable { mutableStateOf(reconnecting?.smtpHost.orEmpty()) }
+    var imapPort by rememberSaveable { mutableStateOf(reconnecting?.imapPort?.toString() ?: "993") }
+    var smtpPort by rememberSaveable { mutableStateOf(reconnecting?.smtpPort?.toString() ?: "465") }
+    var startTls by rememberSaveable { mutableStateOf(reconnecting?.smtpStartTls ?: false) }
     AlertDialog(onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_add_account))  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(I18nR.string.ermis_tls_help))
-            if (deviceGoogleAccounts.size > 0 && activity != null) {
+            if (reconnecting == null && deviceGoogleAccounts.size > 0 && activity != null) {
                 Text(stringResource(I18nR.string.ermis_select_account), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 deviceGoogleAccounts.forEach { googleEmail ->
                     OutlinedButton(
@@ -419,12 +445,12 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
                         Text(googleEmail)
                     }
                 }
-            } else {
+            } else if (reconnecting == null) {
                 OutlinedButton(enabled = !busy && !authenticating && activity != null, onClick = {
                     runCatching { googleChooser.launch(AccountManager.newChooseAccountIntent(null, null, arrayOf("com.google"), null, null, null, null)) }.onFailure { onAuthError() }
                 }) { Text(stringResource(I18nR.string.ermis_google_sign_in)) }
             }
-            Text(stringResource(I18nR.string.ermis_google_help), style = MaterialTheme.typography.bodySmall)
+            if (reconnecting == null) Text(stringResource(I18nR.string.ermis_google_help), style = MaterialTheme.typography.bodySmall)
             if (authenticating) LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedTextField(email, { email = it; if (it.trim().endsWith("@gmail.com", true) || it.trim().endsWith("@googlemail.com", true)) { imap = "imap.gmail.com"; smtp = "smtp.gmail.com" } }, label = { Text(stringResource(I18nR.string.ermis_email)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(username, { username = it }, label = { Text(stringResource(I18nR.string.ermis_username)) }, supportingText = { Text(stringResource(I18nR.string.ermis_username_help)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
@@ -436,7 +462,7 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
             Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(startTls, { startTls = it; smtpPort = if (it) "587" else "465" }); Text(stringResource(I18nR.string.ermis_starttls), Modifier.weight(1f)) }
         }
     }, confirmButton = { TextButton(enabled = !busy && !authenticating && email.contains('@') && password.isNotEmpty() && imap.isNotBlank() && smtp.isNotBlank() && (imapPort.toIntOrNull() ?: 0) in 1..65535 && (smtpPort.toIntOrNull() ?: 0) in 1..65535, onClick = {
-        onConnect(ErmisAccount(UUID.randomUUID().toString(), email.trim(), email.trim(), imap.trim(), imapPort.toInt(), smtp.trim(), smtpPort.toInt(), startTls, username.trim().ifBlank { email.trim() }), password)
+        onConnect(ErmisAccount(reconnecting?.id ?: UUID.randomUUID().toString(), reconnecting?.name ?: email.trim(), email.trim(), imap.trim(), imapPort.toInt(), smtp.trim(), smtpPort.toInt(), startTls, username.trim().ifBlank { email.trim() }), password)
     }) { Text(stringResource(I18nR.string.ermis_connect)) } }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } })
 }
 

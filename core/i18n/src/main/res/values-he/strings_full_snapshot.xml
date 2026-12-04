@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">תמונת מצב מלאה של Telos</string>
+    <string name="snapshot_summary">גיבוי נתוני המשגר והגדרות יישומי Telos לקובץ.</string>
+    <string name="snapshot_export_remote">ייצוא אל Telos Files</string>
+    <string name="snapshot_import_remote">ייבוא מתוך Telos Files</string>
+    <string name="snapshot_schedule">תמונות מצב מתוזמנות</string>
+    <string name="snapshot_schedule_summary">שמירת תמונות מצב תקופתיות בתיקייה שנבחרת דרך Android או Telos Files.</string>
+    <string name="snapshot_schedule_interval">מרווח (ימים)</string>
+    <string name="snapshot_schedule_retention">מספר תמונות מצב לשמירה</string>
+    <string name="snapshot_schedule_disable">כיבוי התזמון</string>
+    <string name="snapshot_failed">הפעולה נכשלה. יש לבדוק את הקובץ, את ביטוי הסיסמה ואת החיבור לאחסון.</string>
+    <string name="snapshot_privacy">סיסמאות Ermis ופרטי ההתחברות אינם נכללים.</string>
+    <string name="snapshot_store">Telos Store וחשבונות Ermis</string>
+    <string name="snapshot_schedule_encrypted">אם הוזן כאן ביטוי סיסמה, הוא ישמש את הגיבויים המתוזמנים.</string>
+    <string name="snapshot_restore_confirm">להחליף את הנתונים שנבחרו בנתוני תמונת המצב?</string>
+    <string name="snapshot_confirm_passphrase">אימות ביטוי הסיסמה</string>
+    <string name="snapshot_unencrypted">ללא ביטוי סיסמה, כל מי שיש לו גישה לקובץ יכול לקרוא או לשנות אותו.</string>
+    <string name="snapshot_no_mounts">תחילה יש להוסיף חיבור SMB,‏ WebDAV או Nextcloud ב־Telos Files.</string>
+    <string name="snapshot_no_files">אין קובצי תמונת מצב בתיקייה הזו.</string>
+    <string name="snapshot_inspect">בדיקת תמונת המצב</string>
+    <string name="snapshot_saf_export">שמירה דרך Android</string>
+    <string name="snapshot_saf_import">פתיחה דרך Android</string>
+    <string name="snapshot_schedule_saved">תזמון תמונות המצב נשמר.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

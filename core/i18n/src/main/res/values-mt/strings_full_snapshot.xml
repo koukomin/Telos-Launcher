@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Stampa sħiħa tal-istat ta’ Telos</string>
+    <string name="snapshot_summary">Agħmel kopja ta’ riżerva tad-data tal-lanċjatur u tas-settings tal-apps ta’ Telos f’fajl.</string>
+    <string name="snapshot_export_remote">Esporta lejn Telos Files</string>
+    <string name="snapshot_import_remote">Importa minn Telos Files</string>
+    <string name="snapshot_schedule">Stampi skedati tal-istat</string>
+    <string name="snapshot_schedule_summary">Issejvja stampi perjodiċi tal-istat f’folder magħżul permezz ta’ Android jew Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervall (jiem)</string>
+    <string name="snapshot_schedule_retention">Għadd ta’ stampi li jinżammu</string>
+    <string name="snapshot_schedule_disable">Itfi l-iskeda</string>
+    <string name="snapshot_failed">L-operazzjoni tal-istampa tal-istat falliet. Iċċekkja l-fajl, il-frażi sigrieta u l-konnessjoni mal-ħażna.</string>
+    <string name="snapshot_privacy">Il-passwords ta’ Ermis u l-kredenzjali tal-konnessjonijiet huma esklużi.</string>
+    <string name="snapshot_store">Telos Store u kontijiet ta’ Ermis</string>
+    <string name="snapshot_schedule_encrypted">Il-kopji ta’ riżerva skedati jużaw il-frażi sigrieta mdaħħla hawn, jekk tingħata.</string>
+    <string name="snapshot_restore_confirm">Trid tissostitwixxi d-data magħżula bid-data mill-istampa tal-istat?</string>
+    <string name="snapshot_confirm_passphrase">Ikkonferma l-frażi sigrieta</string>
+    <string name="snapshot_unencrypted">Mingħajr frażi sigrieta, kull min għandu aċċess għall-fajl jista’ jaqrah jew jibdlu.</string>
+    <string name="snapshot_no_mounts">L-ewwel żid konnessjoni SMB, WebDAV jew Nextcloud f’Telos Files.</string>
+    <string name="snapshot_no_files">F’dan il-folder m’hemmx fajls ta’ stampi tal-istat.</string>
+    <string name="snapshot_inspect">Ivverifika l-istampa tal-istat</string>
+    <string name="snapshot_saf_export">Issejvja permezz ta’ Android</string>
+    <string name="snapshot_saf_import">Iftaħ permezz ta’ Android</string>
+    <string name="snapshot_schedule_saved">L-iskeda tal-istampi tal-istat ġiet issejvjata.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

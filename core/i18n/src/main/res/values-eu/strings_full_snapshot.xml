@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telosen argazki osoa</string>
+    <string name="snapshot_summary">Egin abiarazlearen datuen eta Telos aplikazioen ezarpenen babeskopia fitxategi batean.</string>
+    <string name="snapshot_export_remote">Esportatu Telos Files-era</string>
+    <string name="snapshot_import_remote">Inportatu Telos Files-etik</string>
+    <string name="snapshot_schedule">Programatutako argazkiak</string>
+    <string name="snapshot_schedule_summary">Gorde aldizkako argazkiak Android edo Telos Files bidez hautatutako karpeta batean.</string>
+    <string name="snapshot_schedule_interval">Tartea (egunak)</string>
+    <string name="snapshot_schedule_retention">Gordetzeko argazki kopurua</string>
+    <string name="snapshot_schedule_disable">Desaktibatu programazioa</string>
+    <string name="snapshot_failed">Argazkiaren eragiketak huts egin du. Egiaztatu fitxategia, pasaesaldia eta biltegiratzearekiko konexioa.</string>
+    <string name="snapshot_privacy">Ermisen pasahitzak eta konexioen kredentzialak kanpoan geratzen dira.</string>
+    <string name="snapshot_store">Telos Store eta Ermis kontuak</string>
+    <string name="snapshot_schedule_encrypted">Programatutako babeskopiek hemen sartutako pasaesaldia erabiltzen dute, halakorik eman bada.</string>
+    <string name="snapshot_restore_confirm">Hautatutako datuak argazkiko datuekin ordeztu?</string>
+    <string name="snapshot_confirm_passphrase">Berretsi pasaesaldia</string>
+    <string name="snapshot_unencrypted">Pasaesaldirik gabe, fitxategia atzi dezakeen edonork irakurri edo aldatu ahal izango du.</string>
+    <string name="snapshot_no_mounts">Lehenik, gehitu SMB, WebDAV edo Nextcloud konexio bat Telos Files-en.</string>
+    <string name="snapshot_no_files">Karpeta honetan ez dago argazki-fitxategirik.</string>
+    <string name="snapshot_inspect">Egiaztatu argazkia</string>
+    <string name="snapshot_saf_export">Gorde Android bidez</string>
+    <string name="snapshot_saf_import">Ireki Android bidez</string>
+    <string name="snapshot_schedule_saved">Argazkien programazioa gorde da.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

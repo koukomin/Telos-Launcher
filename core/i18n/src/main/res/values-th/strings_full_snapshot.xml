@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">สแนปช็อต Telos แบบเต็ม</string>
+    <string name="snapshot_summary">สำรองข้อมูลตัวเปิดและการตั้งค่าแอป Telos ลงในไฟล์</string>
+    <string name="snapshot_export_remote">ส่งออกไปยัง Telos Files</string>
+    <string name="snapshot_import_remote">นำเข้าจาก Telos Files</string>
+    <string name="snapshot_schedule">สแนปช็อตตามกำหนดเวลา</string>
+    <string name="snapshot_schedule_summary">บันทึกสแนปช็อตเป็นระยะในโฟลเดอร์ที่เลือกผ่าน Android หรือ Telos Files</string>
+    <string name="snapshot_schedule_interval">ช่วงเวลา (วัน)</string>
+    <string name="snapshot_schedule_retention">จำนวนสแนปช็อตที่จะเก็บ</string>
+    <string name="snapshot_schedule_disable">ปิดกำหนดเวลา</string>
+    <string name="snapshot_failed">ดำเนินการกับสแนปช็อตไม่สำเร็จ โปรดตรวจสอบไฟล์ วลีรหัสผ่าน และการเชื่อมต่อกับพื้นที่จัดเก็บ</string>
+    <string name="snapshot_privacy">ไม่รวมรหัสผ่าน Ermis และข้อมูลรับรองการเชื่อมต่อ</string>
+    <string name="snapshot_store">Telos Store และบัญชี Ermis</string>
+    <string name="snapshot_schedule_encrypted">การสำรองข้อมูลตามกำหนดเวลาใช้วลีรหัสผ่านที่ป้อนที่นี่ หากระบุไว้</string>
+    <string name="snapshot_restore_confirm">ต้องการแทนที่ข้อมูลที่เลือกด้วยข้อมูลจากสแนปช็อตหรือไม่</string>
+    <string name="snapshot_confirm_passphrase">ยืนยันวลีรหัสผ่าน</string>
+    <string name="snapshot_unencrypted">หากไม่มีวลีรหัสผ่าน ผู้ที่เข้าถึงไฟล์ได้จะอ่านหรือแก้ไขไฟล์ได้</string>
+    <string name="snapshot_no_mounts">เพิ่มการเชื่อมต่อ SMB, WebDAV หรือ Nextcloud ใน Telos Files ก่อน</string>
+    <string name="snapshot_no_files">โฟลเดอร์นี้ไม่มีไฟล์สแนปช็อต</string>
+    <string name="snapshot_inspect">ตรวจสอบสแนปช็อต</string>
+    <string name="snapshot_saf_export">บันทึกผ่าน Android</string>
+    <string name="snapshot_saf_import">เปิดผ่าน Android</string>
+    <string name="snapshot_schedule_saved">บันทึกกำหนดเวลาสแนปช็อตแล้ว</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

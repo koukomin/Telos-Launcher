@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Повний знімок Telos</string>
+    <string name="snapshot_summary">Збережіть дані лаунчера й налаштування застосунків Telos у файлі.</string>
+    <string name="snapshot_export_remote">Експортувати в Telos Files</string>
+    <string name="snapshot_import_remote">Імпортувати з Telos Files</string>
+    <string name="snapshot_schedule">Знімки за розкладом</string>
+    <string name="snapshot_schedule_summary">Зберігайте періодичні знімки в папку, вибрану через Android або Telos Files.</string>
+    <string name="snapshot_schedule_interval">Інтервал (дні)</string>
+    <string name="snapshot_schedule_retention">Кількість знімків для зберігання</string>
+    <string name="snapshot_schedule_disable">Вимкнути розклад</string>
+    <string name="snapshot_failed">Не вдалося обробити знімок. Перевірте файл, парольну фразу та з’єднання зі сховищем.</string>
+    <string name="snapshot_privacy">Паролі Ermis та облікові дані підключень виключено.</string>
+    <string name="snapshot_store">Telos Store й облікові записи Ermis</string>
+    <string name="snapshot_schedule_encrypted">Копії за розкладом використовують зазначену тут парольну фразу, якщо її задано.</string>
+    <string name="snapshot_restore_confirm">Замінити вибрані дані даними зі знімка?</string>
+    <string name="snapshot_confirm_passphrase">Підтвердьте парольну фразу</string>
+    <string name="snapshot_unencrypted">Без парольної фрази будь-хто, хто має доступ до файлу, може прочитати або змінити його.</string>
+    <string name="snapshot_no_mounts">Спочатку додайте з’єднання SMB, WebDAV або Nextcloud у Telos Files.</string>
+    <string name="snapshot_no_files">У цій папці немає файлів знімків.</string>
+    <string name="snapshot_inspect">Перевірити знімок</string>
+    <string name="snapshot_saf_export">Зберегти через Android</string>
+    <string name="snapshot_saf_import">Відкрити через Android</string>
+    <string name="snapshot_schedule_saved">Розклад знімків збережено.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

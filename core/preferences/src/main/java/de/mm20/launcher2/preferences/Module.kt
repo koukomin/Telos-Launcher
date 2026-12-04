@@ -1,6 +1,7 @@
 package de.mm20.launcher2.preferences
 
 import de.mm20.launcher2.backup.Backupable
+import de.mm20.launcher2.backup.FullSnapshotComponent
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import de.mm20.launcher2.preferences.feed.FeedSettings
 import de.mm20.launcher2.preferences.freeze.FreezeSettings
@@ -47,6 +48,8 @@ import org.koin.dsl.module
 val preferencesModule = module {
     single { LauncherDataStore(androidContext()) }
     factory<Backupable>(named<LauncherDataStore>()) { get<LauncherDataStore>() }
+    factory<FullSnapshotComponent>(named("launcher-settings")) { get<LauncherDataStore>().launcherSnapshot }
+    factory<FullSnapshotComponent>(named<FreezeSnapshotComponent>()) { FreezeSnapshotComponent(get()) }
     factory { MediaSettings(get()) }
     factory { ContactSearchSettings(get()) }
     factory { FileSearchSettings(get()) }

@@ -1,14 +1,21 @@
 package de.mm20.launcher2.comms
 
+import de.mm20.launcher2.backup.FullSnapshotComponent
 import de.mm20.launcher2.comms.backup.CommsBackupManager
+import de.mm20.launcher2.comms.ermis.ErmisRepository
+import de.mm20.launcher2.comms.ermis.ErmisSnapshotComponent
 import de.mm20.launcher2.comms.privacy.VaultSmsRouterImpl
 import de.mm20.launcher2.comms.radio.NetworkAutomationWatcher
 import de.mm20.launcher2.comms.sms.VaultSmsRouter
 import de.mm20.launcher2.comms.t9.T9SearchEngine
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val commsModule = module {
+    factory<FullSnapshotComponent>(named<ErmisSnapshotComponent>()) {
+        ErmisSnapshotComponent(ErmisRepository.get(androidContext()))
+    }
     single { de.mm20.launcher2.comms.sms.OtpDetector() }
     single { de.mm20.launcher2.comms.callerid.CallerLookup(get()) }
     single { de.mm20.launcher2.comms.files.TelosTrash(androidContext()) }

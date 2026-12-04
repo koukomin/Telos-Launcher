@@ -73,6 +73,7 @@ import de.mm20.launcher2.ui.floating.FloatingLauncherService
 import de.mm20.launcher2.ui.islandoverlay.DynamicIslandService
 import de.mm20.launcher2.ui.islandoverlay.islandOverlayModule
 import de.mm20.launcher2.ui.notes.notesModule
+import de.mm20.launcher2.ui.settings.backup.snapshotFilesModule
 import de.mm20.launcher2.ui.calendar.telosCalendarModule
 import de.mm20.launcher2.ui.webappspanel.webAppsPanelModule
 import de.mm20.launcher2.searchactions.searchActionsModule
@@ -181,6 +182,7 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
                 dataPluginsModule,
                 servicesPluginsModule,
                 backupModule,
+                snapshotFilesModule,
                 devicePoseModule,
                 profilesModule,
                 feedModule,

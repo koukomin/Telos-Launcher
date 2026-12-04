@@ -22,5 +22,18 @@ internal class DefaultNetworkSettings(context: Context) : NetworkSettings {
         store.update(transform)
     }
 
+    internal fun restoreSnapshot(values: NetworkSettingsValues) {
+        store.persistAndUpdate { current ->
+            values.copy(
+                engineWanted = current.engineWanted,
+                pauseUntilMs = current.pauseUntilMs,
+                intentBootCount = current.intentBootCount,
+                torWasActive = current.torWasActive,
+                wifiDnsBaseline = current.wifiDnsBaseline,
+                wifiDnsLastApplied = current.wifiDnsLastApplied,
+            )
+        }
+    }
+
     override fun flush() = store.saveNow()
 }

@@ -10,6 +10,13 @@ import kotlinx.coroutines.withContext
  */
 object TelosDatabaseMaintenance {
 
+    /** Checkpoint committed WAL frames before exporting a consistent application snapshot. */
+    internal fun checkpointForSnapshot(db: SupportSQLiteDatabase) {
+        db.query("PRAGMA wal_checkpoint(PASSIVE)").use { result ->
+            check(result.moveToFirst()) { "Room WAL checkpoint did not return a result" }
+        }
+    }
+
     /**
      * Executes SQLite query planner optimization and WAL checkpointing.
      */

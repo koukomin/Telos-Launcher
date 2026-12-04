@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Syot kilat penuh Telos</string>
+    <string name="snapshot_summary">Sandarkan data pelancar dan tetapan aplikasi Telos ke dalam fail.</string>
+    <string name="snapshot_export_remote">Eksport ke Telos Files</string>
+    <string name="snapshot_import_remote">Import daripada Telos Files</string>
+    <string name="snapshot_schedule">Syot kilat berjadual</string>
+    <string name="snapshot_schedule_summary">Simpan syot kilat secara berkala dalam folder yang dipilih melalui Android atau Telos Files.</string>
+    <string name="snapshot_schedule_interval">Selang (hari)</string>
+    <string name="snapshot_schedule_retention">Bilangan syot kilat untuk disimpan</string>
+    <string name="snapshot_schedule_disable">Matikan jadual</string>
+    <string name="snapshot_failed">Operasi syot kilat gagal. Semak fail, frasa laluan dan sambungan storan.</string>
+    <string name="snapshot_privacy">Kata laluan Ermis dan bukti kelayakan sambungan tidak disertakan.</string>
+    <string name="snapshot_store">Telos Store dan akaun Ermis</string>
+    <string name="snapshot_schedule_encrypted">Sandaran berjadual menggunakan frasa laluan yang dimasukkan di sini, jika ada.</string>
+    <string name="snapshot_restore_confirm">Gantikan data yang dipilih dengan data daripada syot kilat?</string>
+    <string name="snapshot_confirm_passphrase">Sahkan frasa laluan</string>
+    <string name="snapshot_unencrypted">Tanpa frasa laluan, sesiapa yang boleh mengakses fail boleh membaca atau mengubahnya.</string>
+    <string name="snapshot_no_mounts">Tambahkan sambungan SMB, WebDAV atau Nextcloud dalam Telos Files dahulu.</string>
+    <string name="snapshot_no_files">Folder ini tiada fail syot kilat.</string>
+    <string name="snapshot_inspect">Sahkan syot kilat</string>
+    <string name="snapshot_saf_export">Simpan melalui Android</string>
+    <string name="snapshot_saf_import">Buka melalui Android</string>
+    <string name="snapshot_schedule_saved">Jadual syot kilat telah disimpan.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Léargas iomlán Telos</string>
+    <string name="snapshot_summary">Cuir sonraí an lainseálaí agus socruithe aipeanna Telos i gcomhad cúltaca.</string>
+    <string name="snapshot_export_remote">Easpórtáil go Telos Files</string>
+    <string name="snapshot_import_remote">Iompórtáil ó Telos Files</string>
+    <string name="snapshot_schedule">Léargais sceidealaithe</string>
+    <string name="snapshot_schedule_summary">Sábháil léargais go tréimhsiúil i bhfillteán a roghnaítear trí Android nó Telos Files.</string>
+    <string name="snapshot_schedule_interval">Eatramh (laethanta)</string>
+    <string name="snapshot_schedule_retention">Líon na léargas le coinneáil</string>
+    <string name="snapshot_schedule_disable">Múch an sceideal</string>
+    <string name="snapshot_failed">Theip ar oibríocht an léargais. Seiceáil an comhad, an frása faire agus an nasc leis an stóras.</string>
+    <string name="snapshot_privacy">Fágtar pasfhocail Ermis agus dintiúir na nasc ar lár.</string>
+    <string name="snapshot_store">Telos Store agus cuntais Ermis</string>
+    <string name="snapshot_schedule_encrypted">Úsáideann cúltacaí sceidealaithe an frása faire a iontráiltear anseo, má thugtar ceann.</string>
+    <string name="snapshot_restore_confirm">An gcuirfear sonraí an léargais in ionad na sonraí roghnaithe?</string>
+    <string name="snapshot_confirm_passphrase">Deimhnigh an frása faire</string>
+    <string name="snapshot_unencrypted">Mura bhfuil frása faire ann, féadfaidh aon duine a bhfuil rochtain ar an gcomhad aige é a léamh nó a athrú.</string>
+    <string name="snapshot_no_mounts">Cuir nasc SMB, WebDAV nó Nextcloud leis in Telos Files ar dtús.</string>
+    <string name="snapshot_no_files">Níl aon chomhad léargais san fhillteán seo.</string>
+    <string name="snapshot_inspect">Fíoraigh an léargas</string>
+    <string name="snapshot_saf_export">Sábháil trí Android</string>
+    <string name="snapshot_saf_import">Oscail trí Android</string>
+    <string name="snapshot_schedule_saved">Sábháladh sceideal na léargas.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

@@ -572,7 +572,9 @@ Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/doc
 
 ### Backup and restore
 
-**Settings > Advanced settings > Backup and restore** writes and reads a plain ZIP archive (not encrypted).
+**Telos Full Snapshot** in **Settings > Advanced settings > Backup and restore** creates a `.telosbak` with selected Launcher, Freeze, Network, Store and Notes data. It supports passphrase-authenticated encryption, direct import and export with SMB, WebDAV or Nextcloud and scheduled rotation in local or remote folders. [Full Snapshot guide](docs/docs/user-guide/telos/launcher/full-snapshot.md)
+
+The legacy ZIP controls remain available for earlier backups. The table below describes the legacy backup format.
 
 Backup and restore ask first **what** to include: **Launcher** (settings and the rest of the table), **Notes**, **Calendar** (the local calendars as `.ics`) and **Downloads** (download list and settings), each with a checkbox and an **All** button. On restore only the parts that the file contains are offered, and unticked parts are not touched.
 
@@ -665,7 +667,7 @@ Full catalogues: [Dynamic Island, web apps and weather](https://koukomin.github.
 - **Separate video process (experimental):** Settings > Video services > Play in a separate process.
 - **Idle behavior:** player services start only when something plays; video decoders, the torrent engine and the SIP stack are created on first use; switched-off apps have their manifest components disabled.
 - **Backup and restore:** Settings > Advanced > Backup and restore writes a plain ZIP (not encrypted) with settings, favorites, usage weights, hidden items, names, icons, tags, themes, widgets and quick actions. It leaves out cloud logins, intruder photos, passwords and API keys of the Telos apps, and hidden and protected call numbers. On restore, secrets on the device are kept from the device. A different major format version cannot be restored, a different minor version restores with a warning.
-- **Limitations:** App Lock reacts after an app is already open; locks are not a security boundary against someone who controls the device; backups are not encrypted.
+- **Limitations:** App Lock reacts after an app is already open. Use a passphrase to encrypt a Full Snapshot.
 
 </details>
 

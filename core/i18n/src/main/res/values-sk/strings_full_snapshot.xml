@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Úplná snímka Telos</string>
+    <string name="snapshot_summary">Zálohujte údaje spúšťača a nastavenia aplikácií Telos do súboru.</string>
+    <string name="snapshot_export_remote">Exportovať do Telos Files</string>
+    <string name="snapshot_import_remote">Importovať z Telos Files</string>
+    <string name="snapshot_schedule">Plánované snímky</string>
+    <string name="snapshot_schedule_summary">Pravidelne ukladajte snímky do priečinka vybratého cez Android alebo Telos Files.</string>
+    <string name="snapshot_schedule_interval">Interval (dni)</string>
+    <string name="snapshot_schedule_retention">Počet snímok na uchovanie</string>
+    <string name="snapshot_schedule_disable">Vypnúť plán</string>
+    <string name="snapshot_failed">Spracovanie snímky zlyhalo. Skontrolujte súbor, prístupovú frázu a pripojenie k úložisku.</string>
+    <string name="snapshot_privacy">Heslá Ermis a prihlasovacie údaje pripojení sú vylúčené.</string>
+    <string name="snapshot_store">Telos Store a účty Ermis</string>
+    <string name="snapshot_schedule_encrypted">Plánované zálohy použijú tu zadanú prístupovú frázu, ak je uvedená.</string>
+    <string name="snapshot_restore_confirm">Nahradiť vybraté údaje údajmi zo snímky?</string>
+    <string name="snapshot_confirm_passphrase">Potvrďte prístupovú frázu</string>
+    <string name="snapshot_unencrypted">Bez prístupovej frázy môže súbor čítať alebo meniť ktokoľvek, kto k nemu má prístup.</string>
+    <string name="snapshot_no_mounts">Najprv pridajte pripojenie SMB, WebDAV alebo Nextcloud v Telos Files.</string>
+    <string name="snapshot_no_files">Tento priečinok neobsahuje žiadne súbory snímok.</string>
+    <string name="snapshot_inspect">Overiť snímku</string>
+    <string name="snapshot_saf_export">Uložiť cez Android</string>
+    <string name="snapshot_saf_import">Otvoriť cez Android</string>
+    <string name="snapshot_schedule_saved">Plán snímok bol uložený.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

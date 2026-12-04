@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.room.withTransaction
 import de.mm20.launcher2.data.store.installer.resolveInstalledInfo
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.database.entities.StoreItemEntity
@@ -18,7 +19,8 @@ import kotlinx.coroutines.flow.onStart
 
 class StoreRepositoryImpl(private val context: Context) : StoreRepository {
 
-    private val dao = AppDatabase.getInstance(context).storeItemDao()
+    private val db = AppDatabase.getInstance(context)
+    private val dao = db.storeItemDao()
 
     /** Emits whenever an app is installed, updated or removed, so the Store shows what is really installed */
     private val packageChanges: Flow<Unit> = callbackFlow {
@@ -53,6 +55,14 @@ class StoreRepositoryImpl(private val context: Context) : StoreRepository {
     }
 
     override suspend fun getAll(): List<StoreItem> = dao.getAll().map(::live)
+
+    override suspend fun replaceTrackedItems(items: List<StoreItem>) {
+        val entities = items.map { StoreItemMapper.toEntity(it) }
+        db.withTransaction {
+            dao.deleteAll()
+            entities.forEach { dao.insert(it) }
+        }
+    }
 
     override suspend fun deleteItem(id: String) {
         dao.deleteById(id)

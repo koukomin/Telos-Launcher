@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telose täielik hetktõmmis</string>
+    <string name="snapshot_summary">Varunda käiviti andmed ja Telose rakenduste seaded faili.</string>
+    <string name="snapshot_export_remote">Ekspordi rakendusse Telos Files</string>
+    <string name="snapshot_import_remote">Impordi rakendusest Telos Files</string>
+    <string name="snapshot_schedule">Ajastatud hetktõmmised</string>
+    <string name="snapshot_schedule_summary">Salvesta korrapärased hetktõmmised Androidi või Telos Filesi kaudu valitud kausta.</string>
+    <string name="snapshot_schedule_interval">Intervall (päevades)</string>
+    <string name="snapshot_schedule_retention">Säilitatavate hetktõmmiste arv</string>
+    <string name="snapshot_schedule_disable">Lülita ajastus välja</string>
+    <string name="snapshot_failed">Hetktõmmise toiming ebaõnnestus. Kontrolli faili, paroolifraasi ja ühendust salvestuskohaga.</string>
+    <string name="snapshot_privacy">Ermise paroole ega ühenduste autentimisandmeid ei lisata.</string>
+    <string name="snapshot_store">Telos Store ja Ermise kontod</string>
+    <string name="snapshot_schedule_encrypted">Ajastatud varukoopiad kasutavad siin sisestatud paroolifraasi, kui see on määratud.</string>
+    <string name="snapshot_restore_confirm">Kas asendada valitud andmed hetktõmmise andmetega?</string>
+    <string name="snapshot_confirm_passphrase">Kinnita paroolifraas</string>
+    <string name="snapshot_unencrypted">Paroolifraasita võib faili lugeda või muuta igaüks, kellel on sellele juurdepääs.</string>
+    <string name="snapshot_no_mounts">Lisa esmalt rakenduses Telos Files SMB-, WebDAV- või Nextcloudi ühendus.</string>
+    <string name="snapshot_no_files">Selles kaustas pole hetktõmmisefaile.</string>
+    <string name="snapshot_inspect">Kontrolli hetktõmmist</string>
+    <string name="snapshot_saf_export">Salvesta Androidi kaudu</string>
+    <string name="snapshot_saf_import">Ava Androidi kaudu</string>
+    <string name="snapshot_schedule_saved">Hetktõmmiste ajastus salvestatud.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

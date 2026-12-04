@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Tam Telos anlık görüntüsü</string>
+    <string name="snapshot_summary">Başlatıcı verilerini ve Telos uygulama ayarlarını bir dosyaya yedekleyin.</string>
+    <string name="snapshot_export_remote">Telos Files’a aktar</string>
+    <string name="snapshot_import_remote">Telos Files’dan içe aktar</string>
+    <string name="snapshot_schedule">Zamanlanmış anlık görüntüler</string>
+    <string name="snapshot_schedule_summary">Düzenli anlık görüntüleri Android veya Telos Files üzerinden seçilen bir klasöre kaydedin.</string>
+    <string name="snapshot_schedule_interval">Aralık (gün)</string>
+    <string name="snapshot_schedule_retention">Saklanacak anlık görüntü sayısı</string>
+    <string name="snapshot_schedule_disable">Zamanlamayı kapat</string>
+    <string name="snapshot_failed">Anlık görüntü işlemi başarısız oldu. Dosyayı, parola ifadesini ve depolama bağlantısını kontrol edin.</string>
+    <string name="snapshot_privacy">Ermis parolaları ve bağlantı kimlik bilgileri hariç tutulur.</string>
+    <string name="snapshot_store">Telos Store ve Ermis hesapları</string>
+    <string name="snapshot_schedule_encrypted">Zamanlanmış yedeklemelerde, varsa burada girilen parola ifadesi kullanılır.</string>
+    <string name="snapshot_restore_confirm">Seçili veriler anlık görüntüdeki verilerle değiştirilsin mi?</string>
+    <string name="snapshot_confirm_passphrase">Parola ifadesini doğrula</string>
+    <string name="snapshot_unencrypted">Parola ifadesi olmadan, dosyaya erişebilen herkes dosyayı okuyabilir veya değiştirebilir.</string>
+    <string name="snapshot_no_mounts">Önce Telos Files’da bir SMB, WebDAV veya Nextcloud bağlantısı ekleyin.</string>
+    <string name="snapshot_no_files">Bu klasörde anlık görüntü dosyası yok.</string>
+    <string name="snapshot_inspect">Anlık görüntüyü doğrula</string>
+    <string name="snapshot_saf_export">Android ile kaydet</string>
+    <string name="snapshot_saf_import">Android ile aç</string>
+    <string name="snapshot_schedule_saved">Anlık görüntü zamanlaması kaydedildi.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

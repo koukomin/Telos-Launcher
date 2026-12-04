@@ -69,6 +69,22 @@ internal class DefaultDnsController(private val context: Context) : DnsControlle
     private fun resolveSelected(state: DnsState): DnsServer =
         allServers(state).firstOrNull { it.id == state.selectedId } ?: builtIn.first()
 
+    internal fun snapshot(): DnsState = store.value
+
+    internal fun validateSnapshot(snapshot: DnsState) {
+        val ids = snapshot.custom.map { it.id }.toSet()
+        require(ids.size == snapshot.custom.size && ids.none(String::isBlank))
+        require(snapshot.custom.none { it.builtIn || it.kind == DnsKind.System || builtIn.any { server -> server.id == it.id } })
+        snapshot.custom.forEach { validate(it).getOrThrow() }
+    }
+
+    internal suspend fun restoreSnapshot(snapshot: DnsState) {
+        val replacement = snapshot.copy(selectedId = resolveSelected(snapshot).id)
+        val state = store.persistAndUpdate { replacement }
+        publish(state)
+        tunnel?.let { apply(it, _selected.value).getOrThrow() }
+    }
+
     private fun publish(state: DnsState) {
         _servers.value = allServers(state)
         _selected.value = resolveSelected(state)

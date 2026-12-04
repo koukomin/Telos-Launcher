@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Bản chụp toàn bộ Telos</string>
+    <string name="snapshot_summary">Sao lưu dữ liệu trình khởi chạy và cài đặt ứng dụng Telos vào một tệp.</string>
+    <string name="snapshot_export_remote">Xuất sang Telos Files</string>
+    <string name="snapshot_import_remote">Nhập từ Telos Files</string>
+    <string name="snapshot_schedule">Bản chụp theo lịch</string>
+    <string name="snapshot_schedule_summary">Định kỳ lưu bản chụp vào một thư mục được chọn qua Android hoặc Telos Files.</string>
+    <string name="snapshot_schedule_interval">Khoảng cách (ngày)</string>
+    <string name="snapshot_schedule_retention">Số bản chụp cần giữ</string>
+    <string name="snapshot_schedule_disable">Tắt lịch</string>
+    <string name="snapshot_failed">Không thể xử lý bản chụp. Hãy kiểm tra tệp, cụm mật khẩu và kết nối với bộ lưu trữ.</string>
+    <string name="snapshot_privacy">Mật khẩu Ermis và thông tin xác thực kết nối không được đưa vào bản chụp.</string>
+    <string name="snapshot_store">Telos Store và tài khoản Ermis</string>
+    <string name="snapshot_schedule_encrypted">Bản sao lưu theo lịch sử dụng cụm mật khẩu được nhập tại đây, nếu có.</string>
+    <string name="snapshot_restore_confirm">Thay thế dữ liệu đã chọn bằng dữ liệu trong bản chụp?</string>
+    <string name="snapshot_confirm_passphrase">Xác nhận cụm mật khẩu</string>
+    <string name="snapshot_unencrypted">Nếu không có cụm mật khẩu, bất kỳ ai có quyền truy cập tệp đều có thể đọc hoặc sửa tệp.</string>
+    <string name="snapshot_no_mounts">Trước tiên hãy thêm kết nối SMB, WebDAV hoặc Nextcloud trong Telos Files.</string>
+    <string name="snapshot_no_files">Thư mục này không có tệp bản chụp nào.</string>
+    <string name="snapshot_inspect">Xác minh bản chụp</string>
+    <string name="snapshot_saf_export">Lưu bằng Android</string>
+    <string name="snapshot_saf_import">Mở bằng Android</string>
+    <string name="snapshot_schedule_saved">Đã lưu lịch bản chụp.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

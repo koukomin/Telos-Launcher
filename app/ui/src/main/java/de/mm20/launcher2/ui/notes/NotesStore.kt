@@ -3,6 +3,8 @@ package de.mm20.launcher2.ui.notes
 import android.content.Context
 import de.mm20.launcher2.backup.BackupGroup
 import de.mm20.launcher2.backup.Backupable
+import de.mm20.launcher2.backup.FullSnapshotComponent
+import de.mm20.launcher2.backup.FullSnapshotGroup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,6 +12,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.util.UUID
 
 /** One note. [remoteId] is the document of the note in the synced folder, [ncId] its id in Nextcloud Notes. */
@@ -66,7 +70,15 @@ class NotesStore(private val context: Context) : Backupable {
 
     override val group: BackupGroup = BackupGroup.Notes
 
-    private val dir get() = File(context.filesDir, "notes").also { it.mkdirs() }
+    private val previousDir get() = File(context.filesDir, "notes.snapshot-previous")
+    private val dir: File
+        get() {
+            val live = File(context.filesDir, "notes")
+            if (!live.exists() && previousDir.exists()) {
+                Files.move(previousDir.toPath(), live.toPath(), ATOMIC_MOVE)
+            }
+            return live.also { it.mkdirs() }
+        }
     private val _notes = MutableStateFlow<List<Note>>(emptyList())
     val notes: StateFlow<List<Note>> = _notes
     private var loaded = false
@@ -162,6 +174,63 @@ class NotesStore(private val context: Context) : Backupable {
             // links to the sync targets of the other phone mean nothing here: the sync would treat the note as deleted there
             if (existing == null) save(n.copy(remoteId = null, ncId = null), touch = false)
             else if (existing.modifiedAt < n.modifiedAt) save(n.copy(remoteId = existing.remoteId, ncId = existing.ncId), touch = false)
+        }
+    }
+
+    val fullSnapshot: FullSnapshotComponent = object : FullSnapshotComponent {
+        override val id = "notes"
+        override val group = FullSnapshotGroup.Notes
+
+        override suspend fun backup(toDir: File) = synchronized(lock) {
+            loadLocked()
+            val records = _notes.value.map { it.copy(remoteId = null, ncId = null).toJson() }
+            File(toDir, "notes.json").writeText(JSONArray(records).toString())
+        }
+
+        override suspend fun validate(fromDir: File) {
+            readSnapshot(fromDir)
+        }
+
+        override suspend fun restore(fromDir: File) {
+            val incoming = readSnapshot(fromDir)
+            synchronized(lock) {
+                loadLocked()
+                val current = _notes.value.associateBy { it.id }
+                val nextNotes = incoming.map { note ->
+                    val old = current[note.id]
+                    note.copy(remoteId = old?.remoteId, ncId = old?.ncId)
+                }
+                val live = dir
+                val previous = previousDir
+                check(!previous.exists() || previous.deleteRecursively())
+                val staged = Files.createTempDirectory(context.filesDir.toPath(), "notes.snapshot-tmp-").toFile()
+                try {
+                    for (note in nextNotes) {
+                        writeAtomic(File(staged, "${note.id}.json"), note.toJson().toString())
+                    }
+                    Files.move(live.toPath(), previous.toPath(), ATOMIC_MOVE)
+                    try {
+                        Files.move(staged.toPath(), live.toPath(), ATOMIC_MOVE)
+                    } catch (failure: Exception) {
+                        Files.move(previous.toPath(), live.toPath(), ATOMIC_MOVE)
+                        throw failure
+                    }
+                    _notes.value = nextNotes.sortedByDescending { it.modifiedAt }
+                    previous.deleteRecursively()
+                } finally {
+                    staged.deleteRecursively()
+                }
+            }
+        }
+
+        private fun readSnapshot(fromDir: File): List<Note> {
+            val file = File(fromDir, "notes.json")
+            require(file.isFile && file.length() in 2..32L * 1024 * 1024)
+            val records = JSONArray(file.readText())
+            val notes = (0 until records.length()).map { Note.fromJson(records.getJSONObject(it)) }
+            require(notes.all { it.id.matches(Regex("[A-Za-z0-9_-]{1,128}")) })
+            require(notes.distinctBy { it.id }.size == notes.size)
+            return notes
         }
     }
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Instantània completa de Telos</string>
+    <string name="snapshot_summary">Desa les dades del llançador i la configuració de les aplicacions Telos en un fitxer.</string>
+    <string name="snapshot_export_remote">Exporta a Telos Files</string>
+    <string name="snapshot_import_remote">Importa des de Telos Files</string>
+    <string name="snapshot_schedule">Instantànies programades</string>
+    <string name="snapshot_schedule_summary">Desa instantànies periòdiques en una carpeta triada amb Android o Telos Files.</string>
+    <string name="snapshot_schedule_interval">Interval (dies)</string>
+    <string name="snapshot_schedule_retention">Instantànies que es conserven</string>
+    <string name="snapshot_schedule_disable">Desactiva la programació</string>
+    <string name="snapshot_failed">Ha fallat l’operació d’instantània. Comprova el fitxer, la frase de contrasenya i la connexió a l’emmagatzematge.</string>
+    <string name="snapshot_privacy">Se n’exclouen les contrasenyes d’Ermis i les credencials de connexió.</string>
+    <string name="snapshot_store">Telos Store i comptes d’Ermis</string>
+    <string name="snapshot_schedule_encrypted">Les còpies programades fan servir la frase de contrasenya que introdueixis aquí, si n’hi ha.</string>
+    <string name="snapshot_restore_confirm">Vols substituir les dades seleccionades per les de la instantània?</string>
+    <string name="snapshot_confirm_passphrase">Confirma la frase de contrasenya</string>
+    <string name="snapshot_unencrypted">Sense una frase de contrasenya, qualsevol persona amb accés al fitxer el pot llegir o modificar.</string>
+    <string name="snapshot_no_mounts">Afegeix primer una connexió SMB, WebDAV o Nextcloud a Telos Files.</string>
+    <string name="snapshot_no_files">Aquesta carpeta no conté fitxers d’instantània.</string>
+    <string name="snapshot_inspect">Verifica la instantània</string>
+    <string name="snapshot_saf_export">Desa amb Android</string>
+    <string name="snapshot_saf_import">Obre amb Android</string>
+    <string name="snapshot_schedule_saved">S’ha desat la programació d’instantànies.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

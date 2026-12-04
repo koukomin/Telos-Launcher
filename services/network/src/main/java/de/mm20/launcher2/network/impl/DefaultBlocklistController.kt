@@ -141,6 +141,21 @@ internal class DefaultBlocklistController(private val context: Context) : Blockl
         }
     }
 
+    internal fun snapshot(): BlocklistState = store.value.copy(
+        timestamp = 0, lastUpdatedMs = 0, lastCheckedMs = 0, counts = emptyMap(),
+    )
+
+    internal suspend fun restoreSnapshot(value: BlocklistState) = updateMutex.withLock {
+        val state = store.persistAndUpdate {
+            it.copy(enabled = value.enabled, bypass = value.bypass, nextId = value.nextId, autoUpdate = value.autoUpdate)
+        }
+        _enabled.value = state.enabled
+        _bypass.value = state.bypass
+        _autoUpdate.value = state.autoUpdate
+        applyToTunnel()
+        schedule(state.autoUpdate && _installed.value)
+    }
+
     // --- selection ---
 
     override suspend fun setEnabled(listId: String, enabled: Boolean) {
