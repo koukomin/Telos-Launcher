@@ -102,6 +102,7 @@ gradle.beforeProject {
 
 include(":app:app")
 include(":app:ui")
+include(":feature:keyboard")
 
 include(":core:base")
 include(":core:crashreporter")

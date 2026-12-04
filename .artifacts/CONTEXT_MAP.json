@@ -141,9 +141,10 @@
     "screen": "app/ui/src/main/java/de/mm20/launcher2/ui/settings/weather/WeatherIntegrationSettingsScreen.kt"
   },
   "keyboard": {
-    "verify": "./gradlew :app:ui:compileDefaultDebugKotlin",
+    "verify": "./gradlew :feature:keyboard:compileDebugKotlin",
     "service": "app/ui/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardService.kt",
-    "view": "app/ui/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardView.kt",
+    "input_runtime": "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardInputService.kt",
+    "view": "feature/keyboard/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardView.kt",
     "settings_screen": "app/ui/src/main/java/de/mm20/launcher2/ui/keyboard/TelosKeyboardSettingsScreen.kt"
   },
   "shizuku": {

@@ -12,6 +12,28 @@ plugins {
     alias(libs.plugins.dokka) apply true
 }
 
+// A virtual-app feature is an Android library consumed by both launcher flavors.
+val featureCompileSdk = libs.versions.compileSdk.get().toInt()
+val featureCompileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
+val featureMinSdk = libs.versions.minSdk.get().toInt()
+subprojects {
+    if (path.startsWith(":feature:")) {
+        plugins.withId("com.android.library") {
+            extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+                compileSdk {
+                    version = release(featureCompileSdk) { minorApiLevel = featureCompileSdkMinor }
+                }
+                defaultConfig.minSdk = featureMinSdk
+                buildFeatures.compose = true
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_21
+                    targetCompatibility = JavaVersion.VERSION_21
+                }
+            }
+        }
+    }
+}
+
 // Dokka's generator/publication resolvers live on the root project too.
 allprojects {
     val targetProject = this
