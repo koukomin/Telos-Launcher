@@ -58,6 +58,9 @@ interface StoreItemDao {
         checkedAt: Long,
     )
 
+    @Query("DELETE FROM StoreItem")
+    suspend fun deleteAll()
+
     @Query("DELETE FROM StoreItem WHERE id = :id")
     suspend fun deleteById(id: String)
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Instantaneu complet Telos</string>
+    <string name="snapshot_summary">Salvează într-un fișier datele lansatorului și setările aplicațiilor Telos.</string>
+    <string name="snapshot_export_remote">Exportă în Telos Files</string>
+    <string name="snapshot_import_remote">Importă din Telos Files</string>
+    <string name="snapshot_schedule">Instantanee programate</string>
+    <string name="snapshot_schedule_summary">Salvează periodic instantanee într-un dosar ales prin Android sau Telos Files.</string>
+    <string name="snapshot_schedule_interval">Interval (zile)</string>
+    <string name="snapshot_schedule_retention">Număr de instantanee păstrate</string>
+    <string name="snapshot_schedule_disable">Dezactivează programarea</string>
+    <string name="snapshot_failed">Operațiunea a eșuat. Verifică fișierul, fraza de acces și conexiunea la spațiul de stocare.</string>
+    <string name="snapshot_privacy">Parolele Ermis și datele de autentificare pentru conexiuni sunt excluse.</string>
+    <string name="snapshot_store">Telos Store și conturi Ermis</string>
+    <string name="snapshot_schedule_encrypted">Copiile programate folosesc fraza de acces introdusă aici, dacă este furnizată.</string>
+    <string name="snapshot_restore_confirm">Înlocuiești datele selectate cu cele din instantaneu?</string>
+    <string name="snapshot_confirm_passphrase">Confirmă fraza de acces</string>
+    <string name="snapshot_unencrypted">Fără o frază de acces, oricine poate accesa fișierul îl poate citi sau modifica.</string>
+    <string name="snapshot_no_mounts">Adaugă mai întâi o conexiune SMB, WebDAV sau Nextcloud în Telos Files.</string>
+    <string name="snapshot_no_files">Acest dosar nu conține fișiere cu instantanee.</string>
+    <string name="snapshot_inspect">Verifică instantaneul</string>
+    <string name="snapshot_saf_export">Salvează prin Android</string>
+    <string name="snapshot_saf_import">Deschide prin Android</string>
+    <string name="snapshot_schedule_saved">Programarea instantaneelor a fost salvată.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

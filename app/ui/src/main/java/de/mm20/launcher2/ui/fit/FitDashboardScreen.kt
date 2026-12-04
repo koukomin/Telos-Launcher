@@ -36,11 +36,11 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object FitDashboardRoute : NavKey
+data class FitDashboardRoute(val barcode: String = "") : NavKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FitDashboardScreen() {
+fun FitDashboardScreen(barcode: String = "") {
     val context = LocalContext.current
     val viewModel: FitViewModel = viewModel()
 
@@ -69,7 +69,7 @@ fun FitDashboardScreen() {
         PermissionController.createRequestPermissionResultContract()
     ) { viewModel.loadHealthConnectData(context) }
 
-    var showFoodSearch by remember { mutableStateOf(false) }
+    var showFoodSearch by remember(barcode) { mutableStateOf(barcode.isNotBlank()) }
 
     val neonGreen = Color(0xFF00E676)
     val neonCyan = Color(0xFF00F0FF)
@@ -457,6 +457,7 @@ fun FitDashboardScreen() {
 
     if (showFoodSearch) {
         FoodSearchDialog(
+            initialQuery = barcode,
             onDismiss = { showFoodSearch = false },
             onSelectMeal = { meal ->
                 viewModel.addMeal(meal)
@@ -546,10 +547,11 @@ private fun MetricRow(icon: String, label: String, value: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FoodSearchDialog(
+    initialQuery: String,
     onDismiss: () -> Unit,
     onSelectMeal: (LoggedMeal) -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
     var results by remember { mutableStateOf<List<FoodProduct>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
 

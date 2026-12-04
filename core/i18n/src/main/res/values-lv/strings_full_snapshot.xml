@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Pilns Telos momentuzņēmums</string>
+    <string name="snapshot_summary">Saglabājiet palaidēja datu un Telos lietotņu iestatījumu dublējumu failā.</string>
+    <string name="snapshot_export_remote">Eksportēt uz Telos Files</string>
+    <string name="snapshot_import_remote">Importēt no Telos Files</string>
+    <string name="snapshot_schedule">Ieplānotie momentuzņēmumi</string>
+    <string name="snapshot_schedule_summary">Periodiski saglabājiet momentuzņēmumus mapē, kas atlasīta, izmantojot Android vai Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervāls (dienās)</string>
+    <string name="snapshot_schedule_retention">Saglabājamo momentuzņēmumu skaits</string>
+    <string name="snapshot_schedule_disable">Izslēgt grafiku</string>
+    <string name="snapshot_failed">Momentuzņēmuma darbība neizdevās. Pārbaudiet failu, paroles frāzi un savienojumu ar krātuvi.</string>
+    <string name="snapshot_privacy">Ermis paroles un savienojumu pieteikšanās dati netiek iekļauti.</string>
+    <string name="snapshot_store">Telos Store un Ermis konti</string>
+    <string name="snapshot_schedule_encrypted">Ieplānotajos dublējumos izmanto šeit ievadīto paroles frāzi, ja tā ir norādīta.</string>
+    <string name="snapshot_restore_confirm">Vai aizstāt atlasītos datus ar momentuzņēmuma datiem?</string>
+    <string name="snapshot_confirm_passphrase">Apstiprināt paroles frāzi</string>
+    <string name="snapshot_unencrypted">Bez paroles frāzes ikviens, kam ir piekļuve failam, var to lasīt vai mainīt.</string>
+    <string name="snapshot_no_mounts">Vispirms lietotnē Telos Files pievienojiet SMB, WebDAV vai Nextcloud savienojumu.</string>
+    <string name="snapshot_no_files">Šajā mapē nav momentuzņēmumu failu.</string>
+    <string name="snapshot_inspect">Pārbaudīt momentuzņēmumu</string>
+    <string name="snapshot_saf_export">Saglabāt, izmantojot Android</string>
+    <string name="snapshot_saf_import">Atvērt, izmantojot Android</string>
+    <string name="snapshot_schedule_saved">Momentuzņēmumu grafiks saglabāts.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

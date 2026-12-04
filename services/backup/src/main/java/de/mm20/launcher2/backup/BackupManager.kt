@@ -3,6 +3,9 @@ package de.mm20.launcher2.backup
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import de.mm20.launcher2.security.SecretString
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.*
 import java.io.File
 import java.io.InputStream
@@ -22,8 +25,27 @@ import javax.crypto.spec.SecretKeySpec
 class BackupManager(
     private val context: Context,
     private val components: List<Backupable>,
+    snapshotComponents: List<FullSnapshotComponent>,
 ) {
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val operationLock = Mutex()
+    private val snapshots = FullSnapshotManager(context, snapshotComponents, operationLock)
+
+    suspend fun createSnapshot(
+        groups: Set<FullSnapshotGroup>,
+        passphrase: SecretString?,
+        publish: suspend (File) -> Unit,
+    ) = snapshots.create(groups, passphrase, publish)
+
+    suspend fun inspectSnapshot(
+        passphrase: SecretString?,
+        open: suspend () -> InputStream,
+    ): FullSnapshotInfo = snapshots.inspect(passphrase, open)
+
+    suspend fun restoreSnapshot(
+        groups: Set<FullSnapshotGroup>?,
+        passphrase: SecretString?,
+        open: suspend () -> InputStream,
+    ) = snapshots.restore(groups, passphrase, open)
 
     /**
      * Create a backup
@@ -33,8 +55,7 @@ class BackupManager(
         uri: Uri,
         groups: Set<BackupGroup> = BackupGroup.entries.toSet(),
         password: String? = null,
-    ) {
-
+    ) = operationLock.withLock {
         val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
 
         val meta = BackupMetadata(
@@ -98,24 +119,21 @@ class BackupManager(
         uri: Uri,
         groups: Set<BackupGroup>? = null,
         password: String? = null,
-    ): Int {
-        // async + await (instead of launch): a failure reaches the caller rather than crashing the
-        // app through the uncaught exception handler
-        val job = scope.async {
-            withContext(Dispatchers.IO) {
-                var failed = 0
-                val restoreDir = File(context.cacheDir, "restore")
-                try {
+    ): Int = withContext(Dispatchers.IO) {
+        operationLock.withLock {
+            var failed = 0
+            val restoreDir = File(context.cacheDir, "restore")
+            try {
                 var inputStream = context.contentResolver.openInputStream(uri)
                     ?: throw java.io.IOException("Cannot open $uri for reading")
-                
+
                 val magic = ByteArray(4)
                 inputStream.read(magic)
                 if (magic.toString(Charsets.UTF_8) == "TLBQ") {
                     if (password.isNullOrBlank()) throw java.io.IOException("Password required to decrypt backup")
                     val salt = ByteArray(32).also { inputStream.read(it) }
                     val iv = ByteArray(12).also { inputStream.read(it) }
-                    
+
                     val key = deriveKey(password, salt)
                     val cipher = Cipher.getInstance("AES/GCM/NoPadding")
                     cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
@@ -125,7 +143,7 @@ class BackupManager(
                     inputStream = context.contentResolver.openInputStream(uri)
                         ?: throw java.io.IOException("Cannot open $uri for reading")
                 }
-                
+
                 if (restoreDir.exists()) {
                     restoreDir.deleteRecursively()
                 }
@@ -148,12 +166,10 @@ class BackupManager(
                     }
                 }
                 failed
-                } finally {
-                    restoreDir.deleteRecursively()
-                }
+            } finally {
+                restoreDir.deleteRecursively()
             }
         }
-        return job.await()
     }
 
     private suspend fun readMetaFromDir(dir: File): BackupMetadata? {

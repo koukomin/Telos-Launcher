@@ -29,6 +29,9 @@ data class Nutriments(
 )
 
 @Serializable
+private data class ProductResponse(val product: FoodProduct? = null)
+
+@Serializable
 data class SearchResponse(
     val products: List<FoodProduct> = emptyList()
 )
@@ -66,6 +69,20 @@ object OpenFoodFactsApi {
         try {
             val trimmed = query.trim()
             if (trimmed.length == 0) return@withContext emptyList()
+
+            if (trimmed.length in setOf(8, 12, 13) && trimmed.all { it in '0'..'9' }) {
+                val url = URL("https://world.openfoodfacts.org/api/v2/product/$trimmed.json?fields=code,product_name,brands,nutriments")
+                val connection = url.openConnection() as java.net.HttpURLConnection
+                try {
+                    connection.connectTimeout = 8_000
+                    connection.readTimeout = 8_000
+                    connection.setRequestProperty("User-Agent", "TelosLauncher - Android Launcher")
+                    val text = connection.inputStream.bufferedReader().use { it.readText() }
+                    return@withContext listOfNotNull(json.decodeFromString<ProductResponse>(text).product)
+                } finally {
+                    connection.disconnect()
+                }
+            }
 
             val primaryResults = queryApi(trimmed, useGreekDomain = true)
             if (primaryResults.size > 0) {

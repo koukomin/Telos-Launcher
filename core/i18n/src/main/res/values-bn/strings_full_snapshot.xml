@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telos-এর পূর্ণ স্ন্যাপশট</string>
+    <string name="snapshot_summary">লঞ্চারের ডেটা ও Telos অ্যাপগুলির সেটিংস একটি ফাইলে ব্যাকআপ নিন।</string>
+    <string name="snapshot_export_remote">Telos Files-এ রপ্তানি করুন</string>
+    <string name="snapshot_import_remote">Telos Files থেকে আমদানি করুন</string>
+    <string name="snapshot_schedule">নির্ধারিত স্ন্যাপশট</string>
+    <string name="snapshot_schedule_summary">Android বা Telos Files-এর মাধ্যমে নির্বাচিত ফোল্ডারে নিয়মিত স্ন্যাপশট সংরক্ষণ করুন।</string>
+    <string name="snapshot_schedule_interval">ব্যবধান (দিন)</string>
+    <string name="snapshot_schedule_retention">কতটি স্ন্যাপশট রাখবেন</string>
+    <string name="snapshot_schedule_disable">সময়সূচি বন্ধ করুন</string>
+    <string name="snapshot_failed">স্ন্যাপশটের কাজটি ব্যর্থ হয়েছে। ফাইল, পাসফ্রেজ ও স্টোরেজের সংযোগ পরীক্ষা করুন।</string>
+    <string name="snapshot_privacy">Ermis-এর পাসওয়ার্ড এবং সংযোগের প্রমাণপত্র অন্তর্ভুক্ত নয়।</string>
+    <string name="snapshot_store">Telos Store ও Ermis অ্যাকাউন্ট</string>
+    <string name="snapshot_schedule_encrypted">এখানে পাসফ্রেজ দিলে নির্ধারিত ব্যাকআপে সেটি ব্যবহৃত হবে।</string>
+    <string name="snapshot_restore_confirm">স্ন্যাপশটের ডেটা দিয়ে নির্বাচিত ডেটা প্রতিস্থাপন করবেন?</string>
+    <string name="snapshot_confirm_passphrase">পাসফ্রেজ নিশ্চিত করুন</string>
+    <string name="snapshot_unencrypted">পাসফ্রেজ ছাড়া ফাইলটি ব্যবহারের অনুমতি আছে এমন যে কেউ সেটি পড়তে বা পরিবর্তন করতে পারবেন।</string>
+    <string name="snapshot_no_mounts">প্রথমে Telos Files-এ একটি SMB, WebDAV বা Nextcloud সংযোগ যোগ করুন।</string>
+    <string name="snapshot_no_files">এই ফোল্ডারে কোনো স্ন্যাপশট ফাইল নেই।</string>
+    <string name="snapshot_inspect">স্ন্যাপশট যাচাই করুন</string>
+    <string name="snapshot_saf_export">Android দিয়ে সংরক্ষণ করুন</string>
+    <string name="snapshot_saf_import">Android দিয়ে খুলুন</string>
+    <string name="snapshot_schedule_saved">স্ন্যাপশটের সময়সূচি সংরক্ষিত হয়েছে।</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

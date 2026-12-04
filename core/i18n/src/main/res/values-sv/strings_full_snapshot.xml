@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Fullständig ögonblicksbild av Telos</string>
+    <string name="snapshot_summary">Säkerhetskopiera startprogrammets data och inställningar för Telos-appar till en fil.</string>
+    <string name="snapshot_export_remote">Exportera till Telos Files</string>
+    <string name="snapshot_import_remote">Importera från Telos Files</string>
+    <string name="snapshot_schedule">Schemalagda ögonblicksbilder</string>
+    <string name="snapshot_schedule_summary">Spara ögonblicksbilder regelbundet i en mapp som väljs via Android eller Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervall (dagar)</string>
+    <string name="snapshot_schedule_retention">Antal ögonblicksbilder att behålla</string>
+    <string name="snapshot_schedule_disable">Stäng av schemat</string>
+    <string name="snapshot_failed">Det gick inte att hantera ögonblicksbilden. Kontrollera filen, lösenfrasen och anslutningen till lagringen.</string>
+    <string name="snapshot_privacy">Ermis-lösenord och inloggningsuppgifter för anslutningar utelämnas.</string>
+    <string name="snapshot_store">Telos Store och Ermis-konton</string>
+    <string name="snapshot_schedule_encrypted">Schemalagda säkerhetskopior använder lösenfrasen som anges här, om någon har angetts.</string>
+    <string name="snapshot_restore_confirm">Vill du ersätta de valda uppgifterna med uppgifterna i ögonblicksbilden?</string>
+    <string name="snapshot_confirm_passphrase">Bekräfta lösenfrasen</string>
+    <string name="snapshot_unencrypted">Utan lösenfras kan alla med tillgång till filen läsa eller ändra den.</string>
+    <string name="snapshot_no_mounts">Lägg först till en SMB-, WebDAV- eller Nextcloud-anslutning i Telos Files.</string>
+    <string name="snapshot_no_files">Mappen innehåller inga filer med ögonblicksbilder.</string>
+    <string name="snapshot_inspect">Verifiera ögonblicksbild</string>
+    <string name="snapshot_saf_export">Spara med Android</string>
+    <string name="snapshot_saf_import">Öppna med Android</string>
+    <string name="snapshot_schedule_saved">Schemat för ögonblicksbilder sparades.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

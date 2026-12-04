@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telos का पूरा स्नैपशॉट</string>
+    <string name="snapshot_summary">लॉन्चर के डेटा और Telos ऐप की सेटिंग का बैकअप किसी फ़ाइल में रखें।</string>
+    <string name="snapshot_export_remote">Telos Files में निर्यात करें</string>
+    <string name="snapshot_import_remote">Telos Files से आयात करें</string>
+    <string name="snapshot_schedule">शेड्यूल किए गए स्नैपशॉट</string>
+    <string name="snapshot_schedule_summary">Android या Telos Files के ज़रिए चुने गए फ़ोल्डर में नियमित स्नैपशॉट सहेजें।</string>
+    <string name="snapshot_schedule_interval">अंतराल (दिन)</string>
+    <string name="snapshot_schedule_retention">रखे जाने वाले स्नैपशॉट की संख्या</string>
+    <string name="snapshot_schedule_disable">शेड्यूल बंद करें</string>
+    <string name="snapshot_failed">स्नैपशॉट की कार्रवाई पूरी नहीं हुई। फ़ाइल, पासफ़्रेज़ और स्टोरेज कनेक्शन जाँचें।</string>
+    <string name="snapshot_privacy">Ermis के पासवर्ड और कनेक्शन की लॉगिन जानकारी शामिल नहीं हैं।</string>
+    <string name="snapshot_store">Telos Store और Ermis खाते</string>
+    <string name="snapshot_schedule_encrypted">अगर यहाँ पासफ़्रेज़ दिया जाता है, तो शेड्यूल किए गए बैकअप उसका इस्तेमाल करेंगे।</string>
+    <string name="snapshot_restore_confirm">चुने गए डेटा को स्नैपशॉट के डेटा से बदलें?</string>
+    <string name="snapshot_confirm_passphrase">पासफ़्रेज़ की पुष्टि करें</string>
+    <string name="snapshot_unencrypted">पासफ़्रेज़ के बिना, फ़ाइल तक पहुँच रखने वाला कोई भी व्यक्ति उसे पढ़ या बदल सकता है।</string>
+    <string name="snapshot_no_mounts">पहले Telos Files में SMB, WebDAV या Nextcloud कनेक्शन जोड़ें।</string>
+    <string name="snapshot_no_files">इस फ़ोल्डर में कोई स्नैपशॉट फ़ाइल नहीं है।</string>
+    <string name="snapshot_inspect">स्नैपशॉट की पुष्टि करें</string>
+    <string name="snapshot_saf_export">Android से सहेजें</string>
+    <string name="snapshot_saf_import">Android से खोलें</string>
+    <string name="snapshot_schedule_saved">स्नैपशॉट का शेड्यूल सहेजा गया।</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

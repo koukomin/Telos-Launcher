@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telos 전체 스냅샷</string>
+    <string name="snapshot_summary">런처 데이터와 Telos 앱 설정을 파일로 백업합니다.</string>
+    <string name="snapshot_export_remote">Telos Files로 내보내기</string>
+    <string name="snapshot_import_remote">Telos Files에서 가져오기</string>
+    <string name="snapshot_schedule">예약된 스냅샷</string>
+    <string name="snapshot_schedule_summary">Android 또는 Telos Files에서 선택한 폴더에 스냅샷을 주기적으로 저장합니다.</string>
+    <string name="snapshot_schedule_interval">간격(일)</string>
+    <string name="snapshot_schedule_retention">보관할 스냅샷 수</string>
+    <string name="snapshot_schedule_disable">예약 끄기</string>
+    <string name="snapshot_failed">스냅샷 처리에 실패했습니다. 파일, 암호 문구, 저장소 연결을 확인하세요.</string>
+    <string name="snapshot_privacy">Ermis 비밀번호와 연결 인증 정보는 제외됩니다.</string>
+    <string name="snapshot_store">Telos Store 및 Ermis 계정</string>
+    <string name="snapshot_schedule_encrypted">암호 문구를 입력하면 예약 백업에 사용됩니다.</string>
+    <string name="snapshot_restore_confirm">선택한 데이터를 스냅샷의 데이터로 바꾸시겠습니까?</string>
+    <string name="snapshot_confirm_passphrase">암호 문구 확인</string>
+    <string name="snapshot_unencrypted">암호 문구를 설정하지 않으면 파일에 접근할 수 있는 사람이 누구나 내용을 읽거나 수정할 수 있습니다.</string>
+    <string name="snapshot_no_mounts">먼저 Telos Files에서 SMB, WebDAV 또는 Nextcloud 연결을 추가하세요.</string>
+    <string name="snapshot_no_files">이 폴더에 스냅샷 파일이 없습니다.</string>
+    <string name="snapshot_inspect">스냅샷 확인</string>
+    <string name="snapshot_saf_export">Android로 저장</string>
+    <string name="snapshot_saf_import">Android로 열기</string>
+    <string name="snapshot_schedule_saved">스냅샷 예약을 저장했습니다.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Visa Telos momentinė kopija</string>
+    <string name="snapshot_summary">Sukurkite paleidyklės duomenų ir Telos programėlių nustatymų atsarginę kopiją faile.</string>
+    <string name="snapshot_export_remote">Eksportuoti į Telos Files</string>
+    <string name="snapshot_import_remote">Importuoti iš Telos Files</string>
+    <string name="snapshot_schedule">Suplanuotos momentinės kopijos</string>
+    <string name="snapshot_schedule_summary">Periodiškai išsaugokite momentines kopijas aplanke, pasirinktame per Android arba Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervalas (dienomis)</string>
+    <string name="snapshot_schedule_retention">Saugotinų kopijų skaičius</string>
+    <string name="snapshot_schedule_disable">Išjungti tvarkaraštį</string>
+    <string name="snapshot_failed">Momentinės kopijos operacija nepavyko. Patikrinkite failą, slaptafrazę ir ryšį su saugykla.</string>
+    <string name="snapshot_privacy">Ermis slaptažodžiai ir jungčių prisijungimo duomenys neįtraukiami.</string>
+    <string name="snapshot_store">Telos Store ir Ermis paskyros</string>
+    <string name="snapshot_schedule_encrypted">Suplanuotoms atsarginėms kopijoms naudojama čia įvesta slaptafrazė, jei ji nurodyta.</string>
+    <string name="snapshot_restore_confirm">Pakeisti pasirinktus duomenis momentinės kopijos duomenimis?</string>
+    <string name="snapshot_confirm_passphrase">Patvirtinti slaptafrazę</string>
+    <string name="snapshot_unencrypted">Be slaptafrazės bet kas, turintis prieigą prie failo, gali jį skaityti ar keisti.</string>
+    <string name="snapshot_no_mounts">Pirmiausia pridėkite SMB, WebDAV arba Nextcloud jungtį programėlėje Telos Files.</string>
+    <string name="snapshot_no_files">Šiame aplanke nėra momentinių kopijų failų.</string>
+    <string name="snapshot_inspect">Patikrinti momentinę kopiją</string>
+    <string name="snapshot_saf_export">Išsaugoti per Android</string>
+    <string name="snapshot_saf_import">Atidaryti per Android</string>
+    <string name="snapshot_schedule_saved">Momentinių kopijų tvarkaraštis išsaugotas.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

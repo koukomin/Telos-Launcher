@@ -115,7 +115,10 @@ object TelosShizukuHost {
     fun pcAdbCommand(context: Context): String {
         val starter = starterFile(context).absolutePath
         val apk = context.applicationInfo.sourceDir
-        return "adb shell $starter --apk=$apk"
+        val temporary = "/data/local/tmp/shizuku_starter"
+        val prepare = prepareShizukuStarter(starter, temporary)
+        val launch = "${quoteStarterArgument(temporary)} --apk=${quoteStarterArgument(apk)}"
+        return "adb shell ${quoteStarterArgument(detachedShizukuStarter(prepare, launch))}"
     }
 
     private fun prefs(context: Context): SharedPreferences {
@@ -340,9 +343,9 @@ object TelosShizukuHost {
             }
             val apk = app.applicationInfo.sourceDir
             val tmpStarter = "/data/local/tmp/shizuku_starter"
-            val copyCmd = "cp ${starter.absolutePath} $tmpStarter 2>/dev/null || cat ${starter.absolutePath} > $tmpStarter; chmod 755 $tmpStarter"
-            val runCmd = "$tmpStarter --apk=$apk"
-            val cmd = "$copyCmd; $runCmd"
+            val copyCmd = prepareShizukuStarter(starter.absolutePath, tmpStarter)
+            val runCmd = "${quoteStarterArgument(tmpStarter)} --apk=${quoteStarterArgument(apk)}"
+            val cmd = "$copyCmd && $runCmd"
             val chosen = when (method) {
                 StartMethod.Root -> StartMethod.Root
                 StartMethod.Wireless, StartMethod.Usb, StartMethod.Tcp -> method
@@ -358,9 +361,15 @@ object TelosShizukuHost {
                 }
                 StartMethod.Wireless, StartMethod.Usb, StartMethod.Tcp -> {
                     log.appendLine("wireless $cmd")
-                    val r = TelosWirelessAdb.start(app, cmd)
+                    val r = TelosWirelessAdb.start(app, copyCmd, runCmd)
                     log.append(r.getOrElse { it.message.orEmpty() })
-                    r.isSuccess && waitBinder()
+                    if (r.isSuccess) {
+                        waitBinder().also { received ->
+                            if (!received) log.appendLine("Timed out waiting for the Shizuku binder after launching the starter")
+                        }
+                    } else {
+                        false
+                    }
                 }
                 else -> false
             }

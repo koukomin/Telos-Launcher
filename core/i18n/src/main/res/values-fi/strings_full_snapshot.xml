@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Täydellinen Telos-tilannevedos</string>
+    <string name="snapshot_summary">Varmuuskopioi käynnistimen tiedot ja Telos-sovellusten asetukset tiedostoon.</string>
+    <string name="snapshot_export_remote">Vie Telos Filesiin</string>
+    <string name="snapshot_import_remote">Tuo Telos Filesista</string>
+    <string name="snapshot_schedule">Ajastetut tilannevedokset</string>
+    <string name="snapshot_schedule_summary">Tallenna tilannevedoksia säännöllisesti Androidilla tai Telos Filesilla valittuun kansioon.</string>
+    <string name="snapshot_schedule_interval">Aikaväli (päivää)</string>
+    <string name="snapshot_schedule_retention">Säilytettävien vedosten määrä</string>
+    <string name="snapshot_schedule_disable">Poista ajastus käytöstä</string>
+    <string name="snapshot_failed">Tilannevedoksen käsittely epäonnistui. Tarkista tiedosto, salalause ja yhteys tallennustilaan.</string>
+    <string name="snapshot_privacy">Ermis-salasanoja ja yhteyksien kirjautumistietoja ei sisällytetä.</string>
+    <string name="snapshot_store">Telos Store ja Ermis-tilit</string>
+    <string name="snapshot_schedule_encrypted">Ajastetut varmuuskopiot käyttävät tähän annettua salalausetta, jos sellainen on annettu.</string>
+    <string name="snapshot_restore_confirm">Korvataanko valitut tiedot tilannevedoksen tiedoilla?</string>
+    <string name="snapshot_confirm_passphrase">Vahvista salalause</string>
+    <string name="snapshot_unencrypted">Ilman salalausetta kuka tahansa, jolla on pääsy tiedostoon, voi lukea tai muuttaa sitä.</string>
+    <string name="snapshot_no_mounts">Lisää ensin SMB-, WebDAV- tai Nextcloud-yhteys Telos Filesissa.</string>
+    <string name="snapshot_no_files">Tässä kansiossa ei ole tilannevedostiedostoja.</string>
+    <string name="snapshot_inspect">Vahvista tilannevedoksen eheys</string>
+    <string name="snapshot_saf_export">Tallenna Androidilla</string>
+    <string name="snapshot_saf_import">Avaa Androidilla</string>
+    <string name="snapshot_schedule_saved">Tilannevedosten ajastus tallennettu.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

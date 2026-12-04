@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Поўны здымак Telos</string>
+    <string name="snapshot_summary">Захавайце рэзервовую копію даных лаўнчара і налад праграм Telos у файле.</string>
+    <string name="snapshot_export_remote">Экспарт у Telos Files</string>
+    <string name="snapshot_import_remote">Імпарт з Telos Files</string>
+    <string name="snapshot_schedule">Запланаваныя здымкі</string>
+    <string name="snapshot_schedule_summary">Перыядычна захоўвайце здымкі ў папцы, выбранай праз Android або Telos Files.</string>
+    <string name="snapshot_schedule_interval">Інтэрвал (дні)</string>
+    <string name="snapshot_schedule_retention">Колькасць здымкаў для захавання</string>
+    <string name="snapshot_schedule_disable">Выключыць расклад</string>
+    <string name="snapshot_failed">Не ўдалося апрацаваць здымак. Праверце файл, парольную фразу і падключэнне да сховішча.</string>
+    <string name="snapshot_privacy">Паролі Ermis і ўліковыя даныя падключэнняў выключаны.</string>
+    <string name="snapshot_store">Telos Store і ўліковыя запісы Ermis</string>
+    <string name="snapshot_schedule_encrypted">Запланаваныя рэзервовыя копіі выкарыстоўваюць уведзеную тут парольную фразу, калі яна зададзена.</string>
+    <string name="snapshot_restore_confirm">Замяніць выбраныя даныя данымі са здымка?</string>
+    <string name="snapshot_confirm_passphrase">Пацвердзіць парольную фразу</string>
+    <string name="snapshot_unencrypted">Без парольнай фразы кожны, хто мае доступ да файла, можа прачытаць або змяніць яго.</string>
+    <string name="snapshot_no_mounts">Спачатку дадайце падключэнне SMB, WebDAV або Nextcloud у Telos Files.</string>
+    <string name="snapshot_no_files">У гэтай папцы няма файлаў здымкаў.</string>
+    <string name="snapshot_inspect">Праверыць здымак</string>
+    <string name="snapshot_saf_export">Захаваць праз Android</string>
+    <string name="snapshot_saf_import">Адкрыць праз Android</string>
+    <string name="snapshot_schedule_saved">Расклад здымкаў захаваны.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

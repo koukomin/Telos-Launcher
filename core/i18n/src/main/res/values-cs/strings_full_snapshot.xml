@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Úplný snímek Telos</string>
+    <string name="snapshot_summary">Zálohujte data spouštěče a nastavení aplikací Telos do souboru.</string>
+    <string name="snapshot_export_remote">Exportovat do Telos Files</string>
+    <string name="snapshot_import_remote">Importovat z Telos Files</string>
+    <string name="snapshot_schedule">Plánované snímky</string>
+    <string name="snapshot_schedule_summary">Pravidelně ukládejte snímky do složky vybrané v systému Android nebo aplikaci Telos Files.</string>
+    <string name="snapshot_schedule_interval">Interval (dny)</string>
+    <string name="snapshot_schedule_retention">Počet snímků k uchování</string>
+    <string name="snapshot_schedule_disable">Vypnout plánování</string>
+    <string name="snapshot_failed">Operace se snímkem se nezdařila. Zkontrolujte soubor, heslovou frázi a připojení k úložišti.</string>
+    <string name="snapshot_privacy">Hesla Ermis a přihlašovací údaje k připojením nejsou zahrnuty.</string>
+    <string name="snapshot_store">Telos Store a účty Ermis</string>
+    <string name="snapshot_schedule_encrypted">Pokud zde zadáte heslovou frázi, plánované zálohy ji použijí.</string>
+    <string name="snapshot_restore_confirm">Nahradit vybraná data daty ze snímku?</string>
+    <string name="snapshot_confirm_passphrase">Potvrdit heslovou frázi</string>
+    <string name="snapshot_unencrypted">Bez heslové fráze může soubor číst nebo měnit každý, kdo k němu má přístup.</string>
+    <string name="snapshot_no_mounts">Nejprve přidejte připojení SMB, WebDAV nebo Nextcloud v Telos Files.</string>
+    <string name="snapshot_no_files">Tato složka neobsahuje žádné soubory snímků.</string>
+    <string name="snapshot_inspect">Ověřit snímek</string>
+    <string name="snapshot_saf_export">Uložit prostřednictvím systému Android</string>
+    <string name="snapshot_saf_import">Otevřít prostřednictvím systému Android</string>
+    <string name="snapshot_schedule_saved">Plán snímků byl uložen.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

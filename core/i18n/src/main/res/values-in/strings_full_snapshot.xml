@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Snapshot lengkap Telos</string>
+    <string name="snapshot_summary">Cadangkan data peluncur dan setelan aplikasi Telos ke sebuah berkas.</string>
+    <string name="snapshot_export_remote">Ekspor ke Telos Files</string>
+    <string name="snapshot_import_remote">Impor dari Telos Files</string>
+    <string name="snapshot_schedule">Snapshot terjadwal</string>
+    <string name="snapshot_schedule_summary">Simpan snapshot secara berkala ke folder yang dipilih melalui Android atau Telos Files.</string>
+    <string name="snapshot_schedule_interval">Interval (hari)</string>
+    <string name="snapshot_schedule_retention">Jumlah snapshot yang disimpan</string>
+    <string name="snapshot_schedule_disable">Nonaktifkan jadwal</string>
+    <string name="snapshot_failed">Proses snapshot gagal. Periksa berkas, frasa sandi, dan koneksi penyimpanan.</string>
+    <string name="snapshot_privacy">Sandi Ermis dan kredensial koneksi tidak disertakan.</string>
+    <string name="snapshot_store">Telos Store dan akun Ermis</string>
+    <string name="snapshot_schedule_encrypted">Cadangan terjadwal menggunakan frasa sandi yang dimasukkan di sini, jika ada.</string>
+    <string name="snapshot_restore_confirm">Ganti data yang dipilih dengan data dari snapshot?</string>
+    <string name="snapshot_confirm_passphrase">Konfirmasi frasa sandi</string>
+    <string name="snapshot_unencrypted">Tanpa frasa sandi, siapa pun yang dapat mengakses berkas dapat membaca atau mengubahnya.</string>
+    <string name="snapshot_no_mounts">Tambahkan koneksi SMB, WebDAV, atau Nextcloud di Telos Files terlebih dahulu.</string>
+    <string name="snapshot_no_files">Folder ini tidak memiliki berkas snapshot.</string>
+    <string name="snapshot_inspect">Verifikasi snapshot</string>
+    <string name="snapshot_saf_export">Simpan melalui Android</string>
+    <string name="snapshot_saf_import">Buka melalui Android</string>
+    <string name="snapshot_schedule_saved">Jadwal snapshot disimpan.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

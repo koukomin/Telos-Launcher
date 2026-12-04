@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Vollständiger Telos-Schnappschuss</string>
+    <string name="snapshot_summary">Launcher-Daten und Telos-App-Einstellungen in einer Datei sichern.</string>
+    <string name="snapshot_export_remote">In Telos Files exportieren</string>
+    <string name="snapshot_import_remote">Aus Telos Files importieren</string>
+    <string name="snapshot_schedule">Geplante Schnappschüsse</string>
+    <string name="snapshot_schedule_summary">Regelmäßige Schnappschüsse in einem über Android oder Telos Files ausgewählten Ordner speichern.</string>
+    <string name="snapshot_schedule_interval">Intervall (Tage)</string>
+    <string name="snapshot_schedule_retention">Anzahl aufzubewahrender Schnappschüsse</string>
+    <string name="snapshot_schedule_disable">Zeitplan deaktivieren</string>
+    <string name="snapshot_failed">Schnappschuss fehlgeschlagen. Prüfe Datei, Passphrase und Verbindung zum Speicher.</string>
+    <string name="snapshot_privacy">Ermis-Passwörter und Zugangsdaten sind ausgeschlossen.</string>
+    <string name="snapshot_store">Telos Store und Ermis-Konten</string>
+    <string name="snapshot_schedule_encrypted">Geplante Sicherungen verwenden die hier eingegebene Passphrase, sofern vorhanden.</string>
+    <string name="snapshot_restore_confirm">Die ausgewählten Daten durch den Schnappschuss ersetzen?</string>
+    <string name="snapshot_confirm_passphrase">Passphrase bestätigen</string>
+    <string name="snapshot_unencrypted">Ohne Passphrase kann jede Person mit Zugriff auf die Datei sie lesen oder ändern.</string>
+    <string name="snapshot_no_mounts">Richte zuerst eine SMB-, WebDAV- oder Nextcloud-Verbindung in Telos Files ein.</string>
+    <string name="snapshot_no_files">In diesem Ordner befinden sich keine Schnappschussdateien.</string>
+    <string name="snapshot_inspect">Schnappschuss prüfen</string>
+    <string name="snapshot_saf_export">Mit Android speichern</string>
+    <string name="snapshot_saf_import">Mit Android öffnen</string>
+    <string name="snapshot_schedule_saved">Zeitplan für Schnappschüsse gespeichert.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

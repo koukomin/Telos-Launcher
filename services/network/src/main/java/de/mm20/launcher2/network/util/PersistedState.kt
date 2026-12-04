@@ -8,7 +8,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
@@ -52,28 +51,41 @@ internal class PersistedState<T : Any>(
     }
 
     /** Atomically replaces the value and schedules a save. Returns the new value. */
-    fun update(transform: (T) -> T): T {
-        var result: T? = null
-        _state.update { old -> transform(old).also { result = it } }
+    fun update(transform: (T) -> T): T = synchronized(lock) {
+        val result = transform(_state.value)
+        _state.value = result
         saveRequests.trySend(Unit)
-        return result!!
+        result
+    }
+
+    /** Persist first so an I/O failure leaves the live value intact. */
+    fun persistAndUpdate(transform: (T) -> T): T = synchronized(lock) {
+        val result = transform(_state.value)
+        write(result)
+        _state.value = result
+        result
+    }
+
+    private fun write(value: T) {
+        file.parentFile?.mkdirs()
+        val atomic = AtomicFile(file)
+        val out = atomic.startWrite()
+        try {
+            out.write(json.encodeToString(serializer, value).toByteArray(Charsets.UTF_8))
+            atomic.finishWrite(out)
+        } catch (e: Exception) {
+            atomic.failWrite(out)
+            throw e
+        }
     }
 
     /** Writes the file now, on the calling thread. */
     fun saveNow() {
         synchronized(lock) {
             try {
-                file.parentFile?.mkdirs()
-                val atomic = AtomicFile(file)
-                val out = atomic.startWrite()
-                try {
-                    out.write(json.encodeToString(serializer, _state.value).toByteArray(Charsets.UTF_8))
-                    atomic.finishWrite(out)
-                } catch (e: Exception) {
-                    atomic.failWrite(out)
-                }
+                write(_state.value)
             } catch (e: Exception) {
-                // disk full or similar: keep running with the in-memory value
+                // Disk full or similar: keep running with the in-memory value.
             }
         }
     }

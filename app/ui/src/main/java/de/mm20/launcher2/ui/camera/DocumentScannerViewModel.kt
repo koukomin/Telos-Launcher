@@ -36,6 +36,8 @@ internal class DocumentScannerViewModel(application: Application, state: SavedSt
     val export = _export.asStateFlow()
     private val _saved = MutableStateFlow(0)
     val saved = _saved.asStateFlow()
+    private val _savedDocument = MutableStateFlow<Uri?>(null)
+    val savedDocument = _savedDocument.asStateFlow()
     private val _languages = MutableStateFlow(setOf("eng"))
     val languages = _languages.asStateFlow()
 
@@ -63,7 +65,10 @@ internal class DocumentScannerViewModel(application: Application, state: SavedSt
                         val name = row.getString("file")
                         if (name != File(name).name) return@mapNotNull null
                         val file = File(dir, name).takeIf { it.isFile } ?: return@mapNotNull null
-                        ScanPage(row.getString("id"), file, row.optInt("turns").mod(4), row.optDouble("x").toFloat().coerceIn(0f,.4f), row.optDouble("y").toFloat().coerceIn(0f,.4f), row.optBoolean("gray", true))
+                        ScanPage(row.getString("id"), file, row.optInt("turns").mod(4), row.optDouble("x").toFloat().coerceIn(0f,.4f), row.optDouble("y").toFloat().coerceIn(0f,.4f), row.optBoolean("gray", true),
+                            row.optJSONArray("corners")?.let { points ->
+                                List(points.length()) { points.optDouble(it).toFloat() }.takeIf(::validScanQuad)
+                            }.orEmpty(), row.optBoolean("adaptive"))
                     }
                 }
                 _pages.value = loaded
@@ -81,7 +86,7 @@ internal class DocumentScannerViewModel(application: Application, state: SavedSt
         storageMutex.withLock {
             val file = AtomicFile(File(directory(), "pages.json"))
             val data = JSONArray().also { array -> pages.forEach { p ->
-                array.put(JSONObject().put("id", p.id).put("file", p.file.name).put("turns", p.turns).put("x", p.cropX.toDouble()).put("y", p.cropY.toDouble()).put("gray", p.grayscale))
+                array.put(JSONObject().put("id", p.id).put("file", p.file.name).put("turns", p.turns).put("x", p.cropX.toDouble()).put("y", p.cropY.toDouble()).put("gray", p.grayscale).put("adaptive", p.adaptive).put("corners", JSONArray(p.corners)))
             } }.toString().toByteArray()
             val output = file.startWrite()
             try { output.write(data); file.finishWrite(output) } catch (error: Throwable) { file.failWrite(output); throw error }
@@ -108,12 +113,12 @@ internal class DocumentScannerViewModel(application: Application, state: SavedSt
         } catch (error: Throwable) { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { added.forEach { it.file.delete() } }; throw error }
     }
 
-    fun prepareCapture(onReady: (File) -> Unit) {
+    fun prepareCapture(replaceId: String? = null, onReady: (File) -> Unit) {
         if (_busy.value) return
         _busy.value = true
         viewModelScope.launch {
             try {
-                check(_pages.value.size < DocumentScanEngine.MAX_PAGES)
+                check(_pages.value.size < DocumentScanEngine.MAX_PAGES || _pages.value.any { it.id == replaceId })
                 val file = withContext(Dispatchers.IO) { File.createTempFile("capture-", ".jpg", directory()) }
                 onReady(file)
             } catch (cancelled: kotlinx.coroutines.CancellationException) { _busy.value = false; throw cancelled }
@@ -121,14 +126,17 @@ internal class DocumentScannerViewModel(application: Application, state: SavedSt
         }
     }
 
-    fun acceptCapture(file: File) {
+    fun acceptCapture(file: File, replaceId: String? = null) {
         _busy.value = false
         work {
             try {
                 val page = DocumentScanEngine.import(app, Uri.fromFile(file), directory())
-                val updated = _pages.value + page
+                val existing = _pages.value.firstOrNull { it.id == replaceId }
+                val updated = if (existing == null) _pages.value + page else
+                    _pages.value.map { if (it.id == existing.id) page.copy(id = existing.id) else it }
                 try { persist(updated); _pages.value = updated }
                 catch (error: Throwable) { withContext(Dispatchers.IO) { page.file.delete() }; throw error }
+                if (existing != null) withContext(Dispatchers.IO) { existing.file.delete() }
             } finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { file.delete() } }
         }
     }
@@ -169,7 +177,7 @@ internal class DocumentScannerViewModel(application: Application, state: SavedSt
                     try { app.contentResolver.openOutputStream(uri, "wt")?.use { destination -> output.inputStream().use { it.copyTo(destination, 64 * 1024) } } ?: error("No output stream") }
                     catch (error: Throwable) { runCatching { android.provider.DocumentsContract.deleteDocument(app.contentResolver, uri) }; throw error }
                 }
-                if (uri != null) _saved.value++
+                if (uri != null) { _savedDocument.value = uri; _saved.value++ }
             } finally { withContext(Dispatchers.IO) { output.delete() } }
         }
     }

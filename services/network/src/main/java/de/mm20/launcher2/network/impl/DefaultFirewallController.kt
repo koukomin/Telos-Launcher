@@ -114,8 +114,18 @@ internal class DefaultFirewallController(
         foreground.setNeeded(compiled.needsForeground)
     }
 
-    private fun commit(transform: (FirewallState) -> FirewallState): FirewallState {
-        val state = store.update(transform)
+    internal fun snapshot(): FirewallState = store.value.copy(tempAllow = emptyMap())
+
+    @Synchronized
+    internal fun restoreSnapshot(value: FirewallState) {
+        publish(store.persistAndUpdate { value.copy(tempAllow = it.tempAllow) })
+    }
+
+    @Synchronized
+    private fun commit(transform: (FirewallState) -> FirewallState): FirewallState =
+        store.update(transform).also(::publish)
+
+    private fun publish(state: FirewallState) {
         compiled = compile(state)
         _appRules.value = compiled.appRules
         _universal.value = state.universal
@@ -124,7 +134,6 @@ internal class DefaultFirewallController(
         _tempAllow.value = state.tempAllow
         _allowedNew.value = state.allowedNewApps
         foreground.setNeeded(compiled.needsForeground)
-        return state
     }
 
     override suspend fun setAppRule(rule: AppRule) {

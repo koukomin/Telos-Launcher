@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.R
@@ -27,6 +28,7 @@ fun BackupSettingsScreen() {
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
 
     var showBackupSheet by remember { mutableStateOf(false) }
+    var snapshotMode by rememberSaveable { mutableStateOf<SnapshotMode?>(null) }
 
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -36,6 +38,24 @@ fun BackupSettingsScreen() {
     )
 
     PreferenceScreen(stringResource(I18nR.string.preference_screen_backup)) {
+        item {
+            PreferenceCategory(title = stringResource(I18nR.string.snapshot_title)) {
+                Preference(
+                    title = stringResource(I18nR.string.backup_create),
+                    summary = stringResource(I18nR.string.snapshot_summary),
+                    onClick = { snapshotMode = SnapshotMode.Export },
+                )
+                Preference(
+                    title = stringResource(I18nR.string.preference_restore),
+                    onClick = { snapshotMode = SnapshotMode.Import },
+                )
+                Preference(
+                    title = stringResource(I18nR.string.snapshot_schedule),
+                    summary = stringResource(I18nR.string.snapshot_schedule_summary),
+                    onClick = { snapshotMode = SnapshotMode.Schedule },
+                )
+            }
+        }
         item {
             PreferenceCategory {
                 Preference(
@@ -53,6 +73,8 @@ fun BackupSettingsScreen() {
             }
         }
     }
+
+    snapshotMode?.let { mode -> FullSnapshotDialog(mode) { snapshotMode = null } }
 
     val uri = restoreUri
 

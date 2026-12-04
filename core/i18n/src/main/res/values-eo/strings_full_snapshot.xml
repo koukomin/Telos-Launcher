@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Plena momentfoto de Telos</string>
+    <string name="snapshot_summary">Sekurkopiu la datumojn de la lanĉilo kaj la agordojn de la aplikaĵoj Telos al dosiero.</string>
+    <string name="snapshot_export_remote">Eksporti al Telos Files</string>
+    <string name="snapshot_import_remote">Importi el Telos Files</string>
+    <string name="snapshot_schedule">Planitaj momentfotoj</string>
+    <string name="snapshot_schedule_summary">Regule konservu momentfotojn en dosierujo elektita per Android aŭ Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervalo (tagoj)</string>
+    <string name="snapshot_schedule_retention">Nombro de konservendaj momentfotoj</string>
+    <string name="snapshot_schedule_disable">Malŝalti la planadon</string>
+    <string name="snapshot_failed">La operacio pri la momentfoto malsukcesis. Kontrolu la dosieron, pasfrazon kaj konekton al la konservejo.</string>
+    <string name="snapshot_privacy">Pasvortoj de Ermis kaj aŭtentigiloj por konektoj estas ekskluditaj.</string>
+    <string name="snapshot_store">Telos Store kaj kontoj de Ermis</string>
+    <string name="snapshot_schedule_encrypted">Planitaj sekurkopioj uzas la ĉi tie enigitan pasfrazon, se ĝi estas donita.</string>
+    <string name="snapshot_restore_confirm">Ĉu anstataŭigi la elektitajn datumojn per tiuj de la momentfoto?</string>
+    <string name="snapshot_confirm_passphrase">Konfirmi pasfrazon</string>
+    <string name="snapshot_unencrypted">Sen pasfrazo, ĉiu kun aliro al la dosiero povas legi aŭ modifi ĝin.</string>
+    <string name="snapshot_no_mounts">Unue aldonu konekton SMB, WebDAV aŭ Nextcloud en Telos Files.</string>
+    <string name="snapshot_no_files">En ĉi tiu dosierujo ne estas momentfotaj dosieroj.</string>
+    <string name="snapshot_inspect">Kontroli momentfoton</string>
+    <string name="snapshot_saf_export">Konservi per Android</string>
+    <string name="snapshot_saf_import">Malfermi per Android</string>
+    <string name="snapshot_schedule_saved">La plano de momentfotoj estas konservita.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

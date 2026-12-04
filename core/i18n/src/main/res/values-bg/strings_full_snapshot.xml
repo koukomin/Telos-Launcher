@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Пълна моментна снимка на Telos</string>
+    <string name="snapshot_summary">Архивирайте данните на стартовия екран и настройките на приложенията Telos във файл.</string>
+    <string name="snapshot_export_remote">Експортиране в Telos Files</string>
+    <string name="snapshot_import_remote">Импортиране от Telos Files</string>
+    <string name="snapshot_schedule">Планирани моментни снимки</string>
+    <string name="snapshot_schedule_summary">Периодично запазвайте моментни снимки в папка, избрана чрез Android или Telos Files.</string>
+    <string name="snapshot_schedule_interval">Интервал (дни)</string>
+    <string name="snapshot_schedule_retention">Брой снимки за запазване</string>
+    <string name="snapshot_schedule_disable">Изключване на графика</string>
+    <string name="snapshot_failed">Операцията с моментната снимка е неуспешна. Проверете файла, фразата за достъп и връзката с хранилището.</string>
+    <string name="snapshot_privacy">Паролите за Ermis и данните за удостоверяване на връзките са изключени.</string>
+    <string name="snapshot_store">Telos Store и акаунти в Ermis</string>
+    <string name="snapshot_schedule_encrypted">Планираните архиви използват въведената тук фраза за достъп, ако е зададена.</string>
+    <string name="snapshot_restore_confirm">Да се заменят ли избраните данни с данните от моментната снимка?</string>
+    <string name="snapshot_confirm_passphrase">Потвърждаване на фразата за достъп</string>
+    <string name="snapshot_unencrypted">Без фраза за достъп всеки с достъп до файла може да го прочете или промени.</string>
+    <string name="snapshot_no_mounts">Първо добавете връзка към SMB, WebDAV или Nextcloud в Telos Files.</string>
+    <string name="snapshot_no_files">В тази папка няма файлове с моментни снимки.</string>
+    <string name="snapshot_inspect">Проверка на моментната снимка</string>
+    <string name="snapshot_saf_export">Запазване чрез Android</string>
+    <string name="snapshot_saf_import">Отваряне чрез Android</string>
+    <string name="snapshot_schedule_saved">Графикът за моментни снимки е запазен.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

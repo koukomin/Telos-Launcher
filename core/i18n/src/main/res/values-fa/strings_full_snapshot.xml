@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">تصویر کامل Telos</string>
+    <string name="snapshot_summary">از داده‌های راه‌انداز و تنظیمات برنامه‌های Telos در یک پرونده پشتیبان بگیرید.</string>
+    <string name="snapshot_export_remote">برون‌بری به Telos Files</string>
+    <string name="snapshot_import_remote">درون‌ریزی از Telos Files</string>
+    <string name="snapshot_schedule">تصاویر زمان‌بندی‌شده</string>
+    <string name="snapshot_schedule_summary">تصاویر دوره‌ای را در پوشه‌ای که از طریق Android یا Telos Files انتخاب می‌کنید ذخیره کنید.</string>
+    <string name="snapshot_schedule_interval">فاصلهٔ زمانی (روز)</string>
+    <string name="snapshot_schedule_retention">تعداد تصاویر برای نگهداری</string>
+    <string name="snapshot_schedule_disable">خاموش کردن زمان‌بندی</string>
+    <string name="snapshot_failed">پردازش تصویر انجام نشد. پرونده، عبارت عبور و اتصال به فضای ذخیره‌سازی را بررسی کنید.</string>
+    <string name="snapshot_privacy">گذرواژه‌های Ermis و اطلاعات ورود اتصال‌ها مستثنا هستند.</string>
+    <string name="snapshot_store">Telos Store و حساب‌های Ermis</string>
+    <string name="snapshot_schedule_encrypted">نسخه‌های پشتیبان زمان‌بندی‌شده از عبارت عبور واردشده در اینجا استفاده می‌کنند، اگر وارد شده باشد.</string>
+    <string name="snapshot_restore_confirm">داده‌های انتخاب‌شده با داده‌های تصویر جایگزین شوند؟</string>
+    <string name="snapshot_confirm_passphrase">تأیید عبارت عبور</string>
+    <string name="snapshot_unencrypted">بدون عبارت عبور، هر کسی که به پرونده دسترسی دارد می‌تواند آن را بخواند یا تغییر دهد.</string>
+    <string name="snapshot_no_mounts">ابتدا یک اتصال SMB، WebDAV یا Nextcloud در Telos Files اضافه کنید.</string>
+    <string name="snapshot_no_files">در این پوشه هیچ پروندهٔ تصویری از وضعیت وجود ندارد.</string>
+    <string name="snapshot_inspect">بررسی تصویر وضعیت</string>
+    <string name="snapshot_saf_export">ذخیره از طریق Android</string>
+    <string name="snapshot_saf_import">باز کردن از طریق Android</string>
+    <string name="snapshot_schedule_saved">زمان‌بندی تصاویر وضعیت ذخیره شد.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

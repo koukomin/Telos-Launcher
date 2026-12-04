@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telos teljes állapotmentés</string>
+    <string name="snapshot_summary">Mentse fájlba az indító adatait és a Telos-alkalmazások beállításait.</string>
+    <string name="snapshot_export_remote">Exportálás a Telos Files alkalmazásba</string>
+    <string name="snapshot_import_remote">Importálás a Telos Files alkalmazásból</string>
+    <string name="snapshot_schedule">Ütemezett állapotmentések</string>
+    <string name="snapshot_schedule_summary">Időnként mentse az állapotot az Androidon vagy a Telos Files alkalmazásban kiválasztott mappába.</string>
+    <string name="snapshot_schedule_interval">Időköz (nap)</string>
+    <string name="snapshot_schedule_retention">Megőrzendő mentések száma</string>
+    <string name="snapshot_schedule_disable">Ütemezés kikapcsolása</string>
+    <string name="snapshot_failed">Az állapotmentési művelet sikertelen. Ellenőrizze a fájlt, a jelmondatot és a tárhelykapcsolatot.</string>
+    <string name="snapshot_privacy">Az Ermis-jelszavak és a kapcsolatok hitelesítő adatai kimaradnak.</string>
+    <string name="snapshot_store">Telos Store és Ermis-fiókok</string>
+    <string name="snapshot_schedule_encrypted">Az ütemezett mentések az itt megadott jelmondatot használják, ha van.</string>
+    <string name="snapshot_restore_confirm">Lecseréli a kijelölt adatokat a mentésben lévőkre?</string>
+    <string name="snapshot_confirm_passphrase">Jelmondat megerősítése</string>
+    <string name="snapshot_unencrypted">Jelmondat nélkül bárki elolvashatja vagy módosíthatja a fájlt, aki hozzáfér.</string>
+    <string name="snapshot_no_mounts">Először adjon hozzá SMB-, WebDAV- vagy Nextcloud-kapcsolatot a Telos Files alkalmazásban.</string>
+    <string name="snapshot_no_files">Ebben a mappában nincsenek állapotmentési fájlok.</string>
+    <string name="snapshot_inspect">Állapotmentés ellenőrzése</string>
+    <string name="snapshot_saf_export">Mentés az Androidon keresztül</string>
+    <string name="snapshot_saf_import">Megnyitás az Androidon keresztül</string>
+    <string name="snapshot_schedule_saved">Az állapotmentések ütemezése mentve.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

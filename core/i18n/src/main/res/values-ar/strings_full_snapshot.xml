@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">لقطة Telos الكاملة</string>
+    <string name="snapshot_summary">احفظ بيانات المشغّل وإعدادات تطبيقات Telos في ملف احتياطي.</string>
+    <string name="snapshot_export_remote">تصدير إلى Telos Files</string>
+    <string name="snapshot_import_remote">استيراد من Telos Files</string>
+    <string name="snapshot_schedule">اللقطات المجدولة</string>
+    <string name="snapshot_schedule_summary">احفظ لقطات دورية في مجلد تختاره عبر Android أو Telos Files.</string>
+    <string name="snapshot_schedule_interval">الفاصل الزمني (بالأيام)</string>
+    <string name="snapshot_schedule_retention">عدد اللقطات للاحتفاظ بها</string>
+    <string name="snapshot_schedule_disable">إيقاف الجدولة</string>
+    <string name="snapshot_failed">تعذّرت معالجة اللقطة. تحقّق من الملف وعبارة المرور والاتصال بموقع التخزين.</string>
+    <string name="snapshot_privacy">تُستثنى كلمات مرور Ermis وبيانات اعتماد الاتصال.</string>
+    <string name="snapshot_store">Telos Store وحسابات Ermis</string>
+    <string name="snapshot_schedule_encrypted">تستخدم النسخ الاحتياطية المجدولة عبارة المرور المدخلة هنا إن وُجدت.</string>
+    <string name="snapshot_restore_confirm">هل تريد استبدال البيانات المحددة ببيانات اللقطة؟</string>
+    <string name="snapshot_confirm_passphrase">تأكيد عبارة المرور</string>
+    <string name="snapshot_unencrypted">من دون عبارة مرور، يمكن لأي شخص لديه وصول إلى الملف قراءته أو تعديله.</string>
+    <string name="snapshot_no_mounts">أضف أولًا اتصال SMB أو WebDAV أو Nextcloud في Telos Files.</string>
+    <string name="snapshot_no_files">لا توجد ملفات لقطات في هذا المجلد.</string>
+    <string name="snapshot_inspect">التحقق من اللقطة</string>
+    <string name="snapshot_saf_export">الحفظ عبر Android</string>
+    <string name="snapshot_saf_import">الفتح عبر Android</string>
+    <string name="snapshot_schedule_saved">تم حفظ جدول اللقطات.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

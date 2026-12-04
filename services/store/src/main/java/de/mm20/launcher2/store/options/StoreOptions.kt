@@ -2,6 +2,8 @@ package de.mm20.launcher2.store.options
 
 import android.content.Context
 import de.mm20.launcher2.comms.remote.SecretBox
+import de.mm20.launcher2.store.StoreSnapshot
+import de.mm20.launcher2.store.model.StoreItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
@@ -111,6 +113,30 @@ class StoreOptions(context: Context) {
 
     private fun encryptOrNull(plain: String): String? =
         runCatching { SecretBox.encrypt(plain).takeIf { it.isNotEmpty() } }.getOrNull()
+
+    @Synchronized
+    internal fun snapshot(tracked: List<StoreItem>): StoreSnapshot {
+        val ids = tracked.mapTo(HashSet()) { it.id }
+        return StoreSnapshot(
+            tracked,
+            _items.value.filterKeys(ids::contains),
+            _global.value.copy(githubToken = "", lastCheckMillis = 0),
+        )
+    }
+
+    @Synchronized
+    internal fun restoreSnapshot(snapshot: StoreSnapshot) {
+        val global = snapshot.global.copy(githubToken = _global.value.githubToken, lastCheckMillis = 0)
+        val editor = prefs.edit()
+        for (key in prefs.all.keys) if (key.startsWith("item:")) editor.remove(key)
+        for ((id, item) in snapshot.options) {
+            editor.putString("item:$id", json.encodeToString(ItemOptions.serializer(), item))
+        }
+        editor.putString("global", json.encodeToString(GlobalOptions.serializer(), global.copy(githubToken = "")))
+        check(editor.commit()) { "Could not persist Store settings" }
+        _items.value = snapshot.options
+        _global.value = global
+    }
 
     fun item(id: String): ItemOptions = _items.value[id] ?: ItemOptions()
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Istantanea completa di Telos</string>
+    <string name="snapshot_summary">Salva in un file i dati del launcher e le impostazioni delle app Telos.</string>
+    <string name="snapshot_export_remote">Esporta in Telos Files</string>
+    <string name="snapshot_import_remote">Importa da Telos Files</string>
+    <string name="snapshot_schedule">Istantanee pianificate</string>
+    <string name="snapshot_schedule_summary">Salva istantanee periodiche in una cartella selezionata tramite Android o Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervallo (giorni)</string>
+    <string name="snapshot_schedule_retention">Istantanee da conservare</string>
+    <string name="snapshot_schedule_disable">Disattiva la pianificazione</string>
+    <string name="snapshot_failed">Istantanea non riuscita. Controlla il file, la frase segreta e la connessione all’archivio.</string>
+    <string name="snapshot_privacy">Le password di Ermis e le credenziali di connessione sono escluse.</string>
+    <string name="snapshot_store">Telos Store e account Ermis</string>
+    <string name="snapshot_schedule_encrypted">I backup pianificati usano la frase segreta inserita qui, se presente.</string>
+    <string name="snapshot_restore_confirm">Sostituire i dati selezionati con quelli dell’istantanea?</string>
+    <string name="snapshot_confirm_passphrase">Conferma la frase segreta</string>
+    <string name="snapshot_unencrypted">Senza una frase segreta, chiunque abbia accesso al file può leggerlo o modificarlo.</string>
+    <string name="snapshot_no_mounts">Aggiungi prima una connessione SMB, WebDAV o Nextcloud in Telos Files.</string>
+    <string name="snapshot_no_files">Questa cartella non contiene file di istantanee.</string>
+    <string name="snapshot_inspect">Verifica istantanea</string>
+    <string name="snapshot_saf_export">Salva con Android</string>
+    <string name="snapshot_saf_import">Apri con Android</string>
+    <string name="snapshot_schedule_saved">Pianificazione delle istantanee salvata.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

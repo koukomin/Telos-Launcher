@@ -10,6 +10,7 @@ interface StoreRepository {
     fun observeItem(id: String): Flow<StoreItem?>
     suspend fun insertItem(item: StoreItem)
     suspend fun getAll(): List<StoreItem>
+    suspend fun replaceTrackedItems(items: List<StoreItem>)
     suspend fun deleteItem(id: String)
     /** Called once the package name of an app is known (read from its APK) */
     suspend fun updatePackageName(id: String, packageName: String)

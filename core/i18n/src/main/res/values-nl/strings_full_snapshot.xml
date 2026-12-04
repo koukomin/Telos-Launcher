@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Volledige Telos-momentopname</string>
+    <string name="snapshot_summary">Maak een back-up van launcherdata en Telos-appinstellingen in een bestand.</string>
+    <string name="snapshot_export_remote">Exporteren naar Telos Files</string>
+    <string name="snapshot_import_remote">Importeren uit Telos Files</string>
+    <string name="snapshot_schedule">Geplande momentopnamen</string>
+    <string name="snapshot_schedule_summary">Sla periodiek momentopnamen op in een map die je via Android of Telos Files kiest.</string>
+    <string name="snapshot_schedule_interval">Interval (dagen)</string>
+    <string name="snapshot_schedule_retention">Te bewaren momentopnamen</string>
+    <string name="snapshot_schedule_disable">Planning uitschakelen</string>
+    <string name="snapshot_failed">Momentopname mislukt. Controleer het bestand, de wachtwoordzin en de verbinding met de opslag.</string>
+    <string name="snapshot_privacy">Ermis-wachtwoorden en inloggegevens voor verbindingen zijn uitgesloten.</string>
+    <string name="snapshot_store">Telos Store en Ermis-accounts</string>
+    <string name="snapshot_schedule_encrypted">Geplande back-ups gebruiken de wachtwoordzin die je hier opgeeft, indien ingevuld.</string>
+    <string name="snapshot_restore_confirm">De geselecteerde gegevens vervangen door de momentopname?</string>
+    <string name="snapshot_confirm_passphrase">Wachtwoordzin bevestigen</string>
+    <string name="snapshot_unencrypted">Zonder wachtwoordzin kan iedereen met toegang het bestand lezen of wijzigen.</string>
+    <string name="snapshot_no_mounts">Voeg eerst een SMB-, WebDAV- of Nextcloud-verbinding toe in Telos Files.</string>
+    <string name="snapshot_no_files">Deze map bevat geen momentopnamebestanden.</string>
+    <string name="snapshot_inspect">Momentopname verifiëren</string>
+    <string name="snapshot_saf_export">Opslaan met Android</string>
+    <string name="snapshot_saf_import">Openen met Android</string>
+    <string name="snapshot_schedule_saved">Planning voor momentopnamen opgeslagen.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

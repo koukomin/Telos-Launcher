@@ -29,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -> Unit, onCapture: () -> Unit, onRetake: (String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     // Dialog owns a separate window; retain the host's user font density there.
     val hostDensity = androidx.compose.ui.platform.LocalDensity.current
@@ -39,6 +39,7 @@ internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -
     val progress by vm.progress.collectAsState()
     val export by vm.export.collectAsState()
     val saved by vm.saved.collectAsState()
+    val savedDocument by vm.savedDocument.collectAsState()
     val languages by vm.languages.collectAsState()
     var languagePicker by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf<String?>(null) }
@@ -68,6 +69,15 @@ internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -
                 }
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item {
+                        savedDocument?.let { uri ->
+                            TextButton(onClick = {
+                                val intent = android.content.Intent(context, de.mm20.launcher2.ui.media.docs.DocumentViewerActivity::class.java)
+                                    .setDataAndType(uri, "application/pdf")
+                                    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                runCatching { context.startActivity(intent) }
+                                    .onFailure { Toast.makeText(context, I18nR.string.pdft_error_title, Toast.LENGTH_SHORT).show() }
+                            }) { Text(stringResource(I18nR.string.hc_open)) }
+                        }
                         Text(stringResource(I18nR.string.camera_scan_hint), style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = { languagePicker = true }, enabled = !busy) {
                             Text(if (languages.isEmpty()) stringResource(I18nR.string.camera_scan_no_ocr) else stringResource(I18nR.string.camera_scan_ocr) + " · " + languages.sorted().joinToString(" + "))
@@ -93,17 +103,29 @@ internal fun DocumentScannerDialog(vm: DocumentScannerViewModel, onDismiss: () -
                                     IconButton(onClick = { vm.remove(page.id) }, enabled = !busy) { Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.pdft_remove)) }
                                 }
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(onClick = { vm.edit(page.copy(turns = (page.turns + 1).mod(4))) }, enabled = !busy) { Text(stringResource(I18nR.string.hc_rotate_right)) }
+                                    TextButton(onClick = { onRetake(page.id) }, enabled = !busy) {
+                                        Text(stringResource(I18nR.string.camera_native_capture))
+                                    }
+                                    TextButton(onClick = { vm.edit(page.copy(turns = (page.turns + 1).mod(4), corners = emptyList())) }, enabled = !busy) { Text(stringResource(I18nR.string.hc_rotate_right)) }
                                     TextButton(onClick = { expanded = if (expanded == page.id) null else page.id }, enabled = !busy) { Text(stringResource(I18nR.string.screenshot_tool_crop)) }
-                                    FilterChip(selected = page.grayscale, onClick = { vm.edit(page.copy(grayscale = !page.grayscale)) }, enabled = !busy, label = { Text(stringResource(I18nR.string.pdft_tool_grayscale)) })
+                                    FilterChip(selected = !page.grayscale && !page.adaptive, onClick = { vm.edit(page.copy(grayscale = false, adaptive = false)) }, enabled = !busy, label = { Text(stringResource(I18nR.string.pdft_compare_original)) })
+                                    FilterChip(selected = page.grayscale && !page.adaptive, onClick = { vm.edit(page.copy(grayscale = true, adaptive = false)) }, enabled = !busy, label = { Text(stringResource(I18nR.string.pdft_tool_grayscale)) })
+                                    FilterChip(selected = page.adaptive, onClick = { vm.edit(page.copy(adaptive = true)) }, enabled = !busy, label = { Text(stringResource(I18nR.string.au3_searchset_icon_monochrome)) })
                                 }
                                 if (expanded == page.id) {
-                                    var x by remember(page.cropX) { mutableFloatStateOf(page.cropX) }
-                                    var y by remember(page.cropY) { mutableFloatStateOf(page.cropY) }
-                                    Text(stringResource(I18nR.string.camera_scan_crop_width))
-                                    Slider(value = x, onValueChange = { x = it }, onValueChangeFinished = { vm.edit(page.copy(cropX = x)) }, valueRange = 0f..0.4f, enabled = !busy)
-                                    Text(stringResource(I18nR.string.camera_scan_crop_height))
-                                    Slider(value = y, onValueChange = { y = it }, onValueChangeFinished = { vm.edit(page.copy(cropY = y)) }, valueRange = 0f..0.4f, enabled = !busy)
+                                    val original by produceState<Bitmap?>(null, page.file, page.turns) {
+                                        value = withContext(Dispatchers.IO) {
+                                            runCatching { DocumentScanEngine.render(page.copy(
+                                                cropX = 0f, cropY = 0f, corners = emptyList(),
+                                                grayscale = false, adaptive = false,
+                                            )) }.getOrNull()
+                                        }
+                                    }
+                                    original?.let { bitmap ->
+                                        ScanCornerEditor(bitmap, page) { corners ->
+                                            if (!busy) vm.edit(page.copy(corners = corners))
+                                        }
+                                    }
                                 }
                             }
                         }

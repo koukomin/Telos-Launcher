@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Telos 完全スナップショット</string>
+    <string name="snapshot_summary">ランチャーのデータと Telos アプリの設定をファイルにバックアップします。</string>
+    <string name="snapshot_export_remote">Telos Files にエクスポート</string>
+    <string name="snapshot_import_remote">Telos Files からインポート</string>
+    <string name="snapshot_schedule">スナップショットのスケジュール</string>
+    <string name="snapshot_schedule_summary">Android または Telos Files で選択したフォルダに定期的にスナップショットを保存します。</string>
+    <string name="snapshot_schedule_interval">間隔（日）</string>
+    <string name="snapshot_schedule_retention">保持するスナップショット数</string>
+    <string name="snapshot_schedule_disable">スケジュールを無効にする</string>
+    <string name="snapshot_failed">スナップショットの処理に失敗しました。ファイル、パスフレーズ、ストレージへの接続を確認してください。</string>
+    <string name="snapshot_privacy">Ermis のパスワードと接続の認証情報は含まれません。</string>
+    <string name="snapshot_store">Telos Store と Ermis のアカウント</string>
+    <string name="snapshot_schedule_encrypted">パスフレーズを入力した場合、定期バックアップに使用されます。</string>
+    <string name="snapshot_restore_confirm">選択したデータをスナップショットのデータで置き換えますか？</string>
+    <string name="snapshot_confirm_passphrase">パスフレーズを確認</string>
+    <string name="snapshot_unencrypted">パスフレーズがない場合、ファイルにアクセスできる人なら誰でも内容を読み取ったり変更したりできます。</string>
+    <string name="snapshot_no_mounts">まず Telos Files で SMB、WebDAV、または Nextcloud 接続を追加してください。</string>
+    <string name="snapshot_no_files">このフォルダにスナップショットファイルはありません。</string>
+    <string name="snapshot_inspect">スナップショットを検証</string>
+    <string name="snapshot_saf_export">Android で保存</string>
+    <string name="snapshot_saf_import">Android で開く</string>
+    <string name="snapshot_schedule_saved">スナップショットのスケジュールを保存しました。</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

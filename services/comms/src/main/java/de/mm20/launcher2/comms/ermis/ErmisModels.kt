@@ -7,7 +7,8 @@ import kotlinx.serialization.Serializable
 data class ErmisAccount(val id: String, val name: String, val email: String, val imapHost: String,
     val imapPort: Int = 993, val smtpHost: String, val smtpPort: Int = 465,
     val smtpStartTls: Boolean = false, val username: String = email,
-    val googleAccount: String? = null)
+    val googleAccount: String? = null,
+    val needsReconnect: Boolean = false)
 @Serializable
 data class ErmisAttachment(val index: Int, val name: String, val mimeType: String, val size: Int)
 @Serializable

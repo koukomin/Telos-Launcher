@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Fullstendig Telos-øyeblikksbilde</string>
+    <string name="snapshot_summary">Sikkerhetskopier startprogrammets data og innstillingene for Telos-apper til en fil.</string>
+    <string name="snapshot_export_remote">Eksporter til Telos Files</string>
+    <string name="snapshot_import_remote">Importer fra Telos Files</string>
+    <string name="snapshot_schedule">Planlagte øyeblikksbilder</string>
+    <string name="snapshot_schedule_summary">Lagre øyeblikksbilder jevnlig i en mappe valgt via Android eller Telos Files.</string>
+    <string name="snapshot_schedule_interval">Intervall (dager)</string>
+    <string name="snapshot_schedule_retention">Antall øyeblikksbilder som beholdes</string>
+    <string name="snapshot_schedule_disable">Slå av tidsplanen</string>
+    <string name="snapshot_failed">Kunne ikke behandle øyeblikksbildet. Sjekk filen, passfrasen og tilkoblingen til lagringsstedet.</string>
+    <string name="snapshot_privacy">Ermis-passord og påloggingsopplysninger for tilkoblinger utelates.</string>
+    <string name="snapshot_store">Telos Store og Ermis-kontoer</string>
+    <string name="snapshot_schedule_encrypted">Planlagte sikkerhetskopier bruker passfrasen du eventuelt skriver inn her.</string>
+    <string name="snapshot_restore_confirm">Vil du erstatte de valgte dataene med dataene i øyeblikksbildet?</string>
+    <string name="snapshot_confirm_passphrase">Bekreft passfrasen</string>
+    <string name="snapshot_unencrypted">Uten passfrase kan alle med tilgang til filen lese eller endre den.</string>
+    <string name="snapshot_no_mounts">Legg først til en SMB-, WebDAV- eller Nextcloud-tilkobling i Telos Files.</string>
+    <string name="snapshot_no_files">Denne mappen inneholder ingen øyeblikksbildefiler.</string>
+    <string name="snapshot_inspect">Kontroller øyeblikksbildet</string>
+    <string name="snapshot_saf_export">Lagre med Android</string>
+    <string name="snapshot_saf_import">Åpne med Android</string>
+    <string name="snapshot_schedule_saved">Tidsplan for øyeblikksbilder lagret.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>

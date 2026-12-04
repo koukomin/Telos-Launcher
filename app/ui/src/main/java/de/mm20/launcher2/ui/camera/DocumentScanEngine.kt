@@ -29,6 +29,8 @@ internal data class ScanPage(
     val cropX: Float = 0f,
     val cropY: Float = 0f,
     val grayscale: Boolean = true,
+    val corners: List<Float> = emptyList(),
+    val adaptive: Boolean = false,
 )
 
 /** Files, bitmaps, OCR and PDF writing run off Main; only one bounded bitmap is retained per page. */
@@ -63,6 +65,7 @@ internal object DocumentScanEngine {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(page.file.path, bounds)
         val options = BitmapFactory.Options().apply {
+            inPreferredConfig = Bitmap.Config.ARGB_8888
             inSampleSize = CameraImageSizing.sampleSize(bounds.outWidth, bounds.outHeight, 4_000_000)
         }
         val original = BitmapFactory.decodeFile(page.file.path, options) ?: error("Unreadable image")
@@ -77,15 +80,28 @@ internal object DocumentScanEngine {
             try {
                 val left = (oriented.width * page.cropX.coerceIn(0f, .4f)).roundToInt()
                 val top = (oriented.height * page.cropY.coerceIn(0f, .4f)).roundToInt()
-                val width = (oriented.width - left * 2).coerceAtLeast(1)
-                val height = (oriented.height - top * 2).coerceAtLeast(1)
+                val source = if (validScanQuad(page.corners)) page.corners.mapIndexed { i, value ->
+                    value * if (i % 2 == 0) oriented.width else oriented.height
+                }.toFloatArray() else floatArrayOf(
+                    left.toFloat(), top.toFloat(), (oriented.width - left).toFloat(), top.toFloat(),
+                    (oriented.width - left).toFloat(), (oriented.height - top).toFloat(),
+                    left.toFloat(), (oriented.height - top).toFloat(),
+                )
+                fun edge(a: Int, b: Int): Float =
+                    kotlin.math.hypot(source[a] - source[b], source[a + 1] - source[b + 1])
+                val width = maxOf(edge(0, 2), edge(4, 6)).roundToInt().coerceIn(1, oriented.width)
+                val height = maxOf(edge(0, 6), edge(2, 4)).roundToInt().coerceIn(1, oriented.height)
+                val target = floatArrayOf(0f, 0f, width.toFloat(), 0f, width.toFloat(), height.toFloat(), 0f, height.toFloat())
+                val transform = Matrix()
+                check(transform.setPolyToPoly(source, 0, target, 0, 4))
                 val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-                if (page.grayscale) paint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+                if (page.grayscale || page.adaptive) paint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
                 Canvas(result).apply {
                     drawColor(android.graphics.Color.WHITE)
-                    drawBitmap(oriented, -left.toFloat(), -top.toFloat(), paint)
+                    drawBitmap(oriented, transform, paint)
                 }
+                if (page.adaptive) adaptiveScanContrast(result)
                 return result
             } finally { if (oriented !== original) oriented.recycle() }
         } finally { original.recycle() }
@@ -167,5 +183,44 @@ internal object DocumentScanEngine {
         } finally {
             page.file.delete()
         }
+    }
+}
+
+internal fun validScanQuad(points: List<Float>): Boolean {
+    if (points.size != 8 || points.any { it !in 0f..1f }) return false
+    return (0..3).all { i ->
+        val a = i * 2
+        val b = (i + 1) % 4 * 2
+        val c = (i + 2) % 4 * 2
+        (points[b] - points[a]) * (points[c + 1] - points[b + 1]) -
+            (points[b + 1] - points[a + 1]) * (points[c] - points[b]) > .002f
+    }
+}
+
+private fun adaptiveScanContrast(bitmap: Bitmap) {
+    val width = bitmap.width
+    val height = bitmap.height
+    val tile = 32
+    val columns = (width + tile - 1) / tile
+    val rows = (height + tile - 1) / tile
+    val counts = IntArray(columns * rows)
+    val means = IntArray(counts.size)
+    val line = IntArray(width)
+    for (y in 0 until height) {
+        bitmap.getPixels(line, 0, width, 0, y, width, 1)
+        for (x in line.indices) {
+            val index = y / tile * columns + x / tile
+            means[index] += line[x] and 255
+            counts[index]++
+        }
+    }
+    for (y in 0 until height) {
+        bitmap.getPixels(line, 0, width, 0, y, width, 1)
+        for (x in line.indices) {
+            val index = y / tile * columns + x / tile
+            val threshold = (means[index] / counts[index] - 18).coerceIn(45, 237)
+            line[x] = if ((line[x] and 255) < threshold) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+        }
+        bitmap.setPixels(line, 0, width, 0, y, width, 1)
     }
 }

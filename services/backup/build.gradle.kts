@@ -43,8 +43,10 @@ android {
 dependencies {
     implementation(libs.bundles.kotlin)
     implementation(libs.androidx.core)
+    implementation(libs.androidx.work)
 
     implementation(libs.koin.android)
+    testImplementation(libs.junit)
 
     implementation(project(":core:base"))
     implementation(project(":core:ktx"))

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="snapshot_title">Celoten posnetek Telos</string>
+    <string name="snapshot_summary">Varnostno kopirajte podatke zaganjalnika in nastavitve aplikacij Telos v datoteko.</string>
+    <string name="snapshot_export_remote">Izvozi v Telos Files</string>
+    <string name="snapshot_import_remote">Uvozi iz Telos Files</string>
+    <string name="snapshot_schedule">Načrtovani posnetki</string>
+    <string name="snapshot_schedule_summary">Redno shranjujte posnetke v mapo, izbrano prek Androida ali Telos Files.</string>
+    <string name="snapshot_schedule_interval">Interval (dnevi)</string>
+    <string name="snapshot_schedule_retention">Število posnetkov za ohranitev</string>
+    <string name="snapshot_schedule_disable">Izklopi urnik</string>
+    <string name="snapshot_failed">Obdelava posnetka ni uspela. Preverite datoteko, geselsko frazo in povezavo s shrambo.</string>
+    <string name="snapshot_privacy">Gesla Ermis in prijavni podatki za povezave so izključeni.</string>
+    <string name="snapshot_store">Telos Store in računi Ermis</string>
+    <string name="snapshot_schedule_encrypted">Načrtovane varnostne kopije uporabljajo tukaj vneseno geselsko frazo, če je navedena.</string>
+    <string name="snapshot_restore_confirm">Ali želite izbrane podatke zamenjati s podatki iz posnetka?</string>
+    <string name="snapshot_confirm_passphrase">Potrdite geselsko frazo</string>
+    <string name="snapshot_unencrypted">Brez geselske fraze lahko vsak, ki ima dostop do datoteke, datoteko prebere ali spremeni.</string>
+    <string name="snapshot_no_mounts">Najprej dodajte povezavo SMB, WebDAV ali Nextcloud v Telos Files.</string>
+    <string name="snapshot_no_files">V tej mapi ni datotek s posnetki.</string>
+    <string name="snapshot_inspect">Preveri posnetek</string>
+    <string name="snapshot_saf_export">Shrani prek Androida</string>
+    <string name="snapshot_saf_import">Odpri prek Androida</string>
+    <string name="snapshot_schedule_saved">Urnik posnetkov je shranjen.</string>
+    <string name="snapshot_freeze">Smart Freeze</string>
+    <string name="snapshot_network">Telos Network</string>
+</resources>
