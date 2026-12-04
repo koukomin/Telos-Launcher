@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_suggest_otp_title">Suggest verification codes</string>
+    <string name="keyboard_suggest_otp_summary">Detect 1-tap OTP codes from incoming Telos Messages (SMS) &amp; Ermis (Emails)</string>
+</resources>

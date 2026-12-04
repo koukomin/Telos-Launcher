@@ -128,6 +128,14 @@ fun TelosKeyboardSettingsScreen() {
                     value = TelosKeyboardState.isIncognitoMode,
                     onValueChanged = { TelosKeyboardState.isIncognitoMode = it },
                 )
+                
+                val suggestOtpInt = de.mm20.launcher2.ui.component.rememberPersistentUiState("keyboard_suggest_otp", 1)
+                SwitchPreference(
+                    title = stringResource(I18nR.string.keyboard_suggest_otp_title),
+                    summary = stringResource(I18nR.string.keyboard_suggest_otp_summary),
+                    value = suggestOtpInt.value == 1,
+                    onValueChanged = { suggestOtpInt.value = if (it) 1 else 0 },
+                )
             }
 
             TelosCyberSectionLabel(

@@ -1,0 +1,1 @@
+Added ephemeral 1-tap OTP (One-Time Password) detection for incoming Telos Messages (SMS) and Ermis Emails. Verification codes now appear securely as suggestion pills directly above Telos Keyboard, without saving to disk.

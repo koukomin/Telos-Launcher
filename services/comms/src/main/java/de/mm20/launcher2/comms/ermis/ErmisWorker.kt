@@ -27,6 +27,10 @@ class ErmisWorker(context: Context, params: WorkerParameters): CoroutineWorker(c
                     .setContentTitle(applicationContext.getString(de.mm20.launcher2.i18n.R.string.ermis_new_mail)).setContentText(applicationContext.getString(de.mm20.launcher2.i18n.R.string.ermis_new_mail_count,fresh.size))
                     .setContentIntent(pending).setAutoCancel(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
                 try { manager.notify(8231,notification) } catch (_: SecurityException) { /* Notification permission is optional. */ }
+                
+                // Extract OTP codes from incoming mail bodies
+                val otpDetector = try { org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.comms.sms.OtpDetector>() } catch (_: Exception) { null }
+                fresh.forEach { msg -> otpDetector?.extractAndHold(msg.subject + " " + msg.body) }
             }
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { Result.retry() }

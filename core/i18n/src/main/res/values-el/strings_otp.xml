@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_suggest_otp_title">Πρόταση κωδικών επιβεβαίωσης</string>
+    <string name="keyboard_suggest_otp_summary">Ανίχνευση κωδικών (OTP) από εισερχόμενα Telos Messages (SMS) και Ermis (Email)</string>
+</resources>

@@ -9,6 +9,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val commsModule = module {
+    single { de.mm20.launcher2.comms.sms.OtpDetector() }
     single { de.mm20.launcher2.comms.callerid.CallerLookup(get()) }
     single { de.mm20.launcher2.comms.files.TelosTrash(androidContext()) }
     single { de.mm20.launcher2.comms.youtube.YouTubeRepository(androidContext()) }

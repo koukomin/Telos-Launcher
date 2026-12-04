@@ -43,6 +43,8 @@ class TelosSmsReceiver : BroadcastReceiver(), KoinComponent {
                             // The message is not dropped: nothing stores it in the vault yet, so
                             // aborting the broadcast would lose it
                         } else {
+                            // Extract verification codes directly from the incoming body
+                            try { org.koin.core.context.GlobalContext.get().get<OtpDetector>().extractAndHold(fullBody) } catch (_: Exception) {}
                             // Let the system handle it normally (or write to standard Telephony DB if default SMS app)
                         }
                     } catch (e: Exception) {
