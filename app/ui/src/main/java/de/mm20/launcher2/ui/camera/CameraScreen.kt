@@ -145,6 +145,7 @@ fun CameraScreen() {
             .filter { System.currentTimeMillis() - it.time in 0..600_000 && it.accuracy <= 500f }
             .minByOrNull { it.accuracy } }.getOrNull()
     }
+    var retakePage by remember { mutableStateOf<String?>(null) }
     fun capture() {
         if (busy || !ready || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (Build.VERSION.SDK_INT <= 28 && !hidden && !raw && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -152,14 +153,15 @@ fun CameraScreen() {
         }
         if (scanMode) {
             if (scanBusy) return
-            scanner.prepareCapture { file ->
+            val replacement = retakePage
+            scanner.prepareCapture(replacement) { file ->
                 if (!scanMode || mode != NativeCamera.MODE_PHOTO || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                     scanner.failedCapture(file)
                     return@prepareCapture
                 }
                 busy = true
                 camera.captureDocument(file, onDone = {
-                    scanner.acceptCapture(file); busy = false; reviewScan = true
+                    scanner.acceptCapture(file, replacement); retakePage = null; busy = false; reviewScan = true
                 }, onError = { scanner.failedCapture(file); error(it) })
             }
             return
@@ -198,26 +200,42 @@ fun CameraScreen() {
         camera.onMotion = if (motionTrigger && permitted) ({ capture() }) else null
     }
     if (reviewScan) DocumentScannerDialog(scanner, onDismiss = { reviewScan = false }, onCapture = {
-        scanMode = true; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO; reviewScan = false
-    })
+        scanMode = true; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO; reviewScan = false; retakePage = null
+    }, onRetake = { page -> retakePage = page; reviewScan = false })
     detectedCode?.let { code ->
-        val webAddress = remember(code.text) {
-            runCatching { android.net.Uri.parse(code.text) }.getOrNull()?.takeIf {
-                it.scheme?.lowercase(java.util.Locale.ROOT) in setOf("https", "http") && !it.host.isNullOrBlank()
-            }
-        }
+        val action = remember(code) { cameraCodeAction(code) }
+        val webAddress = action.web
         AlertDialog(
             onDismissRequest = { detectedCode = null },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.camera_scan_code))  } },
             text = { androidx.compose.foundation.text.selection.SelectionContainer {
-                Text(code.text, Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()))
+                Text(action.preview, Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()))
             } },
-            confirmButton = { TextButton(onClick = {
-                context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(code.format.name, code.text))
+            confirmButton = { if (action.wifi == null) TextButton(onClick = {
+                context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(code.format.name, action.preview))
                 detectedCode = null
             }) { Text(stringResource(I18nR.string.hc_copy)) } },
             dismissButton = { Row {
+                action.store?.let { url ->
+                    TextButton(onClick = {
+                        detectedCode = null
+                        backStack.add(de.mm20.launcher2.ui.store.StoreDashboardRoute(addUrl = url))
+                    }) { Text(stringResource(I18nR.string.hf_store_title)) }
+                }
+                action.product?.let { barcode ->
+                    TextButton(onClick = {
+                        detectedCode = null
+                        backStack.add(de.mm20.launcher2.ui.fit.FitDashboardRoute(barcode))
+                    }) { Text(stringResource(I18nR.string.fit_food_search_title)) }
+                }
+                action.wifi?.let { network ->
+                    TextButton(onClick = {
+                        runCatching { context.startActivity(network.intent()) }
+                            .onFailure { message = context.getString(I18nR.string.pdft_error_title) }
+                        detectedCode = null
+                    }) { Text(stringResource(I18nR.string.hc_open)) }
+                }
                 if (webAddress != null) TextButton(onClick = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, webAddress)) }
                         .onFailure { message = context.getString(I18nR.string.pdft_error_title) }

@@ -519,7 +519,7 @@ open class SettingsActivity : BaseActivity() {
                 de.mm20.launcher2.ui.keepass.KeePassDashboardScreen()
             }
             entry<de.mm20.launcher2.ui.fit.FitDashboardRoute> {
-                de.mm20.launcher2.ui.fit.FitDashboardScreen()
+                de.mm20.launcher2.ui.fit.FitDashboardScreen(it.barcode)
             }
             entry<de.mm20.launcher2.ui.aether.AetherDashboardRoute> {
                 de.mm20.launcher2.ui.aether.AetherDashboardScreen()
