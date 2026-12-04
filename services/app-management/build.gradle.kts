@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.work)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.bundles.androidx.lifecycle)
 
     implementation(libs.koin.android)

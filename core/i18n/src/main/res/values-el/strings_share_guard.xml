@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_guard_title">Telos Share Guard</string>
+    <string name="share_guard_summary">Εκκαθάριση παραμέτρων παρακολούθησης URL &amp; αφαίρεση μεταδεδομένων EXIF/GPS</string>
+    <string name="share_guard_stripped_params">Αφαιρέθηκαν παράμετροι παρακολούθησης από τους συνδέσμους</string>
+    <string name="share_guard_stripped_exif">Αφαιρέθηκαν τα μεταδεδομένα GPS &amp; EXIF από τις εικόνες</string>
+    <string name="share_guard_copy">Αντιγραφή καθαρού κειμένου</string>
+    <string name="share_guard_forward">Προώθηση σε εφαρμογή</string>
+</resources>

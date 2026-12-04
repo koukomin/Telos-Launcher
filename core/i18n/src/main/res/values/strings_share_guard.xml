@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_guard_title">Telos Share Guard</string>
+    <string name="share_guard_summary">Sanitize URLs &amp; scrub EXIF/GPS metadata from shared media</string>
+    <string name="share_guard_stripped_params">Removed tracking parameters from links</string>
+    <string name="share_guard_stripped_exif">Scrubbed GPS &amp; EXIF metadata from shared images</string>
+    <string name="share_guard_copy">Copy clean text</string>
+    <string name="share_guard_forward">Forward to target app</string>
+</resources>

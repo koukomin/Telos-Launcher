@@ -389,7 +389,6 @@ private fun StoreCommandHud(
                     icon = BaseR.drawable.ic_glyph_sync,
                     label = stringResource(I18nR.string.hc_update_all_count, updateCount),
                     selected = true,
-                    badge = "$updateCount",
                     accent = TelosCyber.NeonOrange,
                     onClick = onUpdateAll,
                 )

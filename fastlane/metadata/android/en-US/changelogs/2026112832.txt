@@ -1,0 +1,1 @@
+Added Telos Share Guard system-wide share target to sanitize tracking parameters from shared URLs and scrub EXIF/GPS metadata from shared media before forwarding.

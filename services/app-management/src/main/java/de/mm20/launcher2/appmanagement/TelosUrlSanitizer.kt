@@ -1,6 +1,6 @@
 package de.mm20.launcher2.appmanagement
 
-import android.net.Uri
+import java.net.URI
 
 /**
  * URL Tracking Parameter Sanitizer for Telos Launcher.
@@ -22,28 +22,30 @@ object TelosUrlSanitizer {
         if (urlStr.isBlank()) return urlStr
 
         return try {
-            val uri = Uri.parse(urlStr)
-            if (uri.scheme == null || (!uri.scheme.equals("http", true) && !uri.scheme.equals("https", true))) {
-                return urlStr
-            }
+            val uri = URI(urlStr)
+            val query = uri.rawQuery ?: return urlStr
+            if (query.isBlank()) return urlStr
 
-            val queryParams = uri.queryParameterNames
-            if (queryParams.isEmpty()) return urlStr
-
-            val builder = uri.buildUpon().clearQuery()
+            val pairs = java.lang.String(query).split("&")
+            val cleanPairs = java.util.ArrayList<String>()
             var modified = false
 
-            for (param in queryParams) {
-                if (param.lowercase() in trackingParams || param.lowercase().startsWith("utm_")) {
+            for (p in pairs) {
+                val pair = p as java.lang.String
+                val idx = pair.indexOf("=")
+                val key = if (idx > 0) pair.substring(0, idx) else pair.toString()
+                val lowerKey = java.lang.String(key).toLowerCase(java.util.Locale.ROOT) as java.lang.String
+                if (trackingParams.contains(lowerKey.toString()) || lowerKey.startsWith("utm_")) {
                     modified = true
                 } else {
-                    for (value in uri.getQueryParameters(param)) {
-                        builder.appendQueryParameter(param, value)
-                    }
+                    cleanPairs.add(pair.toString())
                 }
             }
 
-            if (modified) builder.build().toString() else urlStr
+            if (!modified) return urlStr
+
+            val newQuery = if (!cleanPairs.isEmpty()) java.lang.String.join("&", cleanPairs) else null
+            URI(uri.scheme, uri.authority, uri.path, newQuery, uri.fragment).toString()
         } catch (e: Exception) {
             urlStr
         }
