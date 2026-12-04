@@ -92,6 +92,12 @@ class FreezeSettingsScreenVM : ViewModel(), KoinComponent {
     val backend = freezeSettings.backend
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FreezeBackendPreference.Auto)
 
+    val gracePeriodMs = freezeSettings.gracePeriodMs
+
+    fun setGracePeriodMs(ms: Long) {
+        freezeSettings.setGracePeriodMs(ms)
+    }
+
     val frozenAppStyle = freezeSettings.frozenAppStyle
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -399,6 +405,38 @@ class FreezeSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun getIcon(searchable: SavableSearchable, size: Int): Flow<LauncherIcon?> {
         return iconService.getIcon(searchable, size)
+    }
+
+    private val logController: de.mm20.launcher2.network.api.LogController? = runCatching { org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.network.api.LogController>() }.getOrNull()
+    private val usageStatsProvider: de.mm20.launcher2.freeze.AppUsageStatsProvider by inject()
+
+    data class DrainCandidate(val app: Application, val bytes: Long)
+
+    val drainCandidates = combine(
+        sortedApps, freezeSettings.candidates, freezeSettings.neverFreezeApps,
+        logController?.appSummaries ?: kotlinx.coroutines.flow.flowOf(emptyList<de.mm20.launcher2.network.api.AppLogSummary>())
+    ) { apps: List<Application>, candidates: Set<String>, never: Set<String>, netStats: List<de.mm20.launcher2.network.api.AppLogSummary> ->
+        withContext(Dispatchers.IO) {
+            val netMap = java.util.HashMap<Int, de.mm20.launcher2.network.api.AppLogSummary>()
+            for (s in netStats) netMap[s.appId] = s
+            val result = java.util.ArrayList<DrainCandidate>()
+            for (app in apps) {
+                val pkg = app.componentName.packageName
+                if (candidates.contains(pkg) || never.contains(pkg) || (pkg as java.lang.String).startsWith("de.mm20.launcher2") || (pkg as java.lang.String).startsWith("com.dimitris.telos")) continue
+                val appId = app.user.hashCode() % 100000
+                val net = netMap[appId]?.bytes ?: 0L
+                val fg = usageStatsProvider.totalTimeInForeground()[pkg] ?: 0L
+                if (net > 20 * 1024 * 1024L || fg > 2 * 3600_000L) {
+                    result.add(DrainCandidate(app, net))
+                }
+            }
+            java.util.Collections.sort(result) { a, b -> b.bytes.compareTo(a.bytes) }
+            result
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun addDrainCandidate(app: Application) {
+        freezeSettings.setCandidateEnabled(app.componentName.packageName, true)
     }
 }
 

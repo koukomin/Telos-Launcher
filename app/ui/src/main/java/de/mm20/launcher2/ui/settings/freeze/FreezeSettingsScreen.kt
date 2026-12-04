@@ -288,6 +288,20 @@ private fun FreezeSettingsContent(section: Int, tabs: @Composable () -> Unit) {
                 if (enrollmentBusy) LinearProgressIndicator(androidx.compose.ui.Modifier.fillMaxWidth())
                 AnimatedVisibility(autoFreezeEnabled == true) {
                     Column {
+                        val gracePeriodMs by viewModel.gracePeriodMs.collectAsStateWithLifecycle(0L)
+                        ListPreference(
+                            title = stringResource(I18nR.string.preference_freeze_grace_period),
+                            summary = stringResource(I18nR.string.preference_freeze_grace_period_summary),
+                            items = listOf(
+                                stringResource(I18nR.string.freeze_grace_period_0s) to 0L,
+                                stringResource(I18nR.string.freeze_grace_period_30s) to 30_000L,
+                                stringResource(I18nR.string.freeze_grace_period_2m) to 120_000L,
+                                stringResource(I18nR.string.freeze_grace_period_5m) to 300_000L,
+                                stringResource(I18nR.string.freeze_grace_period_screen_off) to -1L,
+                            ),
+                            value = gracePeriodMs,
+                            onValueChanged = viewModel::setGracePeriodMs,
+                        )
                         ListPreference(
                             title = stringResource(I18nR.string.preference_freeze_profile),
                             items = listOf(
@@ -400,6 +414,33 @@ private fun FreezeSettingsContent(section: Int, tabs: @Composable () -> Unit) {
             }
         }
         if (section == 2) item {
+            val drainCandidates by viewModel.drainCandidates.collectAsStateWithLifecycle()
+            if (drainCandidates.size > 0) {
+                PreferenceCategory(title = stringResource(I18nR.string.freeze_drain_attribution_title)) {
+                    Text(
+                        text = stringResource(I18nR.string.freeze_drain_attribution_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = androidx.compose.ui.Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                    drainCandidates.forEach { candidate ->
+                        val icon by viewModel.getIcon(candidate.app, 32.dp.value.toInt()).collectAsStateWithLifecycle(null)
+                        val formatted = android.text.format.Formatter.formatFileSize(context, candidate.bytes)
+                        Preference(
+                            title = candidate.app.label,
+                            icon = { de.mm20.launcher2.ui.component.ShapedLauncherIcon(size = 32.dp, icon = { icon }) },
+                            summary = "Network: $formatted",
+                            onClick = { viewModel.addDrainCandidate(candidate.app) },
+                            controls = {
+                                TextButton(onClick = { viewModel.addDrainCandidate(candidate.app) }) {
+                                    Text(stringResource(I18nR.string.freeze_drain_action_add))
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
             PreferenceCategory(title = stringResource(I18nR.string.preference_freeze_apps_category)) {
                 Text(
                     text = stringResource(I18nR.string.preference_freeze_apps_summary),

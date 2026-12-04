@@ -52,6 +52,11 @@ class RecentsFreezeMonitor internal constructor(
 
     init {
         scope.launch {
+            settings.gracePeriodMs.collectLatest { ms ->
+                removalScheduler.gracePeriodMs = ms
+            }
+        }
+        scope.launch {
             settings.freezeOnRecentsRemoval.collectLatest { enabled ->
                 if (!enabled || Build.VERSION.SDK_INT < 29) { disconnect(); return@collectLatest }
                 try {
@@ -117,7 +122,12 @@ class RecentsFreezeMonitor internal constructor(
 
     private suspend fun processEvent(signal: RecentsSignal) {
         val id = signal.id
-        signal.task?.let { if (it.userId == userId && it.id >= 0) known[it.id] = it }
+        signal.task?.let { 
+            if (it.userId == userId && it.id >= 0) {
+                known[it.id] = it 
+                removalScheduler.cancel(it.packageName)
+            }
+        }
         if (id == REFRESH) {
             refreshQueued.set(false)
             val tasks = snapshot() ?: run { disconnect(); return }

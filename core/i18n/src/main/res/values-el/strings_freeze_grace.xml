@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_freeze_grace_period">Περίοδος χάριτος για επαναπάγωμα</string>
+    <string name="preference_freeze_grace_period_summary">Χρόνος αναμονής πριν το επαναπάγωμα μιας εφαρμογής</string>
+    <string name="freeze_grace_period_0s">Άμεσα</string>
+    <string name="freeze_grace_period_30s">30 δευτερόλεπτα</string>
+    <string name="freeze_grace_period_2m">2 λεπτά</string>
+    <string name="freeze_grace_period_5m">5 λεπτά</string>
+    <string name="freeze_grace_period_screen_off">Με το κλείσιμο της οθόνης</string>
+
+    <string name="freeze_drain_attribution_title">Υποψήφια για Πάγωμα</string>
+    <string name="freeze_drain_attribution_summary">Εφαρμογές με υψηλή δραστηριότητα ή δίκτυο στο παρασκήνιο</string>
+    <string name="freeze_drain_action_add">Πάγωμα</string>
+</resources>

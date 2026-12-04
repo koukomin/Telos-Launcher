@@ -104,6 +104,13 @@ class FreezeSettings internal constructor(
         dataStore.update { it.copy(freeze = it.freeze.copy(freezeProfile = profile)) }
     }
 
+    val gracePeriodMs
+        get() = dataStore.data.map { it.freeze.freezeGracePeriodMs }
+
+    fun setGracePeriodMs(ms: Long) {
+        dataStore.update { it.copy(freeze = it.freeze.copy(freezeGracePeriodMs = ms)) }
+    }
+
     val exclusionStrictness
         get() = dataStore.data.map { it.freeze.freezeExclusionStrictness }
 

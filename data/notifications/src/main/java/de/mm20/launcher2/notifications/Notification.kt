@@ -20,6 +20,7 @@ data class Notification(
     val smallIcon: Icon?,
     val extras: Bundle,
     val flags: Int = 0,
+    val category: String? = null,
     val contentIntent: PendingIntent?,
 ) {
     constructor(
@@ -37,6 +38,7 @@ data class Notification(
         smallIcon = sbn.notification.smallIcon,
         extras = sbn.notification.extras,
         flags = sbn.notification.flags,
+        category = sbn.notification.category,
         contentIntent = sbn.notification.contentIntent,
     )
 
@@ -54,6 +56,8 @@ data class Notification(
         isClearable = notification.isClearable,
         smallIcon = notification.smallIcon,
         extras = notification.extras,
+        flags = notification.flags,
+        category = notification.category,
         contentIntent = notification.contentIntent
     )
 

@@ -23,11 +23,17 @@ internal class RecentsRemovalScheduler(
     private val jobs = mutableMapOf<String, Job>()
     private val slots = Semaphore(4)
     private val session = AtomicLong(0)
+    
+    var gracePeriodMs: Long = 0L
 
     fun reset() {
         session.incrementAndGet()
         jobs.values.forEach { it.cancel() }
         jobs.clear()
+    }
+
+    fun cancel(packageName: String) {
+        jobs.remove(packageName)?.cancel()
     }
 
     fun submit(removed: RecentsTask): Boolean {
@@ -38,7 +44,11 @@ internal class RecentsRemovalScheduler(
         val generation = session.get()
         jobs[removed.packageName] = scope.launch {
             try {
-                delay(debounceMillis)
+                if (gracePeriodMs > 0L) {
+                    delay(gracePeriodMs)
+                } else {
+                    delay(debounceMillis)
+                }
                 slots.withPermit {
                     suspend fun stillRemoved(): Boolean {
                         if (generation != session.get() || !enabled()) return false

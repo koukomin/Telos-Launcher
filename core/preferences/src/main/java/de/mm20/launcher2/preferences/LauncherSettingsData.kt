@@ -654,6 +654,8 @@ data class FreezeGroup(
      * frozen apps stay visible (grayed out), matching prior behavior. */
     val freezeHideFromLauncher: Boolean = false,
     val frozenAppStyle: FrozenAppStyle = FrozenAppStyle.SnowflakeBadge,
+    /** Grace period in milliseconds before automatically re-freezing a thawed app (0 = immediate). */
+    val freezeGracePeriodMs: Long = 0L,
     /** Epoch millis until auto-freeze is paused after a Play Store update session. 0 = not paused. */
     val playUpdatePauseUntil: Long = 0L,
     /** Packages thawed for a Play Store update; refrozen when the pause ends if still freeze candidates. */

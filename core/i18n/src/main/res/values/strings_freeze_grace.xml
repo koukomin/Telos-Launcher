@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_freeze_grace_period">Delayed re-freeze grace period</string>
+    <string name="preference_freeze_grace_period_summary">Wait before re-freezing a thawed app</string>
+    <string name="freeze_grace_period_0s">Immediately</string>
+    <string name="freeze_grace_period_30s">30 seconds</string>
+    <string name="freeze_grace_period_2m">2 minutes</string>
+    <string name="freeze_grace_period_5m">5 minutes</string>
+    <string name="freeze_grace_period_screen_off">On screen off</string>
+
+    <string name="freeze_drain_attribution_title">Background Drain Candidates</string>
+    <string name="freeze_drain_attribution_summary">User apps with high recent background time or network activity</string>
+    <string name="freeze_drain_action_add">Freeze</string>
+</resources>

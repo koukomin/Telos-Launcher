@@ -53,6 +53,9 @@ internal class FreezeExclusionChecker(
         if (strictness == FreezeExclusionStrictness.Strict &&
             notifications.any { it.mediaSessionToken != null }
         ) return true
+        
+        // Active Navigation Guard
+        if (notifications.any { it.flags and android.app.Notification.FLAG_FOREGROUND_SERVICE != 0 && it.category == android.app.Notification.CATEGORY_NAVIGATION }) return true
 
         if (!confirmedTaskRemoval && settings.excludeForeground.first() && isForeground(packageName)) return true // optional rule 1
         // Screen-off clears usage "foreground"; only skip the pinned foreground app if screen is still interactive/on.
@@ -60,6 +63,7 @@ internal class FreezeExclusionChecker(
         val screenOn = powerManager?.isInteractive != false
         if (!confirmedTaskRemoval && screenOn && pinnedScreenOffPackage == packageName) return true
 
+        if (isCallActive()) return true
         if (settings.excludeMusic.first() && isMusicActive()) return true
         if (settings.excludeNetwork.first() && isNetworkActive(packageName)) return true
 
@@ -67,8 +71,24 @@ internal class FreezeExclusionChecker(
     }
 
     private fun isMusicActive(): Boolean {
-        val audioManager = context.getSystemService<AudioManager>() ?: return false
-        return audioManager.isMusicActive
+        return try {
+            val audioManager = context.getSystemService<AudioManager>() ?: return false
+            audioManager.isMusicActive
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun isCallActive(): Boolean {
+        return try {
+            val telecom = context.getSystemService<android.telecom.TelecomManager>()
+            if (telecom != null && telecom.isInCall) return true
+            val am = context.getSystemService<AudioManager>()
+            am?.mode == AudioManager.MODE_IN_CALL || am?.mode == AudioManager.MODE_IN_COMMUNICATION
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private suspend fun isNetworkActive(packageName: String): Boolean {
