@@ -1,0 +1,5 @@
+<resources>
+    <string name="localdrop_title">LocalDrop (QR τοπικού δικτύου)</string>
+    <string name="localdrop_explanation">Άνοιξε τον σύνδεσμο από το ίδιο Wi-Fi. Συνδέσου ως telos με το PIN παρακάτω. Το HTTP μεταφέρει δεδομένα χωρίς κρυπτογράφηση.</string>
+    <string name="localdrop_unavailable">Το LocalDrop σταμάτησε ή δεν ξεκίνησε. Χρησιμοποίησε δημόσιο τοπικό φάκελο και συνδέσου σε Wi-Fi.</string>
+</resources>

@@ -177,6 +177,17 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     encryptionEntry?.let { (entry, decrypt) -> FilesEncryptionDialog(java.io.File(entry.path), decrypt,
         { encryptionEntry = null }, { encryptionEntry = null; vm.clearSelection(); vm.reload(); vm.onFilesChanged() }) }
     var showCollections by remember { mutableStateOf(false) }
+    var localDrop by remember { mutableStateOf<LocalDropSelection?>(null) }
+    localDrop?.let { selection ->
+        LocalDropDialog(selection, onDismiss = { localDrop = null }, onReceived = {
+            vm.reload()
+            vm.onFilesChanged()
+        })
+    }
+    val localDropFolder = vm.path?.takeIf {
+        !vm.rootMode && !vm.shizukuMode && !RemotePath.isRemote(it) &&
+            !ArchivePath.isArchive(it) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it)
+    }
     var sharingPath by remember { mutableStateOf<String?>(null) }
     sharingPath?.let { FilesSharingDialog(it) { sharingPath = null } }
     var showToolbarSettings by remember { mutableStateOf(false) }
@@ -293,6 +304,12 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                             onCopy = { vm.copyToClipboard(false) },
                             onCut = { vm.copyToClipboard(true) },
                             onDelete = { dialog = FilesDialog.Delete(vm.selectedEntries()) },
+                            onLocalDrop = localDropFolder?.let { folder ->
+                                val items = vm.selectedEntries()
+                                items.takeIf { it.isNotEmpty() && it.none { entry -> entry.isLink } }?.let {
+                                    { localDrop = LocalDropSelection(folder, items.map { entry -> entry.path }) }
+                                }
+                            },
                             onShare = {
                                 val picked = vm.selectedEntries()
                                 val bytes = vm.shareDownloadBytes(picked)
@@ -385,6 +402,12 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_collections)) }, onClick = { menuOpen = false; showCollections = true })
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_apps)) }, onClick = { menuOpen = false; showApps = true })
+                                        localDropFolder?.let { folder ->
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(I18nR.string.localdrop_title)) },
+                                                onClick = { menuOpen = false; localDrop = LocalDropSelection(folder, emptyList()) },
+                                            )
+                                        }
                                         vm.path?.takeIf { !vm.rootMode && !RemotePath.isRemote(it) && !ArchivePath.isArchive(it) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it) }?.let { folder ->
                                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_sharing_title)) }, onClick = { menuOpen = false; sharingPath = folder })
                                             DropdownMenuItem(text = { Text("FTP") }, onClick = { menuOpen = false; ftpPath = folder })
@@ -532,6 +555,7 @@ private fun SelectionBar(
     count: Int, single: FsEntry?, onClose: () -> Unit, onSelectAll: () -> Unit, onCopy: () -> Unit, onCut: () -> Unit,
     onDelete: () -> Unit, onShare: () -> Unit, onRename: () -> Unit, onCompress: () -> Unit, onProperties: () -> Unit, onBookmark: () -> Unit,
     onOpenAsArchive: (() -> Unit)? = null,
+    onLocalDrop: (() -> Unit)? = null,
     onEncrypt: (() -> Unit)? = null, onDecrypt: (() -> Unit)? = null,
 ) {
     var more by remember { mutableStateOf(false) }
@@ -548,6 +572,10 @@ private fun SelectionBar(
                 DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                     DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_select_all)) }, onClick = { more = false; onSelectAll() })
                     DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_share)) }, onClick = { more = false; onShare() })
+                    if (onLocalDrop != null) DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.localdrop_title)) },
+                        onClick = { more = false; onLocalDrop() },
+                    )
                     DropdownMenuItem(text = { Text(stringResource(I18nR.string.au21_arch_compress)) }, onClick = { more = false; onCompress() })
                     if (onEncrypt != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_encrypt)) }, onClick = { more = false; onEncrypt() })
                     if (onDecrypt != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_decrypt)) }, onClick = { more = false; onDecrypt() })

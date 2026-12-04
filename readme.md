@@ -1563,3 +1563,5 @@ On ColorOS-family devices, Telos leaves launcher scheduling and process importan
 Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback).
 
 **Telos Camera** supports manual perspective crop and monochrome enhancement for multipage PDF scans. Its local code reader routes Wi-Fi setup, app sources and product barcodes to the corresponding Android or Telos screen. [Camera guide](docs/docs/user-guide/telos/camera/)
+
+**LocalDrop** in Telos Files shares selected local files or folders over the same Wi-Fi and receives browser uploads or text. Access uses an ephemeral address and a displayed PIN. [Files guide](docs/docs/user-guide/telos/files/#localdrop)

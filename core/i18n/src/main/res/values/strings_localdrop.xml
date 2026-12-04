@@ -1,0 +1,5 @@
+<resources>
+    <string name="localdrop_title">LocalDrop (LAN QR)</string>
+    <string name="localdrop_explanation">Open on the same Wi-Fi. Sign in as telos with the PIN below. HTTP sends transfers without encryption.</string>
+    <string name="localdrop_unavailable">LocalDrop stopped or could not start. Use a public local folder and connect to Wi-Fi.</string>
+</resources>

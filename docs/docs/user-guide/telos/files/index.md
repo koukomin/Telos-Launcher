@@ -230,3 +230,9 @@ Directory browsing, listings, file sizes, downloads and resumed downloads are su
 ## Export installed apps
 
 Choose **Apps** in the overflow menu, search by app name or package and choose **Export**. Android asks where to create the file. Single-APK apps export as an APK; split apps export a ZIP containing base.apk and every split APK. A ZIP is not directly installable: installation requires a compatible split-package installer. App data and settings are not included. Interrupted exports are removed where the destination provider permits deletion; an app update during export is treated as a failed export.
+
+## LocalDrop
+
+In a public local folder, open **LocalDrop (LAN QR)** from the folder menu to receive files or text. To also share files or folders, select them first and choose LocalDrop from the selection menu. On another device connected to the same Wi-Fi, scan the QR code or open the displayed address. Use **telos** as the browser username and the six-digit PIN shown in Files. Folders download as streamed ZIP archives.
+
+Uploaded files are saved in the selected folder and existing names are refused. Incoming text appears on the phone for you to copy. LocalDrop uses HTTP, so use it only on a trusted network. The session stops when you close the dialog, leave Files, lose the Wi-Fi address or go 15 minutes without authenticated activity. Vaults, privileged paths and remote mounts are excluded.
