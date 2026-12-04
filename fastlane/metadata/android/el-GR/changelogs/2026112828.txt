@@ -1,0 +1,1 @@
+Υλοποίηση Cyber-Tech Search Command Palette (> freeze, > note, > clean, > tor, > dns, > firewall) για άμεσες ενέργειες OS και εικονικών εφαρμογών.

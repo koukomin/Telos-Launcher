@@ -335,6 +335,7 @@ data class SearchBarGroup(
     /** If true, the drawer/search results list keeps its scroll position when closed and
      * reopened, instead of always resetting to the top. */
     val searchRememberScrollPosition: Boolean = false,
+    val commandPalette: Boolean = true,
 )
 
 @Serializable

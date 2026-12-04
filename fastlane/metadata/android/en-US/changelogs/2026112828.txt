@@ -1,0 +1,1 @@
+Implemented Cyber-Tech Search Command Palette (> freeze, > note, > clean, > tor, > dns, > firewall) for instant OS & virtual-app actions.

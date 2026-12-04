@@ -151,4 +151,13 @@ class SearchUiSettings internal constructor(
         }
     }
 
+    val commandPalette
+        get() = launcherDataStore.data.map { it.searchBar.commandPalette }.distinctUntilChanged()
+
+    fun setCommandPalette(enabled: Boolean) {
+        launcherDataStore.update {
+            it.copy(searchBar = it.searchBar.copy(commandPalette = enabled))
+        }
+    }
+
 }
