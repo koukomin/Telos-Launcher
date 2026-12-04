@@ -27,36 +27,42 @@ import kotlin.coroutines.resume
 internal object TelosWirelessAdb {
     private const val TAG = "TelosWirelessAdb"
 
-    suspend fun start(context: Context, command: String): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun start(context: Context, prepare: String, launch: String): Result<String> = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT < 30) return@withContext Result.failure(
             IllegalStateException("Wireless pairing requires Android 11; use computer ADB or root"),
         )
         enableWirelessDebuggingBestEffort(context)
         val key = TelosAdbKey(context)
-        val failedPorts = linkedSetOf<Int>()
+        val failedEndpoints = linkedSetOf<Pair<String, Int>>()
         val errors = StringBuilder()
         val hosts = rememberedHosts()
         val last = TelosShizukuHost.lastPort(context)
 
-        suspend fun runOn(host: String, port: Int): Result<String>? {
-            if (port !in 1..65535 || port in failedPorts) return null
-            if (!tcpOpen(host, port)) return null
+        fun runOn(host: String, port: Int): Result<String>? {
+            val endpoint = host to port
+            if (port !in 1..65535 || endpoint in failedEndpoints || !tcpOpen(host, port)) return null
+            var connected = false
             return runCatching {
                 Connection(host, port, key).use { client ->
                     client.connect()
-                    val restart = "killall shizuku_server >/dev/null 2>&1; (nohup $command >/dev/null 2>&1 &)"
-                    val output = client.shell(restart)
+                    connected = true
+                    val output = client.shell(detachedShizukuStarter(prepare, launch))
+                    check(output.lineSequence().any { it == SHIZUKU_STARTER_LAUNCHED }) {
+                        output.trim().ifBlank { "Wireless ADB did not launch the Shizuku starter" }
+                    }
                     TelosShizukuHost.saveLastPort(context, port)
-                    output
+                    output.lineSequence().filter { it != SHIZUKU_STARTER_LAUNCHED }.joinToString("\n")
                 }
             }.fold(
                 onSuccess = { Result.success(it) },
                 onFailure = { error ->
-                    failedPorts += port
-                    val mapped = mapConnectError(error)
+                    val mapped = if (connected) error else mapConnectError(error)
                     Log.w(TAG, "ADB $host:$port failed: ${mapped.message}")
+                    // Avoid dispatching another starter if the first shell command already ran.
+                    if (connected) return@fold Result.failure(mapped)
+                    failedEndpoints += endpoint
                     errors.appendLine("${host}:${port}: ${mapped.message}")
-                    Result.failure(mapped)
+                    null
                 },
             )
         }
@@ -64,20 +70,20 @@ internal object TelosWirelessAdb {
         if (last in 1..65535) {
             for (host in hosts) {
                 val ok = runOn(host, last)
-                if (ok?.isSuccess == true) return@withContext ok
+                if (ok != null) return@withContext ok
             }
         }
         for (port in classicTcpPorts()) {
             for (host in hosts) {
                 val ok = runOn(host, port)
-                if (ok?.isSuccess == true) return@withContext ok
+                if (ok != null) return@withContext ok
             }
         }
 
         repeat(3) { round ->
-            val endpoint = discoverMdns(context, failedPorts) ?: return@repeat
+            val endpoint = discoverMdns(context, failedEndpoints) ?: return@repeat
             val ok = runOn(endpoint.first, endpoint.second)
-            if (ok?.isSuccess == true) return@withContext ok
+            if (ok != null) return@withContext ok
             delay(400L * (round + 1))
         }
 
@@ -151,12 +157,12 @@ internal object TelosWirelessAdb {
     }
 
     @RequiresApi(30)
-    private suspend fun discoverMdns(context: Context, exclude: Set<Int>): Pair<String, Int>? {
+    private suspend fun discoverMdns(context: Context, exclude: Set<Pair<String, Int>>): Pair<String, Int>? {
         return withTimeoutOrNull(15_000L) {
             suspendCancellableCoroutine { cont ->
                 lateinit var discovery: TelosAdbPairingDiscovery
                 discovery = TelosAdbPairingDiscovery(context, "_adb-tls-connect._tcp") { host, port ->
-                    if (port in exclude) return@TelosAdbPairingDiscovery
+                    if ((host to port) in exclude) return@TelosAdbPairingDiscovery
                     if (cont.isActive) {
                         discovery.stop()
                         cont.resume(host to port)
