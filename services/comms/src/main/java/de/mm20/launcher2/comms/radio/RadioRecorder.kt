@@ -38,7 +38,7 @@ data class RadioRecording(
 /**
  * Records the raw bytes of a station's stream through a second connection (the player keeps its own).
  * The bytes go to app-private storage while recording; when it ends they are moved to Music/Telos Radio.
- * Lives in the app process like [RadioSleepTimer]; [RadioRecordingService] shows the notification.
+ * Lives in the app process; [RadioRecordingService] shows the notification.
  */
 object RadioRecorder {
 

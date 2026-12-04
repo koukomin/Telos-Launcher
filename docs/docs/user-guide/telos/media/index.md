@@ -273,3 +273,9 @@ The headset firmware decides what its double tap sends to Android. If it sends
 Next Track, Android treats it as a skip. Telos uses the sessions that are still
 available, so a closed stream or a session in a different player process may
 need to be reopened from Media.
+
+## Sleep timer
+
+Open the Media source menu and choose **Sleep timer**. Pick 15, 30, 45 or 60 minutes, or choose the end of the current track or episode when Media knows its duration. During the final 20 seconds the player fades down. Telos pauses playback and restores the normal player volume. The Media countdown opens the timer controls. The timer notification can cancel the timer or add ten minutes.
+
+Enable **Stop background streams and release resources** to stop the active stream after the fade. This can close a playing torrent. The shared timer covers Music, Radio, YouTube Music, TV and the built-in Video and Stremio players in the main Telos process. The optional isolated video process retains its own pause timer.

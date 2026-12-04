@@ -420,6 +420,10 @@ private fun HubToolbar(
     blurRadius: Int,
 ) {
     var menu by remember { mutableStateOf(false) }
+    val sleepTimer: de.mm20.launcher2.comms.media.MediaSleepTimerManager = koinInject()
+    val sleepState by sleepTimer.state.collectAsStateWithLifecycle()
+    var sleepDialog by rememberSaveable { mutableStateOf(false) }
+    if (sleepDialog) MediaSleepTimerDialog { sleepDialog = false }
     var headsetSettings by rememberSaveable { mutableStateOf(false) }
     if (headsetSettings) HeadsetSettingsDialog { headsetSettings = false }
     val t = MaterialTheme.transparency
@@ -430,12 +434,25 @@ private fun HubToolbar(
             status = stringResource(current.groupLabel),
             onBack = onBack,
             onOpenSources = { menu = true },
-            actions = actions,
+            actions = {
+                sleepState?.let { timer ->
+                    androidx.compose.material3.TextButton(onClick = { sleepDialog = true }) {
+                        de.mm20.launcher2.ui.component.TelosDotMatrixText(
+                            de.mm20.launcher2.comms.media.formatSleepTimer(timer.remainingMs),
+                        )
+                    }
+                }
+                actions()
+            },
             sourceMenu = {
                 androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     androidx.compose.material3.DropdownMenuItem(
                         text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
                         onClick = { menu = false; headsetSettings = true },
+                    )
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.hc_sleep_timer)) },
+                        onClick = { menu = false; sleepDialog = true },
                     )
                     available.forEach { source ->
                         androidx.compose.material3.DropdownMenuItem(

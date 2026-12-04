@@ -14,7 +14,7 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import de.mm20.launcher2.comms.media.MusicLibrary
 import de.mm20.launcher2.comms.media.MusicPlayerService
-import de.mm20.launcher2.comms.media.MusicSleepTimer
+import de.mm20.launcher2.comms.media.MediaSleepTimerManager
 import de.mm20.launcher2.comms.media.MusicTrack
 import de.mm20.launcher2.comms.media.TagEditor
 import de.mm20.launcher2.ui.R
@@ -69,9 +69,12 @@ class MusicViewModel : ViewModel() {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
 
-    val sleepEndsAt: StateFlow<Long> = MusicSleepTimer.endsAt
+    private val sleepTimer by lazy {
+        org.koin.core.context.GlobalContext.get().get<MediaSleepTimerManager>()
+    }
+    val sleepEndsAt: StateFlow<Long> = sleepTimer.endsAt
 
-    fun setSleepTimer(minutes: Int) = MusicSleepTimer.start(minutes)
+    fun setSleepTimer(minutes: Int) = if (minutes > 0) sleepTimer.start(minutes) else sleepTimer.cancel()
 
     fun consumeMessage() {
         _message.value = null

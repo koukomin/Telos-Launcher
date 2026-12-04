@@ -63,6 +63,10 @@ class TvPlaybackService : MediaSessionService(), KoinComponent {
         }
     }
 
+    private val sleepTimer by lazy {
+        org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.comms.media.MediaSleepTimerManager>()
+    }
+
     override fun onCreate() {
         super.onCreate()
         setMediaNotificationProvider(
@@ -114,11 +118,13 @@ class TvPlaybackService : MediaSessionService(), KoinComponent {
             return
         }
         session = s
+        sleepTimer.attach(p, controller::stop)
         de.mm20.launcher2.comms.media.HeadsetPlayback.register(s, de.mm20.launcher2.comms.media.HeadsetPlayback.Source.Tv)
         runCatching { addSession(s) }
     }
 
     private fun releaseSession() {
+        wrapped?.let(sleepTimer::detach)
         session?.let {
             de.mm20.launcher2.comms.media.HeadsetPlayback.unregister(it)
             removeSession(it)

@@ -189,6 +189,7 @@ internal fun PlaybackMenu(
     onSpeed: (Float) -> Unit,
     sleepMinutes: Int,
     onSleep: (Int) -> Unit,
+    onUnifiedSleep: (() -> Unit)? = null,
     subDelayMs: Long,
     onSubDelay: (Long) -> Unit,
     hasExternalSub: Boolean,
@@ -401,10 +402,14 @@ internal fun PlaybackMenu(
                         player.repeatMode = if (it) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                     })
                 }
-                Text(stringResource(I18nR.string.hc_sleep_timer), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp)) {
-                    listOf(0, 15, 30, 60).forEach { m ->
-                        FilterChip(selected = sleepMinutes == m, onClick = { onSleep(m) }, label = { Text(if (m == 0) stringResource(I18nR.string.hc_off) else stringResource(I18nR.string.au_video_minutes, m)) })
+                if (onUnifiedSleep != null) {
+                    TextButton(onClick = onUnifiedSleep) { Text(stringResource(I18nR.string.hc_sleep_timer)) }
+                } else {
+                    Text(stringResource(I18nR.string.hc_sleep_timer), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp)) {
+                        listOf(0, 15, 30, 60).forEach { m ->
+                            FilterChip(selected = sleepMinutes == m, onClick = { onSleep(m) }, label = { Text(if (m == 0) stringResource(I18nR.string.hc_off) else stringResource(I18nR.string.au_video_minutes, m)) })
+                        }
                     }
                 }
             }

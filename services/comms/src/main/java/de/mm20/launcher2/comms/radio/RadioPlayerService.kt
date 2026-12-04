@@ -54,6 +54,10 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
         } else if (player?.isPlaying != true && player?.playWhenReady != true) pauseAllPlayersAndStopSelf()
     }
 
+    private val sleepTimer by lazy {
+        org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.comms.media.MediaSleepTimerManager>()
+    }
+
     override fun onCreate() {
         super.onCreate()
         setMediaNotificationProvider(androidx.media3.session.DefaultMediaNotificationProvider.Builder(this)
@@ -143,7 +147,10 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
             )
         )
         scrobbler = de.mm20.launcher2.comms.scrobble.RadioScrobbleTracker(this, exo).also { it.attach() }
-        RadioSleepTimer.onExpire = { player?.pause() }
+        sleepTimer.attach(exo) {
+            reconnector?.cancel()
+            exo.stop()
+        }
         handler.postDelayed(idleStop, IDLE_STOP_MS)
 
         mediaSession = MediaSession.Builder(this, stationSwitchingPlayer(exo))
@@ -271,6 +278,7 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
     }
 
     override fun onDestroy() {
+        player?.let(sleepTimer::detach)
         mediaSession?.let(de.mm20.launcher2.comms.media.HeadsetPlayback::unregister)
         PlaybackCoordinator.unregister(PlaybackCoordinator.KIND_RADIO)
         handler.removeCallbacks(idleStop)
@@ -281,7 +289,7 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
         _waiting.value = false
         scrobbler?.release()
         scrobbler = null
-        RadioSleepTimer.onExpire = null
+
         scope.cancel()
         mediaSession?.run {
             val audioSessionId = (player as? ExoPlayer)?.audioSessionId ?: -1

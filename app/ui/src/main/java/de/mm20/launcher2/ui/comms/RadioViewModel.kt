@@ -19,7 +19,7 @@ import com.google.common.util.concurrent.MoreExecutors
 import de.mm20.launcher2.comms.model.RadioStation
 import de.mm20.launcher2.comms.radio.RadioPlayerService
 import de.mm20.launcher2.comms.radio.RadioRecorder
-import de.mm20.launcher2.comms.radio.RadioSleepTimer
+import de.mm20.launcher2.comms.media.MediaSleepTimerManager
 import de.mm20.launcher2.comms.radio.StreamResolver
 import de.mm20.launcher2.comms.repository.RadioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,7 +63,8 @@ class RadioViewModel : ViewModel(), KoinComponent {
     /** String resource of the current playback error, or null */
     val error: StateFlow<Int?> = _error
 
-    val sleepEndsAt: StateFlow<Long> = RadioSleepTimer.endsAt
+    private val sleepTimer: MediaSleepTimerManager by inject()
+    val sleepEndsAt: StateFlow<Long> = sleepTimer.endsAt
 
     val recordingState: StateFlow<RadioRecorder.State> = RadioRecorder.state
 
@@ -211,12 +212,11 @@ class RadioViewModel : ViewModel(), KoinComponent {
         _playWhenReady.value = false
         _isLoading.value = false
         _stationId.value = ""
-        RadioSleepTimer.cancel()
     }
 
-    fun setSleepTimer(minutes: Int) = RadioSleepTimer.start(minutes)
+    fun setSleepTimer(minutes: Int) = sleepTimer.start(minutes)
 
-    fun cancelSleepTimer() = RadioSleepTimer.cancel()
+    fun cancelSleepTimer() = sleepTimer.cancel()
 
     fun playStation(station: RadioStation) {
         currentStation = station

@@ -31,6 +31,10 @@ class MusicPlayerService : MediaSessionService() {
         } else if (p?.isPlaying != true && p?.playWhenReady != true) pauseAllPlayersAndStopSelf()
     }
 
+    private val sleepTimer by lazy {
+        org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.comms.media.MediaSleepTimerManager>()
+    }
+
     override fun onCreate() {
         super.onCreate()
         setMediaNotificationProvider(androidx.media3.session.DefaultMediaNotificationProvider.Builder(this)
@@ -88,6 +92,7 @@ class MusicPlayerService : MediaSessionService() {
             )
         )
         handler.postDelayed(idleStop, IDLE_STOP_MS)
+        sleepTimer.attach(player)
         mediaSession = MediaSession.Builder(this, player)
             .setId("telos_music") // Media3 throws "Session ID must be unique" when radio (default id) is alive in the same process
             .setCallback(de.mm20.launcher2.comms.media.HeadsetPlayback.callback(this))
@@ -95,7 +100,6 @@ class MusicPlayerService : MediaSessionService() {
             .setSessionActivity(MediaPlaybackNotifications.open(this, "music", MediaPlaybackNotifications.MUSIC))
             .build()
         mediaSession?.let { de.mm20.launcher2.comms.media.HeadsetPlayback.register(it, de.mm20.launcher2.comms.media.HeadsetPlayback.Source.Music) }
-        MusicSleepTimer.onExpire = { player.pause() }
         scrobbler = runCatching { de.mm20.launcher2.comms.scrobble.ScrobbleTracker(this, player).also { it.attach() } }.getOrNull()
     }
 
@@ -166,14 +170,13 @@ class MusicPlayerService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        mediaSession?.player?.let(sleepTimer::detach)
         mediaSession?.let(de.mm20.launcher2.comms.media.HeadsetPlayback::unregister)
         PlaybackCoordinator.unregister(PlaybackCoordinator.KIND_MUSIC)
         mediaSession?.player?.let { saveState(it) }
         handler.removeCallbacks(idleStop)
         scrobbler?.release()
         scrobbler = null
-        MusicSleepTimer.onExpire = null
-        MusicSleepTimer.cancel() // no timer without a player to stop
         mediaSession?.run {
             MediaAudioFx.detachFromSession((player as? ExoPlayer)?.audioSessionId ?: -1); player.release()
             release()

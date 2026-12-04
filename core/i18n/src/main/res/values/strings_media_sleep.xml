@@ -1,0 +1,4 @@
+<resources>
+    <string name="media_sleep_end_item">End of current track or episode</string>
+    <string name="media_sleep_release">Stop background streams and release resources</string>
+</resources>

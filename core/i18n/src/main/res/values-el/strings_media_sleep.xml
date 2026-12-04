@@ -1,0 +1,4 @@
+<resources>
+    <string name="media_sleep_end_item">Στο τέλος του τρέχοντος κομματιού ή επεισοδίου</string>
+    <string name="media_sleep_release">Διακοπή ροών στο παρασκήνιο και αποδέσμευση πόρων</string>
+</resources>

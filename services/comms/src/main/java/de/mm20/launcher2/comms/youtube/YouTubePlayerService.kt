@@ -35,6 +35,10 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
     private var session: MediaSession? = null
     private val handler = Handler(Looper.getMainLooper())
     private val idleStop = Runnable { if (session?.player?.playWhenReady != true) pauseAllPlayersAndStopSelf() }
+    private val sleepTimer by lazy {
+        org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.comms.media.MediaSleepTimerManager>()
+    }
+
     override fun onCreate() {
         super.onCreate()
         setMediaNotificationProvider(androidx.media3.session.DefaultMediaNotificationProvider.Builder(this)
@@ -106,6 +110,7 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
         val open = Intent().setClassName(packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
             .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_MEDIA)
             .putExtra(SettingsDeepLinkContract.EXTRA_MEDIA_SPACE, "youtube")
+        sleepTimer.attach(player)
         session = MediaSession.Builder(this, player).setId("telos_youtube")
             .setCallback(de.mm20.launcher2.comms.media.HeadsetPlayback.callback(this))
             .setBitmapLoader(de.mm20.launcher2.comms.media.AlbumArtBitmapLoader(this))
@@ -123,6 +128,7 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
     }
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
     override fun onDestroy() {
+        session?.player?.let(sleepTimer::detach)
         session?.let(de.mm20.launcher2.comms.media.HeadsetPlayback::unregister)
         playbackScope.cancel()
         handler.removeCallbacksAndMessages(null)

@@ -404,6 +404,10 @@ private fun PlayerContent(
     var percentResumeApplied by remember(player) { mutableStateOf(false) }
     val continuationScope = rememberCoroutineScope()
     var continuationRequested by remember(player) { mutableStateOf(false) }
+    val sleepTimer = remember {
+        org.koin.core.context.GlobalContext.getOrNull()
+            ?.getOrNull<de.mm20.launcher2.comms.media.MediaSleepTimerManager>()
+    }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -425,7 +429,7 @@ private fun PlayerContent(
                 if (playbackState == Player.STATE_ENDED) {
                     saveProgress(ended = true)
                     scrobble("stop", finished = true)
-                    if (stremio && playbackRuntime?.first?.autoNextEpisode == true && !continuationRequested && networkGate.allowed.value) {
+                    if (sleepTimer?.isEndingTrack(player) != true && stremio && playbackRuntime?.first?.autoNextEpisode == true && !continuationRequested && networkGate.allowed.value) {
                         continuationRequested = true
                         continuationScope.launch {
                             val activity = context.findActivity() ?: return@launch
@@ -456,7 +460,13 @@ private fun PlayerContent(
             }
         }
         player.addListener(listener)
+        sleepTimer?.attach(player) {
+            reconnector?.cancel()
+            player.stop()
+            if (isTorrent) onClose()
+        }
         onDispose {
+            sleepTimer?.detach(player)
             saveProgress()
             scrobble("stop")
             player.removeListener(listener)
@@ -687,13 +697,17 @@ private fun PlayerContent(
         return if (h > 0) String.format("%d:%02d:%02d", h, m, s) else String.format("%02d:%02d", m, s)
     }
     var sleepMinutes by remember { mutableStateOf(0) }
+    var showSleepTimer by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     LaunchedEffect(sleepMinutes) {
-        if (sleepMinutes > 0) {
+        if (sleepTimer == null && sleepMinutes > 0) {
             delay(sleepMinutes * 60_000L)
             player.pause()
             sleepMinutes = 0
         }
+    }
+    if (showSleepTimer) {
+        de.mm20.launcher2.ui.media.hub.MediaSleepTimerDialog { showSleepTimer = false }
     }
     if (showMenu) {
         PlaybackMenu(
@@ -703,6 +717,12 @@ private fun PlayerContent(
             onSpeed = { speed = it; player.setPlaybackSpeed(it) },
             sleepMinutes = sleepMinutes,
             onSleep = { sleepMinutes = it },
+            onUnifiedSleep = sleepTimer?.let {
+                {
+                    showMenu = false
+                    showSleepTimer = true
+                }
+            },
             subDelayMs = subDelay,
             onSubDelay = { changeDelay(it) },
             hasExternalSub = subFile != null,
