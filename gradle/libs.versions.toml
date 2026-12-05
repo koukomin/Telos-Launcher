@@ -76,7 +76,7 @@ shizuku = "13.1.5"
 hidden-refine = "4.4.0"
 dhizuku = "2.8.0"
 
-sqlcipher = "4.20.0"
+sqlcipher = "4.21.0"
 taglib = "1.0.6"
 libtorrent4j = "2.1.0-39"
 youtubedl = "0.18.1"
@@ -253,5 +253,5 @@ kotlin-plugin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.re
 dokka = { id = "org.jetbrains.dokka", version = "2.3.0" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-jetbrains-compose = { id = "org.jetbrains.compose", version = "1.12.2" }
+jetbrains-compose = { id = "org.jetbrains.compose", version = "1.13.0" }
 hidden-refine = { id = "dev.rikka.tools.refine", version.ref = "hidden-refine" }
