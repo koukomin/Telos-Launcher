@@ -1186,4 +1186,13 @@
     <string name="fit_nutrition_hud">Daily Nutrition HUD</string>
     <string name="fit_predicted_period">Predicted next period: in %1$d days</string>
     <string name="fit_phase">Phase: %1$s</string>
+    <string name="fit_cycle_tracker">Cycle Tracker 🌸</string>
+    <string name="fit_cycle_tracker_summary">Track menstrual cycle, fertility window and predictions</string>
+    <string name="fit_cycle_phase">Cycle Phase</string>
+    <string name="fit_cycle_day">Day %1$d of %2$d</string>
+    <string name="fit_log_period">Log Period Start Today</string>
+    <string name="fit_hydration_tracker">Hydration Tracker 💧</string>
+    <string name="fit_bmi_title">Body Mass Index (BMI)</string>
+    <string name="fit_medication_title">Medications &amp; Supplements 💊</string>
+    <string name="fit_hardware_sensor_active">SENSORS ACTIVE 👟</string>
 </resources>
