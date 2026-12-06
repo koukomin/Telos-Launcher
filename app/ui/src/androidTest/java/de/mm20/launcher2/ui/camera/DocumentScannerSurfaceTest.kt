@@ -49,7 +49,16 @@ class DocumentScannerSurfaceTest {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density,2f)) {
                     MaterialTheme(colorScheme = if(light.value) lightColorScheme() else darkColorScheme()) {
-                        DocumentScannerDialog(vm, {}, { captures++ }, Modifier.requiredSize(if(wide.value) 720.dp else 320.dp, if(wide.value) 420.dp else 720.dp).testTag("scanner-dialog"))
+                        DocumentScannerDialog(
+                            vm = vm,
+                            onDismiss = {},
+                            onCapture = { captures++ },
+                            onRetake = {},
+                            modifier = Modifier.requiredSize(
+                                if (wide.value) 720.dp else 320.dp,
+                                if (wide.value) 420.dp else 720.dp,
+                            ).testTag("scanner-dialog"),
+                        )
                     }
                 }
             }

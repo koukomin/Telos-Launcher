@@ -36,6 +36,9 @@ class KeyboardTouchTest {
                             onToggleIncognito = {},
                             onSwitchLanguage = {},
                             onPasteText = { typed.append(it) },
+                            onPasteClipboardItem = {},
+                            onStartVoiceTyping = {},
+                            onTextEditingAction = {},
                             onVibrate = {},
                         )
                     }
