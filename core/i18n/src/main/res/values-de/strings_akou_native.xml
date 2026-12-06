@@ -25,4 +25,8 @@
     
     
 
+    <string name="akou_listening_now">Hört gerade zu</string>
+    <string name="akou_tap_listen">Mikrofon antippen, um zuzuhören</string>
+    <string name="akou_clear_history">Verlauf löschen</string>
+    <string name="akou_delete_entry">Aus Verlauf entfernen</string>
 </resources>

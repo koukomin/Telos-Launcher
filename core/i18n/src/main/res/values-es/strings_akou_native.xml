@@ -25,4 +25,8 @@
     
     
 
+    <string name="akou_listening_now">Escuchando ahora</string>
+    <string name="akou_tap_listen">Toca el micrófono para escuchar</string>
+    <string name="akou_clear_history">Borrar historial</string>
+    <string name="akou_delete_entry">Quitar del historial</string>
 </resources>
