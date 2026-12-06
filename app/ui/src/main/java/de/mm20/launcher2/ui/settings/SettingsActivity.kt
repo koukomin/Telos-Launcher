@@ -875,7 +875,7 @@ open class SettingsActivity : BaseActivity() {
 
     /** A redirect-only root must not remain as a blank Settings card with a replayable base intent. */
     private fun finishRedirectHost() {
-        if (isTaskRoot) finishAndRemoveTask() else finish()
+        finish()
     }
 
     /** Keep every existing entry point (drawer, notifications, shares) on the same app task. */
