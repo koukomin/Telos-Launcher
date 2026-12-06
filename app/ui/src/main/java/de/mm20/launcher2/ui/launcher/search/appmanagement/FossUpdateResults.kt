@@ -36,7 +36,7 @@ fun LazyListScope.FossUpdateResults(
         )
     }
 
-    items(updates.size, key = { "foss_update_${updates[it].key}" }) { index ->
+    items(updates.size, key = { "foss_update_${updates[it].key}_$it" }) { index ->
         val app = updates[index]
         val context = LocalContext.current
         LauncherCard(

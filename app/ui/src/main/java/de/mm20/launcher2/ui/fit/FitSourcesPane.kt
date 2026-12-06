@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +70,7 @@ internal fun FitSourcesPane(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        items(FitHealthHub.vendors, key = { "${it.packageName}_${it.id}" }) { vendor ->
+        itemsIndexed(FitHealthHub.vendors, key = { index, vendor -> "${vendor.packageName}_${vendor.id}_$index" }) { _, vendor ->
             val installed = FitHealthHub.isInstalled(context, vendor.packageName)
             val title = stringResource(
                 when (vendor.id) {

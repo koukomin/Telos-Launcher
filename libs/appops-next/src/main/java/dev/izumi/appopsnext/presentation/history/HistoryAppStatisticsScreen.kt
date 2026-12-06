@@ -168,7 +168,7 @@ fun HistoryAppStatisticsScreen(
             } else {
                 itemsIndexed(
                     items = sortedSummaries,
-                    key = { _, summary -> summary.app.packageName },
+                    key = { index, summary -> "${summary.app.packageName}_$index" },
                 ) { index, summary ->
                     HistoryAppStatisticsItem(
                         summary = summary,

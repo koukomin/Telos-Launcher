@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,7 +93,7 @@ fun FilesAppManagerDialog(onDismiss: () -> Unit) {
                 if (loading || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (failed) Text(stringResource(I18nR.string.hc_export_failed), color = MaterialTheme.colorScheme.error)
             }
-            items(shown, key = { "${it.packageName}_${it.label}" }) { app ->
+            itemsIndexed(shown, key = { index, app -> "${app.packageName}_${app.label}_$index" }) { _, app ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                         Text(app.label, maxLines = 2, overflow = TextOverflow.Ellipsis)

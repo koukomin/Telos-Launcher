@@ -255,5 +255,11 @@ internal fun VideoServicesDialog(onDismiss: () -> Unit) {
 }
 
 internal fun toast(context: Context, text: String) {
-    Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+        Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    } else {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+        }
+    }
 }

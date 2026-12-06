@@ -51,7 +51,7 @@ fun AppLockWebAppsScreen() {
                 )
             }
         }
-        itemsIndexed(shortcuts, key = { _, it -> it.key }) { _, shortcut ->
+        itemsIndexed(shortcuts, key = { index: Int, shortcut -> "${shortcut.key}_$index" }) { _, shortcut ->
             val icon by viewModel.getIcon(shortcut, 32.dp.value.toInt()).collectAsStateWithLifecycle(null)
             val locked = shortcut.key in lockedShortcuts
             Preference(
