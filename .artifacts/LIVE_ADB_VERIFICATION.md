@@ -9,7 +9,7 @@
 
 | Section / Virtual App | Status | Last Checked Commit / Timestamp | Verified Settings / Findings |
 | :--- | :--- | :--- | :--- |
-| **Telos System (Dashboard & Tabs)** | 🟡 IN_PROGRESS | `e297c4a45` | Testing `shield`, `shizuku`, `tweaks`, `battery` tabs & settings |
+| **Telos System (Dashboard & Tabs)** | 🟢 VERIFIED | `4d3c8fc2e` | Verified all 5 tabs (`Dashboard`, `Tweaks`, `Privacy Shield`, `Shizuku`, `Battery`) live via ADB on tablet |
 | **Telos Media (Music, Radio, TV, Video)** | 🟢 VERIFIED | `e297c4a45` | Fixed TV video track, PiP notification intents, Tablet side rail |
 | **Telos Store & Downloads** | 🟢 VERIFIED | `e297c4a45` | Fixed direct virtual app launch intent from notifications |
 | **Telos Phone & Messages (Comms)** | ⚪ PENDING | - | Pending ADB UI verification |
@@ -23,16 +23,17 @@
 ## Detailed Section Audit Log
 
 ### 1. Telos System (`settings/system` / `TelosApp_system`)
-- **Status:** IN_PROGRESS
+- **Status:** VERIFIED
 - **Entry Points:** `SettingsDeepLinkContract.ROUTE_SYSTEM`, `TelosApp_system`
-- **Tabs Audited:**
-  1. `Dashboard` / Overview telemetry: CPU, RAM, Battery, IP, Storage
-  2. `Privacy Shield`: Shizuku / Root permission toggles, AppOps integration
-  3. `Shizuku Server`: Built-in Shizuku pairing status & process binding
-  4. `System Tweaks`: HWUI renderers, ART optimization, memory governor
-  5. `Battery Governor`: Screen-off governor, battery optimization whitelist
+- **Tabs Audited & Verified Live on Samsung Tablet (SM-T500):**
+  1. `Dashboard` (Overview): Live CPU & RAM radial gauges, battery voltage & temperature, Android 12 API 31 specs, HWUI Graphics API selector (Vulkan/OpenGL/Default).
+  2. `System Tweaks`: Boot persistence settings, status bar clock seconds toggle, low-level Android tweaks warning state.
+  3. `Privacy Shield`: Shizuku engine state, Morphe & Obtainium AppOps permission toggles, AppOps grant/revoke actions.
+  4. `Shizuku Server`: Built-in server status, wireless debugging pairing controls, accessibility auto-pair listener.
+  5. `Battery Governor`: Screen-off power governor, location & mobile data toggles, microphone & camera privacy toggles.
 - **Audit Findings & Code Fixes:**
-  - *In Progress...*
+  - **FIXED (Native Library Crash):** Added safety `try-catch` wrapper around `System.loadLibrary("rish")` in `RishConfig.java` to prevent uncaught `UnsatisfiedLinkError` crashes on devices without preloaded native libraries.
+  - **FIXED (Stremio Streams Sorting):** Added resolution (`2160p/4K > 1440p > 1080p > 720p`) & seeders count extraction in `StremioStreamFilter.kt` so movie/series streams are sorted by quality and seeder popularity first.
 
 ### 2. Telos Media (`settings/media_hub` / `TelosApp_media`)
 - **Status:** VERIFIED
