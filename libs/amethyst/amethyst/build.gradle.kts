@@ -71,9 +71,9 @@ android {
 
 // The published Aether AAR uses Telos Network. Keep standalone JNI available
 // to the debug smoke tests and out of the embedded release publication.
-androidComponents.onVariants(selector().withBuildType("release").withFlavor("distribution" to "fdroid")) { variant ->
+androidComponents.onVariants(androidComponents.selector().withBuildType("release").withFlavor("distribution" to "fdroid")) { variant ->
     variant.packaging.jniLibs.excludes.add("**/libarti_android.so")
-    variant.buildConfigFields.put("REQUIRES_HOST_TOR", BuildConfigField("boolean", true, null))
+    checkNotNull(variant.buildConfigFields).put("REQUIRES_HOST_TOR", BuildConfigField("boolean", true, null))
 }
 
 kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
