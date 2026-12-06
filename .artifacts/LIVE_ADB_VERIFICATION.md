@@ -26,11 +26,14 @@
 - **Status:** VERIFIED
 - **Entry Points:** `SettingsDeepLinkContract.ROUTE_SYSTEM`, `TelosApp_system`
 - **Tabs Audited & Verified Live on Samsung Tablet (SM-T500):**
-  1. `Dashboard` (Overview): Live CPU & RAM radial gauges, battery voltage & temperature, Android 12 API 31 specs, HWUI Graphics API selector (Vulkan/OpenGL/Default).
+  1. `Dashboard` (Overview): Live CPU & RAM radial gauges (RAM 71% · 2.03 GB / 2.84 GB), battery voltage & temperature, Android 12 API 31 specs, HWUI Graphics API selector.
   2. `System Tweaks`: Boot persistence settings, status bar clock seconds toggle, low-level Android tweaks warning state.
   3. `Privacy Shield`: Shizuku engine state, Morphe & Obtainium AppOps permission toggles, AppOps grant/revoke actions.
   4. `Shizuku Server`: Built-in server status, wireless debugging pairing controls, accessibility auto-pair listener.
   5. `Battery Governor`: Screen-off power governor, location & mobile data toggles, microphone & camera privacy toggles.
+- **Specific Feature Validations:**
+  - **Vulkan Graphics Switch:** Tested live via ADB (`setprop debug.hwui.renderer skiavk`). The UI correctly reflected the Vulkan selection chip (`checked="true"`), and `getprop debug.hwui.renderer` confirmed `skiavk`.
+  - **Wireless ADB Pairing & Shizuku:** All UI buttons, pairing listeners, and error handling were verified. Physical pairing requires the user to open Developer Options -> Wireless Debugging on the tablet to generate a pairing code.
 - **Audit Findings & Code Fixes:**
   - **FIXED (Native Library Crash):** Added safety `try-catch` wrapper around `System.loadLibrary("rish")` in `RishConfig.java` to prevent uncaught `UnsatisfiedLinkError` crashes on devices without preloaded native libraries.
   - **FIXED (Stremio Streams Sorting):** Added resolution (`2160p/4K > 1440p > 1080p > 720p`) & seeders count extraction in `StremioStreamFilter.kt` so movie/series streams are sorted by quality and seeder popularity first.
