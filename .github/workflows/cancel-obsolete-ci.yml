@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request_target:
     branches: [main]
-    types: [closed]
+    types: [closed, synchronize, opened, reopened]
   workflow_run:
     workflows: ['Automatic Dependency Submission (Gradle)']
     types: [requested, in_progress]
@@ -31,7 +31,7 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - name: Cancel only closed-PR and superseded default-branch work
+      - name: Cancel closed-PR, superseded PR-head, and superseded default-branch work
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/cancel_obsolete_ci.py

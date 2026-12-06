@@ -12,6 +12,10 @@ permissions:
   # download-artifact needs actions:read to list/fetch artifacts from this run
   actions: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   runtime-smoke:
     runs-on: ubuntu-latest
