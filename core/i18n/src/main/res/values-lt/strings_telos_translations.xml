@@ -1677,4 +1677,22 @@
     <string name="backup_group_system_data_summary">SMS, skambučių žurnalai, „Wi-Fi“ tinklai</string>
     <string name="backup_group_virtual_apps">„Telos“ virtualios programos</string>
     <string name="backup_group_virtual_apps_summary">Nustatymai „Telos Sync“, „Viewer“, Skaičiuotuvui ir kt.</string>
+    <string name="tor_tile_label">Tor įgaliotasis serveris</string>
+    <string name="freeze_now_tile_label">Užšaldyti dabar</string>
+    <string name="freeze_tile_thawed_count">%1$d atitirpinta</string>
+    <string name="freeze_tile_all_frozen">Visos programos užšaldytos</string>
+    <string name="context_profile_override_freeze_sweep">Automatiškai užšaldyti kandidatines programas</string>
+    <string name="context_profile_override_freeze_sweep_summary">Atlikti momentinį kandidatinių programų užšaldymą fone įeinant į šį profilį arba išeinant iš jo</string>
+    <string name="context_profile_override_tor">Tor įgaliotasis serveris</string>
+    <string name="context_profile_override_tor_on">Įjungti Tor</string>
+    <string name="context_profile_override_tor_off">Išjungti Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Paleisti tinklo VPN</string>
+    <string name="context_profile_override_vpn_off">Sustabdyti tinklo VPN</string>
+    <string name="context_profile_override_private_dns">Privatus DNS</string>
+    <string name="context_profile_override_private_dns_off">Išjungta</string>
+    <string name="context_profile_override_private_dns_automatic">Automatinis</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Išskleisti nukreipimą</string>
 </resources>

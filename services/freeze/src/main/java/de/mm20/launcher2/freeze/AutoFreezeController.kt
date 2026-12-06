@@ -60,6 +60,7 @@ class AutoFreezeController internal constructor(
     private val apps: AppDirectory,
     private val networkEngine: NetworkEngine,
     private val usageStatsProvider: AppUsageStatsProvider,
+    private val contextProfileManager: de.mm20.launcher2.contextprofiles.ContextProfileManager,
 ) {
     private val networkIsolation = FreezeNetworkIsolation(context, firewall, apps, networkEngine)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -136,6 +137,21 @@ class AutoFreezeController internal constructor(
 
     init {
         freezeManager.onUserUnfreeze = { pkg -> scope.launch { onUserOpenedApp(pkg) } }
+        scope.launch {
+            var lastProfileId: String? = null
+            var lastSweep = false
+            contextProfileManager.activeProfile.collect { profile ->
+                val idChanged = profile?.id != lastProfileId
+                val shouldSweep = profile?.autoFreezeSweep == true || (idChanged && lastSweep)
+                lastProfileId = profile?.id
+                lastSweep = profile?.autoFreezeSweep == true
+                if (idChanged && shouldSweep) {
+                    runCatching {
+                        freezeCandidates()
+                    }
+                }
+            }
+        }
         ContextCompat.registerReceiver(context, packageReceiver,
             IntentFilter().apply {
                 addAction(Intent.ACTION_PACKAGE_CHANGED)

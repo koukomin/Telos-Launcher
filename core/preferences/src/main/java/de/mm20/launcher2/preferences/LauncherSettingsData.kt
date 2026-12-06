@@ -78,6 +78,7 @@ data class LauncherSettingsData internal constructor(
     val tweaks: TweaksGroup = TweaksGroup(),
     val battery: BatteryGroup = BatteryGroup(),
     val comms: CommsGroup = CommsGroup(),
+    val linkRouter: LinkRouterGroup = LinkRouterGroup(),
 ) {
     constructor(
         context: Context,
@@ -834,6 +835,14 @@ data class ContextProfilesGroup(
     val contextProfiles: List<ContextProfile> = emptyList(),
     /** If set, this profile is force-active regardless of trigger evaluation. */
     val contextProfileManualOverrideId: String? = null,
+)
+
+@Serializable
+data class LinkRouterGroup(
+    val linkRouterEnabled: Boolean = false,
+    val defaultBrowserPackage: String? = null,
+    val knownBrowserPackages: Set<String> = emptySet(),
+    val stripTrackingParams: Boolean = true,
 )
 
 @Serializable

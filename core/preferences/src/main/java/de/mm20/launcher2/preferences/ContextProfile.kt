@@ -16,6 +16,8 @@ data class ContextProfile(
     val trigger: ContextProfileTrigger = ContextProfileTrigger.Manual,
     val gestureOverrides: ContextProfileGestureOverrides = ContextProfileGestureOverrides(),
     val freezeProfileOverride: FreezeProfile? = null,
+    /** Whether to run an immediate background auto-freeze sweep when entering/leaving this profile. */
+    val autoFreezeSweep: Boolean = false,
     val widgetScreenTargetOverride: WidgetScreenTarget? = null,
     /** While active: `true` forces Do Not Disturb on, `false` forces it off, `null` doesn't override it. */
     val doNotDisturbOverride: Boolean? = null,
@@ -23,6 +25,12 @@ data class ContextProfile(
     val brightnessOverride: Int? = null,
     /** Key of a searchable (usually an app) to launch once whenever this profile becomes active. */
     val launchAppOverride: String? = null,
+    /** While active: `true` enables Tor, `false` disables Tor, `null` doesn't override it. */
+    val torOverride: Boolean? = null,
+    /** While active: `true` starts Telos Network VPN, `false` stops it, `null` doesn't override it. */
+    val networkVpnOverride: Boolean? = null,
+    /** While active: `"off"`, `"automatic"`, or a custom hostname (e.g. `"dns.adguard.com"`), `null` doesn't override it. */
+    val privateDnsOverride: String? = null,
 )
 
 @Serializable

@@ -89,4 +89,5 @@ val preferencesModule = module {
     factory { CommsSettings(get()) }
     factory { TweaksSettings(get()) }
     factory { BatterySettings(get()) }
+    factory { de.mm20.launcher2.preferences.ui.LinkRouterSettings(get()) }
 }

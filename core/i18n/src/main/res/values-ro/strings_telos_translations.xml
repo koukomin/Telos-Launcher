@@ -1688,4 +1688,22 @@
     <string name="backup_group_system_data_summary">SMS, istoricul apelurilor, rețele Wi-Fi</string>
     <string name="backup_group_virtual_apps">Aplicații virtuale Telos</string>
     <string name="backup_group_virtual_apps_summary">Configurații pentru Telos Sync, Viewer, Calculator etc.</string>
+    <string name="tor_tile_label">Proxy Tor</string>
+    <string name="freeze_now_tile_label">Îngheață acum</string>
+    <string name="freeze_tile_thawed_count">%1$d dezghețate</string>
+    <string name="freeze_tile_all_frozen">Toate aplicațiile sunt înghețate</string>
+    <string name="context_profile_override_freeze_sweep">Îngheață automat aplicațiile candidate</string>
+    <string name="context_profile_override_freeze_sweep_summary">Executați o înghețare imediată în fundal a aplicațiilor candidate la intrarea sau ieșirea din acest profil</string>
+    <string name="context_profile_override_tor">Proxy Tor</string>
+    <string name="context_profile_override_tor_on">Porniți Tor</string>
+    <string name="context_profile_override_tor_off">Opriți Tor</string>
+    <string name="context_profile_override_vpn">VPN Telos Network</string>
+    <string name="context_profile_override_vpn_on">Porniți VPN rețea</string>
+    <string name="context_profile_override_vpn_off">Opriți VPN rețea</string>
+    <string name="context_profile_override_private_dns">DNS privat</string>
+    <string name="context_profile_override_private_dns_off">Oprit</string>
+    <string name="context_profile_override_private_dns_automatic">Automat</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Extindeți redirecționarea</string>
 </resources>

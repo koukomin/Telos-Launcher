@@ -45,4 +45,18 @@
     <string name="weather_sound_waves">Κύματα</string>
     <string name="weather_sound_breeze">Αεράκι</string>
     <string name="weather_sound_birds">Πουλιά</string>
+    <string name="context_profile_override_freeze_sweep">Αυτόματο Πάγωμα Εφαρμογών</string>
+    <string name="context_profile_override_freeze_sweep_summary">Εκτέλεση άμεσου παγώματος υποψήφιων εφαρμογών κατά την είσοδο ή έξοδο από αυτό το προφίλ</string>
+    <string name="context_profile_override_tor">Διακομιστής Tor</string>
+    <string name="context_profile_override_tor_on">Ενεργοποίηση Tor</string>
+    <string name="context_profile_override_tor_off">Απενεργοποίηση Tor</string>
+    <string name="context_profile_override_vpn">VPN Telos Network</string>
+    <string name="context_profile_override_vpn_on">Εκκίνηση VPN</string>
+    <string name="context_profile_override_vpn_off">Διακοπή VPN</string>
+    <string name="context_profile_override_private_dns">Ιδιωτικό DNS</string>
+    <string name="context_profile_override_private_dns_off">Απενεργοποιημένο</string>
+    <string name="context_profile_override_private_dns_automatic">Αυτόματο</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Ανάπτυξη Αναδρομολόγησης</string>
 </resources>

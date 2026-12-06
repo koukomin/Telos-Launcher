@@ -1,0 +1,62 @@
+package de.mm20.launcher2.contextprofiles
+
+import de.mm20.launcher2.preferences.ContextProfile
+import de.mm20.launcher2.preferences.ContextProfileTrigger
+import de.mm20.launcher2.preferences.FreezeProfile
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ContextProfileEffectsTest {
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    @Test
+    fun `context profile backward compatibility with default network and freeze effects`() {
+        val legacyJson = """
+            {
+                "id": "work_1",
+                "name": "Work",
+                "trigger": {"type": "manual"}
+            }
+        """.trimIndent()
+
+        val decoded = json.decodeFromString<ContextProfile>(legacyJson)
+        assertEquals("work_1", decoded.id)
+        assertEquals("Work", decoded.name)
+        assertFalse(decoded.autoFreezeSweep)
+        assertNull(decoded.torOverride)
+        assertNull(decoded.networkVpnOverride)
+        assertNull(decoded.privateDnsOverride)
+        assertNull(decoded.freezeProfileOverride)
+    }
+
+    @Test
+    fun `context profile round trips freeze and network effects`() {
+        val profile = ContextProfile(
+            id = "gaming_1",
+            name = "Gaming",
+            trigger = ContextProfileTrigger.Manual,
+            freezeProfileOverride = FreezeProfile.Aggressive,
+            autoFreezeSweep = true,
+            torOverride = true,
+            networkVpnOverride = false,
+            privateDnsOverride = "automatic",
+        )
+
+        val encoded = json.encodeToString(ContextProfile.serializer(), profile)
+        val decoded = json.decodeFromString<ContextProfile>(encoded)
+
+        assertEquals(FreezeProfile.Aggressive, decoded.freezeProfileOverride)
+        assertTrue(decoded.autoFreezeSweep)
+        assertEquals(true, decoded.torOverride)
+        assertEquals(false, decoded.networkVpnOverride)
+        assertEquals("automatic", decoded.privateDnsOverride)
+    }
+}

@@ -246,6 +246,12 @@ fun SystemDashboardScreen(initialTab: String = "") {
                     onClick = { currentTab = 4 },
                     accentColor = TelosCyber.NeonOrange,
                 )
+                TelosTechPill(
+                    text = stringResource(I18nR.string.privacy_watchdog_title),
+                    isSelected = currentTab == 5,
+                    onClick = { currentTab = 5 },
+                    accentColor = TelosCyber.NeonGreen,
+                )
             }
             if (currentTab == 1) {
                 de.mm20.launcher2.ui.settings.tweaks.TweaksSettingsScreen()
@@ -257,6 +263,8 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 SystemShizukuTab()
             } else if (currentTab == 4) {
                 SystemBatteryTab()
+            } else if (currentTab == 5) {
+                SystemWatchdogTab()
             } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),

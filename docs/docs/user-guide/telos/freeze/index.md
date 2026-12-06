@@ -42,6 +42,8 @@ backend that is not finished) to
 **suspend** or **disable** apps. It can freeze apps by hand, or automatically when the screen is off, the phone idles
 or Battery Saver turns on, while it protects apps that you are using.
 
+It also provides a dedicated Android **Quick Settings tile** (**Freeze Now**) that displays the live count of thawed auto-freeze candidate apps in its subtitle and performs an on-demand freeze of all thawed candidates upon tap (guarded by device keyguard unlock).
+
 ## Requirements and permissions
 
 | Needed for | Requirement | Notes |

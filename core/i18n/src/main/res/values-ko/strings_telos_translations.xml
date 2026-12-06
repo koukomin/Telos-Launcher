@@ -1616,4 +1616,22 @@
     <string name="telos_headset_playback_summary">Android에서 헤드셋 재생 명령을 보낼 때 마지막으로 허용된 Telos 세션을 재개합니다.</string>
     <string name="telos_headset_playback_enable">헤드셋 재생을 Telos Media로 라우팅</string>
     <string name="telos_headset_playback_save_failed">헤드셋 설정을 저장할 수 없습니다.</string>
+    <string name="tor_tile_label">Tor 프록시</string>
+    <string name="freeze_now_tile_label">지금 동결</string>
+    <string name="freeze_tile_thawed_count">%1$d개 해동됨</string>
+    <string name="freeze_tile_all_frozen">모든 앱 동결됨</string>
+    <string name="context_profile_override_freeze_sweep">후보 앱 자동 동결</string>
+    <string name="context_profile_override_freeze_sweep_summary">이 프로필에 진입하거나 이탈할 때 후보 앱의 즉시 백그라운드 동결을 수행합니다</string>
+    <string name="context_profile_override_tor">Tor 프록시</string>
+    <string name="context_profile_override_tor_on">Tor 켜기</string>
+    <string name="context_profile_override_tor_off">Tor 끄기</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">네트워크 VPN 시작</string>
+    <string name="context_profile_override_vpn_off">네트워크 VPN 중지</string>
+    <string name="context_profile_override_private_dns">프라이빗 DNS</string>
+    <string name="context_profile_override_private_dns_off">꺼짐</string>
+    <string name="context_profile_override_private_dns_automatic">자동</string>
+    <string name="telos_link_router_label">Telos 링크 라우터</string>
+    <string name="telos_link_router_title">Telos 링크 라우터</string>
+    <string name="telos_link_router_expand">리디렉션 확장</string>
 </resources>

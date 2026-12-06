@@ -267,6 +267,20 @@
     <string name="context_profile_override_brightness_value">Brightness</string>
     <string name="missing_permission_context_profile_brightness">Overriding screen brightness requires the modify system settings permission.</string>
     <string name="context_profile_override_launch_app">Launch app when activated</string>
+    <string name="context_profile_override_freeze_sweep">Auto-freeze candidate apps</string>
+    <string name="context_profile_override_freeze_sweep_summary">Perform an immediate background freeze of candidate apps when entering or leaving this profile</string>
+    <string name="context_profile_override_tor">Tor Proxy</string>
+    <string name="context_profile_override_tor_on">Turn on Tor</string>
+    <string name="context_profile_override_tor_off">Turn off Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Start Network VPN</string>
+    <string name="context_profile_override_vpn_off">Stop Network VPN</string>
+    <string name="context_profile_override_private_dns">Private DNS</string>
+    <string name="context_profile_override_private_dns_off">Off</string>
+    <string name="context_profile_override_private_dns_automatic">Automatic</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Expand Redirect</string>
 
     <string name="preference_screen_desktop_mode">Desktop mode</string>
     <string name="preference_screen_desktop_mode_summary">Show a taskbar and start menu on a connected external display</string>

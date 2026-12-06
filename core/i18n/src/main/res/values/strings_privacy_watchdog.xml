@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_watchdog_title">Privacy Watchdog</string>
+    <string name="privacy_watchdog_subtitle">Real-Time Event-Driven Privacy &amp; Access Timeline</string>
+    <string name="privacy_watchdog_screen_off_events">Screen-Off Access</string>
+    <string name="privacy_watchdog_camera">Camera</string>
+    <string name="privacy_watchdog_mic">Microphone</string>
+    <string name="privacy_watchdog_location">Location</string>
+    <string name="privacy_watchdog_network">Blocked Network</string>
+    <string name="privacy_watchdog_clipboard">Clipboard</string>
+    <string name="privacy_watchdog_filter_all">All</string>
+    <string name="privacy_watchdog_filter_screen_off">Screen-Off Only</string>
+    <string name="privacy_watchdog_action_freeze">Freeze Now</string>
+    <string name="privacy_watchdog_action_appops">Manage AppOps / App Info</string>
+    <string name="privacy_watchdog_action_firewall">Block Network</string>
+    <string name="privacy_watchdog_no_events">No privacy events recorded yet</string>
+</resources>

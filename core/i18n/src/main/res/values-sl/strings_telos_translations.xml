@@ -2314,4 +2314,22 @@
     <string name="backup_group_system_data_summary">SMS, dnevniki klicev, omrežja Wi-Fi</string>
     <string name="backup_group_virtual_apps">Virtualne aplikacije Telos</string>
     <string name="backup_group_virtual_apps_summary">Konfiguracije za Telos Sync, Viewer, Računalo itd.</string>
+    <string name="tor_tile_label">Posredniški strežnik Tor</string>
+    <string name="freeze_now_tile_label">Zamrzni zdaj</string>
+    <string name="freeze_tile_thawed_count">%1$d odmrznjenih</string>
+    <string name="freeze_tile_all_frozen">Vse aplikacije zamrznjene</string>
+    <string name="context_profile_override_freeze_sweep">Samodejno zamrzni kandidatne aplikacije</string>
+    <string name="context_profile_override_freeze_sweep_summary">Izvedi takojšnje zamrzovanje kandidatnih aplikacij v ozadju ob vstopu ali izstopu iz tega profila</string>
+    <string name="context_profile_override_tor">Posredniški strežnik Tor</string>
+    <string name="context_profile_override_tor_on">Vklopi Tor</string>
+    <string name="context_profile_override_tor_off">Izklopi Tor</string>
+    <string name="context_profile_override_vpn">VPN omrežja Telos Network</string>
+    <string name="context_profile_override_vpn_on">Zaženi omrežno VPN</string>
+    <string name="context_profile_override_vpn_off">Ustavi omrežno VPN</string>
+    <string name="context_profile_override_private_dns">Zasebni DNS</string>
+    <string name="context_profile_override_private_dns_off">Izklopljeno</string>
+    <string name="context_profile_override_private_dns_automatic">Samodejno</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Razširi preusmeritev</string>
 </resources>

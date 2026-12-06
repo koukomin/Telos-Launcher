@@ -1929,4 +1929,22 @@
     <string name="telos_headset_playback_summary">Відновлювати останній дозволений сеанс Telos, коли Android надсилає команду відтворення з гарнітури.</string>
     <string name="telos_headset_playback_enable">Спрямовувати відтворення з гарнітури в Telos Media</string>
     <string name="telos_headset_playback_save_failed">Не вдалося зберегти налаштування гарнітури.</string>
+    <string name="tor_tile_label">Проксі Tor</string>
+    <string name="freeze_now_tile_label">Заморозити зараз</string>
+    <string name="freeze_tile_thawed_count">%1$d розморожено</string>
+    <string name="freeze_tile_all_frozen">Усі програми заморожені</string>
+    <string name="context_profile_override_freeze_sweep">Автозаморожування кандидатних програм</string>
+    <string name="context_profile_override_freeze_sweep_summary">Виконати негайне фонове заморожування кандидатних програм при вході або виході з цього профілю</string>
+    <string name="context_profile_override_tor">Проксі Tor</string>
+    <string name="context_profile_override_tor_on">Увімкнути Tor</string>
+    <string name="context_profile_override_tor_off">Вимкнути Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Запустити мережевий VPN</string>
+    <string name="context_profile_override_vpn_off">Зупинити мережевий VPN</string>
+    <string name="context_profile_override_private_dns">Приватний DNS</string>
+    <string name="context_profile_override_private_dns_off">Вимкнено</string>
+    <string name="context_profile_override_private_dns_automatic">Автоматично</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Розгорнути перенаправлення</string>
 </resources>

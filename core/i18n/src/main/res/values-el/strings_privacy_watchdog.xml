@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_watchdog_title">Privacy Watchdog</string>
+    <string name="privacy_watchdog_subtitle">Χρονολόγιο Πρόσβασης &amp; Ιδιωτικότητας σε Πραγματικό Χρόνο</string>
+    <string name="privacy_watchdog_screen_off_events">Πρόσβαση με Κλειστή Οθόνη</string>
+    <string name="privacy_watchdog_camera">Κάμερα</string>
+    <string name="privacy_watchdog_mic">Μικρόφωνο</string>
+    <string name="privacy_watchdog_location">Τοποθεσία</string>
+    <string name="privacy_watchdog_network">Αποκλεισμένο Δίκτυο</string>
+    <string name="privacy_watchdog_clipboard">Πρόχειρο</string>
+    <string name="privacy_watchdog_filter_all">Όλα</string>
+    <string name="privacy_watchdog_filter_screen_off">Μόνο με Κλειστή Οθόνη</string>
+    <string name="privacy_watchdog_action_freeze">Πάγωμα Τώρα</string>
+    <string name="privacy_watchdog_action_appops">Διαχείριση AppOps / Εφαρμογής</string>
+    <string name="privacy_watchdog_action_firewall">Αποκλεισμός Δικτύου</string>
+    <string name="privacy_watchdog_no_events">Δεν έχουν καταγραφεί συμβάντα ιδιωτικότητας</string>
+</resources>

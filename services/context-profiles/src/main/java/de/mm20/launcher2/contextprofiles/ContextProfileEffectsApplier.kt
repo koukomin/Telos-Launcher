@@ -4,18 +4,26 @@ import android.app.NotificationManager
 import android.content.Context
 import android.provider.Settings
 import androidx.core.content.getSystemService
+import de.mm20.launcher2.network.NetworkEngine
+import de.mm20.launcher2.network.api.NetworkSettings
+import de.mm20.launcher2.network.api.PrivateDnsMode
+import de.mm20.launcher2.network.privatedns.PrivateDnsController
+import de.mm20.launcher2.network.tor.TorController
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.ContextProfile
 import de.mm20.launcher2.searchable.SavableSearchableRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Applies the "action" side of an active [ContextProfile]'s overrides that need to reach out to
- * system state - Do Not Disturb and screen brightness, which are forced while the profile is
- * active and released again once it isn't - plus one-shot app launching on activation.
+ * system state - Do Not Disturb, screen brightness, Network VPN, Tor and Private DNS - which are
+ * forced while the profile is active and released/reverted once it isn't - plus one-shot app launching
+ * on activation.
  *
  * Started exactly once (guarded by [started]) from the composable that hosts the home screen,
  * matching [ContextProfileManager]'s own foreground-only evaluation scope: like every other
@@ -26,6 +34,10 @@ class ContextProfileEffectsApplier internal constructor(
     private val contextProfileManager: ContextProfileManager,
     private val permissionsManager: PermissionsManager,
     private val savableSearchableRepository: SavableSearchableRepository,
+    private val networkSettings: NetworkSettings,
+    private val torController: TorController,
+    private val networkEngine: NetworkEngine,
+    private val privateDnsController: PrivateDnsController,
 ) {
     private val started = AtomicBoolean(false)
 
@@ -39,6 +51,7 @@ class ContextProfileEffectsApplier internal constructor(
             applyDoNotDisturb(profile?.doNotDisturbOverride)
             applyBrightness(profile?.brightnessOverride)
             maybeLaunchApp(profile)
+            applyNetworkEffects(profile)
         }
     }
 
@@ -92,5 +105,37 @@ class ContextProfileEffectsApplier internal constructor(
         if (!justActivated) return
         val searchable = savableSearchableRepository.getByKeys(listOf(key)).first().firstOrNull()
         searchable?.launch(context, null)
+    }
+
+    private suspend fun applyNetworkEffects(profile: ContextProfile?) = withContext(Dispatchers.IO) {
+        runCatching {
+            // Tor effect
+            profile?.torOverride?.let { enableTor ->
+                networkSettings.update { it.copy(torEnabled = enableTor) }
+                networkSettings.flush()
+            }
+
+            // Network VPN effect
+            profile?.networkVpnOverride?.let { startVpn ->
+                if (startVpn) {
+                    networkEngine.start()
+                } else {
+                    networkEngine.stop()
+                }
+            }
+
+            // Private DNS effect
+            profile?.privateDnsOverride?.let { dnsValue ->
+                when (dnsValue.trim().lowercase()) {
+                    "off" -> privateDnsController.setMode(PrivateDnsMode.OFF)
+                    "automatic" -> privateDnsController.setMode(PrivateDnsMode.AUTOMATIC)
+                    else -> {
+                        if (dnsValue.isNotBlank()) {
+                            privateDnsController.setProvider(dnsValue.trim())
+                        }
+                    }
+                }
+            }
+        }
     }
 }

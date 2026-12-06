@@ -2314,4 +2314,22 @@
     <string name="backup_group_system_data_summary">SMS, denníky hovorov, siete Wi-Fi</string>
     <string name="backup_group_virtual_apps">Virtuálne aplikácie Telos</string>
     <string name="backup_group_virtual_apps_summary">Konfigurácie pre Telos Sync, Viewer, Kalkulačku atď.</string>
+    <string name="tor_tile_label">Proxy Tor</string>
+    <string name="freeze_now_tile_label">Zmraziť teraz</string>
+    <string name="freeze_tile_thawed_count">%1$d rozmrazených</string>
+    <string name="freeze_tile_all_frozen">Všetky aplikácie zmrazené</string>
+    <string name="context_profile_override_freeze_sweep">Automaticky zmraziť kandidátske aplikácie</string>
+    <string name="context_profile_override_freeze_sweep_summary">Vykonať okamžité zmrazenie kandidátskych aplikácií na pozadí pri vstupe alebo opustení tohto profilu</string>
+    <string name="context_profile_override_tor">Proxy Tor</string>
+    <string name="context_profile_override_tor_on">Zapnúť Tor</string>
+    <string name="context_profile_override_tor_off">Vypnúť Tor</string>
+    <string name="context_profile_override_vpn">VPN Telos Network</string>
+    <string name="context_profile_override_vpn_on">Spustiť sieťové VPN</string>
+    <string name="context_profile_override_vpn_off">Zastaviť sieťové VPN</string>
+    <string name="context_profile_override_private_dns">Súkromné DNS</string>
+    <string name="context_profile_override_private_dns_off">Vypnuté</string>
+    <string name="context_profile_override_private_dns_automatic">Automaticky</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Rozbaliť presmerovanie</string>
 </resources>

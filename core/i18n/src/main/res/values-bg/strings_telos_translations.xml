@@ -2361,4 +2361,22 @@
     <string name="backup_group_system_data_summary">SMS, регистър на повикванията, Wi-Fi мрежи</string>
     <string name="backup_group_virtual_apps">Виртуални приложения Telos</string>
     <string name="backup_group_virtual_apps_summary">Конфигурации за Telos Sync, Viewer, Калкулатор и др.</string>
+    <string name="tor_tile_label">Tor прокси</string>
+    <string name="freeze_now_tile_label">Замрази сега</string>
+    <string name="freeze_tile_thawed_count">%1$d размразени</string>
+    <string name="freeze_tile_all_frozen">Всички приложения са замразени</string>
+    <string name="context_profile_override_freeze_sweep">Автоматично замразяване на кандидати</string>
+    <string name="context_profile_override_freeze_sweep_summary">Извършете незабавно фоново замразяване на кандидатстващите приложения при влизане или излизане от този профил</string>
+    <string name="context_profile_override_tor">Tor прокси</string>
+    <string name="context_profile_override_tor_on">Включване на Tor</string>
+    <string name="context_profile_override_tor_off">Изключване на Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Стартиране на мрежов VPN</string>
+    <string name="context_profile_override_vpn_off">Спиране на мрежов VPN</string>
+    <string name="context_profile_override_private_dns">Частен DNS</string>
+    <string name="context_profile_override_private_dns_off">Изключено</string>
+    <string name="context_profile_override_private_dns_automatic">Автоматично</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Разширяване на пренасочването</string>
 </resources>

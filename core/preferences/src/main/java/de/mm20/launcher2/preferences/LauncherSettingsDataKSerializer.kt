@@ -85,6 +85,7 @@ internal object LauncherSettingsDataKSerializer : KSerializer<LauncherSettingsDa
             mergeGroup(value.tweaks, TweaksGroup.serializer())
             mergeGroup(value.battery, BatteryGroup.serializer())
             mergeGroup(value.comms, CommsGroup.serializer())
+            mergeGroup(value.linkRouter, LinkRouterGroup.serializer())
         }
         jsonEncoder.encodeJsonElement(merged)
     }
@@ -145,6 +146,7 @@ internal object LauncherSettingsDataKSerializer : KSerializer<LauncherSettingsDa
             tweaks = json.decodeFromJsonElement(TweaksGroup.serializer(), obj),
             battery = json.decodeFromJsonElement(BatteryGroup.serializer(), obj),
             comms = json.decodeFromJsonElement(CommsGroup.serializer(), obj),
+            linkRouter = json.decodeFromJsonElement(LinkRouterGroup.serializer(), obj),
         )
     }
 }

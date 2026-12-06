@@ -2314,4 +2314,22 @@
     <string name="backup_group_system_data_summary">SMS, zvanu žurnāli, Wi-Fi tīkli</string>
     <string name="backup_group_virtual_apps">Telos virtuālās lietotnes</string>
     <string name="backup_group_virtual_apps_summary">Konfigurācijas priekš Telos Sync, Viewer, Kalkulatora u.c.</string>
+    <string name="tor_tile_label">Tor starpniekserveris</string>
+    <string name="freeze_now_tile_label">Sasaldēt tagad</string>
+    <string name="freeze_tile_thawed_count">%1$d atkausētas</string>
+    <string name="freeze_tile_all_frozen">Visas lietotnes sasaldētas</string>
+    <string name="context_profile_override_freeze_sweep">Automātiski sasaldēt kandidātu lietotnes</string>
+    <string name="context_profile_override_freeze_sweep_summary">Veikt tūlītēju kandidātu lietotņu fona sasaldēšanu, ieejot šajā profilā vai izizejot no tā</string>
+    <string name="context_profile_override_tor">Tor starpniekserveris</string>
+    <string name="context_profile_override_tor_on">Ieslēgt Tor</string>
+    <string name="context_profile_override_tor_off">Izslēgt Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Sākt tīkla VPN</string>
+    <string name="context_profile_override_vpn_off">Apturēt tīkla VPN</string>
+    <string name="context_profile_override_private_dns">Privātais DNS</string>
+    <string name="context_profile_override_private_dns_off">Izslēgts</string>
+    <string name="context_profile_override_private_dns_automatic">Automātisks</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Plašināt pāradresāciju</string>
 </resources>

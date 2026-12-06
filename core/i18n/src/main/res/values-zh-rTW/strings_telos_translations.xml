@@ -1298,4 +1298,22 @@
     <string name="telos_headset_playback_summary">當 Android 傳送耳機播放指令時恢復上次允許的 Telos 會話。</string>
     <string name="telos_headset_playback_enable">將耳機播放路由至 Telos Media</string>
     <string name="telos_headset_playback_save_failed">無法儲存耳機設定。</string>
+    <string name="tor_tile_label">Tor 代理</string>
+    <string name="freeze_now_tile_label">立即凍結</string>
+    <string name="freeze_tile_thawed_count">%1$d 個已解凍</string>
+    <string name="freeze_tile_all_frozen">所有應用已凍結</string>
+    <string name="context_profile_override_freeze_sweep">自動凍結候選應用</string>
+    <string name="context_profile_override_freeze_sweep_summary">進入或離開此設定檔時，立即對候選應用執行背景凍結</string>
+    <string name="context_profile_override_tor">Tor 代理</string>
+    <string name="context_profile_override_tor_on">開啟 Tor</string>
+    <string name="context_profile_override_tor_off">關閉 Tor</string>
+    <string name="context_profile_override_vpn">Telos 網路 VPN</string>
+    <string name="context_profile_override_vpn_on">啟動網路 VPN</string>
+    <string name="context_profile_override_vpn_off">停止網路 VPN</string>
+    <string name="context_profile_override_private_dns">私有 DNS</string>
+    <string name="context_profile_override_private_dns_off">關閉</string>
+    <string name="context_profile_override_private_dns_automatic">自動</string>
+    <string name="telos_link_router_label">Telos 連結路由器</string>
+    <string name="telos_link_router_title">Telos 連結路由器</string>
+    <string name="telos_link_router_expand">展開重定向</string>
 </resources>

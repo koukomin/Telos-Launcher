@@ -1185,4 +1185,22 @@
     <string name="telos_headset_playback_summary">Retomar a última sessão do Telos permitida quando o Android enviar um comando de reprodução por fone.</string>
     <string name="telos_headset_playback_enable">Encaminhar reprodução de fone para Telos Media</string>
     <string name="telos_headset_playback_save_failed">Não foi possível salvar as configurações do fone.</string>
+    <string name="tor_tile_label">Proxy Tor</string>
+    <string name="freeze_now_tile_label">Congelar agora</string>
+    <string name="freeze_tile_thawed_count">%1$d descongeladas</string>
+    <string name="freeze_tile_all_frozen">Todas as aplicações congeladas</string>
+    <string name="context_profile_override_freeze_sweep">Congelar aplicações candidatas</string>
+    <string name="context_profile_override_freeze_sweep_summary">Efetuar um congelamento imediato em segundo plano das aplicações candidatas ao entrar ou sair deste perfil</string>
+    <string name="context_profile_override_tor">Proxy Tor</string>
+    <string name="context_profile_override_tor_on">Ativar Tor</string>
+    <string name="context_profile_override_tor_off">Desativar Tor</string>
+    <string name="context_profile_override_vpn">VPN do Telos Network</string>
+    <string name="context_profile_override_vpn_on">Iniciar VPN de rede</string>
+    <string name="context_profile_override_vpn_off">Parar VPN de rede</string>
+    <string name="context_profile_override_private_dns">DNS privado</string>
+    <string name="context_profile_override_private_dns_off">Desativado</string>
+    <string name="context_profile_override_private_dns_automatic">Automático</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Expandir redirecionamento</string>
 </resources>

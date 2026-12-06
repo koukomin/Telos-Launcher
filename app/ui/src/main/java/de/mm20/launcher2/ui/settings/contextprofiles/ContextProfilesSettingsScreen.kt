@@ -385,6 +385,42 @@ private fun ContextProfileEditSheet(
                         value = current.freezeProfileOverride,
                         onValueChanged = { current = current.copy(freezeProfileOverride = it) },
                     )
+                    SwitchPreference(
+                        title = stringResource(I18nR.string.context_profile_override_freeze_sweep),
+                        summary = stringResource(I18nR.string.context_profile_override_freeze_sweep_summary),
+                        value = current.autoFreezeSweep,
+                        onValueChanged = { current = current.copy(autoFreezeSweep = it) },
+                    )
+                    ListPreference(
+                        title = stringResource(I18nR.string.context_profile_override_tor),
+                        items = listOf(
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_tor_on), true),
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_tor_off), false),
+                        ),
+                        value = current.torOverride,
+                        onValueChanged = { current = current.copy(torOverride = it) },
+                    )
+                    ListPreference(
+                        title = stringResource(I18nR.string.context_profile_override_vpn),
+                        items = listOf(
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_vpn_on), true),
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_vpn_off), false),
+                        ),
+                        value = current.networkVpnOverride,
+                        onValueChanged = { current = current.copy(networkVpnOverride = it) },
+                    )
+                    ListPreference(
+                        title = stringResource(I18nR.string.context_profile_override_private_dns),
+                        items = listOf(
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_private_dns_automatic), "automatic"),
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_private_dns_off), "off"),
+                        ),
+                        value = current.privateDnsOverride,
+                        onValueChanged = { current = current.copy(privateDnsOverride = it) },
+                    )
                     ListPreference(
                         title = stringResource(I18nR.string.context_profile_widget_page),
                         items = listOf(

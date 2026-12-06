@@ -1288,4 +1288,22 @@
     <string name="telos_headset_playback_summary">Obnovit последní povolenou relaci Telos, když Android odešle příkaz k přehrávání ze sluchátek.</string>
     <string name="telos_headset_playback_enable">Směrovat přehrávání ze sluchátek do Telos Media</string>
     <string name="telos_headset_playback_save_failed">Nastavení sluchátek nelze uložit.</string>
+    <string name="tor_tile_label">Proxy Tor</string>
+    <string name="freeze_now_tile_label">Zmrazit nyní</string>
+    <string name="freeze_tile_thawed_count">%1$d rozmrazeno</string>
+    <string name="freeze_tile_all_frozen">Všechny aplikace zmrazeny</string>
+    <string name="context_profile_override_freeze_sweep">Automaticky zmrazit kandidátské aplikace</string>
+    <string name="context_profile_override_freeze_sweep_summary">Provést okamžité zmrazení kandidátských aplikací na pozadí při vstupu nebo opuštění tohoto profilu</string>
+    <string name="context_profile_override_tor">Proxy Tor</string>
+    <string name="context_profile_override_tor_on">Zapnout Tor</string>
+    <string name="context_profile_override_tor_off">Vypnout Tor</string>
+    <string name="context_profile_override_vpn">VPN Telos Network</string>
+    <string name="context_profile_override_vpn_on">Spustit síťové VPN</string>
+    <string name="context_profile_override_vpn_off">Zastavit síťové VPN</string>
+    <string name="context_profile_override_private_dns">Soukromé DNS</string>
+    <string name="context_profile_override_private_dns_off">Vypnuto</string>
+    <string name="context_profile_override_private_dns_automatic">Automaticky</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Rozbalit přesměrování</string>
 </resources>

@@ -2249,4 +2249,22 @@
     <string name="backup_group_system_data_summary">एसएमएस, कॉल लॉग, वाई-फाई नेटवर्क</string>
     <string name="backup_group_virtual_apps">Telos वर्चुअल ऐप्स</string>
     <string name="backup_group_virtual_apps_summary">Telos Sync, Viewer, कैलकुलेटर आदि के लिए कॉन्फ़िगरेशन।</string>
+    <string name="tor_tile_label">Tor प्रॉक्सी</string>
+    <string name="freeze_now_tile_label">अभी फ़्रीज़ करें</string>
+    <string name="freeze_tile_thawed_count">%1$d अनफ्रीज</string>
+    <string name="freeze_tile_all_frozen">सभी ऐप्स फ़्रीज़ हैं</string>
+    <string name="context_profile_override_freeze_sweep">उम्मीदवार ऐप्स को स्वचालित रूप से फ़्रीज़ करें</string>
+    <string name="context_profile_override_freeze_sweep_summary">इस प्रोफ़ाइल में प्रवेश करते या छोड़ते समय उम्मीदवार ऐप्स का तत्काल पृष्ठभूमि फ़्रीज़ करें</string>
+    <string name="context_profile_override_tor">Tor प्रॉक्सी</string>
+    <string name="context_profile_override_tor_on">Tor चालू करें</string>
+    <string name="context_profile_override_tor_off">توصل Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">नेटवर्क VPN प्रारंभ करें</string>
+    <string name="context_profile_override_vpn_off">नेटवर्क VPN रोकें</string>
+    <string name="context_profile_override_private_dns">निजी DNS</string>
+    <string name="context_profile_override_private_dns_off">बंद</string>
+    <string name="context_profile_override_private_dns_automatic">स्वचालित</string>
+    <string name="telos_link_router_label">Telos लिंक राउटर</string>
+    <string name="telos_link_router_title">Telos लिंक राउ터</string>
+    <string name="telos_link_router_expand">रीडायरेक्ट का विस्तार करें</string>
 </resources>

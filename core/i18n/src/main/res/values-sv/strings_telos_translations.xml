@@ -1916,4 +1916,22 @@
     <string name="backup_group_system_data_summary">SMS, samtalshistorik, Wi-Fi-nätverk</string>
     <string name="backup_group_virtual_apps">Telos virtuella appar</string>
     <string name="backup_group_virtual_apps_summary">Konfigurationer för Telos Sync, Viewer, Miniräknare osv.</string>
+    <string name="tor_tile_label">Tor-proxy</string>
+    <string name="freeze_now_tile_label">Frys nu</string>
+    <string name="freeze_tile_thawed_count">%1$d upptinade</string>
+    <string name="freeze_tile_all_frozen">Alla appar frysta</string>
+    <string name="context_profile_override_freeze_sweep">Frys automatiskt kandidatappar</string>
+    <string name="context_profile_override_freeze_sweep_summary">Utför en omedelbar bakgrundsfrysning av kandidatappar när du går in i eller lämnar denna profil</string>
+    <string name="context_profile_override_tor">Tor-proxy</string>
+    <string name="context_profile_override_tor_on">Slå på Tor</string>
+    <string name="context_profile_override_tor_off">Stäng av Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Starta nätverks-VPN</string>
+    <string name="context_profile_override_vpn_off">Stoppa nätverks-VPN</string>
+    <string name="context_profile_override_private_dns">Privat DNS</string>
+    <string name="context_profile_override_private_dns_off">Av</string>
+    <string name="context_profile_override_private_dns_automatic">Automatiskt</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Expandera omdirigering</string>
 </resources>

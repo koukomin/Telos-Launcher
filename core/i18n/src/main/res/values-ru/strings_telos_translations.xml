@@ -1366,4 +1366,22 @@
     <string name="telos_headset_playback_summary">Возобновлять последнюю разрешённую сессию Telos при получении команды воспроизведения с гарнитуры.</string>
     <string name="telos_headset_playback_enable">Направлять воспроизведение с гарнитуры в Telos Media</string>
     <string name="telos_headset_playback_save_failed">Не удалось сохранить настройки гарнитуры.</string>
+    <string name="tor_tile_label">Прокси Tor</string>
+    <string name="freeze_now_tile_label">Заморозить сейчас</string>
+    <string name="freeze_tile_thawed_count">%1$d разморожено</string>
+    <string name="freeze_tile_all_frozen">Все приложения заморожены</string>
+    <string name="context_profile_override_freeze_sweep">Автозаморозка кандидатских приложений</string>
+    <string name="context_profile_override_freeze_sweep_summary">Выполнить немедленную фоновую заморозку кандидатских приложений при входе или выходе из этого профиля</string>
+    <string name="context_profile_override_tor">Прокси Tor</string>
+    <string name="context_profile_override_tor_on">Включить Tor</string>
+    <string name="context_profile_override_tor_off">Выключить Tor</string>
+    <string name="context_profile_override_vpn">VPN сети Telos Network</string>
+    <string name="context_profile_override_vpn_on">Запустить сетевой VPN</string>
+    <string name="context_profile_override_vpn_off">Остановить сетевой VPN</string>
+    <string name="context_profile_override_private_dns">Частный DNS</string>
+    <string name="context_profile_override_private_dns_off">Выкл</string>
+    <string name="context_profile_override_private_dns_automatic">Автоматически</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Развернуть перенаправление</string>
 </resources>

@@ -11,4 +11,8 @@
     <string name="freeze_drain_attribution_title">Background Drain Candidates</string>
     <string name="freeze_drain_attribution_summary">User apps with high recent background time or network activity</string>
     <string name="freeze_drain_action_add">Freeze</string>
+
+    <string name="freeze_tile_thawed_count">%1$d thawed</string>
+    <string name="freeze_tile_all_frozen">All apps frozen</string>
+    <string name="freeze_now_tile_label">Freeze Now</string>
 </resources>

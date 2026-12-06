@@ -67,6 +67,7 @@ dependencies {
     implementation(project(":core:base"))
     implementation(project(":core:i18n"))
     implementation(project(":core:preferences"))
+    implementation(project(":services:freeze"))
     implementation(project(":libs:shizuku-next"))
     testImplementation(libs.bundles.tests)
     androidTestImplementation(libs.androidx.junit)

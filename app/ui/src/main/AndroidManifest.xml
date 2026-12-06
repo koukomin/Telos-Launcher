@@ -262,6 +262,24 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".appmanagement.TelosLinkRouterActivity"
+            android:exported="false" android:noHistory="true"
+            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+        <activity-alias android:name=".appmanagement.TelosLinkRouterHandler"
+            android:targetActivity=".appmanagement.TelosLinkRouterActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/telos_link_router_label"
+            android:icon="@drawable/ic_glyph_link_router">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity-alias>
+
         <activity android:name=".media.youtube.YouTubeLinkActivity"
             android:exported="false" android:noHistory="true"
             android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />

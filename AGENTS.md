@@ -37,6 +37,7 @@ Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build work
    - `fastlane/metadata/android/el-GR/changelogs/<versionCode>.txt`
    `versionName` must be strictly higher than all existing releases on GitHub. Legacy anomalous tags (e.g. `v1.0.1792243292`) are automatically filtered by `tools/release-version.py` (`int(t.split('.')[2]) < 10000`).
 6. **Zero Open Security & Quality Alerts Gate:** Never merge a PR to `main` or publish a release while open Code Scanning/Quality, Secret Scanning, or Dependabot alerts exist on GitHub.
+7. **English Response Rule:** Always respond strictly in English across all user messages to minimize token usage for every AI coding agent.
 
 ## Working in this repository
 
@@ -214,7 +215,7 @@ Telos runs as the home screen, so every agent (Devin, Copilot, ChatGPT, Claude) 
 
 ## Translations
 
-Every new or changed user-visible string must be translated into **all** supported languages **in the same change**. English goes in `core/i18n/src/main/res/values/` first. Greek (`values-el`) is the first locale after English. Then fill every other `values-*` folder. Never leave a language with an English fallback for a string you added.
+Every new or changed user-visible string must be translated into **all** supported languages **in the same change**. English goes in `core/i18n/src/main/res/values/` first. Greek (`values-el`) is the first locale after English. Then fill every other `values-*` folder. Never leave a language with an English fallback for a string you added. Whenever missing or un-translated strings are discovered anywhere in the repository, all AI coding agents must immediately add, translate, and link those strings across all supported locales using `tools/i18n/fill_all_translations.py` (or `extract.py`/`build.py`), keeping key definitions optimized, consistent, and fully translated without string duplication.
 
 Supported: Greek, German, Spanish, French, Italian, Portuguese (pt, pt-BR), Russian, Turkish, Dutch, Polish, Czech, Slovak, Slovenian, Croatian, Bulgarian, Romanian, Hungarian, Danish, Swedish, Finnish, Estonian, Latvian, Lithuanian, Irish, Maltese, Ukrainian, Norwegian, Chinese (zh-CN, zh-TW), Japanese, Korean, Arabic, Hindi, Bengali.
 

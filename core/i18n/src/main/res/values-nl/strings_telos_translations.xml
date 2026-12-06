@@ -1171,4 +1171,22 @@
     <string name="fit_weight">Lichaamsgewicht</string>
     <string name="backup_group_fit">Telos Fit gezondheidsgegevens</string>
     <string name="backup_group_fit_summary">Stappen, slaap, trainingen en biometrische gegevens</string>
+    <string name="tor_tile_label">Tor-proxy</string>
+    <string name="freeze_now_tile_label">Nu bevriezen</string>
+    <string name="freeze_tile_thawed_count">%1$d ontdooid</string>
+    <string name="freeze_tile_all_frozen">Alle apps bevroren</string>
+    <string name="context_profile_override_freeze_sweep">Kandidaat-apps automatisch bevriezen</string>
+    <string name="context_profile_override_freeze_sweep_summary">Voer een onmiddellijke achtergrondbevriezing uit van kandidaat-apps bij het openen of verlaten van dit profiel</string>
+    <string name="context_profile_override_tor">Tor-proxy</string>
+    <string name="context_profile_override_tor_on">Tor inschakelen</string>
+    <string name="context_profile_override_tor_off">Tor uitschakelen</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Netwerk-VPN starten</string>
+    <string name="context_profile_override_vpn_off">Netwerk-VPN stoppen</string>
+    <string name="context_profile_override_private_dns">Privé-DNS</string>
+    <string name="context_profile_override_private_dns_off">Uit</string>
+    <string name="context_profile_override_private_dns_automatic">Automatisch</string>
+    <string name="telos_link_router_label">Telos Link Router</string>
+    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="telos_link_router_expand">Omleiding uitvouwen</string>
 </resources>
