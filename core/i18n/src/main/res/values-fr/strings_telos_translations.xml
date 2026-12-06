@@ -1200,4 +1200,12 @@
     <string name="fit_bmi_title">Body Mass Index (BMI)</string>
     <string name="fit_medication_title">Medications &amp; Supplements 💊</string>
     <string name="fit_hardware_sensor_active">SENSORS ACTIVE 👟</string>
+    <string name="fit_meal_breakfast">Petit-déjeuner</string>
+    <string name="fit_meal_lunch">Déjeuner</string>
+    <string name="fit_meal_dinner">Dîner</string>
+    <string name="fit_meal_snack">Collation</string>
+    <string name="fit_serving_grams">Portion (g)</string>
+    <string name="fit_custom_food">Aliment personnalisé</string>
+    <string name="fit_remove_food">Retirer l’aliment</string>
+    <string name="fit_unknown_food">Aliment inconnu</string>
 </resources>

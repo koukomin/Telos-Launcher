@@ -5,16 +5,26 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 
 @Serializable
 data class FoodProduct(
     val code: String? = null,
     val product_name: String? = null,
+    val generic_name: String? = null,
+    @SerialName("product_name_en") val productNameEn: String? = null,
     val brands: String? = null,
     val nutriments: Nutriments? = null,
-)
+    val serving_size: String? = null,
+) {
+    fun displayName(): String =
+        listOf(product_name, generic_name, productNameEn)
+            .firstOrNull { !it.isNullOrBlank() }
+            .orEmpty()
+}
 
 @Serializable
 data class Nutriments(
@@ -37,80 +47,109 @@ data class SearchResponse(
 )
 
 /**
- * INVARIANT: OpenFoodFacts query uses localized domain search (el.openfoodfacts.org with cc=gr)
- * and falls back to translated English food terms via getGreekFallback when localized queries return empty results.
+ * INVARIANT: Food search uses the device language on Open Food Facts (localized host, then world),
+ * then a small native-language fallback dictionary. Queries are never forced to Greek.
  */
 object OpenFoodFactsApi {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val fields = "code,product_name,generic_name,product_name_en,brands,nutriments,serving_size"
 
-    private fun getGreekFallback(word: String): String? {
-        val lower = word.lowercase(java.util.Locale.ROOT)
-        return when {
-            lower.contains("μήλο") || lower.contains("μηλο") -> "apple"
-            lower.contains("γάλα") || lower.contains("γαλα") -> "milk"
-            lower.contains("κοτόπουλο") || lower.contains("κοτοπουλο") -> "chicken"
-            lower.contains("ψωμί") || lower.contains("ψωμι") -> "bread"
-            lower.contains("γιαούρτι") || lower.contains("γιαουρτι") -> "yogurt"
-            lower.contains("τυρί") || lower.contains("τυρι") -> "cheese"
-            lower.contains("αυγό") || lower.contains("αυγο") -> "egg"
-            lower.contains("σαλάτα") || lower.contains("σαλατα") -> "salad"
-            lower.contains("καφές") || lower.contains("καφες") -> "coffee"
-            lower.contains("ρύζι") || lower.contains("ρυζι") -> "rice"
-            lower.contains("μακαρόνια") || lower.contains("μακαρονια") -> "pasta"
-            lower.contains("κρέας") || lower.contains("κρεας") -> "meat"
-            lower.contains("ψάρι") || lower.contains("ψαρι") -> "fish"
-            lower.contains("μέλι") || lower.contains("μελι") -> "honey"
-            lower.contains("πατάτα") || lower.contains("πατατα") -> "potato"
-            else -> null
-        }
+    internal val localizedHosts = setOf(
+        "ar", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "he", "hi", "hr", "hu",
+        "it", "ja", "ko", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr",
+        "uk", "zh",
+    )
+
+    internal fun languageTag(locale: Locale = Locale.getDefault()): String {
+        val lang = locale.language.lowercase(Locale.ROOT)
+        return if (lang == "in") "id" else lang.take(2)
     }
 
-    suspend fun search(query: String): List<FoodProduct> = withContext(Dispatchers.IO) {
-        try {
-            val trimmed = query.trim()
-            if (trimmed.length == 0) return@withContext emptyList()
-
-            if (trimmed.length in setOf(8, 12, 13) && trimmed.all { it in '0'..'9' }) {
-                val url = URL("https://world.openfoodfacts.org/api/v2/product/$trimmed.json?fields=code,product_name,brands,nutriments")
-                val connection = url.openConnection() as java.net.HttpURLConnection
-                try {
-                    connection.connectTimeout = 8_000
-                    connection.readTimeout = 8_000
-                    connection.setRequestProperty("User-Agent", "TelosLauncher - Android Launcher")
-                    val text = connection.inputStream.bufferedReader().use { it.readText() }
-                    return@withContext listOfNotNull(json.decodeFromString<ProductResponse>(text).product)
-                } finally {
-                    connection.disconnect()
-                }
-            }
-
-            val primaryResults = queryApi(trimmed, useGreekDomain = true)
-            if (primaryResults.size > 0) {
-                return@withContext primaryResults
-            }
-
-            // Fallback for Greek food terms translated to English
-            val fallbackQuery = getGreekFallback(trimmed)
-            if (fallbackQuery != null) {
-                return@withContext queryApi(fallbackQuery, useGreekDomain = false)
-            }
-
-            emptyList()
-        } catch (_: Exception) {
-            emptyList()
-        }
+    internal fun hostFor(language: String): String {
+        val lang = language.take(2)
+        return if (lang in localizedHosts) "$lang.openfoodfacts.org" else "world.openfoodfacts.org"
     }
 
-    private fun queryApi(query: String, useGreekDomain: Boolean): List<FoodProduct> {
+    internal fun searchUrl(query: String, language: String, localizedHost: Boolean): String {
         val encoded = URLEncoder.encode(query, "UTF-8")
-        val domain = if (useGreekDomain) "el.openfoodfacts.org" else "world.openfoodfacts.org"
-        val url = URL("https://$domain/cgi/search.pl?search_terms=$encoded&search_simple=1&action=process&json=1&lc=el&cc=gr")
-        val connection = url.openConnection() as java.net.HttpURLConnection
+        val host = if (localizedHost) hostFor(language) else "world.openfoodfacts.org"
+        return "https://$host/cgi/search.pl?search_terms=$encoded&search_simple=1&action=process&json=1" +
+            "&page_size=24&lc=$language&fields=$fields"
+    }
+
+    internal fun barcodeUrl(code: String): String =
+        "https://world.openfoodfacts.org/api/v2/product/$code.json?fields=$fields"
+
+    /** Maps common food words in several scripts to an English Open Food Facts term. */
+    internal fun englishFallback(word: String): String? {
+        val lower = word.lowercase(Locale.ROOT)
+        val table = listOf(
+            listOf("μήλο", "μηλο", "manzana", "pomme", "apfel", "mela", "maçã", "яблоко", "táo") to "apple",
+            listOf("γάλα", "γαλα", "leche", "lait", "milch", "latte", "leite", "молоко") to "milk",
+            listOf("κοτόπουλο", "κοτοπουλο", "pollo", "poulet", "hähnchen", "chicken", "курица") to "chicken",
+            listOf("ψωμί", "ψωμι", "pan", "pain", "brot", "pane", "pão", "хлеб") to "bread",
+            listOf("γιαούρτι", "γιαουρτι", "yogur", "yaourt", "joghurt", "yogurt", "йогурт") to "yogurt",
+            listOf("τυρί", "τυρι", "queso", "fromage", "käse", "formaggio", "queijo", "сыр") to "cheese",
+            listOf("αυγό", "αυγο", "huevo", "œuf", "oeuf", "ei", "uovo", "ovo", "яйцо") to "egg",
+            listOf("σαλάτα", "σαλατα", "ensalada", "salade", "salat", "insalata", "салат") to "salad",
+            listOf("καφές", "καφες", "café", "cafe", "kaffee", "caffè", "кофе") to "coffee",
+            listOf("ρύζι", "ρυζι", "arroz", "riz", "reis", "riso", "рис") to "rice",
+            listOf("μακαρόνια", "μακαρονια", "pasta", "pâtes", "nudeln", "паста") to "pasta",
+            listOf("κρέας", "κρεας", "carne", "viande", "fleisch", "мясо") to "meat",
+            listOf("ψάρι", "ψαρι", "pescado", "poisson", "fisch", "pesce", "peixe", "рыба") to "fish",
+            listOf("μέλι", "μελι", "miel", "honig", "miele", "mel", "мёд") to "honey",
+            listOf("πατάτα", "πατατα", "patata", "pomme de terre", "kartoffel", "batata", "картофель") to "potato",
+            listOf("νερό", "nero", "agua", "eau", "wasser", "acqua", "água", "вода") to "water",
+            listOf("μπανάνα", "μπανανα", "plátano", "banane", "banane", "banana") to "banana",
+        )
+        return table.firstOrNull { (words, _) -> words.any { lower.contains(it) } }?.second
+    }
+
+    suspend fun search(query: String, locale: Locale = Locale.getDefault()): List<FoodProduct> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val trimmed = query.trim()
+                if (trimmed.isEmpty()) return@withContext emptyList()
+                val language = languageTag(locale)
+                if (trimmed.length in setOf(8, 12, 13) && trimmed.all { it in '0'..'9' }) {
+                    return@withContext listOfNotNull(fetchBarcode(trimmed))
+                }
+                val localized = fetchSearch(trimmed, language, localizedHost = true)
+                if (localized.isNotEmpty()) return@withContext localized
+                val world = fetchSearch(trimmed, language, localizedHost = false)
+                if (world.isNotEmpty()) return@withContext world
+                val fallback = englishFallback(trimmed) ?: return@withContext emptyList()
+                fetchSearch(fallback, "en", localizedHost = false)
+            }.getOrDefault(emptyList())
+        }
+
+    private fun fetchBarcode(code: String): FoodProduct? {
+        val connection = URL(barcodeUrl(code)).openConnection() as HttpURLConnection
+        return try {
+            configure(connection)
+            json.decodeFromString<ProductResponse>(connection.inputStream.bufferedReader().use { it.readText() }).product
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun fetchSearch(query: String, language: String, localizedHost: Boolean): List<FoodProduct> {
+        val connection = URL(searchUrl(query, language, localizedHost)).openConnection() as HttpURLConnection
+        return try {
+            configure(connection)
+            json.decodeFromString<SearchResponse>(connection.inputStream.bufferedReader().use { it.readText() }).products
+                .filter { it.displayName().isNotBlank() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun configure(connection: HttpURLConnection) {
         connection.connectTimeout = 8_000
         connection.readTimeout = 8_000
-        connection.setRequestProperty("User-Agent", "TelosLauncher - Android Launcher")
-        val text = connection.inputStream.bufferedReader().use { it.readText() }
-        val response = json.decodeFromString<SearchResponse>(text)
-        return response.products
+        connection.setRequestProperty(
+            "User-Agent",
+            "TelosLauncher/1.46.44 (https://github.com/koukomin/Telos-Launcher)",
+        )
     }
 }

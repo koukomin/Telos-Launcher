@@ -1333,4 +1333,12 @@
     <string name="fit_bmi_title">Body Mass Index (BMI)</string>
     <string name="fit_medication_title">Medications &amp; Supplements 💊</string>
     <string name="fit_hardware_sensor_active">SENSORS ACTIVE 👟</string>
+    <string name="fit_meal_breakfast">Breakfast</string>
+    <string name="fit_meal_lunch">Lunch</string>
+    <string name="fit_meal_dinner">Dinner</string>
+    <string name="fit_meal_snack">Snack</string>
+    <string name="fit_serving_grams">Serving (g)</string>
+    <string name="fit_custom_food">Log custom food</string>
+    <string name="fit_remove_food">Remove food</string>
+    <string name="fit_unknown_food">Unknown food</string>
 </resources>

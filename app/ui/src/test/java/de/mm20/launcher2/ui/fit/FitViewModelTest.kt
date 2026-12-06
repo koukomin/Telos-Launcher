@@ -15,4 +15,15 @@ class FitViewModelTest {
         assertEquals(7.5f, vm.sleepHours.value!!, 0.01f)
         assertEquals(74.5f, vm.weight.value!!, 0.01f)
     }
+
+    @Test
+    fun logsAndRemovesMealsById() {
+        val vm = FitViewModel()
+        val meal = LoggedMeal(name = "Rice", calories = 130, protein = 2f, carbs = 28f, fat = 0f, category = "lunch", grams = 100)
+        vm.addMeal(meal)
+        assertEquals(1, vm.loggedMeals.value.size)
+        assertEquals("lunch", vm.loggedMeals.value.single().category)
+        vm.removeMeal(meal.id)
+        assertTrue(vm.loggedMeals.value.isEmpty())
+    }
 }

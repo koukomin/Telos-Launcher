@@ -2305,6 +2305,14 @@
     <string name="fit_search_food">Search food, protein, supplement...</string>
     <string name="fit_add_food">+ Add Food</string>
     <string name="fit_meals">Today\'s Meals</string>
+    <string name="fit_meal_breakfast">Breakfast</string>
+    <string name="fit_meal_lunch">Lunch</string>
+    <string name="fit_meal_dinner">Dinner</string>
+    <string name="fit_meal_snack">Snack</string>
+    <string name="fit_serving_grams">Serving (g)</string>
+    <string name="fit_custom_food">Log custom food</string>
+    <string name="fit_remove_food">Remove food</string>
+    <string name="fit_unknown_food">Unknown food</string>
     <string name="fit_cycle_tracker">Cycle Tracker 🌸</string>
     <string name="fit_cycle_tracker_summary">Track menstrual cycle, fertility window and predictions</string>
     <string name="fit_cycle_phase">Cycle Phase</string>

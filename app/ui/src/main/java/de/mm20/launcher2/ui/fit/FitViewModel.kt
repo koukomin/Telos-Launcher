@@ -18,12 +18,14 @@ import kotlinx.coroutines.withContext
 enum class FitTab { Dashboard, Nutrition, Sources }
 
 data class LoggedMeal(
+    val id: String = java.util.UUID.randomUUID().toString(),
     val name: String,
     val calories: Int,
     val protein: Float,
     val carbs: Float,
     val fat: Float,
-    val category: String
+    val category: String,
+    val grams: Int = 100,
 )
 
 data class MedicationItem(
@@ -119,8 +121,63 @@ class FitViewModel : ViewModel(), SensorEventListener {
         _lastPeriodDateMillis.value = timeMillis
     }
 
-    fun addMeal(meal: LoggedMeal) {
+    fun addMeal(meal: LoggedMeal, context: Context? = null) {
         _loggedMeals.value = _loggedMeals.value + meal
+        context?.let { persistMeals(it) }
+    }
+
+    fun removeMeal(id: String, context: Context? = null) {
+        _loggedMeals.value = _loggedMeals.value.filterNot { it.id == id }
+        context?.let { persistMeals(it) }
+    }
+
+    fun setCalorieGoal(context: Context, kcal: Int) {
+        _calorieGoal.value = kcal.coerceIn(800, 6000)
+        diaryPrefs(context).edit().putInt("calorie_goal", _calorieGoal.value).apply()
+    }
+
+    private val _calorieGoal = MutableStateFlow(2200)
+    val calorieGoal: StateFlow<Int> = _calorieGoal.asStateFlow()
+
+    private fun diaryPrefs(context: Context) =
+        context.applicationContext.getSharedPreferences("telos_fit_diary", Context.MODE_PRIVATE)
+
+    private fun persistMeals(context: Context) {
+        val array = org.json.JSONArray()
+        _loggedMeals.value.forEach { meal ->
+            array.put(
+                org.json.JSONObject()
+                    .put("id", meal.id)
+                    .put("name", meal.name)
+                    .put("calories", meal.calories)
+                    .put("protein", meal.protein.toDouble())
+                    .put("carbs", meal.carbs.toDouble())
+                    .put("fat", meal.fat.toDouble())
+                    .put("category", meal.category)
+                    .put("grams", meal.grams),
+            )
+        }
+        diaryPrefs(context).edit().putString("meals", array.toString()).apply()
+    }
+
+    private fun loadDiary(context: Context) {
+        val prefs = diaryPrefs(context)
+        _calorieGoal.value = prefs.getInt("calorie_goal", 2200)
+        val raw = prefs.getString("meals", "[]") ?: "[]"
+        val array = runCatching { org.json.JSONArray(raw) }.getOrDefault(org.json.JSONArray())
+        _loggedMeals.value = (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            LoggedMeal(
+                id = item.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
+                name = item.optString("name"),
+                calories = item.optInt("calories"),
+                protein = item.optDouble("protein").toFloat(),
+                carbs = item.optDouble("carbs").toFloat(),
+                fat = item.optDouble("fat").toFloat(),
+                category = item.optString("category", "snack"),
+                grams = item.optInt("grams", 100),
+            )
+        }
     }
 
     fun startDeviceSensorStepTracking(context: Context) {
@@ -154,6 +211,7 @@ class FitViewModel : ViewModel(), SensorEventListener {
 
     fun loadHealthConnectData(context: Context) {
         startDeviceSensorStepTracking(context)
+        loadDiary(context)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val available = FitHealthHub.sdkAvailable(context)
