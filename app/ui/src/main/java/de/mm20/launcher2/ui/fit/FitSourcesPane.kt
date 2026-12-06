@@ -53,8 +53,8 @@ internal fun FitSourcesPane(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Cycle Tracker 🌸", fontWeight = FontWeight.Bold)
-                        Text("Track menstrual cycle, fertility window and predictions", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(I18nR.string.fit_cycle_tracker), fontWeight = FontWeight.Bold)
+                        Text(stringResource(I18nR.string.fit_cycle_tracker_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     androidx.compose.material3.Switch(
                         checked = cycleTrackerEnabled,

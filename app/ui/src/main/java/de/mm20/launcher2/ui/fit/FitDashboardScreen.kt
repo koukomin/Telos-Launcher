@@ -89,7 +89,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                     when {
                                         healthConnectSynced -> stringResource(I18nR.string.fit_status_synced)
                                         isHealthConnectAvailable -> stringResource(I18nR.string.fit_status_partial)
-                                        else -> "SENSORS ACTIVE 👟"
+                                        else -> stringResource(I18nR.string.fit_hardware_sensor_active)
                                     },
                                     fontSize = 9.sp,
                                     color = neonGreen
@@ -100,7 +100,7 @@ fun FitDashboardScreen(barcode: String = "") {
                     actions = {
                         if (selectedTab == FitTab.Nutrition) {
                             IconButton(onClick = { showFoodSearch = true }) {
-                                Icon(painterResource(BaseR.drawable.search_24px), contentDescription = "Add Food")
+                                Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.fit_add_food))
                             }
                         }
                     }
@@ -120,13 +120,13 @@ fun FitDashboardScreen(barcode: String = "") {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TelosTechPill(
-                        text = "Dashboard",
+                        text = stringResource(I18nR.string.fit_dashboard),
                         isSelected = selectedTab == FitTab.Dashboard,
                         onClick = { viewModel.selectedTab.value = FitTab.Dashboard },
                         accentColor = neonGreen
                     )
                     TelosTechPill(
-                        text = "Nutrition & Macros",
+                        text = stringResource(I18nR.string.fit_nutrition),
                         isSelected = selectedTab == FitTab.Nutrition,
                         onClick = { viewModel.selectedTab.value = FitTab.Nutrition },
                         accentColor = neonCyan
@@ -185,8 +185,8 @@ fun FitDashboardScreen(barcode: String = "") {
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Daily Steps & Motion", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                        Text("Hardware Sensor 👟", style = MaterialTheme.typography.bodySmall, color = neonGreen)
+                                        Text(stringResource(I18nR.string.fit_steps_motion), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(I18nR.string.fit_hardware_sensor), style = MaterialTheme.typography.bodySmall, color = neonGreen)
                                     }
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Row(
@@ -197,22 +197,22 @@ fun FitDashboardScreen(barcode: String = "") {
                                         TelosRadialGauge(
                                             progress = steps / 10000f,
                                             valueText = "$steps",
-                                            labelText = "STEPS",
+                                            labelText = stringResource(I18nR.string.fit_steps_short),
                                             accentColor = neonGreen,
                                             size = 110.dp
                                         )
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             MetricRow(
                                                 icon = "🔥",
-                                                label = "Calories",
+                                                label = stringResource(I18nR.string.fit_calories),
                                                 value = calories?.let { "$it kcal" } ?: "420 kcal",
                                             )
                                             MetricRow(
                                                 icon = "📍",
-                                                label = "Distance",
+                                                label = stringResource(I18nR.string.fit_distance),
                                                 value = distanceKm?.let { "%.1f km".format(it) } ?: "4.8 km",
                                             )
-                                            MetricRow(icon = "⏱️", label = "Active Time", value = "42 min")
+                                            MetricRow(icon = "⏱️", label = stringResource(I18nR.string.fit_active_time), value = "42 min")
                                         }
                                     }
                                 }
@@ -233,7 +233,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Hydration Tracker 💧", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(I18nR.string.fit_hydration_tracker), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                         Text("$waterIntake / 2500 ml", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF00B0FF))
                                     }
                                     Spacer(Modifier.height(8.dp))
@@ -250,7 +250,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                     ) {
                                         Button(onClick = { viewModel.addWater(250) }, modifier = Modifier.weight(1f)) { Text("+250ml", fontSize = 10.sp) }
                                         Button(onClick = { viewModel.addWater(500) }, modifier = Modifier.weight(1f)) { Text("+500ml", fontSize = 10.sp) }
-                                        OutlinedButton(onClick = { viewModel.resetWater() }, modifier = Modifier.weight(1f)) { Text("Reset", fontSize = 10.sp) }
+                                        OutlinedButton(onClick = { viewModel.resetWater() }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.reset), fontSize = 10.sp) }
                                     }
                                 }
                             }
@@ -261,7 +261,10 @@ fun FitDashboardScreen(barcode: String = "") {
                             val w = weight ?: 74.5f
                             val hM = heightCm / 100f
                             val bmi = w / (hM * hM)
-                            val bmiCategory = if (bmi < 18.5f) "Underweight" else if (bmi < 25f) "Normal 🟢" else if (bmi < 30f) "Overweight 🟡" else "Obese 🔴"
+                            val bmiCategory = if (bmi < 18.5f) stringResource(I18nR.string.fit_bmi_underweight)
+                                else if (bmi < 25f) stringResource(I18nR.string.fit_bmi_normal)
+                                else if (bmi < 30f) stringResource(I18nR.string.fit_bmi_overweight)
+                                else stringResource(I18nR.string.fit_bmi_obese)
 
                             Surface(
                                 modifier = Modifier
@@ -275,11 +278,15 @@ fun FitDashboardScreen(barcode: String = "") {
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Body Mass Index (BMI)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text("BMI: %.1f".format(bmi), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = neonOrange)
+                                        Text(stringResource(I18nR.string.fit_bmi_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(I18nR.string.fit_bmi_value, bmi), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = neonOrange)
                                     }
                                     Spacer(Modifier.height(6.dp))
-                                    Text("Status: $bmiCategory (Weight: $w kg, Height: ${heightCm} cm)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        stringResource(I18nR.string.fit_bmi_status, bmiCategory, w.toString(), heightCm.toString()),
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
                         }
@@ -293,7 +300,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                 shape = RoundedCornerShape(20.dp)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text("Medications & Supplements 💊", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(I18nR.string.fit_medication_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                     Spacer(Modifier.height(8.dp))
                                     medications.forEach { item: MedicationItem ->
                                         Row(
@@ -309,7 +316,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                                 }
                                             }
                                             if (item.taken) {
-                                                Text("Taken ✔️", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = neonGreen)
+                                                Text(stringResource(I18nR.string.fit_taken), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = neonGreen)
                                             }
                                         }
                                     }
@@ -329,7 +336,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                     shape = RoundedCornerShape(20.dp)
                                 ) {
                                     Column(modifier = Modifier.padding(16.dp)) {
-                                        Text("Heart Rate", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(stringResource(I18nR.string.fit_heart_rate), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Row(verticalAlignment = Alignment.Bottom) {
                                             Text(heartRate?.toString() ?: "72", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = neonMagenta)
@@ -346,7 +353,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                     shape = RoundedCornerShape(20.dp)
                                 ) {
                                     Column(modifier = Modifier.padding(16.dp)) {
-                                        Text("Sleep Score", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(stringResource(I18nR.string.fit_sleep), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Spacer(modifier = Modifier.height(8.dp))
                                         val sleep = sleepHours
                                         val sleepMinutes = sleep?.let { kotlin.math.round(it * 60f).toInt() }
@@ -398,7 +405,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Daily Nutrition HUD", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(I18nR.string.fit_nutrition_hud), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                         Text("$totalCalories / 2200 kcal", style = MaterialTheme.typography.bodySmall, color = neonCyan)
                                     }
                                     Spacer(modifier = Modifier.height(16.dp))
@@ -406,9 +413,9 @@ fun FitDashboardScreen(barcode: String = "") {
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceAround
                                     ) {
-                                        MacroBadge(label = "Protein", value = "${totalProtein.toInt()}g", color = neonGreen)
-                                        MacroBadge(label = "Carbs", value = "${totalCarbs.toInt()}g", color = neonCyan)
-                                        MacroBadge(label = "Fat", value = "${totalFat.toInt()}g", color = neonOrange)
+                                        MacroBadge(label = stringResource(I18nR.string.fit_protein), value = "${totalProtein.toInt()}g", color = neonGreen)
+                                        MacroBadge(label = stringResource(I18nR.string.fit_carbs), value = "${totalCarbs.toInt()}g", color = neonCyan)
+                                        MacroBadge(label = stringResource(I18nR.string.fit_fat), value = "${totalFat.toInt()}g", color = neonOrange)
                                     }
                                 }
                             }
@@ -420,9 +427,9 @@ fun FitDashboardScreen(barcode: String = "") {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Today's Meals", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(stringResource(I18nR.string.fit_meals), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 FilledTonalButton(onClick = { showFoodSearch = true }) {
-                                    Text("+ Add Food")
+                                    Text(stringResource(I18nR.string.fit_add_food))
                                 }
                             }
                         }
@@ -499,15 +506,15 @@ private fun CycleTrackerCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Cycle Tracker 🌸", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text("Day $currentDayInCycle of $cycleLengthDays", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFF007F))
+                Text(stringResource(I18nR.string.fit_cycle_tracker), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(I18nR.string.fit_cycle_day, currentDayInCycle, cycleLengthDays), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFF007F))
             }
 
             Spacer(Modifier.height(8.dp))
 
-            Text("Phase: $phase", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(I18nR.string.fit_phase, phase), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(2.dp))
-            Text("Predicted Next Period: in $daysUntilNext days", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(I18nR.string.fit_predicted_period, daysUntilNext), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Spacer(Modifier.height(12.dp))
 
@@ -516,7 +523,7 @@ private fun CycleTrackerCard(
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF007F)),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Log Period Start Today", color = Color.White, fontSize = 11.sp)
+                Text(stringResource(I18nR.string.fit_log_period), color = Color.White, fontSize = 11.sp)
             }
         }
     }
@@ -635,7 +642,7 @@ private fun FoodSearchDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(I18nR.string.close))
             }
         }
     )

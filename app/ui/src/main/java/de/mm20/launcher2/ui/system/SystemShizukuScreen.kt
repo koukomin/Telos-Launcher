@@ -252,13 +252,6 @@ fun SystemShizukuTab() {
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
-                    if (log.isNotBlank()) {
-                        Banner(
-                            text = log,
-                            icon = BaseR.drawable.warning_24px,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
                 }
             }
         }
