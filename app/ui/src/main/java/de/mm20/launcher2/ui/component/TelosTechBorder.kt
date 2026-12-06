@@ -149,12 +149,19 @@ fun TelosTechPill(
     icon: Painter? = null,
     accentColor: Color = Color(0xFF00E676),
     compact: Boolean = false,
+    solidSelected: Boolean = false,
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainerLow
-    val bg = if (isSelected) accentColor.copy(alpha = 0.22f).compositeOver(container) else container
+    val bg = when {
+        isSelected && solidSelected -> accentColor
+        isSelected -> accentColor.copy(alpha = 0.22f).compositeOver(container)
+        else -> container
+    }
     val borderCol = if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
     val textCol = if (isSelected) {
-        if (accentColor.luminance() > 0.5f) MaterialTheme.colorScheme.onSurface else accentColor
+        if (solidSelected) {
+            if (accentColor.luminance() > 0.4f) Color.Black else Color.White
+        } else if (accentColor.luminance() > 0.5f) MaterialTheme.colorScheme.onSurface else accentColor
     } else MaterialTheme.colorScheme.onSurfaceVariant
 
     Surface(

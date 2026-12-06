@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Modo de segurança Telos</string>
+    <string name="startup_copy_report">Copiar relatório de falha</string>
+    <string name="startup_open_settings">Abrir definições</string>
+    <string name="startup_open_drawer">Abrir lista de aplicações</string>
+    <string name="startup_exit_safe_mode">Sair do modo de segurança e restaurar o ecrã inicial</string>
+    <string name="startup_action_failed">Não foi possível concluir a ação</string>
+    <string name="tile_freeze_now">Telos Congelar agora</string>
+    <string name="tile_freeze_thawed">%1$d descongeladas</string>
+    <string name="tile_freeze_result">%1$d congeladas · %2$d descongeladas</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Congelar as aplicações selecionadas ao ativar o perfil</string>
+    <string name="context_profile_freeze_exit">Congelar as aplicações selecionadas ao sair do perfil</string>
+    <string name="link_router_title">Gestor de ligações Telos</string>
+    <string name="link_router_summary">Remover parâmetros de rastreio das ligações abertas com o Telos.</string>
+    <string name="link_router_default">Navegador preferido</string>
+    <string name="link_router_ask">Perguntar sempre</string>
+    <string name="link_router_no_handler">Nenhuma aplicação conseguiu abrir esta ligação</string>
+    <string name="link_router_media">Abrir no Telos Media</string>
+    <string name="link_router_store">Abrir no Telos Store</string>
+    <string name="link_router_frozen">%1$s · Congelada</string>
+    <string name="keyboard_vault_unlock">Desbloquear KeePassTL</string>
+    <string name="keyboard_vault_accounts">Escolher uma conta KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Sugestões de credenciais KeePassTL</string>
+    <string name="keyboard_vault_summary">Sugerir as credenciais correspondentes após abrir um ficheiro KDBX no KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Preencher código de verificação</string>
+</resources>

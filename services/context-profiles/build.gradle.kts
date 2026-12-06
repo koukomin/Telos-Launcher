@@ -56,4 +56,6 @@ dependencies {
     implementation(project(":core:crashreporter"))
     implementation(project(":core:permissions"))
     implementation(project(":data:searchable"))
+    implementation(project(":services:network"))
+    testImplementation(libs.bundles.tests)
 }

@@ -1,0 +1,27 @@
+<resources>
+    <string name="startup_safe_mode">Telos Safe Mode</string>
+    <string name="startup_copy_report">Copy crash report</string>
+    <string name="startup_open_settings">Open settings</string>
+    <string name="startup_open_drawer">Open app drawer</string>
+    <string name="startup_exit_safe_mode">Exit Safe Mode and restore normal home</string>
+    <string name="startup_action_failed">Couldn’t complete the action</string>
+    <string name="tile_freeze_now">Telos Freeze Now</string>
+    <string name="tile_freeze_thawed">%1$d thawed</string>
+    <string name="tile_freeze_result">%1$d frozen · %2$d thawed</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Freeze candidates when entering profile</string>
+    <string name="context_profile_freeze_exit">Freeze candidates when leaving profile</string>
+    <string name="link_router_title">Telos Link Router</string>
+    <string name="link_router_summary">Remove tracking parameters from web links opened with Telos.</string>
+    <string name="link_router_default">Preferred browser</string>
+    <string name="link_router_ask">Ask every time</string>
+    <string name="link_router_no_handler">No app could open this link</string>
+    <string name="link_router_media">Open in Telos Media</string>
+    <string name="link_router_store">Open in Telos Store</string>
+    <string name="link_router_frozen">%1$s · Frozen</string>
+    <string name="keyboard_vault_unlock">Unlock KeePassTL</string>
+    <string name="keyboard_vault_accounts">Choose a KeePassTL account</string>
+    <string name="keyboard_vault_suggestions">KeePassTL credential suggestions</string>
+    <string name="keyboard_vault_summary">Suggest matching credentials after you open a KDBX file in KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Fill verification code</string>
+</resources>

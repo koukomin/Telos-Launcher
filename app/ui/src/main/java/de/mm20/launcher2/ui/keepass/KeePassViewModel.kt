@@ -15,9 +15,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import java.io.File
 
 class KeePassViewModel : ViewModel(), KoinComponent {
+    private val keyboardVault: de.mm20.launcher2.keepasstl.KeepassKeyboardBridge by inject()
     val database = mutableStateOf<KeePassDatabase?>(null)
     val currentGroup = mutableStateOf<Group?>(null)
     val selectedEntry = mutableStateOf<Entry?>(null)
@@ -33,6 +35,7 @@ class KeePassViewModel : ViewModel(), KoinComponent {
                 val db = context.contentResolver.openInputStream(uri)?.use { stream ->
                     KeePassDatabaseManager.openDatabase(stream, password)
                 }
+                if (db != null) keyboardVault.configureVault(uri)
                 withContext(Dispatchers.Main) {
                     if (db != null) {
                         openRoot(db)
@@ -106,6 +109,7 @@ class KeePassViewModel : ViewModel(), KoinComponent {
     }
 
     fun lock() {
+        keyboardVault.lock()
         database.value = null
         currentGroup.value = null
         selectedEntry.value = null

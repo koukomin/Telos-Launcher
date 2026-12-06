@@ -334,6 +334,7 @@ private fun ClipboardShieldTab() {
         else rows.filter { it.label.contains(t, true) || it.packageName.contains(t, true) }
     }
     Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        de.mm20.launcher2.ui.appmanagement.LinkRouterPreferences()
         ListPreference(
             title = stringResource(I18nR.string.security_hub_scrub_mode),
             items = listOf(

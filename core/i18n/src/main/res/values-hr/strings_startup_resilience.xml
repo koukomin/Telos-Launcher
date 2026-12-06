@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Siguran način rada Telosa</string>
+    <string name="startup_copy_report">Kopiraj izvješće o rušenju</string>
+    <string name="startup_open_settings">Otvori postavke</string>
+    <string name="startup_open_drawer">Otvori popis aplikacija</string>
+    <string name="startup_exit_safe_mode">Napusti siguran način rada i vrati početni zaslon</string>
+    <string name="startup_action_failed">Radnju nije bilo moguće dovršiti</string>
+    <string name="tile_freeze_now">Telos Zamrzni sada</string>
+    <string name="tile_freeze_thawed">Odmrznuto: %1$d</string>
+    <string name="tile_freeze_result">Zamrznuto: %1$d · odmrznuto: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Zamrzni odabrane aplikacije pri aktivaciji profila</string>
+    <string name="context_profile_freeze_exit">Zamrzni odabrane aplikacije pri izlasku iz profila</string>
+    <string name="link_router_title">Usmjerivač poveznica Telos</string>
+    <string name="link_router_summary">Uklanja parametre praćenja iz poveznica otvorenih putem Telosa.</string>
+    <string name="link_router_default">Željeni preglednik</string>
+    <string name="link_router_ask">Uvijek pitaj</string>
+    <string name="link_router_no_handler">Nijedna aplikacija nije mogla otvoriti ovu poveznicu</string>
+    <string name="link_router_media">Otvori u Telos Media</string>
+    <string name="link_router_store">Otvori u Telos Store</string>
+    <string name="link_router_frozen">%1$s · Zamrznuto</string>
+    <string name="keyboard_vault_unlock">Otključaj KeePassTL</string>
+    <string name="keyboard_vault_accounts">Odaberi KeePassTL račun</string>
+    <string name="keyboard_vault_suggestions">Prijedlozi podataka za prijavu iz KeePassTL-a</string>
+    <string name="keyboard_vault_summary">Predlaže odgovarajuće podatke za prijavu nakon otvaranja KDBX datoteke u KeePassTL-u.</string>
+    <string name="keyboard_vault_fill_otp">Unesi kod za potvrdu</string>
+</resources>

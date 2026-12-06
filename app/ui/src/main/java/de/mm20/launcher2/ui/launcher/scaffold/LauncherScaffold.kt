@@ -143,6 +143,7 @@ import kotlin.time.Duration.Companion.milliseconds
 internal fun LauncherScaffold(
     modifier: Modifier,
     config: ScaffoldConfiguration,
+    safeMode: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -251,7 +252,7 @@ internal fun LauncherScaffold(
         // currently in progress. There is no separate multi-page home screen concept active in
         // this build (see EXTRA_HOME_SCREENS_ENABLED), so this is the one continuous swipe
         // signal that actually exists to drive it.
-        LaunchedEffect(state, widthPx) {
+        if (!safeMode) LaunchedEffect(state, widthPx) {
             snapshotFlow { state.currentOffset.x }.collect { offsetX ->
                 val fraction = (0.5f - (offsetX / widthPx) * 0.5f).coerceIn(0f, 1f)
                 view.windowToken?.let { token ->
@@ -551,7 +552,7 @@ internal fun LauncherScaffold(
                                     }
                                 },
                                 onTap = {
-                                    wallpaperManager.sendWallpaperCommand(
+                                    if (!safeMode) wallpaperManager.sendWallpaperCommand(
                                         view.windowToken,
                                         WallpaperManager.COMMAND_TAP,
                                         it.x.toInt(),

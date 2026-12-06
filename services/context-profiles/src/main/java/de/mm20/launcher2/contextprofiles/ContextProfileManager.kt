@@ -16,22 +16,31 @@ import de.mm20.launcher2.preferences.ChargingType
 import de.mm20.launcher2.preferences.ContextProfile
 import de.mm20.launcher2.preferences.ContextProfileTrigger
 import de.mm20.launcher2.preferences.ui.ContextProfileSettings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.transformLatest
+import java.time.ZonedDateTime
+import java.time.Duration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import java.time.LocalTime
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * Resolves which [ContextProfile], if any, should currently be active, given the user's
  * configured profiles and live trigger state (time, WiFi, Bluetooth, Battery Saver).
  *
- * Triggers are only evaluated while the launcher is in the foreground - there is no persistent
- * background service polling for them. [tick] is driven by the composable that hosts the home
- * screen (on resume, and periodically while visible), which keeps this bounded in scope and
- * battery impact at the cost of a delay between a trigger condition changing and the profile
- * actually switching.
+ * Android broadcasts trigger evaluation while the process has a subscriber. Time windows
+ * schedule the next configured boundary in-process, without waking the device.
  */
 class ContextProfileManager internal constructor(
     private val context: Context,
@@ -69,22 +78,69 @@ class ContextProfileManager internal constructor(
         )
     }
 
-    /** Emits once immediately, then every minute - drives periodic re-evaluation of triggers. */
-    private val tick = flow {
-        while (true) {
-            emit(Unit)
-            kotlinx.coroutines.delay(1.minutes)
-        }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val refreshes = MutableStateFlow(0)
+
+    fun refresh() {
+        refreshes.value++
     }
 
+    private val systemChanges = callbackFlow {
+        val filter = IntentFilter().apply {
+            addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            addAction(Intent.ACTION_SCREEN_ON)
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                trySend(Unit)
+            }
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        trySend(Unit)
+        awaitClose { context.unregisterReceiver(receiver) }
+    }.conflate()
+
+    private val changes = combine(systemChanges, connectedBluetoothDeviceNames, refreshes) { _, _, _ -> Unit }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val activeProfile: Flow<ContextProfile?> = combine(
         settings.enabled,
         settings.profiles,
         settings.manualOverrideId,
-        tick,
+        changes,
     ) { enabled, profiles, manualOverrideId, _ ->
-        resolveActiveProfile(enabled, profiles, manualOverrideId)
-    }
+        Triple(enabled, profiles, manualOverrideId)
+    }.transformLatest { (enabled, profiles, manualOverrideId) ->
+        while (true) {
+            emit(resolveActiveProfile(enabled, profiles, manualOverrideId))
+            if (!enabled || manualOverrideId != null) break
+            val untilBoundary = nextTimeBoundary(profiles, ZonedDateTime.now()) ?: break
+            delay(untilBoundary)
+        }
+    }.distinctUntilChanged().flowOn(Dispatchers.IO)
+        .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
+
+    private fun nextTimeBoundary(profiles: List<ContextProfile>, now: ZonedDateTime): Long? =
+        profiles.asSequence().mapNotNull { it.trigger as? ContextProfileTrigger.TimeWindow }
+            .flatMap { window ->
+                sequenceOf(localTime(window.startHour, window.startMinute), localTime(window.endHour, window.endMinute))
+                    .filterNotNull()
+            }
+            .map { time ->
+                val date = now.toLocalDate()
+                val today = date.atTime(time).atZone(now.zone)
+                val next = if (today.isAfter(now)) today else date.plusDays(1).atTime(time).atZone(now.zone)
+                Duration.between(now, next).toMillis().coerceAtLeast(1)
+            }
+            .minOrNull()
+
+    private fun localTime(hour: Int, minute: Int): LocalTime? =
+        if (hour in 0..23 && minute in 0..59) LocalTime.of(hour, minute) else null
 
     internal fun resolveActiveProfile(
         enabled: Boolean,
@@ -114,8 +170,8 @@ class ContextProfileManager internal constructor(
     }
 
     private fun isInWindow(now: LocalTime, window: ContextProfileTrigger.TimeWindow): Boolean {
-        val start = LocalTime.of(window.startHour, window.startMinute)
-        val end = LocalTime.of(window.endHour, window.endMinute)
+        val start = localTime(window.startHour, window.startMinute) ?: return false
+        val end = localTime(window.endHour, window.endMinute) ?: return false
         return start != end && if (start < end) {
             now >= start && now < end
         } else {

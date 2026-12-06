@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos セーフモード</string>
+    <string name="startup_copy_report">クラッシュレポートをコピー</string>
+    <string name="startup_open_settings">設定を開く</string>
+    <string name="startup_open_drawer">アプリ一覧を開く</string>
+    <string name="startup_exit_safe_mode">セーフモードを終了して通常のホーム画面に戻る</string>
+    <string name="startup_action_failed">操作を完了できませんでした</string>
+    <string name="tile_freeze_now">Telos 今すぐ凍結</string>
+    <string name="tile_freeze_thawed">凍結解除済み %1$d 件</string>
+    <string name="tile_freeze_result">凍結 %1$d 件・凍結解除 %2$d 件</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">プロファイルを有効にしたときに候補アプリを凍結</string>
+    <string name="context_profile_freeze_exit">プロファイルを終了したときに候補アプリを凍結</string>
+    <string name="link_router_title">Telos リンクルーター</string>
+    <string name="link_router_summary">Telos で開くリンクから追跡パラメータを削除します。</string>
+    <string name="link_router_default">優先ブラウザ</string>
+    <string name="link_router_ask">毎回確認する</string>
+    <string name="link_router_no_handler">このリンクを開けるアプリがありません</string>
+    <string name="link_router_media">Telos Media で開く</string>
+    <string name="link_router_store">Telos Store で開く</string>
+    <string name="link_router_frozen">%1$s・凍結中</string>
+    <string name="keyboard_vault_unlock">KeePassTL のロックを解除</string>
+    <string name="keyboard_vault_accounts">KeePassTL アカウントを選択</string>
+    <string name="keyboard_vault_suggestions">KeePassTL の認証情報の候補</string>
+    <string name="keyboard_vault_summary">KeePassTL で KDBX ファイルを開くと、対応する認証情報を表示します。</string>
+    <string name="keyboard_vault_fill_otp">確認コードを入力</string>
+</resources>

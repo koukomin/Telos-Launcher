@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Veilige modus van Telos</string>
+    <string name="startup_copy_report">Crashrapport kopiëren</string>
+    <string name="startup_open_settings">Instellingen openen</string>
+    <string name="startup_open_drawer">Applade openen</string>
+    <string name="startup_exit_safe_mode">Veilige modus verlaten en het startscherm herstellen</string>
+    <string name="startup_action_failed">Kan de actie niet voltooien</string>
+    <string name="tile_freeze_now">Telos Nu bevriezen</string>
+    <string name="tile_freeze_thawed">%1$d ontdooid</string>
+    <string name="tile_freeze_result">%1$d bevroren · %2$d ontdooid</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Geselecteerde apps bevriezen bij activering</string>
+    <string name="context_profile_freeze_exit">Geselecteerde apps bevriezen bij het verlaten van het profiel</string>
+    <string name="link_router_title">Telos-linkrouter</string>
+    <string name="link_router_summary">Verwijder trackingparameters uit links die met Telos worden geopend.</string>
+    <string name="link_router_default">Voorkeursbrowser</string>
+    <string name="link_router_ask">Altijd vragen</string>
+    <string name="link_router_no_handler">Geen app kon deze link openen</string>
+    <string name="link_router_media">Openen in Telos Media</string>
+    <string name="link_router_store">Openen in Telos Store</string>
+    <string name="link_router_frozen">%1$s · Bevroren</string>
+    <string name="keyboard_vault_unlock">KeePassTL ontgrendelen</string>
+    <string name="keyboard_vault_accounts">Een KeePassTL-account kiezen</string>
+    <string name="keyboard_vault_suggestions">KeePassTL-inloggegevens voorstellen</string>
+    <string name="keyboard_vault_summary">Stel passende inloggegevens voor na het openen van een KDBX-bestand in KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Verificatiecode invullen</string>
+</resources>

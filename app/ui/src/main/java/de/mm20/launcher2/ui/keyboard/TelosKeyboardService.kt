@@ -20,6 +20,22 @@ import android.view.inputmethod.EditorInfo
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import de.mm20.launcher2.applock.AppLockManager
+import de.mm20.launcher2.keepasstl.CredentialField
+import de.mm20.launcher2.keepasstl.KeepassKeyboardBridge
+import de.mm20.launcher2.keepasstl.credentialField
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import de.mm20.launcher2.comms.sms.OtpDetector
+import de.mm20.launcher2.i18n.R as I18nR
+import kotlinx.coroutines.withContext
+import org.koin.android.ext.android.inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -64,6 +80,22 @@ class TelosKeyboardService :
     override val viewModelStore: ViewModelStore
         get() = mViewModelStore
 
+    private val vault: KeepassKeyboardBridge by inject()
+    private val appLock: AppLockManager by inject()
+    private val otp: OtpDetector by inject()
+    private var otpConnection: android.view.inputmethod.InputConnection? = null
+    private var otpAvailable by mutableStateOf(false)
+    private var otpJob: Job? = null
+    private var credentialSuggestions by mutableStateOf(KeyboardVaultSuggestions())
+    private var credentialJob: Job? = null
+    private var focusedCredential: FocusedCredential? = null
+
+    private class FocusedCredential(
+        val packageName: String,
+        val field: CredentialField,
+        val connection: android.view.inputmethod.InputConnection,
+    )
+
     private var composeView: ComposeView? = null
 
     override fun onCreate() {
@@ -73,6 +105,8 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performAttach()
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        lifecycleScope.launch { vault.revision.collect { refreshCredentials() } }
+        lifecycleScope.launch { otp.revision.collectLatest { refreshOtp() } }
         TelosKeyboardAppearance.load(applicationContext)
         TelosSystemSuggestions.extra = { input, _ ->
             TelosSystemSuggestions.fromUserDictionary(applicationContext, input)
@@ -124,6 +158,15 @@ class TelosKeyboardService :
                         onStartVoiceTyping = ::startVoiceTyping,
                         onTextEditingAction = ::handleTextEditingAction,
                         onVibrate = ::vibrateKey,
+                        credentialStrip = {
+                            KeyboardVaultStrip(credentialSuggestions, ::openVault, ::commitCredential)
+                            if (otpAvailable) {
+                                de.mm20.launcher2.ui.component.TelosTechPill(
+                                    text = androidx.compose.ui.res.stringResource(I18nR.string.keyboard_vault_fill_otp),
+                                    isSelected = true, onClick = ::commitOtp, solidSelected = true,
+                                )
+                            }
+                        },
                     )
                 }
                 host.setContent {
@@ -157,9 +200,121 @@ class TelosKeyboardService :
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         advanceLifecycleToResumed()
+        clearCredentialFocus()
+        val editor = info ?: return
+        val target = editor.packageName ?: return
+        if (target == packageName) return
+        val uid = currentInputBinding?.uid ?: return
+        if (packageManager.getPackagesForUid(uid)?.contains(target) != true) return
+        val field = credentialField(editor.inputType, editor.hintText)
+        val hint = editor.hintText?.toString().orEmpty() + " " + editor.privateImeOptions.orEmpty()
+        if (field != CredentialField.Password && OTP_HINT.containsMatchIn(hint)) {
+            otpConnection = currentInputConnection
+            refreshOtp()
+        }
+        if (field == null) return
+        val connection = currentInputConnection ?: return
+        focusedCredential = FocusedCredential(target, field, connection)
+        refreshCredentials()
+    }
+
+    private fun refreshOtp() {
+        otpJob?.cancel()
+        if (otpConnection == null) return
+        otpJob = lifecycleScope.launch {
+            val enabled = withContext(Dispatchers.IO) {
+                getSharedPreferences("telos_ui_navigation", Context.MODE_PRIVATE)
+                    .getString("keyboard_suggest_otp", "1") == "1"
+            }
+            val remaining = otp.remainingMillis()
+            otpAvailable = enabled && remaining > 0
+            if (otpAvailable) {
+                delay(remaining)
+                otpAvailable = false
+            }
+        }
+    }
+
+    private fun commitOtp() {
+        val connection = otpConnection ?: return
+        if (!otpAvailable || currentInputConnection !== connection) return
+        val code = otp.consume() ?: return
+        otpAvailable = false
+        TelosKeyboardBuffer.clear()
+        runCatching { connection.commitText(code, 1) }
+    }
+
+    private fun clearCredentialFocus() {
+        otpJob?.cancel()
+        otpConnection = null
+        otpAvailable = false
+        credentialJob?.cancel()
+        focusedCredential = null
+        credentialSuggestions = KeyboardVaultSuggestions()
+    }
+
+    private fun refreshCredentials() {
+        credentialJob?.cancel()
+        val focused = focusedCredential ?: return
+        credentialJob = lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    if (!vault.enabled || !vault.hasConfiguredVault() || appLock.isLocked(focused.packageName)) {
+                        KeyboardVaultSuggestions()
+                    } else if (!vault.isUnlocked()) {
+                        KeyboardVaultSuggestions(locked = true)
+                    } else {
+                        KeyboardVaultSuggestions(matches = vault.suggestions(focused.packageName, focused.field))
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    KeyboardVaultSuggestions()
+                }
+            }
+            if (focusedCredential === focused) credentialSuggestions = result
+        }
+    }
+
+    private fun openVault() {
+        if (focusedCredential == null || !credentialSuggestions.locked) return
+        runCatching {
+            startActivity(
+                Intent(this, KeepassKeyboardUnlockActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS),
+            )
+        }
+    }
+
+    private fun commitCredential(id: UUID) {
+        val focused = focusedCredential ?: return
+        if (credentialSuggestions.matches.none { it.id == id }) return
+        credentialSuggestions = KeyboardVaultSuggestions()
+        credentialJob?.cancel()
+        val revision = vault.revision.value
+        credentialJob = lifecycleScope.launch {
+            val locked = withContext(Dispatchers.IO) {
+                try {
+                    appLock.isLocked(focused.packageName)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    true
+                }
+            }
+            if (locked || vault.revision.value != revision || focusedCredential !== focused ||
+                currentInputConnection !== focused.connection) return@launch
+            TelosKeyboardBuffer.clear()
+            runCatching {
+                vault.commit(focused.packageName, focused.field, id) { text ->
+                    focused.connection.commitText(text, 1)
+                }
+            }
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        clearCredentialFocus()
         super.onFinishInputView(finishingInput)
         if (mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
@@ -179,6 +334,7 @@ class TelosKeyboardService :
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        clearCredentialFocus()
         super.onStartInput(attribute, restarting)
         TelosKeyboardBuffer.clear()
         TelosKeyboardState.lastClipboardText = ""
@@ -225,6 +381,7 @@ class TelosKeyboardService :
     }
 
     override fun onFinishInput() {
+        clearCredentialFocus()
         TelosKeyboardBuffer.clear()
         TelosKeyboardState.lastClipboardText = ""
         TelosKeyboardState.privateEditor = false
@@ -420,6 +577,10 @@ class TelosKeyboardService :
                 @Suppress("DEPRECATION") v?.vibrate(15)
             }
         }
+    }
+
+    private companion object {
+        val OTP_HINT = Regex("(?i)\\botp\\b|one.?time|verification code|sms.?code")
     }
 
     override fun onDestroy() {

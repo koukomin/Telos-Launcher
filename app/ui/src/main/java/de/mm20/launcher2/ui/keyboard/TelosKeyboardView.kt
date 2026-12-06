@@ -53,6 +53,7 @@ fun TelosKeyboardView(
     onStartVoiceTyping: () -> Unit,
     onTextEditingAction: (String) -> Unit,
     onVibrate: () -> Unit,
+    credentialStrip: @Composable () -> Unit = {},
 ) {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -79,6 +80,8 @@ fun TelosKeyboardView(
                 onPasteClipboardItem = onPasteClipboardItem,
                 onStartVoiceTyping = onStartVoiceTyping
             )
+
+            credentialStrip()
 
             // Gboard Style Candidate Strip (Word Suggestions)
             if (TelosKeyboardBuffer.activeSuggestions.isNotEmpty()) {

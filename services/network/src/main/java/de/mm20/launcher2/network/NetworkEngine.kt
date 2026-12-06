@@ -183,6 +183,19 @@ class NetworkEngine internal constructor(
         if (_state.value !is NetState.On && _state.value !is NetState.Starting) VpnNotifications.inactive(context, settings.current)
     }
 
+    /**
+     * Change Tor without discarding its routing rules. Rules that require Tor stay fail-closed
+     * while Tor is off. Rebuild the tunnel because Android cannot change bypass routes in place.
+     */
+    @Synchronized
+    fun setTorEnabled(enabled: Boolean) {
+        if (_state.value is NetState.Starting || settings.current.torEnabled == enabled) return
+        settings.update { it.copy(torEnabled = enabled, torWasActive = enabled) }
+        settings.flush()
+        closeAllConnections()
+        if (_state.value is NetState.On) restart()
+    }
+
     /** Stops the VPN and starts it again, for example to apply changes that need a new interface. */
     fun restart() {
         if (_state.value !is NetState.On) return

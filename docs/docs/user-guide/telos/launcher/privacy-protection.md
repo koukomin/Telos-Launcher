@@ -233,3 +233,13 @@ Privileged `pm` / `cmd appops` calls need a live Shizuku or root session.
 - Locks are not a security boundary against someone who controls the device.
 - Backups are not encrypted and do not carry cloud logins.
 - The video process split is experimental, and SIP does not have one yet.
+
+## Telos Link Router
+
+Open Telos System → Privacy Shield → Clipboard to enable **Telos Link Router**
+and choose a preferred browser or **Ask every time**. When Android asks how to
+open a web link, choose Telos Link Router. It removes known trackers locally,
+preserves the rest of the address, and forwards the clean URL. A frozen browser
+is temporarily thawed using your configured freeze backend. The chooser also
+offers Telos Media for supported YouTube links and Telos Store for recognized
+app release sources.

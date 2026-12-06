@@ -245,6 +245,13 @@ The launcher is built around one idea: **search is the main way to reach things*
 [launcher docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/). Everything the original Kvaesitso launcher does is kept
 (see the [Kvaesitso documentation](https://kvaesitso.mm20.de)).
 
+After two early startup crashes, Telos Safe Mode opens a minimal Home with Search,
+the App Drawer, Settings, and a copyable crash report. Android Quick Settings can
+also host Telos Freeze Now, Telos Tor, and Privacy Shield.
+Context Profiles can apply Smart Freeze and network overrides on activation.
+Telos Link Router can open clean links in frozen browsers, and Telos Keyboard can fill credentials from a device-authenticated KeePassTL session.
+[Safe Mode and Quick Settings](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/startup-resilience/)
+
 ### What Telos adds to Kvaesitso
 
 | Area | Added or changed |

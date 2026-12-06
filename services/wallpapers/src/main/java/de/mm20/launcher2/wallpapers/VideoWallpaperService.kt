@@ -23,6 +23,7 @@ import androidx.media3.effect.Brightness
 import androidx.media3.effect.MatrixTransformation
 import androidx.media3.effect.Presentation
 import androidx.media3.exoplayer.ExoPlayer
+import de.mm20.launcher2.base.LauncherStartupGuard
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.desktopmode.DesktopModeManager
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
@@ -109,6 +110,7 @@ class VideoWallpaperService : WallpaperService() {
             super.onCreate(surfaceHolder)
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
             this.scope = scope
+            scope.launch { LauncherStartupGuard.safeMode.collect { updatePlayback() } }
             scope.launch {
                 combine(wallpapers.videoGlass.requests, glassActive) { requests, active ->
                     if (active) requests else emptyList()
@@ -289,7 +291,7 @@ class VideoWallpaperService : WallpaperService() {
         }
 
         private fun shouldPlay(): Boolean {
-            if (isDesktopModeActive) return false
+            if (LauncherStartupGuard.safeMode.value != false || isDesktopModeActive) return false
             if (!isSurfaceReady || !isEngineVisible) return false
             if (pauseOnBatterySaver && isPowerSaveActive) return false
             if (isDoubleTapPaused) return false

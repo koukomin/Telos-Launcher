@@ -122,3 +122,5 @@ trust and OEM boot restrictions cannot be bypassed.
 The pairing accessibility reader looks at Settings packages (`com.android.settings` and OEM
 hosts such as `com.oplus.wirelesssettings`) during an explicit pairing session.
 See the [startup implementation and prerequisites](../../../developer-guide/startup-scripts).
+
+Add **Privacy Shield** from the Android Quick Settings editor. [Tile controls](../launcher/startup-resilience.md)

@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos Güvenli Mod</string>
+    <string name="startup_copy_report">Çökme raporunu kopyala</string>
+    <string name="startup_open_settings">Ayarları aç</string>
+    <string name="startup_open_drawer">Uygulama çekmecesini aç</string>
+    <string name="startup_exit_safe_mode">Güvenli Moddan çık ve ana ekranı geri yükle</string>
+    <string name="startup_action_failed">İşlem tamamlanamadı</string>
+    <string name="tile_freeze_now">Telos Şimdi dondur</string>
+    <string name="tile_freeze_thawed">%1$d çözüldü</string>
+    <string name="tile_freeze_result">%1$d donduruldu · %2$d çözüldü</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Profil etkinleştiğinde aday uygulamaları dondur</string>
+    <string name="context_profile_freeze_exit">Profilden çıkarken aday uygulamaları dondur</string>
+    <string name="link_router_title">Telos Bağlantı Yönlendiricisi</string>
+    <string name="link_router_summary">Telos ile açılan bağlantılardaki izleme parametrelerini kaldırır.</string>
+    <string name="link_router_default">Tercih edilen tarayıcı</string>
+    <string name="link_router_ask">Her zaman sor</string>
+    <string name="link_router_no_handler">Hiçbir uygulama bu bağlantıyı açamadı</string>
+    <string name="link_router_media">Telos Media ile aç</string>
+    <string name="link_router_store">Telos Store ile aç</string>
+    <string name="link_router_frozen">%1$s · Donduruldu</string>
+    <string name="keyboard_vault_unlock">KeePassTL kilidini aç</string>
+    <string name="keyboard_vault_accounts">KeePassTL hesabı seç</string>
+    <string name="keyboard_vault_suggestions">KeePassTL kimlik bilgisi önerileri</string>
+    <string name="keyboard_vault_summary">KeePassTL içinde bir KDBX dosyası açtıktan sonra eşleşen kimlik bilgilerini önerir.</string>
+    <string name="keyboard_vault_fill_otp">Doğrulama kodunu gir</string>
+</resources>

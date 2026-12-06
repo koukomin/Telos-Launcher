@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos drošais režīms</string>
+    <string name="startup_copy_report">Kopēt avārijas pārskatu</string>
+    <string name="startup_open_settings">Atvērt iestatījumus</string>
+    <string name="startup_open_drawer">Atvērt lietotņu sarakstu</string>
+    <string name="startup_exit_safe_mode">Iziet no drošā režīma un atjaunot sākuma ekrānu</string>
+    <string name="startup_action_failed">Neizdevās pabeigt darbību</string>
+    <string name="tile_freeze_now">Telos Iesaldēt tagad</string>
+    <string name="tile_freeze_thawed">Atsaldētas: %1$d</string>
+    <string name="tile_freeze_result">Iesaldētas: %1$d · atsaldētas: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Iesaldēt atlasītās lietotnes, aktivizējot profilu</string>
+    <string name="context_profile_freeze_exit">Iesaldēt atlasītās lietotnes, izejot no profila</string>
+    <string name="link_router_title">Telos saišu maršrutētājs</string>
+    <string name="link_router_summary">Noņem izsekošanas parametrus no saitēm, kas atvērtas ar Telos.</string>
+    <string name="link_router_default">Vēlamā pārlūkprogramma</string>
+    <string name="link_router_ask">Jautāt katru reizi</string>
+    <string name="link_router_no_handler">Neviena lietotne nevarēja atvērt šo saiti</string>
+    <string name="link_router_media">Atvērt ar Telos Media</string>
+    <string name="link_router_store">Atvērt ar Telos Store</string>
+    <string name="link_router_frozen">%1$s · Iesaldēta</string>
+    <string name="keyboard_vault_unlock">Atbloķēt KeePassTL</string>
+    <string name="keyboard_vault_accounts">Izvēlēties KeePassTL kontu</string>
+    <string name="keyboard_vault_suggestions">KeePassTL pieteikšanās datu ieteikumi</string>
+    <string name="keyboard_vault_summary">Pēc KDBX faila atvēršanas KeePassTL iesaka atbilstošus pieteikšanās datus.</string>
+    <string name="keyboard_vault_fill_otp">Ievadīt verifikācijas kodu</string>
+</resources>
