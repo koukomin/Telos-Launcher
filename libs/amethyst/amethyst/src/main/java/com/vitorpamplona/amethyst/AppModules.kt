@@ -398,7 +398,7 @@ class AppModules(
 
     private val torService: TorBackend = com.vitorpamplona.amethyst.ui.tor.TorBackendBridge.provider?.invoke(applicationIOScope)
         ?: run {
-            check(com.vitorpamplona.amethyst.ui.AetherHostBridge.createHostIntent == null) {
+            check(!BuildConfig.REQUIRES_HOST_TOR && com.vitorpamplona.amethyst.ui.AetherHostBridge.createHostIntent == null) {
                 "Embedded Aether requires a host Tor backend"
             }
             TorService(appContext, applicationIOScope)

@@ -49,6 +49,19 @@ jobs:
             --build-cache --no-configuration-cache --max-workers=1 \
             -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process \
             '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
+      - name: Verify the embedded AAR excludes standalone Arti
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          artifacts = list(Path("libs/amethyst/amethyst/build/outputs/aar").glob("*fdroid-release.aar"))
+          if len(artifacts) != 1:
+              raise SystemExit(f"Expected one embedded Aether AAR, found {len(artifacts)}")
+          with ZipFile(artifacts[0]) as archive:
+              if any(Path(name).name == "libarti_android.so" for name in archive.namelist()):
+                  raise SystemExit("The embedded Aether AAR contains standalone Arti")
+          PY
       - name: Build Telos with Maven artifacts
         run: |
           ./gradlew :app:app:assembleDefaultDebug \
