@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.system
 
+import kotlin.onSuccess
+import kotlin.onFailure
+
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -165,6 +168,7 @@ fun SystemShizukuTab() {
                                         TelosShizukuWatchdog.stop(context)
                                         TelosShizukuHost.stop()
                                         TelosShizukuHost.refresh(context)
+                                        Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_stop), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(
@@ -181,8 +185,16 @@ fun SystemShizukuTab() {
                                     scope.launch {
                                         TelosShizukuWatchdog.stop(context)
                                         TelosShizukuHost.stop()
-                                        val r = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Auto)
-                                        log = r.getOrElse { it.message.orEmpty() }
+                                        TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Auto)
+                                            .onSuccess { res ->
+                                                log = res
+                                                Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_pair_ok), Toast.LENGTH_SHORT).show()
+                                            }
+                                            .onFailure { err ->
+                                                val msg = err.message.orEmpty().ifBlank { context.getString(I18nR.string.telos_shizuku_pair_fail) }
+                                                log = msg
+                                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                            }
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
@@ -194,9 +206,17 @@ fun SystemShizukuTab() {
                             Button(
                                 onClick = {
                                     scope.launch {
-                                        val r = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Auto)
-                                        log = r.getOrElse { it.message.orEmpty() }
-                                        if (auto) TelosShizukuWatchdog.start(context)
+                                        TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Auto)
+                                            .onSuccess { res ->
+                                                log = res
+                                                Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_pair_ok), Toast.LENGTH_SHORT).show()
+                                                if (auto) TelosShizukuWatchdog.start(context)
+                                            }
+                                            .onFailure { err ->
+                                                val msg = err.message.orEmpty().ifBlank { context.getString(I18nR.string.telos_shizuku_pair_fail) }
+                                                log = msg
+                                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                            }
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
@@ -207,8 +227,16 @@ fun SystemShizukuTab() {
                             OutlinedButton(
                                 onClick = {
                                     scope.launch {
-                                        val result = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Root)
-                                        log = result.getOrElse { it.message.orEmpty() }
+                                        TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Root)
+                                            .onSuccess { res ->
+                                                log = res
+                                                Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_pair_ok), Toast.LENGTH_SHORT).show()
+                                            }
+                                            .onFailure { err ->
+                                                val msg = err.message.orEmpty().ifBlank { context.getString(I18nR.string.telos_shizuku_pair_fail) }
+                                                log = msg
+                                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                            }
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
@@ -216,6 +244,13 @@ fun SystemShizukuTab() {
                                 Text(stringResource(I18nR.string.telos_shizuku_start_root))
                             }
                         }
+                    }
+                    if (log.isNotBlank()) {
+                        Banner(
+                            text = log,
+                            icon = BaseR.drawable.warning_24px,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
                     }
                 }
             }

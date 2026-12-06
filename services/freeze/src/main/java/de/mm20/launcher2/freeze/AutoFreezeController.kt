@@ -515,6 +515,21 @@ class AutoFreezeController internal constructor(
         }
     }
 
+    suspend fun freezeQuickSettingsApps(): Int {
+        if (settings.playUpdatePauseUntil.first() > System.currentTimeMillis()) return 0
+        val foreground = usageStatsProvider.currentForegroundPackage() ?: usageStatsProvider.lastForegroundPackage() ?: return 0
+        val eligible = freezeManager.thawedQuickFreezeApps().filterNot {
+            it == foreground || exclusionChecker.isExcluded(it)
+        }
+        freezeManager.refreshBackendState()
+        freezeManager.freezeInBackground(eligible)
+        updateUnfrozenNotification()
+        return eligible.count { freezeManager.isFrozen(it) }
+    }
+
+    internal suspend fun freezeCandidatesForContextProfile(packages: Set<String>?) =
+        freezeCandidates(onlyPackages = packages)
+
     private suspend fun freezeCandidates(onlyPackages: Set<String>? = null) {
         val pauseUntil = settings.playUpdatePauseUntil.first()
         if (pauseUntil > System.currentTimeMillis()) return

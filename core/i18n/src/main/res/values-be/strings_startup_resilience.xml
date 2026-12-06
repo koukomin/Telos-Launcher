@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Бяспечны рэжым Telos</string>
+    <string name="startup_copy_report">Скапіяваць справаздачу аб збоі</string>
+    <string name="startup_open_settings">Адкрыць налады</string>
+    <string name="startup_open_drawer">Адкрыць спіс праграм</string>
+    <string name="startup_exit_safe_mode">Выйсці з бяспечнага рэжыму і аднавіць галоўны экран</string>
+    <string name="startup_action_failed">Не ўдалося завяршыць дзеянне</string>
+    <string name="tile_freeze_now">Telos Замарозіць зараз</string>
+    <string name="tile_freeze_thawed">Размарожана: %1$d</string>
+    <string name="tile_freeze_result">Замарожана: %1$d · размарожана: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Замарожваць выбраныя праграмы пры актывацыі профілю</string>
+    <string name="context_profile_freeze_exit">Замарожваць выбраныя праграмы пры выхадзе з профілю</string>
+    <string name="link_router_title">Апрацоўшчык спасылак Telos</string>
+    <string name="link_router_summary">Выдаляе параметры адсочвання са спасылак, адкрытых праз Telos.</string>
+    <string name="link_router_default">Пажаданы браўзер</string>
+    <string name="link_router_ask">Заўсёды пытацца</string>
+    <string name="link_router_no_handler">Ніводная праграма не змагла адкрыць спасылку</string>
+    <string name="link_router_media">Адкрыць у Telos Media</string>
+    <string name="link_router_store">Адкрыць у Telos Store</string>
+    <string name="link_router_frozen">%1$s · Замарожана</string>
+    <string name="keyboard_vault_unlock">Разблакіраваць KeePassTL</string>
+    <string name="keyboard_vault_accounts">Выбраць уліковы запіс KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Падказкі ўліковых даных KeePassTL</string>
+    <string name="keyboard_vault_summary">Прапануе адпаведныя ўліковыя даныя пасля адкрыцця файла KDBX у KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Увесці код пацвярджэння</string>
+</resources>

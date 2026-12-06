@@ -1,53 +1,39 @@
 package de.mm20.launcher2.appmanagement
 
 import java.net.URI
+import java.net.URLDecoder
+import java.util.Locale
 
-/**
- * URL Tracking Parameter Sanitizer for Telos Launcher.
- * Strips tracking and analytics parameters (utm_*, fbclid, gclid, si, igshid, etc.)
- * from URLs to preserve user privacy when copying or sharing links.
- */
+/** Removes tracking parameters without changing the encoding of the remaining URL. */
 object TelosUrlSanitizer {
-
     private val trackingParams = setOf(
-        "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
         "fbclid", "gclid", "dclid", "msclkid", "si", "igshid", "mc_eid",
-        "ref", "ref_src", "ref_url", "_hsenc", "_hsmi", "feature"
+        "ref", "ref_src", "ref_url", "_hsenc", "_hsmi", "feature",
     )
 
-    /**
-     * Sanitizes a given URL string by stripping known tracking query parameters.
-     */
     fun sanitizeUrl(urlStr: String): String {
-        if (urlStr.isBlank()) return urlStr
-
-        return try {
-            val uri = URI(urlStr)
-            val query = uri.rawQuery ?: return urlStr
-            if (query.isBlank()) return urlStr
-
-            val pairs = java.lang.String(query).split("&")
-            val cleanPairs = java.util.ArrayList<String>()
-            var modified = false
-
-            for (p in pairs) {
-                val pair = p as java.lang.String
-                val idx = pair.indexOf("=")
-                val key = if (idx > 0) pair.substring(0, idx) else pair.toString()
-                val lowerKey = java.lang.String(key).toLowerCase(java.util.Locale.ROOT) as java.lang.String
-                if (trackingParams.contains(lowerKey.toString()) || lowerKey.startsWith("utm_")) {
-                    modified = true
-                } else {
-                    cleanPairs.add(pair.toString())
-                }
-            }
-
-            if (!modified) return urlStr
-
-            val newQuery = if (!cleanPairs.isEmpty()) java.lang.String.join("&", cleanPairs) else null
-            URI(uri.scheme, uri.authority, uri.path, newQuery, uri.fragment).toString()
-        } catch (e: Exception) {
-            urlStr
+        val uri = runCatching { URI(urlStr) }.getOrNull() ?: return urlStr
+        val query = uri.rawQuery ?: return urlStr
+        val pairs = query.split('&')
+        val clean = pairs.filterNot {
+            val key = URLDecoder.decode(it.substringBefore('='), Charsets.UTF_8.name()).lowercase(Locale.ROOT)
+            key.startsWith("utm_") || key in trackingParams
         }
+        if (clean.size == pairs.size) return urlStr
+        val beforeFragment = urlStr.substringBefore('#')
+        return buildString {
+            append(beforeFragment.substringBefore('?'))
+            if (clean.isNotEmpty()) append('?').append(clean.joinToString("&"))
+            uri.rawFragment?.let { append('#').append(it) }
+        }
+    }
+
+    /** Reject opaque, credential-bearing and non-web URLs before creating a browsable intent. */
+    fun webUrl(value: String): String? {
+        val uri = runCatching { URI(value) }.getOrNull() ?: return null
+        if (!uri.scheme.equals("https", true) && !uri.scheme.equals("http", true)) return null
+        if (uri.host.isNullOrEmpty() || uri.rawUserInfo != null) return null
+        val clean = sanitizeUrl(value)
+        return uri.scheme.lowercase(Locale.ROOT) + clean.substring(uri.scheme.length)
     }
 }

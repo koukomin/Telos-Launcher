@@ -25,6 +25,7 @@ data class RecognizedSong(
     val album: String,
     val recognizedAt: Long,
     val coverUrl: String = "",
+    val year: String = "",
 )
 
 /** Audile/SongRec interoperability: only an on-device fingerprint leaves the phone. */
@@ -112,19 +113,40 @@ object AkouRecognition {
         val title = track.getString("title").trim().take(500)
         check(title.isNotEmpty()) { "Missing song title" }
         var album = ""
+        var year = ""
         val sections = track.optJSONArray("sections")
         for (i in 0 until (sections?.length() ?: 0)) {
             val metadata = sections?.optJSONObject(i)?.optJSONArray("metadata") ?: continue
             for (j in 0 until metadata.length()) {
                 val item = metadata.optJSONObject(j) ?: continue
-                if (item.optString("title").equals("Album", true)) album = item.optString("text").take(500)
+                val label = item.optString("title")
+                val text = item.optString("text").take(500)
+                when {
+                    label.equals("Album", true) -> album = text
+                    label.equals("Released", true) || label.equals("Release", true) ||
+                        label.equals("Year", true) -> year = yearFrom(text)
+                }
             }
         }
+        if (year.length != 4) {
+            val released = track.optString("releasedate").ifBlank { track.optString("released") }
+            year = yearFrom(released)
+        }
         val images = track.optJSONObject("images")
-        val coverUrl = images?.optString("coverart").orEmpty()
-            .ifBlank { images?.optString("coverarthq").orEmpty() }
-        return RecognizedSong(title, track.optString("subtitle").trim().take(500), album, System.currentTimeMillis(), coverUrl)
+        val coverUrl = images?.optString("coverarthq").orEmpty()
+            .ifBlank { images?.optString("coverart").orEmpty() }
+        return RecognizedSong(
+            title,
+            track.optString("subtitle").trim().take(500),
+            album,
+            System.currentTimeMillis(),
+            coverUrl,
+            year,
+        )
     }
+
+    private fun yearFrom(text: String): String =
+        Regex("(19|20)\\d{2}").find(text)?.value.orEmpty()
 
     private fun java.io.InputStream.readBytesBounded(limit: Int): ByteArray {
         val output = java.io.ByteArrayOutputStream()

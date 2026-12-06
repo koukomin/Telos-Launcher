@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -512,10 +513,10 @@ fun ArtOptimizerScreen() {
                 )
             }
 
-            items(
+            itemsIndexed(
                 items = filteredApps,
-                key = { "app_item_${it.packageName}" },
-            ) { appEntry ->
+                key = { index, appEntry -> "app_item_${appEntry.packageName}_$index" },
+            ) { _, appEntry ->
                 AuditedAppRow(
                     entry = appEntry,
                     benchmark = benchmarkRecords[appEntry.packageName],

@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Núdzový režim Telos</string>
+    <string name="startup_copy_report">Kopírovať správu o zlyhaní</string>
+    <string name="startup_open_settings">Otvoriť nastavenia</string>
+    <string name="startup_open_drawer">Otvoriť zoznam aplikácií</string>
+    <string name="startup_exit_safe_mode">Ukončiť núdzový režim a obnoviť domovskú obrazovku</string>
+    <string name="startup_action_failed">Akciu sa nepodarilo dokončiť</string>
+    <string name="tile_freeze_now">Telos Zmraziť teraz</string>
+    <string name="tile_freeze_thawed">Rozmrazené: %1$d</string>
+    <string name="tile_freeze_result">Zmrazené: %1$d · rozmrazené: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Zmraziť vybrané aplikácie pri aktivácii profilu</string>
+    <string name="context_profile_freeze_exit">Zmraziť vybrané aplikácie pri opustení profilu</string>
+    <string name="link_router_title">Smerovač odkazov Telos</string>
+    <string name="link_router_summary">Odstráni sledovacie parametre z odkazov otvorených cez Telos.</string>
+    <string name="link_router_default">Preferovaný prehliadač</string>
+    <string name="link_router_ask">Vždy sa opýtať</string>
+    <string name="link_router_no_handler">Odkaz nemohla otvoriť žiadna aplikácia</string>
+    <string name="link_router_media">Otvoriť v Telos Media</string>
+    <string name="link_router_store">Otvoriť v Telos Store</string>
+    <string name="link_router_frozen">%1$s · Zmrazené</string>
+    <string name="keyboard_vault_unlock">Odomknúť KeePassTL</string>
+    <string name="keyboard_vault_accounts">Vybrať účet KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Návrhy prihlasovacích údajov KeePassTL</string>
+    <string name="keyboard_vault_summary">Po otvorení súboru KDBX v KeePassTL navrhovať zodpovedajúce prihlasovacie údaje.</string>
+    <string name="keyboard_vault_fill_otp">Vyplniť overovací kód</string>
+</resources>

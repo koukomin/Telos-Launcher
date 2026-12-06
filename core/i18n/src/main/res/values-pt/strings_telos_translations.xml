@@ -1238,4 +1238,19 @@
     <string name="telos_headset_playback_summary">Retomar a última sessão do Telos permitida quando o Android enviar um comando de reprodução por fone.</string>
     <string name="telos_headset_playback_enable">Encaminhar reprodução de fone para Telos Media</string>
     <string name="telos_headset_playback_save_failed">Não foi possível salvar as configurações do fone.</string>
+    <string name="fit_steps_motion">Daily Steps &amp; Motion</string>
+    <string name="fit_hardware_sensor">Hardware Sensor</string>
+    <string name="fit_steps_short">STEPS</string>
+    <string name="fit_distance">Distance</string>
+    <string name="fit_active_time">Active Time</string>
+    <string name="fit_bmi_value">BMI: %1$.1f</string>
+    <string name="fit_bmi_status">Status: %1$s (Weight: %2$s kg, Height: %3$s cm)</string>
+    <string name="fit_bmi_underweight">Underweight</string>
+    <string name="fit_bmi_normal">Normal</string>
+    <string name="fit_bmi_overweight">Overweight</string>
+    <string name="fit_bmi_obese">Obese</string>
+    <string name="fit_taken">Taken</string>
+    <string name="fit_nutrition_hud">Daily Nutrition HUD</string>
+    <string name="fit_predicted_period">Predicted next period: in %1$d days</string>
+    <string name="fit_phase">Phase: %1$s</string>
 </resources>

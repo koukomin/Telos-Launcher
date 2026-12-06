@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos csökkentett mód</string>
+    <string name="startup_copy_report">Összeomlási jelentés másolása</string>
+    <string name="startup_open_settings">Beállítások megnyitása</string>
+    <string name="startup_open_drawer">Alkalmazáslista megnyitása</string>
+    <string name="startup_exit_safe_mode">Kilépés a csökkentett módból és a kezdőképernyő visszaállítása</string>
+    <string name="startup_action_failed">A művelet nem fejezhető be</string>
+    <string name="tile_freeze_now">Telos Fagyasztás most</string>
+    <string name="tile_freeze_thawed">%1$d feloldva</string>
+    <string name="tile_freeze_result">%1$d fagyasztva · %2$d feloldva</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Kijelölt alkalmazások fagyasztása a profil aktiválásakor</string>
+    <string name="context_profile_freeze_exit">Kijelölt alkalmazások fagyasztása a profil elhagyásakor</string>
+    <string name="link_router_title">Telos hivatkozáskezelő</string>
+    <string name="link_router_summary">Eltávolítja a követési paramétereket a Telosszal megnyitott hivatkozásokból.</string>
+    <string name="link_router_default">Előnyben részesített böngésző</string>
+    <string name="link_router_ask">Mindig kérdezzen</string>
+    <string name="link_router_no_handler">Egyetlen alkalmazás sem tudta megnyitni ezt a hivatkozást</string>
+    <string name="link_router_media">Megnyitás a Telos Mediában</string>
+    <string name="link_router_store">Megnyitás a Telos Store-ban</string>
+    <string name="link_router_frozen">%1$s · Fagyasztva</string>
+    <string name="keyboard_vault_unlock">KeePassTL feloldása</string>
+    <string name="keyboard_vault_accounts">KeePassTL-fiók kiválasztása</string>
+    <string name="keyboard_vault_suggestions">KeePassTL bejelentkezési javaslatok</string>
+    <string name="keyboard_vault_summary">Egyező bejelentkezési adatok javaslata egy KDBX-fájl megnyitása után a KeePassTL-ben.</string>
+    <string name="keyboard_vault_fill_otp">Ellenőrzőkód kitöltése</string>
+</resources>

@@ -55,7 +55,7 @@ fun <T : SavableSearchable> LazyListScope.ListResults(
     items(
         items.size,
         key = {
-            "$key-${items[it].key}"
+            "$key-${items[it].key}-$it"
         },
         contentType = { key },
     ) {

@@ -35,10 +35,14 @@ public class RishConfig {
 
     @SuppressLint("UnsafeDynamicallyLoadedCode")
     private static void loadLibrary() {
-        if (libraryPath == null) {
-            System.loadLibrary("rish");
-        } else {
-            System.load(libraryPath + "/librish.so");
+        try {
+            if (libraryPath == null) {
+                System.loadLibrary("rish");
+            } else {
+                System.load(libraryPath + "/librish.so");
+            }
+        } catch (Throwable e) {
+            Log.e(TAG, "Failed to load librish.so: " + e.getMessage(), e);
         }
     }
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -98,7 +99,7 @@ fun DexOptimizationTab() {
             }
 
             auditReport?.allEntries?.let { appsList ->
-                items(appsList, key = { it.packageName }) { app ->
+                itemsIndexed(appsList, key = { index, app -> "${app.packageName}_$index" }) { _, app ->
                     val isUpToDate = app.bucket == OptimizationBucket.UP_TO_DATE
                     Row(
                         modifier = Modifier

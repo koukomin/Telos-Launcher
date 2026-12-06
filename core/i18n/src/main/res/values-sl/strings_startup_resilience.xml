@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Varni način Telos</string>
+    <string name="startup_copy_report">Kopiraj poročilo o zrušitvi</string>
+    <string name="startup_open_settings">Odpri nastavitve</string>
+    <string name="startup_open_drawer">Odpri seznam aplikacij</string>
+    <string name="startup_exit_safe_mode">Zapri varni način in obnovi začetni zaslon</string>
+    <string name="startup_action_failed">Dejanja ni bilo mogoče dokončati</string>
+    <string name="tile_freeze_now">Telos Zamrzni zdaj</string>
+    <string name="tile_freeze_thawed">Odmrznjeno: %1$d</string>
+    <string name="tile_freeze_result">Zamrznjeno: %1$d · odmrznjeno: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Zamrzni izbrane aplikacije ob aktiviranju profila</string>
+    <string name="context_profile_freeze_exit">Zamrzni izbrane aplikacije ob izhodu iz profila</string>
+    <string name="link_router_title">Usmerjevalnik povezav Telos</string>
+    <string name="link_router_summary">Odstrani parametre sledenja iz povezav, odprtih s Telosom.</string>
+    <string name="link_router_default">Prednostni brskalnik</string>
+    <string name="link_router_ask">Vedno vprašaj</string>
+    <string name="link_router_no_handler">Nobena aplikacija ni mogla odpreti povezave</string>
+    <string name="link_router_media">Odpri v Telos Media</string>
+    <string name="link_router_store">Odpri v Telos Store</string>
+    <string name="link_router_frozen">%1$s · Zamrznjeno</string>
+    <string name="keyboard_vault_unlock">Odkleni KeePassTL</string>
+    <string name="keyboard_vault_accounts">Izberi račun KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Predlogi prijavnih podatkov KeePassTL</string>
+    <string name="keyboard_vault_summary">Predlagaj ustrezne prijavne podatke po odprtju datoteke KDBX v KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Vnesi potrditveno kodo</string>
+</resources>

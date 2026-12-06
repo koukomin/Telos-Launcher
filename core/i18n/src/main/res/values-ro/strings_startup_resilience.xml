@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Modul sigur Telos</string>
+    <string name="startup_copy_report">Copiază raportul de eroare</string>
+    <string name="startup_open_settings">Deschide setările</string>
+    <string name="startup_open_drawer">Deschide lista de aplicații</string>
+    <string name="startup_exit_safe_mode">Ieși din modul sigur și restabilește ecranul de pornire</string>
+    <string name="startup_action_failed">Acțiunea nu a putut fi finalizată</string>
+    <string name="tile_freeze_now">Telos Îngheață acum</string>
+    <string name="tile_freeze_thawed">%1$d dezghețate</string>
+    <string name="tile_freeze_result">%1$d înghețate · %2$d dezghețate</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Îngheață aplicațiile candidate la activarea profilului</string>
+    <string name="context_profile_freeze_exit">Îngheață aplicațiile candidate la ieșirea din profil</string>
+    <string name="link_router_title">Router de linkuri Telos</string>
+    <string name="link_router_summary">Elimină parametrii de urmărire din linkurile deschise cu Telos.</string>
+    <string name="link_router_default">Browser preferat</string>
+    <string name="link_router_ask">Întreabă de fiecare dată</string>
+    <string name="link_router_no_handler">Nicio aplicație nu a putut deschide linkul</string>
+    <string name="link_router_media">Deschide în Telos Media</string>
+    <string name="link_router_store">Deschide în Telos Store</string>
+    <string name="link_router_frozen">%1$s · Înghețată</string>
+    <string name="keyboard_vault_unlock">Deblochează KeePassTL</string>
+    <string name="keyboard_vault_accounts">Alege un cont KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Sugestii de date de autentificare KeePassTL</string>
+    <string name="keyboard_vault_summary">Sugerează datele de autentificare potrivite după deschiderea unui fișier KDBX în KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Completează codul de verificare</string>
+</resources>

@@ -14,7 +14,8 @@
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="moe.shizuku.manager.shizuku;rikka.shizuku.server;moe.shizuku.privileged.api;${applicationId}.shizuku"
-            tools:replace="android:authorities"
+            tools:replace="android:authorities,android:permission"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false" />

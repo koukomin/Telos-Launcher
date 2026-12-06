@@ -26,6 +26,7 @@
             android:multiprocess="false"
             android:enabled="true"
             android:exported="true"
+            tools:replace="android:authorities,android:permission"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <!--

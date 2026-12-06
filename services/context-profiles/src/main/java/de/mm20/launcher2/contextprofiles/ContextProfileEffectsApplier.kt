@@ -2,30 +2,38 @@ package de.mm20.launcher2.contextprofiles
 
 import android.app.NotificationManager
 import android.content.Context
+import android.net.VpnService
+import android.util.Log
+import de.mm20.launcher2.network.NetworkEngine
+import de.mm20.launcher2.network.api.NetworkSettings
+import de.mm20.launcher2.network.api.PrivateDnsMode
+import de.mm20.launcher2.network.api.PrivateDnsState
+import de.mm20.launcher2.network.privatedns.PrivateDnsController
+import de.mm20.launcher2.network.privatedns.PrivateDnsResult
+import de.mm20.launcher2.preferences.ContextPrivateDnsMode
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.provider.Settings
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.ContextProfile
 import de.mm20.launcher2.searchable.SavableSearchableRepository
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * Applies the "action" side of an active [ContextProfile]'s overrides that need to reach out to
- * system state - Do Not Disturb and screen brightness, which are forced while the profile is
- * active and released again once it isn't - plus one-shot app launching on activation.
- *
- * Started exactly once (guarded by [started]) from the composable that hosts the home screen,
- * matching [ContextProfileManager]'s own foreground-only evaluation scope: like every other
- * context profile effect, this only runs while the launcher process is alive and observing.
- */
+/** Applies device overrides and one-shot actions from the existing active-profile flow. */
 class ContextProfileEffectsApplier internal constructor(
     private val context: Context,
     private val contextProfileManager: ContextProfileManager,
     private val permissionsManager: PermissionsManager,
     private val savableSearchableRepository: SavableSearchableRepository,
+    private val freezeSweep: ContextProfileFreezeSweep,
+    private val network: NetworkEngine,
+    private val networkSettings: NetworkSettings,
+    private val privateDns: PrivateDnsController,
 ) {
     private val started = AtomicBoolean(false)
 
@@ -33,12 +41,72 @@ class ContextProfileEffectsApplier internal constructor(
     private var savedBrightness: Int? = null
     private var previousActiveProfileId: String? = null
 
+    private val torOverride = ReversibleProfileEffect(
+        read = { networkSettings.current.torEnabled },
+        write = { enabled ->
+            network.setTorEnabled(enabled)
+            networkSettings.current.torEnabled == enabled
+        },
+    )
+    private val vpnOverride = ReversibleProfileEffect(
+        read = { networkSettings.current.engineWanted },
+        write = { enabled ->
+            if (enabled && VpnService.prepare(context) != null) false
+            else {
+                if (enabled) network.start() else network.stop()
+                networkSettings.current.engineWanted == enabled
+            }
+        },
+    )
+    private val privateDnsOverride = ReversibleProfileEffect(
+        read = { (privateDns.observe() as? PrivateDnsResult.Success)?.state },
+        write = { state: PrivateDnsState ->
+            val hostname = state.hostname
+            val result = if (state.mode == PrivateDnsMode.PROVIDER && hostname != null) privateDns.setProvider(hostname)
+            else privateDns.setMode(state.mode)
+            result is PrivateDnsResult.Success
+        },
+    )
+    private var previousProfile: ContextProfile? = null
+
     suspend fun start() {
         if (!started.compareAndSet(false, true)) return
-        contextProfileManager.activeProfile.collectLatest { profile ->
-            applyDoNotDisturb(profile?.doNotDisturbOverride)
-            applyBrightness(profile?.brightnessOverride)
-            maybeLaunchApp(profile)
+        try {
+            contextProfileManager.activeProfile.collect { profile ->
+                attempt { applyDoNotDisturb(profile?.doNotDisturbOverride) }
+                attempt { applyBrightness(profile?.brightnessOverride) }
+                withContext(Dispatchers.IO) { applyExternalEffects(profile) }
+                attempt { maybeLaunchApp(profile) }
+            }
+        } finally {
+            started.set(false)
+        }
+    }
+
+    private suspend fun applyExternalEffects(profile: ContextProfile?) {
+        val leaving = previousProfile
+        previousProfile = profile
+        attempt { sweepOnProfileChange(leaving, profile, entering = false, freezeSweep) }
+
+        // Stop an explicitly disabled VPN before changing its Tor configuration. Apply Tor before
+        // starting a VPN so that startup builds the right routes from its first packet.
+        if (profile?.vpnOverride == false) attempt { vpnOverride.apply(false) }
+        attempt { torOverride.apply(profile?.torOverride) }
+        if (profile?.vpnOverride != false) attempt { vpnOverride.apply(profile?.vpnOverride) }
+        val mode = when (profile?.privateDnsOverride) {
+            ContextPrivateDnsMode.Off -> PrivateDnsMode.OFF
+            ContextPrivateDnsMode.Automatic -> PrivateDnsMode.AUTOMATIC
+            null -> null
+        }
+        attempt { privateDnsOverride.apply(mode?.let { PrivateDnsState(it) }) }
+
+        attempt { sweepOnProfileChange(leaving, profile, entering = true, freezeSweep) }
+    }
+
+    private suspend fun attempt(action: suspend () -> Unit) {
+        runCatching { action() }.onFailure { error ->
+            if (error is CancellationException) throw error
+            Log.w("ContextProfiles", "Could not apply a profile effect", error)
         }
     }
 

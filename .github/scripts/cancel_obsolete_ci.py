@@ -18,6 +18,13 @@ def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor):
                           (p.get("head", {}).get("sha"), p.get("merge_commit_sha"))]
         if candidates and all(p["state"] == "closed" for p in candidates):
             return "pull request is already closed or merged"
+        open_heads = {
+            p.get("head", {}).get("sha")
+            for p in candidates
+            if p.get("state") == "open" and p.get("head", {}).get("sha")
+        }
+        if open_heads and run.get("head_sha") not in open_heads:
+            return "superseded by a newer commit on the open pull request"
     elif (run.get("head_branch") == default_branch
           and (run.get("event") == "push" or run.get("path", "").startswith("dynamic/dependency-graph/"))
           and run.get("head_sha") and run["head_sha"] != latest_sha

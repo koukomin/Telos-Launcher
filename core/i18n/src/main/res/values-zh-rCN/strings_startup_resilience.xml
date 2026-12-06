@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos 安全模式</string>
+    <string name="startup_copy_report">复制崩溃报告</string>
+    <string name="startup_open_settings">打开设置</string>
+    <string name="startup_open_drawer">打开应用抽屉</string>
+    <string name="startup_exit_safe_mode">退出安全模式并恢复正常主屏幕</string>
+    <string name="startup_action_failed">无法完成操作</string>
+    <string name="tile_freeze_now">Telos 立即冻结</string>
+    <string name="tile_freeze_thawed">已解冻 %1$d 个</string>
+    <string name="tile_freeze_result">已冻结 %1$d 个 · 已解冻 %2$d 个</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">启用配置时冻结候选应用</string>
+    <string name="context_profile_freeze_exit">退出配置时冻结候选应用</string>
+    <string name="link_router_title">Telos 链接路由器</string>
+    <string name="link_router_summary">移除通过 Telos 打开的链接中的跟踪参数。</string>
+    <string name="link_router_default">首选浏览器</string>
+    <string name="link_router_ask">每次询问</string>
+    <string name="link_router_no_handler">没有应用能打开此链接</string>
+    <string name="link_router_media">在 Telos Media 中打开</string>
+    <string name="link_router_store">在 Telos Store 中打开</string>
+    <string name="link_router_frozen">%1$s · 已冻结</string>
+    <string name="keyboard_vault_unlock">解锁 KeePassTL</string>
+    <string name="keyboard_vault_accounts">选择 KeePassTL 账号</string>
+    <string name="keyboard_vault_suggestions">KeePassTL 凭据建议</string>
+    <string name="keyboard_vault_summary">在 KeePassTL 中打开 KDBX 文件后，建议匹配的凭据。</string>
+    <string name="keyboard_vault_fill_otp">填写验证码</string>
+</resources>

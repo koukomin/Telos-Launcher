@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telosin vikasietotila</string>
+    <string name="startup_copy_report">Kopioi kaatumisraportti</string>
+    <string name="startup_open_settings">Avaa asetukset</string>
+    <string name="startup_open_drawer">Avaa sovellusvalikko</string>
+    <string name="startup_exit_safe_mode">Poistu vikasietotilasta ja palauta aloitusnäyttö</string>
+    <string name="startup_action_failed">Toimintoa ei voitu suorittaa</string>
+    <string name="tile_freeze_now">Telos Jäädytä nyt</string>
+    <string name="tile_freeze_thawed">%1$d vapautettu</string>
+    <string name="tile_freeze_result">%1$d jäädytetty · %2$d vapautettu</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Jäädytä valitut sovellukset profiilin aktivoituessa</string>
+    <string name="context_profile_freeze_exit">Jäädytä valitut sovellukset profiilista poistuttaessa</string>
+    <string name="link_router_title">Telosin linkkireititin</string>
+    <string name="link_router_summary">Poista seurantaparametrit Telosilla avattavista linkeistä.</string>
+    <string name="link_router_default">Ensisijainen selain</string>
+    <string name="link_router_ask">Kysy aina</string>
+    <string name="link_router_no_handler">Mikään sovellus ei voinut avata linkkiä</string>
+    <string name="link_router_media">Avaa Telos Mediassa</string>
+    <string name="link_router_store">Avaa Telos Storessa</string>
+    <string name="link_router_frozen">%1$s · Jäädytetty</string>
+    <string name="keyboard_vault_unlock">Avaa KeePassTL:n lukitus</string>
+    <string name="keyboard_vault_accounts">Valitse KeePassTL-tili</string>
+    <string name="keyboard_vault_suggestions">KeePassTL:n kirjautumistietojen ehdotukset</string>
+    <string name="keyboard_vault_summary">Ehdota vastaavia kirjautumistietoja, kun KDBX-tiedosto on avattu KeePassTL:ssä.</string>
+    <string name="keyboard_vault_fill_otp">Täytä vahvistuskoodi</string>
+</resources>

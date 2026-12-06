@@ -130,11 +130,9 @@ class TvPlaybackService : MediaSessionService(), KoinComponent {
     }
 
     private fun openTvIntent(): PendingIntent {
-        val intent = Intent().apply {
-            setClassName(packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-            putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_MEDIA)
+        val intent = SettingsDeepLinkContract.virtualAppIntent(this, SettingsDeepLinkContract.ROUTE_MEDIA).apply {
             putExtra(SettingsDeepLinkContract.EXTRA_MEDIA_SPACE, "tv")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
         return PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }

@@ -20,6 +20,20 @@ object KeePassDatabaseManager {
         }.getOrNull()
     }
 
+    fun openDatabase(stream: InputStream, password: de.mm20.launcher2.security.SecretString): KeePassDatabase? =
+        password.useSecret { chars ->
+            val encoded = Charsets.UTF_8.encode(java.nio.CharBuffer.wrap(chars))
+            val bytes = ByteArray(encoded.remaining())
+            try {
+                encoded.get(bytes)
+                val passphrase = EncryptedValue.fromBinary(bytes)
+                KeePassDatabase.decode(stream, app.keemobile.kotpass.database.Credentials.from(passphrase))
+            } finally {
+                bytes.fill(0)
+                if (encoded.hasArray()) encoded.array().fill(0)
+            }
+        }
+
     fun extractCredentials(entry: Entry): Map<String, String> {
         val result = mutableMapOf<String, String>()
         for ((key, value) in entry.fields) {

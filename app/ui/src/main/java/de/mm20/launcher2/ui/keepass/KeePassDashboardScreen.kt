@@ -80,9 +80,10 @@ fun KeePassDashboardScreen() {
 
     var password by remember { mutableStateOf("") }
 
-    val kdbxLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val kdbxLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && password.isNotEmpty()) {
             viewModel.loadFromUri(context, uri, password)
+            password = ""
         }
     }
 
@@ -139,7 +140,7 @@ fun KeePassDashboardScreen() {
                         password = password,
                         unlockError = unlockError,
                         onPasswordChange = { password = it },
-                        onOpenKdbx = { kdbxLauncher.launch("*/*") },
+                        onOpenKdbx = { kdbxLauncher.launch(arrayOf("*/*")) },
                         onOpenStego = { imageLauncher.launch("image/png") },
                     )
                     selectedEntry != null -> EntryDetailPane(

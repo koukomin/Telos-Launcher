@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Безопасный режим Telos</string>
+    <string name="startup_copy_report">Скопировать отчёт о сбое</string>
+    <string name="startup_open_settings">Открыть настройки</string>
+    <string name="startup_open_drawer">Открыть список приложений</string>
+    <string name="startup_exit_safe_mode">Выйти из безопасного режима и восстановить главный экран</string>
+    <string name="startup_action_failed">Не удалось завершить действие</string>
+    <string name="tile_freeze_now">Telos: заморозить сейчас</string>
+    <string name="tile_freeze_thawed">Разморожено: %1$d</string>
+    <string name="tile_freeze_result">Заморожено: %1$d · разморожено: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Замораживать выбранные приложения при включении профиля</string>
+    <string name="context_profile_freeze_exit">Замораживать выбранные приложения при выходе из профиля</string>
+    <string name="link_router_title">Обработчик ссылок Telos</string>
+    <string name="link_router_summary">Удалять параметры отслеживания из ссылок, открываемых через Telos.</string>
+    <string name="link_router_default">Предпочитаемый браузер</string>
+    <string name="link_router_ask">Всегда спрашивать</string>
+    <string name="link_router_no_handler">Ни одно приложение не смогло открыть ссылку</string>
+    <string name="link_router_media">Открыть в Telos Media</string>
+    <string name="link_router_store">Открыть в Telos Store</string>
+    <string name="link_router_frozen">%1$s · Заморожено</string>
+    <string name="keyboard_vault_unlock">Разблокировать KeePassTL</string>
+    <string name="keyboard_vault_accounts">Выбрать аккаунт KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Подсказки учётных данных KeePassTL</string>
+    <string name="keyboard_vault_summary">Предлагать подходящие учётные данные после открытия файла KDBX в KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Вставить код подтверждения</string>
+</resources>

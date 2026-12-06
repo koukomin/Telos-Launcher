@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telosen modu segurua</string>
+    <string name="startup_copy_report">Kopiatu hutsegite-txostena</string>
+    <string name="startup_open_settings">Ireki ezarpenak</string>
+    <string name="startup_open_drawer">Ireki aplikazioen zerrenda</string>
+    <string name="startup_exit_safe_mode">Irten modu segurutik eta leheneratu hasierako pantaila</string>
+    <string name="startup_action_failed">Ezin izan da ekintza burutu</string>
+    <string name="tile_freeze_now">Telos Izoztu orain</string>
+    <string name="tile_freeze_thawed">%1$d desizoztuta</string>
+    <string name="tile_freeze_result">%1$d izoztuta · %2$d desizoztuta</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Izoztu hautatutako aplikazioak profila aktibatzean</string>
+    <string name="context_profile_freeze_exit">Izoztu hautatutako aplikazioak profiletik irtetean</string>
+    <string name="link_router_title">Telosen esteka-bideratzailea</string>
+    <string name="link_router_summary">Kendu jarraipen-parametroak Telosekin irekitako esteketatik.</string>
+    <string name="link_router_default">Nabigatzaile hobetsia</string>
+    <string name="link_router_ask">Galdetu beti</string>
+    <string name="link_router_no_handler">Aplikazio batek ere ezin izan du esteka ireki</string>
+    <string name="link_router_media">Ireki Telos Median</string>
+    <string name="link_router_store">Ireki Telos Storen</string>
+    <string name="link_router_frozen">%1$s · Izoztuta</string>
+    <string name="keyboard_vault_unlock">Desblokeatu KeePassTL</string>
+    <string name="keyboard_vault_accounts">Aukeratu KeePassTL kontu bat</string>
+    <string name="keyboard_vault_suggestions">KeePassTL kredentzialen iradokizunak</string>
+    <string name="keyboard_vault_summary">Iradoki bat datozen kredentzialak KeePassTLn KDBX fitxategia ireki ondoren.</string>
+    <string name="keyboard_vault_fill_otp">Sartu egiaztapen-kodea</string>
+</resources>

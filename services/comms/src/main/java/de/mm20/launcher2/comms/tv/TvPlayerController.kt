@@ -140,8 +140,16 @@ class TvPlayerController(
     private val hostActivities = HashSet<Activity>()
     private var callbacksRegistered = false
     private var screenReceiver: BroadcastReceiver? = null
+    private fun isAppInForeground(): Boolean {
+        return runCatching {
+            val appInfo = android.app.ActivityManager.RunningAppProcessInfo()
+            android.app.ActivityManager.getMyMemoryState(appInfo)
+            appInfo.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        }.getOrDefault(true)
+    }
+
     private val backgroundCheck = Runnable {
-        if (hostActivities.isEmpty() && !inBackground) {
+        if (!isAppInForeground() && hostActivities.isEmpty() && !inBackground) {
             inBackground = true
             onLeftApp()
         }
@@ -153,19 +161,22 @@ class TvPlayerController(
             if (!isHost(activity)) return
             hostActivities.add(activity)
             handler.removeCallbacks(backgroundCheck)
-            if (inBackground) {
-                inBackground = false
-                applyVideoDisabled()
-            }
+            inBackground = false
+            applyVideoDisabled()
+        }
+        override fun onActivityResumed(activity: Activity) {
+            if (!isHost(activity)) return
+            hostActivities.add(activity)
+            handler.removeCallbacks(backgroundCheck)
+            inBackground = false
+            applyVideoDisabled()
         }
         override fun onActivityStopped(activity: Activity) {
             if (!isHost(activity)) return
             hostActivities.remove(activity)
-            // a short delay so that a rotation (stop, then start of the new activity) is not "leaving"
-            if (hostActivities.isEmpty()) handler.postDelayed(backgroundCheck, LEAVE_DELAY_MS)
+            if (hostActivities.isEmpty() && !isAppInForeground()) handler.postDelayed(backgroundCheck, LEAVE_DELAY_MS)
         }
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
-        override fun onActivityResumed(activity: Activity) {}
         override fun onActivityPaused(activity: Activity) {}
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
         override fun onActivityDestroyed(activity: Activity) {}
@@ -193,8 +204,9 @@ class TvPlayerController(
     /** Video track off while in the background with background playback on (saves data), on again otherwise */
     private fun applyVideoDisabled() {
         val p = exo ?: return
-        val off = TvBackgroundPolicy.videoDisabled(settings.keepPlayingInBackground.value, inBackground,
-            !(app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive)
+        val isInteractive = (app.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
+        val inBg = inBackground && !isAppInForeground()
+        val off = TvBackgroundPolicy.videoDisabled(settings.keepPlayingInBackground.value, inBg, !isInteractive)
         val params = p.trackSelectionParameters
         if (params.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == off) return
         p.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
@@ -211,8 +223,7 @@ class TvPlayerController(
         if (!callbacksRegistered) {
             callbacksRegistered = true
             (app as? Application)?.registerActivityLifecycleCallbacks(activityCallbacks)
-            // TV is started from the foreground
-            inBackground = false
+            inBackground = !isAppInForeground()
         }
         if (screenReceiver == null) {
             val r = object : BroadcastReceiver() {
@@ -222,7 +233,7 @@ class TvPlayerController(
                         startServiceIfEnabled()
                         exo?.let { if (it.playWhenReady || _playing.value) it.play() }
                     }
-                    inBackground = off || hostActivities.isEmpty()
+                    inBackground = off || (!isAppInForeground() && hostActivities.isEmpty())
                     applyVideoDisabled()
                 }
             }

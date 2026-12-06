@@ -5,7 +5,6 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
@@ -14,9 +13,11 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -48,12 +49,14 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.comms.akou.AkouHistory
 import de.mm20.launcher2.comms.akou.AkouRecognition
 import de.mm20.launcher2.comms.akou.RecognizedSong
+import de.mm20.launcher2.comms.media.ItunesArtwork
+import de.mm20.launcher2.comms.youtube.YouTubeRepository
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.media.youtube.telosYouTubeIntent
+import org.koin.compose.koinInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,14 +67,30 @@ import kotlinx.serialization.Serializable
 @Serializable data object AkouRoute : NavKey
 
 /** Explicit foreground listening; only a fingerprint is sent for matching. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun AkouScreen() {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
+    val youtubeRepository: YouTubeRepository = koinInject()
     val history = remember { AkouHistory(context.applicationContext) }
     var entries by remember { mutableStateOf<List<RecognizedSong>>(emptyList()) }
-    LaunchedEffect(history) { entries = withContext(Dispatchers.IO) { history.read() } }
+    LaunchedEffect(history) {
+        entries = withContext(Dispatchers.IO) {
+            val current = history.read()
+            val filled = current.map { song ->
+                if (song.coverUrl.isNotBlank() && song.year.length == 4) song
+                else {
+                    val hit = runCatching { ItunesArtwork.song(song.artist, song.title) }.getOrNull()
+                    song.copy(
+                        coverUrl = song.coverUrl.ifBlank { hit?.artworkUrl.orEmpty() },
+                        year = song.year.ifBlank { hit?.year.orEmpty() },
+                    )
+                }
+            }
+            if (filled != current) history.replaceAll(filled) else current
+        }
+    }
     val prefs = remember {
         context.applicationContext.getSharedPreferences(
             "akou_ui",
@@ -82,10 +101,11 @@ fun AkouScreen() {
     var preferencesLoaded by remember { mutableStateOf(false) }
     var foreground by remember { mutableStateOf(false) }
     val entryState: AkouEntryViewModel = viewModel()
-    var songTarget by remember { mutableStateOf<RecognizedSong?>(null) }
     var officialMusicAvailable by remember { mutableStateOf(false) }
     var showDisclosure by remember { mutableStateOf(true) }
     var showAbout by remember { mutableStateOf(false) }
+    var overflow by remember { mutableStateOf(false) }
+    var menuSong by remember { mutableStateOf<RecognizedSong?>(null) }
     LaunchedEffect(prefs) {
         val saved =
             withContext(Dispatchers.IO) {
@@ -111,7 +131,17 @@ fun AkouScreen() {
                 val result = AkouRecognition.recognize(recording)
                 if (result == null) status = I18nR.string.akou_no_match
                 else {
-                    entries = withContext(Dispatchers.IO) { history.add(result) }
+                    entries = withContext(Dispatchers.IO) {
+                        val hit = if (result.coverUrl.isBlank() || result.year.length != 4)
+                            runCatching { ItunesArtwork.song(result.artist, result.title) }.getOrNull()
+                        else null
+                        history.add(
+                            result.copy(
+                                coverUrl = result.coverUrl.ifBlank { hit?.artworkUrl.orEmpty() },
+                                year = result.year.ifBlank { hit?.year.orEmpty() },
+                            ),
+                        )
+                    }
                     status = I18nR.string.akou_matched
                 }
             } catch (e: CancellationException) {
@@ -185,11 +215,30 @@ fun AkouScreen() {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showAbout = true }) {
-                        Icon(
-                            painterResource(BaseR.drawable.more_vert_24px),
-                            stringResource(I18nR.string.hc_settings),
-                        )
+                    Box {
+                        IconButton(onClick = { overflow = true }) {
+                            Icon(
+                                painterResource(BaseR.drawable.more_vert_24px),
+                                stringResource(I18nR.string.hc_more),
+                            )
+                        }
+                        DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.hc_settings)) },
+                                onClick = { overflow = false; showAbout = true },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.akou_clear_history)) },
+                                enabled = entries.isNotEmpty(),
+                                onClick = {
+                                    overflow = false
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) { history.clear() }
+                                        entries = emptyList()
+                                    }
+                                },
+                            )
+                        }
                     }
                 },
             )
@@ -242,137 +291,108 @@ fun AkouScreen() {
                 }
             }
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        stringResource(I18nR.string.akou_history),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    TextButton(
-                        enabled = entries.isNotEmpty(),
-                        onClick = {
-                            scope.launch {
-                                withContext(Dispatchers.IO) { history.clear() }
-                                entries = emptyList()
-                            }
-                        },
-                    ) {
-                        Text(stringResource(I18nR.string.hc_delete))
-                    }
-                }
+                Text(
+                    stringResource(I18nR.string.akou_history),
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             items(entries, key = { "${it.recognizedAt}:${it.title}:${it.artist}" }) { song ->
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .telosTechSurface(borderColor = TelosCyber.NeonCyan.copy(alpha = 0.3f), shape = RoundedCornerShape(16.dp))
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (song.coverUrl.isNotBlank()) {
-                                coil.compose.AsyncImage(
-                                    model = song.coverUrl,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Icon(
-                                    painter = painterResource(BaseR.drawable.headphones_24px),
-                                    contentDescription = null,
-                                    tint = TelosCyber.NeonCyan,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(song.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(song.artist, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (song.album.isNotBlank()) {
-                                Text(song.album, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        IconButton(
-                            onClick = {
-                                val shareUrl = "https://music.youtube.com/search?q=" + Uri.encode("${song.artist} ${song.title}")
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, "${song.artist} - ${song.title}\n$shareUrl")
-                                }
-                                context.startActivity(Intent.createChooser(intent, song.title))
-                            }
-                        ) {
-                            Icon(
-                                painter = painterResource(BaseR.drawable.share_24px),
-                                contentDescription = "Share",
-                                tint = TelosCyber.NeonCyan
+                Box {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .telosTechSurface(borderColor = TelosCyber.NeonCyan.copy(alpha = 0.3f), shape = RoundedCornerShape(16.dp))
+                            .combinedClickable(
+                                onClick = {
+                                    scope.launch {
+                                        openYouTubeMusicReady(context, song, youtubeRepository, officialMusicAvailable)
+                                    }
+                                },
+                                onLongClick = { menuSong = song },
                             )
-                        }
-                        TextButton(
-                            onClick = {
-                                val uri = Uri.parse("https://music.youtube.com/search?q=" + Uri.encode("${song.artist} ${song.title}"))
-                                if (officialMusicAvailable) songTarget = song
-                                else context.startActivity(telosYouTubeIntent(context, uri.toString(), true))
-                            }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(stringResource(I18nR.string.akou_youtube_music))
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (song.coverUrl.isNotBlank()) {
+                                    coil.compose.AsyncImage(
+                                        model = song.coverUrl,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Icon(
+                                        painter = painterResource(BaseR.drawable.headphones_24px),
+                                        contentDescription = null,
+                                        tint = TelosCyber.NeonCyan,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(song.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(song.artist, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                val meta = listOfNotNull(
+                                    song.album.takeIf { it.isNotBlank() },
+                                    song.year.takeIf { it.length == 4 },
+                                ).joinToString(" · ")
+                                if (meta.isNotBlank()) {
+                                    Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
                         }
+                    }
+                    DropdownMenu(expanded = menuSong == song, onDismissRequest = { menuSong = null }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.akou_youtube_music)) },
+                            onClick = {
+                                menuSong = null
+                                scope.launch {
+                                    openYouTubeMusicReady(context, song, youtubeRepository, officialMusicAvailable)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.menu_share)) },
+                            onClick = {
+                                menuSong = null
+                                val shareUrl = akouYoutubeSearchUrl(song)
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, "${song.artist} - ${song.title}\n$shareUrl")
+                                        },
+                                        song.title,
+                                    ),
+                                )
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.akou_delete_entry)) },
+                            onClick = {
+                                menuSong = null
+                                scope.launch {
+                                    entries = withContext(Dispatchers.IO) { history.remove(song) }
+                                }
+                            },
+                        )
                     }
                 }
             }
         }
-    }
-    songTarget?.let { song ->
-        val url = "https://music.youtube.com/search?q=" + Uri.encode("${song.artist} ${song.title}")
-        AlertDialog(
-            onDismissRequest = { songTarget = null },
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.akou_youtube_music))  } },
-            text = {
-                Column {
-                    TextButton(
-                        onClick = {
-                            songTarget = null
-                            context.startActivity(telosYouTubeIntent(context, url, true))
-                        }
-                    ) {
-                        Text(stringResource(I18nR.string.telos_youtube_music_handler_label))
-                    }
-                    if (officialMusicAvailable)
-                        TextButton(
-                            onClick = {
-                                songTarget = null
-                                try {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                            .setPackage("com.google.android.apps.youtube.music")
-                                    )
-                                } catch (_: android.content.ActivityNotFoundException) {
-                                    context.startActivity(telosYouTubeIntent(context, url, true))
-                                }
-                            }
-                        ) {
-                            Text(stringResource(I18nR.string.telos_youtube_music_label))
-                        }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { songTarget = null }) {
-                    Text(stringResource(I18nR.string.hc_cancel))
-                }
-            },
-            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
-        )
     }
     if (showAbout)
         AlertDialog(
@@ -469,69 +489,80 @@ private fun ShazamListeningOrb(
         label = "alpha2"
     )
 
-    Box(
-        modifier = modifier.fillMaxWidth().height(200.dp),
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (listening) {
-            Box(
-                modifier = Modifier
-                    .size(120.dp * pulseScale2)
-                    .clip(CircleShape)
-                    .background(TelosCyber.NeonMagenta.copy(alpha = pulseAlpha2))
-            )
-            Box(
-                modifier = Modifier
-                    .size(120.dp * pulseScale1)
-                    .clip(CircleShape)
-                    .background(TelosCyber.NeonCyan.copy(alpha = pulseAlpha1))
-            )
-        }
-
         Box(
-            modifier = Modifier
-                .size(110.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(
-                        colors = if (listening) listOf(TelosCyber.NeonCyan, TelosCyber.NeonMagenta)
-                        else listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh)
-                    )
-                )
-                .border(
-                    width = 2.dp,
-                    brush = Brush.linearGradient(
-                        listOf(TelosCyber.NeonCyan, TelosCyber.NeonMagenta)
-                    ),
-                    shape = CircleShape
-                )
-                .clickable(onClick = onClick),
+            modifier = Modifier.fillMaxWidth().height(220.dp),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+            if (listening) {
+                Box(
+                    modifier = Modifier
+                        .size(168.dp * pulseScale2)
+                        .clip(CircleShape)
+                        .background(TelosCyber.NeonMagenta.copy(alpha = pulseAlpha2))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(168.dp * pulseScale1)
+                        .clip(CircleShape)
+                        .background(TelosCyber.NeonCyan.copy(alpha = pulseAlpha1))
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(148.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.radialGradient(
+                            colors = if (listening) listOf(TelosCyber.NeonCyan, TelosCyber.NeonMagenta)
+                            else listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh)
+                        )
+                    )
+                    .border(
+                        width = 3.dp,
+                        brush = Brush.linearGradient(
+                            listOf(TelosCyber.NeonCyan, TelosCyber.NeonMagenta)
+                        ),
+                        shape = CircleShape
+                    )
+                    .clickable(onClick = onClick),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(BaseR.drawable.mic_24px),
-                    contentDescription = null,
-                    tint = if (listening) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(40.dp)
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(
-                        when (phase) {
-                            1 -> I18nR.string.akou_recording
-                            2 -> I18nR.string.akou_identifying
-                            else -> I18nR.string.akou_start
-                        }
+                    contentDescription = stringResource(
+                        if (listening) I18nR.string.akou_listening_now else I18nR.string.akou_tap_listen
                     ),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (listening) Color.White else MaterialTheme.colorScheme.onPrimaryContainer
+                    tint = if (listening) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(72.dp)
                 )
             }
+        }
+        Text(
+            text = stringResource(
+                when (phase) {
+                    1 -> I18nR.string.akou_listening_now
+                    2 -> I18nR.string.akou_identifying
+                    else -> I18nR.string.akou_tap_listen
+                }
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (listening) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        )
+        if (phase == 1) {
+            Text(
+                text = stringResource(I18nR.string.akou_recording),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, start = 16.dp, end = 16.dp),
+            )
         }
     }
 }

@@ -492,7 +492,9 @@ class StremioViewModel : ViewModel(), KoinComponent {
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (_: Exception) {
                     _streams.update { it?.copy(loading = false) }
-                    android.widget.Toast.makeText(context, I18nR.string.stremio_shared_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        android.widget.Toast.makeText(context, I18nR.string.stremio_shared_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                    }
                     onDone(false)
                     return@launch
                 }

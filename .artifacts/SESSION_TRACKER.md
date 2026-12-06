@@ -4,6 +4,15 @@
 
 ---
 
+## Startup resilience, Context Profiles, Link Router and KeePassTL
+
+The feature branch is based on the latest fetched main. Core, Context Profiles,
+KeePassTL and app-management unit tests, both UI manifest tasks, Koin validation
+and the docs build passed. Full APK verification in cloud is blocked by HTTP 403
+from JitPack while resolving the existing Tesseract4Android dependency. The
+release security gate also needs GitHub integration access to the three alert
+endpoints, which returned HTTP 403.
+
 ## 📍 Active State
 
 - **Date/Time**: `2026-12-03`

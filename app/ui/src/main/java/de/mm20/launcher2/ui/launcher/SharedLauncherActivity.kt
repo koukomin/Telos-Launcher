@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
@@ -140,8 +141,26 @@ abstract class SharedLauncherActivity(
         val bottomSheetManager = LauncherBottomSheetManager(this)
 
         setContent {
+            val safeMode by de.mm20.launcher2.base.LauncherStartupGuard.safeMode.collectAsState()
+            if (safeMode == null) return@setContent
             val containerSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
             val windowSize = Size(containerSize.width.toFloat(), containerSize.height.toFloat())
+            if (safeMode == true && mode == LauncherActivityMode.Launcher) {
+                CompositionLocalProvider(
+                    LocalWindowSize provides windowSize,
+                    LocalDarkTheme provides true,
+                    LocalBottomSheetManager provides bottomSheetManager,
+                ) {
+                    MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme()) {
+                        ProvideCompositionLocals {
+                            LauncherLockGate(enabled = true) {
+                                de.mm20.launcher2.ui.launcher.scaffold.SafeModeScaffold()
+                            }
+                        }
+                    }
+                }
+                return@setContent
+            }
             val snackbarHostState = remember { SnackbarHostState() }
             val wallpaperColors by wallpaperColorsAsState()
             val dimBackground by viewModel.dimBackground.collectAsState()
@@ -170,8 +189,14 @@ abstract class SharedLauncherActivity(
                 LocalWallpaperTextMode provides textMode,
                 LocalBottomSheetManager provides bottomSheetManager,
             ) {
-                LauncherTheme {
+                LauncherTheme(wallpaperGlass = safeMode != true) {
                     ProvideCompositionLocals {
+                        val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+                        LaunchedEffect(lifecycle) {
+                            lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                                viewModel.refreshContextProfiles()
+                            }
+                        }
                         val statusBarColor by viewModel.statusBarColor.collectAsState()
                         val navBarColor by viewModel.navBarColor.collectAsState()
 

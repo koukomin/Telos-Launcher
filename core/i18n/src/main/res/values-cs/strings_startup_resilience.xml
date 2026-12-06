@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Nouzový režim Telos</string>
+    <string name="startup_copy_report">Zkopírovat zprávu o pádu</string>
+    <string name="startup_open_settings">Otevřít nastavení</string>
+    <string name="startup_open_drawer">Otevřít seznam aplikací</string>
+    <string name="startup_exit_safe_mode">Ukončit nouzový režim a obnovit domovskou obrazovku</string>
+    <string name="startup_action_failed">Akci se nepodařilo dokončit</string>
+    <string name="tile_freeze_now">Telos Zmrazit nyní</string>
+    <string name="tile_freeze_thawed">Rozmrazeno: %1$d</string>
+    <string name="tile_freeze_result">Zmrazeno: %1$d · rozmrazeno: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Zmrazit vybrané aplikace při aktivaci profilu</string>
+    <string name="context_profile_freeze_exit">Zmrazit vybrané aplikace při opuštění profilu</string>
+    <string name="link_router_title">Směrování odkazů Telos</string>
+    <string name="link_router_summary">Odstraní sledovací parametry z odkazů otevřených v Telosu.</string>
+    <string name="link_router_default">Upřednostňovaný prohlížeč</string>
+    <string name="link_router_ask">Vždy se zeptat</string>
+    <string name="link_router_no_handler">Odkaz se nepodařilo otevřít v žádné aplikaci</string>
+    <string name="link_router_media">Otevřít v Telos Media</string>
+    <string name="link_router_store">Otevřít v Telos Store</string>
+    <string name="link_router_frozen">%1$s · Zmrazeno</string>
+    <string name="keyboard_vault_unlock">Odemknout KeePassTL</string>
+    <string name="keyboard_vault_accounts">Vybrat účet KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Návrhy přihlašovacích údajů KeePassTL</string>
+    <string name="keyboard_vault_summary">Po otevření souboru KDBX v KeePassTL navrhovat odpovídající přihlašovací údaje.</string>
+    <string name="keyboard_vault_fill_otp">Vyplnit ověřovací kód</string>
+</resources>

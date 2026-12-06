@@ -19,7 +19,6 @@ android {
         consumerProguardFiles("consumer-rules.pro")
     }
 
-
     buildTypes {
         release {
             proguardFiles(
@@ -56,4 +55,7 @@ dependencies {
     implementation(project(":core:crashreporter"))
     implementation(project(":core:permissions"))
     implementation(project(":data:searchable"))
+    implementation(project(":services:network"))
+
+    testImplementation(libs.bundles.tests)
 }

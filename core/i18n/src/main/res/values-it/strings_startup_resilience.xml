@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Modalità provvisoria di Telos</string>
+    <string name="startup_copy_report">Copia rapporto di arresto anomalo</string>
+    <string name="startup_open_settings">Apri impostazioni</string>
+    <string name="startup_open_drawer">Apri elenco delle app</string>
+    <string name="startup_exit_safe_mode">Esci dalla modalità provvisoria e ripristina la schermata Home</string>
+    <string name="startup_action_failed">Impossibile completare l’azione</string>
+    <string name="tile_freeze_now">Telos Congela ora</string>
+    <string name="tile_freeze_thawed">%1$d scongelate</string>
+    <string name="tile_freeze_result">%1$d congelate · %2$d scongelate</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Congela le app candidate all’attivazione del profilo</string>
+    <string name="context_profile_freeze_exit">Congela le app candidate all’uscita dal profilo</string>
+    <string name="link_router_title">Gestore link Telos</string>
+    <string name="link_router_summary">Rimuovi i parametri di tracciamento dai link aperti con Telos.</string>
+    <string name="link_router_default">Browser preferito</string>
+    <string name="link_router_ask">Chiedi sempre</string>
+    <string name="link_router_no_handler">Nessuna app ha potuto aprire questo link</string>
+    <string name="link_router_media">Apri in Telos Media</string>
+    <string name="link_router_store">Apri in Telos Store</string>
+    <string name="link_router_frozen">%1$s · Congelata</string>
+    <string name="keyboard_vault_unlock">Sblocca KeePassTL</string>
+    <string name="keyboard_vault_accounts">Scegli un account KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Suggerimenti credenziali KeePassTL</string>
+    <string name="keyboard_vault_summary">Suggerisci le credenziali corrispondenti dopo aver aperto un file KDBX in KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Inserisci codice di verifica</string>
+</resources>

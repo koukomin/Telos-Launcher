@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Безпечний режим Telos</string>
+    <string name="startup_copy_report">Скопіювати звіт про збій</string>
+    <string name="startup_open_settings">Відкрити налаштування</string>
+    <string name="startup_open_drawer">Відкрити список застосунків</string>
+    <string name="startup_exit_safe_mode">Вийти з безпечного режиму та відновити головний екран</string>
+    <string name="startup_action_failed">Не вдалося завершити дію</string>
+    <string name="tile_freeze_now">Telos: заморозити зараз</string>
+    <string name="tile_freeze_thawed">Розморожено: %1$d</string>
+    <string name="tile_freeze_result">Заморожено: %1$d · розморожено: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Заморожувати вибрані застосунки під час активації профілю</string>
+    <string name="context_profile_freeze_exit">Заморожувати вибрані застосунки під час виходу з профілю</string>
+    <string name="link_router_title">Обробник посилань Telos</string>
+    <string name="link_router_summary">Видаляти параметри відстеження з посилань, відкритих через Telos.</string>
+    <string name="link_router_default">Бажаний браузер</string>
+    <string name="link_router_ask">Завжди запитувати</string>
+    <string name="link_router_no_handler">Жоден застосунок не зміг відкрити це посилання</string>
+    <string name="link_router_media">Відкрити в Telos Media</string>
+    <string name="link_router_store">Відкрити в Telos Store</string>
+    <string name="link_router_frozen">%1$s · Заморожено</string>
+    <string name="keyboard_vault_unlock">Розблокувати KeePassTL</string>
+    <string name="keyboard_vault_accounts">Вибрати обліковий запис KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Підказки облікових даних KeePassTL</string>
+    <string name="keyboard_vault_summary">Пропонувати відповідні облікові дані після відкриття файлу KDBX у KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Вставити код підтвердження</string>
+</resources>

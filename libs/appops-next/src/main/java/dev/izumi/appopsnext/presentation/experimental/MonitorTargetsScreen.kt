@@ -128,7 +128,7 @@ fun MonitorTargetsScreen(
                         text = stringResource(R.string.appopsnext_monitor_targets_selected_header),
                     )
                 }
-                itemsIndexed(watched, key = { _, app -> app.packageName }) { index, app ->
+                itemsIndexed(watched, key = { index, app -> "watched_${app.packageName}_$index" }) { index, app ->
                     // The row says how many operations are watched rather than
                     // naming them; the list grows past what one row can show and
                     // the names are one tap away.
@@ -150,7 +150,7 @@ fun MonitorTargetsScreen(
                         text = stringResource(R.string.appopsnext_monitor_targets_other_header),
                     )
                 }
-                itemsIndexed(others, key = { _, app -> app.packageName }) { index, app ->
+                itemsIndexed(others, key = { index, app -> "others_${app.packageName}_$index" }) { index, app ->
                     TargetRow(
                         app = app,
                         detail = app.packageName,

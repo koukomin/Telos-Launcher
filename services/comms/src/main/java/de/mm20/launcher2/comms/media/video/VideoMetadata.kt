@@ -1,6 +1,7 @@
 package de.mm20.launcher2.comms.media.video
 
 import android.content.Context
+import de.mm20.launcher2.comms.media.ItunesArtwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -69,16 +70,23 @@ object VideoMetadata {
         val k = key(series, title, year, tmdb)
         if (memory.containsKey(k)) return memory[k]
         val o = loadDisk(context).optJSONObject(k) ?: return null
-        val meta = if (o.has("none")) null else fromJson(o)
+        if (o.has("none")) {
+            val age = System.currentTimeMillis() - o.optLong("none")
+            if (age in 0 until 3_600_000L) {
+                memory[k] = null
+                return null
+            }
+            return null
+        }
+        val meta = fromJson(o)
         memory[k] = meta
         return meta
     }
 
-    /** True when this title was already looked up (even if nothing was found) */
+    /** True when a poster is already cached for this title. */
     @Synchronized
     fun known(context: Context, series: Boolean, title: String, year: Int?, tmdb: Boolean): Boolean {
-        val k = key(series, title, year, tmdb)
-        return memory.containsKey(k) || loadDisk(context).has(k)
+        return cached(context, series, title, year, tmdb)?.posterUrl != null
     }
 
     internal fun sanitizeTitle(raw: String): String {
@@ -102,12 +110,18 @@ object VideoMetadata {
         val tmdb = apiKey.isNotBlank()
         if (known(context, series, cleanTitle, year, tmdb)) return@withContext cached(context, series, cleanTitle, year, tmdb)
         val k = key(series, cleanTitle, year, tmdb)
+        val noneAge = synchronized(this@VideoMetadata) {
+            val stamp = loadDisk(context).optJSONObject(k)?.optLong("none", -1L) ?: -1L
+            if (stamp < 0L) -1L else System.currentTimeMillis() - stamp
+        }
+        if (noneAge in 0 until 10 * 60 * 1000L) return@withContext null
         try {
             if (!tmdb) {
-                val meta = wikipedia(series, cleanTitle, year)
-                synchronized(this@VideoMetadata) { memory[k] = meta }
-                saveDisk(context, k, meta)
-                return@withContext meta
+                val meta = wikipedia(series, cleanTitle, year) ?: itunesMeta(series, cleanTitle, year)
+                val withArt = if (meta?.posterUrl.isNullOrBlank()) itunesMeta(series, cleanTitle, year, meta) else meta
+                synchronized(this@VideoMetadata) { memory[k] = withArt }
+                saveDisk(context, k, withArt)
+                return@withContext withArt
             }
             val kind = if (series) "tv" else "movie"
             val yearParam = when {
@@ -131,9 +145,10 @@ object VideoMetadata {
                     rating = it.optDouble("vote_average", 0.0),
                 )
             }
-            synchronized(this@VideoMetadata) { memory[k] = meta }
-            saveDisk(context, k, meta)
-            meta
+            val withArt = if (meta?.posterUrl.isNullOrBlank()) itunesMeta(series, cleanTitle, year, meta) else meta
+            synchronized(this@VideoMetadata) { memory[k] = withArt }
+            saveDisk(context, k, withArt)
+            withArt
         } catch (e: Exception) {
             // network trouble: do not remember, try again next time
             null
@@ -144,6 +159,15 @@ object VideoMetadata {
      * Without a TMDB key the lead image and the first paragraph of the Wikipedia article are used:
      * no account is needed. The article is only taken when its title contains the searched title.
      */
+    private fun itunesMeta(series: Boolean, title: String, year: Int?, base: VideoMeta? = null): VideoMeta? {
+        val hit = if (series) ItunesArtwork.series(title, year) else ItunesArtwork.movie(title, year)
+        if (hit == null) return base
+        return (base ?: VideoMeta(0, series, title, "", null, year?.toString().orEmpty(), 0.0)).copy(
+            posterUrl = hit.artworkUrl,
+            year = base?.year?.ifBlank { hit.year } ?: hit.year,
+        )
+    }
+
     private fun wikipedia(series: Boolean, title: String, year: Int?): VideoMeta? {
         val search = when {
             series -> "$title television series"

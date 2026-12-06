@@ -42,6 +42,7 @@ class LauncherScaffoldVM : ViewModel(), KoinComponent {
 
     init {
         viewModelScope.launch {
+            de.mm20.launcher2.base.LauncherStartupGuard.safeMode.first { it == false }
             contextProfileEffectsApplier.start()
         }
         viewModelScope.launch {
@@ -100,6 +101,8 @@ class LauncherScaffoldVM : ViewModel(), KoinComponent {
 
     val activeContextProfile = contextProfileManager.activeProfile
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun refreshContextProfiles() = contextProfileManager.refresh()
 
     fun setSystemInDarkMode(darkMode: Boolean) {
         isSystemInDarkMode.value = darkMode

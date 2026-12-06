@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos নিরাপদ মোড</string>
+    <string name="startup_copy_report">ক্র্যাশ রিপোর্ট কপি করুন</string>
+    <string name="startup_open_settings">সেটিংস খুলুন</string>
+    <string name="startup_open_drawer">অ্যাপ তালিকা খুলুন</string>
+    <string name="startup_exit_safe_mode">নিরাপদ মোড ছেড়ে হোম স্ক্রিন ফিরিয়ে আনুন</string>
+    <string name="startup_action_failed">কাজটি সম্পন্ন করা যায়নি</string>
+    <string name="tile_freeze_now">Telos এখনই ফ্রিজ করুন</string>
+    <string name="tile_freeze_thawed">%1$dটি আনফ্রিজ করা</string>
+    <string name="tile_freeze_result">%1$dটি ফ্রিজ · %2$dটি আনফ্রিজ</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">প্রোফাইল চালু হলে নির্বাচিত অ্যাপ ফ্রিজ করুন</string>
+    <string name="context_profile_freeze_exit">প্রোফাইল ছাড়লে নির্বাচিত অ্যাপ ফ্রিজ করুন</string>
+    <string name="link_router_title">Telos লিংক রাউটার</string>
+    <string name="link_router_summary">Telos দিয়ে খোলা লিংক থেকে ট্র্যাকিং প্যারামিটার সরায়।</string>
+    <string name="link_router_default">পছন্দের ব্রাউজার</string>
+    <string name="link_router_ask">প্রতিবার জিজ্ঞাসা করুন</string>
+    <string name="link_router_no_handler">কোনো অ্যাপ এই লিংক খুলতে পারেনি</string>
+    <string name="link_router_media">Telos Media-তে খুলুন</string>
+    <string name="link_router_store">Telos Store-এ খুলুন</string>
+    <string name="link_router_frozen">%1$s · ফ্রিজ করা</string>
+    <string name="keyboard_vault_unlock">KeePassTL আনলক করুন</string>
+    <string name="keyboard_vault_accounts">একটি KeePassTL অ্যাকাউন্ট বেছে নিন</string>
+    <string name="keyboard_vault_suggestions">KeePassTL লগইন তথ্যের প্রস্তাব</string>
+    <string name="keyboard_vault_summary">KeePassTL-এ KDBX ফাইল খোলার পরে মিল থাকা লগইন তথ্য দেখায়।</string>
+    <string name="keyboard_vault_fill_otp">যাচাইকরণ কোড পূরণ করুন</string>
+</resources>

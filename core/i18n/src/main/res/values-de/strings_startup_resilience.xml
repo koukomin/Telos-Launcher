@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos-Sicherheitsmodus</string>
+    <string name="startup_copy_report">Absturzbericht kopieren</string>
+    <string name="startup_open_settings">Einstellungen öffnen</string>
+    <string name="startup_open_drawer">App-Übersicht öffnen</string>
+    <string name="startup_exit_safe_mode">Sicherheitsmodus beenden und Startbildschirm wiederherstellen</string>
+    <string name="startup_action_failed">Aktion konnte nicht abgeschlossen werden</string>
+    <string name="tile_freeze_now">Telos: Jetzt einfrieren</string>
+    <string name="tile_freeze_thawed">%1$d aufgetaut</string>
+    <string name="tile_freeze_result">%1$d eingefroren · %2$d aufgetaut</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Vorgemerkte Apps beim Aktivieren einfrieren</string>
+    <string name="context_profile_freeze_exit">Vorgemerkte Apps beim Verlassen einfrieren</string>
+    <string name="link_router_title">Telos-Linkweiterleitung</string>
+    <string name="link_router_summary">Trackingparameter aus Links entfernen, die mit Telos geöffnet werden.</string>
+    <string name="link_router_default">Bevorzugter Browser</string>
+    <string name="link_router_ask">Immer fragen</string>
+    <string name="link_router_no_handler">Keine App konnte diesen Link öffnen</string>
+    <string name="link_router_media">In Telos Media öffnen</string>
+    <string name="link_router_store">In Telos Store öffnen</string>
+    <string name="link_router_frozen">%1$s · Eingefroren</string>
+    <string name="keyboard_vault_unlock">KeePassTL entsperren</string>
+    <string name="keyboard_vault_accounts">KeePassTL-Konto auswählen</string>
+    <string name="keyboard_vault_suggestions">KeePassTL-Anmeldedaten vorschlagen</string>
+    <string name="keyboard_vault_summary">Nach dem Öffnen einer KDBX-Datei in KeePassTL passende Anmeldedaten vorschlagen.</string>
+    <string name="keyboard_vault_fill_otp">Bestätigungscode einfügen</string>
+</resources>

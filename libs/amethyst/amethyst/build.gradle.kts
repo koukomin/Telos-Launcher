@@ -1,3 +1,4 @@
+import com.android.build.api.variant.BuildConfigField
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -26,6 +27,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         consumerProguardFiles("proguard-rules.pro")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "REQUIRES_HOST_TOR", "false")
         buildConfigField("String", "VERSION_NAME", "\"${hostVersion.getProperty("versionName", libs.versions.app.get())}\"")
         buildConfigField("int", "VERSION_CODE", hostVersion.getProperty("versionCode", libs.versions.appCode.get()))
         buildConfigField("String", "RELEASE_NOTES_ID", "\"bcaae03cfea84ac9f8f045202a3b8ee643c9fd51c9c674a87acadd4a03e16046\"")
@@ -65,6 +67,13 @@ android {
             }
         }
     }
+}
+
+// The published Aether AAR uses Telos Network. Keep standalone JNI available
+// to the debug smoke tests and out of the embedded release publication.
+androidComponents.onVariants(androidComponents.selector().withBuildType("release").withFlavor("distribution" to "fdroid")) { variant ->
+    variant.packaging.jniLibs.excludes.add("**/libarti_android.so")
+    checkNotNull(variant.buildConfigFields).put("REQUIRES_HOST_TOR", BuildConfigField("boolean", true, null))
 }
 
 kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_21)

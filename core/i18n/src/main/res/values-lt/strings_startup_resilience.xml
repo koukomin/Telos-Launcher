@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Saugusis „Telos“ režimas</string>
+    <string name="startup_copy_report">Kopijuoti strigties ataskaitą</string>
+    <string name="startup_open_settings">Atverti nustatymus</string>
+    <string name="startup_open_drawer">Atverti programų sąrašą</string>
+    <string name="startup_exit_safe_mode">Išeiti iš saugiojo režimo ir atkurti pradžios ekraną</string>
+    <string name="startup_action_failed">Nepavyko atlikti veiksmo</string>
+    <string name="tile_freeze_now">Telos Užšaldyti dabar</string>
+    <string name="tile_freeze_thawed">Atšaldyta: %1$d</string>
+    <string name="tile_freeze_result">Užšaldyta: %1$d · atšaldyta: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Užšaldyti pasirinktas programas aktyvinant profilį</string>
+    <string name="context_profile_freeze_exit">Užšaldyti pasirinktas programas išeinant iš profilio</string>
+    <string name="link_router_title">„Telos“ nuorodų tvarkyklė</string>
+    <string name="link_router_summary">Pašalina stebėjimo parametrus iš nuorodų, atvertų naudojant „Telos“.</string>
+    <string name="link_router_default">Pageidaujama naršyklė</string>
+    <string name="link_router_ask">Visada klausti</string>
+    <string name="link_router_no_handler">Nė viena programa negalėjo atverti šios nuorodos</string>
+    <string name="link_router_media">Atverti „Telos Media“</string>
+    <string name="link_router_store">Atverti „Telos Store“</string>
+    <string name="link_router_frozen">%1$s · Užšaldyta</string>
+    <string name="keyboard_vault_unlock">Atrakinti „KeePassTL“</string>
+    <string name="keyboard_vault_accounts">Pasirinkti „KeePassTL“ paskyrą</string>
+    <string name="keyboard_vault_suggestions">„KeePassTL“ prisijungimo duomenų pasiūlymai</string>
+    <string name="keyboard_vault_summary">Atvėrus KDBX failą programoje „KeePassTL“, siūlomi atitinkami prisijungimo duomenys.</string>
+    <string name="keyboard_vault_fill_otp">Įvesti patvirtinimo kodą</string>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="startup_safe_mode">Ασφαλής λειτουργία Telos</string>
+    <string name="startup_copy_report">Αντιγραφή αναφοράς σφάλματος</string>
+    <string name="startup_open_settings">Άνοιγμα ρυθμίσεων</string>
+    <string name="startup_open_drawer">Άνοιγμα συρταριού εφαρμογών</string>
+    <string name="startup_exit_safe_mode">Έξοδος από την ασφαλή λειτουργία και επαναφορά αρχικής οθόνης</string>
+    <string name="startup_action_failed">Η ενέργεια δεν ολοκληρώθηκε</string>
+    <string name="tile_freeze_now">Άμεσο πάγωμα Telos</string>
+    <string name="tile_freeze_thawed">%1$d αποψυγμένες</string>
+    <string name="tile_freeze_result">%1$d παγωμένες · %2$d αποψυγμένες</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Πάγωμα υποψήφιων εφαρμογών κατά την ενεργοποίηση</string>
+    <string name="context_profile_freeze_exit">Πάγωμα υποψήφιων εφαρμογών κατά την έξοδο</string>
+    <string name="link_router_title">Δρομολόγηση συνδέσμων Telos</string>
+    <string name="link_router_summary">Αφαίρεση παραμέτρων παρακολούθησης από συνδέσμους που ανοίγουν με το Telos.</string>
+    <string name="link_router_default">Προτιμώμενο πρόγραμμα περιήγησης</string>
+    <string name="link_router_ask">Ερώτηση κάθε φορά</string>
+    <string name="link_router_no_handler">Καμία εφαρμογή δεν μπόρεσε να ανοίξει τον σύνδεσμο</string>
+    <string name="link_router_media">Άνοιγμα στο Telos Media</string>
+    <string name="link_router_store">Άνοιγμα στο Telos Store</string>
+    <string name="link_router_frozen">%1$s · Παγωμένη</string>
+    <string name="keyboard_vault_unlock">Ξεκλείδωμα KeePassTL</string>
+    <string name="keyboard_vault_accounts">Επιλογή λογαριασμού KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Προτάσεις διαπιστευτηρίων KeePassTL</string>
+    <string name="keyboard_vault_summary">Προβολή αντίστοιχων διαπιστευτηρίων αφού ανοίξετε ένα αρχείο KDBX στο KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Συμπλήρωση κωδικού επαλήθευσης</string>
+</resources>

@@ -225,6 +225,7 @@ dependencies {
     implementation(project(":services:search"))
     implementation(project(":services:tags"))
     implementation(project(":data:unitconverter"))
+    implementation(project(":services:keepasstl"))
     implementation(project(":app:ui"))
     implementation(project(":data:weather"))
     implementation(project(":data:websites"))

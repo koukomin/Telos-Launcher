@@ -22,6 +22,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -135,6 +139,17 @@ fun TelosKeyboardSettingsScreen() {
                     summary = stringResource(I18nR.string.keyboard_suggest_otp_summary),
                     value = suggestOtpInt.value == 1,
                     onValueChanged = { suggestOtpInt.value = if (it) 1 else 0 },
+                )
+                val keyboardVault = org.koin.compose.koinInject<de.mm20.launcher2.keepasstl.KeepassKeyboardBridge>()
+                var vaultSuggestions by remember { mutableStateOf(keyboardVault.enabled) }
+                SwitchPreference(
+                    title = stringResource(I18nR.string.keyboard_vault_suggestions),
+                    summary = stringResource(I18nR.string.keyboard_vault_summary),
+                    value = vaultSuggestions,
+                    onValueChanged = {
+                        keyboardVault.setEnabled(it)
+                        vaultSuggestions = it
+                    },
                 )
             }
 

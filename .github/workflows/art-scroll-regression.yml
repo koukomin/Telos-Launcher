@@ -19,7 +19,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: art-scroll-${{ github.ref }}
+  group: art-scroll-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   android-scroll:
