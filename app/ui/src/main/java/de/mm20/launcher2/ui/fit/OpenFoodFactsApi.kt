@@ -19,6 +19,7 @@ data class FoodProduct(
     val brands: String? = null,
     val nutriments: Nutriments? = null,
     val serving_size: String? = null,
+    val categories_tags: List<String> = emptyList(),
 ) {
     fun displayName(): String =
         listOf(product_name, generic_name, productNameEn)
@@ -36,6 +37,14 @@ data class Nutriments(
     val carbohydrates100g: Float? = 0f,
     @SerialName("fat_100g")
     val fat100g: Float? = 0f,
+    @SerialName("fiber_100g")
+    val fiber100g: Float? = 0f,
+    @SerialName("sugars_100g")
+    val sugars100g: Float? = 0f,
+    @SerialName("salt_100g")
+    val salt100g: Float? = 0f,
+    @SerialName("saturated-fat_100g")
+    val satFat100g: Float? = 0f,
 )
 
 @Serializable
@@ -52,7 +61,7 @@ data class SearchResponse(
  */
 object OpenFoodFactsApi {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val fields = "code,product_name,generic_name,product_name_en,brands,nutriments,serving_size"
+    private val fields = "code,product_name,generic_name,product_name_en,brands,nutriments,serving_size,categories_tags"
 
     internal val localizedHosts = setOf(
         "ar", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "he", "hi", "hr", "hu",
@@ -70,11 +79,21 @@ object OpenFoodFactsApi {
         return if (lang in localizedHosts) "$lang.openfoodfacts.org" else "world.openfoodfacts.org"
     }
 
-    internal fun searchUrl(query: String, language: String, localizedHost: Boolean): String {
+    internal fun searchUrl(
+        query: String,
+        language: String,
+        localizedHost: Boolean,
+        supplements: Boolean = false,
+    ): String {
         val encoded = URLEncoder.encode(query, "UTF-8")
         val host = if (localizedHost) hostFor(language) else "world.openfoodfacts.org"
+        val category = if (supplements) {
+            "&tagtype_0=categories&tag_contains_0=contains&tag_0=en:dietary-supplements"
+        } else {
+            ""
+        }
         return "https://$host/cgi/search.pl?search_terms=$encoded&search_simple=1&action=process&json=1" +
-            "&page_size=24&lc=$language&fields=$fields"
+            "&page_size=24&lc=$language&fields=$fields$category"
     }
 
     internal fun barcodeUrl(code: String): String =
@@ -100,12 +119,23 @@ object OpenFoodFactsApi {
             listOf("μέλι", "μελι", "miel", "honig", "miele", "mel", "мёд") to "honey",
             listOf("πατάτα", "πατατα", "patata", "pomme de terre", "kartoffel", "batata", "картофель") to "potato",
             listOf("νερό", "nero", "agua", "eau", "wasser", "acqua", "água", "вода") to "water",
-            listOf("μπανάνα", "μπανανα", "plátano", "banane", "banane", "banana") to "banana",
+            listOf("μπανάνα", "μπανανα", "plátano", "banane", "banana") to "banana",
+            listOf("βιταμίνη", "βιταμινη", "vitamin", "vitamine", "vitamina", "витамин") to "vitamin",
+            listOf("ωμέγα", "ωμεγα", "omega") to "omega 3",
+            listOf("μαγνήσιο", "μαγνησιο", "magnesium", "magnésium", "magnesio") to "magnesium",
+            listOf("πρωτεΐνη σκόνη", "πρωτεινη", "protein powder", "whey", "proteína") to "whey",
+            listOf("κρεατίνη", "κρεατινη", "creatine", "creatina") to "creatine",
+            listOf("ψευδάργυρος", "zinc", "zink", "zinc") to "zinc",
+            listOf("συμπλήρωμα", "συμπληρωμα", "supplement", "complément", "integratore", "suplemento") to "dietary supplement",
         )
         return table.firstOrNull { (words, _) -> words.any { lower.contains(it) } }?.second
     }
 
-    suspend fun search(query: String, locale: Locale = Locale.getDefault()): List<FoodProduct> =
+    suspend fun search(
+        query: String,
+        locale: Locale = Locale.getDefault(),
+        supplements: Boolean = false,
+    ): List<FoodProduct> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val trimmed = query.trim()
@@ -114,12 +144,12 @@ object OpenFoodFactsApi {
                 if (trimmed.length in setOf(8, 12, 13) && trimmed.all { it in '0'..'9' }) {
                     return@withContext listOfNotNull(fetchBarcode(trimmed))
                 }
-                val localized = fetchSearch(trimmed, language, localizedHost = true)
+                val localized = fetchSearch(trimmed, language, localizedHost = true, supplements = supplements)
                 if (localized.isNotEmpty()) return@withContext localized
-                val world = fetchSearch(trimmed, language, localizedHost = false)
+                val world = fetchSearch(trimmed, language, localizedHost = false, supplements = supplements)
                 if (world.isNotEmpty()) return@withContext world
-                val fallback = englishFallback(trimmed) ?: return@withContext emptyList()
-                fetchSearch(fallback, "en", localizedHost = false)
+                val fallback = englishFallback(trimmed) ?: if (supplements) "vitamin" else return@withContext emptyList()
+                fetchSearch(fallback, "en", localizedHost = false, supplements = supplements)
             }.getOrDefault(emptyList())
         }
 
@@ -133,8 +163,13 @@ object OpenFoodFactsApi {
         }
     }
 
-    private fun fetchSearch(query: String, language: String, localizedHost: Boolean): List<FoodProduct> {
-        val connection = URL(searchUrl(query, language, localizedHost)).openConnection() as HttpURLConnection
+    private fun fetchSearch(
+        query: String,
+        language: String,
+        localizedHost: Boolean,
+        supplements: Boolean,
+    ): List<FoodProduct> {
+        val connection = URL(searchUrl(query, language, localizedHost, supplements)).openConnection() as HttpURLConnection
         return try {
             configure(connection)
             json.decodeFromString<SearchResponse>(connection.inputStream.bufferedReader().use { it.readText() }).products

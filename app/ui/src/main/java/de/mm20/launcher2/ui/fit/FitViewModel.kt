@@ -17,17 +17,6 @@ import kotlinx.coroutines.withContext
 
 enum class FitTab { Dashboard, Nutrition, Sources }
 
-data class LoggedMeal(
-    val id: String = java.util.UUID.randomUUID().toString(),
-    val name: String,
-    val calories: Int,
-    val protein: Float,
-    val carbs: Float,
-    val fat: Float,
-    val category: String,
-    val grams: Int = 100,
-)
-
 data class MedicationItem(
     val id: String = java.util.UUID.randomUUID().toString(),
     val name: String,
@@ -60,14 +49,17 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private val _loggedMeals = MutableStateFlow<List<LoggedMeal>>(emptyList())
     val loggedMeals: StateFlow<List<LoggedMeal>> = _loggedMeals.asStateFlow()
 
-    private val _medications = MutableStateFlow<List<MedicationItem>>(
-        kotlin.collections.listOf(
-            MedicationItem(name = "Vitamin D3", dosage = "2000 IU", time = "09:00", taken = true),
-            MedicationItem(name = "Omega-3", dosage = "1000 mg", time = "13:00", taken = false),
-            MedicationItem(name = "Magnesium", dosage = "400 mg", time = "21:00", taken = false)
-        )
-    )
+    private val _medications = MutableStateFlow<List<MedicationItem>>(emptyList())
     val medications: StateFlow<List<MedicationItem>> = _medications.asStateFlow()
+
+    private val _exercises = MutableStateFlow<List<LoggedExercise>>(emptyList())
+    val exercises: StateFlow<List<LoggedExercise>> = _exercises.asStateFlow()
+
+    private val _recipes = MutableStateFlow<List<SavedRecipe>>(emptyList())
+    val recipes: StateFlow<List<SavedRecipe>> = _recipes.asStateFlow()
+
+    private val _goals = MutableStateFlow(FitGoals())
+    val goals: StateFlow<FitGoals> = _goals.asStateFlow()
 
     private val _cycleTrackerEnabled = MutableStateFlow(false)
     val cycleTrackerEnabled: StateFlow<Boolean> = _cycleTrackerEnabled.asStateFlow()
@@ -121,62 +113,67 @@ class FitViewModel : ViewModel(), SensorEventListener {
         _lastPeriodDateMillis.value = timeMillis
     }
 
+    fun todaysMeals(): List<LoggedMeal> = _loggedMeals.value.filter { it.day == FitDiary.today() && !it.isSupplement }
+
+    fun todaysSupplements(): List<LoggedMeal> = _loggedMeals.value.filter { it.day == FitDiary.today() && it.isSupplement }
+
+    fun todaysExercises(): List<LoggedExercise> = _exercises.value.filter { it.day == FitDiary.today() }
+
     fun addMeal(meal: LoggedMeal, context: Context? = null) {
         _loggedMeals.value = _loggedMeals.value + meal
-        context?.let { persistMeals(it) }
+        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
     }
 
     fun removeMeal(id: String, context: Context? = null) {
         _loggedMeals.value = _loggedMeals.value.filterNot { it.id == id }
-        context?.let { persistMeals(it) }
+        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+    }
+
+    fun addExercise(item: LoggedExercise, context: Context? = null) {
+        _exercises.value = _exercises.value + item
+        context?.let { FitDiary.saveExercises(it, _exercises.value) }
+    }
+
+    fun removeExercise(id: String, context: Context? = null) {
+        _exercises.value = _exercises.value.filterNot { it.id == id }
+        context?.let { FitDiary.saveExercises(it, _exercises.value) }
+    }
+
+    fun saveRecipe(name: String, context: Context? = null) {
+        val items = todaysMeals()
+        if (items.isEmpty() || name.isBlank()) return
+        _recipes.value = _recipes.value + SavedRecipe(name = name.trim(), items = items.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = FitDiary.today()) })
+        context?.let { FitDiary.saveRecipes(it, _recipes.value) }
+    }
+
+    fun applyRecipe(recipe: SavedRecipe, context: Context? = null) {
+        val day = FitDiary.today()
+        _loggedMeals.value = _loggedMeals.value + recipe.items.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = day) }
+        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+    }
+
+    fun setGoals(goals: FitGoals, context: Context? = null) {
+        _goals.value = goals.copy(
+            calories = goals.calories.coerceIn(800, 6000),
+            protein = goals.protein.coerceIn(20, 400),
+            carbs = goals.carbs.coerceIn(40, 600),
+            fat = goals.fat.coerceIn(20, 200),
+            waterMl = goals.waterMl.coerceIn(500, 6000),
+        )
+        context?.let { FitDiary.saveGoals(it, _goals.value) }
     }
 
     fun setCalorieGoal(context: Context, kcal: Int) {
-        _calorieGoal.value = kcal.coerceIn(800, 6000)
-        diaryPrefs(context).edit().putInt("calorie_goal", _calorieGoal.value).apply()
-    }
-
-    private val _calorieGoal = MutableStateFlow(2200)
-    val calorieGoal: StateFlow<Int> = _calorieGoal.asStateFlow()
-
-    private fun diaryPrefs(context: Context) =
-        context.applicationContext.getSharedPreferences("telos_fit_diary", Context.MODE_PRIVATE)
-
-    private fun persistMeals(context: Context) {
-        val array = org.json.JSONArray()
-        _loggedMeals.value.forEach { meal ->
-            array.put(
-                org.json.JSONObject()
-                    .put("id", meal.id)
-                    .put("name", meal.name)
-                    .put("calories", meal.calories)
-                    .put("protein", meal.protein.toDouble())
-                    .put("carbs", meal.carbs.toDouble())
-                    .put("fat", meal.fat.toDouble())
-                    .put("category", meal.category)
-                    .put("grams", meal.grams),
-            )
-        }
-        diaryPrefs(context).edit().putString("meals", array.toString()).apply()
+        setGoals(_goals.value.copy(calories = kcal), context)
     }
 
     private fun loadDiary(context: Context) {
-        val prefs = diaryPrefs(context)
-        _calorieGoal.value = prefs.getInt("calorie_goal", 2200)
-        val raw = prefs.getString("meals", "[]") ?: "[]"
-        val array = runCatching { org.json.JSONArray(raw) }.getOrDefault(org.json.JSONArray())
-        _loggedMeals.value = (0 until array.length()).mapNotNull { index ->
-            val item = array.optJSONObject(index) ?: return@mapNotNull null
-            LoggedMeal(
-                id = item.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
-                name = item.optString("name"),
-                calories = item.optInt("calories"),
-                protein = item.optDouble("protein").toFloat(),
-                carbs = item.optDouble("carbs").toFloat(),
-                fat = item.optDouble("fat").toFloat(),
-                category = item.optString("category", "snack"),
-                grams = item.optInt("grams", 100),
-            )
+        _loggedMeals.value = FitDiary.loadMeals(context)
+        _exercises.value = FitDiary.loadExercises(context)
+        _recipes.value = FitDiary.loadRecipes(context)
+        _goals.value = FitDiary.loadGoals(context)
+        _medications.value = todaysSupplements().map {
+            MedicationItem(id = it.id, name = it.name, dosage = it.dose.ifBlank { "${it.grams} g" }, time = "", taken = true)
         }
     }
 

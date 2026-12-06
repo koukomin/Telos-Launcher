@@ -1,0 +1,474 @@
+package de.mm20.launcher2.ui.fit
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.mm20.launcher2.base.R as BaseR
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.TelosTechPill
+import de.mm20.launcher2.ui.component.telosTechCard
+import kotlinx.coroutines.delay
+
+@Composable
+internal fun FitNutritionPane(
+    viewModel: FitViewModel,
+    barcode: String,
+    neonCyan: Color,
+    neonGreen: Color,
+    neonOrange: Color,
+) {
+    val context = LocalContext.current
+    val meals by viewModel.loggedMeals.collectAsStateWithLifecycle()
+    val exercises by viewModel.exercises.collectAsStateWithLifecycle()
+    val recipes by viewModel.recipes.collectAsStateWithLifecycle()
+    val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val today = remember { FitDiary.today() }
+    val foods = meals.filter { it.day == today && !it.isSupplement }
+    val supplements = meals.filter { it.day == today && it.isSupplement }
+    val todayExercise = exercises.filter { it.day == today }
+    val foodKcal = foods.sumOf { it.calories }
+    val burned = todayExercise.sumOf { it.kcal }
+    val remaining = goals.calories - foodKcal + burned
+    var showFood by remember(barcode) { mutableStateOf(barcode.isNotBlank()) }
+    var showSupplement by remember { mutableStateOf(false) }
+    var showExercise by remember { mutableStateOf(false) }
+    var showGoals by remember { mutableStateOf(false) }
+    var recipeName by remember { mutableStateOf("") }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = neonCyan),
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Column(Modifier.padding(20.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(I18nR.string.fit_nutrition_hud), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { showGoals = true }) { Text(stringResource(I18nR.string.fit_goals)) }
+                    }
+                    Text("$foodKcal / ${goals.calories} kcal", style = MaterialTheme.typography.bodySmall, color = neonCyan)
+                    Text(
+                        stringResource(I18nR.string.fit_net_calories, remaining, burned),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                        MacroBadge(stringResource(I18nR.string.fit_protein), "${foods.sumOf { it.protein.toDouble() }.toInt()} / ${goals.protein}g", neonGreen)
+                        MacroBadge(stringResource(I18nR.string.fit_carbs), "${foods.sumOf { it.carbs.toDouble() }.toInt()} / ${goals.carbs}g", neonCyan)
+                        MacroBadge(stringResource(I18nR.string.fit_fat), "${foods.sumOf { it.fat.toDouble() }.toInt()} / ${goals.fat}g", neonOrange)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "${stringResource(I18nR.string.fit_fiber)} ${foods.sumOf { it.fiber.toDouble() }.toInt()}g · " +
+                            "${stringResource(I18nR.string.fit_sugars)} ${foods.sumOf { it.sugars.toDouble() }.toInt()}g · " +
+                            "${stringResource(I18nR.string.fit_salt)} ${"%.1f".format(foods.sumOf { it.salt.toDouble() })}g",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        item {
+            DiaryHeader(stringResource(I18nR.string.fit_meals), stringResource(I18nR.string.fit_add_food)) { showFood = true }
+        }
+        items(foods, key = { it.id }) { meal ->
+            DiaryRow(
+                title = meal.name,
+                subtitle = "${mealTypeLabel(meal.category)} • ${meal.grams} g • P ${meal.protein.toInt()} C ${meal.carbs.toInt()} F ${meal.fat.toInt()}",
+                trailing = "${meal.calories} kcal",
+                accent = neonCyan,
+                onDelete = { viewModel.removeMeal(meal.id, context) },
+            )
+        }
+        item {
+            DiaryHeader(stringResource(I18nR.string.fit_supplements), stringResource(I18nR.string.fit_add_supplement)) { showSupplement = true }
+        }
+        items(supplements, key = { it.id }) { item ->
+            DiaryRow(
+                title = item.name,
+                subtitle = item.dose.ifBlank { "${item.grams} g" },
+                trailing = if (item.calories > 0) "${item.calories} kcal" else item.dose,
+                accent = neonGreen,
+                onDelete = { viewModel.removeMeal(item.id, context) },
+            )
+        }
+        item {
+            DiaryHeader(stringResource(I18nR.string.fit_exercise), stringResource(I18nR.string.fit_add_exercise)) { showExercise = true }
+        }
+        items(todayExercise, key = { it.id }) { item ->
+            DiaryRow(
+                title = item.name,
+                subtitle = "${item.minutes} min",
+                trailing = "${item.kcal} kcal",
+                accent = neonOrange,
+                onDelete = { viewModel.removeExercise(item.id, context) },
+            )
+        }
+        item {
+            Text(stringResource(I18nR.string.fit_recipes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = recipeName,
+                    onValueChange = { recipeName = it },
+                    label = { Text(stringResource(I18nR.string.fit_recipe_name)) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                FilledTonalButton(onClick = {
+                    viewModel.saveRecipe(recipeName, context)
+                    recipeName = ""
+                }) { Text(stringResource(I18nR.string.fit_save_recipe)) }
+            }
+        }
+        items(recipes, key = { it.id }) { recipe ->
+            Surface(
+                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant)
+                    .clickable { viewModel.applyRecipe(recipe, context) },
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text(recipe.name, modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold)
+            }
+        }
+        item { Spacer(Modifier.height(24.dp)) }
+    }
+    if (showFood) {
+        CatalogSearchDialog(
+            initialQuery = barcode,
+            supplements = false,
+            onDismiss = { showFood = false },
+            onSelect = { viewModel.addMeal(it, context); showFood = false },
+        )
+    }
+    if (showSupplement) {
+        CatalogSearchDialog(
+            initialQuery = "",
+            supplements = true,
+            onDismiss = { showSupplement = false },
+            onSelect = { viewModel.addMeal(it.copy(isSupplement = true, category = "supplement"), context); showSupplement = false },
+        )
+    }
+    if (showExercise) {
+        ExerciseDialog(
+            onDismiss = { showExercise = false },
+            onSave = { viewModel.addExercise(it, context); showExercise = false },
+        )
+    }
+    if (showGoals) {
+        GoalsDialog(goals = goals, onDismiss = { showGoals = false }, onSave = { viewModel.setGoals(it, context); showGoals = false })
+    }
+}
+
+@Composable
+private fun DiaryHeader(title: String, action: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        FilledTonalButton(onClick = onClick) { Text(action) }
+    }
+}
+
+@Composable
+private fun DiaryRow(title: String, subtitle: String, trailing: String, accent: Color, onDelete: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(14.dp),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold)
+                Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(trailing, fontWeight = FontWeight.Bold, color = accent)
+            IconButton(onClick = onDelete) {
+                Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.fit_remove_food))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun mealTypeLabel(type: String): String {
+    val res = when (type) {
+        "breakfast" -> I18nR.string.fit_meal_breakfast
+        "lunch" -> I18nR.string.fit_meal_lunch
+        "dinner" -> I18nR.string.fit_meal_dinner
+        "supplement" -> I18nR.string.fit_supplements
+        else -> I18nR.string.fit_meal_snack
+    }
+    return stringResource(res)
+}
+
+@Composable
+private fun MacroBadge(label: String, value: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
+        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CatalogSearchDialog(
+    initialQuery: String,
+    supplements: Boolean,
+    onDismiss: () -> Unit,
+    onSelect: (LoggedMeal) -> Unit,
+) {
+    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
+    var results by remember { mutableStateOf<List<FoodProduct>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(false) }
+    var mealType by remember { mutableStateOf(if (supplements) "supplement" else "snack") }
+    var gramsText by remember { mutableStateOf(if (supplements) "1" else "100") }
+    val grams = gramsText.toIntOrNull()?.coerceIn(1, 5000) ?: if (supplements) 1 else 100
+
+    LaunchedEffect(query, supplements) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            results = emptyList()
+            isLoading = false
+            return@LaunchedEffect
+        }
+        isLoading = true
+        delay(350)
+        results = OpenFoodFactsApi.search(trimmed, supplements = supplements)
+        isLoading = false
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = {
+            TelosCyberHeading {
+                Text(stringResource(if (supplements) I18nR.string.fit_search_supplement else I18nR.string.fit_food_search_title))
+            }
+        },
+        text = {
+            Column(Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(if (supplements) I18nR.string.fit_search_supplement else I18nR.string.fit_food_search_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (!supplements) {
+                    Spacer(Modifier.height(8.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(listOf("breakfast", "lunch", "dinner", "snack"), key = { it }) { type ->
+                            TelosTechPill(
+                                text = mealTypeLabel(type),
+                                isSelected = mealType == type,
+                                onClick = { mealType = type },
+                                accentColor = TelosCyber.NeonCyan,
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = gramsText,
+                    onValueChange = { gramsText = it.filter { ch -> ch.isDigit() }.take(4) },
+                    label = { Text(stringResource(if (supplements) I18nR.string.fit_dose else I18nR.string.fit_serving_grams)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(12.dp))
+                if (isLoading) {
+                    Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(Modifier.size(32.dp))
+                    }
+                } else {
+                    LazyColumn(Modifier.fillMaxWidth().height(200.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(results, key = { it.code ?: it.displayName() }) { product ->
+                            val name = product.displayName().ifBlank { stringResource(I18nR.string.fit_unknown_food) }
+                            val n = product.nutriments
+                            val scale = grams / 100f
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    onSelect(
+                                        LoggedMeal(
+                                            name = listOfNotNull(name, product.brands?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                                            calories = ((n?.energyKcal100g ?: 0f) * scale).toInt(),
+                                            protein = (n?.proteins100g ?: 0f) * scale,
+                                            carbs = (n?.carbohydrates100g ?: 0f) * scale,
+                                            fat = (n?.fat100g ?: 0f) * scale,
+                                            category = mealType,
+                                            grams = grams,
+                                            fiber = (n?.fiber100g ?: 0f) * scale,
+                                            sugars = (n?.sugars100g ?: 0f) * scale,
+                                            salt = (n?.salt100g ?: 0f) * scale,
+                                            isSupplement = supplements,
+                                            dose = if (supplements) "$grams" else "",
+                                        ),
+                                    )
+                                },
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            ) {
+                                Column(Modifier.padding(10.dp)) {
+                                    Text(name, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    product.brands?.takeIf { it.isNotBlank() }?.let {
+                                        Text(it, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Text(
+                                        "${(n?.energyKcal100g ?: 0f).toInt()} kcal/100g",
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val name = query.trim().ifBlank { return@TextButton }
+                onSelect(
+                    LoggedMeal(
+                        name = name,
+                        calories = 0,
+                        protein = 0f,
+                        carbs = 0f,
+                        fat = 0f,
+                        category = mealType,
+                        grams = grams,
+                        isSupplement = supplements,
+                        dose = if (supplements) "$grams" else "",
+                    ),
+                )
+            }) { Text(stringResource(if (supplements) I18nR.string.fit_custom_supplement else I18nR.string.fit_custom_food)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
+    )
+}
+
+@Composable
+private fun ExerciseDialog(onDismiss: () -> Unit, onSave: (LoggedExercise) -> Unit) {
+    var kind by remember { mutableStateOf("walk") }
+    var minutesText by remember { mutableStateOf("30") }
+    val minutes = minutesText.toIntOrNull()?.coerceIn(1, 600) ?: 30
+    val kcal = FitDiary.exercisePresetKcal(kind, minutes)
+    val kindLabel = exerciseLabel(kind)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_add_exercise)) } },
+        text = {
+            Column {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(listOf("walk", "run", "cycle", "weights", "yoga", "swim"), key = { it }) { id ->
+                        TelosTechPill(
+                            text = exerciseLabel(id),
+                            isSelected = kind == id,
+                            onClick = { kind = id },
+                            accentColor = TelosCyber.NeonOrange,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = minutesText,
+                    onValueChange = { minutesText = it.filter { ch -> ch.isDigit() }.take(3) },
+                    label = { Text(stringResource(I18nR.string.fit_exercise_minutes)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text("${kcal} kcal", modifier = Modifier.padding(top = 8.dp), color = TelosCyber.NeonOrange)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(LoggedExercise(name = kindLabel, minutes = minutes, kcal = kcal)) }) {
+                Text(stringResource(I18nR.string.fit_add_exercise))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
+    )
+}
+
+@Composable
+private fun exerciseLabel(kind: String): String = stringResource(
+    when (kind) {
+        "run" -> I18nR.string.fit_exercise_run
+        "cycle" -> I18nR.string.fit_exercise_cycle
+        "weights" -> I18nR.string.fit_exercise_weights
+        "yoga" -> I18nR.string.fit_exercise_yoga
+        "swim" -> I18nR.string.fit_exercise_swim
+        else -> I18nR.string.fit_exercise_walk
+    },
+)
+
+@Composable
+private fun GoalsDialog(goals: FitGoals, onDismiss: () -> Unit, onSave: (FitGoals) -> Unit) {
+    var cal by remember { mutableStateOf(goals.calories.toString()) }
+    var p by remember { mutableStateOf(goals.protein.toString()) }
+    var c by remember { mutableStateOf(goals.carbs.toString()) }
+    var f by remember { mutableStateOf(goals.fat.toString()) }
+    var w by remember { mutableStateOf(goals.waterMl.toString()) }
+    fun num(s: String, d: Int) = s.toIntOrNull() ?: d
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_goals)) } },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(cal, { cal = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_calories)) }, singleLine = true)
+                OutlinedTextField(p, { p = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_protein)) }, singleLine = true)
+                OutlinedTextField(c, { c = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_carbs)) }, singleLine = true)
+                OutlinedTextField(f, { f = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_fat)) }, singleLine = true)
+                OutlinedTextField(w, { w = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_water_goal)) }, singleLine = true)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onSave(FitGoals(num(cal, 2200), num(p, 120), num(c, 220), num(f, 70), num(w, 2500)))
+            }) { Text(stringResource(android.R.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
+    )
+}

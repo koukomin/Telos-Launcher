@@ -13,4 +13,11 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 
 ## Food diary
 
-**Nutrition** searches [Open Food Facts](https://world.openfoodfacts.org) in the phone language (Greek, German, French, Spanish, and the other Open Food Facts catalogs). Type a name or a barcode. Pick breakfast, lunch, dinner or snack, set grams, then tap a result to log calories and macros. **Log custom food** saves a name you typed when the catalog has no match. Meals stay on the phone and can be deleted from the list. This is a local diary with a public food catalog; it is not a MyFitnessPal account, recipe box, restaurant database or social feed.
+**Nutrition** is a local diary (no MyFitnessPal account). It searches [Open Food Facts](https://world.openfoodfacts.org) in the phone language for foods and dietary supplements, including barcodes from Telos Camera. You can:
+
+- Log breakfast, lunch, dinner and snacks with serving grams, calories, protein, carbs, fat, fiber, sugars and salt
+- Search and log supplements (vitamins, omega-3, protein powder, creatine, and catalog matches)
+- Log walks, runs, cycling, weights, yoga or swimming and see remaining calories (goal − food + exercise)
+- Set calorie and macro goals, save today as a recipe, and keep the diary on the phone
+
+Telos does not copy MyFitnessPal’s social network, restaurant partnerships or cloud account.

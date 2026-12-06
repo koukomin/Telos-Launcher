@@ -26,4 +26,15 @@ class FitViewModelTest {
         vm.removeMeal(meal.id)
         assertTrue(vm.loggedMeals.value.isEmpty())
     }
+
+    @Test
+    fun logsSupplementsAndExerciseSeparately() {
+        val vm = FitViewModel()
+        vm.addMeal(LoggedMeal(name = "Vitamin D3", calories = 0, protein = 0f, carbs = 0f, fat = 0f, category = "supplement", isSupplement = true, dose = "2000 IU"))
+        vm.addExercise(LoggedExercise(name = "Walk", minutes = 30, kcal = 140))
+        assertEquals(1, vm.todaysSupplements().size)
+        assertEquals(1, vm.todaysExercises().size)
+        assertTrue(vm.todaysMeals().isEmpty())
+        assertEquals(140, FitDiary.exercisePresetKcal("walk", 30))
+    }
 }

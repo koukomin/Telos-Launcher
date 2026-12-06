@@ -58,7 +58,6 @@ fun FitDashboardScreen(barcode: String = "") {
     val weight by viewModel.weight.collectAsStateWithLifecycle()
     val heightCm by viewModel.heightCm.collectAsStateWithLifecycle()
     val medications by viewModel.medications.collectAsStateWithLifecycle()
-    val meals by viewModel.loggedMeals.collectAsStateWithLifecycle()
     val isHealthConnectAvailable by viewModel.isHealthConnectAvailable.collectAsStateWithLifecycle()
     val healthConnectSynced by viewModel.healthConnectSynced.collectAsStateWithLifecycle()
     val calories by viewModel.calories.collectAsStateWithLifecycle()
@@ -70,8 +69,6 @@ fun FitDashboardScreen(barcode: String = "") {
     val permissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { viewModel.loadHealthConnectData(context) }
-
-    var showFoodSearch by remember(barcode) { mutableStateOf(barcode.isNotBlank()) }
 
     val neonGreen = Color(0xFF00E676)
     val neonCyan = Color(0xFF00F0FF)
@@ -99,13 +96,6 @@ fun FitDashboardScreen(barcode: String = "") {
                             }
                         }
                     },
-                    actions = {
-                        if (selectedTab == FitTab.Nutrition) {
-                            IconButton(onClick = { showFoodSearch = true }) {
-                                Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.fit_add_food))
-                            }
-                        }
-                    }
                 )
             }
         ) { paddingValues ->
@@ -382,108 +372,10 @@ fun FitDashboardScreen(barcode: String = "") {
                         }
                     }
                 } else {
-                    // Nutrition Tab
-                    val calorieGoal by viewModel.calorieGoal.collectAsStateWithLifecycle()
-                    val totalCalories = meals.sumOf { it.calories }
-                    val totalProtein = meals.sumOf { it.protein.toDouble() }.toFloat()
-                    val totalCarbs = meals.sumOf { it.carbs.toDouble() }.toFloat()
-                    val totalFat = meals.sumOf { it.fat.toDouble() }.toFloat()
-
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        item {
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .telosTechCard(borderColor = neonCyan),
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Column(modifier = Modifier.padding(20.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(stringResource(I18nR.string.fit_nutrition_hud), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                        Text("$totalCalories / $calorieGoal kcal", style = MaterialTheme.typography.bodySmall, color = neonCyan)
-                                    }
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceAround
-                                    ) {
-                                        MacroBadge(label = stringResource(I18nR.string.fit_protein), value = "${totalProtein.toInt()}g", color = neonGreen)
-                                        MacroBadge(label = stringResource(I18nR.string.fit_carbs), value = "${totalCarbs.toInt()}g", color = neonCyan)
-                                        MacroBadge(label = stringResource(I18nR.string.fit_fat), value = "${totalFat.toInt()}g", color = neonOrange)
-                                    }
-                                }
-                            }
-                        }
-
-                        item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(stringResource(I18nR.string.fit_meals), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                FilledTonalButton(onClick = { showFoodSearch = true }) {
-                                    Text(stringResource(I18nR.string.fit_add_food))
-                                }
-                            }
-                        }
-
-                        items(items = meals, key = { it.id }) { meal ->
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant),
-                                shape = RoundedCornerShape(14.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(meal.name, fontWeight = FontWeight.Bold)
-                                        Text(
-                                            "${mealTypeLabel(meal.category)} • ${meal.grams} g • P: ${meal.protein.toInt()}g | C: ${meal.carbs.toInt()}g | F: ${meal.fat.toInt()}g",
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    Text("${meal.calories} kcal", fontWeight = FontWeight.Bold, color = neonCyan)
-                                    IconButton(onClick = { viewModel.removeMeal(meal.id, context) }) {
-                                        Icon(
-                                            painterResource(BaseR.drawable.delete_24px),
-                                            contentDescription = stringResource(I18nR.string.fit_remove_food),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    FitNutritionPane(viewModel, barcode, neonCyan, neonGreen, neonOrange)
                 }
             }
         }
-    }
-
-    if (showFoodSearch) {
-        FoodSearchDialog(
-            initialQuery = barcode,
-            onDismiss = { showFoodSearch = false },
-            onSelectMeal = { meal ->
-                viewModel.addMeal(meal, context)
-                showFoodSearch = false
-            }
-        )
     }
 }
 
@@ -564,157 +456,3 @@ private fun MetricRow(icon: String, label: String, value: String) {
     }
 }
 
-@Composable
-private fun mealTypeLabel(type: String): String {
-    val res = when (type) {
-        "breakfast" -> I18nR.string.fit_meal_breakfast
-        "lunch" -> I18nR.string.fit_meal_lunch
-        "dinner" -> I18nR.string.fit_meal_dinner
-        else -> I18nR.string.fit_meal_snack
-    }
-    return stringResource(res)
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FoodSearchDialog(
-    initialQuery: String,
-    onDismiss: () -> Unit,
-    onSelectMeal: (LoggedMeal) -> Unit
-) {
-    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
-    var results by remember { mutableStateOf<List<FoodProduct>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(false) }
-    var mealType by remember { mutableStateOf("snack") }
-    var gramsText by remember { mutableStateOf("100") }
-    val grams = gramsText.toIntOrNull()?.coerceIn(1, 5000) ?: 100
-
-    LaunchedEffect(query) {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) {
-            results = emptyList()
-            isLoading = false
-            return@LaunchedEffect
-        }
-        isLoading = true
-        delay(350)
-        results = OpenFoodFactsApi.search(trimmed)
-        isLoading = false
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
-        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.fit_food_search_title))  } },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    label = { Text(stringResource(I18nR.string.fit_food_search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    items(listOf("breakfast", "lunch", "dinner", "snack"), key = { it }) { type ->
-                        TelosTechPill(
-                            text = mealTypeLabel(type),
-                            isSelected = mealType == type,
-                            onClick = { mealType = type },
-                            accentColor = TelosCyber.NeonCyan,
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = gramsText,
-                    onValueChange = { gramsText = it.filter { ch -> ch.isDigit() }.take(4) },
-                    label = { Text(stringResource(I18nR.string.fit_serving_grams)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                if (isLoading) {
-                    Box(modifier = Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(modifier = Modifier.size(32.dp))
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(220.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(results, key = { it.code ?: it.displayName() }) { product ->
-                            val name = product.displayName().ifBlank { stringResource(I18nR.string.fit_unknown_food) }
-                            val brand = product.brands.orEmpty()
-                            val nutriments = product.nutriments
-                            val kcal100 = nutriments?.energyKcal100g ?: 0f
-                            val protein100 = nutriments?.proteins100g ?: 0f
-                            val carbs100 = nutriments?.carbohydrates100g ?: 0f
-                            val fat100 = nutriments?.fat100g ?: 0f
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        val scale = grams / 100f
-                                        onSelectMeal(
-                                            LoggedMeal(
-                                                name = if (brand.isNotEmpty()) "$name ($brand)" else name,
-                                                calories = (kcal100 * scale).toInt(),
-                                                protein = protein100 * scale,
-                                                carbs = carbs100 * scale,
-                                                fat = fat100 * scale,
-                                                category = mealType,
-                                                grams = grams,
-                                            )
-                                        )
-                                    },
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh
-                            ) {
-                                Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(name, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2)
-                                    if (brand.isNotEmpty()) {
-                                        Text(brand, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    Text(
-                                        "${kcal100.toInt()} kcal/100g • P: ${protein100.toInt()}g | C: ${carbs100.toInt()}g | F: ${fat100.toInt()}g",
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val name = query.trim().ifBlank { return@TextButton }
-                    onSelectMeal(
-                        LoggedMeal(
-                            name = name,
-                            calories = 0,
-                            protein = 0f,
-                            carbs = 0f,
-                            fat = 0f,
-                            category = mealType,
-                            grams = grams,
-                        ),
-                    )
-                }
-            ) {
-                Text(stringResource(I18nR.string.fit_custom_food))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(I18nR.string.close))
-            }
-        }
-    )
-}
