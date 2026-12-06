@@ -25,4 +25,8 @@
     
     
 
+    <string name="akou_listening_now">Listening now</string>
+    <string name="akou_tap_listen">Tap the microphone to listen</string>
+    <string name="akou_clear_history">Clear history</string>
+    <string name="akou_delete_entry">Remove from history</string>
 </resources>

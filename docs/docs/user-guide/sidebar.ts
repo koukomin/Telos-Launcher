@@ -13,6 +13,7 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
     text: 'Telos',
     items: [
       { text: 'Telos at a glance', link: '/docs/user-guide/telos/' },
+      { text: 'KeePassTL', link: '/docs/user-guide/telos/keepasstl' },
       { text: 'Help', link: '/docs/user-guide/telos/help' },
       {
         text: 'The launcher',
@@ -28,6 +29,7 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
           { text: 'Plugins and integrations', link: '/docs/user-guide/telos/launcher/plugins-integrations' },
           { text: 'Desktop mode and overlays', link: '/docs/user-guide/telos/launcher/desktop-and-overlays' },
           { text: 'Privacy and protection', link: '/docs/user-guide/telos/launcher/privacy-protection' },
+          { text: 'Safe Mode and Quick Settings', link: '/docs/user-guide/telos/launcher/startup-resilience' },
           { text: 'Performance', link: '/docs/user-guide/telos/launcher/performance' },
           { text: 'Catalogue: search', link: '/docs/user-guide/telos/launcher/features/search-catalogue' },
           { text: 'Catalogue: home and appearance', link: '/docs/user-guide/telos/launcher/features/home-appearance-catalogue' },

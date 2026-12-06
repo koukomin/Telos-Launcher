@@ -88,6 +88,7 @@ import kotlinx.coroutines.flow.first
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import de.mm20.launcher2.base.LauncherStartupGuard
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 import kotlin.coroutines.CoroutineContext
@@ -111,6 +112,17 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
         // The video player's own process needs none of the launcher
         if (ProcessInfo.init(this)) return
 
+        // Crash guard: blame a crash on the media app that was open, so that an app that keeps
+        // crashing gets switched off instead of taking the launcher down again and again.
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching { LauncherStartupGuard.recordCrash(this, throwable) }
+            runCatching { VirtualAppGuard.recordCrashIfOpen(this) }
+            previousHandler?.uncaughtException(thread, throwable)
+        }
+
+        LauncherStartupGuard.start(this, this)
+
         com.vitorpamplona.amethyst.ui.tor.TorBackendBridge.provider = { scope ->
             de.mm20.launcher2.ui.aether.TelosTorBackend(
                 org.koin.core.context.GlobalContext.get().get(),
@@ -123,14 +135,6 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
         }
 
         if (BuildConfig.BUILD_TYPE == "debug") initDebugMode()
-
-        // Crash guard: blame a crash on the media app that was open, so that an app that keeps
-        // crashing gets switched off instead of taking the launcher down again and again.
-        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            runCatching { VirtualAppGuard.recordCrashIfOpen(this) }
-            previousHandler?.uncaughtException(thread, throwable)
-        }
 
         // Register definitions before any Activity, receiver or startup coroutine can
         // resolve them. Registration is cheap; eager instances are started off Main.
@@ -201,20 +205,17 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
                 dataCommsModule,
                 downloadsModule,
                 networkModule,
+                de.mm20.launcher2.keepasstl.keepassKeyboardModule,
             ),
             createEagerInstances = false,
         )
-        launch(Dispatchers.Default) {
-            koin.createEagerInstances()
-            runCatching { de.mm20.launcher2.wallpapers.WallpaperRestorer.restoreAfterUpgrade(this@LauncherApplication) }
+        launch(Dispatchers.Default) { koin.createEagerInstances() }
+        launch {
+            LauncherStartupGuard.safeMode.first { it == false }
+            startOptionalServices()
         }
 
-        // Self-optimize Telos bytecode via ART speed profile in background if updated
-        launch(Dispatchers.IO) {
-            de.mm20.launcher2.ui.performance.TelosSelfOptimizer.runBackgroundOptimizations(this@LauncherApplication)
-        }
         de.mm20.launcher2.appmanagement.stealth.TelosDevOptsCloak.start(this)
-
         launch(Dispatchers.IO) { de.mm20.launcher2.ui.system.restoreSystemAppOps(this@LauncherApplication) }
         launch(Dispatchers.IO) {
             runCatching { get<de.mm20.launcher2.appmanagement.battery.BatteryPolicy>().start() }
@@ -222,6 +223,52 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
 
         // Reconcile an old call notification after a process crash; Telecom is queried off Main.
         launch { de.mm20.launcher2.comms.telephony.CallNotification.clearOrphaned(this@LauncherApplication) }
+
+        // Same reasoning as the Floating Launcher above - resume App Lock's overlay watcher
+        // after a process restart.
+        launch {
+            val appLockSettings = get<AppLockSettings>()
+            if (runCatching { appLockSettings.enabled.first() }.getOrDefault(false) && Settings.canDrawOverlays(this@LauncherApplication)) {
+                // Android 12+ refuses this when the process was started in the background
+                runCatching {
+                    ContextCompat.startForegroundService(
+                        this@LauncherApplication,
+                        Intent(this@LauncherApplication, AppLockOverlayService::class.java),
+                    )
+                }
+            }
+        }
+
+        // The crash reporter switch lives in the launcher settings (so it is part of backups) and
+        // is mirrored into SharedPreferences, which the crash handler reads synchronously. The
+        // mirror follows every change of the setting, including a restored backup.
+        launch(Dispatchers.Default) {
+            runCatching {
+                val uiSettings = get<de.mm20.launcher2.preferences.ui.UiSettings>()
+                val prefs = getSharedPreferences("telos_crash_reporter", MODE_PRIVATE)
+                // One-time migration: a switch turned off before it became a setting is kept off
+                if (!prefs.getBoolean("synced_to_settings", false)) {
+                    if (!prefs.getBoolean("enabled", true)) uiSettings.setCrashReporterEnabled(false)
+                    prefs.edit().putBoolean("synced_to_settings", true).apply()
+                }
+                uiSettings.crashReporterEnabled.collect {
+                    de.mm20.launcher2.crashreporter.CrashReporter.setEnabled(this@LauncherApplication, it)
+                }
+            }
+        }
+
+        launch(Dispatchers.Default) { guardVirtualApps() }
+    }
+
+    private fun startOptionalServices() {
+        launch(Dispatchers.Default) {
+            runCatching { de.mm20.launcher2.wallpapers.WallpaperRestorer.restoreAfterUpgrade(this@LauncherApplication) }
+        }
+
+        // Self-optimize Telos bytecode via ART speed profile in background if updated
+        launch(Dispatchers.IO) {
+            de.mm20.launcher2.ui.performance.TelosSelfOptimizer.runBackgroundOptimizations(this@LauncherApplication)
+        }
 
         // Restore persisted renderer intent on process startup too; do not block first frame.
         launch(Dispatchers.IO) {
@@ -262,21 +309,6 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
             }
         }
 
-        // Same reasoning as the Floating Launcher above - resume App Lock's overlay watcher
-        // after a process restart.
-        launch {
-            val appLockSettings = get<AppLockSettings>()
-            if (runCatching { appLockSettings.enabled.first() }.getOrDefault(false) && Settings.canDrawOverlays(this@LauncherApplication)) {
-                // Android 12+ refuses this when the process was started in the background
-                runCatching {
-                    ContextCompat.startForegroundService(
-                        this@LauncherApplication,
-                        Intent(this@LauncherApplication, AppLockOverlayService::class.java),
-                    )
-                }
-            }
-        }
-
         // Show/hide the desktop shell on an external display as it connects/disconnects, or as
         // the setting is toggled. DesktopModeManager only tracks state - this is the one place
         // that actually knows about DesktopModeActivity (services:desktop-mode sits below app:ui
@@ -310,24 +342,6 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
             }
         }
 
-        // The crash reporter switch lives in the launcher settings (so it is part of backups) and
-        // is mirrored into SharedPreferences, which the crash handler reads synchronously. The
-        // mirror follows every change of the setting, including a restored backup.
-        launch(Dispatchers.Default) {
-            runCatching {
-                val uiSettings = get<de.mm20.launcher2.preferences.ui.UiSettings>()
-                val prefs = getSharedPreferences("telos_crash_reporter", MODE_PRIVATE)
-                // One-time migration: a switch turned off before it became a setting is kept off
-                if (!prefs.getBoolean("synced_to_settings", false)) {
-                    if (!prefs.getBoolean("enabled", true)) uiSettings.setCrashReporterEnabled(false)
-                    prefs.edit().putBoolean("synced_to_settings", true).apply()
-                }
-                uiSettings.crashReporterEnabled.collect {
-                    de.mm20.launcher2.crashreporter.CrashReporter.setEnabled(this@LauncherApplication, it)
-                }
-            }
-        }
-
         // enqueueUniquePeriodicWork + KEEP is idempotent, so it's safe to call this on every
         // process start rather than gating it behind a one-time setup step.
         launch(Dispatchers.Default) { runCatching { get<StoreUpdateScheduler>().enable() } }
@@ -335,7 +349,6 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
             runCatching { de.mm20.launcher2.comms.files.DiskCleanerWorker.enqueue(this@LauncherApplication) }
         }
 
-        launch(Dispatchers.Default) { guardVirtualApps() }
         // Telos Downloads: queue the downloads that were running when the process ended
         launch(Dispatchers.Default) {
             // the torrent route (WireGuard / proxy) is applied from the start, also for Telos Video without Telos Downloads

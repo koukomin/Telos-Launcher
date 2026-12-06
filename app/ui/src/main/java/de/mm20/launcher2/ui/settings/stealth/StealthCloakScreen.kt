@@ -150,7 +150,7 @@ fun StealthCloakScreen() {
                 label = { Text(stringResource(I18nR.string.stealth_cloak_search)) },
             )
         }
-        items(visible.size, key = { visible[it].packageName }) { index ->
+        items(visible.size, key = { "${visible[it].packageName}_$it" }) { index ->
             val row = visible[index]
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),

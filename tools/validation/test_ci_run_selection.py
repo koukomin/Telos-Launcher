@@ -40,6 +40,15 @@ class RunSelectionTest(unittest.TestCase):
         self.assertIsNone(self.reason(event="pull_request", associated=[{"number": 1}],
                                       pulls=[{"number": 1, "state": "open"}]))
         self.assertIsNone(self.reason(event="pull_request", associated=[{"number": 2}]))
+        self.assertIsNone(self.reason(event="pull_request", associated=[{"number": 1}],
+                                      pulls=[{"number": 1, "state": "open", "head": {"sha": "old"}}]))
+
+    def test_superseded_open_pr_commit_is_cancelled(self):
+        self.assertIsNotNone(self.reason(
+            event="pull_request",
+            associated=[{"number": 1}],
+            pulls=[{"number": 1, "state": "open", "head": {"sha": "current"}}],
+        ))
 
     def test_same_commit_on_an_open_pr_protects_a_run_without_association(self):
         self.assertIsNone(self.reason(event="pull_request", pulls=[

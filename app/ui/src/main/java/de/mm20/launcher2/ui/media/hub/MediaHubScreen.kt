@@ -174,6 +174,16 @@ private val MediaSpace.groupLabel: Int get() = when (group) {
     else -> I18nR.string.telos_media_live
 }
 
+private val MediaSpace.accentColor: Color get() = when (this) {
+    MediaSpace.Music -> TelosCyber.NeonCyan
+    MediaSpace.Radio -> TelosCyber.NeonGreen
+    MediaSpace.YouTubeMusic -> Color(0xFFFF1744)
+    MediaSpace.Video -> TelosCyber.NeonMagenta
+    MediaSpace.Tv -> TelosCyber.NeonOrange
+    MediaSpace.YouTube -> Color(0xFFFF0000)
+    MediaSpace.Stremio -> Color(0xFFD500F9)
+}
+
 /**
  * The unified media library. A single source toolbar hosts each screen's contextual actions;
  * source selection and ordering live in its menu, leaving the viewport for media.
@@ -196,10 +206,14 @@ fun MediaHubScreen(
     // order: the user's (long press and drag in the pill), spaces missing from it keep the default order
     val orderFlow = remember(settings) { settings.mediaHubOrder }
     val savedOrder by orderFlow.collectAsState(emptyList())
-    val available = remember(savedOrder) {
+    val available: List<MediaSpace> = remember(savedOrder) {
         val byId = MediaSpace.entries.associateBy { it.id }
         val chosen = savedOrder.mapNotNull { byId[it] }.distinct()
-        chosen + MediaSpace.entries.filter { it !in chosen }
+        val rest = MediaSpace.entries.filter { it !in chosen }
+        buildList<MediaSpace> {
+            addAll(chosen)
+            addAll(rest)
+        }
     }
 
     var space by rememberSaveable { mutableStateOf(initialSpace) }
@@ -215,7 +229,7 @@ fun MediaHubScreen(
         }
     }
     val current = available.firstOrNull { it.id == space }
-        ?: if (MediaSpace.entries.none { it.id == space }) null else available.first()
+        ?: if (MediaSpace.entries.none { it.id == space }) null else available.getOrNull(0)
     LaunchedEffect(current) { current?.let { settings.setMediaHubSpace(it.id) } }
 
     var listenSelection by rememberSaveable { mutableStateOf(MediaSpace.Music.id) }
@@ -228,6 +242,9 @@ fun MediaHubScreen(
             "watch" to (MediaSpace.entries.firstOrNull { it.id == watchSelection } ?: MediaSpace.Video))
     }
     val groupSpaces = available.distinctBy { it.group }.map { groupSelections[it.group] ?: it }
+    val railSpaces = remember(available) {
+        available.filter { it.group == "listen" } + available.filter { it.group == "watch" }
+    }
     val youtubeVm: de.mm20.launcher2.ui.media.youtube.YouTubeViewModel = viewModel()
     LaunchedEffect(current) { if (current == MediaSpace.YouTube || current == MediaSpace.YouTubeMusic) youtubeVm.reconnect(context) }
     val musicVm: MusicViewModel = viewModel()
@@ -277,7 +294,7 @@ fun MediaHubScreen(
         val scale = LocalDensity.current.fontScale
         val wide = useMediaRail(maxWidth.value, maxHeight.value, scale)
         Row(Modifier.fillMaxSize()) {
-        if (wide && current != null) HubNavigationRail(current, groupSpaces) { dest ->
+        if (wide && current != null) HubNavigationRail(current, railSpaces) { dest ->
             space = dest.id
         }
         Column(
@@ -471,7 +488,7 @@ private fun HubNavigationRail(current: MediaSpace, spaces: List<MediaSpace>, onS
                             painter = painterResource(source.icon),
                             contentDescription = stringResource(source.label),
                             isSelected = isSelected,
-                            accentColor = TelosCyber.NeonCyan,
+                            accentColor = source.accentColor,
                             iconSize = 24.dp,
                             showIndicator = false,
                         )
@@ -486,8 +503,8 @@ private fun HubNavigationRail(current: MediaSpace, spaces: List<MediaSpace>, onS
                         )
                     },
                     colors = androidx.compose.material3.NavigationRailItemDefaults.colors(
-                        selectedIconColor = TelosCyber.NeonCyan,
-                        selectedTextColor = TelosCyber.NeonCyan,
+                        selectedIconColor = source.accentColor,
+                        selectedTextColor = source.accentColor,
                         unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         indicatorColor = MaterialTheme.colorScheme.primaryContainer,

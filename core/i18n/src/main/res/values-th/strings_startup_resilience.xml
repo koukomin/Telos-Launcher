@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">โหมดปลอดภัยของ Telos</string>
+    <string name="startup_copy_report">คัดลอกรายงานข้อขัดข้อง</string>
+    <string name="startup_open_settings">เปิดการตั้งค่า</string>
+    <string name="startup_open_drawer">เปิดลิ้นชักแอป</string>
+    <string name="startup_exit_safe_mode">ออกจากโหมดปลอดภัยและคืนค่าหน้าจอหลัก</string>
+    <string name="startup_action_failed">ไม่สามารถดำเนินการให้เสร็จสิ้น</string>
+    <string name="tile_freeze_now">Telos หยุดแอปทันที</string>
+    <string name="tile_freeze_thawed">เลิกระงับแล้ว %1$d แอป</string>
+    <string name="tile_freeze_result">ระงับ %1$d แอป · เลิกระงับ %2$d แอป</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">ระงับแอปที่เลือกเมื่อเปิดใช้โปรไฟล์</string>
+    <string name="context_profile_freeze_exit">ระงับแอปที่เลือกเมื่อออกจากโปรไฟล์</string>
+    <string name="link_router_title">ตัวจัดการลิงก์ Telos</string>
+    <string name="link_router_summary">ลบพารามิเตอร์ติดตามจากลิงก์ที่เปิดด้วย Telos</string>
+    <string name="link_router_default">เบราว์เซอร์ที่ต้องการ</string>
+    <string name="link_router_ask">ถามทุกครั้ง</string>
+    <string name="link_router_no_handler">ไม่มีแอปที่เปิดลิงก์นี้ได้</string>
+    <string name="link_router_media">เปิดใน Telos Media</string>
+    <string name="link_router_store">เปิดใน Telos Store</string>
+    <string name="link_router_frozen">%1$s · ถูกระงับ</string>
+    <string name="keyboard_vault_unlock">ปลดล็อก KeePassTL</string>
+    <string name="keyboard_vault_accounts">เลือกบัญชี KeePassTL</string>
+    <string name="keyboard_vault_suggestions">คำแนะนำข้อมูลเข้าสู่ระบบจาก KeePassTL</string>
+    <string name="keyboard_vault_summary">แนะนำข้อมูลเข้าสู่ระบบที่ตรงกันหลังจากเปิดไฟล์ KDBX ใน KeePassTL</string>
+    <string name="keyboard_vault_fill_otp">กรอกรหัสยืนยัน</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Sekura reĝimo de Telos</string>
+    <string name="startup_copy_report">Kopii paneoraporton</string>
+    <string name="startup_open_settings">Malfermi agordojn</string>
+    <string name="startup_open_drawer">Malfermi la aplikaĵliston</string>
+    <string name="startup_exit_safe_mode">Eliri sekuran reĝimon kaj restarigi la hejmekranon</string>
+    <string name="startup_action_failed">Ne eblis plenumi la agon</string>
+    <string name="tile_freeze_now">Telos Frostigi nun</string>
+    <string name="tile_freeze_thawed">%1$d malfrostigitaj</string>
+    <string name="tile_freeze_result">%1$d frostigitaj · %2$d malfrostigitaj</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Frostigi elektitajn aplikaĵojn ĉe aktivigo de la profilo</string>
+    <string name="context_profile_freeze_exit">Frostigi elektitajn aplikaĵojn ĉe forlaso de la profilo</string>
+    <string name="link_router_title">Ligila enkursigilo de Telos</string>
+    <string name="link_router_summary">Forigas spurajn parametrojn el ligiloj malfermitaj per Telos.</string>
+    <string name="link_router_default">Preferata retumilo</string>
+    <string name="link_router_ask">Ĉiam demandi</string>
+    <string name="link_router_no_handler">Neniu aplikaĵo povis malfermi la ligilon</string>
+    <string name="link_router_media">Malfermi en Telos Media</string>
+    <string name="link_router_store">Malfermi en Telos Store</string>
+    <string name="link_router_frozen">%1$s · Frostigita</string>
+    <string name="keyboard_vault_unlock">Malŝlosi KeePassTL</string>
+    <string name="keyboard_vault_accounts">Elekti konton de KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Sugestoj pri ensalutdatumoj de KeePassTL</string>
+    <string name="keyboard_vault_summary">Sugestas kongruajn ensalutdatumojn post malfermo de KDBX-dosiero en KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Enigi konfirmkodon</string>
+</resources>

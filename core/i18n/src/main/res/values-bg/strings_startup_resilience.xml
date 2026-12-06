@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Безопасен режим на Telos</string>
+    <string name="startup_copy_report">Копиране на отчета за срив</string>
+    <string name="startup_open_settings">Отваряне на настройките</string>
+    <string name="startup_open_drawer">Отваряне на списъка с приложения</string>
+    <string name="startup_exit_safe_mode">Изход от безопасния режим и възстановяване на началния екран</string>
+    <string name="startup_action_failed">Действието не можа да се изпълни</string>
+    <string name="tile_freeze_now">Telos Замразяване сега</string>
+    <string name="tile_freeze_thawed">Размразени: %1$d</string>
+    <string name="tile_freeze_result">Замразени: %1$d · размразени: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Замразяване на избраните приложения при активиране на профила</string>
+    <string name="context_profile_freeze_exit">Замразяване на избраните приложения при излизане от профила</string>
+    <string name="link_router_title">Маршрутизатор на връзки Telos</string>
+    <string name="link_router_summary">Премахва параметрите за проследяване от връзките, отворени с Telos.</string>
+    <string name="link_router_default">Предпочитан браузър</string>
+    <string name="link_router_ask">Винаги питай</string>
+    <string name="link_router_no_handler">Нито едно приложение не можа да отвори връзката</string>
+    <string name="link_router_media">Отваряне в Telos Media</string>
+    <string name="link_router_store">Отваряне в Telos Store</string>
+    <string name="link_router_frozen">%1$s · Замразено</string>
+    <string name="keyboard_vault_unlock">Отключване на KeePassTL</string>
+    <string name="keyboard_vault_accounts">Избор на акаунт в KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Предложения за данни за вход от KeePassTL</string>
+    <string name="keyboard_vault_summary">Предлага съответстващи данни за вход след отваряне на KDBX файл в KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Попълване на кода за потвърждение</string>
+</resources>

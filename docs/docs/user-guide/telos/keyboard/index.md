@@ -18,3 +18,18 @@ Password/PIN and no-learning editors enforce private input independently of the 
 The IME keeps its own opaque input surface while using the launcher’s colors and typography. It displays an immediate Material fallback while theme preferences load and does not load wallpaper blur for the input window.
 
 Validation on the affected OnePlus/Android 17 device remains outstanding.
+
+## KeePassTL credentials
+
+Open a KDBX file in KeePassTL once to give Telos Keyboard read access to that
+vault. In the vault, bind an entry to an Android app using a custom
+`AndroidPackage` field or an `androidapp://com.example.app` URL. Keep KeePass
+password protection enabled on the password field. The keyboard only offers
+credentials to the matching Android package. A website URL by itself does not
+authorize the browser to receive credentials.
+
+Tap **Unlock KeePassTL** on a matching type of input field, authenticate with
+your device, and enter the database password. Tap the account to fill the
+focused field. Telos locks the keyboard session after two minutes or when the
+screen turns off. The OTP setting remains separate and can offer a verification
+code on fields that identify themselves as code inputs.

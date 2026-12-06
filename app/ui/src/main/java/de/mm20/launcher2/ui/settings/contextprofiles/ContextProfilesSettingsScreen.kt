@@ -372,6 +372,37 @@ private fun ContextProfileEditSheet(
                 }
             }
             item {
+                val booleanOverrides = listOf(
+                    ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
+                    ListPreferenceItem(stringResource(I18nR.string.net_hub_state_on), true),
+                    ListPreferenceItem(stringResource(I18nR.string.hc_off), false),
+                )
+                PreferenceCategory(title = stringResource(I18nR.string.hc_network)) {
+                    ListPreference(
+                        title = stringResource(I18nR.string.net_hub_title),
+                        items = booleanOverrides,
+                        value = current.vpnOverride,
+                        onValueChanged = { current = current.copy(vpnOverride = it) },
+                    )
+                    ListPreference(
+                        title = stringResource(I18nR.string.nt_onion),
+                        items = booleanOverrides,
+                        value = current.torOverride,
+                        onValueChanged = { current = current.copy(torOverride = it) },
+                    )
+                    ListPreference(
+                        title = stringResource(I18nR.string.net_dns_system),
+                        items = listOf(
+                            ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
+                            ListPreferenceItem(stringResource(I18nR.string.desktop_mode_orientation_auto), de.mm20.launcher2.preferences.ContextPrivateDnsMode.Automatic),
+                            ListPreferenceItem(stringResource(I18nR.string.hc_off), de.mm20.launcher2.preferences.ContextPrivateDnsMode.Off),
+                        ),
+                        value = current.privateDnsOverride,
+                        onValueChanged = { current = current.copy(privateDnsOverride = it) },
+                    )
+                }
+            }
+            item {
                 PreferenceCategory(title = stringResource(I18nR.string.context_profile_overrides)) {
                     ListPreference(
                         title = stringResource(I18nR.string.preference_freeze_profile),
@@ -386,41 +417,26 @@ private fun ContextProfileEditSheet(
                         onValueChanged = { current = current.copy(freezeProfileOverride = it) },
                     )
                     SwitchPreference(
-                        title = stringResource(I18nR.string.context_profile_override_freeze_sweep),
-                        summary = stringResource(I18nR.string.context_profile_override_freeze_sweep_summary),
-                        value = current.autoFreezeSweep,
-                        onValueChanged = { current = current.copy(autoFreezeSweep = it) },
+                        title = stringResource(I18nR.string.context_profile_freeze_enter),
+                        value = current.freezeOnEnter,
+                        onValueChanged = { current = current.copy(freezeOnEnter = it) },
                     )
-                    ListPreference(
-                        title = stringResource(I18nR.string.context_profile_override_tor),
-                        items = listOf(
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_tor_on), true),
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_tor_off), false),
-                        ),
-                        value = current.torOverride,
-                        onValueChanged = { current = current.copy(torOverride = it) },
+                    SwitchPreference(
+                        title = stringResource(I18nR.string.context_profile_freeze_exit),
+                        value = current.freezeOnExit,
+                        onValueChanged = { current = current.copy(freezeOnExit = it) },
                     )
-                    ListPreference(
-                        title = stringResource(I18nR.string.context_profile_override_vpn),
-                        items = listOf(
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_vpn_on), true),
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_vpn_off), false),
-                        ),
-                        value = current.networkVpnOverride,
-                        onValueChanged = { current = current.copy(networkVpnOverride = it) },
-                    )
-                    ListPreference(
-                        title = stringResource(I18nR.string.context_profile_override_private_dns),
-                        items = listOf(
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_no_override), null),
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_private_dns_automatic), "automatic"),
-                            ListPreferenceItem(stringResource(I18nR.string.context_profile_override_private_dns_off), "off"),
-                        ),
-                        value = current.privateDnsOverride,
-                        onValueChanged = { current = current.copy(privateDnsOverride = it) },
-                    )
+                    if (current.freezeOnEnter || current.freezeOnExit) {
+                        TextPreference(
+                            title = stringResource(I18nR.string.hc_package_name_optional),
+                            summary = stringResource(I18nR.string.freeze_game_booster_apps_summary),
+                            value = current.freezeSweepPackages.joinToString(", "),
+                            onValueChanged = { text ->
+                                current = current.copy(freezeSweepPackages = text.split(',')
+                                    .map { it.trim() }.filter { it.isNotEmpty() }.toSet())
+                            },
+                        )
+                    }
                     ListPreference(
                         title = stringResource(I18nR.string.context_profile_widget_page),
                         items = listOf(

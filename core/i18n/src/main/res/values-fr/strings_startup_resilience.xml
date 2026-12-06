@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Mode sans échec Telos</string>
+    <string name="startup_copy_report">Copier le rapport de plantage</string>
+    <string name="startup_open_settings">Ouvrir les paramètres</string>
+    <string name="startup_open_drawer">Ouvrir le tiroir d’applications</string>
+    <string name="startup_exit_safe_mode">Quitter le mode sans échec et restaurer l’accueil</string>
+    <string name="startup_action_failed">Impossible de terminer l’action</string>
+    <string name="tile_freeze_now">Telos Geler maintenant</string>
+    <string name="tile_freeze_thawed">%1$d dégelées</string>
+    <string name="tile_freeze_result">%1$d gelées · %2$d dégelées</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Geler les applications sélectionnées à l’activation</string>
+    <string name="context_profile_freeze_exit">Geler les applications sélectionnées à la sortie</string>
+    <string name="link_router_title">Routeur de liens Telos</string>
+    <string name="link_router_summary">Supprimer les paramètres de suivi des liens ouverts avec Telos.</string>
+    <string name="link_router_default">Navigateur préféré</string>
+    <string name="link_router_ask">Toujours demander</string>
+    <string name="link_router_no_handler">Aucune application n’a pu ouvrir ce lien</string>
+    <string name="link_router_media">Ouvrir dans Telos Media</string>
+    <string name="link_router_store">Ouvrir dans Telos Store</string>
+    <string name="link_router_frozen">%1$s · Gelée</string>
+    <string name="keyboard_vault_unlock">Déverrouiller KeePassTL</string>
+    <string name="keyboard_vault_accounts">Choisir un compte KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Suggestions d’identifiants KeePassTL</string>
+    <string name="keyboard_vault_summary">Suggérer les identifiants correspondants après avoir ouvert un fichier KDBX dans KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Remplir le code de vérification</string>
+</resources>

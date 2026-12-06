@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telose turvarežiim</string>
+    <string name="startup_copy_report">Kopeeri krahhiaruanne</string>
+    <string name="startup_open_settings">Ava seaded</string>
+    <string name="startup_open_drawer">Ava rakenduste loend</string>
+    <string name="startup_exit_safe_mode">Välju turvarežiimist ja taasta avakuva</string>
+    <string name="startup_action_failed">Toimingut ei õnnestunud lõpetada</string>
+    <string name="tile_freeze_now">Telos Külmuta kohe</string>
+    <string name="tile_freeze_thawed">%1$d sulatatud</string>
+    <string name="tile_freeze_result">%1$d külmutatud · %2$d sulatatud</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Külmuta valitud rakendused profiili aktiveerimisel</string>
+    <string name="context_profile_freeze_exit">Külmuta valitud rakendused profiilist väljumisel</string>
+    <string name="link_router_title">Telose lingisuunaja</string>
+    <string name="link_router_summary">Eemalda Telosega avatud linkidest jälgimisparameetrid.</string>
+    <string name="link_router_default">Eelistatud brauser</string>
+    <string name="link_router_ask">Küsi alati</string>
+    <string name="link_router_no_handler">Ükski rakendus ei saanud linki avada</string>
+    <string name="link_router_media">Ava Telos Medias</string>
+    <string name="link_router_store">Ava Telos Store’is</string>
+    <string name="link_router_frozen">%1$s · Külmutatud</string>
+    <string name="keyboard_vault_unlock">Ava KeePassTL-i lukustus</string>
+    <string name="keyboard_vault_accounts">Vali KeePassTL-i konto</string>
+    <string name="keyboard_vault_suggestions">KeePassTL-i sisselogimisandmete soovitused</string>
+    <string name="keyboard_vault_summary">Soovita sobivaid sisselogimisandmeid pärast KDBX-faili avamist KeePassTL-is.</string>
+    <string name="keyboard_vault_fill_otp">Sisesta kinnituskood</string>
+</resources>

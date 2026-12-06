@@ -111,8 +111,19 @@ class MediaRedesignTest {
                 MaterialTheme(colorScheme = darkColorScheme()) {
                     Box(Modifier.requiredSize(if (wide.value) 720.dp else 320.dp, if (wide.value) 420.dp else 850.dp)
                         .background(MaterialTheme.colorScheme.background).testTag("media-scene")) {
-                        YouTubeMusicPlayerContent(entry, listOf(entry, entry.copy(url = "https://www.youtube.com/watch?v=lmnopqrstuv")),
-                            0, 30_000, 180_000, true, true, { toggles++ }, { stopped++ }, {}, { chosen = it })
+                        YouTubeMusicPlayerContent(
+                            entry = entry,
+                            tracks = listOf(entry, entry.copy(url = "https://www.youtube.com/watch?v=lmnopqrstuv")),
+                            index = 0,
+                            position = 30_000,
+                            duration = 180_000,
+                            playing = true,
+                            seekable = true,
+                            onToggle = { toggles++ },
+                            onStop = { stopped++ },
+                            onSeek = {},
+                            onTrack = { chosen = it },
+                        )
                     }
                 }
             }

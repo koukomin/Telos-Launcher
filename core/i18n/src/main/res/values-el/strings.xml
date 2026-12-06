@@ -1813,7 +1813,7 @@
     <string name="preference_lock_launcher_summary">Require authentication to view the home screen after leaving it. Uses the device credential, not a separate PIN. If you get locked out, use system Settings → Apps → %1$s → the gear icon to open this launcher\'s settings directly and turn it back off.</string>
     <string name="preference_media_integration">Έλεγχος πολυμέσων</string>
     <string name="preference_restore_default">Επαναφορά προεπιλογής</string>
-    <string name="preference_screen_homescreen_summary">Clock, search bar, wallpaper, system bars</string>
+    <string name="preference_screen_homescreen_summary">Ρολόι, γραμμή αναζήτησης, ταπετσαρία, γραμμές συστήματος</string>
     <string name="preference_screen_tags">Tags</string>
     <string name="preference_screen_wallpaper">Wallpaper</string>
     <string name="preference_screen_wallpaper_summary">Static photos and video wallpapers</string>
@@ -2071,5 +2071,20 @@
     <string name="fit_bmi_title">Δείκτης Μάζας Σώματος (BMI)</string>
     <string name="fit_medication_title">Φάρμακα &amp; Συμπληρώματα 💊</string>
     <string name="fit_hardware_sensor_active">ΕΝΕΡΓΟΣ ΑΙΣΘΗΤΗΡΑΣ 👟</string>
+    <string name="fit_steps_motion">Ημερήσια βήματα και κίνηση</string>
+    <string name="fit_hardware_sensor">Αισθητήρας υλικού</string>
+    <string name="fit_steps_short">ΒΗΜΑΤΑ</string>
+    <string name="fit_distance">Απόσταση</string>
+    <string name="fit_active_time">Ενεργός χρόνος</string>
+    <string name="fit_bmi_value">BMI: %1$.1f</string>
+    <string name="fit_bmi_status">Κατάσταση: %1$s (Βάρος: %2$s kg, Ύψος: %3$s cm)</string>
+    <string name="fit_bmi_underweight">Λιποβαρής</string>
+    <string name="fit_bmi_normal">Φυσιολογικό</string>
+    <string name="fit_bmi_overweight">Υπέρβαρος</string>
+    <string name="fit_bmi_obese">Παχυσαρκία</string>
+    <string name="fit_taken">Λήφθηκε</string>
+    <string name="fit_nutrition_hud">Ημερήσια διατροφή</string>
+    <string name="fit_predicted_period">Επόμενη περίοδος: σε %1$d ημέρες</string>
+    <string name="fit_phase">Φάση: %1$s</string>
 </resources>
 

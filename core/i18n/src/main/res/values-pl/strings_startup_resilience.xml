@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Tryb awaryjny Telos</string>
+    <string name="startup_copy_report">Skopiuj raport awarii</string>
+    <string name="startup_open_settings">Otwórz ustawienia</string>
+    <string name="startup_open_drawer">Otwórz listę aplikacji</string>
+    <string name="startup_exit_safe_mode">Zakończ tryb awaryjny i przywróć ekran główny</string>
+    <string name="startup_action_failed">Nie udało się wykonać działania</string>
+    <string name="tile_freeze_now">Telos Zamroź teraz</string>
+    <string name="tile_freeze_thawed">Odmrożone: %1$d</string>
+    <string name="tile_freeze_result">Zamrożone: %1$d · odmrożone: %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Zamrażaj wybrane aplikacje przy aktywacji profilu</string>
+    <string name="context_profile_freeze_exit">Zamrażaj wybrane aplikacje przy opuszczaniu profilu</string>
+    <string name="link_router_title">Router linków Telos</string>
+    <string name="link_router_summary">Usuwaj parametry śledzące z linków otwieranych za pomocą Telos.</string>
+    <string name="link_router_default">Preferowana przeglądarka</string>
+    <string name="link_router_ask">Zawsze pytaj</string>
+    <string name="link_router_no_handler">Żadna aplikacja nie mogła otworzyć tego linku</string>
+    <string name="link_router_media">Otwórz w Telos Media</string>
+    <string name="link_router_store">Otwórz w Telos Store</string>
+    <string name="link_router_frozen">%1$s · Zamrożona</string>
+    <string name="keyboard_vault_unlock">Odblokuj KeePassTL</string>
+    <string name="keyboard_vault_accounts">Wybierz konto KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Sugestie danych logowania KeePassTL</string>
+    <string name="keyboard_vault_summary">Sugeruj pasujące dane logowania po otwarciu pliku KDBX w KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Wpisz kod weryfikacyjny</string>
+</resources>

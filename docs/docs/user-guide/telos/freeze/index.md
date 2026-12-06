@@ -232,3 +232,5 @@ When enabling auto-freeze, Telos scans already frozen apps and offers to add eli
 Companion rules are read when an app is opened, even if no settings screen is observing them. For Gemini → Google, select Google in Gemini’s companion picker and enable the rule; the suggested dependency alone does not enable it.
 
 The Recents listener uses a privileged helper for both Shizuku and root. Clear-all removal checks proceed independently, with bounded concurrency. A fresh task snapshot must confirm the last task is gone. Stale foreground usage history alone does not veto this confirmed removal; active playback, notifications, network policy, Never-freeze and maintenance holds remain in force. Missing task visibility fails closed.
+
+Add **Telos Freeze Now** from the Android Quick Settings editor. [Tile controls](../launcher/startup-resilience.md)

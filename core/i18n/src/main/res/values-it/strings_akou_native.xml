@@ -25,4 +25,8 @@
     
     
 
+    <string name="akou_listening_now">In ascolto</string>
+    <string name="akou_tap_listen">Tocca il microfono per ascoltare</string>
+    <string name="akou_clear_history">Cancella cronologia</string>
+    <string name="akou_delete_entry">Rimuovi dalla cronologia</string>
 </resources>

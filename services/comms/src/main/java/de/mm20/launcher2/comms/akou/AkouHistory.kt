@@ -19,12 +19,31 @@ class AkouHistory(context: Context) {
                 album = item.optString("album"),
                 recognizedAt = item.getLong("at"),
                 coverUrl = item.optString("coverUrl", ""),
+                year = item.optString("year", ""),
             )
         }
     }.getOrDefault(emptyList())
 
     fun add(song: RecognizedSong): List<RecognizedSong> {
-        val entries = (listOf(song) + read()).take(100)
+        val entries = (listOf(song) + read().filterNot { it.sameAs(song) }).take(100)
+        write(entries)
+        return entries
+    }
+
+    fun remove(song: RecognizedSong): List<RecognizedSong> {
+        val entries = read().filterNot { it.sameAs(song) }
+        write(entries)
+        return entries
+    }
+
+    fun replaceAll(entries: List<RecognizedSong>): List<RecognizedSong> {
+        write(entries.take(100))
+        return entries.take(100)
+    }
+
+    fun clear() { preferences.edit().remove("history").apply() }
+
+    private fun write(entries: List<RecognizedSong>) {
         val array = JSONArray()
         entries.forEach { entry ->
             array.put(
@@ -34,11 +53,12 @@ class AkouHistory(context: Context) {
                     .put("album", entry.album)
                     .put("at", entry.recognizedAt)
                     .put("coverUrl", entry.coverUrl)
+                    .put("year", entry.year)
             )
         }
         preferences.edit().putString("history", array.toString()).apply()
-        return entries
     }
-
-    fun clear() { preferences.edit().remove("history").apply() }
 }
+
+internal fun RecognizedSong.sameAs(other: RecognizedSong): Boolean =
+    recognizedAt == other.recognizedAt && title == other.title && artist == other.artist

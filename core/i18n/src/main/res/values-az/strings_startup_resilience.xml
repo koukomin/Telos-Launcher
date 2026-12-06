@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos təhlükəsiz rejimi</string>
+    <string name="startup_copy_report">Qəza hesabatını kopyala</string>
+    <string name="startup_open_settings">Parametrləri aç</string>
+    <string name="startup_open_drawer">Tətbiqlər siyahısını aç</string>
+    <string name="startup_exit_safe_mode">Təhlükəsiz rejimdən çıx və əsas ekranı bərpa et</string>
+    <string name="startup_action_failed">Əməliyyatı tamamlamaq mümkün olmadı</string>
+    <string name="tile_freeze_now">Telos İndi dondur</string>
+    <string name="tile_freeze_thawed">%1$d əridilib</string>
+    <string name="tile_freeze_result">%1$d dondurulub · %2$d əridilib</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Profil aktivləşdiriləndə seçilmiş tətbiqləri dondur</string>
+    <string name="context_profile_freeze_exit">Profildən çıxanda seçilmiş tətbiqləri dondur</string>
+    <string name="link_router_title">Telos keçid yönləndiricisi</string>
+    <string name="link_router_summary">Telos ilə açılan keçidlərdən izləmə parametrlərini silir.</string>
+    <string name="link_router_default">Üstün tutulan brauzer</string>
+    <string name="link_router_ask">Həmişə soruş</string>
+    <string name="link_router_no_handler">Heç bir tətbiq bu keçidi aça bilmədi</string>
+    <string name="link_router_media">Telos Media-da aç</string>
+    <string name="link_router_store">Telos Store-da aç</string>
+    <string name="link_router_frozen">%1$s · Dondurulub</string>
+    <string name="keyboard_vault_unlock">KeePassTL kilidini aç</string>
+    <string name="keyboard_vault_accounts">KeePassTL hesabını seç</string>
+    <string name="keyboard_vault_suggestions">KeePassTL giriş məlumatları təklifləri</string>
+    <string name="keyboard_vault_summary">KeePassTL-də KDBX faylını açdıqdan sonra uyğun giriş məlumatlarını təklif edir.</string>
+    <string name="keyboard_vault_fill_otp">Doğrulama kodunu daxil et</string>
+</resources>

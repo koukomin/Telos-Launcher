@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- The library test APK uses its own authority; production owns the compatibility aliases. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            tools:replace="android:authorities" />
+
         <!-- Library instrumentation uses its own APK manifest. Exercise the same production IME. -->
         <service
             android:name="de.mm20.launcher2.ui.keyboard.TelosKeyboardService"

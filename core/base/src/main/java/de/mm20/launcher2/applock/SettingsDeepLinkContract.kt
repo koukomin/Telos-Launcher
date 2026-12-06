@@ -1,5 +1,9 @@
 package de.mm20.launcher2.applock
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+
 /** Cross-module contract for opening Settings directly to a specific App Lock screen from a
  * lower module (e.g. a notification's PendingIntent) that can't depend on :app:ui directly -
  * mirrors [de.mm20.launcher2.webapp.WebAppLaunchContract]'s shape. */
@@ -112,4 +116,18 @@ object SettingsDeepLinkContract {
     /** Alias metadata gives OEM Recents a stable label/icon even without TaskDescription support. */
     fun virtualAppActivityClassName(route: String?, commsTab: String? = null): String? =
         virtualAppTaskId(route, commsTab)?.let { "de.mm20.launcher2.ui.settings.TelosApp_$it" }
+
+    /** Helper to create an Intent targeting the direct virtual app activity (or SettingsActivity fallback) */
+    fun virtualAppIntent(context: Context, route: String?, commsTab: String? = null): Intent {
+        val targetClass = virtualAppActivityClassName(route, commsTab) ?: ACTIVITY_CLASS_NAME
+        val id = virtualAppTaskId(route, commsTab)
+        return Intent().apply {
+            setClassName(context.packageName, targetClass)
+            setPackage(context.packageName)
+            if (route != null) putExtra(EXTRA_ROUTE, route)
+            if (commsTab != null) putExtra(EXTRA_COMMS_TAB, commsTab)
+            if (id != null) data = Uri.parse("telos-task://app/$id")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
 }

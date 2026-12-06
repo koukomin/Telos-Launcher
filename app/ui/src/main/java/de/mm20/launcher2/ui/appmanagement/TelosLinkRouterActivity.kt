@@ -2,207 +2,207 @@ package de.mm20.launcher2.ui.appmanagement
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
-import de.mm20.launcher2.appmanagement.BrowserAppInfo
-import de.mm20.launcher2.appmanagement.TelosLinkRouter
+import androidx.lifecycle.lifecycleScope
+import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.appmanagement.TelosUrlSanitizer
+import de.mm20.launcher2.base.BrowserPackageCache
+import de.mm20.launcher2.comms.youtube.YouTubeWebLinks
 import de.mm20.launcher2.freeze.FreezeManager
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.preferences.ui.LinkRouterSettings
+import de.mm20.launcher2.store.model.AppSource
+import de.mm20.launcher2.store.parser.StoreUrlParser
+import de.mm20.launcher2.ui.component.preferences.ListPreference
+import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.media.youtube.telosYouTubeIntent
 import de.mm20.launcher2.ui.theme.LauncherTheme
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
+import org.koin.android.ext.android.inject
 
-class TelosLinkRouterActivity : ComponentActivity(), KoinComponent {
-
-    private val freezeManager: FreezeManager get() = get()
-    private val linkRouterSettings: LinkRouterSettings get() = get()
+class TelosLinkRouterActivity : ComponentActivity() {
+    private val freeze: FreezeManager by inject()
+    private var launchJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val rawUrl = intent.dataString ?: intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
-
-        CoroutineScope(Dispatchers.IO).launch {
-            val strip = linkRouterSettings.stripTrackingParams.first()
-            val cleanUrl = if (strip) TelosUrlSanitizer.sanitizeUrl(rawUrl) else rawUrl
-            val knownPackages: Set<String> = linkRouterSettings.knownBrowserPackages.first()
-            val defaultPkg: String? = linkRouterSettings.defaultBrowserPackage.first()
-
-            val browsers = TelosLinkRouter.discoverBrowsers(this@TelosLinkRouterActivity, freezeManager, knownPackages)
-            val updatedKnown = java.util.HashSet(knownPackages)
-            for (b in browsers) {
-                updatedKnown.add(b.packageName)
-            }
-            if (updatedKnown != knownPackages) {
-                linkRouterSettings.setKnownBrowserPackages(updatedKnown)
-            }
-
-            // Direct route if default browser is configured and valid
-            if (defaultPkg != null && defaultPkg.length > 0 && defaultPkg != packageName && browsers.any { it.packageName == defaultPkg }) {
-                TelosLinkRouter.openUrlInPackage(this@TelosLinkRouterActivity, freezeManager, defaultPkg, cleanUrl)
-                withContext(Dispatchers.Main) { finish() }
+        val url = intent.dataString?.takeIf { intent.action == Intent.ACTION_VIEW }
+            ?.let(TelosUrlSanitizer::webUrl)
+        if (url == null || !BrowserPackageCache.enabled(this)) {
+            finish()
+            return
+        }
+        lifecycleScope.launch {
+            val targets = withContext(Dispatchers.IO) { targets(url) }
+            val favorite = BrowserPackageCache.defaultBrowser(this@TelosLinkRouterActivity)
+            if (savedInstanceState == null && favorite in targets.map { it.packageName } &&
+                favorite != null && openPackage(url, favorite)) {
+                finish()
                 return@launch
             }
+            showChooser(url, targets)
+        }
+    }
 
-            withContext(Dispatchers.Main) {
-                setContent {
-                    LauncherTheme {
-                        LinkRouterSheet(
-                            initialUrl = cleanUrl,
-                            browsers = browsers,
-                            onSelectBrowser = { pkg, finalUrl ->
-                                CoroutineScope(Dispatchers.IO).launch {
-                                    TelosLinkRouter.openUrlInPackage(this@TelosLinkRouterActivity, freezeManager, pkg, finalUrl)
-                                    withContext(Dispatchers.Main) { finish() }
+    @Suppress("DEPRECATION")
+    private fun targets(url: String): List<LinkTarget> {
+        val installed = BrowserPackageCache.refresh(this) + packageManager
+            .queryIntentActivities(webIntent(url), PackageManager.MATCH_DEFAULT_ONLY).map { it.activityInfo.packageName }
+        return (installed - packageName).mapNotNull { target ->
+            browserLabel(this, target)?.let { LinkTarget(target, it, freeze.isFrozen(target)) }
+        }.sortedBy { it.label.lowercase() }
+    }
+
+    private suspend fun openPackage(url: String, target: String): Boolean = try {
+        val allowed = withContext(Dispatchers.IO) { freeze.temporarilyThawForExternalLaunch(target) }
+        if (allowed) startActivity(webIntent(url).setPackage(target))
+        allowed
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun showChooser(url: String, targets: List<LinkTarget>) {
+        val music = YouTubeWebLinks.musicTarget(url)
+        val storeSource = StoreUrlParser.parseUrl(url)
+        val showStore = storeSource != null && storeSource !is AppSource.Html
+        setContent {
+            var failed by remember { mutableStateOf(false) }
+            LauncherTheme(wallpaperGlass = false) {
+                AlertDialog(
+                    onDismissRequest = ::finish,
+                    containerColor = virtualAppPopup(),
+                    title = { Text(stringResource(I18nR.string.link_router_title)) },
+                    text = {
+                        Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
+                            Text(url, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            if (failed || targets.isEmpty() && music == null && !showStore) {
+                                Text(stringResource(I18nR.string.link_router_no_handler), color = MaterialTheme.colorScheme.error)
+                            }
+                            if (music != null) {
+                                TextButton(onClick = {
+                                    if (launchJob?.isActive != true) {
+                                        startActivity(telosYouTubeIntent(this@TelosLinkRouterActivity, url, music))
+                                        finish()
+                                    }
+                                }) { Text(stringResource(I18nR.string.link_router_media)) }
+                            }
+                            if (showStore) {
+                                TextButton(onClick = {
+                                    if (launchJob?.isActive != true) {
+                                        startActivity(
+                                            Intent().setClassName(
+                                                this@TelosLinkRouterActivity,
+                                                requireNotNull(SettingsDeepLinkContract.virtualAppActivityClassName(SettingsDeepLinkContract.ROUTE_STORE)),
+                                            )
+                                                .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_STORE)
+                                                .putExtra(SettingsDeepLinkContract.EXTRA_STORE_URL, url),
+                                        )
+                                        finish()
+                                    }
+                                }) { Text(stringResource(I18nR.string.link_router_store)) }
+                            }
+                            targets.forEach { target ->
+                                TextButton(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    onClick = {
+                                        if (launchJob?.isActive != true) launchJob = lifecycleScope.launch {
+                                            if (openPackage(url, target.packageName)) finish() else failed = true
+                                        }
+                                    },
+                                ) {
+                                    Text(if (target.frozen) stringResource(I18nR.string.link_router_frozen, target.label) else target.label)
                                 }
-                            },
-                            onExpandRedirect = { currentUrl, onExpanded ->
-                                CoroutineScope(Dispatchers.IO).launch {
-                                    val expanded = TelosLinkRouter.expandRedirectUrl(currentUrl)
-                                    withContext(Dispatchers.Main) { onExpanded(expanded) }
-                                }
-                            },
-                            onDismiss = { finish() }
-                        )
-                    }
-                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = ::finish) { Text(stringResource(android.R.string.cancel)) }
+                    },
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private data class LinkTarget(val packageName: String, val label: String, val frozen: Boolean)
+
+private fun webIntent(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+
+@Suppress("DEPRECATION")
+private fun browserLabel(context: Context, packageName: String): String? =
+    try {
+        val pm = context.packageManager
+        pm.getApplicationInfo(packageName, PackageManager.MATCH_DISABLED_COMPONENTS).loadLabel(pm).toString()
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
+    }
+
 @Composable
-private fun LinkRouterSheet(
-    initialUrl: String,
-    browsers: List<BrowserAppInfo>,
-    onSelectBrowser: (String, String) -> Unit,
-    onExpandRedirect: (String, (String) -> Unit) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var currentUrl by remember { mutableStateOf(initialUrl) }
-    var isExpanding by remember { mutableStateOf(false) }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = virtualAppPopup()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = de.mm20.launcher2.base.R.drawable.ic_glyph_link_router),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
-                )
-                Text(
-                    text = stringResource(I18nR.string.telos_link_router_title),
-                    style = MaterialTheme.typography.titleLarge
-                )
-            }
-
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = currentUrl,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    OutlinedButton(
-                        onClick = {
-                            isExpanding = true
-                            onExpandRedirect(currentUrl) { expanded ->
-                                currentUrl = expanded
-                                isExpanding = false
-                            }
-                        },
-                        enabled = !isExpanding,
-                        modifier = Modifier.align(Alignment.End)
-                    ) {
-                        Text(if (isExpanding) "..." else stringResource(I18nR.string.telos_link_router_expand))
-                    }
-                }
-            }
-
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(browsers) { browser ->
-                    val iconDrawable = browser.icon
-                    Surface(
-                        onClick = { onSelectBrowser(browser.packageName, currentUrl) },
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceBright,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            if (iconDrawable != null) {
-                                Image(
-                                    bitmap = iconDrawable.toBitmap(48, 48).asImageBitmap(),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(36.dp)
-                                )
-                            }
-                            Text(
-                                text = browser.label,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (browser.isFrozen) {
-                                Text(
-                                    text = "❄️ " + stringResource(I18nR.string.freeze_dashboard_frozen_badge),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+internal fun LinkRouterPreferences() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var enabled by remember { mutableStateOf(BrowserPackageCache.enabled(context)) }
+    var selected by remember { mutableStateOf(BrowserPackageCache.defaultBrowser(context).orEmpty()) }
+    var browsers by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    LaunchedEffect(enabled) {
+        if (enabled) browsers = withContext(Dispatchers.IO) {
+            BrowserPackageCache.refresh(context)
+                .mapNotNull { pkg -> browserLabel(context, pkg)?.let { it to pkg } }
+                .sortedBy { it.first.lowercase() }
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        SwitchPreference(
+            title = stringResource(I18nR.string.link_router_title),
+            summary = stringResource(I18nR.string.link_router_summary),
+            value = enabled,
+            onValueChanged = { value ->
+                BrowserPackageCache.setEnabled(context, value)
+                enabled = value
+            },
+        )
+        if (enabled) {
+            ListPreference(
+                title = stringResource(I18nR.string.link_router_default),
+                items = listOf(stringResource(I18nR.string.link_router_ask) to "") + browsers,
+                value = selected,
+                onValueChanged = { pkg ->
+                    selected = pkg
+                    scope.launch(Dispatchers.IO) { BrowserPackageCache.setDefaultBrowser(context, pkg.ifEmpty { null }) }
+                },
+            )
         }
     }
 }

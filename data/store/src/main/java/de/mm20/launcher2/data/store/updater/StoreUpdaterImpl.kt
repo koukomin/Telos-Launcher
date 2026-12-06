@@ -189,9 +189,7 @@ class StoreUpdaterImpl(
         }
         val open = PendingIntent.getActivity(
             context, 0,
-            Intent().setClassName(context.packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-                .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_STORE)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_STORE),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val title = when {

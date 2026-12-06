@@ -3,6 +3,16 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
         <package android:name="com.termux" />
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="ai.x.grok" />
@@ -45,6 +55,31 @@
     <uses-sdk tools:overrideLibrary="com.kieronquinn.app.smartspacer.sdk,com.kieronquinn.app.smartspacer.sdk.client,dev.izumi.appopsnext" />
 
     <application>
+        <activity
+            android:name=".keyboard.KeepassKeyboardUnlockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name=".appmanagement.TelosLinkRouterActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity-alias
+            android:name=".appmanagement.TelosLinkRouter"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/link_router_title"
+            android:targetActivity=".appmanagement.TelosLinkRouterActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity-alias>
+
         <service
             android:name="de.mm20.launcher2.ui.keyboard.TelosKeyboardService"
             android:exported="true"
@@ -196,6 +231,39 @@
             android:name=".camera.CameraService"
             android:exported="false"
             android:foregroundServiceType="camera" />
+        <service
+            android:name=".tiles.FreezeNowTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_freeze"
+            android:label="@string/tile_freeze_now"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".tiles.TorTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_tor"
+            android:label="@string/tile_tor"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".tiles.PrivacyShieldTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_shield"
+            android:label="@string/security_hub_tab_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".calculator.CalculatorTileService"
             android:exported="true"

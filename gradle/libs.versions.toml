@@ -12,9 +12,9 @@ targetSdk = "36"
 pluginSdk = "2.3.0"
 
 android-gradle-plugin = "9.5.3"
-ksp-gradle-plugin = "2.3.14"
+ksp-gradle-plugin = "2.3.15"
 
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-immutable = "0.5.2"
 kotlinx-serialization = "1.13.0"
@@ -22,7 +22,7 @@ kotlinx-serialization = "1.13.0"
 jetbrains-markdown = "0.7.18"
 
 androidx-compose = "1.12.1"
-androidx-compose-material3 = "1.6.0-alpha01"
+androidx-compose-material3 = "1.6.0-alpha02"
 androidx-compose-material3adaptive = "1.3.0"
 androidx-lifecycle = "2.11.0"
 androidx-core = "1.19.1"
@@ -76,7 +76,7 @@ shizuku = "13.1.5"
 hidden-refine = "4.4.0"
 dhizuku = "2.8.0"
 
-sqlcipher = "4.20.0"
+sqlcipher = "4.21.0"
 taglib = "1.0.6"
 libtorrent4j = "2.1.0-39"
 youtubedl = "0.18.1"
@@ -141,7 +141,7 @@ androidx-room = { group = "androidx.room", name = "room-ktx", version.ref = "and
 androidx-roomruntime = { group = "androidx.room", name = "room-runtime", version.ref = "androidx-room" }
 androidx-roomcompiler = { group = "androidx.room", name = "room-compiler", version.ref = "androidx-room" }
 
-androidx-biometric = { group = "androidx.biometric", name = "biometric", version = "1.1.0" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version = "1.4.0" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version = "1.4.1" }
 androidx-core = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidx-appcompat" }
@@ -253,5 +253,5 @@ kotlin-plugin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.re
 dokka = { id = "org.jetbrains.dokka", version = "2.3.0" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-jetbrains-compose = { id = "org.jetbrains.compose", version = "1.12.2" }
+jetbrains-compose = { id = "org.jetbrains.compose", version = "1.13.0" }
 hidden-refine = { id = "dev.rikka.tools.refine", version.ref = "hidden-refine" }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.FilterChip
@@ -129,7 +130,7 @@ fun HistoryAppFilterDialog(
                     if (shown.isEmpty()) {
                         item { Text(stringResource(R.string.appopsnext_app_list_empty_search)) }
                     }
-                    items(items = shown, key = { it.app.packageName }) { summary ->
+                    itemsIndexed(items = shown, key = { index, summary -> "${summary.app.packageName}_$index" }) { _, summary ->
                         val packageName = summary.app.packageName
                         ListItem(
                             modifier = Modifier.clickable { onSelect(packageName) },

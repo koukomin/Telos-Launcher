@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Mod Selamat Telos</string>
+    <string name="startup_copy_report">Salin laporan ranap</string>
+    <string name="startup_open_settings">Buka tetapan</string>
+    <string name="startup_open_drawer">Buka laci aplikasi</string>
+    <string name="startup_exit_safe_mode">Keluar daripada Mod Selamat dan pulihkan skrin utama</string>
+    <string name="startup_action_failed">Tindakan tidak dapat diselesaikan</string>
+    <string name="tile_freeze_now">Telos Bekukan sekarang</string>
+    <string name="tile_freeze_thawed">%1$d dinyahbeku</string>
+    <string name="tile_freeze_result">%1$d dibeku · %2$d dinyahbeku</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Bekukan aplikasi pilihan apabila profil diaktifkan</string>
+    <string name="context_profile_freeze_exit">Bekukan aplikasi pilihan apabila meninggalkan profil</string>
+    <string name="link_router_title">Penghala Pautan Telos</string>
+    <string name="link_router_summary">Buang parameter penjejakan daripada pautan yang dibuka dengan Telos.</string>
+    <string name="link_router_default">Pelayar pilihan</string>
+    <string name="link_router_ask">Tanya setiap kali</string>
+    <string name="link_router_no_handler">Tiada aplikasi dapat membuka pautan ini</string>
+    <string name="link_router_media">Buka dalam Telos Media</string>
+    <string name="link_router_store">Buka dalam Telos Store</string>
+    <string name="link_router_frozen">%1$s · Dibeku</string>
+    <string name="keyboard_vault_unlock">Buka kunci KeePassTL</string>
+    <string name="keyboard_vault_accounts">Pilih akaun KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Cadangan kelayakan KeePassTL</string>
+    <string name="keyboard_vault_summary">Cadangkan kelayakan sepadan selepas fail KDBX dibuka dalam KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Isi kod pengesahan</string>
+</resources>

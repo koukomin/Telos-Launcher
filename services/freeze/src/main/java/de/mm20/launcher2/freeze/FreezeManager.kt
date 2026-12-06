@@ -91,6 +91,18 @@ class FreezeManager internal constructor(
         return started
     }
 
+    suspend fun temporarilyThawForExternalLaunch(packageName: String): Boolean {
+        if (!isFrozen(packageName)) return true
+        launchGraceUntil[packageName] = android.os.SystemClock.elapsedRealtime() + 60_000L
+        if (packageName !in unfreeze(listOf(packageName), fromUser = false) && isFrozen(packageName)) {
+            launchGraceUntil.remove(packageName)
+            return false
+        }
+        settings.trackRecentsThaw(packageName)
+        onUserUnfreeze?.invoke(packageName)
+        return true
+    }
+
     private suspend fun maintenanceProvider(name: String?): Pair<String, PrivilegedAccessProvider>? {
         if (name == null) refreshBackendState()
         val type = if (name.isNullOrEmpty()) _activeBackend.value else
@@ -259,6 +271,16 @@ class FreezeManager internal constructor(
         }
     }
 
+    /** Re-freeze temporarily thawed owned apps and explicitly configured candidates. */
+    suspend fun thawedQuickFreezeApps(): List<String> {
+        val userId = Process.myUid() / 100000
+        val prefix = "$userId:"
+        val owned = settings.telosOwnedFrozen.first().filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
+        return (autoFreezeCandidates.first() + owned)
+            .minus(settings.neverFreezeApps.first())
+            .filter { it !in PROTECTED_PACKAGES && !isFrozen(it, userId) && !isLaunching(it) }
+    }
+
     /** Only a current, privileged task snapshot may replace the stale UsageStats foreground hint. */
     internal suspend fun freezeAfterTaskRemoval(packageName: String, stillRemoved: suspend () -> Boolean) {
         if (_activeBackend.value == FreezeBackendType.Island) return // Recents monitoring requires Shizuku/root.
@@ -369,6 +391,12 @@ class FreezeManager internal constructor(
         if (!hasPermission()) {
             Log.w(TAG, "setSuspended($targetPackages, $suspended, user $userId): $backend has no permission")
             return emptySet()
+        }
+        if (suspended && userId == Process.myUid() / 100000) {
+            // Capture browser identity before the backend can disable its activities.
+            withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { de.mm20.launcher2.base.BrowserPackageCache.refresh(context) }
+            }
         }
         val methods = methodOverride ?: settings.freezeMethods.first()
         kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.ensureActive()

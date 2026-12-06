@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Mode Aman Telos</string>
+    <string name="startup_copy_report">Salin laporan kerusakan</string>
+    <string name="startup_open_settings">Buka setelan</string>
+    <string name="startup_open_drawer">Buka laci aplikasi</string>
+    <string name="startup_exit_safe_mode">Keluar dari Mode Aman dan pulihkan layar utama</string>
+    <string name="startup_action_failed">Tindakan tidak dapat diselesaikan</string>
+    <string name="tile_freeze_now">Telos Bekukan sekarang</string>
+    <string name="tile_freeze_thawed">%1$d dicairkan</string>
+    <string name="tile_freeze_result">%1$d dibekukan · %2$d dicairkan</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Bekukan aplikasi kandidat saat profil diaktifkan</string>
+    <string name="context_profile_freeze_exit">Bekukan aplikasi kandidat saat keluar dari profil</string>
+    <string name="link_router_title">Pengarah Tautan Telos</string>
+    <string name="link_router_summary">Hapus parameter pelacakan dari tautan yang dibuka dengan Telos.</string>
+    <string name="link_router_default">Browser pilihan</string>
+    <string name="link_router_ask">Selalu tanya</string>
+    <string name="link_router_no_handler">Tidak ada aplikasi yang dapat membuka tautan ini</string>
+    <string name="link_router_media">Buka di Telos Media</string>
+    <string name="link_router_store">Buka di Telos Store</string>
+    <string name="link_router_frozen">%1$s · Dibekukan</string>
+    <string name="keyboard_vault_unlock">Buka kunci KeePassTL</string>
+    <string name="keyboard_vault_accounts">Pilih akun KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Saran kredensial KeePassTL</string>
+    <string name="keyboard_vault_summary">Sarankan kredensial yang cocok setelah membuka berkas KDBX di KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Isi kode verifikasi</string>
+</resources>

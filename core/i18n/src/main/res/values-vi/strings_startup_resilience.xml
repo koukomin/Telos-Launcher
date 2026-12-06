@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Chế độ an toàn Telos</string>
+    <string name="startup_copy_report">Sao chép báo cáo sự cố</string>
+    <string name="startup_open_settings">Mở cài đặt</string>
+    <string name="startup_open_drawer">Mở ngăn ứng dụng</string>
+    <string name="startup_exit_safe_mode">Thoát chế độ an toàn và khôi phục màn hình chính</string>
+    <string name="startup_action_failed">Không thể hoàn tất thao tác</string>
+    <string name="tile_freeze_now">Telos Đóng băng ngay</string>
+    <string name="tile_freeze_thawed">Đã bỏ đóng băng %1$d</string>
+    <string name="tile_freeze_result">Đóng băng %1$d · bỏ đóng băng %2$d</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Đóng băng ứng dụng đã chọn khi kích hoạt hồ sơ</string>
+    <string name="context_profile_freeze_exit">Đóng băng ứng dụng đã chọn khi rời hồ sơ</string>
+    <string name="link_router_title">Bộ định tuyến liên kết Telos</string>
+    <string name="link_router_summary">Xóa tham số theo dõi khỏi liên kết được mở bằng Telos.</string>
+    <string name="link_router_default">Trình duyệt ưu tiên</string>
+    <string name="link_router_ask">Luôn hỏi</string>
+    <string name="link_router_no_handler">Không có ứng dụng nào mở được liên kết này</string>
+    <string name="link_router_media">Mở trong Telos Media</string>
+    <string name="link_router_store">Mở trong Telos Store</string>
+    <string name="link_router_frozen">%1$s · Đã đóng băng</string>
+    <string name="keyboard_vault_unlock">Mở khóa KeePassTL</string>
+    <string name="keyboard_vault_accounts">Chọn tài khoản KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Đề xuất thông tin đăng nhập KeePassTL</string>
+    <string name="keyboard_vault_summary">Đề xuất thông tin đăng nhập khớp sau khi mở tệp KDBX trong KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Điền mã xác minh</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Modalità sikura ta’ Telos</string>
+    <string name="startup_copy_report">Ikkopja r-rapport tal-ħabta</string>
+    <string name="startup_open_settings">Iftaħ is-settings</string>
+    <string name="startup_open_drawer">Iftaħ il-lista tal-apps</string>
+    <string name="startup_exit_safe_mode">Oħroġ mill-modalità sikura u rrestawra l-iskrin ewlieni</string>
+    <string name="startup_action_failed">L-azzjoni ma setgħetx titlesta</string>
+    <string name="tile_freeze_now">Telos Iffriża issa</string>
+    <string name="tile_freeze_thawed">%1$d imdewba</string>
+    <string name="tile_freeze_result">%1$d iffriżati · %2$d imdewba</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Iffriża l-apps magħżula meta jiġi attivat il-profil</string>
+    <string name="context_profile_freeze_exit">Iffriża l-apps magħżula meta toħroġ mill-profil</string>
+    <string name="link_router_title">Router tal-links ta’ Telos</string>
+    <string name="link_router_summary">Neħħi l-parametri tat-traċċar mil-links miftuħa b’Telos.</string>
+    <string name="link_router_default">Brawżer preferut</string>
+    <string name="link_router_ask">Staqsi kull darba</string>
+    <string name="link_router_no_handler">L-ebda app ma setgħet tiftaħ din il-link</string>
+    <string name="link_router_media">Iftaħ f’Telos Media</string>
+    <string name="link_router_store">Iftaħ f’Telos Store</string>
+    <string name="link_router_frozen">%1$s · Iffriżata</string>
+    <string name="keyboard_vault_unlock">Iftaħ KeePassTL</string>
+    <string name="keyboard_vault_accounts">Agħżel kont ta’ KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Suġġerimenti tal-kredenzjali ta’ KeePassTL</string>
+    <string name="keyboard_vault_summary">Issuġġerixxi kredenzjali korrispondenti wara li jinfetaħ fajl KDBX f’KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Daħħal il-kodiċi ta’ verifika</string>
+</resources>

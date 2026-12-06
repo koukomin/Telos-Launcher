@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Mód sábháilte Telos</string>
+    <string name="startup_copy_report">Cóipeáil an tuairisc tuairteála</string>
+    <string name="startup_open_settings">Oscail na socruithe</string>
+    <string name="startup_open_drawer">Oscail tarraiceán na n-aipeanna</string>
+    <string name="startup_exit_safe_mode">Scoir ón mód sábháilte agus athchóirigh an scáileán baile</string>
+    <string name="startup_action_failed">Níorbh fhéidir an gníomh a chur i gcrích</string>
+    <string name="tile_freeze_now">Telos Reoigh anois</string>
+    <string name="tile_freeze_thawed">%1$d díreoite</string>
+    <string name="tile_freeze_result">%1$d reoite · %2$d díreoite</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Reoigh na haipeanna roghnaithe agus an phróifíl á gníomhachtú</string>
+    <string name="context_profile_freeze_exit">Reoigh na haipeanna roghnaithe agus tú ag fágáil na próifíle</string>
+    <string name="link_router_title">Ródaire nasc Telos</string>
+    <string name="link_router_summary">Bain paraiméadair rianaithe as naisc a osclaítear le Telos.</string>
+    <string name="link_router_default">Brabhsálaí roghnaithe</string>
+    <string name="link_router_ask">Fiafraigh gach uair</string>
+    <string name="link_router_no_handler">Níorbh fhéidir le haip ar bith an nasc seo a oscailt</string>
+    <string name="link_router_media">Oscail in Telos Media</string>
+    <string name="link_router_store">Oscail in Telos Store</string>
+    <string name="link_router_frozen">%1$s · Reoite</string>
+    <string name="keyboard_vault_unlock">Díghlasáil KeePassTL</string>
+    <string name="keyboard_vault_accounts">Roghnaigh cuntas KeePassTL</string>
+    <string name="keyboard_vault_suggestions">Moltaí dintiúr KeePassTL</string>
+    <string name="keyboard_vault_summary">Mol dintiúir mheaitseála tar éis comhad KDBX a oscailt in KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Líon isteach an cód fíoraithe</string>
+</resources>

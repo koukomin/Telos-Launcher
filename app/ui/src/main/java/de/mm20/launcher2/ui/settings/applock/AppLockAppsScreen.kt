@@ -109,7 +109,7 @@ fun AppLockAppsScreen() {
                 },
             ) {}
         }
-        itemsIndexed(filteredApps, key = { _, it -> it.key }) { _, app ->
+        itemsIndexed(filteredApps, key = { index: Int, app -> "${app.key}_$index" }) { _, app ->
             val packageName = app.componentName.packageName
             val icon by viewModel.getIcon(app, 32.dp.value.toInt()).collectAsStateWithLifecycle(null)
             val locked = packageName in lockedPackages

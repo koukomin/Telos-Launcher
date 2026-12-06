@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos säkert läge</string>
+    <string name="startup_copy_report">Kopiera kraschrapport</string>
+    <string name="startup_open_settings">Öppna inställningar</string>
+    <string name="startup_open_drawer">Öppna applådan</string>
+    <string name="startup_exit_safe_mode">Avsluta säkert läge och återställ startskärmen</string>
+    <string name="startup_action_failed">Det gick inte att slutföra åtgärden</string>
+    <string name="tile_freeze_now">Telos Frys nu</string>
+    <string name="tile_freeze_thawed">%1$d tinade</string>
+    <string name="tile_freeze_result">%1$d frysta · %2$d tinade</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">Frys valda appar när profilen aktiveras</string>
+    <string name="context_profile_freeze_exit">Frys valda appar när profilen avslutas</string>
+    <string name="link_router_title">Telos länkhanterare</string>
+    <string name="link_router_summary">Ta bort spårningsparametrar från länkar som öppnas med Telos.</string>
+    <string name="link_router_default">Önskad webbläsare</string>
+    <string name="link_router_ask">Fråga alltid</string>
+    <string name="link_router_no_handler">Ingen app kunde öppna länken</string>
+    <string name="link_router_media">Öppna i Telos Media</string>
+    <string name="link_router_store">Öppna i Telos Store</string>
+    <string name="link_router_frozen">%1$s · Fryst</string>
+    <string name="keyboard_vault_unlock">Lås upp KeePassTL</string>
+    <string name="keyboard_vault_accounts">Välj ett KeePassTL-konto</string>
+    <string name="keyboard_vault_suggestions">Förslag på inloggningar från KeePassTL</string>
+    <string name="keyboard_vault_summary">Föreslå matchande inloggningar när en KDBX-fil har öppnats i KeePassTL.</string>
+    <string name="keyboard_vault_fill_otp">Fyll i verifieringskod</string>
+</resources>

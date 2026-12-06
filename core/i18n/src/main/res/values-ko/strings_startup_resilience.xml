@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startup_safe_mode">Telos 안전 모드</string>
+    <string name="startup_copy_report">충돌 보고서 복사</string>
+    <string name="startup_open_settings">설정 열기</string>
+    <string name="startup_open_drawer">앱 서랍 열기</string>
+    <string name="startup_exit_safe_mode">안전 모드를 종료하고 기본 홈 화면 복원</string>
+    <string name="startup_action_failed">작업을 완료하지 못했습니다</string>
+    <string name="tile_freeze_now">Telos 지금 동결</string>
+    <string name="tile_freeze_thawed">동결 해제 %1$d개</string>
+    <string name="tile_freeze_result">동결 %1$d개 · 해제 %2$d개</string>
+    <string name="tile_tor">Telos Tor</string>
+    <string name="context_profile_freeze_enter">프로필을 활성화할 때 후보 앱 동결</string>
+    <string name="context_profile_freeze_exit">프로필을 벗어날 때 후보 앱 동결</string>
+    <string name="link_router_title">Telos 링크 라우터</string>
+    <string name="link_router_summary">Telos로 여는 링크에서 추적 매개변수를 제거합니다.</string>
+    <string name="link_router_default">선호 브라우저</string>
+    <string name="link_router_ask">항상 묻기</string>
+    <string name="link_router_no_handler">이 링크를 열 수 있는 앱이 없습니다</string>
+    <string name="link_router_media">Telos Media에서 열기</string>
+    <string name="link_router_store">Telos Store에서 열기</string>
+    <string name="link_router_frozen">%1$s · 동결됨</string>
+    <string name="keyboard_vault_unlock">KeePassTL 잠금 해제</string>
+    <string name="keyboard_vault_accounts">KeePassTL 계정 선택</string>
+    <string name="keyboard_vault_suggestions">KeePassTL 자격 증명 제안</string>
+    <string name="keyboard_vault_summary">KeePassTL에서 KDBX 파일을 열면 일치하는 자격 증명을 제안합니다.</string>
+    <string name="keyboard_vault_fill_otp">인증 코드 입력</string>
+</resources>

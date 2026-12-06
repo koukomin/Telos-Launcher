@@ -875,7 +875,7 @@ open class SettingsActivity : BaseActivity() {
 
     /** A redirect-only root must not remain as a blank Settings card with a replayable base intent. */
     private fun finishRedirectHost() {
-        if (isTaskRoot) finishAndRemoveTask() else finish()
+        finish()
     }
 
     /** Keep every existing entry point (drawer, notifications, shares) on the same app task. */
@@ -894,10 +894,10 @@ open class SettingsActivity : BaseActivity() {
             putExtra(EXTRA_ROUTE, route)
             data = android.net.Uri.parse("telos-task://app/$id")
             // Task matching uses component + data, not extras. Never force a duplicate task.
-            flags = (flags and (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
+            flags = (flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or
                 Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS).inv()) or
-                Intent.FLAG_ACTIVITY_NEW_DOCUMENT
+                Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_NEW_TASK
         })
         return true
     }

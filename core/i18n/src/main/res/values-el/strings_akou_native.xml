@@ -12,6 +12,10 @@
     <string name="akou_microphone_denied">Απαιτείται άδεια μικροφώνου για την ηχογράφηση δείγματος αναγνώρισης.</string>
     <string name="akou_history">Ιστορικό αναγνωρίσεων</string>
     <string name="akou_youtube_music">Εύρεση στο YouTube Music</string>
+    <string name="akou_listening_now">Ακούει τώρα</string>
+    <string name="akou_tap_listen">Πάτα το μικρόφωνο για να ακούσει</string>
+    <string name="akou_clear_history">Εκκαθάριση ιστορικού</string>
+    <string name="akou_delete_entry">Αφαίρεση από το ιστορικό</string>
 
     
     

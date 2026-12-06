@@ -245,6 +245,13 @@ The launcher is built around one idea: **search is the main way to reach things*
 [launcher docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/). Everything the original Kvaesitso launcher does is kept
 (see the [Kvaesitso documentation](https://kvaesitso.mm20.de)).
 
+After two early startup crashes, Telos Safe Mode opens a minimal Home with Search,
+the App Drawer, Settings, and a copyable crash report. Android Quick Settings can
+also host Telos Freeze Now, Telos Tor, and Privacy Shield.
+Context Profiles can apply Smart Freeze and network overrides on activation.
+Telos Link Router can open clean links in frozen browsers, and Telos Keyboard can fill credentials from a device-authenticated KeePassTL session.
+[Safe Mode and Quick Settings](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/startup-resilience/)
+
 ### What Telos adds to Kvaesitso
 
 | Area | Added or changed |
@@ -1441,7 +1448,7 @@ Transfer network rules independently block Wi-Fi, mobile data, roaming and meter
 
 ### Implementation audit
 
-Akou now records ten seconds of foreground microphone audio and computes a real Audile/SongRec-compatible fingerprint locally using InterTune’s GPL-3.0 Kotlin port. Only the fingerprint is sent to Shazam for matching; no API key or raw-audio upload is required. Matches are kept in local history with a YouTube Music search action. The unofficial matching service requires connectivity and may rate-limit requests. System per-process memory now shows an unknown value rather than a hardcoded zero. See the [source audit](docs/dev-notes/virtual-app-implementation-audit.md) for the distinction between missing engines, external companions, inactive legacy repositories and real service implementations. Native Ermis and Camera are implemented and await the same build/test checks as the other changes.
+Akou now records ten seconds of foreground microphone audio and computes a real Audile/SongRec-compatible fingerprint locally using InterTune’s GPL-3.0 Kotlin port. Only the fingerprint is sent to Shazam for matching; no API key or raw-audio upload is required. Matches are kept in local history with cover art, title, artist and year. A tap opens YouTube Music with the search already filled; long-press a card to share or delete it. Clear history from the overflow menu. The unofficial matching service requires connectivity and may rate-limit requests. System per-process memory now shows an unknown value rather than a hardcoded zero. See the [source audit](docs/dev-notes/virtual-app-implementation-audit.md) for the distinction between missing engines, external companions, inactive legacy repositories and real service implementations. Native Ermis and Camera are implemented and await the same build/test checks as the other changes.
 
 Music recognition sources: [Audile](https://github.com/AudileTeam/Audile), [SongRec](https://github.com/marin-m/SongRec), and [InterTune](https://github.com/ItzSkyeYT/InterTune), GPL-3.0; see the [Akou guide](docs/docs/user-guide/telos/akou/index.md) and third-party notices.
 
