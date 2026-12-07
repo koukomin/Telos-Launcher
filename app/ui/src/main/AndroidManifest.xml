@@ -74,6 +74,7 @@
             android:name=".appmanagement.TelosLinkRouterActivity"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity-alias
             android:name=".appmanagement.TelosLinkRouter"
@@ -340,9 +341,6 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".appmanagement.TelosLinkRouterActivity"
-            android:exported="false" android:noHistory="true"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
         <activity-alias android:name=".appmanagement.TelosLinkRouterHandler"
             android:targetActivity=".appmanagement.TelosLinkRouterActivity"
             android:enabled="false"
