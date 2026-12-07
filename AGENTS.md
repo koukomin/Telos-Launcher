@@ -363,6 +363,7 @@ Every AI coding agent working in this repository MUST comply with the following 
 5. **Network, Firewall & Tor (`:services:network`)**:
    - Telos Network: Rethink DNS VPN firewall engine, NextDNS profile analytics, allow/deny lists, DNS rewrites, Android system Private DNS via Shizuku, per-app/connection-type firewall, WireGuard per app, LibreSpeed network test.
    - Centralized Tor Service (`TorController`): Manages global Guardian Project Tor Android daemon (`org.torproject.jni.TorService`) with SOCKS5 & DNS proxy routing. Embedded modules (like Aether/Amethyst) MUST reuse `TorController` via `TorBackendBridge` instead of spinning separate native Arti instances.
+   - Review the Daily Upstream Projects Sentinel Tor report. Keep Guardian Project tor-android updates in their own PR. Include upstream security notes and verify bootstrap, reconnect, and firewall/DNS routing before merging. Treat standalone Arti as a separate Rust build: check RustSec/GitHub advisories, regenerate its lockfile with the matching Arti source, rebuild its test binaries, and run JNI smoke tests. Verify the embedded Aether AAR and Telos APK exclude standalone Arti.
 
 6. **Store, App Management & Smart Freeze (`:services:store`, `:services:freeze`, `:services:app-management`)**:
    - Telos Store: GitHub, F-Droid & Play Store app manager. Unfreeze & update pipeline.

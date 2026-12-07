@@ -7,6 +7,11 @@ from functools import lru_cache
 
 
 def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor):
+    path = run.get("path", "").split("@", 1)[0]
+    if run.get("event") != "pull_request" and path in {
+        ".github/workflows/build-release.yml", ".github/workflows/fdroid-release.yml",
+    }:
+        return None
     if run.get("event") == "pull_request":
         numbers = {p["number"] for p in run.get("pull_requests", [])}
         if numbers:

@@ -24,9 +24,14 @@ updates:
       timezone: Europe/Athens
     open-pull-requests-limit: 5
     groups:
+      tor-android:
+        patterns:
+          - 'info.guardianproject:tor-android'
       gradle:
         patterns:
           - '*'
+        exclude-patterns:
+          - 'info.guardianproject:tor-android'
     commit-message:
       prefix: 'chore(deps)'
   - package-ecosystem: npm
