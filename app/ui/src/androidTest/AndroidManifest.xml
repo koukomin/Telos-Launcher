@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- Retain the Compose test host when Flashlight enables full-user rotation. -->
+        <activity
+            android:name="de.mm20.launcher2.ui.tools.MorseTestActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
+            android:exported="false" />
         <!-- The library test APK uses its own authority; production owns the compatibility aliases. -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

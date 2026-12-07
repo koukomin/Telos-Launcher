@@ -9,6 +9,7 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -45,11 +46,29 @@ class DocumentScanEngineTest {
         }
     }
 
+    private fun seedRunnerOcrFixtures(context: Context) {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        val folder = "camera-ocr-fixtures"
+        val names = assets.list(folder).orEmpty().toSet()
+        // Local instrumentation can still exercise the normal production download path.
+        if (names.isEmpty()) return
+        val required = setOf("eng.traineddata", "ell.traineddata", "pdf.ttf")
+        check(names.containsAll(required)) { "Incomplete OCR fixture set: $names" }
+        val target = File(context.noBackupFilesDir, "camera-ocr/tessdata")
+        check(target.isDirectory || target.mkdirs()) { "Cannot create OCR model cache: $target" }
+        for (name in required) {
+            assets.open("$folder/$name").use { input ->
+                File(target, name).outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+    }
+
     @Test fun greekAndEnglishProduceSearchablePdfText() = runBlocking {
         withContext(Dispatchers.IO) {
             val context = ApplicationProvider.getApplicationContext<Context>()
             val directory = File(context.cacheDir, "scanner-ocr-test-${UUID.randomUUID()}").apply { mkdirs() }
             try {
+                seedRunnerOcrFixtures(context)
                 val image = Bitmap.createBitmap(1000, 1200, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(image).apply { drawColor(Color.WHITE) }
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 48f; typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL) }

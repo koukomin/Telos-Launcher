@@ -13,17 +13,17 @@ import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.activity.ComponentActivity
-import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.platform.app.InstrumentationRegistry
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import org.junit.Rule
 import org.junit.Test
 
+class MorseTestActivity : ComponentActivity()
+
 /** Screen-output lifecycle coverage; does not claim physical audio or flash verification. */
 class MorseScreenTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val compose = createAndroidComposeRule<MorseTestActivity>()
 
     private fun waitUntilTag(tag: String, timeoutMs: Long = 5_000) {
         compose.waitUntil(timeoutMs) {
@@ -60,15 +60,6 @@ class MorseScreenTest {
 
     @Test fun greekTextCanDriveScreenAndTapStopsRepeatedSos() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        // Flashlight intentionally locks portrait. Settle that recreation before installing test content.
-        compose.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
-        compose.waitUntil(5_000) {
-            var portrait = false
-            runCatching { compose.activityRule.scenario.onActivity {
-                portrait = it.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-            } }
-            portrait
-        }
         compose.setContent {
             val stack = rememberNavBackStack(FlashlightRoute)
             CompositionLocalProvider(LocalBackStack provides stack, LocalLayoutDirection provides LayoutDirection.Rtl) {

@@ -76,6 +76,9 @@ class KeyboardImeTest {
                     .FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         automation.serviceInfo = oldInfo
         var scenario: ActivityScenario<ComponentActivity>? = null
+        val isEmulator = shell("getprop ro.boot.qemu").trim() == "1" ||
+            shell("getprop ro.kernel.qemu").trim() == "1"
+        var closedPixelLauncherAnr = false
         try {
             shell("input keyevent KEYCODE_WAKEUP")
             shell("wm dismiss-keyguard")
@@ -120,13 +123,26 @@ class KeyboardImeTest {
                 while (bounds == null && SystemClock.uptimeMillis() < until) {
                     if (SystemClock.uptimeMillis() >= nextShow) {
                         active.onActivity { activity ->
+                            editor.requestFocus()
                             activity
                                 .getSystemService(InputMethodManager::class.java)
                                 .showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
                         }
                         nextShow = SystemClock.uptimeMillis() + 500
                     }
-                    for (window in automation.windows) {
+                    val windows = automation.windows
+                    if (isEmulator && !closedPixelLauncherAnr && windows.any {
+                            it.type == AccessibilityWindowInfo.TYPE_SYSTEM &&
+                                it.title?.toString() == "Pixel Launcher isn't responding"
+                        }) {
+                        // Only the emulator's unrelated home-app ANR; do not hide Telos failures.
+                        shell("am force-stop com.google.android.apps.nexuslauncher")
+                        closedPixelLauncherAnr = true
+                        nextShow = 0L
+                        SystemClock.sleep(100)
+                        continue
+                    }
+                    for (window in windows) {
                         if (window.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue
                         findKey(window.root, label)?.let { bounds = it }
                     }

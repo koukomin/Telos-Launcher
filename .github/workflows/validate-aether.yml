@@ -9,6 +9,8 @@ on:
       - 'libs/amethyst/**'
       - 'app/app/**'
       - 'app/ui/src/main/java/de/mm20/launcher2/ui/aether/**'
+      - 'app/ui/src/androidTest/java/de/mm20/launcher2/ui/aether/**'
+      - 'tools/validation/aether-client-device.sh'
       - 'settings.gradle.kts'
       - '.github/workflows/validate-aether.yml'
   workflow_dispatch:
