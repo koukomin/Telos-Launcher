@@ -20,4 +20,4 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 - Log walks, runs, cycling, weights, yoga or swimming and see remaining calories (goal − food + exercise)
 - Set calorie and macro goals, save today as a recipe, and keep the diary on the phone
 
-Telos does not copy MyFitnessPal’s social network, restaurant partnerships or cloud account.
+Micronutrient bars compare today’s foods and supplements to public adult RDAs (vitamins A–K, B vitamins, calcium, iron, magnesium, potassium, zinc, phosphorus, sodium, cholesterol). You can start a fasting timer, log glucose / blood pressure / ketones, copy yesterday’s diary, and see the last seven calorie days. Telos does not use Cronometer’s cloud, AI photo logging, or Pro clinic tools. Data stays on the phone. Open Food Facts only fills nutrients the product actually lists.

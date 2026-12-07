@@ -45,6 +45,24 @@ data class Nutriments(
     val salt100g: Float? = 0f,
     @SerialName("saturated-fat_100g")
     val satFat100g: Float? = 0f,
+    @SerialName("vitamin-a_100g") val vitaminA100g: Float? = 0f,
+    @SerialName("vitamin-c_100g") val vitaminC100g: Float? = 0f,
+    @SerialName("vitamin-d_100g") val vitaminD100g: Float? = 0f,
+    @SerialName("vitamin-e_100g") val vitaminE100g: Float? = 0f,
+    @SerialName("vitamin-k_100g") val vitaminK100g: Float? = 0f,
+    @SerialName("vitamin-b1_100g") val b1100g: Float? = 0f,
+    @SerialName("vitamin-b2_100g") val b2100g: Float? = 0f,
+    @SerialName("vitamin-b6_100g") val b6100g: Float? = 0f,
+    @SerialName("vitamin-b9_100g") val folate100g: Float? = 0f,
+    @SerialName("vitamin-b12_100g") val b12100g: Float? = 0f,
+    @SerialName("calcium_100g") val calcium100g: Float? = 0f,
+    @SerialName("iron_100g") val iron100g: Float? = 0f,
+    @SerialName("magnesium_100g") val magnesium100g: Float? = 0f,
+    @SerialName("potassium_100g") val potassium100g: Float? = 0f,
+    @SerialName("zinc_100g") val zinc100g: Float? = 0f,
+    @SerialName("phosphorus_100g") val phosphorus100g: Float? = 0f,
+    @SerialName("sodium_100g") val sodium100g: Float? = 0f,
+    @SerialName("cholesterol_100g") val cholesterol100g: Float? = 0f,
 )
 
 @Serializable

@@ -21,6 +21,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -74,7 +75,17 @@ internal fun FitNutritionPane(
     var showSupplement by remember { mutableStateOf(false) }
     var showExercise by remember { mutableStateOf(false) }
     var showGoals by remember { mutableStateOf(false) }
+    var showBio by remember { mutableStateOf(false) }
     var recipeName by remember { mutableStateOf("") }
+    val fastingStart by viewModel.fastingStart.collectAsStateWithLifecycle()
+    val bios by viewModel.bios.collectAsStateWithLifecycle()
+    val micros = remember(foods, supplements) {
+        (foods + supplements).fold(NutrientAmounts()) { acc, m -> acc + m.micros }
+    }
+    val week = remember(meals) {
+        meals.filter { !it.isSupplement }.groupBy { it.day }.mapValues { e -> e.value.sumOf { it.calories } }
+            .toList().sortedByDescending { it.first }.take(7)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -110,6 +121,57 @@ internal fun FitNutritionPane(
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = { viewModel.copyYesterday(context) }) { Text(stringResource(I18nR.string.fit_copy_yesterday)) }
+                FilledTonalButton(onClick = { viewModel.toggleFasting(context) }) {
+                    Text(
+                        if (fastingStart == 0L) stringResource(I18nR.string.fit_fast_start)
+                        else stringResource(I18nR.string.fit_fast_elapsed, ((System.currentTimeMillis() - fastingStart) / 3600000L).toInt()),
+                    )
+                }
+                FilledTonalButton(onClick = { showBio = true }) { Text(stringResource(I18nR.string.fit_biometrics)) }
+            }
+        }
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = neonGreen),
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(I18nR.string.fit_micronutrients), fontWeight = FontWeight.Bold)
+                    NutrientTargets.adult.forEach { target ->
+                        val value = NutrientTargets.amount(micros, target.id)
+                        val pct = if (target.rda <= 0f) 0f else (value / target.rda).coerceIn(0f, 1.5f)
+                        val label = nutrientLabel(target.id)
+                        Column {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(label, fontSize = 12.sp)
+                                Text("${"%.1f".format(value)} / ${target.rda.toInt()} ${target.unit}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            LinearProgressIndicator(
+                                progress = pct.coerceAtMost(1f),
+                                modifier = Modifier.fillMaxWidth().height(6.dp),
+                                color = when {
+                                    target.cap && pct > 1f -> MaterialTheme.colorScheme.error
+                                    pct >= 1f -> neonGreen
+                                    pct >= 0.5f -> neonCyan
+                                    else -> neonOrange
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (week.isNotEmpty()) {
+            item {
+                Text(stringResource(I18nR.string.fit_week_trend), fontWeight = FontWeight.Bold)
+                week.forEach { (day, kcal) ->
+                    Text("$day  $kcal kcal", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -200,6 +262,14 @@ internal fun FitNutritionPane(
     }
     if (showGoals) {
         GoalsDialog(goals = goals, onDismiss = { showGoals = false }, onSave = { viewModel.setGoals(it, context); showGoals = false })
+    }
+    if (showBio) {
+        val todayBio = bios.firstOrNull { it.day == today }
+        BioDialog(
+            initial = todayBio,
+            onDismiss = { showBio = false },
+            onSave = { viewModel.saveBio(it.copy(day = today), context); showBio = false },
+        )
     }
 }
 
@@ -343,6 +413,7 @@ private fun CatalogSearchDialog(
                                             salt = (n?.salt100g ?: 0f) * scale,
                                             isSupplement = supplements,
                                             dose = if (supplements) "$grams" else "",
+                                            micros = NutrientAmounts.fromOff(n, grams),
                                         ),
                                     )
                                 },
@@ -467,6 +538,68 @@ private fun GoalsDialog(goals: FitGoals, onDismiss: () -> Unit, onSave: (FitGoal
         confirmButton = {
             TextButton(onClick = {
                 onSave(FitGoals(num(cal, 2200), num(p, 120), num(c, 220), num(f, 70), num(w, 2500)))
+            }) { Text(stringResource(android.R.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
+    )
+}
+
+@Composable
+private fun nutrientLabel(id: String): String = stringResource(
+    when (id) {
+        "va" -> I18nR.string.fit_nutrient_va
+        "vc" -> I18nR.string.fit_nutrient_vc
+        "vd" -> I18nR.string.fit_nutrient_vd
+        "ve" -> I18nR.string.fit_nutrient_ve
+        "vk" -> I18nR.string.fit_nutrient_vk
+        "b1" -> I18nR.string.fit_nutrient_b1
+        "b2" -> I18nR.string.fit_nutrient_b2
+        "b6" -> I18nR.string.fit_nutrient_b6
+        "b9" -> I18nR.string.fit_nutrient_b9
+        "b12" -> I18nR.string.fit_nutrient_b12
+        "ca" -> I18nR.string.fit_nutrient_ca
+        "fe" -> I18nR.string.fit_nutrient_fe
+        "mg" -> I18nR.string.fit_nutrient_mg
+        "k" -> I18nR.string.fit_nutrient_k
+        "zn" -> I18nR.string.fit_nutrient_zn
+        "p" -> I18nR.string.fit_nutrient_p
+        "na" -> I18nR.string.fit_nutrient_na
+        else -> I18nR.string.fit_nutrient_chol
+    },
+)
+
+@Composable
+private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEntry) -> Unit) {
+    var glucose by remember { mutableStateOf(initial?.glucose?.toString().orEmpty()) }
+    var sys by remember { mutableStateOf(initial?.systolic?.toString().orEmpty()) }
+    var dia by remember { mutableStateOf(initial?.diastolic?.toString().orEmpty()) }
+    var ket by remember { mutableStateOf(initial?.ketones?.toString().orEmpty()) }
+    var note by remember { mutableStateOf(initial?.note.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_biometrics)) } },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(glucose, { glucose = it }, label = { Text(stringResource(I18nR.string.fit_glucose)) }, singleLine = true)
+                OutlinedTextField(sys, { sys = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_sys)) }, singleLine = true)
+                OutlinedTextField(dia, { dia = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_dia)) }, singleLine = true)
+                OutlinedTextField(ket, { ket = it }, label = { Text(stringResource(I18nR.string.fit_ketones)) }, singleLine = true)
+                OutlinedTextField(note, { note = it }, label = { Text(stringResource(I18nR.string.fit_bio_note)) })
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onSave(
+                    BioEntry(
+                        day = FitDiary.today(),
+                        glucose = glucose.replace(',', '.').toFloatOrNull(),
+                        systolic = sys.toIntOrNull(),
+                        diastolic = dia.toIntOrNull(),
+                        ketones = ket.replace(',', '.').toFloatOrNull(),
+                        note = note.trim(),
+                    ),
+                )
             }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },

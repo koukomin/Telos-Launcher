@@ -23,6 +23,7 @@ data class LoggedMeal(
     val isSupplement: Boolean = false,
     val dose: String = "",
     val day: String = FitDiary.today(),
+    val micros: NutrientAmounts = NutrientAmounts(),
 )
 
 data class LoggedExercise(
@@ -137,7 +138,8 @@ object FitDiary {
                     .put("fat", m.fat.toDouble()).put("category", m.category)
                     .put("grams", m.grams).put("fiber", m.fiber.toDouble())
                     .put("sugars", m.sugars.toDouble()).put("salt", m.salt.toDouble())
-                    .put("supplement", m.isSupplement).put("dose", m.dose).put("day", m.day),
+                    .put("supplement", m.isSupplement).put("dose", m.dose).put("day", m.day)
+                    .put("micros", m.micros.toJson()),
             )
         }
         return array.toString()
@@ -162,8 +164,43 @@ object FitDiary {
                 isSupplement = o.optBoolean("supplement"),
                 dose = o.optString("dose"),
                 day = o.optString("day").ifBlank { today() },
+                micros = NutrientAmounts.fromJson(o.optJSONObject("micros")),
             )
         }
+    }
+
+    fun loadBios(context: Context): List<BioEntry> {
+        val array = runCatching { JSONArray(prefs(context).getString("bios", "[]")) }.getOrDefault(JSONArray())
+        return (0 until array.length()).mapNotNull { i ->
+            val o = array.optJSONObject(i) ?: return@mapNotNull null
+            BioEntry(
+                day = o.optString("day").ifBlank { today() },
+                glucose = o.optDouble("glucose").takeIf { it > 0 }?.toFloat(),
+                systolic = o.optInt("sys").takeIf { it > 0 },
+                diastolic = o.optInt("dia").takeIf { it > 0 },
+                ketones = o.optDouble("ket").takeIf { it > 0 }?.toFloat(),
+                note = o.optString("note"),
+            )
+        }
+    }
+
+    fun saveBios(context: Context, items: List<BioEntry>) {
+        val array = JSONArray()
+        items.forEach { b ->
+            array.put(
+                JSONObject().put("day", b.day)
+                    .put("glucose", b.glucose?.toDouble() ?: 0.0)
+                    .put("sys", b.systolic ?: 0).put("dia", b.diastolic ?: 0)
+                    .put("ket", b.ketones?.toDouble() ?: 0.0).put("note", b.note),
+            )
+        }
+        prefs(context).edit().putString("bios", array.toString()).apply()
+    }
+
+    fun fastingStart(context: Context): Long = prefs(context).getLong("fasting_start", 0L)
+
+    fun setFastingStart(context: Context, start: Long) {
+        prefs(context).edit().putLong("fasting_start", start).apply()
     }
 
     fun exercisePresetKcal(kind: String, minutes: Int): Int {

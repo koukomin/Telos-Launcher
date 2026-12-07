@@ -61,6 +61,12 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private val _goals = MutableStateFlow(FitGoals())
     val goals: StateFlow<FitGoals> = _goals.asStateFlow()
 
+    private val _bios = MutableStateFlow<List<BioEntry>>(emptyList())
+    val bios: StateFlow<List<BioEntry>> = _bios.asStateFlow()
+
+    private val _fastingStart = MutableStateFlow(0L)
+    val fastingStart: StateFlow<Long> = _fastingStart.asStateFlow()
+
     private val _cycleTrackerEnabled = MutableStateFlow(false)
     val cycleTrackerEnabled: StateFlow<Boolean> = _cycleTrackerEnabled.asStateFlow()
 
@@ -167,11 +173,35 @@ class FitViewModel : ViewModel(), SensorEventListener {
         setGoals(_goals.value.copy(calories = kcal), context)
     }
 
+    fun copyYesterday(context: Context? = null) {
+        val cal = java.util.Calendar.getInstance()
+        cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+        val yesterday = FitDiary.today(cal.timeInMillis)
+        val today = FitDiary.today()
+        val copies = _loggedMeals.value.filter { it.day == yesterday }.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = today) }
+        if (copies.isEmpty()) return
+        _loggedMeals.value = _loggedMeals.value + copies
+        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+    }
+
+    fun toggleFasting(context: Context? = null) {
+        val next = if (_fastingStart.value == 0L) System.currentTimeMillis() else 0L
+        _fastingStart.value = next
+        context?.let { FitDiary.setFastingStart(it, next) }
+    }
+
+    fun saveBio(entry: BioEntry, context: Context? = null) {
+        _bios.value = _bios.value.filterNot { it.day == entry.day } + entry
+        context?.let { FitDiary.saveBios(it, _bios.value) }
+    }
+
     private fun loadDiary(context: Context) {
         _loggedMeals.value = FitDiary.loadMeals(context)
         _exercises.value = FitDiary.loadExercises(context)
         _recipes.value = FitDiary.loadRecipes(context)
         _goals.value = FitDiary.loadGoals(context)
+        _bios.value = FitDiary.loadBios(context)
+        _fastingStart.value = FitDiary.fastingStart(context)
         _medications.value = todaysSupplements().map {
             MedicationItem(id = it.id, name = it.name, dosage = it.dose.ifBlank { "${it.grams} g" }, time = "", taken = true)
         }
