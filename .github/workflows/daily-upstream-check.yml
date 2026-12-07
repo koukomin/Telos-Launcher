@@ -9,13 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  code-scanning:
-    permissions:
-      contents: read
-      actions: read
-      security-events: write
-    uses: ./.github/workflows/codeql-security-scan.yml
-
   dependency-security:
     uses: ./.github/workflows/dependency-graph.yml
 
@@ -34,3 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/upstream/check-upstreams.py
+
+      - name: Check Tor and Arti releases
+        if: always()
+        run: python3 tools/upstream/check-tor.py

@@ -10,8 +10,8 @@ spec.loader.exec_module(module)
 
 
 class RunSelectionTest(unittest.TestCase):
-    def reason(self, event="push", branch="main", sha="old", pulls=(), associated=()):
-        run = dict(event=event, head_branch=branch, head_sha=sha, pull_requests=list(associated))
+    def reason(self, event="push", branch="main", sha="old", pulls=(), associated=(), path=""):
+        run = dict(event=event, head_branch=branch, head_sha=sha, pull_requests=list(associated), path=path)
         if event == "dynamic":
             run["path"] = "dynamic/dependency-graph/auto-submission"
         return module.cancellation_reason(run, "main", "current", list(pulls),
@@ -31,6 +31,8 @@ class RunSelectionTest(unittest.TestCase):
         self.assertIsNone(self.reason(branch="v1.45.71"))
         self.assertIsNone(self.reason(event="workflow_dispatch"))
         self.assertIsNone(self.reason(event="schedule"))
+        self.assertIsNone(self.reason(path=".github/workflows/build-release.yml@main"))
+        self.assertIsNone(self.reason(path=".github/workflows/fdroid-release.yml"))
 
     def test_closed_pull_request_is_cancelled(self):
         self.assertIsNotNone(self.reason(event="pull_request", associated=[{"number": 1}],
