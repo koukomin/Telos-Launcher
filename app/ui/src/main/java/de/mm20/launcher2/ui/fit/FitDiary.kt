@@ -46,6 +46,15 @@ data class FitGoals(
     val carbs: Int = 220,
     val fat: Int = 70,
     val waterMl: Int = 2500,
+    val age: Int = 30,
+    val female: Boolean = false,
+    val activity: String = "moderate",
+    val useKj: Boolean = false,
+    val weightGoalKg: Float = 0f,
+    val breakfastShare: Int = 25,
+    val lunchShare: Int = 35,
+    val dinnerShare: Int = 25,
+    val snackShare: Int = 15,
 )
 
 object FitDiary {
@@ -121,6 +130,15 @@ object FitDiary {
             carbs = p.getInt("carbs_goal", 220),
             fat = p.getInt("fat_goal", 70),
             waterMl = p.getInt("water_goal", 2500),
+            age = p.getInt("age", 30),
+            female = p.getBoolean("female", false),
+            activity = p.getString("activity", "moderate") ?: "moderate",
+            useKj = p.getBoolean("use_kj", false),
+            weightGoalKg = p.getFloat("weight_goal", 0f),
+            breakfastShare = p.getInt("share_bf", 25),
+            lunchShare = p.getInt("share_lunch", 35),
+            dinnerShare = p.getInt("share_dinner", 25),
+            snackShare = p.getInt("share_snack", 15),
         )
     }
 
@@ -131,7 +149,35 @@ object FitDiary {
             .putInt("carbs_goal", goals.carbs)
             .putInt("fat_goal", goals.fat)
             .putInt("water_goal", goals.waterMl)
+            .putInt("age", goals.age)
+            .putBoolean("female", goals.female)
+            .putString("activity", goals.activity)
+            .putBoolean("use_kj", goals.useKj)
+            .putFloat("weight_goal", goals.weightGoalKg)
+            .putInt("share_bf", goals.breakfastShare)
+            .putInt("share_lunch", goals.lunchShare)
+            .putInt("share_dinner", goals.dinnerShare)
+            .putInt("share_snack", goals.snackShare)
             .apply()
+    }
+
+    fun exportJson(meals: List<LoggedMeal>, exercises: List<LoggedExercise>): String {
+        val o = JSONObject()
+        o.put("meals", JSONArray(encodeMeals(meals)))
+        val ex = JSONArray()
+        exercises.forEach { e ->
+            ex.put(JSONObject().put("name", e.name).put("minutes", e.minutes).put("kcal", e.kcal).put("day", e.day))
+        }
+        o.put("exercises", ex)
+        return o.toString(2)
+    }
+
+    fun exportCsv(meals: List<LoggedMeal>): String {
+        val sb = StringBuilder("day,name,category,grams,kcal,protein,carbs,fat\n")
+        meals.forEach { m ->
+            sb.append("${m.day},${m.name.replace(',', ' ')},${m.category},${m.grams},${m.calories},${m.protein},${m.carbs},${m.fat}\n")
+        }
+        return sb.toString()
     }
 
     internal fun encodeMeals(meals: List<LoggedMeal>): String {

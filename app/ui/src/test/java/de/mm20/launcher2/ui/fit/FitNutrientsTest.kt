@@ -25,4 +25,13 @@ class FitNutrientsTest {
         val loss = FitDiary.adaptiveExpenditure(intake, listOf("2026-12-01" to 81f, "2026-12-02" to 80f))
         assertTrue(loss > 2000)
     }
+
+    @Test
+    fun mifflinStJeorAndStreak() {
+        val bmr = FitEnergy.bmrKcal(80f, 180f, 30, false)
+        assertTrue(bmr in 1600..1900)
+        val days = setOf("2026-12-07", "2026-12-06", "2026-12-05")
+        assertEquals(3, FitEnergy.streak(days, "2026-12-07"))
+        assertEquals(0, FitEnergy.streak(days, "2026-12-08"))
+    }
 }

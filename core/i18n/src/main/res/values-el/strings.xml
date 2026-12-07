@@ -2051,6 +2051,15 @@
     <string name="fit_widget_water">+250 ml</string>
     <string name="fit_widget_food">+ σνακ</string>
     <string name="fit_quick_snack">Γρήγορο σνακ</string>
+    <string name="fit_quick_add">Γρήγορη καταγραφή</string>
+    <string name="fit_export">Εξαγωγή ημερολογίου</string>
+    <string name="fit_streak">Σειρά %1$d ημερών</string>
+    <string name="fit_fast_warning_title">Η νηστεία δεν είναι για όλους</string>
+    <string name="fit_fast_warning_body">Η παράλειψη γευμάτων μπορεί να βλάψει αν υπάρχει διατροφική διαταραχή. Βοήθεια: beat.org.uk και nationaleatingdisorders.org. Συνέχισε μόνο αν σου ταιριάζει.</string>
+    <string name="fit_fast_not_for_me">Όχι για μένα</string>
+    <string name="fit_water_undo">Αναίρεση νερού</string>
+    <string name="fit_suggest_calories">Πρόταση από προφίλ</string>
+    <string name="fit_use_kj">Εμφάνιση κιλοτζάουλ</string>
     <string name="backup_group_fit">Δεδομένα Υγείας Telos Fit</string>
     <string name="backup_group_fit_summary">Βήματα, ύπνος, προπονήσεις και βιομετρικά δεδομένα</string>
     <string name="fit_dashboard">Επισκόπηση</string>

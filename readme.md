@@ -1336,6 +1336,7 @@ adapted, the original license is respected.
 | [libarchive](https://libarchive.org) with [libarchive-android](https://github.com/zhanghai/libarchive-android) | BSD-2-Clause, Apache-2.0 | RAR and RAR5 reading in Telos Files (standard version only, prebuilt library, used unchanged) |
 | [Kvaesitso](https://github.com/MM2-0/Kvaesitso) | GPL-3.0 | The whole launcher, plugin SDK and architecture |
 | [FoodYou](https://github.com/maksimowiczm/FoodYou) | GPL-3.0 | Ideas for Telos Fit: Open Food Facts + USDA search and a local food library (written from scratch, no FoodYou code copied) |
+| [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) | GPL-3.0 | Ideas for Telos Fit: profile calorie estimate, streaks, quick-add, kJ, CSV export, fasting warning (no ONT code copied) |
 | [Amethyst](https://github.com/vitorpamplona/amethyst) | MIT | F-Droid Android client embedded in the **Aether** virtual app inside Telos, including multiple accounts and settings (1.45.71) |
 | [QUIK](https://github.com/quik-sms/quik) | GPL-3.0 | Ideas for Telos Messages: pin, archive, delayed send, any-file attachments, speech-to-text (written in Compose, no QUIK code copied) |
 | [Right Dialer (Goodwy/Dialer)](https://github.com/Goodwy/Dialer) | GPL-3.0 | Phone app layout and look: recents, contacts, dialpad, call screens |

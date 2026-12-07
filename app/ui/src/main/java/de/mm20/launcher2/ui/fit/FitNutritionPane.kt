@@ -64,10 +64,11 @@ internal fun FitNutritionPane(
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
-    val today = remember { FitDiary.today() }
-    val foods = meals.filter { it.day == today && !it.isSupplement }
-    val supplements = meals.filter { it.day == today && it.isSupplement }
-    val todayExercise = exercises.filter { it.day == today }
+    var viewDay by remember { mutableStateOf(FitDiary.today()) }
+    val today = FitDiary.today()
+    val foods = meals.filter { it.day == viewDay && !it.isSupplement }
+    val supplements = meals.filter { it.day == viewDay && it.isSupplement }
+    val todayExercise = exercises.filter { it.day == viewDay }
     val foodKcal = foods.sumOf { it.calories }
     val burned = todayExercise.sumOf { it.kcal }
     val remaining = goals.calories - foodKcal + burned
@@ -76,7 +77,13 @@ internal fun FitNutritionPane(
     var showExercise by remember { mutableStateOf(false) }
     var showGoals by remember { mutableStateOf(false) }
     var showBio by remember { mutableStateOf(false) }
+    var showQuick by remember { mutableStateOf(false) }
+    var showFastWarn by remember { mutableStateOf(false) }
     var recipeName by remember { mutableStateOf("") }
+    val useKj = goals.useKj
+    fun energy(kcal: Int) = "${FitEnergy.toDisplay(kcal, useKj)} ${FitEnergy.unitLabel(useKj)}"
+    val loggedDays = remember(meals) { meals.map { it.day }.toSet() }
+    val streak = remember(loggedDays, today) { FitEnergy.streak(loggedDays, today) }
     val fastingStart by viewModel.fastingStart.collectAsStateWithLifecycle()
     val bios by viewModel.bios.collectAsStateWithLifecycle()
     val micros = remember(foods, supplements) {
@@ -105,7 +112,8 @@ internal fun FitNutritionPane(
                         meals.filter { !it.isSupplement }.groupBy { it.day }.mapValues { e -> e.value.sumOf { it.calories } },
                         FitDiary.loadWeightLog(context),
                     )
-                    Text("$foodKcal / ${goals.calories} kcal · TDEE $tdee", style = MaterialTheme.typography.bodySmall, color = neonCyan)
+                    Text("${energy(foodKcal)} / ${energy(goals.calories)} · TDEE ${energy(tdee)}", style = MaterialTheme.typography.bodySmall, color = neonCyan)
+                    if (streak > 0) Text(stringResource(I18nR.string.fit_streak, streak), fontSize = 12.sp, color = neonGreen)
                     Text(
                         stringResource(I18nR.string.fit_net_calories, remaining, burned),
                         fontSize = 12.sp,
@@ -129,9 +137,29 @@ internal fun FitNutritionPane(
             }
         }
         item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val days = (0..13).map { d ->
+                    val c = java.util.Calendar.getInstance()
+                    c.add(java.util.Calendar.DAY_OF_YEAR, -d)
+                    FitDiary.today(c.timeInMillis)
+                }
+                items(days, key = { it }) { day ->
+                    TelosTechPill(
+                        text = day.takeLast(5),
+                        isSelected = viewDay == day,
+                        onClick = { viewDay = day },
+                        accentColor = TelosCyber.NeonCyan,
+                    )
+                }
+            }
+        }
+        item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = { viewModel.copyYesterday(context) }) { Text(stringResource(I18nR.string.fit_copy_yesterday)) }
-                FilledTonalButton(onClick = { viewModel.toggleFasting(context) }) {
+                FilledTonalButton(onClick = { showQuick = true }) { Text(stringResource(I18nR.string.fit_quick_add)) }
+                FilledTonalButton(onClick = {
+                    if (fastingStart == 0L) showFastWarn = true else viewModel.toggleFasting(context)
+                }) {
                     Text(
                         if (fastingStart == 0L) stringResource(I18nR.string.fit_fast_start)
                         else stringResource(I18nR.string.fit_fast_elapsed, ((System.currentTimeMillis() - fastingStart) / 3600000L).toInt()),
@@ -180,7 +208,17 @@ internal fun FitNutritionPane(
             }
         }
         item {
-            DiaryHeader(stringResource(I18nR.string.fit_meals), stringResource(I18nR.string.fit_add_food)) { showFood = true }
+            val share = foods.groupBy { it.category }.mapValues { e -> e.value.sumOf { it.calories } }
+            DiaryHeader(
+                "${stringResource(I18nR.string.fit_meals)}  ${energy(foods.sumOf { it.calories })}",
+                stringResource(I18nR.string.fit_add_food),
+            ) { showFood = true }
+            Text(
+                "${mealTypeLabel("breakfast")} ${energy(share["breakfast"] ?: 0)}/${energy(goals.calories * goals.breakfastShare / 100)} · " +
+                    "${mealTypeLabel("lunch")} ${energy(share["lunch"] ?: 0)}/${energy(goals.calories * goals.lunchShare / 100)}",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         items(foods, key = { it.id }) { meal ->
             DiaryRow(
@@ -229,6 +267,15 @@ internal fun FitNutritionPane(
                     viewModel.saveRecipe(recipeName, context)
                     recipeName = ""
                 }) { Text(stringResource(I18nR.string.fit_save_recipe)) }
+                FilledTonalButton(onClick = {
+                    val text = viewModel.exportDiary(asCsv = true)
+                    context.startActivity(
+                        android.content.Intent.createChooser(
+                            android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/csv").putExtra(android.content.Intent.EXTRA_TEXT, text),
+                            context.getString(I18nR.string.fit_export),
+                        ),
+                    )
+                }) { Text(stringResource(I18nR.string.fit_export)) }
             }
         }
         items(recipes, key = { it.id }) { recipe ->
@@ -265,7 +312,36 @@ internal fun FitNutritionPane(
         )
     }
     if (showGoals) {
-        GoalsDialog(goals = goals, onDismiss = { showGoals = false }, onSave = { viewModel.setGoals(it, context); showGoals = false })
+        GoalsDialog(
+            goals = goals,
+            weightKg = viewModel.weight.value ?: 70f,
+            heightCm = viewModel.heightCm.value,
+            onDismiss = { showGoals = false },
+            onSave = { viewModel.setGoals(it, context); showGoals = false },
+        )
+    }
+    if (showQuick) {
+        QuickAddDialog(
+            useKj = useKj,
+            onDismiss = { showQuick = false },
+            onSave = { meal -> viewModel.addMeal(meal.copy(day = viewDay), context); showQuick = false },
+        )
+    }
+    if (showFastWarn) {
+        AlertDialog(
+            onDismissRequest = { showFastWarn = false },
+            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+            title = { Text(stringResource(I18nR.string.fit_fast_warning_title)) },
+            text = { Text(stringResource(I18nR.string.fit_fast_warning_body)) },
+            confirmButton = {
+                TextButton(onClick = { showFastWarn = false; viewModel.toggleFasting(context) }) {
+                    Text(stringResource(I18nR.string.fit_fast_start))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFastWarn = false }) { Text(stringResource(I18nR.string.fit_fast_not_for_me)) }
+            },
+        )
     }
     if (showBio) {
         val todayBio = bios.firstOrNull { it.day == today }
@@ -536,7 +612,7 @@ private fun exerciseLabel(kind: String): String = stringResource(
 )
 
 @Composable
-private fun GoalsDialog(goals: FitGoals, onDismiss: () -> Unit, onSave: (FitGoals) -> Unit) {
+private fun GoalsDialog(goals: FitGoals, weightKg: Float, heightCm: Float, onDismiss: () -> Unit, onSave: (FitGoals) -> Unit) {
     var cal by remember { mutableStateOf(goals.calories.toString()) }
     var p by remember { mutableStateOf(goals.protein.toString()) }
     var c by remember { mutableStateOf(goals.carbs.toString()) }
@@ -554,11 +630,14 @@ private fun GoalsDialog(goals: FitGoals, onDismiss: () -> Unit, onSave: (FitGoal
                 OutlinedTextField(c, { c = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_carbs)) }, singleLine = true)
                 OutlinedTextField(f, { f = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_fat)) }, singleLine = true)
                 OutlinedTextField(w, { w = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_water_goal)) }, singleLine = true)
+                TextButton(onClick = { cal = FitEnergy.suggestedKcal(weightKg, heightCm, goals.age, goals.female, goals.activity).toString() }) {
+                    Text(stringResource(I18nR.string.fit_suggest_calories))
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                onSave(FitGoals(num(cal, 2200), num(p, 120), num(c, 220), num(f, 70), num(w, 2500)))
+                onSave(goals.copy(calories = num(cal, 2200), protein = num(p, 120), carbs = num(c, 220), fat = num(f, 70), waterMl = num(w, 2500)))
             }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
@@ -621,6 +700,36 @@ private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEnt
                         note = note.trim(),
                     ),
                 )
+            }) { Text(stringResource(android.R.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },
+    )
+}
+
+@Composable
+private fun QuickAddDialog(useKj: Boolean, onDismiss: () -> Unit, onSave: (LoggedMeal) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var kcalText by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_quick_add)) } },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(I18nR.string.fit_food_search_hint)) }, singleLine = true)
+                OutlinedTextField(
+                    kcalText,
+                    { kcalText = it.filter { ch -> ch.isDigit() } },
+                    label = { Text(FitEnergy.unitLabel(useKj)) },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val raw = kcalText.toIntOrNull() ?: return@TextButton
+                val kcal = if (useKj) (raw / 4.184f).toInt() else raw
+                onSave(LoggedMeal(name = name.ifBlank { "Quick" }, calories = kcal, protein = 0f, carbs = 0f, fat = 0f, category = "snack"))
             }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.close)) } },

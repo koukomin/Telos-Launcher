@@ -695,4 +695,13 @@
     <string name="fit_widget_water">+250 ml</string>
     <string name="fit_widget_food">+ snack</string>
     <string name="fit_quick_snack">Quick snack</string>
+    <string name="fit_quick_add">Quick add</string>
+    <string name="fit_export">Export diary</string>
+    <string name="fit_streak">%1$d day streak</string>
+    <string name="fit_fast_warning_title">Fasting is not for everyone</string>
+    <string name="fit_fast_warning_body">Skipping meals can be harmful if you have or have had an eating disorder. Help: beat.org.uk and nationaleatingdisorders.org. Continue only if this is right for you.</string>
+    <string name="fit_fast_not_for_me">Not for me</string>
+    <string name="fit_water_undo">Undo sip</string>
+    <string name="fit_suggest_calories">Suggest from profile</string>
+    <string name="fit_use_kj">Show kilojoules</string>
 </resources>

@@ -92,8 +92,18 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private var sensorManager: SensorManager? = null
     private var initialSensorSteps = -1f
 
+    private var lastWaterDelta = 0
+
     fun addWater(amount: Int = 250, context: Context? = null) {
+        lastWaterDelta = amount
         _waterIntake.value = (_waterIntake.value + amount).coerceAtLeast(0)
+        context?.let { FitDiary.saveWater(it, _waterIntake.value) }
+    }
+
+    fun undoWater(context: Context? = null) {
+        if (lastWaterDelta == 0) return
+        _waterIntake.value = (_waterIntake.value - lastWaterDelta).coerceAtLeast(0)
+        lastWaterDelta = 0
         context?.let { FitDiary.saveWater(it, _waterIntake.value) }
     }
 
@@ -168,6 +178,11 @@ class FitViewModel : ViewModel(), SensorEventListener {
             carbs = goals.carbs.coerceIn(40, 600),
             fat = goals.fat.coerceIn(20, 200),
             waterMl = goals.waterMl.coerceIn(500, 6000),
+            age = goals.age.coerceIn(12, 100),
+            breakfastShare = goals.breakfastShare.coerceIn(5, 70),
+            lunchShare = goals.lunchShare.coerceIn(5, 70),
+            dinnerShare = goals.dinnerShare.coerceIn(5, 70),
+            snackShare = goals.snackShare.coerceIn(5, 70),
         )
         context?.let { FitDiary.saveGoals(it, _goals.value) }
     }
@@ -186,6 +201,9 @@ class FitViewModel : ViewModel(), SensorEventListener {
         _loggedMeals.value = _loggedMeals.value + copies
         context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
     }
+
+    fun exportDiary(asCsv: Boolean): String =
+        if (asCsv) FitDiary.exportCsv(_loggedMeals.value) else FitDiary.exportJson(_loggedMeals.value, _exercises.value)
 
     fun toggleFasting(context: Context? = null) {
         val next = if (_fastingStart.value == 0L) System.currentTimeMillis() else 0L
