@@ -338,6 +338,7 @@ private fun CatalogSearchDialog(
     var mealType by remember { mutableStateOf(if (supplements) "supplement" else "snack") }
     var gramsText by remember { mutableStateOf(if (supplements) "1" else "100") }
     val grams = gramsText.toIntOrNull()?.coerceIn(1, 5000) ?: if (supplements) 1 else 100
+    val context = LocalContext.current
 
     LaunchedEffect(query, supplements) {
         val trimmed = query.trim()
@@ -348,7 +349,22 @@ private fun CatalogSearchDialog(
         }
         isLoading = true
         delay(350)
-        results = OpenFoodFactsApi.search(trimmed, supplements = supplements)
+        val catalog = OpenFoodFactsApi.search(trimmed, supplements = supplements)
+        val library = FitDiary.loadLibrary(context).filter {
+            it.name.contains(trimmed, ignoreCase = true) && it.isSupplement == supplements
+        }
+        results = (library.map {
+            FoodProduct(
+                code = "lib:${it.id}",
+                product_name = it.name,
+                nutriments = Nutriments(
+                    energyKcal100g = it.calories * 100f / it.grams.coerceAtLeast(1),
+                    proteins100g = it.protein * 100f / it.grams.coerceAtLeast(1),
+                    carbohydrates100g = it.carbs * 100f / it.grams.coerceAtLeast(1),
+                    fat100g = it.fat * 100f / it.grams.coerceAtLeast(1),
+                ),
+            )
+        } + catalog).distinctBy { it.displayName().lowercase() }
         isLoading = false
     }
 
@@ -403,8 +419,7 @@ private fun CatalogSearchDialog(
                             val scale = grams / 100f
                             Surface(
                                 modifier = Modifier.fillMaxWidth().clickable {
-                                    onSelect(
-                                        LoggedMeal(
+                                    val meal = LoggedMeal(
                                             name = listOfNotNull(name, product.brands?.takeIf { it.isNotBlank() }).joinToString(" · "),
                                             calories = ((n?.energyKcal100g ?: 0f) * scale).toInt(),
                                             protein = (n?.proteins100g ?: 0f) * scale,
@@ -418,8 +433,10 @@ private fun CatalogSearchDialog(
                                             isSupplement = supplements,
                                             dose = if (supplements) "$grams" else "",
                                             micros = NutrientAmounts.fromOff(n, grams),
-                                        ),
-                                    )
+                                        )
+                                    FitDiary.saveLibrary(context, FitDiary.loadLibrary(context) + meal)
+                                    onSelect(meal)
+                                }
                                 },
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,

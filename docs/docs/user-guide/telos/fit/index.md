@@ -13,7 +13,7 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 
 ## Food diary
 
-**Nutrition** is a local diary (no MyFitnessPal account). It searches [Open Food Facts](https://world.openfoodfacts.org) in the phone language for foods and dietary supplements, including barcodes from Telos Camera. You can:
+**Nutrition** is a local diary. It searches [Open Food Facts](https://world.openfoodfacts.org) and [USDA FoodData Central](https://fdc.nal.usda.gov/) (FoodYou-style multi-database search, reimplemented) in the phone language for foods and dietary supplements, including barcodes from Telos Camera. Logged foods are saved in a local library for faster re-entry. You can:
 
 - Log breakfast, lunch, dinner and snacks with serving grams, calories, protein, carbs, fat, fiber, sugars and salt
 - Search and log supplements (vitamins, omega-3, protein powder, creatine, and catalog matches)

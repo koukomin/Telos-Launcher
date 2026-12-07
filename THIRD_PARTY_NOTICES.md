@@ -7,6 +7,8 @@ based on" table in `readme.md`.
 
 | Project | License | Copyright notice found in the project |
 | --- | --- | --- |
+| [FoodYou](https://github.com/maksimowiczm/FoodYou) | GPL-3.0 | Copyright (C) 2024-2026 Mateusz Maksimowicz. Diary feature ideas only (Open Food Facts + USDA search, local recipes); no FoodYou source was copied. |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/) | public domain (US government work) | Nutrient search at run time; nothing is bundled. |
 | [Kotpass 0.13.0](https://github.com/keemobile/kotpass) | MIT | KeeMobile contributors. Telos relocates the Apache Commons Lang classes bundled by Kotpass to a private package. |
 | [Apache Commons Lang](https://commons.apache.org/proper/commons-lang/) | Apache-2.0 | The Apache Software Foundation. Kotpass bundles a subset, which Telos relocates at build time. |
 | [Shadow 9.6.1](https://github.com/GradleUp/shadow) | Apache-2.0 | GradleUp contributors. Build-time Gradle plugin for the Kotpass relocation. |

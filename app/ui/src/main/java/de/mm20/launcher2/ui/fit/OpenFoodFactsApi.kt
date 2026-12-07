@@ -163,11 +163,16 @@ object OpenFoodFactsApi {
                     return@withContext listOfNotNull(fetchBarcode(trimmed))
                 }
                 val localized = fetchSearch(trimmed, language, localizedHost = true, supplements = supplements)
-                if (localized.isNotEmpty()) return@withContext localized
-                val world = fetchSearch(trimmed, language, localizedHost = false, supplements = supplements)
-                if (world.isNotEmpty()) return@withContext world
-                val fallback = englishFallback(trimmed) ?: if (supplements) "vitamin" else return@withContext emptyList()
-                fetchSearch(fallback, "en", localizedHost = false, supplements = supplements)
+                val world = if (localized.isEmpty()) {
+                    fetchSearch(trimmed, language, localizedHost = false, supplements = supplements)
+                } else emptyList()
+                val off = localized.ifEmpty { world }.ifEmpty {
+                    val fallback = englishFallback(trimmed) ?: if (supplements) "vitamin" else null
+                    if (fallback != null) fetchSearch(fallback, "en", localizedHost = false, supplements = supplements)
+                    else emptyList()
+                }
+                val usda = if (!supplements) UsdaFoods.search(trimmed) else emptyList()
+                (off + usda).distinctBy { it.displayName().lowercase() }
             }.getOrDefault(emptyList())
         }
 

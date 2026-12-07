@@ -23,6 +23,7 @@ class OpenFoodFactsApiTest {
         assertFalse(english.contains("cc=gr"))
         val supplements = OpenFoodFactsApi.searchUrl("vitamin d", "en", localizedHost = false, supplements = true)
         assertTrue(supplements.contains("en:dietary-supplements"))
+        assertTrue(UsdaFoods.searchUrl("apple").contains("api.nal.usda.gov"))
     }
 
     @Test

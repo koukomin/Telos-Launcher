@@ -57,6 +57,12 @@ object FitDiary {
 
     fun loadMeals(context: Context): List<LoggedMeal> = decodeMeals(prefs(context).getString("meals", "[]"))
 
+    fun loadLibrary(context: Context): List<LoggedMeal> = decodeMeals(prefs(context).getString("library", "[]"))
+
+    fun saveLibrary(context: Context, foods: List<LoggedMeal>) {
+        prefs(context).edit().putString("library", encodeMeals(foods.take(200))).apply()
+    }
+
     fun saveMeals(context: Context, meals: List<LoggedMeal>) {
         prefs(context).edit().putString("meals", encodeMeals(meals)).apply()
     }
