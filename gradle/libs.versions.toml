@@ -15,7 +15,7 @@ android-gradle-plugin = "9.5.3"
 ksp-gradle-plugin = "2.3.15"
 
 # Keep in CodeQL's supported range until the analyzer supports Kotlin 2.5.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-immutable = "0.5.2"
 kotlinx-serialization = "1.13.0"
