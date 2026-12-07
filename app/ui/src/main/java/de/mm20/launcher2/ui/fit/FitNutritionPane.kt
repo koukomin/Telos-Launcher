@@ -87,6 +87,7 @@ internal fun FitNutritionPane(
     val loggedDays = remember(meals) { meals.map { it.day }.toSet() }
     val streak = remember(loggedDays, today) { FitEnergy.streak(loggedDays, today) }
     val fastingStart by viewModel.fastingStart.collectAsStateWithLifecycle()
+    val dozen by viewModel.dozen.collectAsStateWithLifecycle()
     val bios by viewModel.bios.collectAsStateWithLifecycle()
     val micros = remember(foods, supplements) {
         (foods + supplements).fold(NutrientAmounts()) { acc, m -> acc + m.micros }
@@ -207,6 +208,31 @@ internal fun FitNutritionPane(
                 Text(stringResource(I18nR.string.fit_week_trend), fontWeight = FontWeight.Bold)
                 week.forEach { (day, kcal) ->
                     Text("$day  $kcal kcal", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = neonGreen),
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        stringResource(I18nR.string.fit_dozen_title, FitDozen.filled(dozen), FitDozen.items.size),
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(stringResource(I18nR.string.fit_dozen_summary), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FitDozen.items.forEach { item ->
+                        val count = dozen[item.id] ?: 0
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(dozenLabel(item.id), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { viewModel.bumpDozen(item.id, -1, context) }) { Text("−") }
+                                Text("$count/${item.target}", fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { viewModel.bumpDozen(item.id, 1, context) }) { Text("+") }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -414,6 +440,25 @@ private fun DiaryRow(title: String, subtitle: String, trailing: String, accent: 
         }
     }
 }
+
+@Composable
+@Composable
+private fun dozenLabel(id: String): String = stringResource(
+    when (id) {
+        "beans" -> I18nR.string.fit_dozen_beans
+        "berries" -> I18nR.string.fit_dozen_berries
+        "fruits" -> I18nR.string.fit_dozen_fruits
+        "cruciferous" -> I18nR.string.fit_dozen_cruciferous
+        "greens" -> I18nR.string.fit_dozen_greens
+        "vegetables" -> I18nR.string.fit_dozen_vegetables
+        "flax" -> I18nR.string.fit_dozen_flax
+        "nuts" -> I18nR.string.fit_dozen_nuts
+        "spices" -> I18nR.string.fit_dozen_spices
+        "grains" -> I18nR.string.fit_dozen_grains
+        "beverages" -> I18nR.string.fit_dozen_beverages
+        else -> I18nR.string.fit_dozen_exercise
+    },
+)
 
 @Composable
 internal fun mealTypeLabel(type: String): String {

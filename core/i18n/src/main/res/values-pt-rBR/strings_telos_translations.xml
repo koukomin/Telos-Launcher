@@ -1294,4 +1294,18 @@
     <string name="fit_favorite">Favorite</string>
     <string name="fit_what_if">Then %1$d left</string>
     <string name="fit_body_fat">Body fat %</string>
+    <string name="fit_dozen_title">Daily Dozen %1$d/%2$d</string>
+    <string name="fit_dozen_summary">Check off plant-food servings for the day. Inspired by NutritionFacts.org Daily Dozen; not their app.</string>
+    <string name="fit_dozen_beans">Beans</string>
+    <string name="fit_dozen_berries">Berries</string>
+    <string name="fit_dozen_fruits">Other fruit</string>
+    <string name="fit_dozen_cruciferous">Cruciferous vegetables</string>
+    <string name="fit_dozen_greens">Greens</string>
+    <string name="fit_dozen_vegetables">Other vegetables</string>
+    <string name="fit_dozen_flax">Flaxseed</string>
+    <string name="fit_dozen_nuts">Nuts</string>
+    <string name="fit_dozen_spices">Spices</string>
+    <string name="fit_dozen_grains">Whole grains</string>
+    <string name="fit_dozen_beverages">Beverages</string>
+    <string name="fit_dozen_exercise">Exercise</string>
 </resources>

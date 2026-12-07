@@ -67,6 +67,9 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private val _fastingStart = MutableStateFlow(0L)
     val fastingStart: StateFlow<Long> = _fastingStart.asStateFlow()
 
+    private val _dozen = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val dozen: StateFlow<Map<String, Int>> = _dozen.asStateFlow()
+
     private val _cycleTrackerEnabled = MutableStateFlow(false)
     val cycleTrackerEnabled: StateFlow<Boolean> = _cycleTrackerEnabled.asStateFlow()
 
@@ -146,6 +149,11 @@ class FitViewModel : ViewModel(), SensorEventListener {
     fun removeMeal(id: String, context: Context? = null) {
         _loggedMeals.value = _loggedMeals.value.filterNot { it.id == id }
         context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+    }
+
+    fun bumpDozen(id: String, delta: Int, context: Context? = null) {
+        _dozen.value = FitDozen.bump(_dozen.value, id, delta)
+        context?.let { FitDozen.save(it, FitDiary.today(), _dozen.value) }
     }
 
     fun toggleFavorite(name: String, context: Context? = null) {
@@ -235,6 +243,7 @@ class FitViewModel : ViewModel(), SensorEventListener {
         val storedSteps = FitDiary.loadSteps(context)
         if (storedSteps > _steps.value) _steps.value = storedSteps
         _fastingStart.value = FitDiary.fastingStart(context)
+        _dozen.value = FitDozen.load(context, FitDiary.today())
         _medications.value = todaysSupplements().map {
             MedicationItem(id = it.id, name = it.name, dosage = it.dose.ifBlank { "${it.grams} g" }, time = "", taken = true)
         }

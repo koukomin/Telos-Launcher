@@ -43,4 +43,12 @@ class FitNutrientsTest {
         assertEquals("Apple", FitDiary.recents(listOf(a, b, c)).first().name)
         assertEquals("Rice", FitDiary.frequent(listOf(a, b, c)).first().name)
     }
+
+    @Test
+    fun dozenBumpStopsAtTarget() {
+        val bumped = FitDozen.bump(emptyMap(), "beans", 10)
+        assertEquals(3, bumped["beans"])
+        assertEquals(0, FitDozen.filled(emptyMap()))
+        assertEquals(1, FitDozen.filled(mapOf("beans" to 3)))
+    }
 }
