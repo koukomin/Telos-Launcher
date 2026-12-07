@@ -52,6 +52,10 @@
                 android:value="Wireless ADB pairing notification" />
         </service>
         <service
+            android:name=".shizuku.TelosShizukuBinderNudge"
+            android:exported="false"
+            android:process=":shizuku_nudge" />
+        <service
             android:name=".shizuku.TelosShizukuWatchdog"
             android:exported="false"
             android:foregroundServiceType="specialUse">

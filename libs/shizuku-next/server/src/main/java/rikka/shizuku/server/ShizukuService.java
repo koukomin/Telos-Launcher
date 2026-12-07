@@ -669,41 +669,26 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         boolean success = sendBinderToUserApp(binder, MANAGER_APPLICATION_ID, userId);
         ServerLog.mark(success
                 ? "the manager took the binder"
-                : "the manager did not take the binder: retrying, which force stops it first");
+                : "the manager did not take the binder: retrying without force-stopping (Telos is the home app)");
         if (!success) {
-            // Nothing to retry in a user the manager is not installed in, and the retry force
-            // stops it: on a device with a work profile that is a force stop, on every start,
-            // of an app that was never in that user. Only the missing app is skipped, which
-            // is exactly the case where the retry could not have worked anyway.
             boolean installed;
             try {
                 installed = Android17Compat.getApplicationInfo(MANAGER_APPLICATION_ID, 0, userId) != null;
             } catch (Throwable tr) {
-                // Not certain it is absent, so keep the retry rather than skip a user that
-                // needs it.
                 installed = true;
             }
             if (!installed) {
                 ServerLog.mark("not retrying in user " + userId + ": the manager is not installed there");
                 return;
             }
-
-            // For unknown reason, sometimes this could happens
-            // Kill Shizuku app and try again could work
-            try {
-                LOGGER.e("kill %s in user %d and try again", MANAGER_APPLICATION_ID, userId);
-                ActivityManagerApis.forceStopPackageNoThrow(MANAGER_APPLICATION_ID, userId);
+            for (int attempt = 2; attempt <= 6 && !success; attempt++) {
                 try {
-                    Thread.sleep(1000);
+                    Thread.sleep(200L * attempt);
                 } catch (InterruptedException ignored) {}
                 success = sendBinderToUserApp(binder, MANAGER_APPLICATION_ID, userId);
-                if (success) {
-                    LOGGER.e("retry succeeded");
-                } else {
-                    LOGGER.e("retry failed");
-                }
-            } catch (Throwable tr) {
-                LOGGER.e(tr, "retry failed");
+                ServerLog.mark(success
+                        ? "the manager took the binder on retry " + attempt
+                        : "retry " + attempt + " failed");
             }
         }
     }
@@ -732,7 +717,15 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         IBinder token = null;
 
         try {
-            provider = ActivityManagerApis.getContentProviderExternal(name, userId, token, name);
+            for (int attempt = 1; attempt <= 5 && provider == null; attempt++) {
+                provider = ActivityManagerApis.getContentProviderExternal(name, userId, token, name);
+                if (provider == null) {
+                    LOGGER.w("provider is null %s %d, attempt %d", name, userId, attempt);
+                    try {
+                        Thread.sleep(200L);
+                    } catch (InterruptedException ignored) {}
+                }
+            }
             if (provider == null) {
                 LOGGER.e("provider is null %s %d", name, userId);
                 return false;
