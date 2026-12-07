@@ -16,4 +16,13 @@ class FitNutrientsTest {
         assertEquals(90f, sum.vitaminCMg, 0.1f)
         assertTrue(NutrientTargets.amount(sum, "vc") >= NutrientTargets.adult.first { it.id == "vc" }.rda)
     }
+
+    @Test
+    fun adaptiveExpenditureUsesWeightChange() {
+        val intake = mapOf("2026-12-01" to 2000, "2026-12-02" to 2000)
+        val hold = FitDiary.adaptiveExpenditure(intake, listOf("2026-12-01" to 80f, "2026-12-02" to 80f))
+        assertEquals(2000, hold)
+        val loss = FitDiary.adaptiveExpenditure(intake, listOf("2026-12-01" to 81f, "2026-12-02" to 80f))
+        assertTrue(loss > 2000)
+    }
 }

@@ -2017,4 +2017,9 @@
     <string name="fit_nutrient_p">Phosphorus</string>
     <string name="fit_nutrient_na">Sodium</string>
     <string name="fit_nutrient_chol">Cholesterol</string>
+    <string name="widget_name_fit">Fit</string>
+    <string name="fit_tdee">TDEE %1$d</string>
+    <string name="fit_widget_water">+250 ml</string>
+    <string name="fit_widget_food">+ snack</string>
+    <string name="fit_quick_snack">Quick snack</string>
 </resources>

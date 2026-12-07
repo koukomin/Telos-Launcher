@@ -203,6 +203,53 @@ object FitDiary {
         prefs(context).edit().putLong("fasting_start", start).apply()
     }
 
+    fun loadWater(context: Context, day: String = today()): Int =
+        prefs(context).getInt("water_$day", 0)
+
+    fun saveWater(context: Context, ml: Int, day: String = today()) {
+        prefs(context).edit().putInt("water_$day", ml.coerceAtLeast(0)).apply()
+    }
+
+    fun loadSteps(context: Context, day: String = today()): Int =
+        prefs(context).getInt("steps_$day", 0)
+
+    fun saveSteps(context: Context, steps: Int, day: String = today()) {
+        prefs(context).edit().putInt("steps_$day", steps.coerceAtLeast(0)).apply()
+    }
+
+    fun loadWeightLog(context: Context): List<Pair<String, Float>> {
+        val array = runCatching { JSONArray(prefs(context).getString("weights", "[]")) }.getOrDefault(JSONArray())
+        return (0 until array.length()).mapNotNull { i ->
+            val o = array.optJSONObject(i) ?: return@mapNotNull null
+            o.optString("day") to o.optDouble("kg").toFloat()
+        }
+    }
+
+    fun saveWeight(context: Context, kg: Float, day: String = today()) {
+        val items = loadWeightLog(context).filterNot { it.first == day } + (day to kg)
+        val array = JSONArray()
+        items.takeLast(60).forEach { (d, w) ->
+            array.put(JSONObject().put("day", d).put("kg", w.toDouble()))
+        }
+        prefs(context).edit().putString("weights", array.toString()).apply()
+    }
+
+    /**
+     * Rolling expenditure from intake and weight change (kg × 7700 kcal / days).
+     * INVARIANT: Needs at least two weigh-ins and matching intake days; otherwise returns average intake.
+     */
+    fun adaptiveExpenditure(intakeByDay: Map<String, Int>, weights: List<Pair<String, Float>>): Int {
+        val days = intakeByDay.keys.sorted().takeLast(7)
+        if (days.isEmpty()) return 2200
+        val avgIntake = days.map { intakeByDay[it] ?: 0 }.average().toInt()
+        val ordered = weights.sortedBy { it.first }
+        if (ordered.size < 2) return avgIntake.coerceIn(1200, 4500)
+        val span = ordered.takeLast(2)
+        val n = days.size.coerceAtLeast(1)
+        val deltaKcal = ((span[0].second - span[1].second) * 7700f / n).toInt()
+        return (avgIntake + deltaKcal).coerceIn(1200, 4500)
+    }
+
     fun exercisePresetKcal(kind: String, minutes: Int): Int {
         val met = when (kind) {
             "run" -> 9.8f

@@ -363,6 +363,7 @@ fun WidgetPickerSheet(
                                     SystemWidget.Type -> SystemWidget(id)
                                     RemindersWidget.Type -> RemindersWidget(id)
                                     FreezeWidget.Type -> FreezeWidget(id)
+                                    de.mm20.launcher2.widgets.FitWidget.Type -> de.mm20.launcher2.widgets.FitWidget(id)
                                     else -> return@clickable
                                 }
                                 onWidgetSelected(widget)
@@ -386,6 +387,7 @@ fun WidgetPickerSheet(
                                         SystemWidget.Type -> BaseR.drawable.memory_24px
                                         RemindersWidget.Type -> BaseR.drawable.task_alt_24px
                                         FreezeWidget.Type -> BaseR.drawable.ac_unit_24px
+                                        de.mm20.launcher2.widgets.FitWidget.Type -> BaseR.drawable.ic_app_fit_fg
                                         else -> BaseR.drawable.widgets_24px
                                     }
                                 ),

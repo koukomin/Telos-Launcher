@@ -166,6 +166,7 @@ fun ConfigureWidgetSheet(
                 is FreezeWidget -> {}
                 is de.mm20.launcher2.widgets.PluginWidget -> {}
                 is AtAGlanceWidget -> {}
+                is de.mm20.launcher2.widgets.FitWidget -> {}
             }
         }
 
@@ -705,6 +706,7 @@ fun ColumnScope.ConfigureAppWidget(
                     is FreezeWidget -> it.copy(id = widget.id)
                     is de.mm20.launcher2.widgets.PluginWidget -> it.copy(id = widget.id)
                     is AtAGlanceWidget -> it.copy(id = widget.id)
+                    is de.mm20.launcher2.widgets.FitWidget -> it.copy(id = widget.id)
                 }
                 onWidgetUpdated(updatedWidget)
                 replaceWidget = false

@@ -92,12 +92,14 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private var sensorManager: SensorManager? = null
     private var initialSensorSteps = -1f
 
-    fun addWater(amount: Int = 250) {
-        _waterIntake.value += amount
+    fun addWater(amount: Int = 250, context: Context? = null) {
+        _waterIntake.value = (_waterIntake.value + amount).coerceAtLeast(0)
+        context?.let { FitDiary.saveWater(it, _waterIntake.value) }
     }
 
-    fun resetWater() {
+    fun resetWater(context: Context? = null) {
         _waterIntake.value = 0
+        context?.let { FitDiary.saveWater(it, 0) }
     }
 
     fun toggleMedication(id: String) {
@@ -106,9 +108,10 @@ class FitViewModel : ViewModel(), SensorEventListener {
         }
     }
 
-    fun setHeightAndWeight(heightCm: Float, weightKg: Float) {
+    fun setHeightAndWeight(heightCm: Float, weightKg: Float, context: Context? = null) {
         _heightCm.value = heightCm
         _weight.value = weightKg
+        context?.let { FitDiary.saveWeight(it, weightKg) }
     }
 
     fun setCycleTrackerEnabled(enabled: Boolean) {
@@ -201,6 +204,10 @@ class FitViewModel : ViewModel(), SensorEventListener {
         _recipes.value = FitDiary.loadRecipes(context)
         _goals.value = FitDiary.loadGoals(context)
         _bios.value = FitDiary.loadBios(context)
+        val storedWater = FitDiary.loadWater(context)
+        if (storedWater > 0) _waterIntake.value = storedWater
+        val storedSteps = FitDiary.loadSteps(context)
+        if (storedSteps > _steps.value) _steps.value = storedSteps
         _fastingStart.value = FitDiary.fastingStart(context)
         _medications.value = todaysSupplements().map {
             MedicationItem(id = it.id, name = it.name, dosage = it.dose.ifBlank { "${it.grams} g" }, time = "", taken = true)

@@ -240,9 +240,9 @@ fun FitDashboardScreen(barcode: String = "") {
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Button(onClick = { viewModel.addWater(250) }, modifier = Modifier.weight(1f)) { Text("+250ml", fontSize = 10.sp) }
-                                        Button(onClick = { viewModel.addWater(500) }, modifier = Modifier.weight(1f)) { Text("+500ml", fontSize = 10.sp) }
-                                        OutlinedButton(onClick = { viewModel.resetWater() }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.reset), fontSize = 10.sp) }
+                                        Button(onClick = { viewModel.addWater(250, context) }, modifier = Modifier.weight(1f)) { Text("+250ml", fontSize = 10.sp) }
+                                        Button(onClick = { viewModel.addWater(500, context) }, modifier = Modifier.weight(1f)) { Text("+500ml", fontSize = 10.sp) }
+                                        OutlinedButton(onClick = { viewModel.resetWater(context) }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.reset), fontSize = 10.sp) }
                                     }
                                 }
                             }

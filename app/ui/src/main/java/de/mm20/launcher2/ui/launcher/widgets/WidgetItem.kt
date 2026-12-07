@@ -249,6 +249,10 @@ fun WidgetItem(
                         is AtAGlanceWidget -> {
                             AtAGlanceWidget(widget)
                         }
+
+                        is de.mm20.launcher2.widgets.FitWidget -> {
+                            de.mm20.launcher2.ui.launcher.widgets.fit.FitWidget(widget)
+                        }
                     }
                 }
                 if (editMode) {

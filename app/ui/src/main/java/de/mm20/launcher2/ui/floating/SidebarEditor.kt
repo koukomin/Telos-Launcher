@@ -84,6 +84,7 @@ private val SIDEBAR_WIDGET_TYPES = listOf(
     SystemWidget.Type to BaseR.drawable.memory_24px,
     FreezeWidget.Type to BaseR.drawable.ac_unit_24px,
     AppsWidget.Type to BaseR.drawable.apps_24px,
+    de.mm20.launcher2.widgets.FitWidget.Type to BaseR.drawable.ic_app_fit_fg,
 )
 
 private fun newSidebarWidget(type: String): Widget? {
@@ -99,6 +100,7 @@ private fun newSidebarWidget(type: String): Widget? {
         SystemWidget.Type -> SystemWidget(id)
         FreezeWidget.Type -> FreezeWidget(id)
         AppsWidget.Type -> AppsWidget(id)
+        de.mm20.launcher2.widgets.FitWidget.Type -> de.mm20.launcher2.widgets.FitWidget(id)
         else -> null
     }
 }
@@ -401,5 +403,6 @@ private fun widgetIcon(widget: Widget): Int = when (widget) {
     is SystemWidget -> BaseR.drawable.memory_24px
     is FreezeWidget -> BaseR.drawable.ac_unit_24px
     is AppsWidget -> BaseR.drawable.apps_24px
+    is de.mm20.launcher2.widgets.FitWidget -> BaseR.drawable.ic_app_fit_fg
     else -> BaseR.drawable.widgets_24px
 }

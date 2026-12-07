@@ -11,6 +11,7 @@ import de.mm20.launcher2.widgets.AtAGlanceWidget
 import de.mm20.launcher2.widgets.BatteryWidget
 import de.mm20.launcher2.widgets.CalendarWidget
 import de.mm20.launcher2.widgets.AppsWidget
+import de.mm20.launcher2.widgets.FitWidget
 import de.mm20.launcher2.widgets.FreezeWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
@@ -95,6 +96,10 @@ class WidgetsService(
             BuiltInWidgetInfo(
                 type = FreezeWidget.Type,
                 label = context.getString(I18nR.string.widget_name_freeze),
+            ),
+            BuiltInWidgetInfo(
+                type = FitWidget.Type,
+                label = context.getString(I18nR.string.widget_name_fit),
             ),
         )
     }

@@ -101,7 +101,11 @@ internal fun FitNutritionPane(
                         Text(stringResource(I18nR.string.fit_nutrition_hud), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         TextButton(onClick = { showGoals = true }) { Text(stringResource(I18nR.string.fit_goals)) }
                     }
-                    Text("$foodKcal / ${goals.calories} kcal", style = MaterialTheme.typography.bodySmall, color = neonCyan)
+                    val tdee = FitDiary.adaptiveExpenditure(
+                        meals.filter { !it.isSupplement }.groupBy { it.day }.mapValues { e -> e.value.sumOf { it.calories } },
+                        FitDiary.loadWeightLog(context),
+                    )
+                    Text("$foodKcal / ${goals.calories} kcal · TDEE $tdee", style = MaterialTheme.typography.bodySmall, color = neonCyan)
                     Text(
                         stringResource(I18nR.string.fit_net_calories, remaining, burned),
                         fontSize = 12.sp,
