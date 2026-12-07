@@ -105,4 +105,22 @@
     
     
 
+    <string name="net_ts_title">Tailscale</string>
+    <string name="net_ts_hub">Pairs, nœud de sortie, connexion</string>
+    <string name="net_ts_need_app">Installe l’appli Tailscale officielle. Telos ne lance pas un second VPN Tailscale.</string>
+    <string name="net_ts_offline">Tailscale est installé mais pas encore d’adresse 100.x. Connecte ici ou dans l’appli.</string>
+    <string name="net_ts_no_api">Connecté (100.x). La liste des pairs nécessite l’API locale ; ouvre l’appli.</string>
+    <string name="net_ts_running">Tailscale actif</string>
+    <string name="net_ts_idle">Tailscale inactif</string>
+    <string name="net_ts_self_ip">Ce nœud %1$s</string>
+    <string name="net_ts_connect">Connecter</string>
+    <string name="net_ts_disconnect">Déconnecter</string>
+    <string name="net_ts_exit">Nœud de sortie</string>
+    <string name="net_ts_open_app">Ouvrir Tailscale</string>
+    <string name="net_ts_install">Obtenir Tailscale</string>
+    <string name="net_ts_online_only">Pairs en ligne seulement</string>
+    <string name="net_ts_hide_mullvad">Masquer les tags Mullvad</string>
+    <string name="net_ts_peer_online">En ligne</string>
+    <string name="net_ts_peer_exit">Sortie</string>
+    <string name="net_ts_copy">Copier</string>
 </resources>

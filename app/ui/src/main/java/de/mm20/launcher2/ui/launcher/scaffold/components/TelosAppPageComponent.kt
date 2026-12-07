@@ -137,6 +137,7 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.network.NetworkTorAppsRoute> { de.mm20.launcher2.ui.network.NetworkTorAppsScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkSettingsRoute> { de.mm20.launcher2.ui.network.NetworkSettingsScreen() }
         entry<de.mm20.launcher2.ui.network.dns.NetworkDnsRoute> { de.mm20.launcher2.ui.network.dns.NetworkDnsScreen() }
+        entry<de.mm20.launcher2.ui.network.tailscale.NetworkTailscaleRoute> { de.mm20.launcher2.ui.network.tailscale.NetworkTailscaleScreen() }
         entry<de.mm20.launcher2.ui.network.wireguard.NetworkWireguardRoute> { de.mm20.launcher2.ui.network.wireguard.NetworkWireguardScreen() }
         entry<de.mm20.launcher2.ui.network.wireguard.NetworkWireguardAppsRoute> { de.mm20.launcher2.ui.network.wireguard.NetworkWireguardAppsScreen() }
         entry<de.mm20.launcher2.ui.network.firewall.NetworkFirewallRoute> { de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen() }

@@ -39,6 +39,7 @@ val networkModule = module {
     single { de.mm20.launcher2.network.nextdns.NextDnsRepository(androidContext()) }
     single { de.mm20.launcher2.network.privatedns.PrivateDnsController() }
     single { de.mm20.launcher2.network.tor.TorController(androidContext(), get()) }
+    single { de.mm20.launcher2.network.tailscale.TailscaleController(androidContext()) }
     single { DefaultNetworkSettings(androidContext()) } bind NetworkSettings::class
     single<AppDirectory> { DefaultAppDirectory(androidContext()) }
     single<LogController> { DefaultLogController(androidContext(), get(), get()) }

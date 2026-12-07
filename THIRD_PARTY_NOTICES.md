@@ -11,6 +11,8 @@ based on" table in `readme.md`.
 | [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) | GPL-3.0 | Copyright the OpenNutriTracker authors. Diary ideas only (profile calorie estimate, streaks, quick-add, kJ, export, fasting warning); no ONT source was copied. |
 | [Fud AI](https://github.com/apoorvdarshan/fud-ai) | MIT | Copyright Apoorv Darshan. Ideas only (describe-meal lookup, recents/favorites, remaining-calorie what-if); no Fud AI source was copied. |
 | [Daily Dozen Android](https://github.com/nutritionfactsorg/daily-dozen-android) | GPL-3.0 | Copyright NutritionFacts.org. Serving-checklist idea only; no Daily Dozen source or assets were copied. |
+| [Tailscale Android](https://github.com/tailscale/tailscale-android) | BSD-3-Clause | Copyright Tailscale Inc. Intent names and CGNAT status ideas only; the official app is not bundled. |
+| [KTailctl](https://github.com/f-koehler/KTailctl) | GPL-3.0 | Copyright Fabian Köhler. Peer-list / exit-node / filter UI ideas only; no KTailctl source was copied. |
 | [USDA FoodData Central](https://fdc.nal.usda.gov/) | public domain (US government work) | Nutrient search at run time; nothing is bundled. |
 | [Kotpass 0.13.0](https://github.com/keemobile/kotpass) | MIT | KeeMobile contributors. Telos relocates the Apache Commons Lang classes bundled by Kotpass to a private package. |
 | [Apache Commons Lang](https://commons.apache.org/proper/commons-lang/) | Apache-2.0 | The Apache Software Foundation. Kotpass bundles a subset, which Telos relocates at build time. |

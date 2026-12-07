@@ -72,6 +72,7 @@ import de.mm20.launcher2.ui.network.blocklists.NetworkBlocklistsRoute
 import de.mm20.launcher2.ui.network.dns.NetworkDnsRoute
 import de.mm20.launcher2.ui.network.firewall.NetworkFirewallRoute
 import de.mm20.launcher2.ui.network.logs.NetworkLogsRoute
+import de.mm20.launcher2.ui.network.tailscale.NetworkTailscaleRoute
 import de.mm20.launcher2.ui.network.wireguard.NetworkWireguardRoute
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -324,6 +325,15 @@ fun NetworkHomeScreen() {
                         icon = Icons.apps_24px,
                         accent = TelosCyber.accentFor(1),
                         onClick = { backStack.add(NetworkFirewallRoute) },
+                    )
+                }
+                item {
+                    TelosCyberHubTile(
+                        title = stringResource(I18nR.string.net_ts_title),
+                        value = stringResource(I18nR.string.net_ts_hub),
+                        icon = Icons.lock_24px,
+                        accent = TelosCyber.accentFor(0),
+                        onClick = { backStack.add(NetworkTailscaleRoute) },
                     )
                 }
                 item {

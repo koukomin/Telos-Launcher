@@ -138,7 +138,7 @@ class SettingsSearchRepository(private val context: Context) {
             appSetting(SettingsDeepLinkContract.ROUTE_PHOTOS, "telos_photos_app", listOf("gallery")),
             appSetting(SettingsDeepLinkContract.ROUTE_VIEWER, "telos_viewer_app", listOf("pdf", "documents")),
             appSetting(SettingsDeepLinkContract.ROUTE_FILES, "telos_files_app", listOf("files", "storage")),
-            appSetting(SettingsDeepLinkContract.ROUTE_NETWORK, "telos_network_app", listOf("vpn", "firewall", "dns")),
+            appSetting(SettingsDeepLinkContract.ROUTE_NETWORK, "telos_network_app", listOf("vpn", "firewall", "dns", "tailscale")),
             appSetting(SettingsDeepLinkContract.ROUTE_STORE, "telos_store_app", listOf("fdroid", "apk")),
             appSetting(SettingsDeepLinkContract.ROUTE_SYSTEM, "telos_system_app", listOf("shizuku", "appops")),
             appSetting(SettingsDeepLinkContract.ROUTE_WEATHER, "telos_weather_app"),

@@ -345,6 +345,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.network.dns.NetworkDnsRoute> {
                 de.mm20.launcher2.ui.network.dns.NetworkDnsScreen()
             }
+            entry<de.mm20.launcher2.ui.network.tailscale.NetworkTailscaleRoute> {
+                de.mm20.launcher2.ui.network.tailscale.NetworkTailscaleScreen()
+            }
             entry<de.mm20.launcher2.ui.network.wireguard.NetworkWireguardRoute> {
                 de.mm20.launcher2.ui.network.wireguard.NetworkWireguardScreen()
             }

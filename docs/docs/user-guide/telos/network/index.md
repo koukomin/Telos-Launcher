@@ -12,7 +12,7 @@ Network changes are covered by automated tests and build checks. Android 16 devi
 ::: tip At a glance
 Telos Network uses the Android VPN service as a local filter. Nothing leaves your phone through a Telos server: there is no
 account, no subscription and no paid proxy. You choose the [DNS server](dns.md), set [firewall rules](firewall.md) per app and
-per connection type, switch on [blocklists](blocklists-bypass.md), send chosen apps through [WireGuard](wireguard.md) and read
+per connection type, switch on [blocklists](blocklists-bypass.md), send chosen apps through [WireGuard](wireguard.md), manage [Tailscale](#tailscale) through the official app, and read
 the [logs](logs-settings.md).
 :::
 
@@ -28,9 +28,13 @@ unchanged. See [THIRD_PARTY_NOTICES.md](https://github.com/koukomin/Telos-Launch
 | --- | --- |
 | START / STOP | Large primary action with readable connection state. Tap to start or stop. |
 | Live counts | Blocked DNS queries and blocked connections since logs were cleared |
-| Tiles | [Speed test](#privacy-minded-speed-test), [DNS](dns.md), Android [system Private DNS and Wi-Fi rules](dns.md#android-system-private-dns), firewall, [WireGuard](wireguard.md), [blocklists](blocklists-bypass.md), [logs](logs-settings.md), [settings](logs-settings.md#settings) |
+| Tiles | [Speed test](#privacy-minded-speed-test), [DNS](dns.md), Android [system Private DNS and Wi-Fi rules](dns.md#android-system-private-dns), firewall, [Tailscale](#tailscale), [WireGuard](wireguard.md), [blocklists](blocklists-bypass.md), [logs](logs-settings.md), [settings](logs-settings.md#settings) |
 
 The first time you turn it on, Android asks for your consent to set up a VPN. Without it Telos Network cannot start.
+
+## Tailscale
+
+Network includes a Tailscale manager inspired by [KTailctl](https://github.com/f-koehler/KTailctl) and the [Tailscale Android client](https://github.com/tailscale/tailscale-android). Telos does **not** embed a second Tailscale VPN (that would fight the Network filter). Install `com.tailscale.ipn`, then Connect / Disconnect / Exit node via the official intents. When a `100.64/10` address is up, Telos shows this node’s IP and, if the local status API is reachable, the peer list with online and Mullvad filters. Copy IP or DNS from a peer. Open Tailscale for login, SSH, shields-up, and Taildrop.
 
 ## Privacy-minded speed test
 

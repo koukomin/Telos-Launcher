@@ -15,6 +15,16 @@
         </intent>
         <package android:name="com.termux" />
         <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.tailscale.ipn" />
+        <intent>
+            <action android:name="com.tailscale.ipn.CONNECT_VPN" />
+        </intent>
+        <intent>
+            <action android:name="com.tailscale.ipn.DISCONNECT_VPN" />
+        </intent>
+        <intent>
+            <action android:name="com.tailscale.ipn.USE_EXIT_NODE" />
+        </intent>
         <package android:name="ai.x.grok" />
         <package android:name="com.x.android" />
         <package android:name="com.anthropic.claude" />
