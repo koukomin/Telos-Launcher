@@ -25,6 +25,8 @@ data class ContextProfile(
     val launchAppOverride: String? = null,
     val freezeOnEnter: Boolean = false,
     val freezeOnExit: Boolean = false,
+    /** When this profile becomes active, freeze the current freeze-profile candidates. */
+    val autoFreezeSweep: Boolean = false,
     val freezeSweepPackages: Set<String> = emptySet(),
     val torOverride: Boolean? = null,
     val vpnOverride: Boolean? = null,

@@ -1,0 +1,1 @@
+Fix ContextProfile autoFreezeSweep so release APKs compile. Fit diary and Tailscale Network manager included.
