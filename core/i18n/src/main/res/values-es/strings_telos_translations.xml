@@ -1293,4 +1293,10 @@
     <string name="fit_dozen_grains">Granos integrales</string>
     <string name="fit_dozen_beverages">Bebidas</string>
     <string name="fit_dozen_exercise">Ejercicio</string>
+    <string name="media_pause_screen_off_category">Pausar al apagar la pantalla</string>
+    <string name="media_pause_screen_off_summary">Pausa al apagar la pantalla y reanuda al desbloquear.</string>
+    <string name="media_pause_screen_off_video">Vídeo</string>
+    <string name="media_pause_screen_off_stremio">Stremio</string>
+    <string name="media_pause_screen_off_youtube">YouTube</string>
+    <string name="media_pause_screen_off_youtube_summary">Desactivado por defecto. YouTube Music no se pausa al apagar la pantalla.</string>
 </resources>

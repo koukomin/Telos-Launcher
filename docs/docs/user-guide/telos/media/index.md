@@ -18,6 +18,8 @@ use the full-screen player). It shows the title and artist (music), the station 
 channel (TV), artwork and playback controls. Tapping it opens the matching player. Vertical swipe
 on the video and TV players: left half brightness, right half volume, with on-screen level bars.
 
+**Pause when the screen turns off** (Telos Media settings): Video and Stremio pause on screen off and resume after you unlock, on by default. YouTube video is off by default. YouTube Music is never paused for screen off.
+
 The home-screen music area also recognizes built-in Telos playback, using the same notification
 access and display settings as external players. Explicit player exclusions still apply. Playing
 sessions take priority over newer paused notifications, and Music/Radio session taps open the

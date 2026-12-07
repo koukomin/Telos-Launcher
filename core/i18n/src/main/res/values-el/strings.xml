@@ -1812,6 +1812,12 @@
     <string name="preference_lock_launcher">Lock launcher</string>
     <string name="preference_lock_launcher_summary">Require authentication to view the home screen after leaving it. Uses the device credential, not a separate PIN. If you get locked out, use system Settings → Apps → %1$s → the gear icon to open this launcher\'s settings directly and turn it back off.</string>
     <string name="preference_media_integration">Έλεγχος πολυμέσων</string>
+    <string name="media_pause_screen_off_category">Παύση όταν σβήνει η οθόνη</string>
+    <string name="media_pause_screen_off_summary">Παύει την αναπαραγωγή όταν σβήνει η οθόνη και συνεχίζει αφού ξεκλειδώσεις τη συσκευή.</string>
+    <string name="media_pause_screen_off_video">Βίντεο</string>
+    <string name="media_pause_screen_off_stremio">Stremio</string>
+    <string name="media_pause_screen_off_youtube">YouTube</string>
+    <string name="media_pause_screen_off_youtube_summary">Ανενεργό από προεπιλογή. Το YouTube Music δεν παύει όταν σβήνει η οθόνη.</string>
     <string name="preference_restore_default">Επαναφορά προεπιλογής</string>
     <string name="preference_screen_homescreen_summary">Ρολόι, γραμμή αναζήτησης, ταπετσαρία, γραμμές συστήματος</string>
     <string name="preference_screen_tags">Tags</string>

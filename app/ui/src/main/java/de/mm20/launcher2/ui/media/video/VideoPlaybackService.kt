@@ -15,6 +15,7 @@ import androidx.media3.session.MediaSessionService
  */
 open class VideoPlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var screenOff: android.content.BroadcastReceiver? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -26,6 +27,15 @@ open class VideoPlaybackService : MediaSessionService() {
         )
         VideoSession.service = this
         VideoSession.player?.let { open(it, VideoSession.source) }
+        screenOff = de.mm20.launcher2.comms.media.ScreenOffPlayback.install(
+            this,
+            { session?.player },
+            {
+                if (VideoSession.source == HeadsetPlayback.Source.Stremio)
+                    de.mm20.launcher2.comms.media.video.VideoPrefs.SCREEN_STREMIO
+                else de.mm20.launcher2.comms.media.video.VideoPrefs.SCREEN_VIDEO
+            },
+        )
     }
 
     internal fun open(player: Player, source: HeadsetPlayback.Source) {
@@ -63,6 +73,8 @@ open class VideoPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         if (VideoSession.service === this) VideoSession.service = null
+        de.mm20.launcher2.comms.media.ScreenOffPlayback.uninstall(this, screenOff)
+        screenOff = null
         close()
         super.onDestroy()
     }

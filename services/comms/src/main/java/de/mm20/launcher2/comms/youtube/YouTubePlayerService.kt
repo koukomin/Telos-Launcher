@@ -35,6 +35,7 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
     private var session: MediaSession? = null
     private val handler = Handler(Looper.getMainLooper())
     private val idleStop = Runnable { if (session?.player?.playWhenReady != true) pauseAllPlayersAndStopSelf() }
+    private var screenOff: android.content.BroadcastReceiver? = null
     override fun onCreate() {
         super.onCreate()
         setMediaNotificationProvider(androidx.media3.session.DefaultMediaNotificationProvider.Builder(this)
@@ -120,11 +121,21 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
             }
         }
         handler.postDelayed(idleStop, 5 * 60 * 1000L)
+        screenOff = de.mm20.launcher2.comms.media.ScreenOffPlayback.install(
+            this,
+            { session?.player },
+            {
+                val audio = session?.player?.currentMediaItem?.mediaMetadata?.extras?.getBoolean("audioOnly") == true
+                if (audio) "" else de.mm20.launcher2.comms.media.video.VideoPrefs.SCREEN_YOUTUBE
+            },
+        )
     }
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
     override fun onDestroy() {
         session?.let(de.mm20.launcher2.comms.media.HeadsetPlayback::unregister)
         playbackScope.cancel()
+        de.mm20.launcher2.comms.media.ScreenOffPlayback.uninstall(this, screenOff)
+        screenOff = null
         handler.removeCallbacksAndMessages(null)
         runCatching { scrobbler?.release() }
         scrobbler = null

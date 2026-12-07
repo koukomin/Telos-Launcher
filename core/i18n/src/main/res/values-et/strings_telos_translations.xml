@@ -1885,4 +1885,10 @@
     <string name="fit_dozen_grains">Volkoren</string>
     <string name="fit_dozen_beverages">Dranken</string>
     <string name="fit_dozen_exercise">Beweging</string>
+    <string name="media_pause_screen_off_category">Pause when the screen turns off</string>
+    <string name="media_pause_screen_off_summary">Pauses playback when the screen turns off and resumes after you unlock the device.</string>
+    <string name="media_pause_screen_off_video">Video</string>
+    <string name="media_pause_screen_off_stremio">Stremio</string>
+    <string name="media_pause_screen_off_youtube">YouTube</string>
+    <string name="media_pause_screen_off_youtube_summary">Off by default. YouTube Music is never paused for screen off.</string>
 </resources>
