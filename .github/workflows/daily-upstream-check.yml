@@ -30,4 +30,6 @@ jobs:
 
       - name: Check Tor and Arti releases
         if: always()
-        run: python3 tools/upstream/check-tor.py
+        run: |
+          python3 -m unittest discover -s tools/validation -p test_tor_upstream.py
+          python3 tools/upstream/check-tor.py
