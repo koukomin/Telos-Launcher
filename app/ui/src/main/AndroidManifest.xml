@@ -414,6 +414,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:scheme="http" />
+                <!-- Android ignores path constraints when an intent filter has no host. -->
+                <data android:host="*" />
                 <data android:pathPattern=".*manifest.json" />
                 <data android:pathSuffix="manifest.json" />
             </intent-filter>
