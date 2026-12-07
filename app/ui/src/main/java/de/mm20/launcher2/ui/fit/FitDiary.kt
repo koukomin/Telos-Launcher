@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.roundToInt
 
 data class LoggedMeal(
     val id: String = UUID.randomUUID().toString(),
@@ -324,6 +325,6 @@ object FitDiary {
             "swim" -> 8.0f
             else -> 3.8f
         }
-        return (met * 3.5f * 70f / 200f * minutes).toInt().coerceAtLeast(1)
+        return (met * 3.5f * 70f / 200f * minutes).roundToInt().coerceAtLeast(1)
     }
 }
