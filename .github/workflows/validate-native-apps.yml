@@ -78,6 +78,21 @@ jobs:
         with:
           cache-provider: basic
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Fetch pinned OCR test assets on the runner
+        run: |
+          fixtures=app/ui/src/androidTest/assets/camera-ocr-fixtures
+          mkdir -p "$fixtures"
+          fetch() {
+            curl --fail --silent --show-error --retry 3 --connect-timeout 15 --max-time 60 --proto '=https' "$1" -o "$2"
+            test "$(git hash-object --no-filters "$2")" = "$3"
+          }
+          data=https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
+          configs=https://raw.githubusercontent.com/tesseract-ocr/tessconfigs/3decf1c8252ba6dbeef0bf908f4b0aab7f18d113
+          fetch "$data/eng.traineddata" "$fixtures/eng.traineddata" bbef4675053b5b468cdb477053e28b1c698ba08e
+          fetch "$data/ell.traineddata" "$fixtures/ell.traineddata" ed98ae1a88d84414da316e6eeab3232f2c68639b
+          fetch "$configs/pdf.ttf" "$fixtures/pdf.ttf" d1472b20ef1aebbf5e11573867e9ac13873681b9
+          curl --fail --silent --show-error --retry 3 --connect-timeout 15 --max-time 60 --proto '=https' "$data/LICENSE" -o "$fixtures/TESSDATA_LICENSE"
+          curl --fail --silent --show-error --retry 3 --connect-timeout 15 --max-time 60 --proto '=https' "$configs/LICENSE" -o "$fixtures/TESSCONFIGS_LICENSE"
       - name: Build shared UI instrumented tests
         run: ./gradlew :app:ui:assembleDefaultDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx7g --stacktrace
       - name: Enable KVM

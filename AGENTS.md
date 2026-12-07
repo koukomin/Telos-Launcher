@@ -120,6 +120,7 @@ Do NOT append class-level bugfixes or narrow implementation notes to `AGENTS.md`
 - **Tier 1 (Class or logic invariant):** Add a unit test + concise `// INVARIANT:` KDoc in the Kotlin source file above the relevant class or function.
 - **Tier 2 (Subsystem or OEM quirk):** Record in `.artifacts/SUBSYSTEM_INVARIANTS.md` (or `docs/docs/developer-guide/`) and link in `.artifacts/CONTEXT_MAP.json`.
 - **Tier 3 (Repo-wide build, CI, architecture, or release failure):** Record in `AGENTS.md`.
+  - Native UI CI runs library tests inside the instrumentation APK. Tests needing the separately installed launcher belong to the dedicated Aether device workflow, which requires their JUnit results without skips. Fetch pinned OCR assets on the CI runner and keep them in the test APK only; the emulator's DNS is not part of OCR validation.
 
 ## Open leftover work
 

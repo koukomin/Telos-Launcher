@@ -677,12 +677,10 @@ internal fun StremioBrowseControls(
             Box(Modifier.weight(1f)) {
                 CyberTechStremioTabStrip(selectedTab = tab, onTabSelected = onTab)
             }
-            if (tab == 0) {
-                val isSearchActive = searchExpanded || query.isNotBlank()
-                val accent = TelosCyber.NeonCyan
+            if (tab == 0 && !searchExpanded && query.isBlank()) {
                 val shape = RoundedCornerShape(12.dp)
-                val borderColor = if (isSearchActive) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                val containerColor = if (isSearchActive) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
+                val borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                val containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
 
                 Box(
                     modifier = Modifier
@@ -692,21 +690,17 @@ internal fun StremioBrowseControls(
                         .telosTechCard(
                             borderColor = borderColor,
                             shape = shape,
-                            borderWidth = if (isSearchActive) 2.dp else 1.dp,
-                            alpha = if (isSearchActive) 0.9f else 0.4f,
+                            borderWidth = 1.dp,
+                            alpha = 0.4f,
                         )
-                        .clickable {
-                            val next = !searchExpanded
-                            onSearchExpanded(next)
-                            if (!next) onQuery("")
-                        }
+                        .clickable { onSearchExpanded(true) }
                         .padding(8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(if (isSearchActive) BaseR.drawable.close_24px else BaseR.drawable.search_24px),
-                        contentDescription = stringResource(I18nR.string.au22_stremio_search_hint),
-                        tint = if (isSearchActive) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        painter = painterResource(BaseR.drawable.search_24px),
+                        contentDescription = stringResource(I18nR.string.hc_search),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                 }
