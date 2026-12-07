@@ -122,6 +122,25 @@ object VideoPrefs {
 
     fun setPipOnLeave(context: Context, app: String, on: Boolean) = write(context) { put("pipOnLeave_$app", on) }
 
+    const val SCREEN_VIDEO = "video"
+    const val SCREEN_STREMIO = "stremio"
+    const val SCREEN_YOUTUBE = "youtube"
+
+    /**
+     * Pause when the screen turns off; resume after unlock.
+     * Video and Stremio default on; YouTube default off.
+     */
+    fun pauseOnScreenOff(context: Context, app: String): Boolean {
+        if (app.isBlank()) return false
+        val key = "pauseOnScreenOff_$app"
+        val j = read(context)
+        if (j.has(key)) return j.optBoolean(key)
+        return app != SCREEN_YOUTUBE
+    }
+
+    fun setPauseOnScreenOff(context: Context, app: String, on: Boolean) =
+        write(context) { put("pauseOnScreenOff_$app", on) }
+
     // --- network sources of the library ---
     fun networkSources(context: Context): List<String> {
         val array = read(context).optJSONArray("netSources") ?: return emptyList()

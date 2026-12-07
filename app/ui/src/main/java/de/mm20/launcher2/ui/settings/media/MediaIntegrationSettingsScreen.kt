@@ -11,6 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -30,7 +33,9 @@ import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.component.preferences.CheckboxPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
+import de.mm20.launcher2.comms.media.video.VideoPrefs
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
 import de.mm20.launcher2.ui.component.preferences.VirtualAppTabLockPreference
 import kotlinx.serialization.Serializable
@@ -104,6 +109,46 @@ fun MediaIntegrationSettingsScreen() {
                             .padding(16.dp)
                     )
                 }
+            }
+        }
+        item {
+            PreferenceCategory(title = stringResource(I18nR.string.media_pause_screen_off_category)) {
+                var videoPause by remember {
+                    mutableStateOf(VideoPrefs.pauseOnScreenOff(context, VideoPrefs.SCREEN_VIDEO))
+                }
+                var stremioPause by remember {
+                    mutableStateOf(VideoPrefs.pauseOnScreenOff(context, VideoPrefs.SCREEN_STREMIO))
+                }
+                var youtubePause by remember {
+                    mutableStateOf(VideoPrefs.pauseOnScreenOff(context, VideoPrefs.SCREEN_YOUTUBE))
+                }
+                SwitchPreference(
+                    title = stringResource(I18nR.string.media_pause_screen_off_video),
+                    summary = stringResource(I18nR.string.media_pause_screen_off_summary),
+                    value = videoPause,
+                    onValueChanged = {
+                        videoPause = it
+                        VideoPrefs.setPauseOnScreenOff(context, VideoPrefs.SCREEN_VIDEO, it)
+                    },
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.media_pause_screen_off_stremio),
+                    summary = stringResource(I18nR.string.media_pause_screen_off_summary),
+                    value = stremioPause,
+                    onValueChanged = {
+                        stremioPause = it
+                        VideoPrefs.setPauseOnScreenOff(context, VideoPrefs.SCREEN_STREMIO, it)
+                    },
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.media_pause_screen_off_youtube),
+                    summary = stringResource(I18nR.string.media_pause_screen_off_youtube_summary),
+                    value = youtubePause,
+                    onValueChanged = {
+                        youtubePause = it
+                        VideoPrefs.setPauseOnScreenOff(context, VideoPrefs.SCREEN_YOUTUBE, it)
+                    },
+                )
             }
         }
         item {

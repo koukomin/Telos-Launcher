@@ -65,6 +65,27 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
                             )
                         )
                     }
+                    var pauseScreenOff by remember {
+                        mutableStateOf(
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.pauseOnScreenOff(
+                                context,
+                                de.mm20.launcher2.comms.media.video.VideoPrefs.SCREEN_STREMIO,
+                            )
+                        )
+                    }
+                    SwitchPreference(
+                        title = stringResource(I18nR.string.media_pause_screen_off_stremio),
+                        summary = stringResource(I18nR.string.media_pause_screen_off_summary),
+                        value = pauseScreenOff,
+                        onValueChanged = {
+                            pauseScreenOff = it
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.setPauseOnScreenOff(
+                                context,
+                                de.mm20.launcher2.comms.media.video.VideoPrefs.SCREEN_STREMIO,
+                                it,
+                            )
+                        },
+                    )
                     SwitchPreference(
                         title = stringResource(I18nR.string.au_media_pip_on_leave),
                         summary = stringResource(I18nR.string.au_media_pip_on_leave_summary),

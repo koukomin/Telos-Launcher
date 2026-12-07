@@ -1125,6 +1125,12 @@
     <string name="preference_screen_icons_summary">Grid size, icons, badges</string>
     <string name="preference_weather_integration">Weather</string>
     <string name="preference_media_integration">Media control</string>
+    <string name="media_pause_screen_off_category">Pause when the screen turns off</string>
+    <string name="media_pause_screen_off_summary">Pauses playback when the screen turns off and resumes after you unlock the device.</string>
+    <string name="media_pause_screen_off_video">Video</string>
+    <string name="media_pause_screen_off_stremio">Stremio</string>
+    <string name="media_pause_screen_off_youtube">YouTube</string>
+    <string name="media_pause_screen_off_youtube_summary">Off by default. YouTube Music is never paused for screen off.</string>
     <string name="preference_tasks_integration">Tasks</string>
     
     <string name="preference_tasks_integration_description">Tasks is a free and open source to-do list and reminders app. If installed, %1$s can display and search your tasks from the Tasks app.</string>

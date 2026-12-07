@@ -265,6 +265,28 @@ internal fun PlaybackMenu(
                         onCheckedChange = onPrivateMode
                     )
                 }
+                var pauseScreenOff by remember {
+                    mutableStateOf(
+                        de.mm20.launcher2.comms.media.video.VideoPrefs.pauseOnScreenOff(
+                            context,
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.SCREEN_VIDEO,
+                        )
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(stringResource(I18nR.string.media_pause_screen_off_video), modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = pauseScreenOff,
+                        onCheckedChange = {
+                            pauseScreenOff = it
+                            de.mm20.launcher2.comms.media.video.VideoPrefs.setPauseOnScreenOff(
+                                context,
+                                de.mm20.launcher2.comms.media.video.VideoPrefs.SCREEN_VIDEO,
+                                it,
+                            )
+                        },
+                    )
+                }
                 var pipOnLeave by remember {
                     mutableStateOf(
                         de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(

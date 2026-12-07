@@ -1299,4 +1299,10 @@
     <string name="fit_dozen_grains">Céréales complètes</string>
     <string name="fit_dozen_beverages">Boissons</string>
     <string name="fit_dozen_exercise">Exercice</string>
+    <string name="media_pause_screen_off_category">Pause à l’extinction de l’écran</string>
+    <string name="media_pause_screen_off_summary">Met en pause à l’extinction et reprend après le déverrouillage.</string>
+    <string name="media_pause_screen_off_video">Vidéo</string>
+    <string name="media_pause_screen_off_stremio">Stremio</string>
+    <string name="media_pause_screen_off_youtube">YouTube</string>
+    <string name="media_pause_screen_off_youtube_summary">Désactivé par défaut. YouTube Music n’est jamais mis en pause à l’extinction.</string>
 </resources>

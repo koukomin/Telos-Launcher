@@ -1466,4 +1466,10 @@
     <string name="fit_dozen_grains">Vollkorn</string>
     <string name="fit_dozen_beverages">Getränke</string>
     <string name="fit_dozen_exercise">Bewegung</string>
+    <string name="media_pause_screen_off_category">Bei Bildschirm aus pausieren</string>
+    <string name="media_pause_screen_off_summary">Pausiert, wenn der Bildschirm ausgeht, und setzt nach dem Entsperren fort.</string>
+    <string name="media_pause_screen_off_video">Video</string>
+    <string name="media_pause_screen_off_stremio">Stremio</string>
+    <string name="media_pause_screen_off_youtube">YouTube</string>
+    <string name="media_pause_screen_off_youtube_summary">Standard aus. YouTube Music wird bei Bildschirm aus nicht pausiert.</string>
 </resources>
