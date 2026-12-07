@@ -22,8 +22,9 @@ class TailscaleControllerTest {
             {"Self":{"DNSName":"phone.tail123.ts.net.","TailscaleIPs":["100.64.1.2"],"Online":true,"HostName":"phone","OS":"android"},
              "Peer":{"key1":{"HostName":"nas","DNSName":"nas.tail123.ts.net.","TailscaleIPs":["100.64.1.3"],"Online":true,"OS":"linux","ExitNode":true,"Tags":["tag:home"]}}}
         """.trimIndent()
-        val parsed = TailscaleController.parseStatusJson(json)!!
-        assertEquals("100.64.1.2", parsed.selfIp)
+        val parsed = TailscaleController.parseStatusJson(json)
+        assertTrue(parsed != null)
+        assertEquals("100.64.1.2", parsed!!.selfIp)
         assertEquals("phone.tail123.ts.net", parsed.selfDns)
         assertEquals(1, parsed.peers.size)
         assertEquals("nas", parsed.peers[0].name)

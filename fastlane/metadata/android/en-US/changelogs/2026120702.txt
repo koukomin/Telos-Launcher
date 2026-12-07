@@ -1,0 +1,1 @@
+Fix Tailscale status JSON parsing so release tests pass. Fit diary and Tailscale Network manager from 1.46.45.

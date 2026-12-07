@@ -73,7 +73,7 @@ class TailscaleController(private val context: Context) {
     fun openApp() {
         val launch = context.packageManager.getLaunchIntentForPackage(PKG) ?: Intent().setClassName(PKG, "$PKG.MainActivity")
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(launch) }
+        runCatching { context.startActivity(launch) }.onFailure { /* launched via CONNECT intents when possible */ }
     }
 
     fun copy(text: String) {
@@ -110,24 +110,23 @@ class TailscaleController(private val context: Context) {
         fun parseStatusJson(raw: String): ParsedStatus? = runCatching {
             val o = JSONObject(raw)
             val self = o.optJSONObject("Self") ?: o.optJSONObject("self")
-            val selfIps = jsonStringList(self?.optJSONArray("TailscaleIPs") ?: self?.optJSONArray("TailscaleIps"))
-            val selfDns = self?.optString("DNSName")?.trim('.')?.ifBlank { null }
+            val selfIps = jsonStringList(self?.opt("TailscaleIPs") ?: self?.opt("TailscaleIps"))
+            val selfDns = self?.optString("DNSName").orEmpty().trimEnd('.').ifBlank { null }
             val peers = mutableListOf<TailscalePeer>()
             val peerObj = o.optJSONObject("Peer") ?: o.optJSONObject("peer")
-            if (peerObj != null) {
-                val keys = peerObj.keys()
-                while (keys.hasNext()) {
-                    val p = peerObj.optJSONObject(keys.next()) ?: continue
-                    val ips = jsonStringList(p.optJSONArray("TailscaleIPs") ?: p.optJSONArray("TailscaleIps"))
-                    val tags = jsonStringList(p.optJSONArray("Tags"))
+            val names = peerObj?.names()
+            if (names != null) {
+                for (i in 0 until names.length()) {
+                    val p = peerObj.optJSONObject(names.optString(i)) ?: continue
+                    val dns = p.optString("DNSName").orEmpty()
                     peers += TailscalePeer(
-                        name = p.optString("HostName").ifBlank { p.optString("DNSName").substringBefore('.') },
-                        dnsName = p.optString("DNSName").trim('.'),
-                        ips = ips,
-                        online = p.optBoolean("Online", p.optBoolean("Active")),
+                        name = p.optString("HostName").ifBlank { dns.substringBefore('.') },
+                        dnsName = dns.trimEnd('.'),
+                        ips = jsonStringList(p.opt("TailscaleIPs") ?: p.opt("TailscaleIps")),
+                        online = p.optBoolean("Online") || p.optBoolean("Active"),
                         os = p.optString("OS"),
                         exitNode = p.optBoolean("ExitNode") || p.optBoolean("ExitNodeOption"),
-                        tags = tags,
+                        tags = jsonStringList(p.opt("Tags")),
                     )
                 }
             }
@@ -136,8 +135,8 @@ class TailscaleController(private val context: Context) {
 
         data class ParsedStatus(val selfIp: String?, val selfDns: String?, val peers: List<TailscalePeer>)
 
-        private fun jsonStringList(arr: org.json.JSONArray?): List<String> {
-            if (arr == null) return emptyList()
+        private fun jsonStringList(value: Any?): List<String> {
+            val arr = value as? org.json.JSONArray ?: return emptyList()
             return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
         }
     }
