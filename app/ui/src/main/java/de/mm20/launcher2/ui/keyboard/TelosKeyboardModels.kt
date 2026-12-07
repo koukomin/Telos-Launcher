@@ -60,4 +60,6 @@ object TelosKeyboardState {
     var translateSourceText by mutableStateOf("")
     var translateTargetText by mutableStateOf("")
     var isListeningVoice by mutableStateOf(false)
+    var voiceActiveLanguage by mutableStateOf("el")
+    var voicePartialText by mutableStateOf("")
 }

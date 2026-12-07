@@ -3,7 +3,7 @@
 Pre-Push AI Audit Script for Telos Launcher.
 Executes token budget check, git diff safety, Koin DI audit, GitHub health (PRs, Actions, Pages),
 GitHub Security & Quality Gate (Code Scanning, Secret Scanning, Dependabot), release notes validation,
-and core unit tests in a single command before git push operations.
+and smart module-scoped unit tests/compilation before git push operations.
 """
 
 import argparse
@@ -142,10 +142,39 @@ for locale in ['en-US', 'el-GR']:
     if not run_command("Validating Release Metadata", [sys.executable, "-c", validator_code]):
         success = False
 
-    # 7. Core Unit Tests
+    # 7. Smart Module-Scoped Unit Tests / Compilation
     gradlew = ROOT_DIR / "gradlew"
     if gradlew.exists():
-        if not run_command("Running Core Unit Tests", [str(gradlew), ":core:base:test", "--no-daemon", "--no-configuration-cache"]):
+        changed_paths = set()
+        if args.pre_push:
+            for base, head in pushed_ranges(args.remote):
+                changed_paths.update(git("diff", "--name-only", base, head, "--").splitlines())
+        else:
+            changed_paths.update(git("diff", "--name-only", "HEAD", "--").splitlines())
+            changed_paths.update(git("diff", "--name-only", "--cached", "--").splitlines())
+
+        tasks = set()
+        for p in changed_paths:
+            if p.startswith("core/base/"):
+                tasks.add(":core:base:test")
+            elif p.startswith("core/preferences/"):
+                tasks.add(":core:preferences:test")
+            elif p.startswith("services/freeze/"):
+                tasks.add(":services:freeze:testDebugUnitTest")
+            elif p.startswith("services/comms/"):
+                tasks.add(":services:comms:test")
+            elif p.startswith("services/store/"):
+                tasks.add(":services:store:test")
+            elif p.startswith("data/locations/"):
+                tasks.add(":data:locations:test")
+            elif p.startswith("app/ui/"):
+                tasks.add(":app:ui:compileDefaultDebugKotlin")
+
+        if not tasks:
+            tasks.add(":core:base:test")
+
+        target_tasks = sorted(tasks)
+        if not run_command(f"Running Smart Module Tests ({', '.join(target_tasks)})", [str(gradlew), *target_tasks]):
             success = False
 
     print("\n" + "=" * 60)

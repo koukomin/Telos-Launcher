@@ -83,6 +83,8 @@ class TelosKeyboardService :
     private val vault: KeepassKeyboardBridge by inject()
     private val appLock: AppLockManager by inject()
     private val otp: OtpDetector by inject()
+    private val offlineSttManager: OfflineSttModelManager by inject()
+    private val offlineSpeechEngine: OfflineSpeechEngine by inject()
     private var otpConnection: android.view.inputmethod.InputConnection? = null
     private var otpAvailable by mutableStateOf(false)
     private var otpJob: Job? = null
@@ -315,6 +317,7 @@ class TelosKeyboardService :
 
     override fun onFinishInputView(finishingInput: Boolean) {
         clearCredentialFocus()
+        stopVoiceTyping()
         super.onFinishInputView(finishingInput)
         if (mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
@@ -461,9 +464,61 @@ class TelosKeyboardService :
         }
     }
 
+    private var voiceJob: Job? = null
+
     private fun startVoiceTyping() {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            TelosKeyboardMicPermissionActivity.request(this)
+            return
+        }
+
+        if (TelosKeyboardState.isListeningVoice) {
+            stopVoiceTyping()
+            return
+        }
+
+        val langCode = if (TelosKeyboardState.currentLanguage == KeyboardLanguage.Greek) "el" else "en"
+        TelosKeyboardState.voiceActiveLanguage = langCode.uppercase()
+
+        if (offlineSttManager.isModelInstalled(langCode)) {
+            TelosKeyboardState.isListeningVoice = true
+            voiceJob?.cancel()
+            voiceJob = lifecycleScope.launch {
+                offlineSpeechEngine.results.collect { result ->
+                    when (result) {
+                        is SpeechRecognitionResult.Partial -> {
+                            TelosKeyboardState.voicePartialText = result.text
+                            currentInputConnection?.setComposingText(result.text, 1)
+                        }
+                        is SpeechRecognitionResult.Final -> {
+                            currentInputConnection?.commitText(result.text + " ", 1)
+                            TelosKeyboardState.voicePartialText = ""
+                            TelosKeyboardState.isListeningVoice = false
+                            stopVoiceTyping()
+                        }
+                        is SpeechRecognitionResult.Error -> {
+                            TelosKeyboardState.isListeningVoice = false
+                            TelosKeyboardState.voicePartialText = ""
+                            if (!TelosKeyboardState.privateMode) {
+                                android.widget.Toast.makeText(this@TelosKeyboardService, result.message, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                            stopVoiceTyping()
+                        }
+                    }
+                }
+            }
+            lifecycleScope.launch {
+                offlineSpeechEngine.startListening(langCode, TelosKeyboardState.privateMode, lifecycleScope)
+            }
+            return
+        }
+
+        // Fallback to system SpeechRecognizer if offline model is not installed yet
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            android.widget.Toast.makeText(this, "Speech recognition unavailable", android.widget.Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch {
+                offlineSttManager.downloadModel(langCode)
+            }
+            android.widget.Toast.makeText(this, "Downloading STT model for $langCode...", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         TelosKeyboardState.isListeningVoice = true
@@ -495,6 +550,16 @@ class TelosKeyboardService :
         }.onFailure {
             TelosKeyboardState.isListeningVoice = false
         }
+    }
+
+    private fun stopVoiceTyping() {
+        TelosKeyboardState.isListeningVoice = false
+        TelosKeyboardState.voicePartialText = ""
+        voiceJob?.cancel()
+        voiceJob = null
+        offlineSpeechEngine.stopListening()
+        speechRecognizer?.destroy()
+        speechRecognizer = null
     }
 
     private var speechRecognizer: SpeechRecognizer? = null
@@ -584,6 +649,8 @@ class TelosKeyboardService :
     }
 
     override fun onDestroy() {
+        stopVoiceTyping()
+        offlineSpeechEngine.release()
         composeView?.disposeComposition()
         composeView = null
         TelosKeyboardBuffer.clear()

@@ -53,6 +53,7 @@ import de.mm20.launcher2.devicepose.devicePoseModule
 import de.mm20.launcher2.feed.feedModule
 import de.mm20.launcher2.freeze.freezeModule
 import de.mm20.launcher2.appmanagement.appManagementModule
+import de.mm20.launcher2.ui.keyboard.keyboardModule
 import de.mm20.launcher2.comms.commsModule
 import de.mm20.launcher2.downloads.downloadsModule
 import de.mm20.launcher2.network.networkModule
@@ -149,7 +150,8 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
                     searchModule,
                     filesModule,
                     appManagementModule,
-                    i18nDataModule,
+                keyboardModule,
+                i18nDataModule,
                     databaseModule
                 )
             )
