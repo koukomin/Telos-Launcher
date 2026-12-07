@@ -106,21 +106,21 @@
     
 
     <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
-    <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
-    <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
-    <string name="net_ts_copy">Copy</string>
+    <string name="net_ts_hub">피어, 종료 노드, 연결</string>
+    <string name="net_ts_need_app">공식 Tailscale 앱을 설치하세요. Telos는 두 번째 Tailscale VPN을 실행하지 않습니다.</string>
+    <string name="net_ts_offline">Tailscale은 설치됐지만 100.x 주소가 아직 없습니다. 여기나 앱에서 연결하세요.</string>
+    <string name="net_ts_no_api">연결됨 (100.x). 피어 목록은 로컬 API가 필요합니다. 자세한 내용은 앱을 여세요.</string>
+    <string name="net_ts_running">Tailscale 켜짐</string>
+    <string name="net_ts_idle">Tailscale 대기</string>
+    <string name="net_ts_self_ip">이 노드 %1$s</string>
+    <string name="net_ts_connect">연결</string>
+    <string name="net_ts_disconnect">끊기</string>
+    <string name="net_ts_exit">종료 노드</string>
+    <string name="net_ts_open_app">Tailscale 열기</string>
+    <string name="net_ts_install">Tailscale 받기</string>
+    <string name="net_ts_online_only">온라인 피어만</string>
+    <string name="net_ts_hide_mullvad">Mullvad 태그 숨기기</string>
+    <string name="net_ts_peer_online">온라인</string>
+    <string name="net_ts_peer_exit">종료</string>
+    <string name="net_ts_copy">복사</string>
 </resources>

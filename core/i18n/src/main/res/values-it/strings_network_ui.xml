@@ -106,21 +106,21 @@
     
 
     <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
-    <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
+    <string name="net_ts_hub">Peer, nodo di uscita, connessione</string>
+    <string name="net_ts_need_app">Installa l’app ufficiale Tailscale. Telos non avvia un secondo VPN Tailscale.</string>
+    <string name="net_ts_offline">Tailscale è installato ma non c’è ancora un indirizzo 100.x. Connetti qui o nell’app.</string>
+    <string name="net_ts_no_api">Connesso (100.x). L’elenco peer richiede l’API locale; apri l’app.</string>
+    <string name="net_ts_running">Tailscale attivo</string>
+    <string name="net_ts_idle">Tailscale inattivo</string>
+    <string name="net_ts_self_ip">Questo nodo %1$s</string>
+    <string name="net_ts_connect">Connetti</string>
+    <string name="net_ts_disconnect">Disconnetti</string>
+    <string name="net_ts_exit">Nodo di uscita</string>
+    <string name="net_ts_open_app">Apri Tailscale</string>
+    <string name="net_ts_install">Ottieni Tailscale</string>
+    <string name="net_ts_online_only">Solo peer online</string>
+    <string name="net_ts_hide_mullvad">Nascondi tag Mullvad</string>
     <string name="net_ts_peer_online">Online</string>
-    <string name="net_ts_peer_exit">Exit</string>
-    <string name="net_ts_copy">Copy</string>
+    <string name="net_ts_peer_exit">Uscita</string>
+    <string name="net_ts_copy">Copia</string>
 </resources>

@@ -106,21 +106,21 @@
     
 
     <string name="net_ts_title">Tailscale</string>
-    <string name="net_ts_hub">Peers, exit node, connect</string>
-    <string name="net_ts_need_app">Install the official Tailscale app to manage your tailnet. Telos does not run a second Tailscale VPN.</string>
-    <string name="net_ts_offline">Tailscale is installed but no 100.x address yet. Connect from here or in the Tailscale app.</string>
-    <string name="net_ts_no_api">Connected (100.x). Peer list needs the Tailscale local API; use Open app for full details.</string>
-    <string name="net_ts_running">Tailscale is up</string>
-    <string name="net_ts_idle">Tailscale idle</string>
-    <string name="net_ts_self_ip">This node %1$s</string>
-    <string name="net_ts_connect">Connect</string>
-    <string name="net_ts_disconnect">Disconnect</string>
-    <string name="net_ts_exit">Exit node</string>
-    <string name="net_ts_open_app">Open Tailscale</string>
-    <string name="net_ts_install">Get Tailscale</string>
-    <string name="net_ts_online_only">Online peers only</string>
-    <string name="net_ts_hide_mullvad">Hide Mullvad tags</string>
+    <string name="net_ts_hub">Peers, exit-node, verbinden</string>
+    <string name="net_ts_need_app">Installeer de officiële Tailscale-app. Telos start geen tweede Tailscale-VPN.</string>
+    <string name="net_ts_offline">Tailscale is geïnstalleerd maar er is nog geen 100.x-adres. Verbind hier of in de app.</string>
+    <string name="net_ts_no_api">Verbonden (100.x). De peerlijst heeft de lokale API nodig; open de app.</string>
+    <string name="net_ts_running">Tailscale actief</string>
+    <string name="net_ts_idle">Tailscale inactief</string>
+    <string name="net_ts_self_ip">Dit knooppunt %1$s</string>
+    <string name="net_ts_connect">Verbinden</string>
+    <string name="net_ts_disconnect">Verbreken</string>
+    <string name="net_ts_exit">Exit-node</string>
+    <string name="net_ts_open_app">Tailscale openen</string>
+    <string name="net_ts_install">Tailscale ophalen</string>
+    <string name="net_ts_online_only">Alleen online peers</string>
+    <string name="net_ts_hide_mullvad">Mullvad-tags verbergen</string>
     <string name="net_ts_peer_online">Online</string>
     <string name="net_ts_peer_exit">Exit</string>
-    <string name="net_ts_copy">Copy</string>
+    <string name="net_ts_copy">Kopiëren</string>
 </resources>
