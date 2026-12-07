@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.keyboard
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -151,6 +153,110 @@ fun TelosKeyboardSettingsScreen() {
                         vaultSuggestions = it
                     },
                 )
+            }
+
+            TelosCyberSectionLabel(
+                "Offline Voice Typing & Models",
+                accent = TelosCyber.NeonCyan,
+            )
+
+            val sttManager = org.koin.compose.koinInject<OfflineSttModelManager>()
+            val modelStates by sttManager.modelStates.collectAsStateWithLifecycle(emptyMap())
+            var searchQuery by remember { mutableStateOf("") }
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .telosTechSurface(
+                        borderColor = TelosCyber.NeonCyan,
+                        shape = RoundedCornerShape(18.dp),
+                    )
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "100% On-Device Offline Speech-to-Text",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Download lightweight language models for offline dictation with zero base-APK size bloat and full F-Droid privacy.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                androidx.compose.material3.OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    label = { Text("Search 35+ Supported Languages") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                val filteredLangs = remember(searchQuery) {
+                    OfflineSttModelManager.SUPPORTED_LANGUAGES.filter { lang ->
+                        val info = OfflineSttModelManager.getModelInfo(lang)
+                        info.name.contains(searchQuery, ignoreCase = true) || lang.contains(searchQuery, ignoreCase = true)
+                    }
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    filteredLangs.take(12).forEach { langCode ->
+                        val info = OfflineSttModelManager.getModelInfo(langCode)
+                        val isInstalled = remember(modelStates[langCode]) { sttManager.isModelInstalled(langCode) }
+                        val currentState = modelStates[langCode]
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${info.name} (${langCode.uppercase()})",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = when {
+                                        isInstalled -> "Status: Ready (Installed)"
+                                        currentState?.status == SttModelStatus.Downloading -> "Downloading: %.0f%%".format(currentState.progress * 100f)
+                                        currentState?.status == SttModelStatus.Verifying -> "Verifying model integrity..."
+                                        currentState?.status == SttModelStatus.Error -> "Error: ${currentState.error}"
+                                        else -> "Size: ~40 MB"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isInstalled) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            if (isInstalled) {
+                                androidx.compose.material3.OutlinedButton(
+                                    onClick = { sttManager.deleteModel(langCode) }
+                                ) {
+                                    Text("Delete", color = TelosCyber.NeonMagenta)
+                                }
+                            } else {
+                                Button(
+                                    enabled = currentState?.status != SttModelStatus.Downloading,
+                                    onClick = {
+                                        scope.launch {
+                                            sttManager.downloadModel(langCode)
+                                        }
+                                    }
+                                ) {
+                                    Text(if (currentState?.status == SttModelStatus.Downloading) "Downloading..." else "Download")
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             TelosCyberSectionLabel(

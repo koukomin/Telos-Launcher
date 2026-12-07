@@ -423,6 +423,11 @@
 
         <!-- One document task per virtual app; Settings keeps its own normal task. -->
         <activity
+            android:name=".keyboard.TelosKeyboardMicPermissionActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
             android:name=".settings.TelosAppActivity"
             android:icon="@mipmap/ic_launcher"
             android:exported="false"

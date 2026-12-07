@@ -2,6 +2,8 @@
 
 package de.mm20.launcher2.ui.keyboard
 
+import de.mm20.launcher2.ui.component.TelosCyber
+
 import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -261,6 +263,61 @@ private fun GboardToolbar(
 ) {
     val state = TelosKeyboardState
     val primaryColor = TelosKeyboardAppearance.accent
+
+    if (state.isListeningVoice) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                // Cyber Voice Badge
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = TelosCyber.NeonCyan.copy(alpha = 0.2f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan)
+                ) {
+                    Text(
+                        text = "🎙️ STT · ${state.voiceActiveLanguage.uppercase()}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TelosCyber.NeonCyan,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Text(
+                    text = state.voicePartialText.ifBlank { "Listening..." },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (state.voicePartialText.isNotBlank()) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+
+            IconButton(
+                onClick = {
+                    onVibrate()
+                    onStartVoiceTyping()
+                }
+            ) {
+                Icon(
+                    painterResource(BaseR.drawable.close_24px),
+                    contentDescription = "Stop Voice Typing",
+                    tint = TelosCyber.NeonMagenta,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        return
+    }
 
     Row(
         modifier = Modifier

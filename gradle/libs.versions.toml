@@ -72,6 +72,8 @@ espressoCore = "3.7.0"
 
 osmOpeningHours = "0.4.0"
 
+vosk = "0.3.47"
+jna = "5.13.0"
 shizuku = "13.1.5"
 hidden-refine = "4.4.0"
 dhizuku = "2.8.0"
@@ -226,6 +228,8 @@ osmopeninghours = { group = "de.westnordost", name = "osm-opening-hours", versio
 
 smartspacer = { group = "com.kieronquinn.smartspacer", name = "sdk-client", version = "1.2" }
 
+vosk-android = { group = "com.alphacephei", name = "vosk-android", version.ref = "vosk" }
+jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 shizuku-aidl = { group = "dev.rikka.shizuku", name = "aidl", version.ref = "shizuku" }

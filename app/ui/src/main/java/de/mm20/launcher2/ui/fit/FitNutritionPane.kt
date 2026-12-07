@@ -442,7 +442,6 @@ private fun DiaryRow(title: String, subtitle: String, trailing: String, accent: 
 }
 
 @Composable
-@Composable
 private fun dozenLabel(id: String): String = stringResource(
     when (id) {
         "beans" -> I18nR.string.fit_dozen_beans
@@ -593,7 +592,6 @@ private fun CatalogSearchDialog(
                                         )
                                     FitDiary.saveLibrary(context, FitDiary.loadLibrary(context) + meal)
                                     onSelect(meal)
-                                }
                                 },
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,

@@ -94,6 +94,8 @@ android {
 
 
 dependencies {
+    implementation(libs.vosk.android)
+    implementation("net.java.dev.jna:jna:5.13.0@aar")
     implementation("com.telos.amethyst:amethyst:" + providers.gradleProperty("telosAmethystVersion").getOrElse("1.21.0"))
     implementation(project(":libs:appops-next"))
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
