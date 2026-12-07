@@ -148,6 +148,14 @@ class FitViewModel : ViewModel(), SensorEventListener {
         context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
     }
 
+    fun toggleFavorite(name: String, context: Context? = null) {
+        val lib = context?.let { FitDiary.loadLibrary(it) }.orEmpty().toMutableList()
+        val i = lib.indexOfFirst { it.name.equals(name, true) }
+        if (i >= 0) lib[i] = lib[i].copy(favorite = !lib[i].favorite)
+        else _loggedMeals.value.firstOrNull { it.name.equals(name, true) }?.let { lib += it.copy(favorite = true) }
+        context?.let { FitDiary.saveLibrary(it, lib) }
+    }
+
     fun addExercise(item: LoggedExercise, context: Context? = null) {
         _exercises.value = _exercises.value + item
         context?.let { FitDiary.saveExercises(it, _exercises.value) }

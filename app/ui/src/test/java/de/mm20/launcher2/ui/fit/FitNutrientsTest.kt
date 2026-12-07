@@ -34,4 +34,13 @@ class FitNutrientsTest {
         assertEquals(3, FitEnergy.streak(days, "2026-12-07"))
         assertEquals(0, FitEnergy.streak(days, "2026-12-08"))
     }
+
+    @Test
+    fun recentsAndFrequentPreferRepeats() {
+        val a = LoggedMeal(name = "Rice", calories = 130, protein = 2f, carbs = 28f, fat = 0f, category = "lunch")
+        val b = LoggedMeal(name = "Rice", calories = 130, protein = 2f, carbs = 28f, fat = 0f, category = "lunch")
+        val c = LoggedMeal(name = "Apple", calories = 50, protein = 0f, carbs = 12f, fat = 0f, category = "snack")
+        assertEquals("Apple", FitDiary.recents(listOf(a, b, c)).first().name)
+        assertEquals("Rice", FitDiary.frequent(listOf(a, b, c)).first().name)
+    }
 }

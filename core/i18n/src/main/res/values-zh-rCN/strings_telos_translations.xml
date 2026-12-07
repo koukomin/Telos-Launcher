@@ -1396,4 +1396,11 @@
     <string name="fit_water_undo">Undo sip</string>
     <string name="fit_suggest_calories">Suggest from profile</string>
     <string name="fit_use_kj">Show kilojoules</string>
+    <string name="fit_describe_meal">Describe meal</string>
+    <string name="fit_describe_hint">Type what you ate</string>
+    <string name="fit_describe_lookup">Look up</string>
+    <string name="fit_saved_meals">Recents and favorites</string>
+    <string name="fit_favorite">Favorite</string>
+    <string name="fit_what_if">Then %1$d left</string>
+    <string name="fit_body_fat">Body fat %</string>
 </resources>

@@ -135,5 +135,6 @@ data class BioEntry(
     val systolic: Int? = null,
     val diastolic: Int? = null,
     val ketones: Float? = null,
+    val bodyFat: Float? = null,
     val note: String = "",
 )

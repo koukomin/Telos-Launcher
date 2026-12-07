@@ -14,6 +14,7 @@ object FitEnergy {
         "sedentary" -> 1.2f
         "light" -> 1.375f
         "active" -> 1.725f
+        "very" -> 1.9f
         "extra" -> 1.9f
         else -> 1.55f
     }

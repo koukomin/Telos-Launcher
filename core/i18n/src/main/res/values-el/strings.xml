@@ -2060,6 +2060,13 @@
     <string name="fit_water_undo">Αναίρεση νερού</string>
     <string name="fit_suggest_calories">Πρόταση από προφίλ</string>
     <string name="fit_use_kj">Εμφάνιση κιλοτζάουλ</string>
+    <string name="fit_describe_meal">Περίγραψε το γεύμα</string>
+    <string name="fit_describe_hint">Γράψε τι έφαγες</string>
+    <string name="fit_describe_lookup">Αναζήτηση</string>
+    <string name="fit_saved_meals">Πρόσφατα και αγαπημένα</string>
+    <string name="fit_favorite">Αγαπημένο</string>
+    <string name="fit_what_if">Μετά μένουν %1$d</string>
+    <string name="fit_body_fat">Λίπος σώματος %</string>
     <string name="backup_group_fit">Δεδομένα Υγείας Telos Fit</string>
     <string name="backup_group_fit_summary">Βήματα, ύπνος, προπονήσεις και βιομετρικά δεδομένα</string>
     <string name="fit_dashboard">Επισκόπηση</string>

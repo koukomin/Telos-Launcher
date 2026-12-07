@@ -24,6 +24,7 @@ data class LoggedMeal(
     val dose: String = "",
     val day: String = FitDiary.today(),
     val micros: NutrientAmounts = NutrientAmounts(),
+    val favorite: Boolean = false,
 )
 
 data class LoggedExercise(
@@ -172,6 +173,15 @@ object FitDiary {
         return o.toString(2)
     }
 
+    fun recents(meals: List<LoggedMeal>, limit: Int = 8): List<LoggedMeal> =
+        meals.filter { !it.isSupplement }.asReversed().distinctBy { it.name.lowercase() }.take(limit)
+
+    fun frequent(meals: List<LoggedMeal>, limit: Int = 8): List<LoggedMeal> =
+        meals.filter { !it.isSupplement }.groupBy { it.name.lowercase() }
+            .values.sortedByDescending { it.size }.take(limit).map { it.last() }
+
+    fun favorites(library: List<LoggedMeal>): List<LoggedMeal> = library.filter { it.favorite }
+
     fun exportCsv(meals: List<LoggedMeal>): String {
         val sb = StringBuilder("day,name,category,grams,kcal,protein,carbs,fat\n")
         meals.forEach { m ->
@@ -191,7 +201,7 @@ object FitDiary {
                     .put("grams", m.grams).put("fiber", m.fiber.toDouble())
                     .put("sugars", m.sugars.toDouble()).put("salt", m.salt.toDouble())
                     .put("supplement", m.isSupplement).put("dose", m.dose).put("day", m.day)
-                    .put("micros", m.micros.toJson()),
+                    .put("micros", m.micros.toJson()).put("favorite", m.favorite),
             )
         }
         return array.toString()
@@ -217,6 +227,7 @@ object FitDiary {
                 dose = o.optString("dose"),
                 day = o.optString("day").ifBlank { today() },
                 micros = NutrientAmounts.fromJson(o.optJSONObject("micros")),
+                favorite = o.optBoolean("favorite"),
             )
         }
     }
@@ -231,6 +242,7 @@ object FitDiary {
                 systolic = o.optInt("sys").takeIf { it > 0 },
                 diastolic = o.optInt("dia").takeIf { it > 0 },
                 ketones = o.optDouble("ket").takeIf { it > 0 }?.toFloat(),
+                bodyFat = o.optDouble("bf").takeIf { it > 0 }?.toFloat(),
                 note = o.optString("note"),
             )
         }
@@ -243,7 +255,8 @@ object FitDiary {
                 JSONObject().put("day", b.day)
                     .put("glucose", b.glucose?.toDouble() ?: 0.0)
                     .put("sys", b.systolic ?: 0).put("dia", b.diastolic ?: 0)
-                    .put("ket", b.ketones?.toDouble() ?: 0.0).put("note", b.note),
+                    .put("ket", b.ketones?.toDouble() ?: 0.0)
+                    .put("bf", b.bodyFat?.toDouble() ?: 0.0).put("note", b.note),
             )
         }
         prefs(context).edit().putString("bios", array.toString()).apply()
