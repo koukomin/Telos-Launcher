@@ -8,10 +8,10 @@
     "qrcode": "^1.5.4",
     "sass": "^1.108.2",
     "vitepress": "^1.6.4",
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   },
   "dependencies": {
-    "material-symbols": "^0.49.0"
+    "material-symbols": "^0.50.0"
   },
   "overrides": {
     "vite": "6.4.5",
