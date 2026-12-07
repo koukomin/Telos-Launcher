@@ -8,7 +8,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -107,37 +111,38 @@ class TailscaleController(private val context: Context) {
             return a == 100 && b in 64..127
         }
 
-        fun parseStatusJson(raw: String): ParsedStatus? = runCatching {
-            val o = JSONObject(raw)
-            val self = o.optJSONObject("Self") ?: o.optJSONObject("self")
-            val selfIps = jsonStringList(self?.opt("TailscaleIPs") ?: self?.opt("TailscaleIps"))
-            val selfDns = self?.optString("DNSName").orEmpty().trimEnd('.').ifBlank { null }
+        fun parseStatusJson(raw: String): ParsedStatus? {
+            val o = Json.parseToJsonElement(raw.trim()).jsonObject
+            val self = o["Self"]?.jsonObject ?: o["self"]?.jsonObject
+            val selfIps = jsonStringList(self?.get("TailscaleIPs") ?: self?.get("TailscaleIps"))
+            val selfDns = self?.get("DNSName")?.jsonPrimitive?.content.orEmpty().trimEnd('.').ifBlank { null }
             val peers = mutableListOf<TailscalePeer>()
-            val peerObj = o.optJSONObject("Peer") ?: o.optJSONObject("peer")
-            val names = peerObj?.names()
-            if (names != null) {
-                for (i in 0 until names.length()) {
-                    val p = peerObj.optJSONObject(names.optString(i)) ?: continue
-                    val dns = p.optString("DNSName").orEmpty()
+            val peerObj = o["Peer"]?.jsonObject ?: o["peer"]?.jsonObject
+            if (peerObj != null) {
+                for ((_, el) in peerObj) {
+                    val p = el.jsonObject
+                    val dns = p["DNSName"]?.jsonPrimitive?.content.orEmpty()
                     peers += TailscalePeer(
-                        name = p.optString("HostName").ifBlank { dns.substringBefore('.') },
+                        name = p["HostName"]?.jsonPrimitive?.content.orEmpty().ifBlank { dns.substringBefore('.') },
                         dnsName = dns.trimEnd('.'),
-                        ips = jsonStringList(p.opt("TailscaleIPs") ?: p.opt("TailscaleIps")),
-                        online = p.optBoolean("Online") || p.optBoolean("Active"),
-                        os = p.optString("OS"),
-                        exitNode = p.optBoolean("ExitNode") || p.optBoolean("ExitNodeOption"),
-                        tags = jsonStringList(p.opt("Tags")),
+                        ips = jsonStringList(p["TailscaleIPs"] ?: p["TailscaleIps"]),
+                        online = p["Online"]?.jsonPrimitive?.booleanOrNull == true ||
+                            p["Active"]?.jsonPrimitive?.booleanOrNull == true,
+                        os = p["OS"]?.jsonPrimitive?.content.orEmpty(),
+                        exitNode = p["ExitNode"]?.jsonPrimitive?.booleanOrNull == true ||
+                            p["ExitNodeOption"]?.jsonPrimitive?.booleanOrNull == true,
+                        tags = jsonStringList(p["Tags"]),
                     )
                 }
             }
-            ParsedStatus(selfIps.firstOrNull(), selfDns, peers.sortedBy { it.name.lowercase() })
-        }.getOrNull()
+            return ParsedStatus(selfIps.firstOrNull(), selfDns, peers.sortedBy { it.name.lowercase() })
+        }
 
         data class ParsedStatus(val selfIp: String?, val selfDns: String?, val peers: List<TailscalePeer>)
 
-        private fun jsonStringList(value: Any?): List<String> {
-            val arr = value as? org.json.JSONArray ?: return emptyList()
-            return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
+        private fun jsonStringList(el: kotlinx.serialization.json.JsonElement?): List<String> {
+            val arr = el?.jsonArray ?: return emptyList()
+            return arr.mapNotNull { it.jsonPrimitive.content.takeIf { s -> s.isNotBlank() } }
         }
     }
 
