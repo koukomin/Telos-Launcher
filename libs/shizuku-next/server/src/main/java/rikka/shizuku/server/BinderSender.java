@@ -118,6 +118,7 @@ public class BinderSender {
             synchronized (UID_LIST) {
                 if (UID_LIST.contains(uid)) {
                     LOGGER.v("Uid %d already starts", uid);
+                    sendBinder(uid, -1);
                     return;
                 }
                 UID_LIST.add(uid);

@@ -285,17 +285,12 @@ object TelosShizukuHost {
                         version = -1,
                     )
                     CoroutineScope(TelosDispatchers.Disk).launch {
-                        val autoStart = runCatching {
-                            org.koin.core.context.GlobalContext.get()
-                                .get<de.mm20.launcher2.preferences.ui.UiSettings>().shizukuAutoStart.first()
-                        }.getOrDefault(false)
-                        if (autoStart) {
-                            start(app, StartMethod.Auto)
-                        }
+                        reattach(app)
                     }
                 }
                 Shizuku.addBinderReceivedListenerSticky {
                     Log.i(TAG, "Shizuku binder received")
+                    rememberBinder(app)
                     refresh(app)
                 }
             }
@@ -309,6 +304,7 @@ object TelosShizukuHost {
         val authorized = binder && runCatching {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(false)
+        if (binder) rememberBinder(app)
         _status.value = _status.value.copy(
             running = binder,
             authorized = authorized,
@@ -413,13 +409,58 @@ object TelosShizukuHost {
     suspend fun watchdogTick(context: Context, autostart: Boolean, method: StartMethod) {
         if (!autostart) return
         refresh(context)
-        if (!_status.value.running) start(context, method)
+        if (_status.value.running) {
+            rememberBinder(context)
+            return
+        }
+        val p = prefs(context)
+        val savedElapsed = p.getLong("binder_elapsed", 0L)
+        val savedVersion = p.getInt("server_version", 0)
+        val apkVersion = rikka.shizuku.ShizukuApiConstants.SERVER_VERSION
+        val nowElapsed = android.os.SystemClock.elapsedRealtime()
+        when {
+            TelosShizukuBinderLease.shouldReplaceServer(apkVersion, savedVersion) -> {
+                Log.i(TAG, "Shizuku server in this APK is newer ($apkVersion > $savedVersion); restarting")
+                start(context, method)
+            }
+            TelosShizukuBinderLease.rebooted(savedElapsed, nowElapsed) -> {
+                Log.i(TAG, "Device reboot since last Shizuku binder; starting server")
+                start(context, method)
+            }
+            savedElapsed == 0L && savedVersion == 0 -> {
+                Log.i(TAG, "Shizuku never started on this boot; starting")
+                start(context, method)
+            }
+            else -> {
+                Log.i(TAG, "Shizuku server likely still running; reattaching binder")
+                reattach(context)
+            }
+        }
     }
 
-    private suspend fun waitBinder(): Boolean {
-        repeat(40) {
+    private fun rememberBinder(context: Context) {
+        val version = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
+        if (version <= 0) return
+        prefs(context).edit()
+            .putLong("binder_elapsed", android.os.SystemClock.elapsedRealtime())
+            .putLong("binder_wall", System.currentTimeMillis())
+            .putInt("server_version", version)
+            .apply()
+    }
+
+    private suspend fun reattach(context: Context): Boolean {
+        val app = context.applicationContext
+        TelosShizukuBinderNudge.poke(app)
+        val ok = waitBinder(attempts = 20, delayMs = 250L)
+        refresh(app)
+        if (ok || _status.value.running) rememberBinder(app)
+        return ok || _status.value.running
+    }
+
+    private suspend fun waitBinder(attempts: Int = 40, delayMs: Long = 500L): Boolean {
+        repeat(attempts) {
             if (runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)) return true
-            delay(500)
+            delay(delayMs)
         }
         return false
     }
