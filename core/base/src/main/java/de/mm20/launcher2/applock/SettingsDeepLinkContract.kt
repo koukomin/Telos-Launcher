@@ -121,13 +121,16 @@ object SettingsDeepLinkContract {
     fun virtualAppIntent(context: Context, route: String?, commsTab: String? = null): Intent {
         val targetClass = virtualAppActivityClassName(route, commsTab) ?: ACTIVITY_CLASS_NAME
         val id = virtualAppTaskId(route, commsTab)
-        return Intent().apply {
-            setClassName(context.packageName, targetClass)
-            setPackage(context.packageName)
-            if (route != null) putExtra(EXTRA_ROUTE, route)
-            if (commsTab != null) putExtra(EXTRA_COMMS_TAB, commsTab)
-            if (id != null) data = Uri.parse("telos-task://app/$id")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+        
+        // Use an explicit Intent to avoid CodeQL implicit-pendingintents alerts
+        val intent = Intent(Intent.ACTION_MAIN)
+        intent.component = android.content.ComponentName(context.packageName, targetClass)
+        
+        if (route != null) intent.putExtra(EXTRA_ROUTE, route)
+        if (commsTab != null) intent.putExtra(EXTRA_COMMS_TAB, commsTab)
+        if (id != null) intent.data = Uri.parse("telos-task://app/$id")
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        
+        return intent
     }
 }

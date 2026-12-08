@@ -44,7 +44,7 @@ class DownloadNotifier(private val context: Context, private val settings: Downl
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
         context, 0,
         SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_DOWNLOADS),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        PendingIntent.FLAG_IMMUTABLE,
     )
 
     private fun explicitDownloadAction(action: String, uri: Uri, mime: String): Intent {

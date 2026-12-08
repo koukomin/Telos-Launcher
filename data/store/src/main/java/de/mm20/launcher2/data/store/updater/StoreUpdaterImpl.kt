@@ -190,7 +190,7 @@ class StoreUpdaterImpl(
         val open = PendingIntent.getActivity(
             context, 0,
             SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_STORE),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            PendingIntent.FLAG_IMMUTABLE,
         )
         val title = when {
             fresh.isNotEmpty() -> if (fresh.size == 1) "Update for ${fresh[0].displayName}" else "${fresh.size} app updates"
