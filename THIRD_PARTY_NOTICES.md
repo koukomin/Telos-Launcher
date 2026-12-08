@@ -46,6 +46,7 @@ based on" table in `readme.md`.
 | [RethinkDNS](https://github.com/celzero/rethink-app) | Apache-2.0 | Copyright (c) Celzero / The Rethink DNS Open Source Project (full notice below) |
 | [NetGuard](https://github.com/M66B/NetGuard) | GPL-3.0-only | Copyright © Marcel Bokhorst (M66B) / FairCode B.V. Feature ideas only for Telos Network; no NetGuard source was copied |
 | [ADNS](https://github.com/eyalm2000/adns) | MIT | Copyright (c) eyalm2000 and ADNS contributors. Feature ideas only for the native NextDNS editor and Android system Private DNS controls; no ADNS source was copied |
+| [Vosk Speech Recognition](https://github.com/alphacep/vosk-api) | Apache-2.0 | Copyright Alphacephei Inc. Used as Maven dependency `com.alphacephei:vosk-android` for 100% offline on-device voice typing in TelosKeyboardService. |
 | [FairEmail](https://github.com/M66B/FairEmail) | GPL-3.0 | Copyright © 2018–2026 Marcel Bokhorst. Feature ideas only for Ermis; no FairEmail source was copied |
 | [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) | GPL-3.0 | Copyright the SD Maid SE authors (d4rken). Feature ideas for Fill the bin (caches, leftovers, scheduler); no SD Maid source was copied |
 | [GAMA](https://github.com/palincat/gama) | see project | Copyright the GAMA authors (palincat). Feature idea for the Vulkan/OpenGL HWUI switch; no GAMA source was copied |

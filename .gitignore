@@ -314,6 +314,7 @@ CODEX.md
 
 .kotlin
 *.telos_backup
+translation-artifact/
 *.bak
 *.orig
 /patch_*.py

@@ -19,6 +19,16 @@ The IME keeps its own opaque input surface while using the launcher’s colors a
 
 Validation on the affected OnePlus/Android 17 device remains outstanding.
 
+## 100% Offline Voice Typing
+
+Telos Keyboard includes built-in 100% offline, on-device voice typing powered by lightweight downloadable speech-to-text models:
+
+- **Zero Base-APK Bloat:** Models are downloaded on demand into app storage (`stt_models/<langCode>/`) with SHA-256 integrity verification and atomic `.tmp` extraction.
+- **Privacy & F-Droid Compliance:** No Google Play Services or network connections are used during speech recognition. Inference runs 100% locally on device.
+- **Universal Language Support:** Supports all 35+ Telos Launcher languages. Auto-suggests downloading the model matching your active keyboard language upon tapping the microphone icon.
+- **Incognito & Private Mode Guard:** In incognito or private text fields, speech recognition runs strictly in RAM without writing audio buffers, transcripts, or learned words to disk.
+- **Cyber-Tech Voice HUD:** Displays live language badges (`EL`, `EN`, `DE`, etc.), real-time partial text composition, and a 1-tap stop/cancel button.
+
 ## KeePassTL credentials
 
 Open a KDBX file in KeePassTL once to give Telos Keyboard read access to that
