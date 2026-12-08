@@ -1,0 +1,1 @@
+- fix(media): eliminate duplicate overlay, keep sleek thin-line HUD & ensure Nova/VLC feature parity

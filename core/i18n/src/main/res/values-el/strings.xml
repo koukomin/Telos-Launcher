@@ -148,6 +148,9 @@
     <string name="preference_virtual_app_page_effects">Κινήσεις σελίδων στις εφαρμογές Telos</string>
     <string name="preference_virtual_app_page_effects_summary">Ολίσθηση και κλίμακα κατά την αλλαγή οθονών. Ανενεργό από προεπιλογή.</string>
     <string name="net_waveform_title">Κυματομορφή κίνησης δικτύου</string>
+    <string name="video_tap_to_unlock">Πατήστε για Ξεκλείδωμα</string>
+    <string name="video_stats_video">Βίντεο: %1$s</string>
+    <string name="video_stats_audio">Ήχος: %1$s (%2$d καν.)</string>
     <string name="net_waveform_rates">↓ %1$s  ·  ↑ %2$s</string>
     <string name="preference_theme">Θέμα</string>
     <string name="preference_theme_light">Φωτεινό</string>

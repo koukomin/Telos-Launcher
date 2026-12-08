@@ -234,13 +234,52 @@ private fun PlayerContent(
             )
             .setHandleAudioBecomingNoisy(true)
             .build().apply {
-            playbackRuntime?.first?.let { settings ->
-                trackSelectionParameters = trackSelectionParameters.buildUpon()
-                    .setPreferredAudioLanguages(*settings.audioLanguages.toTypedArray())
-                    .setPreferredTextLanguages(*settings.subtitleLanguages.toTypedArray())
-                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, settings.subtitleLanguages.isEmpty())
-                    .build()
+            val userLang = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.language
+                ?: java.util.Locale.getDefault().language
+            val prefSub = VideoPrefs.preferredSubtitleLanguage(context)
+            val prefAudio = VideoPrefs.preferredAudioLanguage(context)
+
+            val resolvedSubLang = if (prefSub == VideoPrefs.LANG_AUTO_USER) userLang else prefSub
+            val resolvedAudioLang = if (prefAudio == VideoPrefs.LANG_AUTO_USER) userLang else prefAudio
+
+            fun expandLangs(lang: String): Array<String> {
+                if (lang.length == 0 || lang == VideoPrefs.LANG_OFF) return emptyArray()
+                val base = lang.split("-")[0].lowercase()
+                return when (base) {
+                    "el" -> arrayOf("el", "ell", "gre")
+                    "en" -> arrayOf("en", "eng")
+                    "de" -> arrayOf("de", "deu", "ger")
+                    "es" -> arrayOf("es", "spa")
+                    "fr" -> arrayOf("fr", "fra", "fre")
+                    "it" -> arrayOf("it", "ita")
+                    "pt" -> arrayOf("pt", "por")
+                    "ru" -> arrayOf("ru", "rus")
+                    "zh" -> arrayOf("zh", "zho", "chi")
+                    "ja" -> arrayOf("ja", "jpn")
+                    "ko" -> arrayOf("ko", "kor")
+                    "ar" -> arrayOf("ar", "ara")
+                    "hi" -> arrayOf("hi", "hin")
+                    "nl" -> arrayOf("nl", "nld", "dut")
+                    "pl" -> arrayOf("pl", "pol")
+                    "tr" -> arrayOf("tr", "tur")
+                    else -> arrayOf(base)
+                }
             }
+
+            val audioLangs = playbackRuntime?.first?.audioLanguages?.toTypedArray() ?: expandLangs(resolvedAudioLang)
+            val subLangs = playbackRuntime?.first?.subtitleLanguages?.toTypedArray() ?: expandLangs(resolvedSubLang)
+
+            val trackBuilder = trackSelectionParameters.buildUpon()
+            if (audioLangs.isNotEmpty()) {
+                trackBuilder.setPreferredAudioLanguages(*audioLangs)
+            }
+            if (prefSub == VideoPrefs.LANG_OFF && playbackRuntime == null) {
+                trackBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            } else if (subLangs.isNotEmpty()) {
+                trackBuilder.setPreferredTextLanguages(*subLangs)
+                trackBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            }
+            trackSelectionParameters = trackBuilder.build()
             setVideoChangeFrameRateStrategy(
                 if (VideoPrefs.matchFrameRate(context)) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
                 else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
@@ -915,8 +954,8 @@ private fun PlayerContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(painterResource(BaseR.drawable.lock_open_20px), contentDescription = "Unlock Screen", tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
-                    Text("Tap to Unlock", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    Icon(painterResource(BaseR.drawable.lock_open_20px), contentDescription = stringResource(I18nR.string.video_tap_to_unlock), tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                    Text(stringResource(I18nR.string.video_tap_to_unlock), color = Color.White, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -941,9 +980,9 @@ private fun PlayerContent(
                 border = androidx.compose.foundation.BorderStroke(1.dp, de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("📹 ${width}x${height} @ ${"%.1f".format(frameRate)} fps", style = MaterialTheme.typography.bodySmall, color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
-                    Text("🎞️ Video: $videoCodec", style = MaterialTheme.typography.bodySmall, color = Color.White)
-                    Text("🎵 Audio: $audioCodec (${audioFormat?.channelCount ?: 2} ch)", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                    Text("📹 ${width}x${height} @ ${java.lang.String.format(java.util.Locale.US, "%.1f", frameRate)} fps", style = MaterialTheme.typography.bodySmall, color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                    Text(stringResource(I18nR.string.video_stats_video, videoCodec), style = MaterialTheme.typography.bodySmall, color = Color.White)
+                    Text(stringResource(I18nR.string.video_stats_audio, audioCodec, audioFormat?.channelCount ?: 2), style = MaterialTheme.typography.bodySmall, color = Color.White)
                 }
             }
         }

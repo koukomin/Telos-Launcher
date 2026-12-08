@@ -148,7 +148,10 @@
     <string name="file_type_video">Video</string>
     
     <string name="file_type_image">Image</string>
-    
+    <string name="video_tap_to_unlock">Tap to Unlock</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_stats_audio">Audio: %1$s (%2$d ch)</string>
+
     <string name="file_type_none">File</string>
     
     <string name="file_type_presentation">Presentation</string>
