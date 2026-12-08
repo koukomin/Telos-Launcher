@@ -102,6 +102,16 @@ object VideoPrefs {
     fun audioDelayMs(context: Context): Long = read(context).optLong("audioDelayMs", 0L)
     fun setAudioDelayMs(context: Context, ms: Long) = write(context) { put("audioDelayMs", ms) }
 
+    // --- default track languages ---
+    const val LANG_AUTO_USER = "auto_user"
+    const val LANG_OFF = "off"
+
+    fun preferredSubtitleLanguage(context: Context): String = read(context).optString("prefSubLang", LANG_AUTO_USER)
+    fun setPreferredSubtitleLanguage(context: Context, lang: String) = write(context) { put("prefSubLang", lang) }
+
+    fun preferredAudioLanguage(context: Context): String = read(context).optString("prefAudioLang", LANG_AUTO_USER)
+    fun setPreferredAudioLanguage(context: Context, lang: String) = write(context) { put("prefAudioLang", lang) }
+
 
     /** Continue music or radio after a video that paused it (off by default) */
     fun resumeAfterVideo(context: Context): Boolean = read(context).optBoolean("resumeAfterVideo", false)
