@@ -23,8 +23,8 @@ def validate(properties, event, ref, tags):
     publish = event in ('push', 'workflow_dispatch')
     if event == 'push' and ref not in (f'refs/tags/{tag}', 'refs/heads/main'):
         raise ValueError(f'Tag must match version.properties: {tag}')
-    if event == 'workflow_dispatch' and ref != 'refs/heads/main':
-        raise ValueError('Release dispatch is allowed only from main')
+    if event == 'workflow_dispatch' and not (ref.startswith('refs/heads/main') or ref == 'main' or ref.startswith('refs/tags/v') or ref.startswith('v')):
+        raise ValueError(f'Release dispatch is allowed only from main or v* tags, got {ref}')
     versions = [version_tuple(t[1:]) for t in tags if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', t) and int(t.split('.')[2]) < 10000]
     if publish and versions and current < max(versions):
         raise ValueError('Refusing to publish an older version than an existing tag')

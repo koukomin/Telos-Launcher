@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -12,7 +13,10 @@ import android.view.View
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.input.key.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,6 +41,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.media.video.EpisodeParser
@@ -669,6 +674,17 @@ private fun PlayerContent(
     var currentPositionMs by remember { mutableLongStateOf(0L) }
     var durationMs by remember { mutableLongStateOf(0L) }
     var isPlaying by remember { mutableStateOf(false) }
+    var isLocked by remember { mutableStateOf(false) }
+    var showUnlockPill by remember { mutableStateOf(false) }
+    var showCodecStats by remember { mutableStateOf(false) }
+    var isScrubbing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showUnlockPill) {
+        if (showUnlockPill) {
+            delay(3000)
+            showUnlockPill = false
+        }
+    }
 
     LaunchedEffect(player) {
         while (true) {
@@ -678,9 +694,17 @@ private fun PlayerContent(
             kotlinx.coroutines.delay(200)
         }
     }
+
+    // Auto-hide controls after 3.5s of inactivity during playback
+    LaunchedEffect(controlsVisible, isPlaying, isScrubbing, isLocked) {
+        if (controlsVisible && isPlaying && !isScrubbing && !isLocked) {
+            delay(3500)
+            controlsVisible = false
+        }
+    }
     
     fun formatTime(ms: Long): String {
-        val totalSecs = ms / 1000
+        val totalSecs = (ms / 1000).coerceAtLeast(0L)
         val h = totalSecs / 3600
         val m = (totalSecs % 3600) / 60
         val s = totalSecs % 60
@@ -815,78 +839,275 @@ private fun PlayerContent(
                 }
             },
         )
-        if (controlsVisible && !inPictureInPicture) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    this.player = player
+                    playerView = this
+                    resizeMode = VideoPrefs.resizeMode(ctx)
+                    attachGestures(
+                        view = this,
+                        player = player,
+                        activity = ctx as? android.app.Activity,
+                        userSpeed = { speed },
+                        onHint = { gestureHint = it },
+                        isLocked = { isLocked },
+                        onToggleControls = {
+                            if (isLocked) {
+                                showUnlockPill = true
+                            } else {
+                                controlsVisible = !controlsVisible
+                            }
+                        }
+                    ) { b, v, active ->
+                        levelsActive = active
+                        if (b != null) gestureBrightness = b
+                        if (v != null) gestureVolume = v
+                        if (!active) {
+                            gestureBrightness = null
+                            gestureVolume = null
+                        }
+                    }
+                    setShowSubtitleButton(false)
+                    setShowNextButton(false)
+                    setShowPreviousButton(false)
+                    controllerAutoShow = false
+                    useController = false
+                    hideController()
+                }
+            },
+            update = { view ->
+                view.useController = false
+                view.subtitleView?.apply {
+                    val box = subStyle.edge == 3
+                    setStyle(
+                        androidx.media3.ui.CaptionStyleCompat(
+                            subStyle.color,
+                            if (box) 0xB3000000.toInt() else android.graphics.Color.TRANSPARENT,
+                            android.graphics.Color.TRANSPARENT,
+                            when (subStyle.edge) {
+                                1 -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE
+                                2 -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW
+                                else -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_NONE
+                            },
+                            android.graphics.Color.BLACK,
+                            null,
+                        )
+                    )
+                    setFractionalTextSize(androidx.media3.ui.SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subStyle.scale)
+                }
+            },
+        )
+
+        // Screen Lock: Unlock Pill Overlay
+        if (isLocked && showUnlockPill) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .clickable { isLocked = false },
+                shape = RoundedCornerShape(24.dp),
+                color = Color.Black.copy(alpha = 0.8f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(painterResource(BaseR.drawable.lock_open_20px), contentDescription = "Unlock Screen", tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                    Text("Tap to Unlock", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+
+        // Codec & Video Info HUD Overlay
+        if (showCodecStats && !inPictureInPicture) {
+            val format = player.videoFormat
+            val audioFormat = player.audioFormat
+            val width = format?.width ?: 0
+            val height = format?.height ?: 0
+            val frameRate = format?.frameRate ?: 0f
+            val videoCodec = format?.sampleMimeType?.substringAfter('/')?.uppercase() ?: "HW/SW"
+            val audioCodec = audioFormat?.sampleMimeType?.substringAfter('/')?.uppercase() ?: "AUDIO"
+
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 64.dp, end = 16.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Black.copy(alpha = 0.85f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("📹 ${width}x${height} @ ${"%.1f".format(frameRate)} fps", style = MaterialTheme.typography.bodySmall, color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                    Text("🎞️ Video: $videoCodec", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                    Text("🎵 Audio: $audioCodec (${audioFormat?.channelCount ?: 2} ch)", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                }
+            }
+        }
+
+        // Single Sleek Thin-Line HUD Overlay
+        if (controlsVisible && !inPictureInPicture && !isLocked) {
             Box(Modifier.fillMaxSize()) {
-                // Top Bar (Nova Style)
+                // Top Bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.TopCenter)
-                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha=0.7f), Color.Transparent)))
-                        .padding(horizontal = 16.dp, vertical = 24.dp),
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.85f), Color.Transparent)))
+                        .statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onClose) {
-                        Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = "Back", tint = Color.White)
+                    IconButton(onClick = { player.pause(); onClose() }) {
+                        Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back), tint = Color.White)
                     }
                     Text(
-                        text = currentFileName,
+                        text = title.ifBlank { currentFileName },
                         color = Color.White,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
                     )
+                    
+                    TextButton(onClick = { subtitleMenu = true }) {
+                        Text(stringResource(I18nR.string.hc_subtitles_2), color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                    }
+                    IconButton(onClick = { showCodecStats = !showCodecStats }) {
+                        Icon(painterResource(BaseR.drawable.info_24px), contentDescription = "Video Stats", tint = if (showCodecStats) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else Color.White)
+                    }
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_playback_options), tint = Color.White)
+                    }
                 }
-                
-                // Bottom Bar (Nova Style)
+
+                // Center Thin-Line Control Deck
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.Center),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    if (player.hasPreviousMediaItem()) {
+                        IconButton(onClick = { player.seekToPreviousMediaItem() }) {
+                            Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(32.dp))
+                        }
+                    }
+                    IconButton(onClick = { player.seekTo((player.currentPosition - 5000).coerceAtLeast(0)) }) {
+                        Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Rewind -5s", tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
+                    
+                    // Play/Pause Center Thin-Circle Button
+                    IconButton(
+                        onClick = { if (player.isPlaying) player.pause() else player.play() },
+                        modifier = Modifier
+                            .size(56.dp)
+                            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                            .border(1.dp, de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, CircleShape)
+                    ) {
+                        Icon(
+                            painterResource(if (player.isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
+                            contentDescription = "Play/Pause",
+                            tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+
+                    IconButton(onClick = { player.seekTo((player.currentPosition + 15000).coerceAtMost(durationMs)) }) {
+                        Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Forward +15s", tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
+                    if (player.hasNextMediaItem()) {
+                        IconButton(onClick = { player.seekToNextMediaItem() }) {
+                            Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = "Next", tint = Color.White, modifier = Modifier.size(32.dp))
+                        }
+                    }
+                }
+
+                // Bottom Bar
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha=0.8f))))
-                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        // Current time (placeholder for now, you need state)
-                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                        
-                        // Seekbar placeholder
+                        Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
+
                         Slider(
                             value = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
-                            onValueChange = { fraction -> player.seekTo((durationMs * fraction).toLong()) },
+                            onValueChange = { fraction ->
+                                isScrubbing = true
+                                currentPositionMs = (durationMs * fraction).toLong()
+                            },
+                            onValueChangeFinished = {
+                                isScrubbing = false
+                                player.seekTo(currentPositionMs)
+                            },
                             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                            colors = SliderDefaults.colors(
+                                thumbColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                                activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                                inactiveTrackColor = Color.White.copy(alpha = 0.3f)
+                            )
                         )
-                        
-                        // Duration placeholder
-                        Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+
+                        Text(text = formatTime(durationMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
                     }
-                    
+
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        IconButton(onClick = { player.seekTo((player.currentPosition - 10000).coerceAtLeast(0)) }) {
-                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Rewind", tint = Color.White)
+                        // Touch Lock Toggle
+                        IconButton(onClick = { isLocked = true }) {
+                            Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = "Lock Controls", tint = Color.White, modifier = Modifier.size(22.dp))
                         }
-                        IconButton(onClick = { if (player.isPlaying) player.pause() else player.play() }) {
-                            Icon(painterResource(if (player.isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px), contentDescription = "Play/Pause", tint = Color.White, modifier = Modifier.size(48.dp))
+
+                        // Aspect Ratio Cycle
+                        IconButton(onClick = {
+                            val modes = listOf(
+                                AspectRatioFrameLayout.RESIZE_MODE_FIT,
+                                AspectRatioFrameLayout.RESIZE_MODE_FILL,
+                                AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+                                AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH,
+                                AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT,
+                            )
+                            val currentMode = playerView?.resizeMode ?: AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            val nextMode = modes[(modes.indexOf(currentMode) + 1) % modes.size]
+                            playerView?.resizeMode = nextMode
+                            VideoPrefs.setResizeMode(context, nextMode)
+                        }) {
+                            Icon(painterResource(BaseR.drawable.fit_page_height_24px), contentDescription = "Aspect Ratio", tint = Color.White, modifier = Modifier.size(22.dp))
                         }
-                        IconButton(onClick = { player.seekTo((player.currentPosition + 10000).coerceAtMost(player.duration)) }) {
-                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Forward", tint = Color.White)
-                        }
-                        Spacer(Modifier.weight(1f))
+
+                        // Subtitle & Audio Track Sheet
                         IconButton(onClick = { subtitleMenu = true }) {
-                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Subtitles", tint = Color.White)
+                            Icon(painterResource(BaseR.drawable.description_24px), contentDescription = "Subtitles & Audio", tint = Color.White, modifier = Modifier.size(22.dp))
                         }
+
+                        // Speed / Settings
                         IconButton(onClick = { showMenu = true }) {
-                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Settings", tint = Color.White)
+                            Icon(painterResource(BaseR.drawable.speed_24px), contentDescription = "Playback Speed", tint = Color.White, modifier = Modifier.size(22.dp))
+                        }
+
+                        // Picture in Picture
+                        IconButton(onClick = {
+                            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                                context.findActivity()?.enterPictureInPictureMode(
+                                    android.app.PictureInPictureParams.Builder().build()
+                                )
+                            }
+                        }) {
+                            Icon(painterResource(BaseR.drawable.crop_square_24px), contentDescription = "Picture in Picture", tint = Color.White, modifier = Modifier.size(22.dp))
                         }
                     }
                 }

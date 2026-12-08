@@ -56,6 +56,8 @@ internal fun attachGestures(
     activity: Activity?,
     userSpeed: () -> Float,
     onHint: (String?) -> Unit,
+    isLocked: () -> Boolean = { false },
+    onToggleControls: () -> Unit = {},
     onLevels: (brightness: Float?, volume: Float?, active: Boolean) -> Unit = { _, _, _ -> },
 ) {
     val context = view.context
@@ -66,6 +68,10 @@ internal fun attachGestures(
     var volumeAccumulator = 0f
     var longPressed = false
     var doubleTapped = false
+
+    var lastDoubleTapMs = 0L
+    var lastDoubleTapForward = false
+    var accumulatedSeekMs = 0L
 
     fun time(ms: Long): String {
         val total = (ms / 1000).coerceAtLeast(0)
@@ -79,14 +85,12 @@ internal fun attachGestures(
         override fun onDown(e: MotionEvent): Boolean = true
 
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            // PlayerView fills the window, including portrait letterbox areas.
-            // PlayerView.performClick owns its controller toggle and accessibility event.
-            view.performClick()
+            onToggleControls()
             return true
         }
 
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
-            if (e1 == null || view.width == 0 || view.height == 0) return false
+            if (isLocked() || e1 == null || view.width == 0 || view.height == 0) return false
             if (mode == 0) {
                 mode = when {
                     abs(e2.x - e1.x) > abs(e2.y - e1.y) -> 1
@@ -130,17 +134,34 @@ internal fun attachGestures(
         }
 
         override fun onDoubleTap(e: MotionEvent): Boolean {
+            if (isLocked()) return false
             doubleTapped = true
+            val now = android.os.SystemClock.elapsedRealtime()
             val forward = e.x > view.width / 2f
-            player.seekTo((player.currentPosition + if (forward) 10_000 else -10_000).coerceAtLeast(0))
-            onHint(context.getString(if (forward) I18nR.string.au_video_skip_forward else I18nR.string.au_video_skip_back))
+            
+            if (now - lastDoubleTapMs < 800L && forward == lastDoubleTapForward) {
+                accumulatedSeekMs += if (forward) 15_000L else -5_000L
+            } else {
+                accumulatedSeekMs = if (forward) 15_000L else -5_000L
+            }
+            lastDoubleTapMs = now
+            lastDoubleTapForward = forward
+
+            val duration = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
+            val target = (player.currentPosition + if (forward) 15_000L else -5_000L).coerceIn(0, duration)
+            player.seekTo(target)
+
+            val secs = accumulatedSeekMs / 1000L
+            val badge = if (secs > 0) "+${secs}s" else "${secs}s"
+            onHint(badge)
             return true
         }
 
         override fun onLongPress(e: MotionEvent) {
+            if (isLocked()) return
             longPressed = true
             player.setPlaybackSpeed(2f)
-            onHint("2×")
+            onHint("2.0×")
         }
     })
 
