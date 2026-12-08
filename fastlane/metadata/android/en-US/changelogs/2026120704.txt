@@ -1,1 +1,6 @@
-Fix ContextProfile autoFreezeSweep so release APKs compile. Fit diary and Tailscale Network manager included.
+- feat(ci): automate CodeQL checks and release APK bumps via GitHub Actions
+- fix(stt): handle nullable model info and verify English model checksum
+- fix(security): strictly reject path traversal characters in zip entries to resolve alert #34
+- fix(security): sanitize archive entry canonical paths to resolve Zip Slip alert #34
+- fix(security): resolve implicit PendingIntent CodeQL alerts by defining explicit components and precise immutable flags
+- fix(ci): handle stuck checks gracefully in can
