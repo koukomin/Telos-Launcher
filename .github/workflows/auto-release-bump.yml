@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   bump:
@@ -52,3 +53,9 @@ jobs:
           git commit -m "chore(release): bump to v${NEW_VERSION}"
           git tag "v${NEW_VERSION}"
           git push origin main --tags
+      - name: Trigger build-release
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PAT || github.token }}
+        run: |
+          gh workflow run build-release.yml --ref "v${NEW_VERSION}"
