@@ -3,6 +3,7 @@ package de.mm20.launcher2.ui.keyboard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
 
@@ -12,16 +13,19 @@ class OfflineSttModelManagerTest {
     fun testSupportedLanguageModels() {
         for (lang in OfflineSttModelManager.SUPPORTED_LANGUAGES) {
             val info = OfflineSttModelManager.getModelInfo(lang)
-            assertEquals(lang, info.code)
-            assertTrue(info.downloadUrl.startsWith("https://"))
+            if (info != null) {
+                assertEquals(lang, info.code)
+                assertTrue(info.downloadUrl.startsWith("https://"))
+            } else {
+                fail("Supported language $lang missing model info")
+            }
         }
     }
 
     @Test
     fun testZipSlipProtectionRejectsTraversal() {
         val targetDir = File.createTempFile("stt_test", "dir").apply { delete(); mkdirs() }
-        val destDirCanonical = targetDir.canonicalFile
-        val destDirCanonicalPath = destDirCanonical.path + File.separator
+        val destPath = targetDir.toPath().toAbsolutePath().normalize()
 
         val maliciousEntries = listOf(
             "../evil.txt",
@@ -30,9 +34,8 @@ class OfflineSttModelManagerTest {
         )
 
         for (maliciousName in maliciousEntries) {
-            val outFile = File(targetDir, maliciousName).canonicalFile
-            val outPath = outFile.canonicalPath
-            val isTraversing = !outPath.startsWith(destDirCanonicalPath) && outPath != destDirCanonical.canonicalPath
+            val outPath = destPath.resolve(maliciousName).normalize()
+            val isTraversing = !outPath.startsWith(destPath)
 
             assertTrue("Expected $maliciousName to be recognized as traversing", isTraversing)
         }
@@ -43,8 +46,7 @@ class OfflineSttModelManagerTest {
     @Test
     fun testValidZipEntryAllowed() {
         val targetDir = File.createTempFile("stt_test_valid", "dir").apply { delete(); mkdirs() }
-        val destDirCanonical = targetDir.canonicalFile
-        val destDirCanonicalPath = destDirCanonical.path + File.separator
+        val destPath = targetDir.toPath().toAbsolutePath().normalize()
 
         val validEntries = listOf(
             "model.bin",
@@ -53,9 +55,8 @@ class OfflineSttModelManagerTest {
         )
 
         for (validName in validEntries) {
-            val outFile = File(targetDir, validName).canonicalFile
-            val outPath = outFile.canonicalPath
-            val isTraversing = !outPath.startsWith(destDirCanonicalPath) && outPath != destDirCanonical.canonicalPath
+            val outPath = destPath.resolve(validName).normalize()
+            val isTraversing = !outPath.startsWith(destPath)
 
             assertFalse("Expected $validName to be allowed inside target dir", isTraversing)
         }
