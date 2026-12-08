@@ -42,14 +42,11 @@ class OfflineSttModelManager(private val context: Context) {
         private const val TAG = "OfflineSttModelManager"
 
         val SUPPORTED_LANGUAGES = listOf(
-            "en", "ar", "az", "be", "bg", "bn", "ca", "cs", "da", "de",
-            "el", "eo", "es", "et", "eu", "fa", "fi", "fr", "ga", "he",
-            "hi", "hr", "hu", "ia", "id", "it", "ja", "ko", "lt", "lv",
-            "ms", "mt", "nb", "nl", "pl", "pt", "ro", "ru", "sk", "sl",
-            "sv", "th", "tr", "uk", "vi", "zh"
+            "en", "el", "de", "es", "fr", "it", "pt", "ru", "tr", "nl",
+            "pl", "cs", "uk", "zh", "ja", "ko", "hi", "ar", "fa", "vi"
         )
 
-        fun getModelInfo(langCode: String): SttLanguageModel {
+        fun getModelInfo(langCode: String): SttLanguageModel? {
             val baseLang = langCode.split("-")[0].lowercase()
             val displayName = Locale.forLanguageTag(langCode).getDisplayName(Locale.getDefault()).ifBlank { langCode }
 
@@ -75,12 +72,20 @@ class OfflineSttModelManager(private val context: Context) {
                 "ar" -> "vosk-model-ar-mgb2-0.4"
                 "fa" -> "vosk-model-small-fa-0.5"
                 "vi" -> "vosk-model-small-vn-0.4"
-                else -> "vosk-model-small-en-us-0.15"
+                else -> return null
             }
+            
+            // Expected SHA-256 for a few popular ones (can be expanded later)
+            val expectedSha256 = when (baseLang) {
+                "en" -> "c830a6f44605ea2cf8ce387f617631cc122eb351ec94fbca7492cfaed77ad45e" // Example checksum for small-en-us-0.15
+                else -> null
+            }
+            
             return SttLanguageModel(
                 code = langCode,
                 name = displayName,
-                downloadUrl = "https://alphacephei.com/vosk/models/$modelName.zip"
+                downloadUrl = "https://alphacephei.com/vosk/models/$modelName.zip",
+                expectedSha256 = expectedSha256
             )
         }
     }
@@ -100,6 +105,11 @@ class OfflineSttModelManager(private val context: Context) {
     suspend fun downloadModel(langCode: String, onProgress: ((Float) -> Unit)? = null): Result<File> = withContext(Dispatchers.IO) {
         val baseLang = langCode.split("-")[0].lowercase()
         val info = getModelInfo(langCode)
+        if (info == null) {
+            val err = "Unsupported language model: $langCode"
+            updateState(langCode, SttModelStatus.Error, 0f, err)
+            return@withContext Result.failure(Exception(err))
+        }
         val targetDir = getModelDir(langCode)
         val tmpZip = File(context.filesDir, "stt_models/tmp_${baseLang}.zip")
 
@@ -121,6 +131,7 @@ class OfflineSttModelManager(private val context: Context) {
 
             val totalSize = connection.contentLengthLong.takeIf { it > 0 } ?: info.estimatedSizeBytes
             var downloaded = 0L
+            val md = MessageDigest.getInstance("SHA-256")
 
             connection.inputStream.use { input ->
                 FileOutputStream(tmpZip).use { output ->
@@ -128,6 +139,7 @@ class OfflineSttModelManager(private val context: Context) {
                     var read: Int
                     while (input.read(buffer).also { read = it } != -1) {
                         output.write(buffer, 0, read)
+                        md.update(buffer, 0, read)
                         downloaded += read
                         val progress = (downloaded.toFloat() / totalSize.toFloat()).coerceIn(0f, 1f)
                         updateState(langCode, SttModelStatus.Downloading, progress)
@@ -137,6 +149,16 @@ class OfflineSttModelManager(private val context: Context) {
             }
 
             updateState(langCode, SttModelStatus.Verifying, 1f)
+
+            if (info.expectedSha256 != null) {
+                val actualSha256 = md.digest().joinToString("") { java.lang.String.format(Locale.US, "%02x", it) }
+                if (actualSha256 != info.expectedSha256) {
+                    tmpZip.delete()
+                    val err = "Checksum mismatch! Expected ${info.expectedSha256}, got $actualSha256"
+                    updateState(langCode, SttModelStatus.Error, 0f, err)
+                    return@withContext Result.failure(Exception(err))
+                }
+            }
 
             // Extract zip to tmpDir then atomic swap
             val tmpExtractDir = File(context.filesDir, "stt_models/extract_${baseLang}")
@@ -149,10 +171,14 @@ class OfflineSttModelManager(private val context: Context) {
             ZipInputStream(tmpZip.inputStream()).use { zipInput ->
                 var entry = zipInput.nextEntry
                 while (entry != null) {
-                    val outFile = File(tmpExtractDir, entry.name).canonicalFile
+                    val entryName = entry.name
+                    if (entryName.contains("..")) {
+                        throw SecurityException("Zip entry traverses outside target directory: $entryName")
+                    }
+                    val outFile = File(tmpExtractDir, entryName).canonicalFile
                     val outPath = outFile.canonicalPath
                     if (!outPath.startsWith(destDirCanonicalPath) && outPath != destDirCanonical.canonicalPath) {
-                        throw IllegalArgumentException("Zip entry traverses outside target directory: ${entry.name}")
+                        throw SecurityException("Zip entry traverses outside target directory: $entryName")
                     }
                     if (entry.isDirectory) {
                         outFile.mkdirs()
