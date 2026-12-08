@@ -25,7 +25,13 @@ jobs:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
       - name: Enable Auto-Merge for Minor and Patch updates
-        if: ${{steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'}}
+        # CodeQL skips Dependabot PRs. Review Kotlin compiler upgrades before merging.
+        if: >-
+          ${{ steps.metadata.outputs.dependency-names != '' &&
+              !contains(steps.metadata.outputs.dependency-names, 'org.jetbrains.kotlin:') &&
+              !contains(steps.metadata.outputs.dependency-names, 'org.jetbrains.kotlin.') &&
+              (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+               steps.metadata.outputs.update-type == 'version-update:semver-patch') }}
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}
