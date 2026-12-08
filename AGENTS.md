@@ -30,14 +30,15 @@ Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build work
 
 1. **Namespace & SDK Coordinate Lock:** Never rename `package de.mm20.launcher2`, ContentProvider authorities, or published Maven coordinates (`de.mm20.launcher2:plugin-sdk`).
 2. **Scoped PRs:** Keep each change tightly scoped to the requested feature or bugfix. Never mix speculative Gradle wrapper bumps, library upgrades, or sweeping reformatting into unrelated feature/bugfix PRs.
-3. **Koin Runtime DI Safety:** Any constructor parameter modification in a Koin-wired class MUST immediately update its corresponding module definition in `Module.kt`. Koin resolves dependencies at runtime in `LauncherApplication.onCreate()`, so constructor mismatches cause instant application startup crashes.
-4. **Room Database Safety (`:data:database`):** Never modify existing `Migration` classes or enable `fallbackToDestructiveMigration()`. Every entity schema change requires bumping the database version, providing an explicit `Migration`, and committing the updated Room schema JSON.
-5. **Release Metadata & Fastlane Changelogs:** Updating `versionName` or `versionCode` in `version.properties` ALWAYS requires matching Fastlane changelog files in:
-   - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`
-   - `fastlane/metadata/android/el-GR/changelogs/<versionCode>.txt`
-   `versionName` must be strictly higher than all existing releases on GitHub. Legacy anomalous tags (e.g. `v1.0.1792243292`) are automatically filtered by `tools/release-version.py` (`int(t.split('.')[2]) < 10000`).
-6. **Zero Open Security & Quality Alerts Gate:** Never merge a PR to `main` or publish a release while open Code Scanning/Quality, Secret Scanning, or Dependabot alerts exist on GitHub.
-7. **English Response Rule:** Always respond strictly in English across all user messages to minimize token usage for every AI coding agent.
+3. **Secure-by-Default Android Coding Rules:**
+   - **Intents:** Always use `PendingIntent.FLAG_IMMUTABLE` unless system mutation is strictly required. Implicit intents wrapping `PendingIntent` trigger CodeQL `java/android/implicit-pendingintents` alerts.
+   - **Zip Slip:** Always validate extracted archive entries (Zip/Tar) with canonical path bounds checks (`!outPath.startsWith(targetDirCanonicalPath)` -> abort) to prevent `java/zipslip` directory traversal alerts.
+   - **Networking:** Always use HTTPS. Cleartext `http://` in production code triggers `java/cleartext-storage-shared-prefs` or similar CodeQL alerts.
+4. **Koin Runtime DI Safety:** Any constructor parameter modification in a Koin-wired class MUST immediately update its corresponding module definition in `Module.kt`. Koin resolves dependencies at runtime in `LauncherApplication.onCreate()`, so constructor mismatches cause instant application startup crashes.
+5. **Room Database Safety (`:data:database`):** Never modify existing `Migration` classes or enable `fallbackToDestructiveMigration()`. Every entity schema change requires bumping the database version, providing an explicit `Migration`, and committing the updated Room schema JSON.
+6. **Release Metadata & Fastlane Changelogs:** Updating `versionName` or `versionCode` in `version.properties` ALWAYS requires matching Fastlane changelog files in `fastlane/metadata/android/*/changelogs/<versionCode>.txt`. After completing any user-facing feature or bugfix, run `python3 tools/release-bump.py` to bump the release and update metadata automatically.
+7. **Zero Open Security & Quality Alerts Gate:** Never merge a PR to `main` or publish a release while open Code Scanning/Quality, Secret Scanning, or Dependabot alerts exist on GitHub.
+8. **English Response Rule:** Always respond strictly in English across all user messages to minimize token usage for every AI coding agent.
 
 ## Working in this repository
 

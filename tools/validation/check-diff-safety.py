@@ -123,6 +123,28 @@ def check_git_diff_content(base: str | None = None, head: str = "HEAD") -> bool:
         print(f"❌ Anti-Pattern Detected: Added {len(todo_matches)} TODO()/FIXME stub(s) in diff.")
         failed = True
 
+    # CodeQL Guard 1: Implicit/Mutable PendingIntent missing FLAG_IMMUTABLE
+    pending_intent_matches = re.findall(r"(?m)^\+.*PendingIntent\.get(?:Activity|Broadcast|Service|ForegroundService)\(.*", added_lines)
+    for match in pending_intent_matches:
+        if "FLAG_IMMUTABLE" not in match and "codeql-safe:" not in match:
+            print(f"❌ CodeQL Security Violation: PendingIntent lacks FLAG_IMMUTABLE -> {match.strip()}")
+            failed = True
+
+    # CodeQL Guard 2: Zip Slip (missing canonicalPath validation)
+    zip_slip_matches = re.findall(r"(?m)^\+.*(ZipInputStream|ZipEntry|TarArchiveEntry).*", added_lines)
+    if zip_slip_matches:
+        # Check if canonicalPath/canonicalFile validation exists in the same diff or file (heuristically)
+        if not re.search(r"(?m)^\+.*(canonicalPath|canonicalFile|normalize\(\)).*", added_lines):
+            print(f"❌ CodeQL Security Violation: Archive extraction lacks canonical path validation (Zip Slip risk) -> Detected {len(zip_slip_matches)} entries.")
+            failed = True
+
+    # CodeQL Guard 3: Cleartext HTTP
+    http_matches = re.findall(r"(?m)^\+.*\"http://([^\"]+)\".*", added_lines)
+    for host in http_matches:
+        if not any(safe in host for safe in ["localhost", "127.0.0.1", "schemas.android.com"]):
+            print(f"❌ CodeQL Security Violation: Cleartext HTTP URL detected -> http://{host}")
+            failed = True
+
     # Anti-pattern 2: Hardcoded Text("literal string") without stringResource
     hardcoded_text = re.findall(r"(?m)^\+\s*Text\(\s*\"([^\"]{3,})\"\s*[\),]", added_lines)
     if hardcoded_text:

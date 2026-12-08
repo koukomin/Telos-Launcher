@@ -1,0 +1,54 @@
+name: Auto Release Bump
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'fastlane/**'
+      - 'version.properties'
+      - '.artifacts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    if: github.repository == 'koukomin/Telos-Launcher' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PAT || github.token }}
+      - name: Check if already bumped
+        id: check
+        run: |
+          if git diff --name-only HEAD~1 HEAD | grep -q 'version.properties'; then
+            echo "Already bumped in HEAD, skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Setup Python
+        if: steps.check.outputs.skip == 'false'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run release bump
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          python3 tools/release-bump.py
+          v_name=$(grep versionName version.properties | cut -d'=' -f2)
+          echo "NEW_VERSION=$v_name" >> $GITHUB_ENV
+      - name: Commit and tag
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add version.properties fastlane/metadata/android/*/changelogs/*.txt
+          git commit -m "chore(release): bump to v${NEW_VERSION}"
+          git tag "v${NEW_VERSION}"
+          git push origin main --tags
