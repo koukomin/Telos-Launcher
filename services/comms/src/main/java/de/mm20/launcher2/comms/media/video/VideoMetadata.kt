@@ -1,14 +1,18 @@
 package de.mm20.launcher2.comms.media.video
 
 import android.content.Context
+import android.net.Uri
 import de.mm20.launcher2.comms.media.ItunesArtwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.security.MessageDigest
+import java.util.Locale
 
 /** Poster and description of a movie or a series, from The Movie Database. */
 data class VideoMeta(
@@ -117,11 +121,15 @@ object VideoMetadata {
         if (noneAge in 0 until 10 * 60 * 1000L) return@withContext null
         try {
             if (!tmdb) {
-                val meta = wikipedia(series, cleanTitle, year) ?: itunesMeta(series, cleanTitle, year)
+                val meta = if (series) (tvmaze(cleanTitle, year) ?: wikipedia(series, cleanTitle, year) ?: itunesMeta(series, cleanTitle, year))
+                           else (wikipedia(series, cleanTitle, year) ?: itunesMeta(series, cleanTitle, year))
                 val withArt = if (meta?.posterUrl.isNullOrBlank()) itunesMeta(series, cleanTitle, year, meta) else meta
-                synchronized(this@VideoMetadata) { memory[k] = withArt }
-                saveDisk(context, k, withArt)
-                return@withContext withArt
+                val cachedArt = withArt?.copy(
+                    posterUrl = withArt.posterUrl?.let { cachePosterImage(context, it) }
+                )
+                synchronized(this@VideoMetadata) { memory[k] = cachedArt }
+                saveDisk(context, k, cachedArt)
+                return@withContext cachedArt
             }
             val kind = if (series) "tv" else "movie"
             val yearParam = when {
@@ -145,14 +153,77 @@ object VideoMetadata {
                     rating = it.optDouble("vote_average", 0.0),
                 )
             }
-            val withArt = if (meta?.posterUrl.isNullOrBlank()) itunesMeta(series, cleanTitle, year, meta) else meta
-            synchronized(this@VideoMetadata) { memory[k] = withArt }
-            saveDisk(context, k, withArt)
-            withArt
+            val withArt = if (meta?.posterUrl.isNullOrBlank()) (if (series) tvmaze(cleanTitle, year) else itunesMeta(series, cleanTitle, year, meta)) else meta
+            val cachedArt = withArt?.copy(
+                posterUrl = withArt.posterUrl?.let { cachePosterImage(context, it) }
+            )
+            synchronized(this@VideoMetadata) { memory[k] = cachedArt }
+            saveDisk(context, k, cachedArt)
+            cachedArt
         } catch (e: Exception) {
             // network trouble: do not remember, try again next time
             null
         }
+    }
+
+    fun tvmaze(title: String, year: Int?): VideoMeta? {
+        val url = "https://api.tvmaze.com/singlesearch/shows?q=${URLEncoder.encode(title, "UTF-8")}&embed=episodes"
+        val response = runCatching { get(url) }.getOrNull() ?: return null
+        val show = JSONObject(response)
+        val showName = show.optString("name")
+        if (showName.isBlank()) return null
+        
+        val summaryHtml = show.optString("summary")
+        val summary = summaryHtml.replace(Regex("<[^>]*>"), "").trim()
+        
+        val ratingObj = show.optJSONObject("rating")
+        val rating = ratingObj?.optDouble("average", 0.0) ?: 0.0
+        
+        val imageObj = show.optJSONObject("image")
+        val posterUrl = imageObj?.optString("original")?.ifBlank { imageObj.optString("medium") }?.ifBlank { null }
+        
+        val premiered = show.optString("premiered")
+        val showYear = premiered.take(4)
+        
+        return VideoMeta(
+            tmdbId = show.optLong("id"),
+            isSeries = true,
+            title = showName,
+            overview = summary,
+            posterUrl = posterUrl,
+            year = showYear,
+            rating = rating,
+        )
+    }
+
+    fun cachePosterImage(context: Context, urlString: String): String {
+        if (urlString.startsWith("file://") || urlString.startsWith("/")) return urlString
+        val posterDir = File(context.filesDir, "video_posters")
+        if (!posterDir.exists()) posterDir.mkdirs()
+        
+        val md = MessageDigest.getInstance("SHA-256")
+        val hash = md.digest(urlString.toByteArray())
+            .joinToString("") { java.lang.String.format(Locale.US, "%02x", it) }
+        val localFile = File(posterDir, "$hash.jpg")
+        if (localFile.exists() && localFile.length() > 0) {
+            return Uri.fromFile(localFile).toString()
+        }
+        
+        runCatching {
+            val connection = URL(urlString).openConnection() as HttpURLConnection
+            connection.connectTimeout = 8000
+            connection.readTimeout = 10000
+            connection.connect()
+            if (connection.responseCode == 200) {
+                connection.inputStream.use { input ->
+                    FileOutputStream(localFile).use { output ->
+                        input.copyTo(output)
+                    }
+                }
+            }
+        }
+        
+        return if (localFile.exists() && localFile.length() > 0) Uri.fromFile(localFile).toString() else urlString
     }
 
     /**

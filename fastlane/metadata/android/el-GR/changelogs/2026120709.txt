@@ -1,0 +1,2 @@
+- feat(media): add Nova-style VideoFilenameParser, default language preferences, and localized video player strings
+- chore(ci): Automated daily library & dependency check - 2026-12-08
