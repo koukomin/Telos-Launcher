@@ -169,7 +169,11 @@ def main():
             output.write(f"Kept current `{branch}` at `{latest}`. Requested cancellation for {len(cancelled)} obsolete runs.\n")
             for run_id, reason in cancelled:
                 output.write(f"- Run {run_id}: {reason}\n")
-    return bool(failures)
+            if failures:
+                output.write(f"\n⚠️ Failed to cancel {len(failures)} runs: {failures}\n")
+    # Return 0 (success) because this is a best-effort maintenance task
+    # and shouldn't fail the workflow if some runs couldn't be cancelled (e.g. due to permissions)
+    return 0
 
 
 if __name__ == "__main__":
