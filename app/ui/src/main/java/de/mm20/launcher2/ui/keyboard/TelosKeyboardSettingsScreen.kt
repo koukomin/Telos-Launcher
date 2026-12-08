@@ -196,7 +196,7 @@ fun TelosKeyboardSettingsScreen() {
 
                 val filteredLangs = remember(searchQuery) {
                     OfflineSttModelManager.SUPPORTED_LANGUAGES.filter { lang ->
-                        val info = OfflineSttModelManager.getModelInfo(lang)
+                        val info = OfflineSttModelManager.getModelInfo(lang) ?: return@filter false
                         info.name.contains(searchQuery, ignoreCase = true) || lang.contains(searchQuery, ignoreCase = true)
                     }
                 }
@@ -204,8 +204,8 @@ fun TelosKeyboardSettingsScreen() {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    filteredLangs.take(12).forEach { langCode ->
-                        val info = OfflineSttModelManager.getModelInfo(langCode)
+                    for (langCode in filteredLangs.take(12)) {
+                        val info = OfflineSttModelManager.getModelInfo(langCode) ?: continue
                         val isInstalled = remember(modelStates[langCode]) { sttManager.isModelInstalled(langCode) }
                         val currentState = modelStates[langCode]
 

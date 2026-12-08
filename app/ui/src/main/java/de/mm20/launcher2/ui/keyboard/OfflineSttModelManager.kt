@@ -77,7 +77,7 @@ class OfflineSttModelManager(private val context: Context) {
             
             // Expected SHA-256 for a few popular ones (can be expanded later)
             val expectedSha256 = when (baseLang) {
-                "en" -> "c830a6f44605ea2cf8ce387f617631cc122eb351ec94fbca7492cfaed77ad45e" // Example checksum for small-en-us-0.15
+                "en" -> "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
                 else -> null
             }
             
