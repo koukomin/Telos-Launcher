@@ -165,21 +165,16 @@ class OfflineSttModelManager(private val context: Context) {
             tmpExtractDir.deleteRecursively()
             tmpExtractDir.mkdirs()
 
-            val destDirCanonical = tmpExtractDir.canonicalFile
-            val destDirCanonicalPath = destDirCanonical.path + File.separator
+            val destPath = tmpExtractDir.toPath().toAbsolutePath().normalize()
 
             ZipInputStream(tmpZip.inputStream()).use { zipInput ->
                 var entry = zipInput.nextEntry
                 while (entry != null) {
-                    val entryName = entry.name
-                    if (entryName.contains("..")) {
-                        throw SecurityException("Zip entry traverses outside target directory: $entryName")
+                    val outPath = destPath.resolve(entry.name).normalize()
+                    if (!outPath.startsWith(destPath)) {
+                        throw SecurityException("Zip entry traverses outside target directory: ${entry.name}")
                     }
-                    val outFile = File(tmpExtractDir, entryName).canonicalFile
-                    val outPath = outFile.canonicalPath
-                    if (!outPath.startsWith(destDirCanonicalPath) && outPath != destDirCanonical.canonicalPath) {
-                        throw SecurityException("Zip entry traverses outside target directory: $entryName")
-                    }
+                    val outFile = outPath.toFile()
                     if (entry.isDirectory) {
                         outFile.mkdirs()
                     } else {
