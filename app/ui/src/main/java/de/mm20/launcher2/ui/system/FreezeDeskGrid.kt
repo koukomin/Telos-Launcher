@@ -42,7 +42,7 @@ internal fun FreezeDeskGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "controls", span = { GridItemSpan(maxLineSpan) }) { header() }
-        items(apps, key = { it.pkg }) { app ->
+        items(apps, key = { it.rowKey }) { app ->
             val status =
                 stringResource(
                     if (app.frozen) I18nR.string.hf_freeze_frozen

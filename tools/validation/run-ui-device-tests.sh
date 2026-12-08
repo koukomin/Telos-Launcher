@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 ui_test_status=0
 bash ./gradlew :app:ui:connectedDefaultDebugAndroidTest --no-daemon --max-workers=1 \
+  -Pandroid.testInstrumentationRunnerArguments.notAnnotation=de.mm20.launcher2.ui.aether.RequiresInstalledLauncher \
   -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx2048m --stacktrace || ui_test_status=$?
 mkdir -p app/ui/build/ui-screenshots
 # Some AGP/UTP versions return zero for a crashed instrumentation process.

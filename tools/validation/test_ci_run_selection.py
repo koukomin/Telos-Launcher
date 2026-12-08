@@ -1,5 +1,7 @@
 """Safety boundaries for automatic cancellation of obsolete CI runs."""
+from datetime import datetime, timezone
 import importlib.util
+import subprocess
 from pathlib import Path
 import unittest
 
@@ -10,8 +12,8 @@ spec.loader.exec_module(module)
 
 
 class RunSelectionTest(unittest.TestCase):
-    def reason(self, event="push", branch="main", sha="old", pulls=(), associated=()):
-        run = dict(event=event, head_branch=branch, head_sha=sha, pull_requests=list(associated))
+    def reason(self, event="push", branch="main", sha="old", pulls=(), associated=(), path=""):
+        run = dict(event=event, head_branch=branch, head_sha=sha, pull_requests=list(associated), path=path)
         if event == "dynamic":
             run["path"] = "dynamic/dependency-graph/auto-submission"
         return module.cancellation_reason(run, "main", "current", list(pulls),
@@ -31,6 +33,8 @@ class RunSelectionTest(unittest.TestCase):
         self.assertIsNone(self.reason(branch="v1.45.71"))
         self.assertIsNone(self.reason(event="workflow_dispatch"))
         self.assertIsNone(self.reason(event="schedule"))
+        self.assertIsNone(self.reason(path=".github/workflows/build-release.yml@main"))
+        self.assertIsNone(self.reason(path=".github/workflows/fdroid-release.yml"))
 
     def test_closed_pull_request_is_cancelled(self):
         self.assertIsNotNone(self.reason(event="pull_request", associated=[{"number": 1}],
@@ -55,6 +59,60 @@ class RunSelectionTest(unittest.TestCase):
             {"number": 1, "state": "closed", "head": {"sha": "old"}},
             {"number": 2, "state": "open", "head": {"sha": "old"}},
         ]))
+
+    def test_managed_submission_for_closed_pr_is_cancelled(self):
+        closed = {"number": 1, "state": "closed", "head": {"sha": "old"}}
+        self.assertEqual(module.CLOSED_PR, self.reason(event="dynamic", branch="pr", pulls=[closed]))
+        opened = {"number": 2, "state": "open", "head": {"sha": "old"}}
+        self.assertIsNone(self.reason(event="dynamic", branch="pr", pulls=[closed, opened]))
+
+
+class CancellationRequestTest(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 7, 20, 0, tzinfo=timezone.utc)
+        self.run_state = {
+            "id": 123, "status": "queued", "head_sha": "pr-sha",
+            "created_at": "2026-12-07T19:00:00Z",
+        }
+        self.calls = []
+        self.reason = module.CLOSED_PR
+
+    def request(self, status_code="409", state=None):
+        def api(path, method="GET"):
+            self.calls.append((path, method))
+            if path.endswith("/cancel"):
+                raise subprocess.CalledProcessError(1, ["gh"], stderr=f"HTTP {status_code}")
+            if method == "GET":
+                return state if state is not None else self.run_state
+            return {}
+        return module.request_cancellation(api, self.run_state, self.reason,
+                                           lambda run: self.reason, self.now)
+
+    def test_normal_cancellation_success_does_not_force(self):
+        def api(path, method="GET"):
+            self.calls.append((path, method))
+            return {}
+        self.assertEqual("requested", module.request_cancellation(
+            api, self.run_state, self.reason, lambda run: self.reason, self.now))
+        self.assertEqual([("actions/runs/123/cancel", "POST")], self.calls)
+
+    def test_force_only_after_normal_request_still_queued_and_old(self):
+        self.assertEqual("force_requested", self.request())
+        self.assertEqual([("actions/runs/123/cancel", "POST"), ("actions/runs/123", "GET"),
+                          ("actions/runs/123/force-cancel", "POST")], self.calls)
+
+    def test_completed_and_recent_or_running_are_not_forced(self):
+        self.assertEqual("already_finished", self.request(state=dict(self.run_state, status="completed")))
+        self.assertEqual("still_active", self.request(state=dict(self.run_state, status="in_progress")))
+        self.assertEqual("still_active", self.request(state=dict(self.run_state, created_at="2026-12-07T19:59:00Z")))
+        self.assertFalse(any("force-cancel" in path for path, _ in self.calls))
+
+    def test_non_closed_and_permission_errors_are_not_forced(self):
+        self.reason = "newer commit"
+        self.assertEqual("still_active", self.request())
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.request(status_code="403")
+        self.assertFalse(any("force-cancel" in path for path, _ in self.calls))
 
 
 if __name__ == "__main__":

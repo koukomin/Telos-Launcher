@@ -121,6 +121,7 @@ Do NOT append class-level bugfixes or narrow implementation notes to `AGENTS.md`
 - **Tier 1 (Class or logic invariant):** Add a unit test + concise `// INVARIANT:` KDoc in the Kotlin source file above the relevant class or function.
 - **Tier 2 (Subsystem or OEM quirk):** Record in `.artifacts/SUBSYSTEM_INVARIANTS.md` (or `docs/docs/developer-guide/`) and link in `.artifacts/CONTEXT_MAP.json`.
 - **Tier 3 (Repo-wide build, CI, architecture, or release failure):** Record in `AGENTS.md`.
+  - Native UI CI runs library tests inside the instrumentation APK. Tests needing the separately installed launcher belong to the dedicated Aether device workflow, which requires their JUnit results without skips. Fetch pinned OCR assets on the CI runner and keep them in the test APK only; the emulator's DNS is not part of OCR validation.
 
 ## Open leftover work
 
@@ -364,6 +365,7 @@ Every AI coding agent working in this repository MUST comply with the following 
 5. **Network, Firewall & Tor (`:services:network`)**:
    - Telos Network: Rethink DNS VPN firewall engine, NextDNS profile analytics, allow/deny lists, DNS rewrites, Android system Private DNS via Shizuku, per-app/connection-type firewall, WireGuard per app, LibreSpeed network test.
    - Centralized Tor Service (`TorController`): Manages global Guardian Project Tor Android daemon (`org.torproject.jni.TorService`) with SOCKS5 & DNS proxy routing. Embedded modules (like Aether/Amethyst) MUST reuse `TorController` via `TorBackendBridge` instead of spinning separate native Arti instances.
+   - Review the Daily Upstream Projects Sentinel Tor report. Keep Guardian Project tor-android updates in their own PR. Include upstream security notes and verify bootstrap, reconnect, and firewall/DNS routing before merging. Treat standalone Arti as a separate Rust build: check RustSec/GitHub advisories, regenerate its lockfile with the matching Arti source, rebuild its test binaries, and run JNI smoke tests. Verify the embedded Aether AAR and Telos APK exclude standalone Arti.
 
 6. **Store, App Management & Smart Freeze (`:services:store`, `:services:freeze`, `:services:app-management`)**:
    - Telos Store: GitHub, F-Droid & Play Store app manager. Unfreeze & update pipeline.

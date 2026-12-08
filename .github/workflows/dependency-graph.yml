@@ -12,7 +12,7 @@ on:
       - '.github/workflows/dependency-graph.yml'
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
     paths:
       - '**/*.gradle.kts'
       - '**/gradle.properties'
@@ -24,7 +24,7 @@ on:
   workflow_call:
 
 concurrency:
-  group: dependency-security-${{ github.event.pull_request.number || github.ref }}
+  group: dependency-security-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:

@@ -13,7 +13,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Tests owned by the dedicated workflow that installs the full launcher APK. */
+@Retention(AnnotationRetention.RUNTIME)
+@Target(AnnotationTarget.CLASS)
+annotation class RequiresInstalledLauncher
+
 /** Drives the separately installed production APK, so force-stop really tests process death. */
+@RequiresInstalledLauncher
 @androidx.annotation.RequiresApi(29)
 class AetherEmbeddedClientTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()

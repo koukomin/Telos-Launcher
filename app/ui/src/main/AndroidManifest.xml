@@ -74,6 +74,7 @@
             android:name=".appmanagement.TelosLinkRouterActivity"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity-alias
             android:name=".appmanagement.TelosLinkRouter"
@@ -340,9 +341,6 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".appmanagement.TelosLinkRouterActivity"
-            android:exported="false" android:noHistory="true"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
         <activity-alias android:name=".appmanagement.TelosLinkRouterHandler"
             android:targetActivity=".appmanagement.TelosLinkRouterActivity"
             android:enabled="false"
@@ -416,6 +414,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:scheme="http" />
+                <!-- Android ignores path constraints when an intent filter has no host. -->
+                <data android:host="*" />
                 <data android:pathPattern=".*manifest.json" />
                 <data android:pathSuffix="manifest.json" />
             </intent-filter>

@@ -10,6 +10,7 @@ on:
       - 'tools/validation/check_github_security_gate.py'
       - 'tools/validation/security-dependencies.init.gradle'
       - 'version.properties'
+      - 'gradle/libs.versions.toml'
       - 'app/app/src/main/baseline-prof.txt'
       - 'app/app/build.gradle.kts'
       - 'ui-kmp/**'

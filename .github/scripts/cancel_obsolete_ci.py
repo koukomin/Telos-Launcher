@@ -3,11 +3,29 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
 
+ACTIVE = ("in_progress", "queued", "pending", "waiting")
+CLOSED_PR = "pull request is already closed or merged"
+
+
+def is_managed_dependency_submission(run):
+    return run.get("event") == "dynamic" and (
+        run.get("path", "").split("@", 1)[0] == "dynamic/dependency-graph/auto-submission"
+    )
+
+
 def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor):
-    if run.get("event") == "pull_request":
+    path = run.get("path", "").split("@", 1)[0]
+    if run.get("event") != "pull_request" and path in {
+        ".github/workflows/build-release.yml", ".github/workflows/fdroid-release.yml",
+    }:
+        return None
+    event = run.get("event")
+    branch = run.get("head_branch")
+    if event == "pull_request" or (is_managed_dependency_submission(run) and branch and branch != default_branch):
         numbers = {p["number"] for p in run.get("pull_requests", [])}
         if numbers:
             candidates = [p for p in pulls if p["number"] in numbers]
@@ -17,7 +35,10 @@ def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor):
             candidates = [p for p in pulls if run.get("head_sha") in
                           (p.get("head", {}).get("sha"), p.get("merge_commit_sha"))]
         if candidates and all(p["state"] == "closed" for p in candidates):
-            return "pull request is already closed or merged"
+            return CLOSED_PR
+        if event != "pull_request":
+            # Never cancel a managed dependency submission for an active or ambiguous PR.
+            return None
         open_heads = {
             p.get("head", {}).get("sha")
             for p in candidates
@@ -31,6 +52,46 @@ def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor):
           and is_ancestor(run["head_sha"], latest_sha)):
         return "older default-branch commit superseded by current main"
     return None
+
+
+def request_cancellation(api, run, reason, recheck, now):
+    """Retry a rejected normal cancellation only for an old, still-queued closed PR."""
+    path = f"actions/runs/{run['id']}"
+    try:
+        api(f"{path}/cancel", "POST")
+        return "requested"
+    except subprocess.CalledProcessError as error:
+        if not any(code in (error.stderr or "") for code in ("HTTP 404", "HTTP 409", "HTTP 422")):
+            raise
+
+    try:
+        current = api(path)
+    except subprocess.CalledProcessError as error:
+        if "HTTP 404" in (error.stderr or ""):
+            return "already_finished"
+        raise
+    if current.get("status") == "completed":
+        return "already_finished"
+    if (
+        reason != CLOSED_PR or current.get("status") != "queued"
+        or current.get("head_sha") != run.get("head_sha")
+        or recheck(current) != CLOSED_PR
+    ):
+        return "still_active"
+    try:
+        age = now - datetime.fromisoformat(current.get("created_at", "").replace("Z", "+00:00"))
+    except (ValueError, TypeError):
+        return "still_active"
+    if age < timedelta(minutes=30):
+        return "still_active"
+
+    try:
+        api(f"{path}/force-cancel", "POST")
+        return "force_requested"
+    except subprocess.CalledProcessError as error:
+        if "HTTP 409" in (error.stderr or "") and api(path).get("status") == "completed":
+            return "already_finished"
+        raise
 
 
 def main():
@@ -65,32 +126,47 @@ def main():
     latest = api(f"commits/{branch}")["sha"]
     pulls = pages("pulls?state=all")
     runs = {}
-    for status in ("in_progress", "queued", "pending", "waiting"):
+    for status in ACTIVE:
         runs.update({r["id"]: r for r in pages(f"actions/runs?status={status}", "workflow_runs")})
     cancelled = []
+    forced = []
     failures = []
+    already_finished = []
+    checked = 0
+
+    def recheck(run):
+        return cancellation_reason(run, branch, api(f"commits/{branch}")["sha"],
+                                   pages("pulls?state=all"), is_ancestor)
     for run in runs.values():
         if str(run["id"]) == os.environ.get("GITHUB_RUN_ID"):
             continue
         reason = cancellation_reason(run, branch, latest, pulls, is_ancestor)
         if not reason:
             continue
+        checked += 1
         if "--dry-run" not in sys.argv:
             try:
-                api(f"actions/runs/{run['id']}/cancel", "POST")
-            except subprocess.CalledProcessError as error:
-                # Completion between listing and cancelling is an expected race.
-                if any(code in error.stderr for code in ("HTTP 404", "HTTP 409", "HTTP 422")):
-                    continue
+                outcome = request_cancellation(api, run, reason, recheck, datetime.now(timezone.utc))
+            except subprocess.CalledProcessError:
                 failures.append(run["id"])
                 continue
+            if outcome == "already_finished":
+                already_finished.append(run["id"])
+                continue
+            if outcome == "still_active":
+                failures.append(run["id"])
+                continue
+            if outcome == "force_requested":
+                forced.append(run["id"])
         cancelled.append((run["id"], reason))
-    summary = {"cancelled": cancelled, "failed": failures, "current_main": latest}
+    summary = {"cancel_requested": cancelled, "force_requested": forced, "failed": failures,
+               "already_finished": already_finished, "candidates": checked,
+               "active_runs": len(runs), "current_main": latest}
     message = json.dumps(summary).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     print("::notice title=Obsolete CI cleanup::" + message)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
-            output.write(f"Kept current `{branch}` at `{latest}`. Cancelled {len(cancelled)} obsolete runs.\n")
+            output.write(f"Kept current `{branch}` at `{latest}`. Requested cancellation for {len(cancelled)} obsolete runs.\n")
             for run_id, reason in cancelled:
                 output.write(f"- Run {run_id}: {reason}\n")
     return bool(failures)
