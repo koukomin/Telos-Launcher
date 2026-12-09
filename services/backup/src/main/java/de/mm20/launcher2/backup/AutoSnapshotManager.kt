@@ -152,7 +152,9 @@ class AutoSnapshotManager(
             }.getOrElse { return false }
         }
         val isPass = !password.isNullOrBlank()
-        val encPass = if (isPass) AutoSnapshotKeystore.encrypt(password!!) ?: return false else null
+        val encPass = if (isPass) {
+            runCatching { AutoSnapshotKeystore.encrypt(password!!) }.getOrElse { return false }
+        } else null
 
         prefs.edit()
             .putString(KEY_TREE_URI, treeUri?.toString())

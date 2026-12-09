@@ -72,7 +72,7 @@ private fun AutoSnapshotCard() {
                                 java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastTime))
                             )
                         } else {
-                            stringResource(I18nR.string.snapshot_schedule)
+                            stringResource(I18nR.string.net_hub_state_on)
                         }
                     } else {
                         stringResource(I18nR.string.auto_backup_status_disabled)
