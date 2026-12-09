@@ -10,7 +10,15 @@ gallery, music, video and radio players, an app store and an app freezer.
 - **The Telos apps** are added on top. Each one has its own page below.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac43005df95cc99a5b62a6c22bcbc17b79df32c769eb0892be1e4fef6960bf94 -->
+
 ## ✨ Built-in apps
+
+[Contacts](./contacts/) opens the shared Android address book as its own app, with groups, duplicate review and optional online lookups.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <div class="telos-grid">
 

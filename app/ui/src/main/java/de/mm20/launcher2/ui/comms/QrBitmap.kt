@@ -66,6 +66,7 @@ internal fun vcardText(value: String): String = value
     .replace(";", "\\;")
     .replace(",", "\\,")
     .replace("\r\n", "\\n")
+    .replace("\r", "\\n")
     .replace("\n", "\\n")
 
 internal fun contactVcard(name: String, phones: List<String>, emails: List<String>): String {

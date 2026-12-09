@@ -758,7 +758,17 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 Every Telos app has the same modern search bar (a rounded field with a clear button and room for filters), and each search is limited to what the app is about: Phone searches contacts, call history or messages, Video only videos, Music songs, albums and artists, Radio stations, Viewer pictures and documents, Files the files of the folder you are in, Store apps, Network its apps, DNS providers, rules and logs, and so on. Matching understands Greek with and without accents and the final sigma, and Greeklish in both directions (`giorgos`, `yiorgos` and `Γιώργος` find each other). Phone numbers match without spaces or dashes. The matching is deliberately loose, so occasional extra results are possible.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:501edf566632cc46ebf5428b4fca3ada40cbfdb7f07f11f1751ab6736d49c9e3 -->
+
+### Contacts
+
+Open the device address book independently of Phone. Browse accounts and groups, review duplicates, import or export vCards, and look up a contact online when you choose. You can preview and save a photo or fill missing fields in Android’s contact editor. [Contacts guide](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/contacts/).
+
 ### Telos Phone
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A complete phone app inside the launcher. Its layout follows [Right Dialer](https://github.com/Goodwy/Dialer); privacy and power-user ideas come from [Secure Dialer](https://github.com/Secure-Phone-apps/Secure-Dialer) and [Ever Dialer](https://github.com/hari161008/Ever-Dialer). [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/phone/). Most call features need Telos to be the default phone app (Settings > Default phone app). Opening Phone shows **recents**. The menu is a side sheet (not full width) with settings, clear history, Messages, and installed messengers with **icon and name**, including Dual App copies.
 

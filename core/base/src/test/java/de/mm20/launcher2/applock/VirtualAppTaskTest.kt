@@ -10,7 +10,7 @@ class VirtualAppTaskTest {
         val routes = listOf(contract.ROUTE_FILES, contract.ROUTE_MEDIA, contract.ROUTE_VIEWER,
             contract.ROUTE_STORE, contract.ROUTE_NETWORK, contract.ROUTE_CALCULATOR,
             contract.ROUTE_VOICE_RECORDER, contract.ROUTE_SCREEN_RECORDER, contract.ROUTE_SCREENSHOT,
-            contract.ROUTE_NOTES, contract.ROUTE_ERMIS, contract.ROUTE_CALENDAR, contract.ROUTE_DOWNLOADS,
+            contract.ROUTE_NOTES, contract.ROUTE_CONTACTS, contract.ROUTE_ERMIS, contract.ROUTE_CALENDAR, contract.ROUTE_DOWNLOADS,
             "settings/clock", "settings/akou", "settings/magnifier", "settings/flashlight",
             contract.ROUTE_WEATHER, contract.ROUTE_SYNC, contract.ROUTE_BACKUP,
             contract.ROUTE_KEYBOARD, contract.ROUTE_KEEPASS, contract.ROUTE_AETHER, contract.ROUTE_FIT)
@@ -50,6 +50,9 @@ class VirtualAppTaskTest {
     @Test fun phoneTabsShareATaskButMessagesAreSeparate() {
         assertEquals("phone", contract.virtualAppTaskId(contract.ROUTE_COMMS))
         assertEquals("phone", contract.virtualAppTaskId(contract.ROUTE_COMMS, "contacts"))
+        assertEquals("contacts", contract.virtualAppTaskId(contract.ROUTE_CONTACTS))
+        assertEquals("de.mm20.launcher2.ui.settings.TelosApp_contacts",
+            contract.virtualAppActivityClassName(contract.ROUTE_CONTACTS))
         assertEquals("messages", contract.virtualAppTaskId(contract.ROUTE_COMMS, "messages"))
     }
 

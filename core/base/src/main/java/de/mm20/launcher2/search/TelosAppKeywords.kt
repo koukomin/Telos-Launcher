@@ -11,6 +11,7 @@ object TelosAppKeywords {
         "telos_youtube_music_app" to listOf("youtube", "youtube music", "yt music", "γιουτουμπ", "γιουτούμπ", "μουσική", "τραγούδια"),
         "telos_store_app" to listOf("store", "apps", "updates", "github", "fdroid", "εφαρμογές", "ενημερώσεις", "κατάστημα"),
         "telos_phone_app" to listOf("dialer", "calls", "call", "contacts", "τηλέφωνο", "κλήσεις", "επαφές"),
+        "telos_contacts_app" to listOf("contacts", "address book", "people", "vcard", "επαφές", "τηλεφωνικός κατάλογος"),
         "telos_messages_app" to listOf("sms", "mms", "text", "chat", "μηνύματα"),
         "telos_media_app" to listOf(
             "media", "hub", "music", "radio", "video", "player", "audio", "movies", "films", "songs", "stations", "mousiki", "tainies", "radiofono", "vinteo",
@@ -70,6 +71,7 @@ object TelosAppKeywords {
 
     private val englishNames = mapOf(
         "telos_phone_app" to "phone",
+        "telos_contacts_app" to "contacts",
         "telos_messages_app" to "messages",
         "telos_radio_app" to "radio",
         "telos_music_app" to "music",

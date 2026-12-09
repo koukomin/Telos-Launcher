@@ -80,6 +80,7 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         "settings/akou" -> de.mm20.launcher2.ui.media.akou.AkouRoute
         "settings/clock" -> de.mm20.launcher2.ui.clock.ClockRoute
         SettingsDeepLinkContract.ROUTE_CAMERA -> de.mm20.launcher2.ui.camera.CameraRoute
+        SettingsDeepLinkContract.ROUTE_CONTACTS -> de.mm20.launcher2.ui.contacts.TelosContactsRoute
         SettingsDeepLinkContract.ROUTE_ERMIS -> de.mm20.launcher2.ui.ermis.ErmisRoute
         "settings/magnifier" -> de.mm20.launcher2.ui.tools.MagnifierRoute
         "settings/flashlight" -> de.mm20.launcher2.ui.tools.FlashlightRoute

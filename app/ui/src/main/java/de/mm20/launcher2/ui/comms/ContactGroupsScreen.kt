@@ -8,6 +8,10 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -39,6 +43,12 @@ private data class GroupMember(val contactId: Long, val name: String)
 fun ContactGroupsScreen() {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
+    val contactsTask = backStack.firstOrNull() == de.mm20.launcher2.ui.contacts.TelosContactsRoute
+    val visibleIds = if (contactsTask) {
+        val contactsVm: ContactsViewModel = viewModel()
+        val contacts by contactsVm.contacts.collectAsStateWithLifecycle()
+        remember(contacts) { contacts.mapTo(mutableSetOf()) { it.id } }
+    } else emptySet()
     val groups = produceState(emptyList<ContactGroup>()) {
         value = withContext(Dispatchers.IO) {
             val out = mutableListOf<ContactGroup>()
@@ -72,33 +82,36 @@ fun ContactGroupsScreen() {
     }
     var groupQuery by rememberSaveable { mutableStateOf("") }
     var expandedGroup by rememberSaveable { mutableStateOf(-1L) }
-    val members = produceState(emptyList<GroupMember>(), expandedGroup) {
-        value = if (expandedGroup < 0) emptyList() else withContext(Dispatchers.IO) {
-            val out = linkedMapOf<Long, GroupMember>()
-            runCatching {
-                context.contentResolver.query(
-                    ContactsContract.Data.CONTENT_URI,
-                    arrayOf(
-                        ContactsContract.Data.CONTACT_ID,
-                        ContactsContract.Data.DISPLAY_NAME,
-                    ),
-                    "${ContactsContract.Data.MIMETYPE}=? AND " +
-                        "${ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID}=?",
-                    arrayOf(
-                        ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE,
-                        expandedGroup.toString(),
-                    ),
-                    "${ContactsContract.Data.DISPLAY_NAME} COLLATE LOCALIZED ASC",
-                )?.use { c ->
-                    while (c.moveToNext()) {
-                        val id = c.getLong(0)
-                        if (id !in out) out[id] = GroupMember(id, c.getString(1).orEmpty())
+    val members = key(expandedGroup) {
+        produceState(emptyList<GroupMember>()) {
+            value = if (expandedGroup < 0) emptyList() else withContext(Dispatchers.IO) {
+                val out = linkedMapOf<Long, GroupMember>()
+                runCatching {
+                    context.contentResolver.query(
+                        ContactsContract.Data.CONTENT_URI,
+                        arrayOf(
+                            ContactsContract.Data.CONTACT_ID,
+                            ContactsContract.Data.DISPLAY_NAME,
+                        ),
+                        "${ContactsContract.Data.MIMETYPE}=? AND " +
+                            "${ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID}=?",
+                        arrayOf(
+                            ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE,
+                            expandedGroup.toString(),
+                        ),
+                        "${ContactsContract.Data.DISPLAY_NAME} COLLATE LOCALIZED ASC",
+                    )?.use { c ->
+                        while (c.moveToNext()) {
+                            val id = c.getLong(0)
+                            if (id !in out) out[id] = GroupMember(id, c.getString(1).orEmpty())
+                        }
                     }
                 }
+                out.values.toList()
             }
-            out.values.toList()
         }
     }
+    val shownMembers = if (contactsTask) members.value.filter { it.contactId in visibleIds } else members.value
     val shownGroups = TelosSearch.filter(groups.value, groupQuery) { listOf(it.title) }
     PreferenceScreen(title = { Text(stringResource(I18nR.string.hc_groups)) }) {
         if (groups.value.isNotEmpty()) {
@@ -114,16 +127,16 @@ fun ContactGroupsScreen() {
                     headlineContent = {
                         Text(group.title.ifBlank { stringResource(I18nR.string.au_phonea_untitled_group) })
                     },
-                    supportingContent = {
-                        Text(pluralStringResource(I18nR.plurals.au_phonea_group_contacts, group.count, group.count))
-                    },
+                    supportingContent = if (!contactsTask) {
+                        { Text(pluralStringResource(I18nR.plurals.au_phonea_group_contacts, group.count, group.count)) }
+                    } else null,
                     modifier = Modifier.clickable {
                         expandedGroup = if (expandedGroup == group.id) -1L else group.id
                     },
                 )
             }
             if (expandedGroup == group.id) {
-                if (members.value.isEmpty()) {
+                if (shownMembers.isEmpty()) {
                     item(key = "group-${group.id}-empty") {
                         Text(
                             stringResource(I18nR.string.au_phonea_group_empty),
@@ -133,7 +146,7 @@ fun ContactGroupsScreen() {
                         )
                     }
                 }
-                members.value.forEach { member ->
+                shownMembers.forEach { member ->
                     item(key = "group-${group.id}-member-${member.contactId}") {
                         ListItem(
                             headlineContent = { Text(member.name) },

@@ -273,6 +273,9 @@ open class SettingsActivity : BaseActivity() {
             entry<StoreDashboardRoute> {
                 StoreDashboardScreen(it.addUrl, it.initialQuery)
             }
+            entry<de.mm20.launcher2.ui.contacts.TelosContactsRoute> {
+                de.mm20.launcher2.ui.contacts.TelosContactsScreen()
+            }
             entry<ContactDetailsRoute> {
                 ContactDetailsScreen(it.contactId, it.phoneNumber)
             }
@@ -786,20 +789,22 @@ open class SettingsActivity : BaseActivity() {
                             // (an empty back stack must never reach NavDisplay)
                             LaunchedEffect(backStack.size) { if (backStack.isEmpty()) activity?.finish() }
                             val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
-                            if (backStack.isNotEmpty()) NavDisplay(
-                                backStack = backStack,
-                                onBack = { navigation.removeLastOrNull() },
-                                entryProvider = entryProvider,
-                                transitionSpec = {
-                                    de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
-                                },
-                                popTransitionSpec = {
-                                    de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                },
-                                predictivePopTransitionSpec = {
-                                    de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                },
-                            )
+                            if (backStack.isNotEmpty()) de.mm20.launcher2.ui.contacts.ContactsTaskGate {
+                                NavDisplay(
+                                    backStack = backStack,
+                                    onBack = { navigation.removeLastOrNull() },
+                                    entryProvider = entryProvider,
+                                    transitionSpec = {
+                                        de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
+                                    },
+                                    popTransitionSpec = {
+                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                    },
+                                    predictivePopTransitionSpec = {
+                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                    },
+                                )
+                            }
                         }
                         }
                     }
@@ -843,6 +848,7 @@ open class SettingsActivity : BaseActivity() {
             ROUTE_SCREEN_RECORDER -> "telos_screen_recorder_app"
             ROUTE_SCREENSHOT -> "telos_screenshot_app"
             ROUTE_NOTES -> "telos_notes_app"
+            SettingsDeepLinkContract.ROUTE_CONTACTS -> "telos_contacts_app"
             SettingsDeepLinkContract.ROUTE_ERMIS -> "telos_ermis_app"
             ROUTE_CALENDAR -> "telos_calendar_app"
             ROUTE_DOWNLOADS -> "telos_downloads_app"

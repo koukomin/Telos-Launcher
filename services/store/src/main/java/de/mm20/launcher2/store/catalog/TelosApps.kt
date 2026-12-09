@@ -95,6 +95,14 @@ object TelosApps {
             commsTab = "recents",
         ),
         TelosApp(
+            key = "telos_contacts_app://contacts",
+            name = "Contacts",
+            description = "",
+            features = emptyList(),
+            iconRes = de.mm20.launcher2.base.R.drawable.ic_app_contacts_full,
+            route = SettingsDeepLinkContract.ROUTE_CONTACTS,
+        ),
+        TelosApp(
             key = "telos_messages_app://messages",
             name = "Messages",
             description = "Your text and picture messages (MMS): conversations, replies, quick replies and scheduled messages. Can be the default SMS app. Conversations with hidden contacts are only shown while the hidden contacts are unlocked.",

@@ -138,9 +138,14 @@ Reference: `ic_glyph_files.xml` / `ic_glyph_phone.xml`.
 Pick **one** unused saturated Material colour for the disc. Neighbours in the
 drawer must stay distinguishable.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e9dc9c4a598444b51874c9e91b210a0df7d22922a080756a9d9b01a2c10c053 -->
+
 | App | Disc |
 | --- | --- |
 | Phone | `#4CAF50` |
+| Contacts | `#4527A0` |
 | Radio | `#2E9E3F` |
 | Messages | `#00897B` |
 | Voice recorder | `#00838F` |
@@ -167,6 +172,8 @@ drawer must stay distinguishable.
 | System | `#102A43` |
 | Clock | `#1F1A3A` |
 | TV | `#3949AB` |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 For a **new** app, choose a colour that is not already in this table, or a
 clearly darker/lighter sibling of a related app (example: a new mail tool next
