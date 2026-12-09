@@ -268,6 +268,7 @@ object TelosShizukuHost {
 
     @Volatile
     private var listenersRegistered = false
+    private var isReattaching = false
 
     fun init(context: Context) {
         val app = context.applicationContext
@@ -284,8 +285,10 @@ object TelosShizukuHost {
                         uid = -1,
                         version = -1,
                     )
-                    CoroutineScope(TelosDispatchers.Disk).launch {
-                        reattach(app)
+                    if (!isReattaching) {
+                        CoroutineScope(TelosDispatchers.Disk).launch {
+                            reattach(app)
+                        }
                     }
                 }
                 Shizuku.addBinderReceivedListenerSticky {
@@ -449,12 +452,19 @@ object TelosShizukuHost {
     }
 
     private suspend fun reattach(context: Context): Boolean {
-        val app = context.applicationContext
-        TelosShizukuBinderNudge.poke(app)
-        val ok = waitBinder(attempts = 20, delayMs = 250L)
-        refresh(app)
-        if (ok || _status.value.running) rememberBinder(app)
-        return ok || _status.value.running
+        if (runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)) return true
+        if (isReattaching) return false
+        isReattaching = true
+        try {
+            val app = context.applicationContext
+            TelosShizukuBinderNudge.poke(app)
+            val ok = waitBinder(attempts = 10, delayMs = 250L)
+            refresh(app)
+            if (ok || _status.value.running) rememberBinder(app)
+            return ok || _status.value.running
+        } finally {
+            isReattaching = false
+        }
     }
 
     private suspend fun waitBinder(attempts: Int = 40, delayMs: Long = 500L): Boolean {
