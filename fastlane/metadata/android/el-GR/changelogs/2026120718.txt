@@ -1,0 +1,1 @@
+- fix(ci): add safe property existence checks to ai-issue-solver.yml workflow

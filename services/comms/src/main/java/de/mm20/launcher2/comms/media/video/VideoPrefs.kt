@@ -112,6 +112,12 @@ object VideoPrefs {
     fun preferredAudioLanguage(context: Context): String = read(context).optString("prefAudioLang", LANG_AUTO_USER)
     fun setPreferredAudioLanguage(context: Context, lang: String) = write(context) { put("prefAudioLang", lang) }
 
+    fun autoHideBottomBar(context: Context): Boolean = read(context).optBoolean("autoHideBottomBar", true)
+    fun setAutoHideBottomBar(context: Context, on: Boolean) = write(context) { put("autoHideBottomBar", on) }
+
+    fun tmdbKey(context: Context): String = read(context).optString("tmdbKey", "")
+    fun setTmdbKey(context: Context, key: String) = write(context) { put("tmdbKey", key.trim()) }
+
 
     /** Continue music or radio after a video that paused it (off by default) */
     fun resumeAfterVideo(context: Context): Boolean = read(context).optBoolean("resumeAfterVideo", false)

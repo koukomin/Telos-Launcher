@@ -153,6 +153,17 @@
     <string name="video_stats_audio">Ήχος: %1$s (%2$d καν.)</string>
     <string name="profile_locked_hint">Κλειδωμένο - Πατήστε για Ξεκλείδωμα</string>
     <string name="profile_unlocked_hint">Ξεκλείδωτο - Περιήγηση</string>
+    <string name="telos_media_settings">Ρυθμίσεις Telos Media</string>
+    <string name="media_settings_ui_appearance">Εμφάνιση &amp; Διεπαφή</string>
+    <string name="media_settings_auto_hide_bottom_bar">Αυτόματη απόκρυψη κάτω μπάρας</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">Απόκρυψη κάτω μπάρας μετά από 3 δευτ. αδράνειας ή κατά την κύλιση</string>
+    <string name="media_settings_search_youtube">Αναζήτηση &amp; YouTube</string>
+    <string name="media_settings_clear_search_history">Εκκαθάριση ιστορικού αναζήτησης &amp; cache</string>
+    <string name="media_settings_clear_search_history_done">Το ιστορικό και η cache εκκαθαρίστηκαν.</string>
+    <string name="media_settings_playback_audio">Αναπαραγωγή &amp; Ήχος</string>
+    <string name="media_settings_lists_favorites">Λίστες &amp; Αγαπημένα</string>
+    <string name="media_settings_reset_favorites">Επαναφορά Αγαπημένων &amp; Λιστών</string>
+    <string name="media_settings_reset_favorites_confirm">Είστε σίγουροι ότι θέλετε επαναφορά όλων των λιστών και αγαπημένων;</string>
     <string name="net_waveform_rates">↓ %1$s  ·  ↑ %2$s</string>
     <string name="preference_theme">Θέμα</string>
     <string name="preference_theme_light">Φωτεινό</string>

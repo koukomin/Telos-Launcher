@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.youtube
 
+import androidx.activity.compose.BackHandler
 import kotlin.ranges.*
 import kotlin.collections.*
 import androidx.compose.material3.Slider
@@ -101,6 +102,25 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     val message by vm.message.collectAsStateWithLifecycle()
     val controller by vm.controller.collectAsStateWithLifecycle()
     val now by vm.nowPlaying.collectAsStateWithLifecycle()
+
+    val isSearchResultsMode: Boolean = query.isNotBlank()
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+
+    BackHandler(enabled = isSearchResultsMode) {
+        query = ""
+        searchExpanded = false
+        shelf = "search"
+        focusManager.clearFocus()
+        keyboardController?.hide()
+    }
+
+    LaunchedEffect(gridState.isScrollInProgress) {
+        if (gridState.isScrollInProgress) {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+        }
+    }
 
     de.mm20.launcher2.ui.media.MediaFrame(
         stringResource(if (music) I18nR.string.telos_youtube_music_label else I18nR.string.telos_youtube_label),
@@ -295,72 +315,85 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     de.mm20.launcher2.ui.media.MediaSearchBar(
                         query, { query = it }, stringResource(I18nR.string.telos_youtube_search),
-                        expanded = searchExpanded, onClose = { searchExpanded = false }, searchEnabled = !searching,
+                        expanded = searchExpanded || isSearchResultsMode,
+                        onClose = {
+                            query = ""
+                            searchExpanded = false
+                            shelf = "search"
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
+                        },
+                        searchEnabled = !searching,
                         onSearch = {
                             if (query.isNotBlank() && !searching) {
                                 shelf = "search"
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
                                 vm.search(context, query, music)
                             }
                         },
                     )
 
-                    // YouTube Online Library Glass Cards
-                    if (userPlaylists.isNotEmpty()) {
-                        YouTubePlaylistChipsRow(
-                            userPlaylists = userPlaylists,
-                            selectedUrl = if (shelf.startsWith("online:")) shelf.removePrefix("online:") else null,
-                            onSelectPlaylist = { pl ->
-                                shelf = "online:${pl.url}"
-                                vm.selectPlaylist(context, pl.url, music)
-                            }
-                        )
-                    }
-
-                    // Flow-style Navigation Filter Bar
-                    run {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            item {
-                                de.mm20.launcher2.ui.media.MediaFilterButton(
-                                    selected = shelf == "search" && query.isBlank(),
-                                    onClick = { shelf = "search"; query = ""; vm.loadHome(context, music, refresh = true) },
-                                    label = stringResource(I18nR.string.au10_music_tab_home))
-                            }
-                            item {
-                                de.mm20.launcher2.ui.media.MediaFilterButton(
-                                    selected = shelf == "favorites",
-                                    onClick = { shelf = "favorites" }, label = stringResource(I18nR.string.hc_favorites))
-                            }
-                            items(playlists.keys.toList(), key = { it }) { name ->
-                                InputChip(
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                    shape = RoundedCornerShape(10.dp),
-                                    selected = shelf == "playlist:$name",
-                                    onClick = { shelf = "playlist:$name" },
-                                    label = { Text(name) },
-                                    trailingIcon = {
-                                        IconButton(onClick = {
-                                            vm.library.delete(name)
-                                            if (shelf == "playlist:$name") shelf = "search"
-                                        }) {
-                                            Icon(
-                                                painterResource(BaseR.drawable.close_24px),
-                                                stringResource(I18nR.string.hc_delete),
-                                                Modifier.size(16.dp)
-                                            )
-                                        }
-                                    }
-                                )
-                            }
+                    // Hide home clutter when in Search Results Mode
+                    if (!isSearchResultsMode) {
+                        // YouTube Online Library Glass Cards
+                        if (userPlaylists.isNotEmpty()) {
+                            YouTubePlaylistChipsRow(
+                                userPlaylists = userPlaylists,
+                                selectedUrl = if (shelf.startsWith("online:")) shelf.removePrefix("online:") else null,
+                                onSelectPlaylist = { pl ->
+                                    shelf = "online:${pl.url}"
+                                    vm.selectPlaylist(context, pl.url, music)
+                                }
+                            )
                         }
-                        if (shelf != "search" && entries.isNotEmpty()) {
-                            Button(
-                                onClick = { vm.play(context, entries.first(), music, entries); if (!music) scope.launch { gridState.animateScrollToItem(0) } },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-                                Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null)
-                                Spacer(Modifier.width(8.dp))
-                                Text(stringResource(I18nR.string.hc_play))
+
+                        // Flow-style Navigation Filter Bar
+                        run {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item {
+                                    de.mm20.launcher2.ui.media.MediaFilterButton(
+                                        selected = shelf == "search" && query.isBlank(),
+                                        onClick = { shelf = "search"; query = ""; vm.loadHome(context, music, refresh = true) },
+                                        label = stringResource(I18nR.string.au10_music_tab_home))
+                                }
+                                item {
+                                    de.mm20.launcher2.ui.media.MediaFilterButton(
+                                        selected = shelf == "favorites",
+                                        onClick = { shelf = "favorites" }, label = stringResource(I18nR.string.hc_favorites))
+                                }
+                                items(playlists.keys.toList(), key = { it }) { name ->
+                                    InputChip(
+                                        modifier = Modifier.heightIn(min = 36.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        selected = shelf == "playlist:$name",
+                                        onClick = { shelf = "playlist:$name" },
+                                        label = { Text(name) },
+                                        trailingIcon = {
+                                            IconButton(onClick = {
+                                                vm.library.delete(name)
+                                                if (shelf == "playlist:$name") shelf = "search"
+                                            }) {
+                                                Icon(
+                                                    painterResource(BaseR.drawable.close_24px),
+                                                    stringResource(I18nR.string.hc_delete),
+                                                    Modifier.size(16.dp)
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                            if (shelf != "search" && entries.isNotEmpty()) {
+                                Button(
+                                    onClick = { vm.play(context, entries.first(), music, entries); if (!music) scope.launch { gridState.animateScrollToItem(0) } },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp)
+                                ) {
+                                    Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(I18nR.string.hc_play))
+                                }
                             }
                         }
                     }

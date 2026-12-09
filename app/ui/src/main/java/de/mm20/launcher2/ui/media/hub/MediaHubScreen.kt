@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import de.mm20.launcher2.comms.media.HeadsetPlayback
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.i18n.R as I18nR
@@ -390,12 +391,22 @@ fun MediaHubScreen(
                     },
                 )
                 if (!wide) {
-                    var showBottomBar by rememberSaveable { mutableStateOf(true) }
+                    val context = LocalContext.current
+                    val autoHidePref = de.mm20.launcher2.comms.media.video.VideoPrefs.autoHideBottomBar(context)
+                    var userShowBar by rememberSaveable { mutableStateOf(!autoHidePref) }
+
+                    LaunchedEffect(autoHidePref) {
+                        if (autoHidePref) {
+                            delay(3000)
+                            userShowBar = false
+                        }
+                    }
+
                     Column(modifier = Modifier.zIndex(1f)) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { showBottomBar = !showBottomBar }
+                                .clickable { userShowBar = !userShowBar }
                                 .padding(vertical = 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -407,7 +418,7 @@ fun MediaHubScreen(
                                     .background(TelosCyber.NeonCyan.copy(alpha = 0.7f))
                             )
                         }
-                        AnimatedVisibility(visible = showBottomBar) {
+                        AnimatedVisibility(visible = userShowBar || !autoHidePref) {
                             HubBottomBar(
                                 current = current,
                                 groupSpaces = groupSpaces,
