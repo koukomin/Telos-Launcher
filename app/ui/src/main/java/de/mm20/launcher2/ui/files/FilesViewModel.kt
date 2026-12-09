@@ -120,6 +120,8 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var volumes by mutableStateOf<List<StorageVolume>>(emptyList())
         private set
+    var managedProfiles by mutableStateOf<List<de.mm20.launcher2.files.ManagedProfile>>(emptyList())
+        private set
     var remoteSpaces by mutableStateOf<Map<String, RemoteSpace>>(emptyMap())
         private set
 
@@ -178,6 +180,10 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
                 if (volume.exists()) add(s(I18nR.string.au_files_sd_usb, volume.name), volume, true)
             }
             withContext(Dispatchers.Main) { volumes = found }
+            
+            val profileManager = de.mm20.launcher2.files.WorkProfileStorageManager(context)
+            profileManager.refreshProfiles()
+            withContext(Dispatchers.Main) { managedProfiles = profileManager.profiles.value }
         }
         refreshRemoteSpaces()
     }

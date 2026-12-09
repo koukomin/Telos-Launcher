@@ -5,6 +5,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.R
 import androidx.compose.ui.res.stringResource
@@ -729,6 +730,7 @@ private fun HomePage(vm: FilesViewModel) {
     LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { SectionTitle(stringResource(I18nR.string.hc_storage)) }
         items(vm.volumes, key = { it.path }) { v -> StorageCard(v) { vm.open(v.path) } }
+        items(vm.managedProfiles, key = { it.userId }) { p -> ManagedProfileCard(p) { vm.refreshVolumes() } }
         item { SectionTitle(stringResource(I18nR.string.hf_files_quick_access)) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -811,6 +813,36 @@ private fun HomePage(vm: FilesViewModel) {
 @Composable
 private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
+}
+
+@Composable
+private fun ManagedProfileCard(p: de.mm20.launcher2.files.ManagedProfile, onUnlock: () -> Unit) {
+    val context = LocalContext.current
+    val typeName = when (p.type) {
+        de.mm20.launcher2.files.ManagedProfile.ProfileType.Work -> "WORK"
+        de.mm20.launcher2.files.ManagedProfile.ProfileType.DualApps -> "DUAL APPS"
+        de.mm20.launcher2.files.ManagedProfile.ProfileType.PrivateSpace -> "PRIVATE"
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable {
+            if (p.isLocked) {
+                de.mm20.launcher2.files.WorkProfileStorageManager(context).unlockProfile(p.userHandle)
+                onUnlock()
+            }
+        }.padding(vertical = 4.dp).telosTechCard(borderColor = if (p.isLocked) de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta else de.mm20.launcher2.ui.component.TelosCyber.NeonGreen, shape = RoundedCornerShape(22.dp)),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = virtualAppElevated())
+    ) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+                Icon(painterResource(if (p.isLocked) BaseR.drawable.lock_24px else BaseR.drawable.lock_open_20px), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+            Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                Text("$typeName (User ${p.userId})", style = MaterialTheme.typography.titleMedium)
+                Text(if (p.isLocked) "Locked - Tap to Unlock" else "Unlocked - Browse", style = MaterialTheme.typography.bodySmall, color = if (p.isLocked) de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta else de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
+            }
+        }
+    }
 }
 
 @Composable
