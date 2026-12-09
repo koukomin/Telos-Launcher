@@ -730,7 +730,9 @@ private fun HomePage(vm: FilesViewModel) {
     LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { SectionTitle(stringResource(I18nR.string.hc_storage)) }
         items(vm.volumes, key = { it.path }) { v -> StorageCard(v) { vm.open(v.path) } }
-        items(vm.managedProfiles, key = { it.userId }) { p -> ManagedProfileCard(p) { vm.refreshVolumes() } }
+        items(vm.managedProfiles, key = { it.userId }) { p -> 
+            ManagedProfileCard(p, onUnlock = { vm.refreshVolumes() }, onOpen = { vm.open("/storage/emulated/${p.userId}") }) 
+        }
         item { SectionTitle(stringResource(I18nR.string.hf_files_quick_access)) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -816,7 +818,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun ManagedProfileCard(p: de.mm20.launcher2.files.ManagedProfile, onUnlock: () -> Unit) {
+private fun ManagedProfileCard(p: de.mm20.launcher2.files.ManagedProfile, onUnlock: () -> Unit, onOpen: () -> Unit) {
     val context = LocalContext.current
     val typeName = when (p.type) {
         de.mm20.launcher2.files.ManagedProfile.ProfileType.Work -> "WORK"
@@ -828,6 +830,8 @@ private fun ManagedProfileCard(p: de.mm20.launcher2.files.ManagedProfile, onUnlo
             if (p.isLocked) {
                 de.mm20.launcher2.files.WorkProfileStorageManager(context).unlockProfile(p.userHandle)
                 onUnlock()
+            } else {
+                onOpen()
             }
         }.padding(vertical = 4.dp).telosTechCard(borderColor = if (p.isLocked) de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta else de.mm20.launcher2.ui.component.TelosCyber.NeonGreen, shape = RoundedCornerShape(22.dp)),
         shape = RoundedCornerShape(22.dp),
@@ -839,7 +843,7 @@ private fun ManagedProfileCard(p: de.mm20.launcher2.files.ManagedProfile, onUnlo
             }
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text("$typeName (User ${p.userId})", style = MaterialTheme.typography.titleMedium)
-                Text(if (p.isLocked) "Locked - Tap to Unlock" else "Unlocked - Browse", style = MaterialTheme.typography.bodySmall, color = if (p.isLocked) de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta else de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
+                Text(if (p.isLocked) stringResource(I18nR.string.profile_locked_hint) else stringResource(I18nR.string.profile_unlocked_hint), style = MaterialTheme.typography.bodySmall, color = if (p.isLocked) de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta else de.mm20.launcher2.ui.component.TelosCyber.NeonGreen)
             }
         }
     }

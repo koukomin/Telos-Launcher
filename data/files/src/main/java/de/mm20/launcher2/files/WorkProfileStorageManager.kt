@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 data class ManagedProfile(
     val userHandle: UserHandle,
     val userId: Int,
+    val storagePath: String,
     val type: ProfileType,
     val isLocked: Boolean,
 ) {
@@ -20,6 +21,7 @@ data class ManagedProfile(
 
 class WorkProfileStorageManager(private val context: Context) {
     private val userManager = context.getSystemService(Context.USER_SERVICE) as UserManager
+    private val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as android.content.pm.LauncherApps
     private val _profiles = MutableStateFlow<List<ManagedProfile>>(kotlin.collections.emptyList())
     val profiles: StateFlow<List<ManagedProfile>> = _profiles.asStateFlow()
 
@@ -28,16 +30,16 @@ class WorkProfileStorageManager(private val context: Context) {
         val myHandle = android.os.Process.myUserHandle()
 
         val list = userProfiles.filter { h: UserHandle -> h != myHandle }.map { handle: UserHandle ->
-            val userId = handle.hashCode() // Approximation for ID since reflection/hidden API is needed for exact getIdentifier()
+            val userId = kotlin.runCatching { UserHandle::class.java.getMethod("getIdentifier").invoke(handle) as Int }.getOrElse { handle.hashCode() }
             val isLocked = userManager.isQuietModeEnabled(handle) || !userManager.isUserUnlocked(handle)
 
             val type = when {
                 userId == 999 || userId == 95 -> ManagedProfile.ProfileType.DualApps
-                Build.VERSION.SDK_INT >= 35 && userManager.isQuietModeEnabled(handle) -> ManagedProfile.ProfileType.PrivateSpace // Heuristic for private space
+                Build.VERSION.SDK_INT >= 35 && kotlin.runCatching { launcherApps.getLauncherUserInfo(handle)?.userType == UserManager.USER_TYPE_PROFILE_PRIVATE }.getOrDefault(false) -> ManagedProfile.ProfileType.PrivateSpace
                 else -> ManagedProfile.ProfileType.Work
             }
 
-            ManagedProfile(handle, userId, type, isLocked)
+            ManagedProfile(handle, userId, "/storage/emulated/$userId", type, isLocked)
         }
         _profiles.value = list
     }
