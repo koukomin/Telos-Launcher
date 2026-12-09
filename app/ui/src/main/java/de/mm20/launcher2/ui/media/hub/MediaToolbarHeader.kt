@@ -18,6 +18,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,9 +88,20 @@ internal fun MediaToolbarHeader(
                 // Action buttons for current tab (Search, Add, Settings)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    verticalAlignment = Alignment.CenterVertically,
-                    content = actions
-                )
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    actions()
+                    var showGlobalSettings by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                    if (showGlobalSettings) {
+                        MediaSettingsDialog(onDismiss = { showGlobalSettings = false })
+                    }
+                    IconButton(onClick = { showGlobalSettings = true }) {
+                        Icon(
+                            painterResource(BaseR.drawable.more_vert_24px),
+                            contentDescription = stringResource(I18nR.string.telos_media_settings)
+                        )
+                    }
+                }
             }
         }
     }
