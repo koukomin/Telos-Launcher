@@ -1,0 +1,1 @@
+- fix(backup): wire reactive auto-snapshot observer and SAF tree auto-restore on clean install

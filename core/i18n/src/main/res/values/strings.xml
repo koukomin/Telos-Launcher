@@ -181,6 +181,7 @@
     <string name="auto_backup_enable">Enable Auto-Backup</string>
     <string name="auto_backup_disable">Disable Auto-Backup</string>
     <string name="auto_backup_restored_toast">All settings and Virtual Apps restored automatically.</string>
+    <string name="recommendation_category_emulators">Emulators</string>
 
     <string name="file_type_none">File</string>
     
