@@ -584,7 +584,13 @@ Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/doc
 
 ### Backup and restore
 
-The Backup app opens the existing snapshot tools for export, scheduling and explicit recovery. Telos does not start a restore when the launcher opens. The Sync preview supports desktop pairing and session bundle transfer; it does not sync files between devices.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df84abf3184270938b7810f5a38e19fc3cedcefe0f02bc0a152e2d4437c10618 -->
+
+The Backup app opens the snapshot tools for export, scheduling and recovery. During first-launch backup setup you can also pick an existing backup and review what to restore. Choosing a folder for future automatic backups does not restore any data. The Sync preview supports desktop pairing and session bundle transfer; it does not sync files between devices.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

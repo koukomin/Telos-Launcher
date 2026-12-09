@@ -108,6 +108,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.searchactions.actions.SearchAction
+import de.mm20.launcher2.ui.backup.AutoBackupSetupSheet
 import de.mm20.launcher2.ui.component.SearchBarLevel
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.SharedLauncherActivity
@@ -179,13 +180,23 @@ internal fun LauncherScaffold(
     val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
 
     val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
+    var showAutoBackupSetup by rememberSaveable {
+        mutableStateOf(!autoSnapshotManager.setupCompleted && !autoSnapshotManager.explicitlyDisabled)
+    }
     val themeRepository = koinInject<de.mm20.launcher2.themes.ThemeRepository>()
     val searchableRepository = koinInject<de.mm20.launcher2.searchable.SavableSearchableRepository>()
     LaunchedEffect(autoSnapshotManager, themeRepository, searchableRepository) {
-        // Start backups for configured folders; recovery always starts in the Backup app.
+        // Start backups for configured folders. Restore is a separate user action.
         autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall = false) { null }
         autoSnapshotManager.startObservingChanges(
             listOf(themeRepository.colors.getAll(), searchableRepository.get()),
+        )
+    }
+
+    if (showAutoBackupSetup) {
+        AutoBackupSetupSheet(
+            onDismiss = { showAutoBackupSetup = false },
+            autoSnapshotManager = autoSnapshotManager,
         )
     }
 

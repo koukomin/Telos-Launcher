@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.backup.AutoSnapshotManager
+import de.mm20.launcher2.ui.common.RestoreBackupSheet
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.base.R as BaseR
@@ -31,8 +33,9 @@ fun AutoBackupSetupSheet(
     autoSnapshotManager: AutoSnapshotManager = koinInject(),
 ) {
     val context = LocalContext.current
-    var selectedTreeUri by remember { mutableStateOf<Uri?>(autoSnapshotManager.treeUri) }
-    var withPassword by remember { mutableStateOf(false) }
+    var selectedTreeUri by rememberSaveable { mutableStateOf<Uri?>(autoSnapshotManager.treeUri) }
+    var restoreUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var withPassword by rememberSaveable { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -42,6 +45,15 @@ fun AutoBackupSetupSheet(
             selectedTreeUri = uri
             errorMessage = null
         }
+    }
+
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        restoreUri = uri
+    }
+
+    if (restoreUri != null) {
+        RestoreBackupSheet(uri = restoreUri, onDismissRequest = { restoreUri = null })
+        return
     }
 
     ModalBottomSheet(
@@ -69,6 +81,14 @@ fun AutoBackupSetupSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            OutlinedButton(
+                onClick = { restoreLauncher.launch(arrayOf("*/*")) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Text(stringResource(I18nR.string.preference_restore))
+            }
 
             // Step 1: SAF Folder Picker
             OutlinedButton(
