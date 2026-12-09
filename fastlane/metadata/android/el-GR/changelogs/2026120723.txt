@@ -1,0 +1,2 @@
+- refactor(media): eliminate duplicate PlayerView and stock controller overlay
+- chore(ci): Automated daily library & dependency check - 2026-12-09
