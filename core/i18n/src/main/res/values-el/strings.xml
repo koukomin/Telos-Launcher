@@ -181,6 +181,7 @@
     <string name="auto_backup_enable">Ενεργοποίηση</string>
     <string name="auto_backup_disable">Απενεργοποίηση</string>
     <string name="auto_backup_restored_toast">Όλες οι ρυθμίσεις και τα Virtual Apps αποκαταστάθηκαν αυτόματα.</string>
+    <string name="recommendation_category_emulators">Εσομοιωτές</string>
     <string name="net_waveform_rates">↓ %1$s  ·  ↑ %2$s</string>
     <string name="preference_theme">Θέμα</string>
     <string name="preference_theme_light">Φωτεινό</string>
