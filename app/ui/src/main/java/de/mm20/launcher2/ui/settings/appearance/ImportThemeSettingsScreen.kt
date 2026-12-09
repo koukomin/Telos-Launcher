@@ -281,7 +281,7 @@ private fun ThemePreview(
             onValueChange = {},
             readOnly = true,
             menu = {
-                IconButton(onClick = {}) {
+                IconButton(onClick = {}, enabled = false) {
                     Icon(painterResource(BaseR.drawable.more_vert_24px), null)
                 }
             }
@@ -357,7 +357,7 @@ private fun ThemePreview(
                     onClick = { },
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                FilledTonalIconButton(onClick = {}) {
+                FilledTonalIconButton(onClick = {}, enabled = false) {
                     Icon(painterResource(BaseR.drawable.edit_24px), null)
                 }
             }

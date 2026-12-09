@@ -764,7 +764,6 @@ fun CommsSettingsScreen() {
                 Preference(
                     title = stringResource(I18nR.string.call_recordings_encryption),
                     summary = stringResource(I18nR.string.call_recordings_encryption_summary),
-                    onClick = { },
                 )
                 Preference(
                     title = stringResource(I18nR.string.hc_recordings),

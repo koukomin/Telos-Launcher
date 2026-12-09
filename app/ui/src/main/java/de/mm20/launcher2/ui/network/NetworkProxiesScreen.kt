@@ -51,7 +51,6 @@ fun NetworkProxiesScreen() {
         }
     }
     PreferenceScreen(title = stringResource(I18nR.string.netproxy_title), bottomBar = { NetworkNavigationBar(NetworkSection.Settings) }, topBarActions = {
-        IconButton(onClick = { /* TODO: FoxyProxy Import */ }, enabled = !busy) { Icon(painterResource(BaseR.drawable.download_24px), "Import") }
         IconButton(onClick = { editing = null; adding = true }, enabled = !busy) { Icon(painterResource(BaseR.drawable.add_24px), stringResource(I18nR.string.hc_add)) }
     }) {
         item { Text(stringResource(I18nR.string.netproxy_hint), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall) }

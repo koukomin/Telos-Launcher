@@ -52,7 +52,6 @@ fun GraphicsApiPreferenceCategory() {
         Preference(
             title = stringResource(I18nR.string.hc_graphics_api_about),
             summary = stringResource(I18nR.string.hc_graphics_api_about_summary),
-            onClick = {},
         )
         ListPreference(
             title = stringResource(I18nR.string.hc_graphics_renderer),

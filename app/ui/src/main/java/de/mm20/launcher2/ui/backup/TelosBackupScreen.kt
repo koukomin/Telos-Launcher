@@ -68,11 +68,6 @@ fun TelosBackupScreen() {
                             statusColor = if (shizukuAvailable) TelosCyber.NeonCyan else TelosCyber.NeonMagenta,
                         )
                     },
-                    actions = {
-                        IconButton(onClick = { /* Open Settings */ }) {
-                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.hc_settings))
-                        }
-                    }
                 )
             },
             floatingActionButton = {
