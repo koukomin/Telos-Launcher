@@ -47,10 +47,10 @@ jobs:
       - name: Run AI Agent on Issue
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          COMMENT_BODY: ${{ github.event.comment.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || '' }}
+          ISSUE_TITLE: ${{ github.event.issue.title || '' }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
+          COMMENT_BODY: ${{ github.event.comment.body || '' }}
         run: |
           BRANCH="ai/issue-${ISSUE_NUMBER}-$(date +%s)"
           git config user.name "telos-ai-bot[bot]"

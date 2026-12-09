@@ -829,62 +829,6 @@ private fun PlayerContent(
                     this.player = player
                     playerView = this
                     resizeMode = VideoPrefs.resizeMode(ctx)
-                    attachGestures(this, player, ctx as? android.app.Activity, { speed }, { gestureHint = it }) { b, v, active ->
-                        levelsActive = active
-                        if (b != null) gestureBrightness = b
-                        if (v != null) gestureVolume = v
-                        if (!active) {
-                            gestureBrightness = null
-                            gestureVolume = null
-                        }
-                    }
-                    setShowSubtitleButton(true)
-                    setShowNextButton(true)
-                    setShowPreviousButton(true)
-                    controllerAutoShow = false
-                    useController = false
-                    controllerShowTimeoutMs = 2500
-                    hideController()
-                    setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
-                        controlsVisible = visibility == View.VISIBLE
-                        context.findActivity()?.window?.let { window ->
-                            androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply {
-                                if (controlsVisible) show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-                                else hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-                            }
-                        }
-                    })
-                }
-            },
-            update = { view ->
-                view.useController = !inPictureInPicture
-                view.subtitleView?.apply {
-                    val box = subStyle.edge == 3
-                    setStyle(
-                        androidx.media3.ui.CaptionStyleCompat(
-                            subStyle.color,
-                            if (box) 0xB3000000.toInt() else android.graphics.Color.TRANSPARENT,
-                            android.graphics.Color.TRANSPARENT,
-                            when (subStyle.edge) {
-                                1 -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE
-                                2 -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW
-                                else -> androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_NONE
-                            },
-                            android.graphics.Color.BLACK,
-                            null,
-                        )
-                    )
-                    setFractionalTextSize(androidx.media3.ui.SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subStyle.scale)
-                }
-            },
-        )
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    this.player = player
-                    playerView = this
-                    resizeMode = VideoPrefs.resizeMode(ctx)
                     attachGestures(
                         view = this,
                         player = player,
