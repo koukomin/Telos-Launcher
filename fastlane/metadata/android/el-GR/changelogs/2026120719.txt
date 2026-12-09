@@ -1,0 +1,1 @@
+- feat(media): add dedicated YouTube search mode, compact top pills, auto-hide bottom bar & global media settings
