@@ -630,6 +630,7 @@ private fun RecommendedTab(tracked: Set<String>, onAdd: (RecommendedApp, () -> U
                             RecommendedCategory.Tools -> I18nR.string.hc_tools
                             RecommendedCategory.Browsers -> I18nR.string.recommendation_category_browsers
                             RecommendedCategory.Media -> I18nR.string.dl_m_tab
+                            RecommendedCategory.Emulators -> I18nR.string.recommendation_category_emulators
                         }
                     ),
                     style = MaterialTheme.typography.titleMedium,
