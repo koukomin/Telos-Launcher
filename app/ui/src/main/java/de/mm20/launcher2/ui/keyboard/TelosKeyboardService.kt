@@ -98,6 +98,8 @@ class TelosKeyboardService :
         val connection: android.view.inputmethod.InputConnection,
     )
 
+    private var lastSuggestion: KeyboardWordEdit? = null
+
     private var composeView: ComposeView? = null
 
     override fun onCreate() {
@@ -110,8 +112,8 @@ class TelosKeyboardService :
         lifecycleScope.launch { vault.revision.collect { refreshCredentials() } }
         lifecycleScope.launch { otp.revision.collectLatest { refreshOtp() } }
         TelosKeyboardAppearance.load(applicationContext)
-        TelosSystemSuggestions.extra = { input, _ ->
-            TelosSystemSuggestions.fromUserDictionary(applicationContext, input)
+        TelosSystemSuggestions.extra = { input, language ->
+            TelosSystemSuggestions.fromUserDictionary(applicationContext, input, language)
         }
     }
 
@@ -155,7 +157,12 @@ class TelosKeyboardService :
                         onSpace = ::handleSpace,
                         onToggleIncognito = ::toggleIncognito,
                         onSwitchLanguage = ::switchLanguage,
-                        onPasteText = ::handlePasteText,
+                        onSelectLanguage = ::selectLanguage,
+                        onPickSystemKeyboard = {
+                            getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                                ?.showInputMethodPicker()
+                        },
+                        onSelectSuggestion = ::handleSuggestion,
                         onPasteClipboardItem = ::handlePasteClipboardItem,
                         onStartVoiceTyping = ::startVoiceTyping,
                         onTextEditingAction = ::handleTextEditingAction,
@@ -339,8 +346,11 @@ class TelosKeyboardService :
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         clearCredentialFocus()
         super.onStartInput(attribute, restarting)
+        lastSuggestion = null
+        TelosKeyboardState.currentLanguage = KeyboardLanguagePreferences.active(this)
+        TelosKeyboardState.alphabetExtras = false
         TelosKeyboardBuffer.clear()
-        TelosKeyboardState.lastClipboardText = ""
+        clearClipboardPreview()
         TelosKeyboardState.privateEditor = false
         val info = attribute ?: return
         TelosKeyboardState.imeAction = info.imeOptions and EditorInfo.IME_MASK_ACTION
@@ -377,26 +387,28 @@ class TelosKeyboardService :
         TelosKeyboardState.privateEditor = isPassword || numericPassword || noLearning || isSensitiveApp
         if (TelosKeyboardState.privateMode) {
             TelosKeyboardBuffer.clear()
-            TelosKeyboardState.lastClipboardText = ""
+            clearClipboardPreview()
         } else {
             updateClipboardSnippet()
         }
     }
 
     override fun onFinishInput() {
+        lastSuggestion = null
         clearCredentialFocus()
         TelosKeyboardBuffer.clear()
-        TelosKeyboardState.lastClipboardText = ""
+        clearClipboardPreview()
         TelosKeyboardState.privateEditor = false
         super.onFinishInput()
     }
 
     private fun handleKeyTap(char: String) {
+        lastSuggestion = null
         val ic = currentInputConnection ?: return
         val textToInsert =
             when {
-                TelosKeyboardState.isShifted || TelosKeyboardState.isCapsLock -> char.uppercase()
-                else -> char.lowercase()
+                TelosKeyboardState.isShifted || TelosKeyboardState.isCapsLock -> char.uppercase(TelosKeyboardState.currentLanguage.locale)
+                else -> char
             }
         ic.commitText(textToInsert, 1)
         if (TelosKeyboardState.privateMode) TelosKeyboardBuffer.clear()
@@ -409,16 +421,27 @@ class TelosKeyboardService :
 
     private fun handleBackspace() {
         val ic = currentInputConnection ?: return
+        val undo = lastSuggestion
+        lastSuggestion = null
+        if (undo != null && !TelosKeyboardState.privateMode && applyWordEdit(undo.reverse())) {
+            TelosKeyboardBuffer.clear()
+            return
+        }
         val selectedText = ic.getSelectedText(0)
         if (!selectedText.isNullOrEmpty()) {
             ic.commitText("", 1)
         } else {
-            ic.deleteSurroundingText(1, 0)
+            if (!ic.deleteSurroundingTextInCodePoints(1, 0)) {
+                val tail = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
+                val count = if (tail.length == 2 && Character.isSurrogatePair(tail[0], tail[1])) 2 else 1
+                ic.deleteSurroundingText(count, 0)
+            }
         }
         TelosKeyboardBuffer.backspace(TelosKeyboardState.currentLanguage)
     }
 
     private fun handleEnter() {
+        lastSuggestion = null
         val ic = currentInputConnection ?: return
         TelosKeyboardBuffer.clear()
         val info = currentInputEditorInfo
@@ -432,41 +455,75 @@ class TelosKeyboardService :
     }
 
     private fun handleSpace() {
+        lastSuggestion = null
         currentInputConnection?.commitText(" ", 1)
         if (TelosKeyboardBuffer.currentWordBuffer.isNotBlank()) {
             TelosKeyboardDictionary.learnWord(
                 TelosKeyboardBuffer.currentWordBuffer,
+                TelosKeyboardState.currentLanguage,
                 TelosKeyboardState.privateMode,
             )
         }
         TelosKeyboardBuffer.clear()
     }
 
-    private fun handlePasteText(text: String) {
-        currentInputConnection?.commitText(text, 1)
+    private fun applyWordEdit(edit: KeyboardWordEdit): Boolean {
+        val ic = currentInputConnection ?: return false
+        if (!edit.matches(ic.getTextBeforeCursor(edit.before.length, 0), !ic.getSelectedText(0).isNullOrEmpty())) {
+            return false
+        }
+        ic.beginBatchEdit()
+        try {
+            if (!ic.deleteSurroundingText(edit.before.length, 0)) return false
+            if (ic.commitText(edit.after, 1)) return true
+            ic.commitText(edit.before, 1)
+            return false
+        } finally {
+            ic.endBatchEdit()
+        }
+    }
+
+    private fun handleSuggestion(word: String) {
+        if (TelosKeyboardState.privateMode) return
+        val edit = KeyboardWordEdit.suggestion(TelosKeyboardBuffer.currentWordBuffer, word) ?: return
+        lastSuggestion = if (applyWordEdit(edit)) edit else null
+        if (lastSuggestion != null) {
+            TelosKeyboardDictionary.learnWord(word, TelosKeyboardState.currentLanguage, isIncognito = false)
+        }
+        TelosKeyboardBuffer.clear()
     }
 
     private fun toggleIncognito() {
+        lastSuggestion = null
         TelosKeyboardState.isIncognitoMode = !TelosKeyboardState.isIncognitoMode
         if (TelosKeyboardState.privateMode) {
+            stopVoiceTyping()
             TelosKeyboardBuffer.clear()
-            TelosKeyboardState.lastClipboardText = ""
+            clearClipboardPreview()
+        } else {
+            updateClipboardSnippet()
         }
     }
 
     private fun switchLanguage() {
-        val newLang = if (TelosKeyboardState.currentLanguage == KeyboardLanguage.Greek)
-            KeyboardLanguage.English
-        else KeyboardLanguage.Greek
-        TelosKeyboardState.currentLanguage = newLang
+        selectLanguage(KeyboardLanguagePreferences.previous(this))
+    }
+
+    private fun selectLanguage(language: KeyboardLanguage) {
+        lastSuggestion = null
+        TelosKeyboardBuffer.clear()
+        TelosKeyboardState.alphabetExtras = false
+        TelosKeyboardState.currentLanguage = language
+        KeyboardLanguagePreferences.select(this, language)
         lifecycleScope.launch {
-            TelosDictionaryManager.ensureDictionary(applicationContext, newLang)
+            TelosDictionaryManager.ensureDictionary(applicationContext, language)
         }
     }
 
     private var voiceJob: Job? = null
 
     private fun startVoiceTyping() {
+        lastSuggestion = null
         if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             TelosKeyboardMicPermissionActivity.request(this)
             return
@@ -477,7 +534,8 @@ class TelosKeyboardService :
             return
         }
 
-        val langCode = if (TelosKeyboardState.currentLanguage == KeyboardLanguage.Greek) "el" else "en"
+        val language = TelosKeyboardState.currentLanguage
+        val langCode = language.locale.language
         TelosKeyboardState.voiceActiveLanguage = langCode.uppercase()
 
         if (offlineSttManager.isModelInstalled(langCode)) {
@@ -513,6 +571,12 @@ class TelosKeyboardService :
             return
         }
 
+        // The system recognizer may use a remote service; private fields never use it.
+        if (TelosKeyboardState.privateMode) {
+            lifecycleScope.launch { offlineSttManager.downloadModel(langCode) }
+            return
+        }
+
         // Fallback to system SpeechRecognizer if offline model is not installed yet
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             lifecycleScope.launch {
@@ -545,7 +609,7 @@ class TelosKeyboardService :
             })
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (TelosKeyboardState.currentLanguage == KeyboardLanguage.Greek) "el-GR" else "en-US")
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language.tag)
             sr.startListening(intent)
         }.onFailure {
             TelosKeyboardState.isListeningVoice = false
@@ -565,10 +629,16 @@ class TelosKeyboardService :
     private var speechRecognizer: SpeechRecognizer? = null
 
     private fun handleTextEditingAction(action: String) {
+        lastSuggestion = null
+        TelosKeyboardBuffer.clear()
         val ic = currentInputConnection ?: return
         when (action) {
-            "left" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
-            "right" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
+            "left" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT)).also {
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT))
+            }
+            "right" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)).also {
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT))
+            }
             "up" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP))
             "down" -> ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
             "select_all" -> ic.performContextMenuAction(android.R.id.selectAll)
@@ -581,6 +651,9 @@ class TelosKeyboardService :
     }
 
     private fun handlePasteClipboardItem(item: ClipboardItem) {
+        lastSuggestion = null
+        TelosKeyboardBuffer.clear()
+        if (TelosKeyboardState.privateMode) return
         val ic = currentInputConnection ?: return
         val info = currentInputEditorInfo ?: return
 
@@ -601,6 +674,12 @@ class TelosKeyboardService :
         } else if (!item.text.isNullOrBlank()) {
             ic.commitText(item.text, 1)
         }
+    }
+
+    private fun clearClipboardPreview() {
+        TelosKeyboardState.lastClipboardText = ""
+        TelosKeyboardState.lastClipboardItem = null
+        TelosKeyboardState.clipboardItems = emptyList()
     }
 
     private fun updateClipboardSnippet() {
@@ -654,7 +733,7 @@ class TelosKeyboardService :
         composeView?.disposeComposition()
         composeView = null
         TelosKeyboardBuffer.clear()
-        TelosKeyboardState.lastClipboardText = ""
+        clearClipboardPreview()
         if (mLifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         }

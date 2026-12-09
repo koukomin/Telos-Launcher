@@ -9,27 +9,23 @@ import java.net.URL
 object TelosDictionaryManager {
     private const val BASE_URL = "https://cdn.jsdelivr.net/gh/wooorm/dictionaries@main/dictionaries"
 
-    private fun getLangCode(lang: KeyboardLanguage): String {
-        return when (lang) {
-            KeyboardLanguage.Greek -> "el"
-            KeyboardLanguage.English -> "en"
-        }
-    }
-
     fun getDictionaryFile(context: Context, lang: KeyboardLanguage): File {
-        val code = getLangCode(lang)
+        val code = lang.locale.language
         val dir = File(context.filesDir, "dictionaries")
         if (!dir.exists()) dir.mkdirs()
         return File(dir, "$code.txt")
     }
 
     suspend fun ensureDictionary(context: Context, lang: KeyboardLanguage) = withContext(Dispatchers.IO) {
+        // These are the only existing Telos dictionary downloads. Other layouts use Android
+        // dictionary entries when available rather than guessing unverified URLs.
+        if (lang.locale.language !in setOf("el", "en")) return@withContext
         val file = getDictionaryFile(context, lang)
         if (file.exists() && file.length() > 0) {
             TelosKeyboardDictionary.loadDownloadedDictionary(lang, file)
             return@withContext
         }
-        val code = getLangCode(lang)
+        val code = lang.locale.language
         val dicUrl = "$BASE_URL/$code/index.dic"
         runCatching {
             val content = URL(dicUrl).readText(Charsets.UTF_8)

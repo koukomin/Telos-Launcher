@@ -195,6 +195,19 @@ class KeyboardImeTest {
             }
             tapKey("σ")
             awaitText("ασ")
+
+            active.onActivity { activity ->
+                editor.setText("")
+                activity.getSystemService(InputMethodManager::class.java).restartInput(editor)
+            }
+            tapKey("κ")
+            tapKey("α")
+            tapKey("λ")
+            awaitText("καλ")
+            tapKey("καλημέρα")
+            awaitText("καλημέρα ")
+            tapKey("⌫")
+            awaitText("καλ")
         } catch (failure: Throwable) {
             val crashes = shell("logcat -d -b crash -t 60")
             val state =

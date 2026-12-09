@@ -26,13 +26,18 @@ object TelosGlideTyping {
         currentPathPoints.add(point)
     }
 
-    fun finishSwipe(lang: KeyboardLanguage, onWordRecognized: (String) -> Unit) {
+    fun finishSwipe(
+        lang: KeyboardLanguage,
+        keys: List<KeyboardHitKey> = TelosKeyboardHits.snapshot(),
+        privateMode: Boolean = false,
+        onWordRecognized: (String) -> Unit,
+    ) {
         if (currentPathPoints.size < 5) {
             currentPathPoints.clear()
             return
         }
 
-        val word = TelosKeyboardSwipe.recognize(currentPathPoints.toList(), TelosKeyboardHits.snapshot(), lang)
+        val word = TelosKeyboardSwipe.recognize(currentPathPoints.toList(), keys, lang, privateMode)
         currentPathPoints.clear()
         if (!word.isNullOrBlank()) onWordRecognized(word)
     }
@@ -60,7 +65,7 @@ fun GlideTypingCanvas(
                         TelosGlideTyping.addPoint(change.position)
                     },
                     onDragEnd = {
-                        TelosGlideTyping.finishSwipe(lang, onWordRecognized)
+                        TelosGlideTyping.finishSwipe(lang, onWordRecognized = onWordRecognized)
                     },
                     onDragCancel = {
                         TelosGlideTyping.currentPathPoints.clear()

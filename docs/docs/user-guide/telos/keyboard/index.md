@@ -5,19 +5,19 @@ Telos Keyboard is an Android input method inside the Telos APK. Opening its sett
 1. Open Keyboard in Telos and tap **Open input settings**.
 2. Enable **Telos Keyboard** in Android’s on-screen keyboard list.
 3. Return to Telos and tap **Choose keyboard**, then select Telos Keyboard in Android’s chooser.
-4. Focus a normal text field to open it. The language key switches Greek and English; numeric editors open the number layout.
-
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:92c72b56994f0cebae67e8c83632b329e5d107e41922e5a87726d252e56cc979 -->
+<!-- coderabbit-ai-generated-section:v1:0cef49b1e6549a5662c8ded11046e4b1937a17e95455d110771867ecbe9851f2 -->
 
-**Look:** Keyboard settings include accent color, overall keyboard size, key height and key text size. Changes apply the next time the IME window opens. Use the emoji key to browse emoji by category.
+4. Focus a text field. Open the language list in Telos Keyboard settings or long-press the globe key. Tap the globe to switch between the current and previous layouts. Numeric editors open the number layout.
 
-<!-- /coderabbit-ai-generated:v1 -->
+Telos includes direct typing layouts for 47 locale entries. The Chinese, Japanese, and Korean entries open Android's keyboard chooser so you can select an installed input method with composition support.
 
-Keys sit **above** the navigation/gesture bar; the panel color fills that bar. Suggestions use the system user dictionary when Android allows it, then Telos’ Greek and English lists. Swipe follows the keys the finger actually crosses.
+Long-press a letter for accent variants. On layouts with extra letters, tap the ellipsis to see those keys. The spacebar shows the active language; drag it sideways to move the cursor. Tap a suggestion to replace the current word, then tap Backspace immediately to undo. The suggestion row shares space with the toolbar; tap the keyboard icon next to the suggestions to bring the tools back.
 
-Telos does **not** read Gboard’s private dictionary files. It can use the device spell checker / user dictionary APIs when the user has enabled them, and later Hunspell wordlists (LibreOffice/`el`/`en`) downloaded into Telos’ own storage.
+Keyboard settings include accent color, overall keyboard size, key height, and key text size. Changes to appearance apply the next time the IME window opens. The emoji key opens the category picker. Keys sit above the navigation bar. Greek and English have Telos wordlists; other layouts can use entries from Android's user dictionary where Android grants access. Swipe follows the keys the finger actually crosses.
+
+<!-- /coderabbit-ai-generated:v1 -->Telos does **not** read Gboard’s private dictionary files. It can use the device spell checker / user dictionary APIs when the user has enabled them, and later Hunspell wordlists (LibreOffice/`el`/`en`) downloaded into Telos’ own storage.
 
 Password/PIN and no-learning editors enforce private input independently of the manual incognito preference. Transient word and clipboard state clears when editors change. Such private input does not populate the suggestion buffer.
 
@@ -31,7 +31,13 @@ Telos Keyboard includes built-in 100% offline, on-device voice typing powered by
 
 - **Zero Base-APK Bloat:** Models are downloaded on demand into app storage (`stt_models/<langCode>/`) with SHA-256 integrity verification and atomic `.tmp` extraction.
 - **Privacy & F-Droid Compliance:** No Google Play Services or network connections are used during speech recognition. Inference runs 100% locally on device.
-- **Universal Language Support:** Supports all 35+ Telos Launcher languages. Auto-suggests downloading the model matching your active keyboard language upon tapping the microphone icon.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69ea549f3145599f0c24d7ed0c42705369d07737cc1543b88e758ab121a490c2 -->
+
+- **Language availability:** Offline voice typing uses the model for the active layout when installed. Available downloads are listed in Keyboard settings. Other layouts can use Android's speech recognizer when available, except in private fields.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Incognito & Private Mode Guard:** In incognito or private text fields, speech recognition runs strictly in RAM without writing audio buffers, transcripts, or learned words to disk.
 - **Cyber-Tech Voice HUD:** Displays live language badges (`EL`, `EN`, `DE`, etc.), real-time partial text composition, and a 1-tap stop/cancel button.
 

@@ -127,6 +127,25 @@ fun TelosKeyboardSettingsScreen() {
                 }
             }
 
+            var keyboardLanguage by remember { mutableStateOf(KeyboardLanguagePreferences.active(context)) }
+            var showKeyboardLanguages by remember { mutableStateOf(false) }
+            Box {
+                androidx.compose.material3.OutlinedButton(onClick = { showKeyboardLanguages = true }) {
+                    Text(stringResource(I18nR.string.preference_language) + ": " + keyboardLanguage.label)
+                }
+                KeyboardLanguageMenu(
+                    expanded = showKeyboardLanguages,
+                    onDismiss = { showKeyboardLanguages = false },
+                    onSelect = {
+                        KeyboardLanguagePreferences.select(context, it)
+                        keyboardLanguage = it
+                    },
+                    onPickSystemKeyboard = {
+                        context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showInputMethodPicker()
+                    },
+                )
+            }
+
             PreferenceCategory(title = stringResource(I18nR.string.keyboard_settings_category)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.keyboard_incognito_title),
