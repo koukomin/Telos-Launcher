@@ -35,6 +35,8 @@ import de.mm20.launcher2.ui.component.VirtualAppWindow
 import de.mm20.launcher2.ui.component.telosTechSurface
 import kotlinx.serialization.Serializable
 
+import org.koin.compose.koinInject
+
 @Serializable
 data object BackupRoute : NavKey
 
@@ -84,6 +86,78 @@ fun TelosBackupScreen() {
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
+                // Auto-Snapshot / Auto-Backup Status Card
+                val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
+                var showSetupSheet by remember { mutableStateOf(false) }
+                val isEnabled = autoSnapshotManager.autoBackupEnabled
+                val lastTime = autoSnapshotManager.lastBackupTime
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .telosTechSurface(borderColor = if (isEnabled) TelosCyber.NeonGreen else TelosCyber.NeonCyan, shape = RoundedCornerShape(12.dp))
+                        .padding(16.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(I18nR.string.auto_backup_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (isEnabled) {
+                                    if (lastTime > 0) {
+                                        stringResource(
+                                            I18nR.string.auto_backup_last_time,
+                                            java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastTime))
+                                        )
+                                    } else {
+                                        stringResource(I18nR.string.auto_backup_status_active)
+                                    }
+                                } else {
+                                    stringResource(I18nR.string.auto_backup_status_disabled)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isEnabled) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = isEnabled,
+                            onCheckedChange = { showSetupSheet = true }
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { showSetupSheet = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(I18nR.string.auto_backup_configure_folder))
+                        }
+                        Button(
+                            onClick = {
+                                autoSnapshotManager.triggerImmediateBackup()
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(I18nR.string.auto_backup_restore_now))
+                        }
+                    }
+                }
+
+                if (showSetupSheet) {
+                    AutoBackupSetupSheet(onDismiss = { showSetupSheet = false })
+                }
+
                 if (!shizukuAvailable) {
                     Column(
                         modifier = Modifier

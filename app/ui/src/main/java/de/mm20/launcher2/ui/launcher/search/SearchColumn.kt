@@ -86,6 +86,17 @@ fun SearchColumn(
     val showList = LocalGridSettings.current.showList
     val context = LocalContext.current
 
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+
+    androidx.compose.runtime.LaunchedEffect(state.isScrollInProgress) {
+        if (state.isScrollInProgress) {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+            onHideKeyboard()
+        }
+    }
+
     val viewModel: SearchVM = viewModel()
 
     val favoritesVM: SearchFavoritesVM = viewModel()
