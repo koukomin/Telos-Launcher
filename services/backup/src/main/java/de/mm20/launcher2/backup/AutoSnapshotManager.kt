@@ -7,6 +7,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Log
 import de.mm20.launcher2.coroutines.TelosDispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
@@ -23,6 +24,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.security.KeyStore
 import java.util.Base64
+import java.util.UUID
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -98,6 +100,7 @@ class AutoSnapshotManager(
         private const val KEY_DISABLED = "auto_backup_explicitly_disabled"
         private const val KEY_SETUP_DONE = "auto_backup_setup_completed"
         private const val KEY_RESTORE_EVALUATED = "auto_restore_evaluated"
+        private const val KEY_PUBLIC_SNAPSHOT_ID = "public_snapshot_id"
         private const val KEY_LAST_TIME = "auto_backup_last_time"
         private const val KEY_ENCRYPTED = "auto_backup_has_password"
         private const val KEY_ENCRYPTED_STORED_PASS = "auto_backup_enc_pass"
@@ -197,14 +200,15 @@ class AutoSnapshotManager(
             Log.w(TAG, "Guard active: Skipping auto-backup write before restore evaluation finishes.")
             return false
         }
-        if (!autoBackupEnabled) return false
+        val config = prefs.all
+        if (config[KEY_ENABLED] != true) return false
+        val selectedTree = (config[KEY_TREE_URI] as? String)?.let(Uri::parse) ?: return false
 
         return withContext(TelosDispatchers.Disk) {
+            val tmpFile = File(context.cacheDir, TMP_SNAPSHOT)
             try {
-                val password = getStoredPassword()
-                if (prefs.getBoolean(KEY_ENCRYPTED, false) && password.isNullOrBlank()) return@withContext false
-                val cacheDir = context.cacheDir
-                val tmpFile = File(cacheDir, TMP_SNAPSHOT)
+                val password = (config[KEY_ENCRYPTED_STORED_PASS] as? String)?.let(AutoSnapshotKeystore::decrypt)
+                if (config[KEY_ENCRYPTED] == true && password.isNullOrBlank()) return@withContext false
                 if (tmpFile.exists()) tmpFile.delete()
 
                 val tmpUri = Uri.fromFile(tmpFile)
@@ -228,21 +232,40 @@ class AutoSnapshotManager(
                 tmpFile.copyTo(primaryLocal, overwrite = true)
 
                 // 2. Public SAF Storage folder update
-                val safTree = treeUri
-                if (safTree != null) {
-                    SnapshotDocumentFolder(context, safTree).publish(primaryLocal, PRIMARY_SNAPSHOT)
+                if (autoBackupEnabled && treeUri == selectedTree) {
+                    val folder = SnapshotDocumentFolder(context, selectedTree)
+                    // Share the scheduled snapshot filename contract, with an ID owned by this installation.
+                    val id = prefs.getString(KEY_PUBLIC_SNAPSHOT_ID, null) ?: newSnapshotId().also {
+                        check(prefs.edit().putString(KEY_PUBLIC_SNAPSHOT_ID, it).commit())
+                    }
+                    val name = "telos-auto-$id-${System.currentTimeMillis()}-${newSnapshotId()}.telosbak"
+                    folder.publish(primaryLocal, name)
+                    try {
+                        folder.pruneAutomatic(id, keep = 2)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Snapshot saved, but old snapshots could not be removed", e)
+                    }
+                } else {
+                    return@withContext false
                 }
 
-                tmpFile.delete()
                 prefs.edit().putLong(KEY_LAST_TIME, System.currentTimeMillis()).apply()
                 Log.i(TAG, "Auto-snapshot successfully created and synced.")
                 true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to perform auto-backup", e)
                 false
+            } finally {
+                tmpFile.delete()
             }
         }
     }
+
+    private fun newSnapshotId(): String = UUID.randomUUID().toString().replace("-", "").take(12)
 
     suspend fun restoreLatestAutoSnapshot(
         onPasswordRequired: suspend () -> String?

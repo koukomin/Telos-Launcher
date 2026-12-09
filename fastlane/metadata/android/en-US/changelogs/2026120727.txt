@@ -1,3 +1,1 @@
-- Weather and Fit omit unavailable measurements instead of showing sample values.
-- Backup uses explicit recovery; Sync keeps desktop pairing and hides simulated controls.
-- Emoji browsing uses categories, and YouTube playlist import loads additional pages.
+- fix(backup): wire reactive auto-snapshot observer and SAF tree auto-restore on clean install

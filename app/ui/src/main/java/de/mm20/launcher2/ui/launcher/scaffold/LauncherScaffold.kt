@@ -178,6 +178,17 @@ internal fun LauncherScaffold(
     val desktopModeSettings = koinInject<de.mm20.launcher2.preferences.ui.DesktopModeSettings>()
     val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
 
+    val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
+    val themeRepository = koinInject<de.mm20.launcher2.themes.ThemeRepository>()
+    val searchableRepository = koinInject<de.mm20.launcher2.searchable.SavableSearchableRepository>()
+    LaunchedEffect(autoSnapshotManager, themeRepository, searchableRepository) {
+        // Start backups for configured folders; recovery always starts in the Backup app.
+        autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall = false) { null }
+        autoSnapshotManager.startObservingChanges(
+            listOf(themeRepository.colors.getAll(), searchableRepository.get()),
+        )
+    }
+
     BoxWithConstraints(
         modifier = modifier,
     ) {
