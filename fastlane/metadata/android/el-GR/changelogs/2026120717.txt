@@ -1,0 +1,1 @@
+- Add AI Issue Solver workflow using Gemini CLI
