@@ -59,6 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import coil.compose.AsyncImage
 
 @Serializable
 data object VideoRoute : NavKey
@@ -596,12 +597,30 @@ internal fun GroupList(groups: List<VideoGroup>, emptyText: String, onOpen: (Vid
             val shape = RoundedCornerShape(20.dp)
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow).pressScale({ onOpen(g) }).padding(10.dp),
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow).pressScale({ onOpen(g) }).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                VideoThumb(g.items.first(), Modifier.width(120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)))
+                // 2:3 Nova-style poster card for Group List (Series/Movies)
+                Box(Modifier.width(80.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp))) {
+                    val k = metaKey(g)
+                    val ctx = LocalContext.current
+                    var cachedArt by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(k) {
+                        cachedArt = de.mm20.launcher2.comms.media.video.VideoMetadata.cached(ctx, g.series, g.title, g.year, false)?.posterUrl
+                    }
+                    if (cachedArt != null) {
+                        AsyncImage(
+                            model = cachedArt,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        VideoThumb(g.items.first(), Modifier.fillMaxSize())
+                    }
+                }
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Text(g.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(g.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(g.subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
