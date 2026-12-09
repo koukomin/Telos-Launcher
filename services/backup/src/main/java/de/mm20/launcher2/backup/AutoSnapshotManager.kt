@@ -3,6 +3,7 @@ package de.mm20.launcher2.backup
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Log
@@ -21,6 +22,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.security.KeyStore
 import java.util.Base64
 import javax.crypto.Cipher
@@ -269,6 +271,121 @@ class AutoSnapshotManager(
                 Log.e(TAG, "Failed to restore latest auto-snapshot", e)
                 false
             }
+        }
+    }
+
+    suspend fun hasSnapshotInTree(treeUri: Uri): Boolean = withContext(TelosDispatchers.Disk) {
+        kotlin.runCatching {
+            val docId = DocumentsContract.getTreeDocumentId(treeUri)
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
+            val cursor = context.contentResolver.query(
+                children,
+                arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                null, null, null
+            )
+            var found = false
+            if (cursor != null) {
+                try {
+                    while (cursor.moveToNext()) {
+                        val name = cursor.getString(0) ?: continue
+                        if (name == PRIMARY_SNAPSHOT || name == PREV_SNAPSHOT) {
+                            found = true
+                            break
+                        }
+                    }
+                } finally {
+                    cursor.close()
+                }
+            }
+            found
+        }.getOrDefault(false)
+    }
+
+    suspend fun restoreFromSafTree(
+        treeUri: Uri,
+        onPasswordRequired: suspend () -> String?
+    ): Boolean = mutex.withLock {
+        return withContext(TelosDispatchers.Disk) {
+            try {
+                val docId = DocumentsContract.getTreeDocumentId(treeUri)
+                val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
+                val resolver = context.contentResolver
+
+                val cursor = resolver.query(
+                    children,
+                    arrayOf(
+                        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                        DocumentsContract.Document.COLUMN_DISPLAY_NAME
+                    ),
+                    null, null, null
+                )
+
+                var targetDocUri: Uri? = null
+                if (cursor != null) {
+                    try {
+                        var primaryDocId: String? = null
+                        var prevDocId: String? = null
+                        while (cursor.moveToNext()) {
+                            val name = cursor.getString(1) ?: continue
+                            val id = cursor.getString(0) ?: continue
+                            if (name == PRIMARY_SNAPSHOT) primaryDocId = id
+                            if (name == PREV_SNAPSHOT) prevDocId = id
+                        }
+                        val chosenId = primaryDocId ?: prevDocId
+                        if (chosenId != null) {
+                            targetDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, chosenId)
+                        }
+                    } finally {
+                        cursor.close()
+                    }
+                }
+
+                if (targetDocUri == null) {
+                    Log.i(TAG, "No snapshot file found in selected SAF tree")
+                    return@withContext false
+                }
+
+                val tmpFile = File(context.cacheDir, "saf_restore_tmp.telosbak")
+                if (tmpFile.exists()) tmpFile.delete()
+
+                val input = resolver.openInputStream(targetDocUri!!)
+                if (input != null) {
+                    try {
+                        val output = FileOutputStream(tmpFile)
+                        try {
+                            val buffer = ByteArray(8192)
+                            var bytesRead = input.read(buffer)
+                            while (bytesRead != -1) {
+                                output.write(buffer, 0, bytesRead)
+                                bytesRead = input.read(buffer)
+                            }
+                        } finally {
+                            output.close()
+                        }
+                    } finally {
+                        input.close()
+                    }
+                } else return@withContext false
+
+                if (!tmpFile.exists() || tmpFile.length() <= 0L) return@withContext false
+
+                val isEncrypted = isSnapshotEncrypted(tmpFile)
+                var password = getStoredPassword()
+                if (isEncrypted && password.isNullOrBlank()) {
+                    password = onPasswordRequired()
+                    if (password.isNullOrBlank()) return@withContext false
+                }
+
+                val failures = backupManager.restore(Uri.fromFile(tmpFile), password = password)
+                tmpFile.delete()
+                if (failures == 0) {
+                    prefs.edit().putBoolean(KEY_RESTORE_EVALUATED, true).apply()
+                    return@withContext true
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to restore snapshot from SAF tree", e)
+            }
+            false
         }
     }
 

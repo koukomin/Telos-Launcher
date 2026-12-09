@@ -180,6 +180,9 @@ internal fun LauncherScaffold(
     val desktopModeSettings = koinInject<de.mm20.launcher2.preferences.ui.DesktopModeSettings>()
     val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
 
+    val themeRepository = koinInject<de.mm20.launcher2.themes.ThemeRepository>()
+    val searchableRepository = koinInject<de.mm20.launcher2.searchable.SavableSearchableRepository>()
+
     val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
     var showAutoBackupSetup by remember { mutableStateOf(false) }
     var showRestorePasswordDialog by remember { mutableStateOf(false) }
@@ -188,7 +191,7 @@ internal fun LauncherScaffold(
 
     LaunchedEffect(Unit) {
         if (!autoSnapshotManager.restoreEvaluated) {
-            val isFreshInstall = searchVM.appResults.isEmpty()
+            val isFreshInstall = !java.io.File(activity.filesDir, "datastore/settings.json").exists()
             val restored = autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall) {
                 kotlinx.coroutines.suspendCancellableCoroutine { cont ->
                     restorePassInput = ""
@@ -204,6 +207,12 @@ internal fun LauncherScaffold(
                 ).show()
             }
         }
+        autoSnapshotManager.startObservingChanges(
+            listOf(
+                themeRepository.colors.getAll(),
+                searchableRepository.get(),
+            )
+        )
         if (!autoSnapshotManager.setupCompleted && !autoSnapshotManager.explicitlyDisabled) {
             showAutoBackupSetup = true
         }

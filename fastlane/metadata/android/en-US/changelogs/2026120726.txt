@@ -1,0 +1,1 @@
+- fix(backup): register AutoSnapshotManager in Koin DI, encrypt passphrase in Keystore & wire auto-restore dialog
