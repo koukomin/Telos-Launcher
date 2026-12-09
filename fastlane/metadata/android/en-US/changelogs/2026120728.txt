@@ -1,0 +1,1 @@
+- feat(store): add Emulators category with RetroArch, Vectras, MAME4droid, PPSSPP, ARMSX2, Lemuroid, Joey64 & DOSBox
