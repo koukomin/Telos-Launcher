@@ -358,14 +358,20 @@ Video glass instrumentation uses the existing AndroidX Test JUnit extension (Apa
 
 ## UAD-NG package descriptions
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d12d0798fdafb9e4253ac9c9a1123e40afa1b4bc9f5640495e715b53cd0cce68 -->
+
 The unmodified `resources/assets/uad_lists.json` from Universal-Debloater-Alliance/
 universal-android-debloater-next-generation is bundled with gzip compression in
 `services/freeze/src/main/assets/uad_lists.json.gz`. Snapshot: upstream commit
-`e0af3336d8f71fcb2b65ad4949051cf25c654f61` (2026-10-19), GPL-3.0; copyright
+`31e3dea4546c9b05eb975474d30ea7c88fd0b930` (2026-11-05), GPL-3.0; copyright
 Universal Debloater Alliance and its contributors. The full GPL-3.0 text is in
 `LICENSE.txt`; original source is available at
-https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/tree/e0af3336d8f71fcb2b65ad4949051cf25c654f61.
+https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/tree/31e3dea4546c9b05eb975474d30ea7c88fd0b930.
 Runtime updates use that same project’s main-branch JSON. Attribution remains visible in app details.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Canta (samolego/Canta, LGPL-3.0) was inspected to identify its UAD-NG source URL;
 no Canta source code is copied. Thor commit `6dbf7ee4f3777b8cb26790facb8846f3706b3699`
