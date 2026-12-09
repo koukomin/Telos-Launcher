@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.media.hub
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
@@ -395,14 +398,19 @@ fun MediaHubScreen(
                     val autoHidePref = de.mm20.launcher2.comms.media.video.VideoPrefs.autoHideBottomBar(context)
                     var userShowBar by rememberSaveable { mutableStateOf(!autoHidePref) }
 
-                    LaunchedEffect(autoHidePref) {
-                        if (autoHidePref) {
+                    LaunchedEffect(userShowBar, autoHidePref) {
+                        if (autoHidePref && userShowBar) {
                             delay(3000)
                             userShowBar = false
                         }
                     }
 
-                    Column(modifier = Modifier.zIndex(1f)) {
+                    val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
+                    val barVisible = (userShowBar || !autoHidePref) && !isImeVisible
+
+                    Column(
+                        modifier = Modifier.zIndex(1f)
+                    ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -418,7 +426,7 @@ fun MediaHubScreen(
                                     .background(TelosCyber.NeonCyan.copy(alpha = 0.7f))
                             )
                         }
-                        AnimatedVisibility(visible = userShowBar || !autoHidePref) {
+                        AnimatedVisibility(visible = barVisible) {
                             HubBottomBar(
                                 current = current,
                                 groupSpaces = groupSpaces,
