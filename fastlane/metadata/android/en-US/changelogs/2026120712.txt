@@ -1,0 +1,1 @@
+- feat(files): add WorkProfileStorageManager to detect and unlock work profile, private space, and dual apps
