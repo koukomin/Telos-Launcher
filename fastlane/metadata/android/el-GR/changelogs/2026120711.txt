@@ -1,0 +1,1 @@
+- refactor(media): extract VideoThinHudOverlay to eliminate duplicate UI layers permanently
