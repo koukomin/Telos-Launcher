@@ -2,6 +2,8 @@ package de.mm20.launcher2.ui.launcher.scaffold
 
 import de.mm20.launcher2.i18n.R as I18nR
 import android.app.WallpaperManager
+import androidx.compose.material3.*
+import androidx.compose.ui.res.stringResource
 import android.view.animation.PathInterpolator
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
@@ -180,11 +182,20 @@ internal fun LauncherScaffold(
 
     val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
     var showAutoBackupSetup by remember { mutableStateOf(false) }
+    var showRestorePasswordDialog by remember { mutableStateOf(false) }
+    var restorePassInput by remember { mutableStateOf("") }
+    var restorePassCont by remember { mutableStateOf<((String?) -> Unit)?>(null) }
 
     LaunchedEffect(Unit) {
         if (!autoSnapshotManager.restoreEvaluated) {
             val isFreshInstall = searchVM.appResults.isEmpty()
-            val restored = autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall) { null }
+            val restored = autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall) {
+                kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+                    restorePassInput = ""
+                    restorePassCont = { pass -> cont.resume(pass, null) }
+                    showRestorePasswordDialog = true
+                }
+            }
             if (restored) {
                 android.widget.Toast.makeText(
                     activity,
@@ -196,6 +207,44 @@ internal fun LauncherScaffold(
         if (!autoSnapshotManager.setupCompleted && !autoSnapshotManager.explicitlyDisabled) {
             showAutoBackupSetup = true
         }
+    }
+
+    if (showRestorePasswordDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showRestorePasswordDialog = false
+                restorePassCont?.invoke(null)
+                restorePassCont = null
+            },
+            title = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+            text = {
+                OutlinedTextField(
+                    value = restorePassInput,
+                    onValueChange = { restorePassInput = it },
+                    label = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    showRestorePasswordDialog = false
+                    restorePassCont?.invoke(restorePassInput)
+                    restorePassCont = null
+                }) {
+                    Text(stringResource(I18nR.string.hc_done))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showRestorePasswordDialog = false
+                    restorePassCont?.invoke(null)
+                    restorePassCont = null
+                }) {
+                    Text(stringResource(I18nR.string.hc_cancel))
+                }
+            }
+        )
     }
 
     if (showAutoBackupSetup) {
