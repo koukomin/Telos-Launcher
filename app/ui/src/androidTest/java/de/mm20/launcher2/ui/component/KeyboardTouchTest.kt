@@ -57,6 +57,9 @@ class KeyboardTouchTest {
             panel.height < window.height * .75f,
         )
         compose.runOnIdle { TelosKeyboardState.currentLanguage = KeyboardLanguage.English }
+        val topKey = compose.onNodeWithText("q").fetchSemanticsNode().boundsInRoot
+        val homeKey = compose.onNodeWithText("a").fetchSemanticsNode().boundsInRoot
+        assertTrue("The shorter home row is inset", homeKey.left > topKey.left)
         compose.onNodeWithText("q").performTouchInput { click() }
         compose.onNodeWithText("?123").performTouchInput { click() }
         compose.onNodeWithText("1").performTouchInput { click() }

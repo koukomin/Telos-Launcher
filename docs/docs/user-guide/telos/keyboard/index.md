@@ -13,11 +13,21 @@ Telos Keyboard is an Android input method inside the Telos APK. Opening its sett
 
 Telos includes direct typing layouts for 47 locale entries. The Chinese, Japanese, and Korean entries open Android's keyboard chooser so you can select an installed input method with composition support.
 
-Long-press a letter for accent variants. On layouts with extra letters, tap the ellipsis to see those keys. The spacebar shows the active language; drag it sideways to move the cursor. Tap a suggestion to replace the current word, then tap Backspace immediately to undo. The suggestion row shares space with the toolbar; tap the keyboard icon next to the suggestions to bring the tools back.
+<!-- coderabbit-ai-generated:v1 -->
 
-Keyboard settings include accent color, overall keyboard size, key height, and key text size. Changes to appearance apply the next time the IME window opens. The emoji key opens the category picker. Keys sit above the navigation bar. Greek and English have Telos wordlists; other layouts can use entries from Android's user dictionary where Android grants access. Swipe follows the keys the finger actually crosses.
+<!-- coderabbit-ai-generated-section:v1:98eb7f9b7a3a6580ed589af688fd6dec2ed29dfadf1398da5be1d75951f84d40 -->
 
-<!-- /coderabbit-ai-generated:v1 -->Telos does **not** read Gboard’s private dictionary files. It can use the device spell checker / user dictionary APIs when the user has enabled them, and later Hunspell wordlists (LibreOffice/`el`/`en`) downloaded into Telos’ own storage.
+Long-press a letter for accent variants. On layouts with extra letters, tap the ellipsis to see those keys. The spacebar shows the active language; drag it sideways to move the cursor. Tap a suggestion to replace the current word, then tap Backspace immediately to undo. The grid button switches between tools and suggestions; the microphone stays at the right. Long-press the comma or tap the emoji tool to open the category picker.
+
+In **Keyboard → Look → Theme**, choose **System default**, **Light**, **Dark**, or **Telos**. System default follows Android's light or dark setting. The first three choices use Android's dynamic palette where available; Telos uses the launcher colors. Keyboard size, key height, text size, number row, key outlines and symbol hints remain adjustable. Keys sit above the navigation bar.
+
+Greek and English have Telos wordlists; other layouts can use entries from Android's user dictionary where Android grants access. Swipe follows the keys the finger actually crosses.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Telos does **not** read Gboard’s private dictionary files. It can use the device spell checker / user dictionary APIs when the user has enabled them, and later Hunspell wordlists (LibreOffice/`el`/`en`) downloaded into Telos’ own storage.
 
 Password/PIN and no-learning editors enforce private input independently of the manual incognito preference. Transient word and clipboard state clears when editors change. Such private input does not populate the suggestion buffer.
 

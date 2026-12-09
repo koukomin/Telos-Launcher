@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -284,6 +286,32 @@ fun TelosKeyboardSettingsScreen() {
             )
             androidx.compose.runtime.LaunchedEffect(Unit) { TelosKeyboardAppearance.load(context) }
             PreferenceCategory(title = stringResource(I18nR.string.keyboard_look_category)) {
+                Text(
+                    stringResource(I18nR.string.preference_theme),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val themes = listOf(
+                        KeyboardTheme.System to I18nR.string.preference_value_system_default,
+                        KeyboardTheme.Light to I18nR.string.preference_theme_light,
+                        KeyboardTheme.Dark to I18nR.string.preference_theme_dark,
+                        KeyboardTheme.Telos to I18nR.string.desktop_icons_source_telos,
+                    )
+                    themes.forEach { (theme, title) ->
+                        FilterChip(
+                            selected = TelosKeyboardAppearance.theme == theme,
+                            onClick = {
+                                TelosKeyboardAppearance.theme = theme
+                                TelosKeyboardAppearance.save(context)
+                            },
+                            label = { Text(stringResource(title)) },
+                        )
+                    }
+                }
                 Text(
                     stringResource(I18nR.string.keyboard_accent_title),
                     style = MaterialTheme.typography.titleSmall,
