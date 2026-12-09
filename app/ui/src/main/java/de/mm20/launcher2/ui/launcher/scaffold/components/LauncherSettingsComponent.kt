@@ -70,14 +70,6 @@ internal class LauncherSettingsComponent(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ),
-                    navigationIcon = {
-                        IconButton(onClick = {}) {
-                            Icon(
-                                painter = painterResource(BaseR.drawable.arrow_back_24px),
-                                contentDescription = null
-                            )
-                        }
-                    },
                 )
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainer
