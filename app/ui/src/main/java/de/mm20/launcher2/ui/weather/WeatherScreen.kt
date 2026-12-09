@@ -97,7 +97,8 @@ fun WeatherScreen() {
         VirtualAppWindow {
 
         val currentForecast = forecasts.firstOrNull()
-        val locationName = location?.name ?: currentForecast?.location ?: "Athens"
+        val locationName = location?.name ?: currentForecast?.location
+        val title = locationName ?: stringResource(I18nR.string.widget_name_weather)
 
         Box(Modifier.fillMaxSize()) {
         de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
@@ -118,7 +119,7 @@ fun WeatherScreen() {
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     title = {
                         TelosCyberAppBarTitle(
-                            title = locationName,
+                            title = title,
                             statusColor = TelosCyber.NeonCyan,
                             modifier = Modifier.clickable { showLocationSearch = true },
                         )
@@ -126,16 +127,16 @@ fun WeatherScreen() {
                     navigationIcon = {
                         if (backStack.size > 1) {
                             IconButton(onClick = { backStack.removeLastOrNull() }) {
-                                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = "Back")
+                                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
                             }
                         }
                     },
                     actions = {
                         IconButton(onClick = { showLocationSearch = true }) {
-                            Icon(painterResource(BaseR.drawable.search_24px), contentDescription = "Search Location")
+                            Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.hc_search))
                         }
                         IconButton(onClick = { vm.refresh(context) }) {
-                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Refresh")
+                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
                         }
                         IconButton(onClick = { showFontDialog = true }) {
                             Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
@@ -165,7 +166,7 @@ fun WeatherScreen() {
                 if (currentForecast == null) {
                     Text(stringResource(I18nR.string.weather_no_data))
                 } else {
-                    TodayHeroCard(currentForecast, forecasts, locationName, unitSystem)
+                    TodayHeroCard(currentForecast, forecasts, title, unitSystem)
                     WeatherMetricsGrid(currentForecast)
                 }
 
@@ -190,7 +191,7 @@ fun WeatherScreen() {
 
 @Composable
 private fun WeatherLocationFavoritesRow(
-    currentLocationName: String,
+    currentLocationName: String?,
     savedLocations: List<WeatherSavedLocation>,
     onSelectLocation: (WeatherSavedLocation) -> Unit,
     onAddLocation: () -> Unit

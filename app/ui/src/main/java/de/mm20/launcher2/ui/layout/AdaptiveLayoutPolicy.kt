@@ -13,6 +13,12 @@ object AdaptiveLayoutPolicy {
     fun columns(width: Float, minimumCell: Float, preferred: Int = Int.MAX_VALUE): Int =
         minOf(preferred.coerceAtLeast(1), floor(width.coerceAtLeast(0f) / minimumCell.coerceAtLeast(MinimumTouchTarget)).toInt().coerceAtLeast(1))
 
+    /** Fixed tab budget for a scrolling bar; wide bars still distribute space evenly. */
+    fun navigationTabWidth(fontScale: Float): Float = 72f * fontScale.coerceAtLeast(1f)
+
+    fun navigationTabsNeedScrolling(width: Float, count: Int, fontScale: Float, gap: Float): Boolean =
+        count > 0 && width < count * navigationTabWidth(fontScale) + (count - 1) * gap
+
     fun stackPreference(width: Float, fontScale: Float): Boolean =
         width < 360f * fontScale.coerceAtLeast(1f)
 

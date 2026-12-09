@@ -1,4 +1,4 @@
 - Set up automatic backups or restore an existing backup from first-launch setup.
 - Weather and Fit hide sample data. Sync hides simulated controls, emoji are grouped, and YouTube imports more playlist pages.
 - The keyboard adds 47 layouts, accents, cursor gestures, suggestion undo, and new themes.
-- Video and Stremio share thin-line controls, playback speed, and credits skip. Stremio improves source discovery and plays direct streams in Telos.
+- System shows when telemetry is unavailable. Network can stop during VPN startup and keeps its tabs usable with large text. Updated offline app descriptions.

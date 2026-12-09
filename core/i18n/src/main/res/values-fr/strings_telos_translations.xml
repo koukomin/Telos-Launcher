@@ -1305,4 +1305,6 @@
     <string name="media_pause_screen_off_stremio">Stremio</string>
     <string name="media_pause_screen_off_youtube">YouTube</string>
     <string name="media_pause_screen_off_youtube_summary">Désactivé par défaut. YouTube Music n’est jamais mis en pause à l’extinction.</string>
+    <string name="privacy_watchdog_title">Surveillance de la confidentialité</string>
+    <string name="privacy_watchdog_no_events">Aucun événement de confidentialité n’a encore été enregistré</string>
 </resources>

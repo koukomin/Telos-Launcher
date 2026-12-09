@@ -24,11 +24,17 @@ unchanged. See [THIRD_PARTY_NOTICES.md](https://github.com/koukomin/Telos-Launch
 
 ## The home screen
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:14793494f8105eea448cb12528c08c4e9501a5716b62fd9aeb09fb2b296f6725 -->
+
 | Part | What it shows |
 | --- | --- |
-| START / STOP | Large primary action with readable connection state. Tap to start or stop. |
+| START / STOP | Shows the VPN state, including while it connects. Tap Stop to cancel a connection in progress. |
 | Live counts | Blocked DNS queries and blocked connections since logs were cleared |
 | Tiles | [Speed test](#privacy-minded-speed-test), [DNS](dns.md), Android [system Private DNS and Wi-Fi rules](dns.md#android-system-private-dns), firewall, [Tailscale](#tailscale), [WireGuard](wireguard.md), [blocklists](blocklists-bypass.md), [logs](logs-settings.md), [settings](logs-settings.md#settings) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The first time you turn it on, Android asks for your consent to set up a VPN. Without it Telos Network cannot start.
 

@@ -115,6 +115,7 @@ fun NetworkSpeedTestScreen() {
 
                 OutlinedButton(
                     onClick = {
+                        if (loadingServers || phase != null) return@OutlinedButton
                         loadingServers = true
                         error = null
                         job = scope.launch {
@@ -156,6 +157,7 @@ fun NetworkSpeedTestScreen() {
 
                 Button(
                     onClick = {
+                        if (loadingServers || phase != null) return@Button
                         val server = if (customUrl.isNotBlank()) {
                             LibreSpeedTestClient.customServer(customUrl)
                         } else {
@@ -167,6 +169,7 @@ fun NetworkSpeedTestScreen() {
                         }
                         result = null
                         error = null
+                        phase = NetworkSpeedTestPhase.PING
                         job = scope.launch {
                             try {
                                 result = client.run(server) { phase = it }

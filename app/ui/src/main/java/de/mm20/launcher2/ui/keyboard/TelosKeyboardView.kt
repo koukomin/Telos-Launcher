@@ -116,7 +116,7 @@ fun TelosKeyboardView(
                     }
                     KeyboardRoundTool(
                         icon = BaseR.drawable.mic_24px,
-                        label = stringResource(I18nR.string.privacy_watchdog_mic),
+                        label = stringResource(I18nR.string.desktop_perm_microphone),
                         selected = false,
                         onClick = { onVibrate(); onStartVoiceTyping() },
                     )
@@ -394,7 +394,7 @@ private fun KeyboardToolbar(
             ) {
                 Icon(
                     painterResource(BaseR.drawable.content_copy_24px),
-                    contentDescription = stringResource(I18nR.string.privacy_watchdog_clipboard),
+                    contentDescription = stringResource(I18nR.string.desktop_opsec_clipboard_title),
                     modifier = Modifier.size(20.dp),
                     tint = if (state.keyboardMode == KeyboardMode.Clipboard) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -863,21 +863,21 @@ private fun KeyboardEnterKey(
                 EditorInfo.IME_ACTION_SEARCH ->
                     Icon(
                         painter = painterResource(BaseR.drawable.search_24px),
-                        contentDescription = "Search",
+                        contentDescription = stringResource(I18nR.string.hc_search),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                 EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT ->
                     Icon(
                         painter = painterResource(BaseR.drawable.arrow_forward_24px),
-                        contentDescription = "Next",
+                        contentDescription = stringResource(I18nR.string.hc_next),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                 EditorInfo.IME_ACTION_DONE ->
                     Icon(
                         painter = painterResource(BaseR.drawable.check_24px),
-                        contentDescription = "Done",
+                        contentDescription = stringResource(I18nR.string.hc_done),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )

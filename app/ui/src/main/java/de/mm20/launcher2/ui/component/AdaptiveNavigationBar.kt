@@ -3,6 +3,8 @@ package de.mm20.launcher2.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -14,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.layout.UiSpacing
 
@@ -22,11 +25,15 @@ import de.mm20.launcher2.ui.layout.UiSpacing
 fun AdaptiveNavigationBar(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    scrollFrom: Int? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     Surface(modifier = modifier, color = containerColor) {
+        val scrollModifier = if (scrollFrom == null) Modifier
+            else Modifier.horizontalScroll(rememberScrollState(scrollFrom))
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup().padding(UiSpacing.Small),
+            Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup().padding(UiSpacing.Small)
+                .then(scrollModifier),
             horizontalArrangement = Arrangement.spacedBy(UiSpacing.Small),
             verticalAlignment = Alignment.Top,
             content = content,
@@ -41,10 +48,11 @@ fun RowScope.AdaptiveNavigationItem(
     icon: @Composable () -> Unit,
     label: @Composable () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    fixedWidth: Dp? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        Modifier.weight(1f).clip(MaterialTheme.shapes.medium)
+        (if (fixedWidth == null) Modifier.weight(1f) else Modifier.width(fixedWidth)).clip(MaterialTheme.shapes.medium)
             .then(
                 if (onLongClick != null) Modifier.combinedClickable(
                     onClick = onClick,

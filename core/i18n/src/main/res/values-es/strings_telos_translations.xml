@@ -1299,4 +1299,6 @@
     <string name="media_pause_screen_off_stremio">Stremio</string>
     <string name="media_pause_screen_off_youtube">YouTube</string>
     <string name="media_pause_screen_off_youtube_summary">Desactivado por defecto. YouTube Music no se pausa al apagar la pantalla.</string>
+    <string name="privacy_watchdog_title">Monitor de privacidad</string>
+    <string name="privacy_watchdog_no_events">Aún no se han registrado eventos de privacidad</string>
 </resources>

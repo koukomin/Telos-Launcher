@@ -25,7 +25,17 @@ endpoints, which returned HTTP 403.
 
 ## ⏳ Open TODOs
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b3c616783233ce324d7d0948769d555ce00e6a1d19b705261876dd1237e68f6f -->
+
 All active engineering TODOs from previous sessions have been completed and shipped in `v1.46.00` through `v1.46.36`.
+
+### Virtual app audit follow-up
+
+Verify Network consent and cancellation on Android, then check the remaining app entry points in portrait, landscape, tablet and resized windows at 0.85× to 2.0× text. Prioritize untranslated restore, removal and permission text in Backup, Media, Applications and Phone. Upgrade engine and vendored dependencies separately so their Android integration can be verified.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 

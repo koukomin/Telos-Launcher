@@ -1472,4 +1472,6 @@
     <string name="media_pause_screen_off_stremio">Stremio</string>
     <string name="media_pause_screen_off_youtube">YouTube</string>
     <string name="media_pause_screen_off_youtube_summary">Standard aus. YouTube Music wird bei Bildschirm aus nicht pausiert.</string>
+    <string name="privacy_watchdog_title">Datenschutzmonitor</string>
+    <string name="privacy_watchdog_no_events">Es wurden noch keine Datenschutzereignisse aufgezeichnet</string>
 </resources>
