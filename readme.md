@@ -578,7 +578,15 @@ Plugins can store references (must work offline) or copies of saved items. Devel
 
 Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/system-catalogue#plugins).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:84eb08839b7234de928b0434a89b23d998a76f958f861f866a8d3d35cced9e9e -->
+
 ### Backup and restore
+
+The Backup app opens the existing snapshot tools for export, scheduling and explicit recovery. Telos does not start a restore when the launcher opens. The Sync preview supports desktop pairing and session bundle transfer; it does not sync files between devices.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Telos Full Snapshot** in **Settings > Advanced settings > Backup and restore** creates a `.telosbak` with selected Launcher, Freeze, Network, Store and Notes data. It supports passphrase-authenticated encryption, direct import and export with SMB, WebDAV or Nextcloud and scheduled rotation in local or remote folders. [Full Snapshot guide](docs/docs/user-guide/telos/launcher/full-snapshot.md)
 

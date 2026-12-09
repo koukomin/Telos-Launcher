@@ -178,32 +178,6 @@ internal fun LauncherScaffold(
     val desktopModeSettings = koinInject<de.mm20.launcher2.preferences.ui.DesktopModeSettings>()
     val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
 
-    val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
-    var showAutoBackupSetup by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        if (!autoSnapshotManager.restoreEvaluated) {
-            val isFreshInstall = searchVM.appResults.isEmpty()
-            val restored = autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall) { null }
-            if (restored) {
-                android.widget.Toast.makeText(
-                    activity,
-                    activity.getString(I18nR.string.auto_backup_restored_toast),
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-        if (!autoSnapshotManager.setupCompleted && !autoSnapshotManager.explicitlyDisabled) {
-            showAutoBackupSetup = true
-        }
-    }
-
-    if (showAutoBackupSetup) {
-        de.mm20.launcher2.ui.backup.AutoBackupSetupSheet(
-            onDismiss = { showAutoBackupSetup = false }
-        )
-    }
-
     BoxWithConstraints(
         modifier = modifier,
     ) {

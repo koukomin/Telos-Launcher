@@ -684,6 +684,7 @@ open class SettingsActivity : BaseActivity() {
             entry<CurrencySettingsRoute> {
                 CurrencySettingsScreen()
             }
+            entry<de.mm20.launcher2.ui.backup.BackupRoute> { de.mm20.launcher2.ui.backup.TelosBackupScreen() }
             entry<BackupSettingsRoute> {
                 BackupSettingsScreen()
             }

@@ -85,7 +85,7 @@ object FitHealthHub {
         val sleep = runCatching {
             client.readRecords(
                 ReadRecordsRequest(SleepSessionRecord::class, timeRangeFilter = range)
-            ).records.sumOf { java.time.Duration.between(it.startTime, it.endTime).toMinutes() }
+            ).records.takeIf { it.isNotEmpty() }?.sumOf { java.time.Duration.between(it.startTime, it.endTime).toMinutes() }
         }.getOrNull()
         val weight = runCatching {
             client.readRecords(

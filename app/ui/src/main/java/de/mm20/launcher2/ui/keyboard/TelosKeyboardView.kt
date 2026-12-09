@@ -14,9 +14,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -1185,46 +1182,10 @@ fun NumpadGrid(
 
 @Composable
 fun EmojiKeyboardGrid(onSelectEmoji: (String) -> Unit) {
-    var searchQuery by remember { mutableStateOf("") }
-    val allEmojis = listOf(
-        "😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "🥲", "🥹", "☺️", "😊",
-        "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋",
-        "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥸", "🤩", "🥳", "😏",
-        "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺",
-        "😢", "😭", "😮‍💨", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥶", "😱", "😨",
-        "😰", "😥", "😓", "🤗", "🤔", "🫣", "🤭", "🫢", "🫡", "🤫", "🫠", "🤥",
-        "😶", "😶‍🌫️", "😐", "😑", "😬", "🫨", "🫠", "🇬🇷", "👍", "👎", "👏", "🙌",
-        "🫶", "❤️", "🔥", "✨", "💯", "🎉", "🚀", "💡", "⚽", "🇬🇷", "🇬🇷", "🇬🇷"
+    de.mm20.launcher2.ui.component.emojipicker.EmojiPicker(
+        modifier = Modifier.fillMaxWidth().height(240.dp).padding(8.dp),
+        onEmojiSelected = onSelectEmoji,
     )
-
-    Column(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Search Emojis...") },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-            singleLine = true
-        )
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(8),
-            modifier = Modifier.fillMaxWidth().height(180.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            items(allEmojis) { emoji ->
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onSelectEmoji(emoji) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(emoji, fontSize = 22.sp)
-                }
-            }
-        }
-    }
 }
 
 @Composable

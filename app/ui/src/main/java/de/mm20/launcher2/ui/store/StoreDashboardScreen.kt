@@ -733,9 +733,11 @@ private fun TelosAppsTab(disabled: Set<String>, onToggle: (TelosApp, Boolean) ->
                     Text(when (app.key) {
                         "telos_youtube_app://youtube", "telos_youtube_music_app://youtube_music" -> stringResource(I18nR.string.telos_youtube_store_description)
                         "telos_media_app://media" -> stringResource(I18nR.string.telos_media_store_description)
+                        "telos_sync_app://sync" -> stringResource(I18nR.string.sync_preview_title)
+                        "telos_backup_app://backup" -> stringResource(I18nR.string.snapshot_summary)
                         else -> app.description
                     }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp))
-                    Text(
+                    if (app.key != "telos_sync_app://sync" && app.key != "telos_backup_app://backup") Text(
                         if (app.key.startsWith("telos_youtube")) stringResource(I18nR.string.telos_youtube_store_features)
                         else app.features.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,

@@ -63,7 +63,7 @@ class KeyboardImeTest {
         if (ownedKoin)
             startKoin {
                 androidContext(context.applicationContext)
-                modules(preferencesModule, databaseModule, themesModule)
+                modules(preferencesModule, databaseModule, themesModule, de.mm20.launcher2.keepasstl.keepassKeyboardModule)
             }
         TelosKeyboardState.currentLanguage = KeyboardLanguage.Greek
         TelosKeyboardState.isShifted = false

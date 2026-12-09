@@ -7,7 +7,13 @@ Telos Keyboard is an Android input method inside the Telos APK. Opening its sett
 3. Return to Telos and tap **Choose keyboard**, then select Telos Keyboard in Android’s chooser.
 4. Focus a normal text field to open it. The language key switches Greek and English; numeric editors open the number layout.
 
-**Look:** Keyboard settings include accent color, overall keyboard size, key height and key text size. Changes apply the next time the IME window opens.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92c72b56994f0cebae67e8c83632b329e5d107e41922e5a87726d252e56cc979 -->
+
+**Look:** Keyboard settings include accent color, overall keyboard size, key height and key text size. Changes apply the next time the IME window opens. Use the emoji key to browse emoji by category.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Keys sit **above** the navigation/gesture bar; the panel color fills that bar. Suggestions use the system user dictionary when Android allows it, then Telos’ Greek and English lists. Swipe follows the keys the finger actually crosses.
 

@@ -31,20 +31,20 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private val _steps = MutableStateFlow(0)
     val steps: StateFlow<Int> = _steps.asStateFlow()
 
-    private val _heartRate = MutableStateFlow<Int?>(72)
+    private val _heartRate = MutableStateFlow<Int?>(null)
     val heartRate: StateFlow<Int?> = _heartRate.asStateFlow()
 
-    private val _sleepHours = MutableStateFlow<Float?>(7.5f)
+    private val _sleepHours = MutableStateFlow<Float?>(null)
     val sleepHours: StateFlow<Float?> = _sleepHours.asStateFlow()
 
-    private val _waterIntake = MutableStateFlow(1250)
+    private val _waterIntake = MutableStateFlow(0)
     val waterIntake: StateFlow<Int> = _waterIntake.asStateFlow()
 
-    private val _weight = MutableStateFlow<Float?>(74.5f)
+    private val _weight = MutableStateFlow<Float?>(null)
     val weight: StateFlow<Float?> = _weight.asStateFlow()
 
-    private val _heightCm = MutableStateFlow(178f)
-    val heightCm: StateFlow<Float> = _heightCm.asStateFlow()
+    private val _heightCm = MutableStateFlow<Float?>(null)
+    val heightCm: StateFlow<Float?> = _heightCm.asStateFlow()
 
     private val _loggedMeals = MutableStateFlow<List<LoggedMeal>>(emptyList())
     val loggedMeals: StateFlow<List<LoggedMeal>> = _loggedMeals.asStateFlow()
@@ -73,7 +73,7 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private val _cycleTrackerEnabled = MutableStateFlow(false)
     val cycleTrackerEnabled: StateFlow<Boolean> = _cycleTrackerEnabled.asStateFlow()
 
-    private val _lastPeriodDateMillis = MutableStateFlow(System.currentTimeMillis() - 14 * 86400000L)
+    private val _lastPeriodDateMillis = MutableStateFlow(0L)
     val lastPeriodDateMillis: StateFlow<Long> = _lastPeriodDateMillis.asStateFlow()
 
     private val _cycleLengthDays = MutableStateFlow(28)
@@ -85,9 +85,9 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private val _healthConnectSynced = MutableStateFlow(false)
     val healthConnectSynced: StateFlow<Boolean> = _healthConnectSynced.asStateFlow()
 
-    private val _calories = MutableStateFlow<Long?>(420L)
+    private val _calories = MutableStateFlow<Long?>(null)
     val calories: StateFlow<Long?> = _calories.asStateFlow()
-    private val _distanceKm = MutableStateFlow<Double?>(4.8)
+    private val _distanceKm = MutableStateFlow<Double?>(null)
     val distanceKm: StateFlow<Double?> = _distanceKm.asStateFlow()
     private val _needsHealthPermission = MutableStateFlow(false)
     val needsHealthPermission: StateFlow<Boolean> = _needsHealthPermission.asStateFlow()
@@ -239,7 +239,8 @@ class FitViewModel : ViewModel(), SensorEventListener {
         _goals.value = FitDiary.loadGoals(context)
         _bios.value = FitDiary.loadBios(context)
         val storedWater = FitDiary.loadWater(context)
-        if (storedWater > 0) _waterIntake.value = storedWater
+        _waterIntake.value = storedWater
+        _weight.value = FitDiary.loadWeightLog(context).maxByOrNull { it.first }?.second
         val storedSteps = FitDiary.loadSteps(context)
         if (storedSteps > _steps.value) _steps.value = storedSteps
         _fastingStart.value = FitDiary.fastingStart(context)
@@ -281,6 +282,10 @@ class FitViewModel : ViewModel(), SensorEventListener {
     fun loadHealthConnectData(context: Context) {
         startDeviceSensorStepTracking(context)
         loadDiary(context)
+        _heartRate.value = null
+        _sleepHours.value = null
+        _calories.value = null
+        _distanceKm.value = null
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val available = FitHealthHub.sdkAvailable(context)
@@ -300,11 +305,11 @@ class FitViewModel : ViewModel(), SensorEventListener {
                 val day = FitHealthHub.readToday(context)
                 withContext(Dispatchers.Main) {
                     day.steps?.let { if (it.toInt() > _steps.value) _steps.value = it.toInt() }
-                    day.heartRateBpm?.let { _heartRate.value = it.toInt() }
-                    day.sleepHours?.let { _sleepHours.value = it }
+                    _heartRate.value = day.heartRateBpm?.toInt()
+                    _sleepHours.value = day.sleepHours
                     day.weightKg?.let { _weight.value = it.toFloat() }
-                    if (day.caloriesKcal != null) _calories.value = day.caloriesKcal
-                    if (day.distanceMeters != null) _distanceKm.value = day.distanceMeters.div(1000.0)
+                    _calories.value = day.caloriesKcal
+                    _distanceKm.value = day.distanceMeters?.div(1000.0)
                     _healthConnectSynced.value = day.steps != null || day.caloriesKcal != null
                 }
             } catch (_: Exception) {

@@ -87,8 +87,8 @@ fun FitDashboardScreen(barcode: String = "") {
                                 TelosDotMatrixText(
                                     when {
                                         healthConnectSynced -> stringResource(I18nR.string.fit_status_synced)
-                                        isHealthConnectAvailable -> stringResource(I18nR.string.fit_status_partial)
-                                        else -> stringResource(I18nR.string.fit_hardware_sensor_active)
+                                        isHealthConnectAvailable -> stringResource(I18nR.string.fit_source_health_connect)
+                                        else -> stringResource(I18nR.string.fit_sources_tab)
                                     },
                                     fontSize = 9.sp,
                                     color = neonGreen
@@ -197,14 +197,13 @@ fun FitDashboardScreen(barcode: String = "") {
                                             MetricRow(
                                                 icon = "🔥",
                                                 label = stringResource(I18nR.string.fit_calories),
-                                                value = calories?.let { "$it kcal" } ?: "420 kcal",
+                                                value = calories?.let { "$it kcal" } ?: "—",
                                             )
                                             MetricRow(
                                                 icon = "📍",
                                                 label = stringResource(I18nR.string.fit_distance),
-                                                value = distanceKm?.let { "%.1f km".format(it) } ?: "4.8 km",
+                                                value = distanceKm?.let { "%.1f km".format(it) } ?: "—",
                                             )
-                                            MetricRow(icon = "⏱️", label = stringResource(I18nR.string.fit_active_time), value = "42 min")
                                         }
                                     }
                                 }
@@ -250,8 +249,9 @@ fun FitDashboardScreen(barcode: String = "") {
 
                         // BMI & Weight Card
                         item {
-                            val w = weight ?: 74.5f
-                            val hM = heightCm / 100f
+                            val w = weight ?: return@item
+                            val height = heightCm?.takeIf { it > 0 } ?: return@item
+                            val hM = height / 100f
                             val bmi = w / (hM * hM)
                             val bmiCategory = if (bmi < 18.5f) stringResource(I18nR.string.fit_bmi_underweight)
                                 else if (bmi < 25f) stringResource(I18nR.string.fit_bmi_normal)
@@ -275,7 +275,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                     }
                                     Spacer(Modifier.height(6.dp))
                                     Text(
-                                        stringResource(I18nR.string.fit_bmi_status, bmiCategory, w.toString(), heightCm.toString()),
+                                        stringResource(I18nR.string.fit_bmi_status, bmiCategory, w.toString(), height.toString()),
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -331,7 +331,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                         Text(stringResource(I18nR.string.fit_heart_rate), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Row(verticalAlignment = Alignment.Bottom) {
-                                            Text(heartRate?.toString() ?: "72", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = neonMagenta)
+                                            Text(heartRate?.toString() ?: "—", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = neonMagenta)
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text("bpm", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
                                         }
@@ -351,7 +351,7 @@ fun FitDashboardScreen(barcode: String = "") {
                                         val sleepMinutes = sleep?.let { kotlin.math.round(it * 60f).toInt() }
                                         Row(verticalAlignment = Alignment.Bottom) {
                                             Text(
-                                                sleepMinutes?.let { "${it / 60}h" } ?: "7h",
+                                                sleepMinutes?.let { "${it / 60}h" } ?: "—",
                                                 fontSize = 28.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = neonCyan,
@@ -385,6 +385,10 @@ private fun CycleTrackerCard(
     cycleLengthDays: Int,
     onLogPeriodStart: () -> Unit
 ) {
+    if (lastPeriodDateMillis == 0L) {
+        Button(onClick = onLogPeriodStart) { Text(stringResource(I18nR.string.fit_log_period)) }
+        return
+    }
     val millisPerDay = 86400000L
     val now = System.currentTimeMillis()
     val daysSinceStart = Math.max(1, ((now - lastPeriodDateMillis) / millisPerDay).toInt() + 1)

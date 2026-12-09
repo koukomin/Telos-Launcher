@@ -251,6 +251,8 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
                 } else {
                     onDone(false)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 onDone(false)
             }

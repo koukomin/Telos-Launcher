@@ -22,7 +22,13 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 
 The home-screen **Fit** widget shows today’s steps, a calorie sparkline, remaining calories, and one-tap water (+250 ml) and snack logging.
 
-A rolling **TDEE** estimate uses the last week of intake plus scale change (about 7700 kcal per kg). **Suggest from profile** uses the public Mifflin–St Jeor formula. Quick-add logs kcal without search, you can switch kJ, export CSV, pick past days, see a logging streak, undo the last water sip, and fasting starts with an eating-disorder warning. **Daily Dozen** is a serving checklist (beans, greens, grains, and the rest of Dr. Greger’s public list). It is not the NutritionFacts.org app.
+A rolling **TDEE** estimate uses the last week of intake plus scale change (about 7700 kcal per kg). <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:990558aeedc3dbc8d3bcc726786d29d43097a8a51d123ca3455ad1de4359f878 -->
+
+**Suggest from profile** uses the public Mifflin–St Jeor formula when weight and height are available. Missing measurements are never replaced with sample readings.
+
+<!-- /coderabbit-ai-generated:v1 --> Quick-add logs kcal without search, you can switch kJ, export CSV, pick past days, see a logging streak, undo the last water sip, and fasting starts with an eating-disorder warning. **Daily Dozen** is a serving checklist (beans, greens, grains, and the rest of Dr. Greger’s public list). It is not the NutritionFacts.org app.
 
 **Describe meal** looks the text up in Open Food Facts/USDA. Recents and starred favorites re-log in one tap. Search shows remaining calories if you add that item (what-if). Fud AI photo/voice BYOK coach, Bluetooth scales, and the 877-exercise library are not in Telos.
 

@@ -215,7 +215,13 @@ menu opens the information and its visibility switch again.
 
 ## Account and audio implementation limits
 
-YouTube native session cookies are Keystore protected. Cached library data is bounded and scoped to the session; logout clears Telos credentials/library data and YouTube cookies without clearing unrelated Web app sessions. Embedded login and private playlist endpoints remain provider-dependent, and current extraction does not promise every continuation page.
+YouTube native session cookies are Keystore protected. Cached library data is bounded and scoped to the session; logout clears Telos credentials/library data and YouTube cookies without clearing unrelated Web app sessions. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e4a4efd5a6ca38e0e214e406387f16fe981db423d6ba286d1b25d4f9c1b2b44 -->
+
+Embedded login and private playlist endpoints remain provider-dependent. Playlist imports read continuation pages and report failure instead of saving a partial playlist if loading fails or exceeds 100 pages.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Audio effects keep separate resources for live player sessions and release them with the player. Shared Telos effect settings apply across those sessions. A two-times amplitude boost is capped at about +6.02dB; native/vendor effect availability still varies. The unused extra service/mini player/timer additions were removed in favor of existing playback/session interfaces.
 

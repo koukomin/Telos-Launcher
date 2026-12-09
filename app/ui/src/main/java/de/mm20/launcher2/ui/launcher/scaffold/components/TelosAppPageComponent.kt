@@ -88,6 +88,10 @@ internal object TelosPages {
 
     /** Same screens as the entries of the same routes in SettingsActivity */
     val entries = entryProvider {
+        entry<de.mm20.launcher2.ui.backup.BackupRoute> {
+            de.mm20.launcher2.ui.backup.TelosBackupScreen()
+        }
+        entry<de.mm20.launcher2.ui.sync.SyncRoute> { de.mm20.launcher2.ui.sync.SyncScreen() }
         entry<de.mm20.launcher2.ui.help.HelpDashboardRoute> { de.mm20.launcher2.ui.help.HelpDashboardScreen() }
         entry<de.mm20.launcher2.ui.help.HelpLessonRoute> { de.mm20.launcher2.ui.help.HelpLessonScreen(it.topicId) }
         entry<de.mm20.launcher2.ui.help.HelpAppDetailRoute> { de.mm20.launcher2.ui.help.HelpAppDetailScreen(it.appKey) }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the static Recents fallback for every registered virtual-app task."""
+"""Check static Recents metadata and virtual-app navigation registrations."""
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -25,3 +25,19 @@ for identity, alias in aliases.items():
     icon = alias.get(android + 'icon', '').removeprefix('@drawable/')
     assert icon and any(root.glob(f'*/**/src/main/res/drawable/{icon}.xml')), identity
 print(f'Static Recents metadata verified for {len(aliases)} virtual-app task identities.')
+
+ui = root / 'app/ui/src/main/java/de/mm20/launcher2/ui'
+embedded = (ui / 'launcher/scaffold/components/TelosAppPageComponent.kt').read_text()
+embedded_roots = embedded.split('fun rootRoute(', 1)[1].split('fun canEmbed(', 1)[0]
+def route_names(source):
+    return {entry.rsplit('.', 1)[-1] for entry in re.findall(r'entry<([\w.]+)>', source)}
+
+roots = {route.rsplit('.', 1)[-1]
+         for route in re.findall(r'"telos_[^"]+"\s*->\s*([\w.]+)', embedded_roots)}
+assert roots, 'No embedded virtual-app roots found'
+missing = roots - route_names(embedded)
+assert not missing, f'Embedded virtual-app roots missing destinations: {sorted(missing)}'
+standalone = (ui / 'settings/SettingsActivity.kt').read_text()
+missing = {'BackupRoute', 'SyncRoute'} - route_names(standalone)
+assert not missing, f'Standalone virtual apps missing destinations: {sorted(missing)}'
+print(f'Navigation checked for {len(roots)} embedded destinations and standalone Backup and Sync.')
