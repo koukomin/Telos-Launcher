@@ -96,7 +96,7 @@ fun AutoBackupSetupSheet(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        stringResource(I18nR.string.auto_backup_mode_no_password),
+                        stringResource(I18nR.string.snapshot_unencrypted),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -149,7 +149,7 @@ fun AutoBackupSetupSheet(
             ) {
                 OutlinedButton(
                     onClick = {
-                        autoSnapshotManager.setExplicitlyDisabled(true)
+                        autoSnapshotManager.configureAutoBackup(treeUri = null)
                         onDismiss()
                     },
                     modifier = Modifier.weight(1f)
@@ -160,15 +160,16 @@ fun AutoBackupSetupSheet(
                 Button(
                     enabled = selectedTreeUri != null,
                     onClick = {
-                        if (withPassword && password != confirmPassword) {
+                        if (withPassword && (password.isBlank() || password != confirmPassword)) {
                             errorMessage = context.getString(I18nR.string.auto_backup_passwords_mismatch)
                             return@Button
                         }
-                        autoSnapshotManager.configureAutoBackup(
+                        val configured = autoSnapshotManager.configureAutoBackup(
                             treeUri = selectedTreeUri,
                             password = if (withPassword) password else null
                         )
-                        onDismiss()
+                        if (configured) onDismiss()
+                        else errorMessage = context.getString(I18nR.string.snapshot_failed)
                     },
                     modifier = Modifier.weight(1f)
                 ) {
