@@ -1,0 +1,3 @@
+- Automatic snapshots save to the selected folder. First-launch setup can review and restore an existing backup.
+- Weather and Fit no longer show sample measurements. Sync hides simulated controls, the keyboard groups emoji by category, and YouTube imports load more playlist pages.
+- Telos Keyboard adds 47 locale layouts, accent keys, cursor gestures, and word suggestion undo.
