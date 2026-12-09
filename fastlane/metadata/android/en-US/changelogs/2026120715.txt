@@ -1,0 +1,1 @@
+- fix(files): properly wire ManagedProfileCard tap to open its path and correct string resource identifiers
