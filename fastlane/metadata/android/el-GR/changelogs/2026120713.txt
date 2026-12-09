@@ -1,0 +1,1 @@
+- feat(files): wire WorkProfileStorageManager into FilesScreen and FilesViewModel to render Profile cards
