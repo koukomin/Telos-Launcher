@@ -35,6 +35,7 @@ import de.mm20.launcher2.ui.component.VirtualAppWindow
 import de.mm20.launcher2.ui.component.telosTechSurface
 import kotlinx.serialization.Serializable
 
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @Serializable
@@ -143,13 +144,67 @@ fun TelosBackupScreen() {
                         ) {
                             Text(stringResource(I18nR.string.auto_backup_configure_folder))
                         }
+                        val scope = rememberCoroutineScope()
+                        var showPasswordDialog by remember { mutableStateOf(false) }
+                        var pendingPasswordCont by remember { mutableStateOf<((String?) -> Unit)?>(null) }
+                        var passInput by remember { mutableStateOf("") }
+
                         Button(
                             onClick = {
-                                autoSnapshotManager.triggerImmediateBackup()
+                                scope.launch {
+                                    val restored = autoSnapshotManager.restoreLatestAutoSnapshot {
+                                        kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+                                            passInput = ""
+                                            pendingPasswordCont = { pass -> cont.resume(pass, null) }
+                                            showPasswordDialog = true
+                                        }
+                                    }
+                                    if (restored) {
+                                        android.widget.Toast.makeText(context, context.getString(I18nR.string.auto_backup_restored_toast), android.widget.Toast.LENGTH_LONG).show()
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(I18nR.string.auto_backup_restore_now))
+                        }
+
+                        if (showPasswordDialog) {
+                            AlertDialog(
+                                onDismissRequest = {
+                                    showPasswordDialog = false
+                                    pendingPasswordCont?.invoke(null)
+                                    pendingPasswordCont = null
+                                },
+                                title = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                                text = {
+                                    OutlinedTextField(
+                                        value = passInput,
+                                        onValueChange = { passInput = it },
+                                        label = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                                        singleLine = true,
+                                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                                    )
+                                },
+                                confirmButton = {
+                                    Button(onClick = {
+                                        showPasswordDialog = false
+                                        pendingPasswordCont?.invoke(passInput)
+                                        pendingPasswordCont = null
+                                    }) {
+                                        Text(stringResource(I18nR.string.hc_done))
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = {
+                                        showPasswordDialog = false
+                                        pendingPasswordCont?.invoke(null)
+                                        pendingPasswordCont = null
+                                    }) {
+                                        Text(stringResource(I18nR.string.hc_cancel))
+                                    }
+                                }
+                            )
                         }
                     }
                 }
