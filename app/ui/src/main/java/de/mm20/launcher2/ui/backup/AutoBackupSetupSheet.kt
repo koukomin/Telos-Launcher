@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import de.mm20.launcher2.backup.AutoSnapshotManager
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -157,6 +158,7 @@ fun AutoBackupSetupSheet(
                     Text(stringResource(I18nR.string.auto_backup_disable))
                 }
 
+                val scope = rememberCoroutineScope()
                 Button(
                     enabled = selectedTreeUri != null,
                     onClick = {
@@ -164,11 +166,26 @@ fun AutoBackupSetupSheet(
                             errorMessage = context.getString(I18nR.string.auto_backup_passwords_mismatch)
                             return@Button
                         }
-                        autoSnapshotManager.configureAutoBackup(
-                            treeUri = selectedTreeUri,
-                            password = if (withPassword) password else null
-                        )
-                        onDismiss()
+                        scope.launch {
+                            val uri = selectedTreeUri!!
+                            if (autoSnapshotManager.hasSnapshotInTree(uri)) {
+                                val restored = autoSnapshotManager.restoreFromSafTree(uri) {
+                                    if (withPassword) password else null
+                                }
+                                if (restored) {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        context.getString(I18nR.string.auto_backup_restored_toast),
+                                        android.widget.Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                            autoSnapshotManager.configureAutoBackup(
+                                treeUri = uri,
+                                password = if (withPassword) password else null
+                            )
+                            onDismiss()
+                        }
                     },
                     modifier = Modifier.weight(1f)
                 ) {
