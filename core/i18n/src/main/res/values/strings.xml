@@ -164,6 +164,23 @@
     <string name="media_settings_lists_favorites">Lists &amp; Favorites</string>
     <string name="media_settings_reset_favorites">Reset Favorites &amp; Playlists</string>
     <string name="media_settings_reset_favorites_confirm">Are you sure you want to reset all custom playlists and favorites?</string>
+    <string name="auto_backup_title">Automatic Backup (Auto-Snapshot)</string>
+    <string name="auto_backup_status_active">Active &amp; Syncing</string>
+    <string name="auto_backup_status_disabled">Auto-Backup Disabled</string>
+    <string name="auto_backup_status_not_configured">No Folder Selected</string>
+    <string name="auto_backup_last_time">Last auto-backup: %1$s</string>
+    <string name="auto_backup_configure_folder">Select Backup Folder</string>
+    <string name="auto_backup_restore_now">Restore Auto-Snapshot</string>
+    <string name="auto_backup_setup_title">Auto-Backup &amp; Recovery Setup</string>
+    <string name="auto_backup_setup_desc">Automatically save snapshots of all launcher settings, themes, and Virtual Apps to a public folder so your setup survives app uninstalls.</string>
+    <string name="auto_backup_mode_no_password">Without Password (Instant Auto-Restore)</string>
+    <string name="auto_backup_mode_password">With Encryption Password</string>
+    <string name="auto_backup_password_label">Encryption Password</string>
+    <string name="auto_backup_confirm_password_label">Confirm Password</string>
+    <string name="auto_backup_passwords_mismatch">Passwords do not match</string>
+    <string name="auto_backup_enable">Enable Auto-Backup</string>
+    <string name="auto_backup_disable">Disable Auto-Backup</string>
+    <string name="auto_backup_restored_toast">All settings and Virtual Apps restored automatically.</string>
 
     <string name="file_type_none">File</string>
     
