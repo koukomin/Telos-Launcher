@@ -1,3 +1,9 @@
+import java.nio.ByteBuffer
+import java.security.MessageDigest
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.*
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -7,6 +13,60 @@ plugins {
 }
 
 val telosNdkVersion = "27.0.12077973"
+
+// Hash the inputs to the built-in server, without any launcher version or APK bytes.
+@CacheableTask
+abstract class ShizukuServerIdentity : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Internal abstract val sourceRoot: DirectoryProperty
+    @get:Input abstract val buildInputs: ListProperty<String>
+    @get:OutputDirectory abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val digest = MessageDigest.getInstance("SHA-256")
+        fun add(bytes: ByteArray) {
+            digest.update(ByteBuffer.allocate(4).putInt(bytes.size).array())
+            digest.update(bytes)
+        }
+        buildInputs.get().forEach { add(it.toByteArray(Charsets.UTF_8)) }
+        val root = sourceRoot.get().asFile
+        sources.files.map { it.relativeTo(root).invariantSeparatorsPath to it }
+            .sortedBy { it.first }.forEach { (name, file) ->
+                add(name.toByteArray(Charsets.UTF_8))
+                add(file.readBytes())
+            }
+        val fingerprint = digest.digest().joinToString("") { "%02x".format(it) }
+        assets.file("telos-shizuku-server.sha256").get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(fingerprint, Charsets.US_ASCII)
+        }
+    }
+}
+
+val serverJavaSources = listOf(
+    "src/main/java",
+    "server/src/main/java",
+    "starter/src/main/java",
+    "common/src/main/java",
+    "server-shared/src/main/java",
+    "rish/src/main/java",
+)
+
+val shizukuServerIdentity = tasks.register<ShizukuServerIdentity>("generateShizukuServerIdentity") {
+    sourceRoot.set(layout.projectDirectory)
+    sources.from((serverJavaSources + listOf("jni")).map { fileTree(it) })
+    sources.from("build.gradle.kts", "consumer-rules.pro", "src/main/AndroidManifest.xml")
+    buildInputs.set(listOf(libs.versions.shizuku.get(), libs.versions.hidden.refine.get()))
+    assets.set(layout.buildDirectory.dir("generated/shizuku-server-assets"))
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(shizukuServerIdentity, ShizukuServerIdentity::assets)
+}
 
 android {
     namespace = "rikka.shizuku.server"
@@ -47,21 +107,14 @@ android {
     sourceSets {
         getByName("main") {
             manifest.srcFile("src/main/AndroidManifest.xml")
-            val roots = listOf(
-                "src/main/java",
-                "server/src/main/java",
-                "starter/src/main/java",
-                "common/src/main/java",
-                "server-shared/src/main/java",
-                "rish/src/main/java",
-            )
-            java.setSrcDirs(roots)
-            kotlin.setSrcDirs(roots)
+            java.setSrcDirs(serverJavaSources)
+            kotlin.setSrcDirs(serverJavaSources)
         }
     }
 }
 
 dependencies {
+    testImplementation(libs.junit)
     // Current Apache-2.0 BoringSSL; non-LTO archive works with the pinned NDK.
     implementation("io.github.vvb2060.ndk:boringssl:20251124")
     implementation(libs.kotlin.stdlib)

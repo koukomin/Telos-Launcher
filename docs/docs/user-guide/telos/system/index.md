@@ -24,7 +24,17 @@ This does not change the Dialer blocklist. Radio mode (4G/3G/2G) is OEM-specific
 
 Telos ships the Shizuku-Next server classes and native starter (`libshizuku.so`) inside the launcher APK (`:libs:shizuku-next`, Apache-2.0). The starter is built as a CMake executable named `libshizuku.so` and extracted on install so Telos System → Shizuku can exec it. You do not need the `moe.shizuku.privileged.api` app. Freeze, Store privileged install, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:846da8437fa3083e9c1b92c067115e6674e2492e9b1683abbc17612616ceb45f -->
+
 Settings live on **Telos System → Shizuku**.
+
+### Launcher updates
+
+An update that leaves the built-in Shizuku code unchanged keeps the server running and reconnects Telos, including when Shizuku autostart is off. If the built-in Shizuku code changes, the running server reloads from the updated APK under the same Android identity. If you had already started Shizuku before installing the first release with this fix, restart it once to load the new update handling.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Start methods
 

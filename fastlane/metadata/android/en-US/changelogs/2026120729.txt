@@ -1,4 +1,5 @@
 - Set up automatic backups or restore an existing backup from first-launch setup.
 - Weather and Fit hide sample data. Sync hides simulated controls, emoji are grouped, and YouTube imports more playlist pages.
 - The keyboard adds 47 layouts, accents, cursor gestures, suggestion undo, and new themes.
-- System shows when telemetry is unavailable. Network can stop during VPN startup and keeps its tabs usable with large text. Updated offline app descriptions.
+- System shows unavailable telemetry. Network can cancel VPN startup. Updated offline app descriptions.
+- A running Shizuku server survives launcher-only updates.

@@ -139,6 +139,8 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private final ShizukuClientManager clientManager;
     private final ShizukuConfigManager configManager;
     private final int managerAppId;
+    // FileObserver keeps weak references; the server must own the monitor for its lifetime.
+    private final ManagerApkMonitor managerApkMonitor;
 
     public ShizukuService() {
         super();
@@ -165,12 +167,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         configManager = getConfigManager();
         clientManager = getClientManager();
 
-        ApkChangedObservers.start(ai.sourceDir, () -> {
-            if (getManagerApplicationInfo() == null) {
-                LOGGER.w("manager app is uninstalled in user 0, exiting...");
-                System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
-            }
-        });
+        managerApkMonitor = new ManagerApkMonitor(MANAGER_APPLICATION_ID, ai, this::sendBinderToManager);
 
         BinderSender.register(this);
 

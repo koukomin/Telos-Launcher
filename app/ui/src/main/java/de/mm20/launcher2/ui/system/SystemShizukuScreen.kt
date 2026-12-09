@@ -97,7 +97,7 @@ fun SystemShizukuTab() {
     }
 
     LaunchedEffect(Unit) {
-        TelosShizukuHost.refresh(context)
+        TelosShizukuHost.reconnect(context)
     }
 
     val running = host.running

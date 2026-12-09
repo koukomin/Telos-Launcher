@@ -127,7 +127,15 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 
 ### Built-in Shizuku (no extra Shizuku app)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a27b665f2a96542cad32c94e0cab3e41591133a28a192a600a4a58056652239 -->
+
 Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`. Open **Telos System → Shizuku**. Wireless setup uses a high-priority system notification with inline reply and optional Settings-only automatic code reading; there is no floating pairing overlay. Android 17 requests local-network access before discovery. See the [pairing audit and feature scope](docs/docs/developer-guide/shizuku-pairing.md).
+
+Launcher updates reconnect to the running built-in Shizuku server. The server reloads when its own code changes. If you are upgrading from a release without this fix, restart Shizuku once to enable the new behavior.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Άκου / YouTube links:** Άκου can listen automatically on entry after opting in and granting microphone access, and offers Telos YouTube Music plus the installed official app. Telos YouTube and YouTube Music expose separate Android link handlers; their account panel can select the declared domains through authorized Shizuku and verify the current user’s settings.
 
