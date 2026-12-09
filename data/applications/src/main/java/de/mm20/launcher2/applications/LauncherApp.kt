@@ -18,6 +18,7 @@ import android.util.Log
 import androidx.core.content.FileProvider
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.compat.PackageManagerCompat
+import de.mm20.launcher2.ktx.getApplicationIconOrNull
 import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.icons.StaticIconLayer
@@ -123,9 +124,14 @@ internal data class LauncherApp(
                     } else if (disabledActivityInfo != null) {
                         disabledActivityInfo.loadIcon(context.packageManager)
                     } else if (componentName.className.isNotEmpty()) {
-                        context.packageManager.getActivityIcon(componentName)
+                        runCatching { context.packageManager.getActivityIcon(componentName) }.getOrElse {
+                            val flags = PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
+                            runCatching { context.packageManager.getActivityInfo(componentName, flags).loadIcon(context.packageManager) }
+                                .getOrElse { context.packageManager.getApplicationIconOrNull(componentName.packageName) }
+                        }
                     } else {
-                        applicationInfo.loadIcon(context.packageManager)
+                        runCatching { applicationInfo.loadIcon(context.packageManager) }
+                            .getOrElse { context.packageManager.getApplicationIconOrNull(componentName.packageName) }
                     }
                 } ?: return null
 

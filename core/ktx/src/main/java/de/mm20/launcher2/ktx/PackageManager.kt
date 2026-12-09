@@ -11,7 +11,11 @@ fun PackageManager.getApplicationInfoOrNull(
     return try {
         getApplicationInfo(packageName, flags)
     } catch (e: PackageManager.NameNotFoundException) {
-        null
+        try {
+            getApplicationInfo(packageName, flags or PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES)
+        } catch (e2: Exception) {
+            null
+        }
     }
 }
 
@@ -20,7 +24,13 @@ fun PackageManager.getApplicationIconOrNull(
 ): Drawable? {
     return try {
         getApplicationIcon(packageName)
-    } catch (e: PackageManager.NameNotFoundException) {
-        null
+    } catch (e: Exception) {
+        try {
+            val flags = PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
+            val appInfo = getApplicationInfo(packageName, flags)
+            appInfo.loadIcon(this)
+        } catch (e2: Exception) {
+            null
+        }
     }
 }
