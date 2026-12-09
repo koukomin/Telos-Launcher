@@ -1,0 +1,1 @@
+- feat(media): refine scroll-driven auto-hide bottom bar and keyboard dismiss integration

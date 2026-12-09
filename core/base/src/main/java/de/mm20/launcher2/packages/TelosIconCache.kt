@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.collection.ArraySet
 import de.mm20.launcher2.coroutines.TelosDispatchers
+import de.mm20.launcher2.ktx.getApplicationIconOrNull
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -92,9 +93,8 @@ object TelosIconCache {
                     return@withPermit imageBitmap
                 }
 
-                val drawable = runCatching {
-                    appContext.packageManager.getApplicationIcon(packageName)
-                }.getOrNull() ?: return@withPermit null
+                val drawable = appContext.packageManager.getApplicationIconOrNull(packageName)
+                    ?: return@withPermit null
 
                 val rendered = renderDownsampledBitmap(drawable, safePx)
                 writeBitmapToDisk(appContext, packageName, diskFile, rendered)
