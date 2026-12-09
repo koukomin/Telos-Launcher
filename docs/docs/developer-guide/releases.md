@@ -66,18 +66,24 @@ reference. Those classes exist on the device, not in `android.jar`.
 
 ## GitHub Actions runtime maintenance
 
-All JavaScript Actions use Node.js 24 runtimes. Current supported majors are
-checkout v7, setup-java v6, setup-node/setup-python/setup-go v7, Gradle setup v6,
-cache v6, upload-artifact v7, download-artifact v8, CodeQL v4, stale v11,
-upload-pages-artifact v5 and deploy-pages v5. The emulator runner's v2 major
-already uses Node.js 24. Action major versions are independent of the installed
-JDK: Android and Linux continue to build with the project's JDK 21 toolchain.
+<!-- coderabbit-ai-generated:v1 -->
 
-Documentation builds select `lts/*` with `check-latest: true` for the installed
-Node.js version. Actions use their maintained major tags to receive compatible
-patch/minor updates. `.github/dependabot.yml` checks GitHub Actions, Gradle and the docs npm lockfile
-daily at 06:00 Europe/Athens, including weekends and major updates, and groups
-each ecosystem into a PR for CI. Agents also fetch open **Dependabot security
+<!-- coderabbit-ai-generated-section:v1:94a956036be4f79751599feb529fde63d8d5d1d1ceff918fb020f6eb9af52124 -->
+
+GitHub Actions use Node.js 24. The workflow references pin verified action
+releases; the Pages artifact action is composite and delegates upload to a
+Node 24 action. This runtime is independent of the JDK: Android builds
+continue to use JDK 21.
+
+The docs deployment and compatibility workflows install Node 24 from the
+repository's `.node-version`; the docs package also requires Node 24. The
+runtime smoke test checks the installed major before running npm. Dependabot
+checks GitHub Actions, Gradle and the docs npm lockfile daily at 06:00
+Europe/Athens, and groups each ecosystem into a PR for CI.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Agents also fetch open **Dependabot security
 alerts** and apply patched versions (CRITICAL then HIGH) without waiting for
 that schedule; see [Dependabot](/docs/developer-guide/dependabot).
 On forks, enable **Settings > Advanced Security > Dependabot version updates**
