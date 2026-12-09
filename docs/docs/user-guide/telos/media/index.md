@@ -115,10 +115,13 @@ Streams of the torrent kind go through the same torrent player as Telos Video, s
 - **Streams:** besides Play, a stream can **Open with** another player (http(s) or magnet) or be sent to Telos Downloads. The overflow menu reports whether the shared streaming server at `127.0.0.1:11470` answers. Without a Stremio account, named **Profiles** keep separate local libraries.
 - **Detail page:** artwork, year, runtime, rating, genres, description and cast. A movie has **Play**; a series has seasons
   and episodes. **Save** puts the title in your **Library** tab (stored on this phone only).
-- **Streams:** tapping Play or an episode asks all stream add-ons and lists what they offer, with the stream you used last for
-  that title first. Web streams play in Telos Video's player (with its resume, picture-in-picture and notification controls),
-  torrents open as magnet links in the same player, YouTube and web page links open in the matching app. Other kinds (Usenet,
-  archives) are shown as not supported.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ffe9204eb33253876f9ac72fb486bad29d71c26d17f8575a058c7f58d8ee53e -->
+
+- **Streams:** tapping Play or an episode asks installed stream add-ons that support that video’s type and ID. Telos lists the returned streams and retries the lookup when you tap **Retry**. Direct web media, supported YouTube sources and torrents use the [built-in Video player](../video/library-player); browser-only results open as web pages. A catalog alone does not supply streams. Install or configure a compatible stream add-on if the list is empty.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Subtitles:** subtitles that a stream carries, and those of subtitle add-ons (asked for a few seconds, with the file name of the
   stream), are handed to the player; pick them in the player's subtitle menu next to the ones of Telos Video's own subtitle search.

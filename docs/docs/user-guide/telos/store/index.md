@@ -76,7 +76,17 @@ The **Play Store** tab appears only when `com.android.vending` is installed. Ope
 
 ### Recommended
 
-Suggested apps in four groups. **Add** puts one into your tracked apps, where it is installed and updated like any other (an app that is already tracked shows "Added"). The Store only adds the place where the app's releases are published; it does not host anything.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78b1ffd65d077ce3c1e65e575454efdb887c5b7faea8d5c3e3deb29a0a9e5cc6 -->
+
+Suggested apps are organized by category. **Add** puts one into your tracked apps, where it is installed and updated like any other (an app that is already tracked shows "Added"). The Store only adds the place where the app's releases are published; it does not host anything.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7c198c91a153bb95e151148c191b50ef4d34ac4155c6e313a7f9aa10e2fff9d4 -->
 
 | Group | Apps |
 | --- | --- |
@@ -84,6 +94,9 @@ Suggested apps in four groups. **Add** puts one into your tracked apps, where it
 | Tools | Shizuku, Shizuku Next, Morphe Manager, Morphe microG, SD Maid SE |
 | Browser | IronFox, Cromite, Titanium Browser, Iceraven, Tor Browser, Waterfox |
 | Media | Nova Video Player, Transistor, VLC, BoomingMusic |
+| Emulators | RetroArch, Vectras VM, MAME4droid, PPSSPP, ARMSX2, Lemuroid, Joey64, DOSBox (whereq) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Icons: installed apps are shown with their icon as the launcher draws it (your icon pack and icon shape); apps that are not installed yet show a letter. Not every source was checked on a device, so an app can fail to add when its release page changes or has no APK (this may happen with Waterfox, whose project page is for the desktop browser); the error is shown. Tor Browser is read from the Tor Project's download folder, newest version first. There is no "IzzyOnDroid" entry because it is a repository and not an app: add any of its apps through its F-Droid page address instead.
 

@@ -23,7 +23,15 @@ Open a message to read its text, reply, save a note or save an attachment using 
 
 Ermis keeps a lightly translucent background with its own contrasting mail surfaces, so wallpaper cannot make text fields or message cards disappear. Search stays at the top; the floating Compose button opens a full-screen editor. Reading also uses a full-screen page. Both pages scroll with large fonts and keep navigation/actions outside the scrolling message, with keyboard and system-bar insets.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cabc37ad8a3edb487b5b36e87760e134c6c07bd644f467036ef5b07b53681bae -->
+
 In Compose, tap the person icon beside To to choose an email address from Android contacts, including contacts from synchronized device accounts. Only the address selected by you is read; this picker does not require broad address-book access. Contacts without email addresses are not offered. Typed recipients remain available if the device has no compatible picker.
+
+Open [Contacts](../contacts/) when you want to edit the device address book or review a new photo. Ermis can pick an address after you save the change to Android contacts.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 For an existing Google/microG account, open Mail accounts and select Google / microG sign-in again to grant consent anew. Expired OAuth credentials are invalidated and refreshed once during connection; password failures and sending are never automatically retried. Connection errors identify the IMAP or SMTP host and port without exposing credentials or raw server responses.
 

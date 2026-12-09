@@ -6,7 +6,15 @@ contact database of its own, apart from the notes, hidden numbers and defaults i
 
 ## The lists
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5c0bf4917140aecc6a095f16ff9738b8d1adbcd21776faf6cd11924252ab03b1 -->
+
+The standalone [Contacts app](../contacts/) opens the same Android address book as Phone. Use it for vCard export, password protection and optional online lookups.
+
 **Contacts** and **Favorites** are the same list screen. Favorites shows only starred contacts.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Element | What it does |
 | --- | --- |

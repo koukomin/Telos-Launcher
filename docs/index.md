@@ -82,20 +82,19 @@ features:
 
 ## Latest improvements
 
-- **Media:** one mini player per Music/Radio page, home-screen metadata and controls for built-in
-  playback, and separate Music, Radio, TV and YouTube notifications. Video, Music, Radio, TV and
-  YouTube share Media3 plus official NextLib FFmpeg decoders; playback stays in Telos. Viewer
-  (photos and documents) stays built in.
-- **Video, TV and Stremio Fork:** brightness-left and volume-right sliders with icons; a top-left
-  stop-and-back button. TV keeps a separate minimize action.
-- **Freeze Manager:** consistent snowflake/grayscale and icon packs, verified Disable/Suspend
-  transitions, and actual-state scans with Unfreeze all / Freeze again for saved user/system groups.
-- **Store:** opt-in frozen-app updates with durable restoration and streaming Shizuku/root installs.
-  Published source artwork is shown for uninstalled apps, and full installer failures are readable.
-  Plain Device Admin is insufficient; Device Owner supports only states it can restore.
+<!-- coderabbit-ai-generated:v1 -->
 
-Details: [Media](/docs/user-guide/telos/media/), [Store](/docs/user-guide/telos/store/),
-[Freeze](/docs/user-guide/telos/freeze/backends-profiles).
+<!-- coderabbit-ai-generated-section:v1:75f51db4730c3444818548cab331256b77a5d095c3d171c770f5372b57bbf99a -->
+
+- **[Contacts](/docs/user-guide/telos/contacts/):** a separate address book with groups, vCards, duplicate review and optional online lookups. Review images before saving them to a contact.
+- **[Keyboard](/docs/user-guide/telos/keyboard/):** 47 direct typing layouts, a chooser for Chinese, Japanese and Korean composition, and System default, Light, Dark and Telos appearance options.
+- **[Media](/docs/user-guide/telos/media/):** one mini player per Music or Radio page, home-screen playback controls, and separate notifications by source. **[Video and Stremio Fork](/docs/user-guide/telos/video/library-player)** share thin-line controls, speed presets and credit skipping on supported videos. TV keeps a separate minimize action.
+- **[System](/docs/user-guide/telos/system/) and [Network](/docs/user-guide/telos/network/):** launcher-only updates can reconnect to the running built-in Shizuku server. The dashboard shows a dash for readings the device does not expose, and Network lets you stop the VPN while it connects.
+- **[Backup and recovery](/docs/user-guide/telos/launcher/full-snapshot):** set up a backup folder or choose an existing backup during first launch.
+- **[Store](/docs/user-guide/telos/store/):** find emulator projects under Recommended. Frozen-app updates remain opt-in, with recovery after temporary thawing when the selected installer requires it.
+- **[Freeze Manager](/docs/user-guide/telos/freeze/backends-profiles):** verify Disable and Suspend against device state and restore saved user/system groups with Unfreeze all and Freeze again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## The story behind Telos
 

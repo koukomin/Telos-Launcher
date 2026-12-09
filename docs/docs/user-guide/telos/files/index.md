@@ -70,10 +70,20 @@ legacy storage permission prompt on Android 10 and older).
 | Network and cloud | Your saved [connections](./network-cloud), with free/total space when the server reports a quota |
 | Tools | **Root file system**, enabled only while the [root explorer](./root) is on |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7b400c1282e82e9fdfdae3314a532c3a6cfac4a4042869dc2a6867b07c1ebcb2 -->
+
+In **Home → Storage**, Files can show cards for work profiles, Android Private Space (Android 15 and later), and supported OEM Dual Apps profiles. A locked card asks Android to resume the profile. An unlocked card opens its storage path if Android grants access. These cards do not override administrator rules or Android’s storage isolation.
+
 ### Storage drawer
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The drawer (storage icon at the top left) lists Home, every volume with its free space, Favorites, Network and
 cloud connections (free/total when known, plus **Add or manage...**), and Tools with the root explorer switch.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Folder view
 

@@ -13,6 +13,7 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
     text: 'Telos',
     items: [
       { text: 'Telos at a glance', link: '/docs/user-guide/telos/' },
+      { text: 'Keyboard', link: '/docs/user-guide/telos/keyboard/' },
       { text: 'KeePassTL', link: '/docs/user-guide/telos/keepasstl' },
       { text: 'Help', link: '/docs/user-guide/telos/help' },
       {
@@ -28,6 +29,7 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
           { text: 'Languages', link: '/docs/user-guide/telos/launcher/languages' },
           { text: 'Plugins and integrations', link: '/docs/user-guide/telos/launcher/plugins-integrations' },
           { text: 'Desktop mode and overlays', link: '/docs/user-guide/telos/launcher/desktop-and-overlays' },
+          { text: 'Backup and recovery', link: '/docs/user-guide/telos/launcher/full-snapshot' },
           { text: 'Privacy and protection', link: '/docs/user-guide/telos/launcher/privacy-protection' },
           { text: 'Safe Mode and Quick Settings', link: '/docs/user-guide/telos/launcher/startup-resilience' },
           { text: 'Performance', link: '/docs/user-guide/telos/launcher/performance' },
@@ -42,12 +44,13 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
         link: '/docs/user-guide/telos/phone/',
         items: [
           { text: 'Calls, keypad and SIM', link: '/docs/user-guide/telos/phone/calls' },
-          { text: 'Contacts', link: '/docs/user-guide/telos/phone/contacts' },
+          { text: 'Contacts in Phone', link: '/docs/user-guide/telos/phone/contacts' },
           { text: 'Recents and recording', link: '/docs/user-guide/telos/phone/recents-recording' },
           { text: 'Privacy and screening', link: '/docs/user-guide/telos/phone/privacy-screening' },
           { text: 'SIP and FRITZ!Box', link: '/docs/user-guide/telos/phone/sip-fritzbox' },
         ],
       },
+      { text: 'Contacts', link: '/docs/user-guide/telos/contacts/' },
       {
         text: 'Messages',
         collapsed: true,
@@ -170,6 +173,10 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
         ],
       },
       { text: 'Radio', link: '/docs/user-guide/telos/radio/' },
+      { text: 'Akou', link: '/docs/user-guide/telos/akou/' },
+      { text: 'Fit', link: '/docs/user-guide/telos/fit/' },
+      { text: 'Aether', link: '/docs/user-guide/telos/aether' },
+      { text: 'Clock', link: '/docs/user-guide/telos/clock' },
       {
         text: 'Store',
         collapsed: true,
