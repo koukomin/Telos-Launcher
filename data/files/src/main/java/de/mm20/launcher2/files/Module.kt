@@ -12,6 +12,7 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val filesModule = module {
+    single { WorkProfileStorageManager(androidContext()) }
     factory<SearchableRepository<File>>(named<File>()) {
         FileRepository(
             androidContext(),
