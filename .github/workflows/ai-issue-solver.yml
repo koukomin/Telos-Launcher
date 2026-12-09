@@ -46,6 +46,7 @@ jobs:
 
       - name: Run AI Agent on Issue
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ISSUE_NUMBER: ${{ github.event.issue.number || '' }}
           ISSUE_TITLE: ${{ github.event.issue.title || '' }}
