@@ -51,6 +51,7 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title || '' }}
           ISSUE_BODY: ${{ github.event.issue.body || '' }}
           COMMENT_BODY: ${{ github.event.comment.body || '' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BRANCH="ai/issue-${ISSUE_NUMBER}-$(date +%s)"
           git config user.name "telos-ai-bot[bot]"
@@ -80,5 +81,3 @@ jobs:
           else
             gh issue comment "$ISSUE_NUMBER" --body "AI agent completed analysis but made no file changes."
           fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
