@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -18,8 +19,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
@@ -57,18 +56,11 @@ internal fun UnlockPillOverlay(
 @OptIn(UnstableApi::class)
 @Composable
 internal fun VideoCodecStatsOverlay(
-    player: Player,
+    player: androidx.media3.exoplayer.ExoPlayer,
     modifier: Modifier = Modifier,
 ) {
-    var format: androidx.media3.common.Format? = null
-    var audioFormat: androidx.media3.common.Format? = null
-    player.currentTracks.groups.forEach { g ->
-        if (g.type == androidx.media3.common.C.TRACK_TYPE_VIDEO && g.isSelected) {
-            format = g.getTrackFormat(0)
-        } else if (g.type == androidx.media3.common.C.TRACK_TYPE_AUDIO && g.isSelected) {
-            audioFormat = g.getTrackFormat(0)
-        }
-    }
+    val format = player.videoFormat
+    val audioFormat = player.audioFormat
     val width = format?.width ?: player.videoSize.width
     val height = format?.height ?: player.videoSize.height
     val frameRate = format?.frameRate ?: 0f
@@ -101,22 +93,28 @@ internal fun VideoCodecStatsOverlay(
     }
 }
 
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun VideoThinHudOverlay(
     title: String,
     player: Player,
-    playerView: PlayerView?,
     currentPositionMs: Long,
     durationMs: Long,
     isPlaying: Boolean,
+    speed: Float,
     showCodecStats: Boolean,
+    creditsSkip: de.mm20.launcher2.comms.media.video.CreditsSkip?,
     onClose: () -> Unit,
     onToggleSubtitles: () -> Unit,
     onToggleCodecStats: () -> Unit,
     onToggleMenu: () -> Unit,
+    onToggleSpeed: () -> Unit,
+    onCycleAspect: () -> Unit,
+    onPictureInPicture: () -> Unit,
     onLockScreen: () -> Unit,
-    onScrubbingChanged: (Boolean) -> Unit,
+    onScrub: (Long) -> Unit,
+    onScrubFinished: () -> Unit,
+    onSkipCredits: () -> Unit,
     onSeekTo: (Long) -> Unit,
     formatTime: (Long) -> String,
     modifier: Modifier = Modifier,
@@ -144,9 +142,6 @@ internal fun VideoThinHudOverlay(
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
             )
 
-            TextButton(onClick = onToggleSubtitles) {
-                Text(stringResource(I18nR.string.hc_subtitles_2), color = TelosCyber.NeonCyan)
-            }
             IconButton(onClick = onToggleCodecStats) {
                 Icon(painterResource(BaseR.drawable.info_24px), contentDescription = "Video Stats", tint = if (showCodecStats) TelosCyber.NeonCyan else Color.White)
             }
@@ -163,7 +158,7 @@ internal fun VideoThinHudOverlay(
         ) {
             if (player.hasPreviousMediaItem()) {
                 IconButton(onClick = { player.seekToPreviousMediaItem() }) {
-                    Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(32.dp))
+                    Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = stringResource(I18nR.string.hc_previous), tint = Color.White, modifier = Modifier.size(32.dp))
                 }
             }
             IconButton(onClick = { onSeekTo((currentPositionMs - 5000L).coerceAtLeast(0L)) }) {
@@ -179,7 +174,7 @@ internal fun VideoThinHudOverlay(
             ) {
                 Icon(
                     painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
-                    contentDescription = "Play/Pause",
+                    contentDescription = stringResource(if (isPlaying) I18nR.string.au_music_pause else I18nR.string.hc_play),
                     tint = TelosCyber.NeonCyan,
                     modifier = Modifier.size(32.dp)
                 )
@@ -190,7 +185,7 @@ internal fun VideoThinHudOverlay(
             }
             if (player.hasNextMediaItem()) {
                 IconButton(onClick = { player.seekToNextMediaItem() }) {
-                    Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = "Next", tint = Color.White, modifier = Modifier.size(32.dp))
+                    Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next), tint = Color.White, modifier = Modifier.size(32.dp))
                 }
             }
         }
@@ -211,25 +206,37 @@ internal fun VideoThinHudOverlay(
                 Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
 
                 val fraction = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
+                val enabled = player.isCurrentMediaItemSeekable && durationMs > 0
+                val colors = SliderDefaults.colors(
+                    thumbColor = TelosCyber.NeonCyan,
+                    activeTrackColor = TelosCyber.NeonCyan,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
+                )
                 Slider(
-                    value = fraction,
-                    onValueChange = { f ->
-                        onScrubbingChanged(true)
-                        onSeekTo((durationMs * f).toLong())
-                    },
-                    onValueChangeFinished = {
-                        onScrubbingChanged(false)
-                        onSeekTo(currentPositionMs)
-                    },
+                    state = remember { SliderState() }.apply { value = fraction },
+                    enabled = enabled,
+                    onValueChange = { onScrub((durationMs * it).toLong()) },
+                    onValueChangeFinished = onScrubFinished,
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    colors = SliderDefaults.colors(
-                        thumbColor = TelosCyber.NeonCyan,
-                        activeTrackColor = TelosCyber.NeonCyan,
-                        inactiveTrackColor = Color.White.copy(alpha = 0.3f)
-                    )
+                    colors = colors,
+                    thumb = {
+                        Box(Modifier.size(12.dp).background(
+                            if (enabled) TelosCyber.NeonCyan else Color.Gray, CircleShape,
+                        ))
+                    },
+                    track = { state ->
+                        SliderDefaults.Track(
+                            sliderState = state, modifier = Modifier.requiredHeight(3.dp),
+                            enabled = enabled, colors = colors,
+                        )
+                    },
                 )
 
                 Text(text = formatTime(durationMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
+            }
+
+            if (creditsSkip != null) {
+                VideoSkipButton(creditsSkip, onSkipCredits, Modifier.align(Alignment.End))
             }
 
             Row(
@@ -241,41 +248,45 @@ internal fun VideoThinHudOverlay(
                     Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = "Lock Controls", tint = Color.White, modifier = Modifier.size(22.dp))
                 }
 
-                IconButton(onClick = {
-                    val modes = kotlin.collections.listOf(
-                        AspectRatioFrameLayout.RESIZE_MODE_FIT,
-                        AspectRatioFrameLayout.RESIZE_MODE_FILL,
-                        AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                        AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH,
-                        AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT,
-                    )
-                    val currentMode = playerView?.resizeMode ?: AspectRatioFrameLayout.RESIZE_MODE_FIT
-                    val idx = modes.indexOf(currentMode)
-                    val nextIndex = if (idx < 0 || idx >= modes.size - 1) 0 else (idx + 1)
-                    val nextMode = modes.get(nextIndex)
-                    playerView?.resizeMode = nextMode
-                }) {
+                IconButton(onClick = onCycleAspect) {
                     Icon(painterResource(BaseR.drawable.fit_page_height_24px), contentDescription = "Aspect Ratio", tint = Color.White, modifier = Modifier.size(22.dp))
                 }
 
                 IconButton(onClick = onToggleSubtitles) {
-                    Icon(painterResource(BaseR.drawable.description_24px), contentDescription = "Subtitles & Audio", tint = Color.White, modifier = Modifier.size(22.dp))
+                    Icon(painterResource(BaseR.drawable.description_24px), contentDescription = stringResource(I18nR.string.hc_subtitles_2), tint = Color.White, modifier = Modifier.size(22.dp))
                 }
 
-                IconButton(onClick = onToggleMenu) {
-                    Icon(painterResource(BaseR.drawable.speed_24px), contentDescription = "Playback Speed", tint = Color.White, modifier = Modifier.size(22.dp))
+                TextButton(onClick = onToggleSpeed) {
+                    Text(
+                        stringResource(I18nR.string.hc_speed) + " " + playbackSpeedLabel(speed),
+                        color = Color.White,
+                    )
                 }
 
-                IconButton(onClick = {
-                    val context = playerView?.context
-                    val activity = (context as? android.app.Activity)
-                    if (activity != null) {
-                        activity.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().build())
-                    }
-                }) {
+                IconButton(onClick = onPictureInPicture) {
                     Icon(painterResource(BaseR.drawable.crop_square_24px), contentDescription = "Picture in Picture", tint = Color.White, modifier = Modifier.size(22.dp))
                 }
             }
         }
+    }
+}
+
+
+@Composable
+internal fun VideoSkipButton(
+    skip: de.mm20.launcher2.comms.media.video.CreditsSkip,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Black.copy(alpha = .8f),
+            contentColor = Color.White,
+        ),
+    ) {
+        Text(stringResource(if (skip.markedCredits) I18nR.string.video_skip_credits else I18nR.string.video_skip_to_end))
     }
 }

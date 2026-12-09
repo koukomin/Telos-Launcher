@@ -27,7 +27,11 @@ data class AddonCatalog(
 }
 
 /** A resource an add-on answers (`catalog`, `meta`, `stream`, `subtitles`), possibly limited to types and id prefixes */
-data class AddonResource(val name: String, val types: List<String> = emptyList(), val idPrefixes: List<String> = emptyList())
+data class AddonResource(
+    val name: String,
+    val types: List<String>? = null,
+    val idPrefixes: List<String>? = null,
+)
 
 data class AddonManifest(
     val id: String,
@@ -50,11 +54,13 @@ data class AddonManifest(
 ) {
     /** True when the add-on answers [resource] for content of [type] with an id that starts with one of its prefixes */
     fun supports(resource: String, type: String, id: String): Boolean {
-        val r = resources.firstOrNull { it.name == resource } ?: return false
-        val types = r.types.ifEmpty { this.types }
-        if (types.isNotEmpty() && type !in types) return false
-        val prefixes = r.idPrefixes.ifEmpty { idPrefixes }
-        return prefixes.isEmpty() || prefixes.any { id.startsWith(it) }
+        return resources.any { r ->
+            if (r.name != resource) return@any false
+            val supportedTypes = r.types ?: types
+            val prefixes = r.idPrefixes ?: idPrefixes
+            (supportedTypes.isEmpty() || type in supportedTypes) &&
+                (prefixes.isEmpty() || prefixes.any(id::startsWith))
+        }
     }
 
     fun provides(resource: String): Boolean = resources.any { it.name == resource }
@@ -137,14 +143,18 @@ data class StreamItem(
     val filename: String? = null,
     val sizeBytes: Long? = null,
     val fileMustInclude: List<String> = emptyList(),
+    val userAgent: String? = null,
 ) {
+    val playableUrl: String? get() = StremioStreamTargets.playerUrl(url, externalUrl)
+
     /** What Telos can do with it; other kinds (Usenet, archives) are not supported */
     val kind: Kind
         get() = when {
-            !url.isNullOrBlank() && (url.startsWith("http://", true) || url.startsWith("https://", true)) -> Kind.Web
+            StremioStreamTargets.playerUrl(url) != null -> Kind.Web
             !infoHash.isNullOrBlank() -> Kind.Torrent
             !ytId.isNullOrBlank() -> Kind.YouTube
-            !externalUrl.isNullOrBlank() && (externalUrl.startsWith("http://", true) || externalUrl.startsWith("https://", true)) -> Kind.External
+            playableUrl != null -> Kind.Web
+            StremioStreamTargets.httpUrl(externalUrl) != null -> Kind.External
             else -> Kind.Unsupported
         }
 

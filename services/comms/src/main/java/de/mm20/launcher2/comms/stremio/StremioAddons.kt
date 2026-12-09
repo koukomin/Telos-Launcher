@@ -90,7 +90,13 @@ class StremioAddons(context: Context, private val client: StremioClient) {
 
     /** Asks every add-on for its manifest again (a new version may have new catalogs) */
     suspend fun refresh() {
-        val updated = _addons.value.map { a -> client.fetchAddon(a.baseUrl).getOrNull() ?: a }
+        val original = _addons.value
+        val refreshed = original.associateWith { addon ->
+            client.fetchAddon(addon.baseUrl).getOrNull()?.copy(
+                official = addon.official, protected = addon.protected,
+            ) ?: addon
+        }
+        val updated = _addons.value.map { refreshed[it] ?: it }
         _addons.value = updated
         save(updated)
     }
@@ -127,7 +133,14 @@ class StremioAddons(context: Context, private val client: StremioClient) {
             })
             o.put("resources", JSONArray().also { arr ->
                 m.resources.forEach { r ->
-                    arr.put(JSONObject().put("name", r.name).put("types", JSONArray(r.types)).put("idPrefixes", JSONArray(r.idPrefixes)))
+                    if (r.types == null && r.idPrefixes == null) {
+                        arr.put(r.name)
+                    } else {
+                        arr.put(JSONObject().put("name", r.name).apply {
+                            r.types?.let { put("types", JSONArray(it)) }
+                            r.idPrefixes?.let { put("idPrefixes", JSONArray(it)) }
+                        })
+                    }
                 }
             })
             o.put("behaviorHints", JSONObject().put("p2p", m.p2p).put("adult", m.adult).put("configurationRequired", m.configurationRequired))

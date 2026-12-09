@@ -160,8 +160,10 @@ internal class RemoteRoutingDataSource(private val context: Context, private val
     }
 
     companion object {
-        fun factory(context: Context): DataSource.Factory {
-            val base = DefaultDataSource.Factory(context)
+        fun factory(context: Context, userAgent: String? = null): DataSource.Factory {
+            val base = if (userAgent == null) DefaultDataSource.Factory(context) else DefaultDataSource.Factory(
+                context, androidx.media3.datasource.DefaultHttpDataSource.Factory().setUserAgent(userAgent),
+            )
             return DataSource.Factory { RemoteRoutingDataSource(context, base.createDataSource()) }
         }
     }

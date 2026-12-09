@@ -3,20 +3,14 @@ package de.mm20.launcher2.ui.media.video
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.view.View
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.input.key.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,10 +19,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -202,13 +194,17 @@ private fun PlayerContent(
     val playbackRuntime by produceState<Pair<de.mm20.launcher2.comms.stremio.StremioPlaybackSettings, androidx.media3.datasource.DataSource.Factory>?>(null, stremio) {
         if (stremio) value = withContext(Dispatchers.IO) {
             val settings = de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(context)
+            val userAgent = de.mm20.launcher2.comms.stremio.StremioStreamTargets.userAgent(
+                stremioIntent?.getStringExtra("stremio_user_agent"),
+            )
+            val upstream = RemoteRoutingDataSource.factory(context, userAgent)
             val factory = runCatching<androidx.media3.datasource.DataSource.Factory> {
-                if (stremioIntent?.getBooleanExtra("stremio_shared_server", false) == true) return@runCatching RemoteRoutingDataSource.factory(context)
+                if (stremioIntent?.getBooleanExtra("stremio_shared_server", false) == true) return@runCatching upstream
                 val cache = de.mm20.launcher2.ui.media.stremio.StremioStreamCache.obtain(context, settings.cacheBytes)
                 androidx.media3.datasource.cache.CacheDataSource.Factory()
-                    .setCache(cache).setUpstreamDataSourceFactory(RemoteRoutingDataSource.factory(context))
+                    .setCache(cache).setUpstreamDataSourceFactory(upstream)
                     .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-            }.getOrElse { RemoteRoutingDataSource.factory(context) }
+            }.getOrElse { upstream }
             settings to factory
         }
     }
@@ -221,9 +217,18 @@ private fun PlayerContent(
     val player = remember {
         videoState("started")
         val renderers = de.mm20.launcher2.comms.media.MediaDecoderPack.renderersFactory(context)
+        // Addresses of network storages (rem://) are read through Telos Files.
+        val sourceFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(
+            playbackRuntime?.second ?: RemoteRoutingDataSource.factory(context),
+        )
+        val companionAudio = de.mm20.launcher2.comms.stremio.StremioStreamTargets.playerUrl(
+            stremioIntent?.getStringExtra("stremio_companion_audio"),
+        )
         ExoPlayer.Builder(context, renderers).setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
-            // addresses of network storages (rem://) are read through Telos Files
-            .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(playbackRuntime?.second ?: RemoteRoutingDataSource.factory(context)))
+            .setMediaSourceFactory(
+                if (stremio && companionAudio != null) sourceFactory.withCompanionAudio(uris[startIndex], companionAudio)
+                else sourceFactory
+            )
             // audio focus (other apps pause or duck) and pausing when the headphones are unplugged
             .setAudioAttributes(
                 androidx.media3.common.AudioAttributes.Builder()
@@ -709,7 +714,9 @@ private fun PlayerContent(
     var levelsActive by remember { mutableStateOf(false) }
     var gestureBrightness by remember { mutableStateOf<Float?>(null) }
     var gestureVolume by remember { mutableStateOf<Float?>(null) }
-    var speed by remember { mutableStateOf(1f) }
+    var speed by remember(player) { mutableStateOf(player.playbackParameters.speed) }
+    var showSpeed by remember { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
     var currentPositionMs by remember { mutableLongStateOf(0L) }
     var durationMs by remember { mutableLongStateOf(0L) }
     var isPlaying by remember { mutableStateOf(false) }
@@ -728,15 +735,15 @@ private fun PlayerContent(
     LaunchedEffect(player) {
         while (true) {
             isPlaying = player.isPlaying
-            currentPositionMs = player.currentPosition.coerceAtLeast(0L)
+            if (!isScrubbing) currentPositionMs = player.currentPosition.coerceAtLeast(0L)
             durationMs = player.duration.coerceAtLeast(0L)
             kotlinx.coroutines.delay(200)
         }
     }
 
     // Auto-hide controls after 3.5s of inactivity during playback
-    LaunchedEffect(controlsVisible, isPlaying, isScrubbing, isLocked) {
-        if (controlsVisible && isPlaying && !isScrubbing && !isLocked) {
+    LaunchedEffect(controlsVisible, isPlaying, isScrubbing, isLocked, showSpeed, showMenu) {
+        if (controlsVisible && isPlaying && !isScrubbing && !isLocked && !showSpeed && !showMenu) {
             delay(3500)
             controlsVisible = false
         }
@@ -750,7 +757,6 @@ private fun PlayerContent(
         return if (h > 0) String.format("%d:%02d:%02d", h, m, s) else String.format("%02d:%02d", m, s)
     }
     var sleepMinutes by remember { mutableStateOf(0) }
-    var showMenu by remember { mutableStateOf(false) }
     LaunchedEffect(sleepMinutes) {
         if (sleepMinutes > 0) {
             delay(sleepMinutes * 60_000L)
@@ -758,12 +764,27 @@ private fun PlayerContent(
             sleepMinutes = 0
         }
     }
+    if (showSpeed) {
+        VideoSpeedDialog(speed, onSpeed = {
+            speed = it
+            player.setPlaybackSpeed(it)
+            controlsVisible = true
+            showSpeed = false
+        }, onDismiss = { showSpeed = false })
+    }
+    val chapters = remember(player.currentTracks, player.currentMediaItem?.mediaId) {
+        readVideoChapters(player.currentTracks)
+    }
+    val creditsSkip = de.mm20.launcher2.comms.media.video.PlaybackCredits.action(
+        durationMs,
+        currentPositionMs,
+        player.isCurrentMediaItemSeekable && !isScrubbing,
+        chapters,
+    )
     if (showMenu) {
         PlaybackMenu(
             player = player,
             playerView = playerView,
-            speed = speed,
-            onSpeed = { speed = it; player.setPlaybackSpeed(it) },
             sleepMinutes = sleepMinutes,
             onSleep = { sleepMinutes = it },
             subDelayMs = subDelay,
@@ -883,222 +904,65 @@ private fun PlayerContent(
             },
         )
 
-        // Screen Lock: Unlock Pill Overlay
         if (isLocked && showUnlockPill) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .clickable { isLocked = false },
-                shape = RoundedCornerShape(24.dp),
-                color = Color.Black.copy(alpha = 0.8f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(painterResource(BaseR.drawable.lock_open_20px), contentDescription = stringResource(I18nR.string.video_tap_to_unlock), tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
-                    Text(stringResource(I18nR.string.video_tap_to_unlock), color = Color.White, style = MaterialTheme.typography.labelLarge)
-                }
-            }
+            UnlockPillOverlay(onUnlock = { isLocked = false }, modifier = Modifier.align(Alignment.Center))
+        }
+        if (showCodecStats && !inPictureInPicture && !isLocked) {
+            VideoCodecStatsOverlay(player, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 64.dp, end = 16.dp))
         }
 
-        // Codec & Video Info HUD Overlay
-        if (showCodecStats && !inPictureInPicture) {
-            val format = player.videoFormat
-            val audioFormat = player.audioFormat
-            val width = format?.width ?: 0
-            val height = format?.height ?: 0
-            val frameRate = format?.frameRate ?: 0f
-            val videoCodec = format?.sampleMimeType?.substringAfter('/')?.uppercase() ?: "HW/SW"
-            val audioCodec = audioFormat?.sampleMimeType?.substringAfter('/')?.uppercase() ?: "AUDIO"
-
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(top = 64.dp, end = 16.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = Color.Black.copy(alpha = 0.85f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
-            ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("📹 ${width}x${height} @ ${java.lang.String.format(java.util.Locale.US, "%.1f", frameRate)} fps", style = MaterialTheme.typography.bodySmall, color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
-                    Text(stringResource(I18nR.string.video_stats_video, videoCodec), style = MaterialTheme.typography.bodySmall, color = Color.White)
-                    Text(stringResource(I18nR.string.video_stats_audio, audioCodec, audioFormat?.channelCount ?: 2), style = MaterialTheme.typography.bodySmall, color = Color.White)
-                }
-            }
-        }
-
-        // Single Sleek Thin-Line HUD Overlay
         if (controlsVisible && !inPictureInPicture && !isLocked) {
-            Box(Modifier.fillMaxSize()) {
-                // Top Bar
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.TopCenter)
-                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.85f), Color.Transparent)))
-                        .statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = { player.pause(); onClose() }) {
-                        Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back), tint = Color.White)
-                    }
-                    Text(
-                        text = title.ifBlank { currentFileName },
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
-                    )
-                    
-                    TextButton(onClick = { subtitleMenu = true }) {
-                        Text(stringResource(I18nR.string.hc_subtitles_2), color = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
-                    }
-                    IconButton(onClick = { showCodecStats = !showCodecStats }) {
-                        Icon(painterResource(BaseR.drawable.info_24px), contentDescription = "Video Stats", tint = if (showCodecStats) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else Color.White)
-                    }
-                    IconButton(onClick = { showMenu = true }) {
-                        Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_playback_options), tint = Color.White)
-                    }
-                }
-
-                // Center Thin-Line Control Deck
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.Center),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
-                ) {
-                    if (player.hasPreviousMediaItem()) {
-                        IconButton(onClick = { player.seekToPreviousMediaItem() }) {
-                            Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(32.dp))
-                        }
-                    }
-                    IconButton(onClick = { player.seekTo((player.currentPosition - 5000).coerceAtLeast(0)) }) {
-                        Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Rewind -5s", tint = Color.White, modifier = Modifier.size(32.dp))
-                    }
-                    
-                    // Play/Pause Center Thin-Circle Button
-                    IconButton(
-                        onClick = { if (player.isPlaying) player.pause() else player.play() },
-                        modifier = Modifier
-                            .size(56.dp)
-                            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                            .border(1.dp, de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, CircleShape)
-                    ) {
-                        Icon(
-                            painterResource(if (player.isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
-                            contentDescription = "Play/Pause",
-                            tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
-                            modifier = Modifier.size(32.dp)
+            VideoThinHudOverlay(
+                title = title.ifBlank { currentFileName },
+                player = player,
+                currentPositionMs = currentPositionMs,
+                durationMs = durationMs,
+                isPlaying = isPlaying,
+                speed = speed,
+                showCodecStats = showCodecStats,
+                creditsSkip = creditsSkip,
+                onClose = { player.pause(); onClose() },
+                onToggleSubtitles = { subtitleMenu = true },
+                onToggleCodecStats = { showCodecStats = !showCodecStats },
+                onToggleMenu = { showMenu = true },
+                onToggleSpeed = { showSpeed = true },
+                onLockScreen = { isLocked = true },
+                onCycleAspect = {
+                    playerView?.let { view ->
+                        val modes = listOf(
+                            AspectRatioFrameLayout.RESIZE_MODE_FIT, AspectRatioFrameLayout.RESIZE_MODE_FILL,
+                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM, AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH,
+                            AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT,
                         )
+                        view.resizeMode = modes[(modes.indexOf(view.resizeMode) + 1) % modes.size]
+                        VideoPrefs.setResizeMode(context, view.resizeMode)
                     }
-
-                    IconButton(onClick = { player.seekTo((player.currentPosition + 15000).coerceAtMost(durationMs)) }) {
-                        Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Forward +15s", tint = Color.White, modifier = Modifier.size(32.dp))
-                    }
-                    if (player.hasNextMediaItem()) {
-                        IconButton(onClick = { player.seekToNextMediaItem() }) {
-                            Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = "Next", tint = Color.White, modifier = Modifier.size(32.dp))
-                        }
-                    }
-                }
-
-                // Bottom Bar
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
-
-                        Slider(
-                            value = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
-                            onValueChange = { fraction ->
-                                isScrubbing = true
-                                currentPositionMs = (durationMs * fraction).toLong()
-                            },
-                            onValueChangeFinished = {
-                                isScrubbing = false
-                                player.seekTo(currentPositionMs)
-                            },
-                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                            colors = SliderDefaults.colors(
-                                thumbColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
-                                activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
-                                inactiveTrackColor = Color.White.copy(alpha = 0.3f)
-                            )
-                        )
-
-                        Text(text = formatTime(durationMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        // Touch Lock Toggle
-                        IconButton(onClick = { isLocked = true }) {
-                            Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = "Lock Controls", tint = Color.White, modifier = Modifier.size(22.dp))
-                        }
-
-                        // Aspect Ratio Cycle
-                        IconButton(onClick = {
-                            val modes = listOf(
-                                AspectRatioFrameLayout.RESIZE_MODE_FIT,
-                                AspectRatioFrameLayout.RESIZE_MODE_FILL,
-                                AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                                AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH,
-                                AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT,
-                            )
-                            val currentMode = playerView?.resizeMode ?: AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            val nextMode = modes[(modes.indexOf(currentMode) + 1) % modes.size]
-                            playerView?.resizeMode = nextMode
-                            VideoPrefs.setResizeMode(context, nextMode)
-                        }) {
-                            Icon(painterResource(BaseR.drawable.fit_page_height_24px), contentDescription = "Aspect Ratio", tint = Color.White, modifier = Modifier.size(22.dp))
-                        }
-
-                        // Subtitle & Audio Track Sheet
-                        IconButton(onClick = { subtitleMenu = true }) {
-                            Icon(painterResource(BaseR.drawable.description_24px), contentDescription = "Subtitles & Audio", tint = Color.White, modifier = Modifier.size(22.dp))
-                        }
-
-                        // Speed / Settings
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(painterResource(BaseR.drawable.speed_24px), contentDescription = "Playback Speed", tint = Color.White, modifier = Modifier.size(22.dp))
-                        }
-
-                        // Picture in Picture
-                        IconButton(onClick = {
-                            if (android.os.Build.VERSION.SDK_INT >= 26) {
-                                context.findActivity()?.enterPictureInPictureMode(
-                                    android.app.PictureInPictureParams.Builder().build()
-                                )
-                            }
-                        }) {
-                            Icon(painterResource(BaseR.drawable.crop_square_24px), contentDescription = "Picture in Picture", tint = Color.White, modifier = Modifier.size(22.dp))
+                },
+                onPictureInPicture = {
+                    if (android.os.Build.VERSION.SDK_INT >= 26) {
+                        runCatching {
+                            context.findActivity()?.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().build())
                         }
                     }
-                }
-            }
+                },
+                onScrub = { isScrubbing = true; currentPositionMs = it },
+                onScrubFinished = { isScrubbing = false; player.seekTo(currentPositionMs) },
+                onSeekTo = player::seekTo,
+                onSkipCredits = { creditsSkip?.let { player.seekTo(it.targetMs) } },
+                formatTime = ::formatTime,
+            )
         }
-        
+
+        if (!controlsVisible && !inPictureInPicture && !isLocked && creditsSkip != null) {
+            VideoSkipButton(
+                skip = creditsSkip,
+                onClick = { player.seekTo(creditsSkip.targetMs) },
+                modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp),
+            )
+        }
+
         PlayerLevelControls(
-            visible = (controlsVisible || levelsActive) && !inPictureInPicture,
+            visible = (controlsVisible || levelsActive) && !inPictureInPicture && !isLocked,
             window = context.findActivity()?.window,
             brightnessOverride = gestureBrightness,
             volumeOverride = gestureVolume,
@@ -1107,10 +971,8 @@ private fun PlayerContent(
                 de.mm20.launcher2.comms.media.MediaAudioFx.setLoudnessGain(de.mm20.launcher2.comms.media.volumeGainMilliBel(ratio))
             },
             onAdjusting = { adjusting ->
-                playerView?.let { view ->
-                    view.controllerShowTimeoutMs = if (adjusting) 0 else 3000
-                    view.showController()
-                }
+                levelsActive = adjusting
+                if (!isLocked) controlsVisible = true
             },
         )
         if (reconnecting && !inPictureInPicture) {
@@ -1160,36 +1022,7 @@ private fun PlayerContent(
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp, end = 12.dp),
             )
         }
-        AnimatedVisibility(
-            visible = controlsVisible && !inPictureInPicture,
-            modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = { player.pause(); onClose() },
-                    modifier = Modifier.background(Color(0xB31A1A1A), androidx.compose.foundation.shape.CircleShape)) {
-                    Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back), tint = Color.White)
-                }
-                Text(
-                    text = title,
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Box {
-                    TextButton(onClick = { subtitleMenu = true }) {
-                        Text(stringResource(I18nR.string.hc_subtitles_2), color = Color.White)
-                    }
-                }
-                IconButton(onClick = { showMenu = true }) {
-                    Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_playback_options), tint = Color.White)
-                }
-            }
-        }
+
     }
 }
 

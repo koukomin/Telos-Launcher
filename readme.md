@@ -1120,7 +1120,14 @@ A video library and player. It plays the videos on your phone, web streams, and 
 **Player**
 
 - Full screen player: swipe to seek, brightness (left) and volume (right), double tap to jump 10 seconds, press and hold for double speed. Video, Stremio Fork and TV show vertical brightness/volume sliders with icons alongside playback controls; the top-left back button stops playback and returns. TV keeps a separate minimize action for continued playback. Brightness changes are local to the player window and restored on exit.
-- Speed presets (0.5x to 2x), picture size (fit, fill, zoom), audio and subtitle track choice, repeat, sleep timer, picture in picture
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be53f652a3419c13c9878d8e70ca684bbfd5de83c4d475c8916ba20130d036d3 -->
+
+- Telos Video and Stremio use one thin-line playback bar with **Speed** presets from 0.25× to 4×. Use **Skip credits** with recognized chapters, or **Skip to end** near the end of unmarked seekable videos. Picture size, audio and subtitle selection, repeat, the sleep timer and picture in picture are still available.
+- Stremio plays direct media links, supported torrents, and YouTube streams it can resolve in Telos Video. Website links open in a browser. Retry an empty source list to refresh installed add-on manifests and check again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - FFmpeg software decoders (official NextLib) for AC3, E-AC3, DTS, TrueHD and more
 - Also used when another app opens a video; playlists for series and folders
 - Picture size (fit, fill, zoom, fixed width or height), frame rate matching on Android 11 and later, subtitle delay, size, colour and edge (remembered)

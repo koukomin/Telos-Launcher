@@ -40,4 +40,24 @@ class StremioStreamTargetsTest {
         assertEquals("profile:kids", StremioLocalProfiles.accountKey("Kids"))
         assertNull(StremioLocalProfiles.accountKey(null))
     }
+
+    @Test
+    fun directMediaFromExternalFieldUsesTheBuiltInPlayerButWebPagesDoNot() {
+        val direct = StreamItem(addonName = "test", externalUrl = "https://media.example/movie.M3U8?token=abc")
+        assertEquals(StreamItem.Kind.Web, direct.kind)
+        assertEquals(direct.externalUrl, direct.playableUrl)
+        val page = direct.copy(externalUrl = "https://media.example/watch?file=movie.mp4")
+        assertEquals(StreamItem.Kind.External, page.kind)
+        assertNull(page.playableUrl)
+        assertNull(StremioStreamTargets.playerUrl("http://127.0.0.1/movie.mp4"))
+    }
+
+    @Test
+    fun parserKeepsOnlyAWellFormedUserAgentFromProxyHeaders() {
+        val response = """{"streams":[{"url":"https://media.example/file.mp4",
+            "behaviorHints":{"proxyHeaders":{"request":{"user-agent":"Demo player","Authorization":"do-not-forward"}}}}]}"""
+        assertEquals("Demo player", StremioProtocol.parseStreams(response, "test").single().userAgent)
+        assertNull(StremioStreamTargets.userAgent("invalid\r\nheader"))
+    }
+
 }

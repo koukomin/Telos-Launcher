@@ -252,11 +252,16 @@ Next Player, https://github.com/anilbeesetti/nextplayer (GPL-3.0). No code was c
 
 ## Nova Video Player
 
-The network storage playback, library scanning from network folders and the subtitle search of Telos Video
-are inspired by Nova Video Player, https://github.com/nova-video-player/aos-AVP (Apache-2.0, derived from
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c566e6a0393bbb628174e0df2ec2ccca356f9cc52116e1d67dd7db524625b3bc -->
+
+The network storage playback, library scanning, subtitle search and end-of-playback skip controls of Telos Video are inspired by Nova Video Player, https://github.com/nova-video-player/aos-AVP (Apache-2.0, derived from
 the Archos Video Player, Copyright Archos SA and the Nova Video Player contributors). It is implemented
 independently with Media3 and Telos' own code. No source code and none of its prebuilt binaries (FFmpeg,
 dav1d, torrentd) were copied. The Apache-2.0 license text: https://www.apache.org/licenses/LICENSE-2.0
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## OpenSubtitles and Podnapisi
 

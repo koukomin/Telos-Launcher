@@ -1,4 +1,4 @@
-- Automatic snapshots save to the selected folder. First-launch setup can review and restore an existing backup.
-- Weather and Fit no longer show sample measurements. Sync hides simulated controls, the keyboard groups emoji by category, and YouTube imports load more playlist pages.
-- Telos Keyboard adds 47 locale layouts, accent keys, cursor gestures, and word suggestion undo.
-- Keyboard adds system, light and dark themes with a more compact toolbar.
+- Set up automatic backups or restore an existing backup from first-launch setup.
+- Weather and Fit hide sample data. Sync hides simulated controls, emoji are grouped, and YouTube imports more playlist pages.
+- The keyboard adds 47 layouts, accents, cursor gestures, suggestion undo, and new themes.
+- Video and Stremio share thin-line controls, playback speed, and credits skip. Stremio improves source discovery and plays direct streams in Telos.

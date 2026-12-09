@@ -29,7 +29,17 @@ All active engineering TODOs from previous sessions have been completed and ship
 
 ---
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09783acac58e4a2f2dad5f50c573f79b44fb6d035ca08b675a7388bcf8085279 -->
+
+## Shared video playback
+
+Telos Video and Stremio use one thin-line HUD. The speed selector is shared. End-credit skipping respects chapter boundaries; the unmarked action is manual. Stremio follows resource-level ID prefix rules and reports a retry path for an empty source list. Browser-only add-on links remain browser-only.
+
 ## 📌 Active Pins & Compatibility Notes
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Kotpass 0.13.0 Compatibility
 Kotpass 0.13.0 embeds classes under `org.apache.commons.lang3`, including `ArrayUtils`, `ClassUtils`, `ObjectUtils` and `StringEscapeUtils` also present in Telos's `commons-lang3` dependency. The Android consumers use a separate Kotpass JAR that relocates the bundled Commons Lang classes and their bytecode references while preserving the original Kotpass API.
