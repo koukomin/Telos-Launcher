@@ -4,20 +4,38 @@ on:
   push:
     branches: [main]
     paths:
+      - '**/*.gradle'
       - '**/*.gradle.kts'
       - '**/gradle.properties'
       - '**/libs.versions.toml'
+      - '**/gradle.lockfile'
+      - '**/verification-metadata.xml'
       - '**/gradle-wrapper.properties'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'settings.gradle'
+      - 'settings.gradle.kts'
+      - 'gradle/wrapper/**'
+      - 'buildSrc/**'
       - 'tools/validation/security-dependencies.init.gradle'
       - '.github/workflows/dependency-graph.yml'
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths:
+      - '**/*.gradle'
       - '**/*.gradle.kts'
       - '**/gradle.properties'
       - '**/libs.versions.toml'
+      - '**/gradle.lockfile'
+      - '**/verification-metadata.xml'
       - '**/gradle-wrapper.properties'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'settings.gradle'
+      - 'settings.gradle.kts'
+      - 'gradle/wrapper/**'
+      - 'buildSrc/**'
       - 'tools/validation/security-dependencies.init.gradle'
       - '.github/workflows/dependency-graph.yml'
   workflow_dispatch:

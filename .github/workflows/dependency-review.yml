@@ -3,6 +3,32 @@ name: Dependency Review
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '**/*.gradle'
+      - '**/*.gradle.kts'
+      - '**/gradle.properties'
+      - '**/gradle.lockfile'
+      - '**/verification-metadata.xml'
+      - '**/pom.xml'
+      - '**/libs.versions.toml'
+      - '**/package.json'
+      - '**/package-lock.json'
+      - '**/go.mod'
+      - '**/go.sum'
+      - '**/Cargo.toml'
+      - '**/Cargo.lock'
+      - '**/yarn.lock'
+      - '**/pnpm-lock.yaml'
+      - '**/action.yml'
+      - '**/action.yaml'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'settings.gradle'
+      - 'settings.gradle.kts'
+      - 'gradle/wrapper/**'
+      - 'buildSrc/**'
+      - '.github/actions/**'
+      - '.github/workflows/**'
 
 permissions:
   contents: read
@@ -14,6 +40,7 @@ concurrency:
 jobs:
   dependency-review:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
