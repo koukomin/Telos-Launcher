@@ -36,6 +36,7 @@ import de.mm20.launcher2.comms.sms.OtpDetector
 import de.mm20.launcher2.i18n.R as I18nR
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
+import org.koin.android.ext.android.getKoin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -82,7 +83,7 @@ class TelosKeyboardService :
 
     private val vault: KeepassKeyboardBridge by inject()
     private val appLock: AppLockManager by inject()
-    private val otp: OtpDetector by inject()
+    private val otp: OtpDetector? by kotlin.lazy { getKoin().getOrNull() }
     private val offlineSttManager: OfflineSttModelManager by inject()
     private val offlineSpeechEngine: OfflineSpeechEngine by inject()
     private var otpConnection: android.view.inputmethod.InputConnection? = null
@@ -110,7 +111,10 @@ class TelosKeyboardService :
         mSavedStateRegistryController.performRestore(null)
         mLifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         lifecycleScope.launch { vault.revision.collect { refreshCredentials() } }
-        lifecycleScope.launch { otp.revision.collectLatest { refreshOtp() } }
+        val currentOtp = otp
+        if (currentOtp != null) {
+            lifecycleScope.launch { currentOtp.revision.collectLatest { refreshOtp() } }
+        }
         TelosKeyboardAppearance.load(applicationContext)
         TelosSystemSuggestions.extra = { input, language ->
             TelosSystemSuggestions.fromUserDictionary(applicationContext, input, language)
@@ -235,7 +239,7 @@ class TelosKeyboardService :
                 getSharedPreferences("telos_ui_navigation", Context.MODE_PRIVATE)
                     .getString("keyboard_suggest_otp", "1") == "1"
             }
-            val remaining = otp.remainingMillis()
+            val remaining = otp?.remainingMillis() ?: 0L
             otpAvailable = enabled && remaining > 0
             if (otpAvailable) {
                 delay(remaining)
@@ -247,7 +251,7 @@ class TelosKeyboardService :
     private fun commitOtp() {
         val connection = otpConnection ?: return
         if (!otpAvailable || currentInputConnection !== connection) return
-        val code = otp.consume() ?: return
+        val code = otp?.consume() ?: return
         otpAvailable = false
         TelosKeyboardBuffer.clear()
         runCatching { connection.commitText(code, 1) }
