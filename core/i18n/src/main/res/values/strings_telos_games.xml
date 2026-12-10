@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Games</string>
+    <string name="mini_game_2048" translatable="false">2048</string>
+    <string name="mini_game_2048_win" translatable="false">2048!</string>
+    <string name="mini_game_flappy" translatable="false">Flappy</string>
+    <string name="mini_game_snake" translatable="false">Snake</string>
+    <string name="mini_game_dino" translatable="false">Dino</string>
+    <string name="mini_game_blocks" translatable="false">Blocks</string>
+    <string name="mini_game_bricks" translatable="false">Bricks</string>
+    <string name="mini_game_miner" translatable="false">Miner</string>
+    <string name="mini_game_pairs" translatable="false">Pairs</string>
+    <string name="mini_game_score">Score: %1$d</string>
+    <string name="mini_game_best">Best: %1$d</string>
+    <string name="mini_game_game_over">Game over</string>
+    <string name="mini_game_level">Level</string>
+    <string name="mini_game_lines">Lines</string>
+    <string name="mini_game_lives">Lives</string>
+    <string name="mini_game_flags">Flags</string>
+    <string name="mini_game_flappy_tap_to_start">Tap to fly</string>
+    <string name="mini_game_snake_swipe_to_start">Swipe to start</string>
+    <string name="mini_game_dino_tap_to_start">Tap to jump</string>
+    <string name="mini_game_blocks_tap_to_start">Tap to rotate; swipe to move or drop</string>
+    <string name="mini_game_bricks_tap_to_start">Drag to aim; tap to launch</string>
+    <string name="google_keep_brand" translatable="false">Google Keep</string>
+</resources>

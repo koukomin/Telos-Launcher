@@ -14,3 +14,5 @@
 - Telos System: verify the graphics override, restore it when Shizuku reconnects, and keep renderer controls in System.
 
 - Local ADB Proxy is off by default and asks for confirmation before enabling.
+
+- Games: eight offline Morphe mini-games. Add Android Google accounts through microG or Play services; official microG Services is available in Telos Store.

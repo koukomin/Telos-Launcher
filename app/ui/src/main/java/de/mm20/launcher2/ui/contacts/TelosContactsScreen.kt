@@ -33,6 +33,9 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.comms.repository.ContactDirectoryRepository
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.store.catalog.RecommendedCategory
+import de.mm20.launcher2.ui.common.microg.MicroGCheckHelper
+import de.mm20.launcher2.ui.store.StoreDashboardRoute
 import de.mm20.launcher2.ui.comms.ContactGroupsRoute
 import de.mm20.launcher2.ui.comms.ContactsScreen
 import de.mm20.launcher2.ui.comms.ContactsViewModel
@@ -139,6 +142,15 @@ internal fun TelosContactsScreen() {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = virtualAppPopup()) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.ermis_google_sign_in)) },
+                            onClick = {
+                                menu = false
+                                if (!MicroGCheckHelper.addGoogleAccount(context)) {
+                                    backStack.add(StoreDashboardRoute(recommendedCategory = RecommendedCategory.Tools))
+                                }
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.hc_groups)) },
                             onClick = { menu = false; backStack.add(ContactGroupsRoute) },

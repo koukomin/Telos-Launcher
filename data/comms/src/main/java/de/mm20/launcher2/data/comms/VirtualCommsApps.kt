@@ -720,6 +720,30 @@ internal class VirtualNotesApp(private val context: Context) : VirtualApplicatio
     }
 }
 
+internal class VirtualGamesApp(private val context: Context) : VirtualApplication {
+    override val key = "$domain://games"
+    override val domain get() = "telos_games_app"
+    override val label get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, domain)
+    override val keywords get() = TelosAppKeywords.forDomain(domain)
+    override val score = ResultScore.Unspecified
+    override val componentName = ComponentName(
+        context.packageName,
+        requireNotNull(SettingsDeepLinkContract.virtualAppActivityClassName(SettingsDeepLinkContract.ROUTE_GAMES)),
+    )
+
+    override fun launch(context: Context, options: Bundle?): Boolean = try {
+        context.startActivity(SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_GAMES), options)
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+
+    override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
+        VirtualAppIcon.tile(context, domain, de.mm20.launcher2.base.R.drawable.ic_app_games_full)
+}
+
 internal class VirtualContactsApp(private val context: Context) : VirtualApplication {
     override val key = "$domain://contacts"
     override val domain get() = "telos_contacts_app"
@@ -1220,6 +1244,7 @@ internal class CommsVirtualAppProvider(private val context: Context) : VirtualAp
         VirtualNotesApp(context),
         VirtualErmisApp(context),
         VirtualContactsApp(context),
+        VirtualGamesApp(context),
         VirtualCalendarApp(context),
         VirtualDownloadsApp(context),
         VirtualNetworkApp(context),

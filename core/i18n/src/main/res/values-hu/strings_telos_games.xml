@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Játékok</string>
+    <string name="mini_game_score">Pontszám: %1$d</string>
+    <string name="mini_game_best">Rekord: %1$d</string>
+    <string name="mini_game_game_over">Vége a játéknak</string>
+    <string name="mini_game_level">Szint</string>
+    <string name="mini_game_lines">Sorok</string>
+    <string name="mini_game_lives">Életek</string>
+    <string name="mini_game_flags">Zászlók</string>
+    <string name="mini_game_flappy_tap_to_start">Koppints a repüléshez</string>
+    <string name="mini_game_snake_swipe_to_start">Húzd el az ujjad a kezdéshez</string>
+    <string name="mini_game_dino_tap_to_start">Koppints az ugráshoz</string>
+    <string name="mini_game_blocks_tap_to_start">Koppints a forgatáshoz; húzd el a mozgatáshoz vagy ejtéshez</string>
+    <string name="mini_game_bricks_tap_to_start">Húzd a célzáshoz; koppints az indításhoz</string>
+</resources>

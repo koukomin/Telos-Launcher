@@ -43,6 +43,9 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.freeze.ShizukuSystemStatus
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
+import de.mm20.launcher2.ui.common.microg.MicroGCheckHelper
+import de.mm20.launcher2.store.catalog.RecommendedCategory
+import de.mm20.launcher2.ui.store.StoreDashboardRoute
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.locals.LocalBackStack
@@ -98,6 +101,14 @@ fun AdvancedSettingsScreen() {
 
         item {
             PreferenceCategory {
+                Preference(
+                    title = stringResource(I18nR.string.ermis_google_sign_in),
+                    onClick = {
+                        if (!MicroGCheckHelper.addGoogleAccount(context)) {
+                            backStack.add(StoreDashboardRoute(recommendedCategory = RecommendedCategory.Tools))
+                        }
+                    },
+                )
                 Preference(
                     icon = BaseR.drawable.speed_24px,
                     title = stringResource(id = I18nR.string.preference_screen_performance),

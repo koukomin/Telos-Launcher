@@ -139,7 +139,25 @@ Graphics API and Shizuku autostart can be changed only in Telos System. Unsuppor
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e500c1327985bc0ccebb26d80ef485adcd14976c6e3eda5cf8002ae919bdbe2 -->
+
+### Google accounts and Games
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:897daccfd92259cfbe8fac1e6df765c1179ffd7604311226df61ee7e50db125a -->
+
+Open **Launcher Settings → Advanced → Google / microG sign-in** to add an Android account. Telos Store lists the official microG Services build separately from Morphe microG. Synced Android contacts are visible to Contacts, and Ermis can request mail access with your consent. Keep and YouTube use their official browser flows for account features.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+**Games (Παιχνίδια)** includes Morphe Manager’s eight offline mini-games, a list of Android games on the current profile, and a shortcut to Store emulator recommendations. See the [Games guide](docs/docs/user-guide/telos/games/index.md).
+
 ### Built-in Shizuku (no extra Shizuku app)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

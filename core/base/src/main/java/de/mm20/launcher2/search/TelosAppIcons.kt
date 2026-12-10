@@ -8,6 +8,7 @@ object TelosAppIcons {
         "telos_camera_app" -> R.drawable.ic_app_camera_full
         "telos_phone_app" -> R.drawable.ic_app_phone_full
         "telos_contacts_app" -> R.drawable.ic_app_contacts_full
+        "telos_games_app" -> R.drawable.ic_app_games_full
         "telos_messages_app" -> R.drawable.ic_app_messages_full
         "telos_radio_app" -> R.drawable.ic_app_radio_full
         "telos_music_app" -> R.drawable.ic_app_music_full

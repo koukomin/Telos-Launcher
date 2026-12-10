@@ -122,7 +122,25 @@ The details of these settings are in [Sources and updates](./sources-updates#per
   keeps the ones it finds up to date.
 - **Store settings**: see [Updates](./sources-updates#updates).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f022f26b7ecacb27cdd012358410533c7b811bb27fa2094f47fb9e722bc7ecf2 -->
+
+### Official microG Services
+
+Open **Recommended → Tools → microG Services (official)**. This entry selects the standard GmsCore APK from the [official release](https://github.com/microg/GmsCore/releases/latest). It does not select the separate microG Companion, Huawei build or development preview. The standard build is for Android systems that support microG; it cannot replace a differently signed copy of Google Play services on a stock phone. On those phones, use the installed Google account provider instead. The Morphe microG entry remains available for Morphe patched apps.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2bc39a567486bc31ad04d68f1e8cedcec5e151d365506a5e8e76ab6d238fcc1a -->
+
+Open **Launcher Settings → Advanced → Google / microG sign-in** to use Android’s account setup. If there is no Google authenticator, Telos opens the Tools recommendations. Telos does not collect your password or automatically install the provider.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Managing the Telos apps
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The **Telos apps** tab lists the built-in apps with a description and feature list of each one. Its search field also matches the same English and Greek synonym keywords as the launcher search (for example `pdf` or `gallery` for Telos Viewer).
 

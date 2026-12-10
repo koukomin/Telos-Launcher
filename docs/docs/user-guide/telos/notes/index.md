@@ -16,7 +16,15 @@ Telos Notes is a [virtual app](../#how-the-built-in-apps-work), part of the laun
 one file per note, in the private storage of Telos. Nothing leaves the phone unless you set up a sync. Switching it off in
 [Telos Store](../store/) hides its icon.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee48cd8ad3170514aac1bb885a50a73c5d061ad1cbaa91754d34b3537d52499b -->
+
+To use your Google account’s notes, open **More → Google Keep**. This opens Google Keep outside Telos. To use a copy in Telos Notes, import a Google Takeout export. The [Google Keep API](https://developers.google.com/workspace/keep/api/guides) is intended for enterprise administration and does not provide consumer Keep synchronization for this launcher.
+
 ## Writing notes
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Action | How |
 | --- | --- |

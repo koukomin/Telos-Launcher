@@ -4,7 +4,10 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -158,6 +161,17 @@ fun NotesScreen() {
                         DropdownMenu(menu, { menu = false }, containerColor = de.mm20.launcher2.ui.component.virtualAppPopup()) {
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_sync_now)) }, onClick = { menu = false; vm.syncNow() })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_sync_settings)) }, onClick = { menu = false; showSync = true })
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.google_keep_brand)) },
+                                onClick = {
+                                    menu = false
+                                    try {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://keep.google.com/")))
+                                    } catch (_: ActivityNotFoundException) {
+                                        Toast.makeText(context, I18nR.string.au_files_oauth_browser_failed, Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            )
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_import)) }, onClick = { menu = false; importer.launch(arrayOf("*/*")) })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_archive)) }, onClick = { menu = false; vm.filter.value = NotesFilter.Archive })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_trash)) }, onClick = { menu = false; vm.filter.value = NotesFilter.Trash })

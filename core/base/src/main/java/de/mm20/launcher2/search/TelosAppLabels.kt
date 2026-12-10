@@ -12,6 +12,7 @@ object TelosAppLabels {
         "telos_flashlight_app" -> I18nR.string.telos_flashlight_app_label
         "telos_phone_app" -> I18nR.string.virtual_app_phone
         "telos_contacts_app" -> I18nR.string.preference_search_contacts
+        "telos_games_app" -> I18nR.string.telos_games_title
         "telos_messages_app" -> I18nR.string.hc_messages
         "telos_radio_app" -> I18nR.string.hc_radio
         "telos_music_app" -> I18nR.string.au_music_title

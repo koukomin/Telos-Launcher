@@ -271,7 +271,13 @@ open class SettingsActivity : BaseActivity() {
                 IconsSettingsScreen()
             }
             entry<StoreDashboardRoute> {
-                StoreDashboardScreen(it.addUrl, it.initialQuery)
+                StoreDashboardScreen(it.addUrl, it.initialQuery, it.recommendedCategory)
+            }
+            entry<de.mm20.launcher2.ui.games.GamesRoute> {
+                de.mm20.launcher2.ui.games.GamesScreen()
+            }
+            entry<de.mm20.launcher2.ui.games.ArcadeRoute> {
+                de.mm20.launcher2.ui.games.ArcadeScreen(it.game)
             }
             entry<de.mm20.launcher2.ui.contacts.ContactTrashRoute> {
                 de.mm20.launcher2.ui.contacts.ContactTrashScreen()
@@ -793,20 +799,22 @@ open class SettingsActivity : BaseActivity() {
                             LaunchedEffect(backStack.size) { if (backStack.isEmpty()) activity?.finish() }
                             val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
                             if (backStack.isNotEmpty()) de.mm20.launcher2.ui.contacts.ContactsTaskGate {
-                                NavDisplay(
-                                    backStack = backStack,
-                                    onBack = { navigation.removeLastOrNull() },
-                                    entryProvider = entryProvider,
-                                    transitionSpec = {
-                                        de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
-                                    },
-                                    popTransitionSpec = {
-                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                    },
-                                    predictivePopTransitionSpec = {
-                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                    },
-                                )
+                                de.mm20.launcher2.ui.games.GamesTaskGate {
+                                    NavDisplay(
+                                        backStack = backStack,
+                                        onBack = { navigation.removeLastOrNull() },
+                                        entryProvider = entryProvider,
+                                        transitionSpec = {
+                                            de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
+                                        },
+                                        popTransitionSpec = {
+                                            de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                        },
+                                        predictivePopTransitionSpec = {
+                                            de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                        },
+                                    )
+                                }
                             }
                         }
                         }
@@ -852,6 +860,7 @@ open class SettingsActivity : BaseActivity() {
             ROUTE_SCREENSHOT -> "telos_screenshot_app"
             ROUTE_NOTES -> "telos_notes_app"
             SettingsDeepLinkContract.ROUTE_CONTACTS -> "telos_contacts_app"
+            SettingsDeepLinkContract.ROUTE_GAMES -> "telos_games_app"
             SettingsDeepLinkContract.ROUTE_ERMIS -> "telos_ermis_app"
             ROUTE_CALENDAR -> "telos_calendar_app"
             ROUTE_DOWNLOADS -> "telos_downloads_app"

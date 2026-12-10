@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Oyunlar</string>
+    <string name="mini_game_score">Puan: %1$d</string>
+    <string name="mini_game_best">Rekor: %1$d</string>
+    <string name="mini_game_game_over">Oyun bitti</string>
+    <string name="mini_game_level">Seviye</string>
+    <string name="mini_game_lines">Satırlar</string>
+    <string name="mini_game_lives">Canlar</string>
+    <string name="mini_game_flags">Bayraklar</string>
+    <string name="mini_game_flappy_tap_to_start">Uçmak için dokun</string>
+    <string name="mini_game_snake_swipe_to_start">Başlamak için kaydır</string>
+    <string name="mini_game_dino_tap_to_start">Zıplamak için dokun</string>
+    <string name="mini_game_blocks_tap_to_start">Döndürmek için dokun; taşımak veya düşürmek için kaydır</string>
+    <string name="mini_game_bricks_tap_to_start">Nişan almak için sürükle; fırlatmak için dokun</string>
+</resources>

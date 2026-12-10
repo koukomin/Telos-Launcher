@@ -97,10 +97,18 @@ import kotlinx.serialization.Serializable
  * [addUrl] is an address or obtainium:// link to add right away (from a link that opened the Store).
  */
 @Serializable
-data class StoreDashboardRoute(val addUrl: String = "", val initialQuery: String = "") : NavKey
+data class StoreDashboardRoute(
+    val addUrl: String = "",
+    val initialQuery: String = "",
+    val recommendedCategory: RecommendedCategory? = null,
+) : NavKey
 
 @Composable
-fun StoreDashboardScreen(initialLink: String = "", initialQuery: String = "") {
+fun StoreDashboardScreen(
+    initialLink: String = "",
+    initialQuery: String = "",
+    recommendedCategory: RecommendedCategory? = null,
+) {
     val viewModel: StoreViewModel = viewModel()
     val backStack = LocalBackStack.current
     val context = LocalContext.current
@@ -127,7 +135,13 @@ fun StoreDashboardScreen(initialLink: String = "", initialQuery: String = "") {
     val global by viewModel.global.collectAsStateWithLifecycle()
     val playTabIndex = if (playStoreInstalled) 3 else -1
 
-    var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("store.tab", 0)
+    var savedTab by de.mm20.launcher2.ui.component.rememberPersistentUiState("store.tab", 0)
+    var deepLinkTab by rememberSaveable(recommendedCategory) { mutableStateOf<Int?>(recommendedCategory?.let { 2 }) }
+    val tab = deepLinkTab ?: savedTab
+    fun selectTab(value: Int) {
+        deepLinkTab = value.takeIf { recommendedCategory != null }
+        if (recommendedCategory == null) savedTab = value
+    }
     var showAdd by remember { mutableStateOf(false) }
     var addPrefill by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
@@ -243,9 +257,9 @@ fun StoreDashboardScreen(initialLink: String = "", initialQuery: String = "") {
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tab = 0 }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonCyan, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tab = 1 }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonGreen, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tab = 2 }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonOrange, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { selectTab(0) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonCyan, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { selectTab(1) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonGreen, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { selectTab(2) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonOrange, compact = true)
                     if (showStoreTab) {
                         TelosTechPill(
                             preferredStoreTitle,
@@ -325,6 +339,7 @@ fun StoreDashboardScreen(initialLink: String = "", initialQuery: String = "") {
                 } else if (tab == 2) {
                     RecommendedTab(
                         tracked = trackedUrls,
+                        firstCategory = recommendedCategory,
                         onAdd = { app, done ->
                             viewModel.addRecommended(app) { error ->
                                 done()
@@ -617,11 +632,15 @@ private fun AppsTab(
 
 /** Suggested free apps in four groups; "Add" puts one into the tracked apps (it is then installed and updated like any other) */
 @Composable
-private fun RecommendedTab(tracked: Set<String>, onAdd: (RecommendedApp, () -> Unit) -> Unit) {
+private fun RecommendedTab(
+    tracked: Set<String>,
+    firstCategory: RecommendedCategory?,
+    onAdd: (RecommendedApp, () -> Unit) -> Unit,
+) {
     val context = LocalContext.current
     var adding by remember { mutableStateOf(setOf<String>()) }
     LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize()) {
-        for (category in RecommendedCategory.values()) {
+        for (category in RecommendedCategory.entries.sortedBy { it != firstCategory }) {
             item(key = "header_${category.name}") {
                 Text(
                     stringResource(
@@ -744,7 +763,7 @@ private fun TelosAppsTab(disabled: Set<String>, onToggle: (TelosApp, Boolean) ->
                         "telos_backup_app://backup" -> stringResource(I18nR.string.snapshot_summary)
                         else -> app.description
                     }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp))
-                    if (app.key !in setOf("telos_contacts_app://contacts", "telos_sync_app://sync", "telos_backup_app://backup")) Text(
+                    if (app.key !in setOf("telos_contacts_app://contacts", "telos_sync_app://sync", "telos_backup_app://backup", "telos_games_app://games")) Text(
                         if (app.key.startsWith("telos_youtube")) stringResource(I18nR.string.telos_youtube_store_features)
                         else app.features.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,

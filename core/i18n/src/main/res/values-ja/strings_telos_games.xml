@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">ゲーム</string>
+    <string name="mini_game_score">スコア：%1$d</string>
+    <string name="mini_game_best">最高記録：%1$d</string>
+    <string name="mini_game_game_over">ゲームオーバー</string>
+    <string name="mini_game_level">レベル</string>
+    <string name="mini_game_lines">ライン</string>
+    <string name="mini_game_lives">残機</string>
+    <string name="mini_game_flags">旗</string>
+    <string name="mini_game_flappy_tap_to_start">タップで飛ぶ</string>
+    <string name="mini_game_snake_swipe_to_start">スワイプで開始</string>
+    <string name="mini_game_dino_tap_to_start">タップでジャンプ</string>
+    <string name="mini_game_blocks_tap_to_start">タップで回転、スワイプで移動または落下</string>
+    <string name="mini_game_bricks_tap_to_start">ドラッグで狙い、タップで発射</string>
+</resources>

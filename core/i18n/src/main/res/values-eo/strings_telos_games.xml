@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Ludoj</string>
+    <string name="mini_game_score">Poentoj: %1$d</string>
+    <string name="mini_game_best">Rekordo: %1$d</string>
+    <string name="mini_game_game_over">Ludo finita</string>
+    <string name="mini_game_level">Nivelo</string>
+    <string name="mini_game_lines">Linioj</string>
+    <string name="mini_game_lives">Vivoj</string>
+    <string name="mini_game_flags">Flagoj</string>
+    <string name="mini_game_flappy_tap_to_start">Tuŝu por flugi</string>
+    <string name="mini_game_snake_swipe_to_start">Svingu por komenci</string>
+    <string name="mini_game_dino_tap_to_start">Tuŝu por salti</string>
+    <string name="mini_game_blocks_tap_to_start">Tuŝu por turni; svingu por movi aŭ faligi</string>
+    <string name="mini_game_bricks_tap_to_start">Trenu por celi; tuŝu por lanĉi</string>
+</resources>

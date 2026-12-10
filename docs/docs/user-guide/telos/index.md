@@ -16,7 +16,15 @@ gallery, music, video and radio players, an app store and an app freezer.
 
 ## ✨ Built-in apps
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dcfcd5ee4f11a03660d03e859b7e5ecfa3d6833d23edb46e583c083d4a5ac3e8 -->
+
 [Contacts](./contacts/) opens the shared Android address book as its own app, with groups, duplicate review and optional online lookups.
+
+[Games (Παιχνίδια)](./games/) includes eight offline Morphe mini-games and provides shortcuts to compatible installed Android games and the Store’s emulator recommendations.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -95,6 +95,14 @@ object TelosApps {
             commsTab = "recents",
         ),
         TelosApp(
+            key = "telos_games_app://games",
+            name = "Games",
+            description = "",
+            features = emptyList(),
+            iconRes = de.mm20.launcher2.base.R.drawable.ic_app_games_full,
+            route = SettingsDeepLinkContract.ROUTE_GAMES,
+        ),
+        TelosApp(
             key = "telos_contacts_app://contacts",
             name = "Contacts",
             description = "",

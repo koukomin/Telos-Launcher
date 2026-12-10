@@ -33,7 +33,21 @@ Open [Contacts](../contacts/) when you want to edit the device address book or r
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:67aee6b0b7ae33f78259e2f4d062d2a266763d578211ec9b931dd21a7c3407f8 -->
+
 For an existing Google/microG account, open Mail accounts and select Google / microG sign-in again to grant consent anew. Expired OAuth credentials are invalidated and refreshed once during connection; password failures and sending are never automatically retried. Connection errors identify the IMAP or SMTP host and port without exposing credentials or raw server responses.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:34b1b692c57da0e83209483803aa37e74544ca80a94c0881b227dd28290e7330 -->
+
+If you have not added the account to Android yet, use **Launcher Settings → Advanced → Google / microG sign-in**, then return to Ermis to grant access to mail.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Reply, forward and move
 

@@ -38,6 +38,6 @@ assert roots, 'No embedded virtual-app roots found'
 missing = roots - route_names(embedded)
 assert not missing, f'Embedded virtual-app roots missing destinations: {sorted(missing)}'
 standalone = (ui / 'settings/SettingsActivity.kt').read_text()
-missing = {'BackupRoute', 'SyncRoute', 'TelosContactsRoute'} - route_names(standalone)
+missing = {'BackupRoute', 'SyncRoute', 'TelosContactsRoute', 'GamesRoute'} - route_names(standalone)
 assert not missing, f'Standalone virtual apps missing destinations: {sorted(missing)}'
-print(f'Navigation checked for {len(roots)} embedded destinations and standalone Backup, Sync and Contacts.')
+print(f'Navigation checked for {len(roots)} embedded destinations and standalone Backup, Sync, Contacts and Games.')

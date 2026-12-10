@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Žaidimai</string>
+    <string name="mini_game_score">Taškai: %1$d</string>
+    <string name="mini_game_best">Rekordas: %1$d</string>
+    <string name="mini_game_game_over">Žaidimas baigtas</string>
+    <string name="mini_game_level">Lygis</string>
+    <string name="mini_game_lines">Eilutės</string>
+    <string name="mini_game_lives">Gyvybės</string>
+    <string name="mini_game_flags">Vėliavėlės</string>
+    <string name="mini_game_flappy_tap_to_start">Bakstelėkite, kad skristumėte</string>
+    <string name="mini_game_snake_swipe_to_start">Perbraukite, kad pradėtumėte</string>
+    <string name="mini_game_dino_tap_to_start">Bakstelėkite, kad šoktumėte</string>
+    <string name="mini_game_blocks_tap_to_start">Bakstelėkite, kad pasuktumėte; perbraukite, kad perkeltumėte arba numestumėte</string>
+    <string name="mini_game_bricks_tap_to_start">Vilkite, kad nusitaikytumėte; bakstelėkite, kad paleistumėte</string>
+</resources>

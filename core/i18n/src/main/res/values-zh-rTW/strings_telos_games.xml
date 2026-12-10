@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">遊戲</string>
+    <string name="mini_game_score">分數：%1$d</string>
+    <string name="mini_game_best">最高分：%1$d</string>
+    <string name="mini_game_game_over">遊戲結束</string>
+    <string name="mini_game_level">關卡</string>
+    <string name="mini_game_lines">行數</string>
+    <string name="mini_game_lives">生命</string>
+    <string name="mini_game_flags">旗標</string>
+    <string name="mini_game_flappy_tap_to_start">輕觸飛行</string>
+    <string name="mini_game_snake_swipe_to_start">滑動開始</string>
+    <string name="mini_game_dino_tap_to_start">輕觸跳躍</string>
+    <string name="mini_game_blocks_tap_to_start">輕觸旋轉；滑動移動或落下</string>
+    <string name="mini_game_bricks_tap_to_start">拖曳瞄準；輕觸發射</string>
+</resources>

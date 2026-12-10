@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">بازی‌ها</string>
+    <string name="mini_game_score">امتیاز: %1$d</string>
+    <string name="mini_game_best">رکورد: %1$d</string>
+    <string name="mini_game_game_over">بازی تمام شد</string>
+    <string name="mini_game_level">مرحله</string>
+    <string name="mini_game_lines">خط‌ها</string>
+    <string name="mini_game_lives">جان‌ها</string>
+    <string name="mini_game_flags">پرچم‌ها</string>
+    <string name="mini_game_flappy_tap_to_start">برای پرواز ضربه بزنید</string>
+    <string name="mini_game_snake_swipe_to_start">برای شروع بکشید</string>
+    <string name="mini_game_dino_tap_to_start">برای پرش ضربه بزنید</string>
+    <string name="mini_game_blocks_tap_to_start">برای چرخش ضربه بزنید؛ برای حرکت یا رها کردن بکشید</string>
+    <string name="mini_game_bricks_tap_to_start">برای نشانه‌گیری بکشید؛ برای پرتاب ضربه بزنید</string>
+</resources>

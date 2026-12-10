@@ -9,6 +9,7 @@ object TelosAppAccents {
 
     fun forDomain(domain: String): Color = when (domain) {
         "telos_contacts_app" -> Color(0xFF4527A0)
+        "telos_games_app" -> Color(0xFF00695C)
         "telos_keepass_app" -> Color(0xFF10B981)       // Cyber Emerald
         "telos_weather_app" -> Color(0xFF00F2FE)       // Atmospheric Cyan
         "telos_media_app",

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Logħob</string>
+    <string name="mini_game_score">Punteġġ: %1$d</string>
+    <string name="mini_game_best">Rekord: %1$d</string>
+    <string name="mini_game_game_over">Logħba mitmuma</string>
+    <string name="mini_game_level">Livell</string>
+    <string name="mini_game_lines">Linji</string>
+    <string name="mini_game_lives">Ħajjiet</string>
+    <string name="mini_game_flags">Bnadar</string>
+    <string name="mini_game_flappy_tap_to_start">Tektek biex ittir</string>
+    <string name="mini_game_snake_swipe_to_start">Żerżaq biex tibda</string>
+    <string name="mini_game_dino_tap_to_start">Tektek biex taqbeż</string>
+    <string name="mini_game_blocks_tap_to_start">Tektek biex iddawwar; żerżaq biex iċċaqlaq jew twaqqa’</string>
+    <string name="mini_game_bricks_tap_to_start">Iddreggja biex timmira; tektek biex tispara</string>
+</resources>
