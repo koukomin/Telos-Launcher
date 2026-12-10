@@ -50,3 +50,9 @@ On Android 9+, disable the ART JDWP provider explicitly for the built-in starter
 
 ## 7. OpenFoodFacts Localized Fallback
 - In `OpenFoodFactsApi.kt`, search queries pass localized parameters (`el.openfoodfacts.org` with `cc=gr`). A dictionary fallback translates Greek food terms to English if localized queries return empty results.
+
+## 8. PR Validation, Selective CI Reruns & Agent Workflow
+- **Selective CI Reruns:** When fixing or re-triggering flaky PR status checks (such as Android emulator boot timeouts or transient runner failures), NEVER commit dummy whitespace changes or force-push unneeded commits if passing checks exist. Doing so cancels all passing checks (`✓`) and restarts the entire 28-job matrix from scratch.
+- **Rerun Failed Jobs:** Use `gh run rerun <run_id> --failed` to rerun ONLY the failed jobs in a workflow run without re-running passed jobs and without clearing green checkmarks.
+- **Path-Filtered Workflows:** If a path-filtered workflow (e.g. `validate-contact-db.yml`) was canceled by concurrency control on an earlier commit, trigger it individually using `gh workflow run <workflow_file> --ref <branch>` or dispatch its rerun directly rather than creating dummy commits.
+

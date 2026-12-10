@@ -108,6 +108,13 @@ Heavy PR workflows group concurrency by PR number. Closing or merging a PR
 cancels its older checks through a skipped `closed` run. Publication stays
 serialized and is never cancelled by a PR update. Before upload, the publisher
 checks that the remote tag still names the built commit and that current main
+
+### Selective CI Reruns for Agents & Developers
+
+When AI agents or developers need to retry flaky emulator jobs or transient runner failures on an active PR:
+- Do **NOT** push dummy or empty commits when code hasn't changed. Creating a new commit cancels all passing checks (`✓`) and restarts the entire 28-workflow suite from scratch.
+- Use `gh run rerun <run_id> --failed` to rerun **ONLY** the failed jobs in a workflow run.
+- For path-filtered workflows (e.g. `validate-contact-db.yml`), dispatch the workflow directly via `gh workflow run <workflow_file> --ref <branch>` if concurrency canceled an earlier run.
 contains it.
 
 `cancel-obsolete-ci.yml` also cancels checks for already closed PRs and older
