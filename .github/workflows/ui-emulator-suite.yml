@@ -5,9 +5,14 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'app/ui/**'
-      - 'core/**'
       - 'data/comms/**'
       - 'libs/appops-next/**'
+      - 'core/base/**'
+      - 'core/compat/**'
+      - 'core/ktx/**'
+      - 'core/permissions/**'
+      - 'core/preferences/**'
+      - 'app/app/src/**'
       - 'services/app-management/**'
       - 'services/comms/**'
       - 'services/freeze/**'
@@ -18,6 +23,8 @@ on:
       - 'gradle/wrapper/**'
       - 'gradle/libs.versions.toml'
       - '.github/workflows/ui-emulator-suite.yml'
+  schedule:
+    - cron: '0 3 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -28,7 +35,83 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      core_ui: ${{ steps.filter.outputs.core_ui }}
+      media: ${{ steps.filter.outputs.media }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          if os.environ["EVENT_NAME"] != "pull_request":
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  print("core_ui=true", file=output)
+                  print("media=true", file=output)
+              raise SystemExit(0)
+
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", f'{os.environ["BASE_SHA"]}...{os.environ["HEAD_SHA"]}'],
+              text=True,
+          ).splitlines()
+          core_ui = False
+          media = False
+          shared = (
+              "build.gradle.kts",
+              "gradle.properties",
+              "settings.gradle.kts",
+              "gradle/libs.versions.toml",
+              ".github/workflows/ui-emulator-suite.yml",
+          )
+          core_prefixes = (
+              "app/ui/",
+              "app/app/src/",
+              "core/base/",
+              "core/compat/",
+              "core/ktx/",
+              "core/permissions/",
+              "core/preferences/",
+              "data/comms/",
+              "libs/appops-next/",
+              "services/app-management/",
+              "services/freeze/",
+          )
+          media_prefixes = (
+              "services/comms/",
+              "services/wallpapers/",
+          )
+
+          for path in changed:
+              if path in shared or path.startswith(("gradle/wrapper/", ".github/workflows/")):
+                  core_ui = media = True
+              elif path.startswith("app/ui/"):
+                  if "/ui/media/" in path:
+                      media = True
+                  else:
+                      core_ui = True
+              else:
+                  core_ui |= path.startswith(core_prefixes)
+                  media |= path.startswith(media_prefixes)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"core_ui={str(core_ui).lower()}", file=output)
+              print(f"media={str(media).lower()}", file=output)
+          PY
+
   core-ui-emulator-tests:
+    needs: changes
+    if: needs.changes.outputs.core_ui == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -75,6 +158,8 @@ jobs:
           if-no-files-found: warn
 
   media-stremio-emulator-tests:
+    needs: changes
+    if: needs.changes.outputs.media == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
