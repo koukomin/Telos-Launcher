@@ -38,6 +38,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 
+import de.mm20.launcher2.ui.launcher.search.listItemViewModel
+
 @Serializable
 data object GamesRoute : NavKey
 
@@ -70,7 +72,7 @@ fun GamesScreen() {
     val search: SearchService = koinInject()
     val saved: SavableSearchableRepository = koinInject()
     val freeze: FreezeSettings = koinInject()
-    val launcher: SearchableItemVM = viewModel()
+    val launcher: SearchableItemVM = listItemViewModel(key = "games_screen")
     val games by remember(search, saved, freeze, pm) {
         combine(
             search.getAllApps(),
