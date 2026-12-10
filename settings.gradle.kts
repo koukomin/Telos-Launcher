@@ -1,9 +1,12 @@
 pluginManagement {
     repositories {
         google {
-            // KSP publishes its marker and implementation to Maven Central.
-            // A failed lookup at Google Maven must not shadow those artifacts.
-            content { excludeGroup("com.google.devtools.ksp") }
+            // KSP and JetBrains Kotlin publish Gradle plugins to Maven Central.
+            // Keep a failed Google Maven lookup from stopping resolution of those plugins.
+            content {
+                excludeGroup("com.google.devtools.ksp")
+                excludeGroupByRegex("""org\.jetbrains\.kotlin(\..+)?""")
+            }
         }
         mavenCentral()
         gradlePluginPortal()

@@ -65,8 +65,23 @@ jobs:
           name: runtime-roundtrip
           path: runtime-fixture/result.txt
           if-no-files-found: error
+      - name: Wait for the uploaded artifact to be visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload-roundtrip.outputs.artifact-id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          for attempt in {1..8}; do
+            visible_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=runtime-roundtrip" \
+              --jq '.artifacts[] | select(.expired == false) | .id')" || visible_id=""
+            if grep -Fqx "$ARTIFACT_ID" <<< "$visible_id"; then exit 0; fi
+            sleep 3
+          done
+          echo "The uploaded runtime artifact never became visible to this workflow." >&2
+          exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
+          github-token: ${{ github.token }}
           artifact-ids: ${{ steps.upload-roundtrip.outputs.artifact-id }}
           path: runtime-restored
       - name: Verify artifact round trip
