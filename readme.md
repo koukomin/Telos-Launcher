@@ -143,7 +143,17 @@ Graphics API and Shizuku autostart can be changed only in Telos System. Unsuppor
 
 <!-- coderabbit-ai-generated-section:v1:9e500c1327985bc0ccebb26d80ef485adcd14976c6e3eda5cf8002ae919bdbe2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05604e48bf2933c3520a75a7b7d5b68d60f5d3e99637b0236c96e7c3446e78c6 -->
+
+### Privacy Mailboxes
+
+**Telos Settings → Privacy Mailboxes** lists Proton Mail and Tuta Mail with setup instructions. Save either web inbox as an Ermis shortcut and open it through your browser. See the [Ermis guide](docs/docs/user-guide/telos/ermis/index.md#privacy-mailboxes) for the difference between browser shortcuts and native mail accounts.
+
 ### Google accounts and Games
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

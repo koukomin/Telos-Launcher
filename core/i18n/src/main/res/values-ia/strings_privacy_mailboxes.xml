@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Cassetta postal private</string>
+    <string name="privacy_mailboxes_summary">Salva ligamines de posta web private in Ermis. Illos se aperi foras de Telos e non se synchronisa con le cassetta de reception del application.</string>
+    <string name="privacy_mailboxes_proton_help">Accede in tu navigator. IMAP require Proton Mail Bridge in un computator.</string>
+    <string name="privacy_mailboxes_tuta_help">Accede in tu navigator. Tuta non supporta IMAP.</string>
+</resources>

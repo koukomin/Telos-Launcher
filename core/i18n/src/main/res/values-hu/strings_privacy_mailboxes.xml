@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privát postafiókok</string>
+    <string name="privacy_mailboxes_summary">Mentse a privát webmail parancsikonjait az Ermisbe. A Teloson kívül nyílnak meg és nem szinkronizálódnak az alkalmazás beérkezett leveleivel.</string>
+    <string name="privacy_mailboxes_proton_help">Jelentkezzen be a böngészőben. Az IMAP használatához Proton Mail Bridge szükséges egy számítógépen.</string>
+    <string name="privacy_mailboxes_tuta_help">Jelentkezzen be a böngészőben. A Tuta nem támogatja az IMAP-ot.</string>
+</resources>

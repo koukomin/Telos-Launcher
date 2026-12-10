@@ -324,6 +324,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.downloads.DownloadsSettingsRoute> {
                 de.mm20.launcher2.ui.downloads.DownloadsSettingsScreen()
             }
+            entry<de.mm20.launcher2.ui.ermis.PrivacyMailboxesRoute> {
+                de.mm20.launcher2.ui.ermis.PrivacyMailboxesScreen()
+            }
             entry<de.mm20.launcher2.ui.ermis.ErmisRoute> {
                 de.mm20.launcher2.ui.ermis.ErmisScreen()
             }

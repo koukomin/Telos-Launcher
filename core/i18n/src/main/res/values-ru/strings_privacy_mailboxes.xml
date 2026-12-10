@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Приватные почтовые ящики</string>
+    <string name="privacy_mailboxes_summary">Сохраняйте ярлыки приватной веб-почты в Ermis. Они открываются вне Telos и не синхронизируются с входящими в приложении.</string>
+    <string name="privacy_mailboxes_proton_help">Войдите через браузер. Для IMAP нужен Proton Mail Bridge на компьютере.</string>
+    <string name="privacy_mailboxes_tuta_help">Войдите через браузер. Tuta не поддерживает IMAP.</string>
+</resources>

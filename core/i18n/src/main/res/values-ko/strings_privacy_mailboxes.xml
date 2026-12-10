@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">개인 메일함</string>
+    <string name="privacy_mailboxes_summary">개인 웹메일 바로가기를 Ermis에 저장하세요. Telos 외부에서 열리며 앱의 받은편지함과 동기화되지 않습니다.</string>
+    <string name="privacy_mailboxes_proton_help">브라우저에서 로그인하세요. IMAP을 사용하려면 컴퓨터에 Proton Mail Bridge가 필요합니다.</string>
+    <string name="privacy_mailboxes_tuta_help">브라우저에서 로그인하세요. Tuta는 IMAP을 지원하지 않습니다.</string>
+</resources>

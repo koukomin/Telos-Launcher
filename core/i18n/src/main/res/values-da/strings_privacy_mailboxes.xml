@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Private postkasser</string>
+    <string name="privacy_mailboxes_summary">Gem genveje til privat webmail i Ermis. De åbnes uden for Telos og synkroniseres ikke med appens indbakke.</string>
+    <string name="privacy_mailboxes_proton_help">Log ind i din browser. IMAP kræver Proton Mail Bridge på en computer.</string>
+    <string name="privacy_mailboxes_tuta_help">Log ind i din browser. Tuta understøtter ikke IMAP.</string>
+</resources>

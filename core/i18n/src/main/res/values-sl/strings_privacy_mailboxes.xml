@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Zasebni poštni predali</string>
+    <string name="privacy_mailboxes_summary">Shranite bližnjice do zasebne spletne pošte v Ermis. Odprejo se zunaj Telosa in se ne sinhronizirajo z nabiralnikom aplikacije.</string>
+    <string name="privacy_mailboxes_proton_help">Prijavite se v brskalniku. IMAP zahteva Proton Mail Bridge v računalniku.</string>
+    <string name="privacy_mailboxes_tuta_help">Prijavite se v brskalniku. Tuta ne podpira IMAP.</string>
+</resources>

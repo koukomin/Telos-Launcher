@@ -21,6 +21,7 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.ermis.PrivacyMailboxesRoute
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.about.AboutSettingsRoute
 import de.mm20.launcher2.ui.settings.advanced.AdvancedSettingsRoute
@@ -81,6 +82,7 @@ fun MainSettingsScreen() {
             items = listOf(
                 SettingItem(BaseR.drawable.settings_24px, I18nR.string.telos_system_label, I18nR.string.telos_system_help_desc, SystemDashboardRoute()),
                 SettingItem(BaseR.drawable.tune_24px, I18nR.string.preference_category_advanced, I18nR.string.preference_screen_advanced_summary, AdvancedSettingsRoute),
+                SettingItem(BaseR.drawable.mail_24px, I18nR.string.privacy_mailboxes_title, I18nR.string.privacy_mailboxes_summary, PrivacyMailboxesRoute),
                 SettingItem(BaseR.drawable.power_24px, I18nR.string.preference_screen_integrations, I18nR.string.preference_screen_integrations_summary, IntegrationsSettingsRoute),
                 SettingItem(BaseR.drawable.translate_24px, I18nR.string.preference_screen_locale, I18nR.string.preference_screen_locale_summary, LocaleSettingsRoute),
             )

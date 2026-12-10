@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Caixas de correio privadas</string>
+    <string name="privacy_mailboxes_summary">Guarde atalhos de webmail privado no Ermis. Abrem fora do Telos e não são sincronizados com a caixa de entrada da aplicação.</string>
+    <string name="privacy_mailboxes_proton_help">Inicie sessão no navegador. O IMAP requer o Proton Mail Bridge num computador.</string>
+    <string name="privacy_mailboxes_tuta_help">Inicie sessão no navegador. O Tuta não suporta IMAP.</string>
+</resources>

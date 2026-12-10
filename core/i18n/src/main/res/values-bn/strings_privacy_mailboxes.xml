@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">গোপনীয় মেইলবক্স</string>
+    <string name="privacy_mailboxes_summary">Ermis-এ ব্যক্তিগত ওয়েবমেইলের শর্টকাট রাখুন। এগুলো Telos-এর বাইরে খোলে এবং অ্যাপের ইনবক্সের সঙ্গে সিঙ্ক হয় না।</string>
+    <string name="privacy_mailboxes_proton_help">ব্রাউজারে সাইন ইন করুন। IMAP ব্যবহার করতে কম্পিউটারে Proton Mail Bridge প্রয়োজন।</string>
+    <string name="privacy_mailboxes_tuta_help">ব্রাউজারে সাইন ইন করুন। Tuta IMAP সমর্থন করে না।</string>
+</resources>

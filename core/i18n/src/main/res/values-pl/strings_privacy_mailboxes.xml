@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Prywatne skrzynki pocztowe</string>
+    <string name="privacy_mailboxes_summary">Zapisz w Ermis skróty do prywatnej poczty w przeglądarce. Otwierają się poza Telos i nie synchronizują się ze skrzynką odbiorczą aplikacji.</string>
+    <string name="privacy_mailboxes_proton_help">Zaloguj się w przeglądarce. Do korzystania z IMAP potrzebny jest Proton Mail Bridge na komputerze.</string>
+    <string name="privacy_mailboxes_tuta_help">Zaloguj się w przeglądarce. Tuta nie obsługuje IMAP.</string>
+</resources>

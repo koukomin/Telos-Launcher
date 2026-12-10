@@ -7,7 +7,15 @@ here, as their licenses require. This list is kept up to date together with the 
 
 <!-- coderabbit-ai-generated-section:v1:b9b32362e073ee0e763fafbb7b998aaff4f033dc07bc4b1cb9a031bfb7329222 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd31f2339f9ed7ea265f33d243d9cb5f5ac6f6a0300e6952e1b170149d1922c3 -->
+
 based on" table in `readme.md`.
+
+Privacy Mailboxes uses the official [Proton Mail](https://mail.proton.me/assets/android-chrome-96x96.png) and [Tuta Mail](https://app.tuta.com/images/logo-favicon-192.png) web app icons to identify the two providers. Their marks belong to the respective owners; neither mail client is bundled or affiliated with Telos.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The eight arcade games and score tests were adapted from [Morphe Manager’s mini-games](https://github.com/MorpheApp/morphe-manager/tree/6ac2405892c672347d6840a3f6bd8a5de5019d5f/app/src/main/java/app/morphe/manager/ui/screen/games) under GPL-3.0, copyright 2026 Morphe. The upstream headers are retained. Telos adapts navigation, icons, resources and local score storage.
 

@@ -18,3 +18,5 @@
 - Games: eight offline Morphe mini-games. Add Android Google accounts through microG or Play services; official microG Services is available in Telos Store.
 
 - Removed the Local ADB Proxy. Updated Shizuku startup on Android 17, wireless discovery recovery, and pairing notification checks.
+
+- Privacy Mailboxes: open and save Proton Mail and Tuta web inbox shortcuts from Telos Settings and Ermis.

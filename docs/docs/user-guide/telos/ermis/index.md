@@ -3,7 +3,13 @@
 ![Telos Ermis](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-19-ermis.webp)
 
 
-Ermis is a native Telos mail client, with an inbox inspired by Gmail and an IMAP/SMTP workflow inspired by FairEmail. It does not open a webmail provider to read or send mail.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4ca432ab4396c3809b0631545335180a7b1f2382d931fa12d92644cba178be1b -->
+
+Ermis reads and sends mail natively over IMAP and SMTP. Privacy Mailboxes provide separate shortcuts that open supported webmail in a browser.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Connect an account
 
@@ -11,7 +17,24 @@ Open **Mail accounts → Add account**. Enter your email address, password (or p
 
 Gmail supports an app password and an optional **Google / microG sign-in** button. This opens Android's account chooser and requests the selected authenticator's mail-access token with user consent. It works only when that installed authenticator grants the requested mail scope to Telos; it is not a bundled Google OAuth client or a guarantee that Google will approve access. If the provider refuses or requests unsupported configuration, use an app password. OAuth accounts use XOAUTH2, and background checks request refreshed tokens from the authenticator; tokens are not saved in the mail vault. Credentials are encrypted with an Android Keystore key. Removing an account removes its local credentials and mail cache, not its messages on the server.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0c057ad97c9d9e45f14a3cc2efc74317b054bad51f47c34868c7cbf964d6698a -->
+
+## Privacy Mailboxes
+
+Open **Telos Settings → Privacy Mailboxes** or **Ermis → Mail accounts → Privacy Mailboxes**. Choose **Open in browser** to sign in at the provider's website. **Add** saves a shortcut in Ermis's Mail accounts; **Remove** removes that shortcut. It does not sign you out of the provider or delete any messages. Telos stores only the selection of providers.
+
+| Provider | Instructions |
+| --- | --- |
+| Proton Mail | Sign in at [Proton Mail](https://mail.proton.me/). Proton has no direct IMAP connection from Android; [Proton Mail Bridge](https://proton.me/mail/bridge) provides IMAP on a computer with an eligible paid plan. |
+| Tuta Mail | Sign in at [Tuta Mail](https://app.tuta.com/). [Tuta does not support IMAP](https://tuta.com/blog/desktop-clients-tutanota#security-first-approach-no-imap-no-compromises). |
+
+The shortcuts do not add messages to **All accounts** or generate native Ermis notifications. For background alerts, use the provider's official app. Attachments and contacts inside the web inbox stay under the provider's controls.
+
 ## Read and send
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Use **All accounts** or an account chip to filter the inbox. Search matches cached sender, subject and preview text. Starred mail has a separate filter. **Sync** checks the server; periodic checks run through Android WorkManager and can be delayed by battery restrictions. Notifications require Android notification permission.
 
