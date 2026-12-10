@@ -10,6 +10,10 @@ on:
       - 'data/i18n/**'
   pull_request:
     branches: [main]
+    paths:
+      - 'core/i18n/**'
+      - 'data/i18n/**'
+      - '.github/workflows/sync-translations.yml'
   workflow_dispatch:
 
 permissions:

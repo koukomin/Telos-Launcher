@@ -80,7 +80,7 @@ jobs:
         run: ./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies --no-configuration-cache
 
   build:
-    needs: [version, security-gate]
+    needs: [version]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -223,7 +223,7 @@ jobs:
   release:
     permissions:
       contents: write
-    needs: [version, build]
+    needs: [version, build, security-gate]
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
     env:

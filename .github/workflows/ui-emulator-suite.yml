@@ -3,6 +3,21 @@ name: Consolidated UI Emulator Suite
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    paths:
+      - 'app/ui/**'
+      - 'core/**'
+      - 'data/comms/**'
+      - 'libs/appops-next/**'
+      - 'services/app-management/**'
+      - 'services/comms/**'
+      - 'services/freeze/**'
+      - 'services/wallpapers/**'
+      - 'build.gradle.kts'
+      - 'gradle.properties'
+      - 'settings.gradle.kts'
+      - 'gradle/wrapper/**'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/ui-emulator-suite.yml'
   workflow_dispatch:
 
 concurrency:

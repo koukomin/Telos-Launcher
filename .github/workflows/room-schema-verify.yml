@@ -10,6 +10,15 @@ on:
       - 'data/contacts/**'
   pull_request:
     branches: [main]
+    paths:
+      - 'data/database/**'
+      - 'data/contacts/**'
+      - 'build.gradle.kts'
+      - 'gradle.properties'
+      - 'settings.gradle.kts'
+      - 'gradle/wrapper/**'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/room-schema-verify.yml'
   workflow_dispatch:
 
 permissions:

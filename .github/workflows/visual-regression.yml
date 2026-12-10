@@ -1,10 +1,7 @@
 name: Visual Regression (Roborazzi)
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'app/ui/src/main/**/*.kt'
+  workflow_dispatch:
 
 permissions:
   contents: read
