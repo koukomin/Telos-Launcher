@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Lokal ADB-proxy</string>
-    <string name="telos_local_adb_proxy_warning">När den är på kan andra appar på den här enheten köra kommandon med förhöjd behörighet utan att fråga dig. Slå bara på den om du litar på de apparna och stäng av den efter användning.</string>
-</resources>

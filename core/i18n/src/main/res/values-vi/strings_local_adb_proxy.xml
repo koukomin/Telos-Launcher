@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Proxy ADB cục bộ</string>
-    <string name="telos_local_adb_proxy_warning">Khi bật, các ứng dụng khác trên thiết bị có thể chạy lệnh với quyền cao mà không hỏi bạn. Chỉ bật nếu bạn tin tưởng các ứng dụng đó và tắt khi dùng xong.</string>
-</resources>

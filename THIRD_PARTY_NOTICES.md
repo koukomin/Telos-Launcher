@@ -438,7 +438,15 @@ The existing Shizuku-Next JNI pairing code is built and bound to Telos's `Pairin
 Protocol and lifecycle behavior were reviewed against Shizuku-Next
 `8508e1d50a293cec82eb60465bcc17022d7a5926` and Shizuku+
 `80330704be4ebc46e282334b9c542d4a7d071b1b` (Apache-2.0; RikkaW/RikkaApps and their fork contributors).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39157cf668dbed2c50d80c2fbc46c3c5bf3cb926417663694c3d7a55540ff543 -->
+
 The Telos ADB transport and UI changes are GPL-3.0-or-later.
+
+The built-in starter additionally adapts Shizuku Next commits [`36fb26b`](https://github.com/rushiranpise/Shizuku-Next/commit/36fb26be2a4fc3e5574491e2cecf86dd2e20b686) and [`fa0449f`](https://github.com/rushiranpise/Shizuku-Next/commit/fa0449f0a223cc48084dbc03d0b49695ce846bf4). The wireless discovery and notification checks adapt the approach in Shizuku+ commits [`b869c3f`](https://github.com/thejaustin/ShizukuPlus/commit/b869c3f88ce53f80748834d21f0bb858935af20b) and [`3ead06c`](https://github.com/thejaustin/ShizukuPlus/commit/3ead06c31c).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 `io.github.vvb2060.ndk:boringssl:20251124` supplies the static crypto prefab for SPAKE2.
 The packaging repository is https://github.com/vvb2060/BoringSSL_Android; its source submodule is

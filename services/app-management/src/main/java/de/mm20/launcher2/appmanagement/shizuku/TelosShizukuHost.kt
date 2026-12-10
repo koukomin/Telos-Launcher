@@ -401,7 +401,6 @@ object TelosShizukuHost {
         }
 
     suspend fun stop(): Boolean = withContext(TelosDispatchers.Disk) {
-        TelosLocalAdbProxy.stop()
         val r = TelosShellEngine.execResult("killall shizuku_server", timeoutMs = 8_000L)
         delay(400)
         !runCatching { Shizuku.pingBinder() }.getOrDefault(false) || r.isSuccess

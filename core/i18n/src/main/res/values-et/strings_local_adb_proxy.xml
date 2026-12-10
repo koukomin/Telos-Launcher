@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Kohalik ADB puhverserver</string>
-    <string name="telos_local_adb_proxy_warning">Kui see on sisse lülitatud, saavad teised seadme rakendused käitada kõrgendatud õigustega käske sinult küsimata. Lülita see sisse ainult siis, kui usaldad neid rakendusi, ja lülita see pärast kasutamist välja.</string>
-</resources>

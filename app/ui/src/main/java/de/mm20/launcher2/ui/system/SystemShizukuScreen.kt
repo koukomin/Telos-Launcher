@@ -3,11 +3,11 @@ package de.mm20.launcher2.ui.system
 import kotlin.onSuccess
 import kotlin.onFailure
 
-import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -38,7 +37,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,17 +51,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.appmanagement.shizuku.TelosAdbPairingService
-import de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuWatchdog
 import de.mm20.launcher2.ktx.ShizukuProcesses
 import de.mm20.launcher2.ktx.TelosShellEngine
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.component.Banner
-import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.settings.security.TelosShizukuAppsPanel
@@ -76,9 +73,6 @@ fun SystemShizukuTab() {
     val scope = rememberCoroutineScope()
     val ui: UiSettings = koinInject()
     val host by TelosShizukuHost.status.collectAsStateWithLifecycle()
-    val proxyRunning by TelosLocalAdbProxy.running.collectAsStateWithLifecycle()
-    var confirmProxy by remember { mutableStateOf(false) }
-    var startingProxy by remember { mutableStateOf(false) }
     val auto by ui.shizukuAutoStart.collectAsStateWithLifecycle(false)
     val disableWireless by ui.shizukuDisableWirelessAfterStart.collectAsStateWithLifecycle(true)
     var log by remember { mutableStateOf("") }
@@ -86,9 +80,27 @@ fun SystemShizukuTab() {
     var shellOut by remember { mutableStateOf("") }
     var automaticPairing by rememberSaveable { mutableStateOf(true) }
 
+    // The pairing code is entered through this channel. Do not start an invisible session.
+    fun startVisiblePairing(automatic: Boolean) {
+        val appNotificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        val channelBlocked = context.getSystemService(NotificationManager::class.java)
+            ?.getNotificationChannel(TelosAdbPairingService.CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
+        val settings = when {
+            !appNotificationsEnabled -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            channelBlocked -> Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, TelosAdbPairingService.CHANNEL)
+            else -> null
+        }
+        if (settings != null) {
+            context.startActivity(settings.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+        } else {
+            TelosAdbPairingService.start(context, automatic)
+        }
+    }
+
     val pairingPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-        if (results.isNotEmpty() && results.values.all { it }) TelosAdbPairingService.start(context, automaticPairing)
-        else Toast.makeText(context, context.getString(I18nR.string.preference_weather_alerts_test_failed), Toast.LENGTH_LONG).show()
+        if (results.isNotEmpty() && results.values.all { it }) startVisiblePairing(automaticPairing)
+        else Toast.makeText(context, I18nR.string.au3_launcher3_permission_denied, Toast.LENGTH_LONG).show()
     }
 
     fun beginPairing(automatic: Boolean) {
@@ -98,9 +110,7 @@ fun SystemShizukuTab() {
             if (Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(context, "android.permission.ACCESS_LOCAL_NETWORK") != PackageManager.PERMISSION_GRANTED) add("android.permission.ACCESS_LOCAL_NETWORK")
         }
         if (missing.isNotEmpty()) pairingPermissions.launch(missing.toTypedArray())
-        else if (!androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-            context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-        } else TelosAdbPairingService.start(context, automatic)
+        else startVisiblePairing(automatic)
     }
 
     LaunchedEffect(Unit) {
@@ -108,39 +118,6 @@ fun SystemShizukuTab() {
     }
 
     val running = host.running
-
-    if (confirmProxy) {
-        AlertDialog(
-            containerColor = virtualAppPopup(),
-            onDismissRequest = { confirmProxy = false },
-            title = { Text(stringResource(I18nR.string.telos_local_adb_proxy)) },
-            text = { Text(stringResource(I18nR.string.telos_local_adb_proxy_warning)) },
-            dismissButton = {
-                TextButton(onClick = { confirmProxy = false }) {
-                    Text(stringResource(I18nR.string.hc_cancel))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmProxy = false
-                    startingProxy = true
-                    scope.launch {
-                        try {
-                            if (!TelosLocalAdbProxy.start()) {
-                                val title = context.getString(I18nR.string.telos_local_adb_proxy)
-                                val message = context.getString(I18nR.string.net_error_start_failed, title)
-                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                            }
-                        } finally {
-                            startingProxy = false
-                        }
-                    }
-                }) {
-                    Text(stringResource(I18nR.string.hc_continue))
-                }
-            },
-        )
-    }
 
     LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // 1. Hero Status Card with Single Primary Start/Stop Control
@@ -469,25 +446,6 @@ fun SystemShizukuTab() {
                     summary = stringResource(I18nR.string.startup_wireless_off_summary),
                     value = disableWireless,
                     onValueChanged = ui::setShizukuDisableWirelessAfterStart,
-                )
-            }
-        }
-
-        // Shizuku+ Advanced Features
-        item {
-            PreferenceCategory(title = "Shizuku+ Features") {
-                SwitchPreference(
-                    title = stringResource(I18nR.string.telos_local_adb_proxy),
-                    summary = TelosLocalAdbProxy.DEFAULT_PORT.toString(),
-                    enabled = !startingProxy,
-                    value = proxyRunning,
-                    onValueChanged = { enabled ->
-                        if (enabled) confirmProxy = true else TelosLocalAdbProxy.stop()
-                    },
-                )
-                Preference(
-                    title = "SU Bridge (Root Emulation)",
-                    summary = "Apps requesting root ('su' command) execute via Shizuku+ engine",
                 )
             }
         }

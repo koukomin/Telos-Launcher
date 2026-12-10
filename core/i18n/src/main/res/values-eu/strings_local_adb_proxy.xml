@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Tokiko ADB proxya</string>
-    <string name="telos_local_adb_proxy_warning">Aktibatuta dagoenean, gailu honetako beste aplikazioek komando pribilegiatuak exekuta ditzakete baimenik eskatu gabe. Aktibatu aplikazio horietan konfiantza baduzu bakarrik, eta amaitzean desaktibatu.</string>
-</resources>

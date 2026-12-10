@@ -13,7 +13,15 @@ This document records detailed OEM and subsystem troubleshooting invariants, edg
 
 <!-- coderabbit-ai-generated-section:v1:c1ea355e64d0e784012a866db3f21b6e3a79fec31a2f5d9fa6eeaf9cb4c8b023 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4acf458cc7d1ecf9ae1ecb1a1ef8961a73f6db706d54cd7ae618d2874fba3c1b -->
+
 For APK replacement, keep the built-in server on equal or unknown Shizuku source fingerprints. Only the existing server may reload a verified replacement from the same manager package, UID and signing identity. Nudge Binder delivery on package replacement regardless of autostart. Binder API-version integers do not identify the installed server code.
+
+On Android 9+, disable the ART JDWP provider explicitly for the built-in starter and debug UserServices; retain compiler debug metadata. Keep one active mDNS resolve per discovery and wait for cancellation to be acknowledged before starting another. Do not add a Local ADB Proxy to the built-in server.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## 2. Applications Subsystem & App Management (`telos_apps_app`)
 

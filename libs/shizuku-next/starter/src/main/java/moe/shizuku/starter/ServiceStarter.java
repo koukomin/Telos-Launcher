@@ -29,24 +29,11 @@ public class ServiceStarter {
     private static final int PROVIDER_ATTEMPTS = 5;
     private static final long PROVIDER_RETRY_DELAY_MS = 200L;
 
+    /** Keep compiler debug metadata without starting a JDWP provider on supported runtimes. */
     @NonNull
-    public static final String DEBUG_ARGS;
-
-    static {
-        int sdk = Build.VERSION.SDK_INT;
-        if (sdk >= 30) {
-            DEBUG_ARGS = "-Xcompiler-option" + " --debuggable" +
-                    " -XjdwpProvider:adbconnection" +
-                    " -XjdwpOptions:suspend=n,server=y";
-        } else if (sdk >= 28) {
-            DEBUG_ARGS = "-Xcompiler-option" + " --debuggable" +
-                    " -XjdwpProvider:internal" +
-                    " -XjdwpOptions:transport=dt_android_adb,suspend=n,server=y";
-        } else {
-            DEBUG_ARGS = "-Xcompiler-option" + " --debuggable" +
-                    " -agentlib:jdwp=transport=dt_android_adb,suspend=n,server=y";
-        }
-    }
+    public static final String DEBUG_ARGS = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+            ? "-Xcompiler-option --debuggable -XjdwpProvider:none"
+            : "-Xcompiler-option --debuggable";
 
     private static final String USER_SERVICE_CMD_FORMAT = "(CLASSPATH='%s' %s%s /system/bin " +
             "--nice-name='%s' moe.shizuku.starter.ServiceStarter " +

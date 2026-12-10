@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">로컬 ADB 프록시</string>
-    <string name="telos_local_adb_proxy_warning">켜져 있는 동안 이 기기의 다른 앱이 사용자 확인 없이 높은 권한으로 명령을 실행할 수 있습니다. 해당 앱을 신뢰하는 경우에만 켜고, 사용이 끝나면 끄세요.</string>
-</resources>

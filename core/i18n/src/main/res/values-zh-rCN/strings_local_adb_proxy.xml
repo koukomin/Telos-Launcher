@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">本地 ADB 代理</string>
-    <string name="telos_local_adb_proxy_warning">开启后，此设备上的其他应用无需向您请求许可即可运行特权命令。请仅在信任这些应用时开启，并在用完后关闭。</string>
-</resources>

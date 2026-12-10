@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">স্থানীয় ADB প্রক্সি</string>
-    <string name="telos_local_adb_proxy_warning">এটি চালু থাকলে এই ডিভাইসের অন্য অ্যাপগুলো আপনাকে না জিজ্ঞেস করেই বিশেষ অনুমতির কমান্ড চালাতে পারে। ওই অ্যাপগুলোকে বিশ্বাস করলেই এটি চালু করুন এবং কাজ শেষে বন্ধ করুন।</string>
-</resources>

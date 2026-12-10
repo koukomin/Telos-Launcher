@@ -20,6 +20,8 @@ import java.util.concurrent.TimeUnit
 object ShizukuProcesses {
     @Volatile private var appContext: Context? = null
     private val monitor = Any()
+    // AIDL declaration uses method ID 7. Binder offsets method IDs by FIRST_CALL_TRANSACTION.
+    internal const val NEW_PROCESS_TRANSACTION = IBinder.FIRST_CALL_TRANSACTION + 7
     private class UnsupportedNewProcessTransaction : UnsupportedOperationException("newProcess transact rejected")
     private class Binding {
         val ready = CountDownLatch(1)
@@ -104,7 +106,7 @@ object ShizukuProcesses {
     }
 
     /**
-     * Direct IShizukuService.newProcess (transaction 7). Built-in Telos Shizuku
+     * Direct IShizukuService.newProcess. Built-in Telos Shizuku
      * always exposes this; UserService spawning can still fail when the manager
      * provider races or the APK id has a flavor suffix.
      */
@@ -121,7 +123,7 @@ object ShizukuProcesses {
             data.writeStringArray(args)
             data.writeStringArray(environment)
             data.writeString(directory)
-            if (!binder.transact(7, data, reply, 0)) {
+            if (!binder.transact(NEW_PROCESS_TRANSACTION, data, reply, 0)) {
                 throw UnsupportedNewProcessTransaction()
             }
             reply.readException()

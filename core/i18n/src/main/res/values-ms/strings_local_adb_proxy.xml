@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Proksi ADB setempat</string>
-    <string name="telos_local_adb_proxy_warning">Apabila dihidupkan, aplikasi lain pada peranti ini boleh menjalankan arahan berkeistimewaan tanpa meminta izin anda. Hidupkan hanya jika anda mempercayai aplikasi tersebut dan matikan selepas digunakan.</string>
-</resources>

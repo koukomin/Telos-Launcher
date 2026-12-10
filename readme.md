@@ -173,7 +173,13 @@ Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-
 
 Launcher updates reconnect to the running built-in Shizuku server. The server reloads when its own code changes. If you are upgrading from a release without this fix, restart Shizuku once to enable the new behavior.
 
-The Local ADB Proxy is off by default and is separate from Shizuku autostart. Enable it from System only after reading the warning. It accepts connections only from the device itself.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e76cbd8b3ba62cab7a7722075dc42137e78528b53ee682f144a24097b89141b0 -->
+
+Telos has removed the Local ADB Proxy. Shizuku keeps its existing root, wireless debugging and USB startup options. The built-in server and wireless pairing include compatibility fixes from Shizuku Next and Shizuku+.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

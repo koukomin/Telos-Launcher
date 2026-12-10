@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">پراکسی محلی ADB</string>
-    <string name="telos_local_adb_proxy_warning">وقتی فعال است، برنامه‌های دیگر روی این دستگاه می‌توانند بدون پرسیدن از شما فرمان‌هایی با دسترسی ویژه اجرا کنند. فقط اگر به این برنامه‌ها اعتماد دارید آن را روشن کنید و پس از پایان کار خاموش کنید.</string>
-</resources>

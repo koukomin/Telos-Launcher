@@ -90,9 +90,17 @@ silently enable this Android setting. See [startup requirements](/docs/developer
 
 <!-- coderabbit-ai-generated-section:v1:5e593c7c3de95c28bbe88bc6622a0ff9fa356109bff2ebc9901414dbb0fd887a -->
 
-### Local ADB Proxy
+<!-- coderabbit-ai-generated:v1 -->
 
-The Local ADB Proxy starts off, even with Shizuku autostart enabled. Turning it on under **Telos System → Shizuku** asks for confirmation. Other apps on the device can run privileged commands while the proxy is enabled, so turn it off when done. It only accepts connections on this device. It turns off when Telos stops Shizuku and stays off after a launcher process restart.
+<!-- coderabbit-ai-generated-section:v1:e6f5eca5ac5f7efa905e073790d9ed27e21dbc76bfb8c752052239d11ac10938 -->
+
+### Wireless pairing troubleshooting
+
+If pairing notifications or the pairing channel are disabled, Telos opens Android’s notification settings. Allow the pairing notification, then retry from System. On Android 14 and newer, Telos asks Android to cancel a stalled discovery lookup so another device announcement can be resolved.
+
+The Local ADB Proxy has been removed. Shizuku autostart, Android wireless or USB debugging, and Android app authorization still work through their separate paths.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Labs
 

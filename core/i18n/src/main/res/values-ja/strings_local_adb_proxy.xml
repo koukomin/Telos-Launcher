@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">ローカル ADB プロキシ</string>
-    <string name="telos_local_adb_proxy_warning">有効にすると、この端末の他のアプリが確認なしに特権コマンドを実行できます。それらのアプリを信頼できる場合にのみ有効にし、使い終わったら無効にしてください。</string>
-</resources>

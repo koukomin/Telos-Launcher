@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Loka ADB-prokurilo</string>
-    <string name="telos_local_adb_proxy_warning">Dum ĝi estas aktiva, aliaj aplikaĵoj sur ĉi tiu aparato povas ruli privilegiajn komandojn sen demandi vin. Aktivigu ĝin nur se vi fidas tiujn aplikaĵojn, kaj malaktivigu ĝin post uzo.</string>
-</resources>

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">שרת מתווך מקומי של ADB</string>
-    <string name="telos_local_adb_proxy_warning">כשהוא פועל, אפליקציות אחרות במכשיר הזה יכולות להפעיל פקודות עם הרשאות מוגברות בלי לבקש את אישורך. יש להפעיל אותו רק אם האפליקציות האלה מהימנות, ולכבות אותו בסיום.</string>
-</resources>

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Lokaler ADB-Proxy</string>
-    <string name="telos_local_adb_proxy_warning">Solange er aktiv ist, können andere Apps auf diesem Gerät ohne Rückfrage Befehle mit erhöhten Rechten ausführen. Aktiviere ihn nur, wenn du diesen Apps vertraust, und schalte ihn nach Gebrauch aus.</string>
-</resources>

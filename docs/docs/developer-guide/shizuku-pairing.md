@@ -25,9 +25,19 @@ must not be described as physical testing on a 16 KB kernel.
 
 <!-- coderabbit-ai-generated-section:v1:8b18f974fdbf8a46f982f412ef7df548ce997d9dfda0b39d2534048defa7bd65 -->
 
-## Local ADB Proxy lifecycle
+<!-- coderabbit-ai-generated:v1 -->
 
-Do not start the Local ADB Proxy from the Shizuku startup or recovery path. Only the confirmed user action may open it, and it must bind to loopback. The switch reflects the bound listener, not the last toggle request. Disabling the proxy or stopping Shizuku from Telos closes the listener and its client sockets.
+<!-- coderabbit-ai-generated-section:v1:d953b386aefe533a09f4a5cca01051b31fbee1fc8acc08bdae27b671bafd8419 -->
+
+## Upstream compatibility updates
+
+The Local ADB Proxy is removed from builds and has no UI or startup entry point. Android wireless debugging continues to connect to Android’s authorized ADB service during Shizuku setup.
+
+- Shizuku Next: the server and debuggable UserServices no longer request an ART debugger provider on Android 9 or newer. Android 17 can abort before Shizuku starts if ART loads the debugger client. Android 8 does not receive the newer flag. Telos preserves Android’s library paths and clears inherited preloads before running the server. [Starter changes](https://github.com/rushiranpise/Shizuku-Next/commit/36fb26be2a4fc3e5574491e2cecf86dd2e20b686) and [Android version guard](https://github.com/rushiranpise/Shizuku-Next/commit/fa0449f0a223cc48084dbc03d0b49695ce846bf4).
+- Shizuku+: pairing checks the app notification permission and the specific notification channel before starting. Stalled mDNS resolutions are canceled on Android 14 or newer. Telos waits for Android to acknowledge cancellation before using the next result; callbacks from a stopped discovery or an older request cannot replace a new pairing endpoint. Older Android keeps serialized resolution without requesting unsupported cancellation. [Pairing checks](https://github.com/thejaustin/ShizukuPlus/commit/3ead06c31c) and [mDNS recovery](https://github.com/thejaustin/ShizukuPlus/commit/b869c3f88ce53f80748834d21f0bb858935af20b).
+- Telos: command dispatch uses the generated AIDL method’s actual Binder transaction offset. Startup scripts continue to avoid retrying ambiguous privileged calls. The APK fingerprint and manager identity checks for Shizuku update continuity are unchanged.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Notification device validation (2026-11-06)
 

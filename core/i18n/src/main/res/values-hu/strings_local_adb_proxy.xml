@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Helyi ADB-proxy</string>
-    <string name="telos_local_adb_proxy_warning">Amíg be van kapcsolva, az eszköz más alkalmazásai engedélykérés nélkül futtathatnak emelt jogosultságú parancsokat. Csak akkor kapcsolja be, ha megbízik ezekben az alkalmazásokban, majd használat után kapcsolja ki.</string>
-</resources>

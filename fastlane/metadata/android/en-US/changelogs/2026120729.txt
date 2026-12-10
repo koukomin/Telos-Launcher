@@ -16,3 +16,5 @@
 - Local ADB Proxy is off by default and asks for confirmation before enabling.
 
 - Games: eight offline Morphe mini-games. Add Android Google accounts through microG or Play services; official microG Services is available in Telos Store.
+
+- Removed the Local ADB Proxy. Updated Shizuku startup on Android 17, wireless discovery recovery, and pairing notification checks.

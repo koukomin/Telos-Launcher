@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Yerli ADB proksisi</string>
-    <string name="telos_local_adb_proxy_warning">Aktiv olduqda bu cihazdakı digər tətbiqlər sizdən soruşmadan yüksək səlahiyyətli əmrlər icra edə bilər. Yalnız həmin tətbiqlərə etibar edirsinizsə aktiv edin və işiniz bitəndə söndürün.</string>
-</resources>

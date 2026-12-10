@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Локальный прокси ADB</string>
-    <string name="telos_local_adb_proxy_warning">Пока он включён, другие приложения на этом устройстве могут выполнять команды с повышенными правами без вашего согласия. Включайте его, только если доверяете этим приложениям, и выключайте после использования.</string>
-</resources>

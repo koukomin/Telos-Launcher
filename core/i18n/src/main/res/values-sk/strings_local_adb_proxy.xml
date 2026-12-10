@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="telos_local_adb_proxy">Miestny proxy server ADB</string>
-    <string name="telos_local_adb_proxy_warning">Keď je zapnutý, iné aplikácie v tomto zariadení môžu spúšťať príkazy so zvýšenými oprávneniami bez vášho súhlasu. Zapnite ho, len ak týmto aplikáciám dôverujete, a po použití ho vypnite.</string>
-</resources>
