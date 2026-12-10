@@ -120,7 +120,7 @@ fun RestoreBackupSheet(
                                     value = password,
                                     onValueChange = { password = it },
                                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                                    label = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                                    label = { Text(stringResource(I18nR.string.hc_backup_password)) },
                                     singleLine = true,
                                     visualTransformation = PasswordVisualTransformation()
                                 )

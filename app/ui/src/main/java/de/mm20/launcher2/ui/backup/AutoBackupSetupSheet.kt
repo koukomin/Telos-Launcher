@@ -142,7 +142,7 @@ fun AutoBackupSetupSheet(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it; errorMessage = null },
-                        label = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                        label = { Text(stringResource(I18nR.string.hc_backup_password)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
