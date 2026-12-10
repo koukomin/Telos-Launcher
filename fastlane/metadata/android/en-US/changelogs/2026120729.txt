@@ -10,3 +10,5 @@
 - Telos System: duplicate settings consolidated; unsupported device tweaks stay hidden and are skipped on boot.
 
 - Contacts: edit labels, import and export richer vCards, and recover eligible device contacts from Trash.
+
+- Telos System: verify the graphics override, restore it when Shizuku reconnects, and keep renderer controls in System.

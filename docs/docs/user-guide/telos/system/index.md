@@ -109,7 +109,17 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 
 ### Where to change settings
 
-Open **Telos System → Dashboard → Graphics API** for renderer selection, boot restore and the optional widget controls. Vulkan appears only when Android reports Vulkan hardware support. The Shizuku autostart switch is in **System → Shizuku**; Launcher Settings still links there and keeps its diagnostics.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e06ec19e920aa0c96260612f51f2ce4905d4653c3fdef0d42db91d0d2e91ac2 -->
+
+**Telos System → Dashboard → Graphics API** is the only place to change the HWUI renderer. The System home widget still shows device and network statistics. **Telos System → Shizuku** is the only place to toggle Shizuku autostart; Launcher Settings retains the link and diagnostics.
+
+Choose **Vulkan**, **OpenGL**, or **System default**. **Apply and check** can retry the selected renderer. The property row shows what Android reports for `debug.hwui.renderer`: `skiavk` for Vulkan, `skiagl` for OpenGL, or System default when the override is empty. An unknown or unchanged value does not confirm the switch. Telos verifies the value before saving it and retries enabled boot restore after Shizuku reconnects.
+
+On OnePlus/ColorOS, start Shizuku and grant Telos access before applying. Vulkan appears when Android advertises Vulkan hardware support or reports that Vulkan is its default HWUI renderer. After the property changes, restart the affected app; already-running processes keep the renderer they started with. If ColorOS refuses the write, try the **Copy ADB command** fallback or select **System default**. Firmware may still restrict system properties.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Telos Applications** owns the Freeze settings (overflow menu) and the ART optimizer (**ART / dex → Advanced**). Use **Launcher Settings → Advanced** for launcher performance, context profiles, plugins, app lock, work profile, backup and debugging.
 

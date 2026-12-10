@@ -37,8 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -51,7 +49,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,14 +65,12 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import de.mm20.launcher2.comms.graphics.HwuiRenderer
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.network.NetState
 import de.mm20.launcher2.network.NetworkEngine
 import de.mm20.launcher2.network.api.DnsController
 import de.mm20.launcher2.network.api.LogController
 import de.mm20.launcher2.network.util.TrafficRate
-import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.ui.settings.SettingsActivity
@@ -83,7 +78,6 @@ import de.mm20.launcher2.widgets.SystemWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.net.HttpURLConnection
@@ -106,13 +100,9 @@ fun SystemWidget(widget: SystemWidget) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scheme = MaterialTheme.colorScheme
-    val comms: CommsSettings = koinInject()
     val engine: NetworkEngine = koinInject()
     val logs: LogController = koinInject()
     val dns: DnsController = koinInject()
-    val allowSwitch by comms.hwuiWidgetSwitch.collectAsState(false)
-    val savedRenderer by comms.hwuiRenderer.collectAsState("default")
-    val supportsVulkan = remember(context) { HwuiRenderer.supportsVulkan(context) }
     val netState by engine.state.collectAsState()
     val statsLog by logs.stats.collectAsState()
     val server by dns.selected.collectAsState()
@@ -121,9 +111,7 @@ fun SystemWidget(widget: SystemWidget) {
     var rx by remember { mutableStateOf<Long?>(null) }
     var tx by remember { mutableStateOf<Long?>(null) }
     var transport by remember { mutableIntStateOf(I18nR.string.network_widget_disconnected) }
-    var liveRenderer by remember { mutableStateOf(HwuiRenderer.MODE_DEFAULT) }
     var publicIp by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
     val number = remember { NumberFormat.getIntegerInstance() }
 
     LaunchedEffect(lifecycle) {
@@ -139,7 +127,6 @@ fun SystemWidget(widget: SystemWidget) {
                     publicIp = withContext(Dispatchers.IO) { fetchPublicIp() }
                 }
                 publicAge = (publicAge + 1) % 15
-                liveRenderer = HwuiRenderer.current()
                 val manager = context.getSystemService<ConnectivityManager>()
                 val capabilities = manager?.getNetworkCapabilities(manager.activeNetwork)
                 transport = when {
@@ -168,8 +155,7 @@ fun SystemWidget(widget: SystemWidget) {
         infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
         label = "ring",
     )
-    val vk = liveRenderer == HwuiRenderer.MODE_VULKAN
-    val accent = if (vk) Color(0xFF00E5A8) else scheme.primary
+    val accent = scheme.primary
     val vpnOn = netState is NetState.On
 
     Column(
@@ -197,11 +183,6 @@ fun SystemWidget(widget: SystemWidget) {
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(stringResource(I18nR.string.widget_name_system), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(if (vk) I18nR.string.hc_graphics_vulkan else if (liveRenderer == HwuiRenderer.MODE_OPENGL) I18nR.string.hc_graphics_opengl else I18nR.string.hc_graphics_default),
-                    color = accent,
-                    style = MaterialTheme.typography.labelLarge,
-                )
             }
             IconButton(onClick = {
                 context.tryStartActivity(
@@ -211,55 +192,6 @@ fun SystemWidget(widget: SystemWidget) {
             }) {
                 Icon(painterResource(BaseR.drawable.settings_24px), stringResource(I18nR.string.telos_system_label))
             }
-        }
-
-        val vulkanOn = liveRenderer == HwuiRenderer.MODE_VULKAN || savedRenderer == HwuiRenderer.MODE_VULKAN
-        val glOn = liveRenderer == HwuiRenderer.MODE_OPENGL || savedRenderer == HwuiRenderer.MODE_OPENGL
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (supportsVulkan) GraphicsButton(
-                label = stringResource(I18nR.string.hc_graphics_vulkan),
-                selected = vulkanOn,
-                selectedColor = Color(0xFF00E5A8),
-                enabled = allowSwitch,
-                onClick = {
-                    if (!allowSwitch) {
-                        Toast.makeText(context, I18nR.string.hc_graphics_widget_locked, Toast.LENGTH_SHORT).show()
-                        return@GraphicsButton
-                    }
-                    scope.launch {
-                        comms.setHwuiRenderer(HwuiRenderer.MODE_VULKAN)
-                        val ok = HwuiRenderer.apply(context, HwuiRenderer.MODE_VULKAN)
-                        liveRenderer = HwuiRenderer.current()
-                        Toast.makeText(
-                            context,
-                            if (ok) I18nR.string.hc_graphics_applied else I18nR.string.hc_graphics_priv_missing,
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                },
-            )
-            GraphicsButton(
-                label = stringResource(I18nR.string.hc_graphics_opengl),
-                selected = glOn,
-                selectedColor = scheme.primary,
-                enabled = allowSwitch,
-                onClick = {
-                    if (!allowSwitch) {
-                        Toast.makeText(context, I18nR.string.hc_graphics_widget_locked, Toast.LENGTH_SHORT).show()
-                        return@GraphicsButton
-                    }
-                    scope.launch {
-                        comms.setHwuiRenderer(HwuiRenderer.MODE_OPENGL)
-                        val ok = HwuiRenderer.apply(context, HwuiRenderer.MODE_OPENGL)
-                        liveRenderer = HwuiRenderer.current()
-                        Toast.makeText(
-                            context,
-                            if (ok) I18nR.string.hc_graphics_applied else I18nR.string.hc_graphics_priv_missing,
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                },
-            )
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -407,30 +339,6 @@ fun SystemWidget(widget: SystemWidget) {
                 color = scheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-@Composable
-private fun GraphicsButton(
-    label: String,
-    selected: Boolean,
-    selectedColor: Color,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) selectedColor else scheme.surfaceContainerHighest,
-            contentColor = if (selected) Color.Black else scheme.onSurface,
-            disabledContainerColor = scheme.surfaceContainerHighest,
-            disabledContentColor = scheme.onSurface.copy(alpha = 0.38f),
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
-    ) {
-        Text(label)
     }
 }
 

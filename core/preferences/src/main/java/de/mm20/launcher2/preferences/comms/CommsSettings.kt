@@ -528,8 +528,8 @@ class CommsSettings internal constructor(
     }
     val hwuiRenderer
         get() = dataStore.data.map { it.comms.hwuiRenderer }
-    fun setHwuiRenderer(mode: String) {
-        dataStore.update { it.copy(comms = it.comms.copy(hwuiRenderer = mode)) }
+    suspend fun setHwuiRendererAndWait(mode: String) {
+        dataStore.updateAndWait { it.copy(comms = it.comms.copy(hwuiRenderer = mode)) }
     }
     val hwuiRestoreOnBoot
         get() = dataStore.data.map { it.comms.hwuiRestoreOnBoot }
@@ -541,12 +541,6 @@ class CommsSettings internal constructor(
     fun setHwuiShowRestartNotice(enabled: Boolean) {
         dataStore.update { it.copy(comms = it.comms.copy(hwuiShowRestartNotice = enabled)) }
     }
-    val hwuiWidgetSwitch
-        get() = dataStore.data.map { it.comms.hwuiWidgetSwitch }
-    fun setHwuiWidgetSwitch(enabled: Boolean) {
-        dataStore.update { it.copy(comms = it.comms.copy(hwuiWidgetSwitch = enabled)) }
-    }
-
     /** Keys of the Telos virtual apps that are hidden from the app grid and from search */
     val disabledVirtualApps
         get() = dataStore.data.map { data ->

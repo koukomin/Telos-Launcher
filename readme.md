@@ -131,7 +131,13 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 
 ### Telos System settings
 
-Telos System keeps Graphics API, Shizuku autostart and device tweaks together. Unsupported tweaks are hidden and excluded from boot restore. Use Applications for Freeze and ART, and Launcher Settings → Advanced for launcher preferences. [System guide](docs/docs/user-guide/telos/system/).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39886122a590e3215bf10dc6f020092178204c412e47d5a54c4590fa05e2fed8 -->
+
+Graphics API and Shizuku autostart can be changed only in Telos System. Unsupported tweaks stay hidden and are skipped at boot. Use Applications for Freeze and ART, and Launcher Settings → Advanced for launcher preferences. [System guide](docs/docs/user-guide/telos/system/).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Built-in Shizuku (no extra Shizuku app)
 
@@ -200,7 +206,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 - **Contacts and Phone:** edit through the Android contact editor, explicitly confirmed deletion, persistent all/selected-account filters, account membership in duplicate-contact groups and live contact photos in recent calls. The large dialer heading is removed; search and menu share the top row.
 - **Compact Media:** one source/action toolbar replaces stacked source chips and headings; labeled overflow actions and scrolling category tabs leave more space for media and large fonts. TV uses horizontal channel swipes, wrapping now/next programme details and independent Greek playlist fallback when the main catalog is unavailable. Local Video, Music, Radio, TV, YouTube and YouTube Music share one Media3 player stack with official NextLib FFmpeg software decoders from Maven; playback stays in Telos. Telos Viewer (photos and documents) stays built into the launcher.
-- **Home glass and System widget:** Appearance exposes drawer blur and opacity directly. Built-in widget cards use wallpaper glass by default, with a switch, and the sidebar is slimmer. The Network widget is gone. The System widget (off in the picker until you enable it in Telos System) shows RAM used of total, storage used of total plus free space, opaque Vulkan/OpenGL buttons for the live renderer, LAN IP, public online IP, VPN tunnel IP, VPN state and device traffic. Tap RAM to open an installed task killer/booster (or Telos System). Tap storage to open Telos disk cleanup. Vulkan/OpenGL can be switched from the widget when that option is on in Settings → Advanced. The clock weather row is larger, uses vivid animated icons, and opens the weather app.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:97362972f6879ccd688588b6d1a9500db63c915608132fdad4132bb6fd0690cf -->
+
+- **Home glass and System widget:** Appearance exposes drawer blur and opacity. The System widget shows RAM, storage, network addresses, VPN state, and device traffic; its settings button opens Telos System. Tap RAM or storage for the corresponding device tools.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Termux:** install and update the official separate app from Store → Recommended → Tools. No terminal runtime or bootstrap downloader is bundled in Telos.
 
 ### Installer, dock, drawer and GIF wallpaper updates
@@ -867,7 +879,13 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 - **Smart gestures** (off by default, SIM calls only): raise to answer, flip to decline, rain mode shake gesture, pocket mode, proximity speaker, volume-button Do Not Disturb shortcut
 - **Auto redial** for busy, missed or rejected outgoing calls (configurable attempts and delay), fake incoming calls (scheduled)
 - **Cellular network mode switcher** (Shizuku or root) with a Quick Settings tile and screen-off / battery-saver automation
-- **Graphics API:** Vulkan or OpenGL for Android’s HWUI renderer (`debug.hwui.renderer`, `skiavk` / `skiagl`), in Settings → Advanced, with an explanation, live status there and in Telos System, Shizuku property API or `setprop`/`resetprop`, optional restore after reboot, and a System-widget switch that is off until you enable it
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:58926d81bcd7c10745dd422521c3b3e9a413c03242bdd976540d1916b7903891 -->
+
+- **Graphics API:** Change Android's HWUI override in **Telos System → Dashboard → Graphics API**. Telos verifies the property before saving a renderer and can restore it after reboot once Shizuku or root is available. Restart affected apps after changing it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Home screen widgets:** recent calls and direct call (dialpad)
 - **Settings page** in the Right Dialer style (accent section captions, rounded cards)
 - **SIP / VoIP (experimental):** a SIP account (for example a FRITZ!Box IP telephone) on top of [baresip](https://github.com/baresip/baresip), kept registered in the background only while it is switched on. **Verify the server certificate** (TLS) is on for new accounts and stays off for accounts saved earlier; a FRITZ!Box with a self-signed certificate usually needs it off, and a certificate-looking registration failure shows a clear message. Incoming SIP calls with a call screen, notification and call log entries. Outgoing as a separate SIP button, as the default, or not at all so that it only receives calls. Opus and G.711, one SIP call at a time, no hold, merge or recording. TLS certificates are not verified, so use it only on networks you trust.
