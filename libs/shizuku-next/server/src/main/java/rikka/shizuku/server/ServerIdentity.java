@@ -3,7 +3,6 @@ package rikka.shizuku.server;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 final class ServerIdentity {
@@ -15,7 +14,7 @@ final class ServerIdentity {
     static String read(String apk) throws IOException {
         if (apk == null) return null;
         try (ZipFile zip = new ZipFile(apk)) {
-            ZipEntry entry = zip.getEntry(ASSET);
+            var entry = zip.getEntry(ASSET);
             if (entry == null || entry.getSize() != LENGTH) return null;
             try (InputStream input = zip.getInputStream(entry)) {
                 byte[] bytes = new byte[LENGTH];

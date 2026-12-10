@@ -30,11 +30,19 @@ on every push (`apk-size-guard`, Visual Regression Guard, Edge-to-Edge Insets
 Audit, Shizuku IPC compile) were removed; they failed for unrelated Gradle
 errors and did not test size, layout, insets or Shizuku.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2cfa950fd97a88c3f981857ed2eeb1027586eb976e69531b609d5aa4a6f9f350 -->
+
 CodeQL uses a manual, uncached compilation for Java/Kotlin, with incremental
 compilation disabled. Restoring compiled Gradle outputs would leave CodeQL
 without compiler activity and fail analysis with "No source code was seen
 during the build". The Actions language uses `build-mode: none` so GitHub can
 build overlay databases on pull requests (`manual` cannot overlay).
+
+The repository CodeQL workflow runs on pull requests targeting `main` or `release`. Check the result attached to the current PR revision before merging.
+
+<!-- /coderabbit-ai-generated:v1 -->
 `:libs:shizuku-next` applies HiddenApiRefinePlugin for `ActivityManagerHidden`
 and similar stub types. `UserService` calls `UserHandle.of` and
 `Context.createPackageContextAsUser` through reflection so javac never casts

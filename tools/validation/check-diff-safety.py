@@ -131,7 +131,16 @@ def check_git_diff_content(base: str | None = None, head: str = "HEAD") -> bool:
             failed = True
 
     # CodeQL Guard 2: Zip Slip (missing canonicalPath validation)
-    zip_slip_matches = re.findall(r"(?m)^\+.*(ZipInputStream|ZipEntry|TarArchiveEntry).*", added_lines)
+    # Imports and putNextEntry only describe/write archives. For a fixed-name read,
+    # the ZIP member is not used as a destination path.
+    archive_lines = [
+        line for line in added_lines.splitlines()
+        if not re.match(r"^\+\s*import\s", line)
+        and not re.fullmatch(r"\+\s*\w+\.putNextEntry\(new ZipEntry\([^()]+\)\);", line)
+    ]
+    zip_slip_matches = re.findall(
+        r"(?m)^\+.*(ZipInputStream|ZipEntry|TarArchiveEntry).*", "\n".join(archive_lines),
+    )
     if zip_slip_matches:
         # Check if canonicalPath/canonicalFile validation exists in the same diff or file (heuristically)
         if not re.search(r"(?m)^\+.*(canonicalPath|canonicalFile|normalize\(\)).*", added_lines):

@@ -150,7 +150,7 @@ private fun Episodes(vm: StremioViewModel, meta: Meta) {
 @Composable
 private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
     val context = LocalContext.current
-    val state by vm.streams.collectAsStateWithLifecycle()
+    val state = vm.streams.collectAsStateWithLifecycle().value
     val preferences by androidx.compose.runtime.produceState<de.mm20.launcher2.comms.stremio.StremioPlaybackSettings?>(null) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(context)
@@ -188,7 +188,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                     Surface(
                         onClick = {
                             if (supported) {
-                                vm.play(context, s, state!!) { opened ->
+                                vm.play(context, s, state) { opened ->
                                     if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
                                 }
                             }
@@ -196,7 +196,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth().telosTechCard(
-                            borderColor = if (s.streamKey() == state?.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            borderColor = if (s.streamKey() == state.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                             shape = RoundedCornerShape(12.dp),
                             borderWidth = 1.dp,
                             alpha = 0.5f,

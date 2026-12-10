@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
@@ -60,22 +61,20 @@ private fun AutoSnapshotCard() {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    stringResource(I18nR.string.auto_backup_title),
+                    stringResource(I18nR.string.preference_backup),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = if (isEnabled) {
                         if (lastTime > 0) {
-                            stringResource(
-                                I18nR.string.auto_backup_last_time,
-                                java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastTime))
-                            )
+                            val time = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastTime))
+                            "${stringResource(I18nR.string.hc_backup_saved)} · $time"
                         } else {
                             stringResource(I18nR.string.net_hub_state_on)
                         }
                     } else {
-                        stringResource(I18nR.string.auto_backup_status_disabled)
+                        stringResource(I18nR.string.preference_value_disabled)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isEnabled) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant
@@ -97,7 +96,7 @@ private fun AutoSnapshotCard() {
                 enabled = ready && !restoring,
                 modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(I18nR.string.auto_backup_configure_folder))
+                Text(stringResource(I18nR.string.dl_folder_choose))
             }
             val scope = rememberCoroutineScope()
             var showPasswordDialog by remember { mutableStateOf(false) }
@@ -119,7 +118,7 @@ private fun AutoSnapshotCard() {
                                     }
                                 }
                             }
-                            val message = if (restored) I18nR.string.auto_backup_restored_toast
+                            val message = if (restored) I18nR.string.au3_commsfreeze_backup_restored
                             else I18nR.string.snapshot_failed
                             android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
                         } finally {
@@ -132,7 +131,7 @@ private fun AutoSnapshotCard() {
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(I18nR.string.auto_backup_restore_now))
+                Text(stringResource(I18nR.string.hc_restore_backup))
             }
 
             if (showPasswordDialog) {
@@ -143,12 +142,12 @@ private fun AutoSnapshotCard() {
                         pendingPasswordCont = null
                     },
                     containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
-                    title = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                    title = { Text(stringResource(I18nR.string.hc_backup_password)) },
                     text = {
                         OutlinedTextField(
                             value = passInput,
                             onValueChange = { passInput = it },
-                            label = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                            label = { Text(stringResource(I18nR.string.hc_backup_password)) },
                             singleLine = true,
                             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
                         )

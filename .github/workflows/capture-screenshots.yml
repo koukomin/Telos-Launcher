@@ -28,7 +28,7 @@ jobs:
       - name: Prepare clean English dark-wallpaper screenshot build
         run: python3 docs/scripts/prepare_development_screenshots.py
       - name: Build emulator APK
-        run: bash ./gradlew :app:app:assembleDefaultDebug -Ptelos.abi=x86_64 --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx3072m --stacktrace
+        run: bash ./gradlew :app:app:assembleDefaultDebug -Ptelos.abi=x86_64 --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g' --stacktrace
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
