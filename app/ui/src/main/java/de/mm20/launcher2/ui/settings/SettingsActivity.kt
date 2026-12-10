@@ -273,6 +273,9 @@ open class SettingsActivity : BaseActivity() {
             entry<StoreDashboardRoute> {
                 StoreDashboardScreen(it.addUrl, it.initialQuery)
             }
+            entry<de.mm20.launcher2.ui.contacts.ContactTrashRoute> {
+                de.mm20.launcher2.ui.contacts.ContactTrashScreen()
+            }
             entry<de.mm20.launcher2.ui.contacts.TelosContactsRoute> {
                 de.mm20.launcher2.ui.contacts.TelosContactsScreen()
             }

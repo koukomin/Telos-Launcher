@@ -37,7 +37,6 @@ import de.mm20.launcher2.ui.comms.ContactGroupsRoute
 import de.mm20.launcher2.ui.comms.ContactsScreen
 import de.mm20.launcher2.ui.comms.ContactsViewModel
 import de.mm20.launcher2.ui.comms.DuplicateContactsRoute
-import de.mm20.launcher2.ui.comms.contactVcard
 import de.mm20.launcher2.ui.component.AuthGate
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.VirtualAppWindow
@@ -117,11 +116,7 @@ internal fun TelosContactsScreen() {
                     withContext(Dispatchers.IO) {
                         check(ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
                             PackageManager.PERMISSION_GRANTED)
-                        requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { writer ->
-                            for (contact in snapshot) {
-                                writer.append(contactVcard(contact.displayName, contact.phoneNumbers, contact.emails))
-                            }
-                        }
+                        exportContactCards(context, uri, snapshot.map { it.id })
                     }
                 } != null
                 Toast.makeText(context, if (success) I18nR.string.hc_done else I18nR.string.hc_export_failed, Toast.LENGTH_SHORT).show()
@@ -165,6 +160,10 @@ internal fun TelosContactsScreen() {
                             onClick = { menu = false; exportPicker.launch("contacts.vcf") },
                         )
                         DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.telos_trash_title)) },
+                            onClick = { menu = false; backStack.add(ContactTrashRoute) },
+                        )
+                        DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.hc_settings)) },
                             onClick = { menu = false; backStack.add(ContactsSettingsRoute) },
                         )
@@ -203,7 +202,7 @@ internal fun TelosContactsScreen() {
 }
 
 private fun readContactImport(context: Context, uri: Uri): String {
-    val maxChars = 2 * 1024 * 1024
+    val maxChars = MAX_CONTACT_TRANSFER
     return requireNotNull(context.contentResolver.openInputStream(uri)).bufferedReader().use { reader ->
         val chars = CharArray(8192)
         buildString {

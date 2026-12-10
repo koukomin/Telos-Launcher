@@ -92,13 +92,13 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:eeec7b43286b693e9789c2fdc97eb7c7018c8b4ff22eda99ce22aab71116ccf9 -->
+<!-- coderabbit-ai-generated-section:v1:240d2884927ea3f051abb0a105dca5edad40bd5f8e129e3f11dcf6160e519eb3 -->
 
 | Part | What it is | Docs |
 | --- | --- | --- |
 | **The launcher** | Unified search with tiered match ranking (exact > prefix > substring > fuzzy), 4 Cyber-Tech App Drawer animation styles (Classic Slide, Cyber-Matrix Reveal, Holo-Portal Expansion, Command Deck HUD) with live demo preview, home screen, widgets, favorites and tags, themes, plugins, desktop mode, overlays, protection | [Launcher](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/) |
 | **Telos Phone** | Dialer, recents, contacts, dual SIM, call recording (VOICE_CALL first, silence retry, Shizuku/root CAPTURE_AUDIO_OUTPUT), call screening (prefix/regex/outgoing, max priority), SIP | [Phone](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/phone/) |
-| **Contacts** | Standalone device address book: account filters, favorites, groups, duplicate review, vCards, password protection and optional online lookups with photo review | [Contacts](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/contacts/) |
+| **Contacts** | Address book (**Επαφές** in Greek) with account filters, label editing, duplicate review, rich vCard import and export, private Trash for device contacts, and reviewed public profile lookup | [Contacts](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/contacts/) |
 | **Telos Messages** | SMS and MMS conversations, default SMS app, scheduled messages | [Messages](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/messages/) |
 | **Telos Files** | File manager: local/USB/remote space, ISO and zip folders, RAW/HEIC/HEVC previews, SMB by name or IP, archives, Cryptomator vaults, SSH key generation, Shizuku access, search across all storage, direct network music playback | [Files](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/files/) |
 | **Telos Screenshot** | Full, partial and scrolling screenshots with an editor and multi-select sharing from its gallery | [Screenshot](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/screenshot/) |

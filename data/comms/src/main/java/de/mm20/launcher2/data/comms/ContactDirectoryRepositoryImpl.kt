@@ -14,6 +14,7 @@ import de.mm20.launcher2.comms.repository.ContactDirectoryRepository
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -256,66 +257,13 @@ internal class ContactDirectoryRepositoryImpl(
         count
     }
 
-    override suspend fun importVcf(content: String): Int = withContext(Dispatchers.IO) {
-        val unfolded = content.replace(Regex("\r?\n[ \t]"), "")
-        val cards = unfolded.split(Regex("(?i)BEGIN:VCARD"))
-        var imported = 0
-        for (card in cards) {
-            if (card.isBlank()) continue
-            var name = ""
-            val phones = mutableListOf<String>()
-            val emails = mutableListOf<String>()
-            for (raw in card.split(Regex("\\r?\\n"))) {
-                val line = raw.trim()
-                val idx = line.indexOf(':')
-                if (idx < 0) continue
-                val key = line.substring(0, idx).uppercase()
-                val value = line.substring(idx + 1).trim()
-                when {
-                    key.startsWith("FN") -> name = value
-                    key == "N" && name.isBlank() ->
-                        name = value.split(";").filter { it.isNotBlank() }.reversed().joinToString(" ")
-                    key.startsWith("TEL") && value.isNotBlank() -> phones += value
-                    key.startsWith("EMAIL") && value.isNotBlank() -> emails += value
-                }
-            }
-            if (name.isBlank() && phones.isEmpty()) continue
-            if (insertContact(name.ifBlank { phones.first() }, phones, emails)) imported++
-        }
-        imported
-    }
+    override fun canRestoreVcf(content: String): Boolean =
+        ContactVCard.parse(content).singleOrNull()?.let(::isRecoverableCard) == true
 
-    private fun insertContact(name: String, phones: List<String>, emails: List<String>): Boolean {
-        return try {
-            val ops = ArrayList<ContentProviderOperation>()
-            ops += ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
-                .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, null)
-                .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, null)
-                .build()
-            ops += ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-                .withValue(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, name)
-                .build()
-            phones.distinct().forEach { phone ->
-                ops += ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
-                    .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, phone)
-                    .withValue(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)
-                    .build()
-            }
-            emails.distinct().forEach { email ->
-                ops += ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE)
-                    .withValue(ContactsContract.CommonDataKinds.Email.ADDRESS, email)
-                    .build()
-            }
-            context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
-            true
-        } catch (_: Exception) {
-            false
+    override suspend fun importVcf(content: String): Int = withContext(Dispatchers.IO) {
+        ContactVCard.parse(content).count { card ->
+            kotlin.coroutines.coroutineContext.ensureActive()
+            importContactCard(context.contentResolver, card)
         }
     }
 
