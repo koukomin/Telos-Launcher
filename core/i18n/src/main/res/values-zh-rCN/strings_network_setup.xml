@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">在 NextDNS 中，从“设置”复制配置文件 ID，再从“账户 → API”复制密钥。</string>
+    <string name="nsp_auto_disclosure">自动模式会检查多个公共服务器，然后选择其中一个。</string>
+</resources>

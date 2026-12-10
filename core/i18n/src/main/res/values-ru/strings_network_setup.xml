@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">В NextDNS скопируйте ID профиля из раздела настройки, а ключ — из раздела Аккаунт → API.</string>
+    <string name="nsp_auto_disclosure">Автоматический режим проверяет несколько общедоступных серверов перед выбором.</string>
+</resources>

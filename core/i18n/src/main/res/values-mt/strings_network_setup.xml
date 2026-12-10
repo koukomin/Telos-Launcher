@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">F’NextDNS, ikkopja l-ID tal-profil mis-Setup u ċ-ċavetta minn Kont → API.</string>
+    <string name="nsp_auto_disclosure">Il-modalità awtomatika tiċċekkja diversi servers pubbliċi qabel tagħżel wieħed.</string>
+</resources>

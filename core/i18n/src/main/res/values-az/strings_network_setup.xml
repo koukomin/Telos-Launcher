@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">NextDNS-də profil ID-sini Quraşdırmadan, açarı isə Hesab → API bölməsindən köçürün.</string>
+    <string name="nsp_auto_disclosure">Avtomatik rejim birini seçməzdən əvvəl bir neçə açıq serveri yoxlayır.</string>
+</resources>

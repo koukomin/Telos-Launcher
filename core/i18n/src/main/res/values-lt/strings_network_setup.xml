@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">„NextDNS“ nukopijuokite profilio ID iš sąrankos, o raktą iš Paskyra → API.</string>
+    <string name="nsp_auto_disclosure">Automatinis režimas prieš pasirinkdamas patikrina kelis viešuosius serverius.</string>
+</resources>

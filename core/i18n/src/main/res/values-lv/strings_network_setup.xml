@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Pakalpojumā NextDNS kopējiet profila ID no iestatīšanas sadaļas, bet atslēgu no Konts → API.</string>
+    <string name="nsp_auto_disclosure">Automātiskais režīms pirms izvēles pārbauda vairākus publiskos serverus.</string>
+</resources>

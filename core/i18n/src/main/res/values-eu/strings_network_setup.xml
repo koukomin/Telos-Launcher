@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">NextDNSn, kopiatu profilaren IDa Konfigurazioa ataletik eta gakoa Kontua → API ataletik.</string>
+    <string name="nsp_auto_disclosure">Modu automatikoak hainbat zerbitzari publiko egiaztatzen ditu bat aukeratu aurretik.</string>
+</resources>

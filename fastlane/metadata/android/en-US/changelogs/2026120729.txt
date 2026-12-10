@@ -4,3 +4,5 @@
 - System and Network fixes. Updated app catalog. Shizuku survives launcher-only updates.
 - Contacts is a standalone app with groups, duplicate review, vCards and online lookups.
 - Contacts suggests missing details from a public profile matched by email.
+
+- Telos Network: guided NextDNS API setup, automatic graphical speed test, and dashboard shortcuts with traffic totals.

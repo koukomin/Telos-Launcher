@@ -26,13 +26,14 @@ unchanged. See [THIRD_PARTY_NOTICES.md](https://github.com/koukomin/Telos-Launch
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:14793494f8105eea448cb12528c08c4e9501a5716b62fd9aeb09fb2b296f6725 -->
+<!-- coderabbit-ai-generated-section:v1:e2f0b3ed6316a96f34274b4e66a8db32cbba9183ee855b6cc20ccf4c7b75fdea -->
 
 | Part | What it shows |
 | --- | --- |
 | START / STOP | Shows the VPN state, including while it connects. Tap Stop to cancel a connection in progress. |
-| Live counts | Blocked DNS queries and blocked connections since logs were cleared |
-| Tiles | [Speed test](#privacy-minded-speed-test), [DNS](dns.md), Android [system Private DNS and Wi-Fi rules](dns.md#android-system-private-dns), firewall, [Tailscale](#tailscale), [WireGuard](wireguard.md), [blocklists](blocklists-bypass.md), [logs](logs-settings.md), [settings](logs-settings.md#settings) |
+| Quick actions | Open DNS, Firewall, Logs or Speed test directly from the status panel. |
+| Device traffic | Live device traffic graph and logged connection and DNS totals, with blocked counts and a shortcut to Statistics. |
+| Routing and tools | Choose Direct, WireGuard or Tor and open [NextDNS](dns.md#nextdns-account-editor), [Android Private DNS](dns.md#android-system-private-dns), [Tailscale](#tailscale), [blocklists](blocklists-bypass.md), the network scanner and settings. |
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -44,7 +45,15 @@ Network includes a Tailscale manager inspired by [KTailctl](https://github.com/f
 
 ## Privacy-minded speed test
 
-The Network home screen includes a LibreSpeed test for ping, jitter, download and upload. Choose a community server from the public directory or enter the HTTPS URL of a self-hosted LibreSpeed backend. The test runs only after you start it; results stay on screen and are not uploaded by Telos. Requests go directly from your device to the chosen server, which can see your IP address and test traffic. Loading the public directory contacts `librespeed.org`; using your own server avoids that directory request. Download data is bounded per sample, and you can cancel a running test.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:373f809dec220d73115ff8b61d3e49f4f198e57af4cb04aedaf37ba37383a1d0 -->
+
+Open **Speed test** from the Network home screen and tap **Start test**. Automatic mode reads the LibreSpeed directory and measures response times from up to six public servers, then tests with the fastest responder in that sample. The graphical panel shows the current phase, the download and upload readings, ping and jitter. The gauge displays throughput on a logarithmic scale up to 1 Gbps; the numeric result still shows higher values.
+
+The test only runs when started. The directory and probed servers can see your IP, and the selected server also sees the test traffic. Telos keeps results on screen and does not upload results or telemetry. To choose a public server yourself or to use your own HTTPS LibreSpeed backend without contacting the public directory, open **Advanced**. Transfers are bounded and you can cancel a running test.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The System widget has a matching shortcut to the test. Its continuously sampled traffic rates remain device-wide counters and are not speed-test results.
 

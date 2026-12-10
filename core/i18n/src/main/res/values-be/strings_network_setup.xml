@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">У NextDNS скапіруйце ID профілю з наладкі, а ключ — з Уліковы запіс → API.</string>
+    <string name="nsp_auto_disclosure">Аўтаматычны рэжым правярае некалькі публічных сервераў перад выбарам.</string>
+</resources>

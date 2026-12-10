@@ -45,7 +45,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,7 +69,6 @@ import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberHubTile
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
-import de.mm20.launcher2.ui.component.TelosCyberStatChip
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
@@ -82,7 +80,6 @@ import de.mm20.launcher2.ui.network.tailscale.NetworkTailscaleRoute
 import de.mm20.launcher2.ui.network.wireguard.NetworkWireguardRoute
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
-import java.text.NumberFormat
 
 private typealias Icons = de.mm20.launcher2.base.R.drawable
 
@@ -138,7 +135,6 @@ fun NetworkHomeScreen() {
         }
     }
 
-    val number = remember { NumberFormat.getInstance() }
     val wgUp = wgConfigs.count { wgStatus[it.id] == WgStatus.Up }
     val on = state is NetState.On
     val stopAction = networkPrimaryActionStops(state, permissionInFlight)
@@ -261,48 +257,65 @@ fun NetworkHomeScreen() {
                             TextButton(onClick = { engine.acknowledgeError() }) { Text(stringResource(I18nR.string.net_hub_dismiss)) }
                         }
 
-                        LiveTrafficGraph(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.25f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
+                        val summary = when (state) {
+                            is NetState.On -> I18nR.string.net_hub_summary_on
+                            is NetState.Starting -> I18nR.string.net_hub_summary_starting
+                            is NetState.NeedsPermission -> I18nR.string.net_hub_summary_permission
+                            else -> I18nR.string.net_hub_summary_off
+                        }
+                        Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium)
 
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            TelosCyberStatChip(
-                                label = stringResource(I18nR.string.net_hub_stat_blocked_dns),
-                                value = number.format(stats.dnsBlocked),
-                                accent = TelosCyber.NeonMagenta,
-                                onClick = { backStack.add(NetworkLogsRoute) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            TelosCyberStatChip(
-                                label = stringResource(I18nR.string.net_hub_stat_blocked_conn),
-                                value = number.format(stats.connectionsBlocked),
-                                accent = TelosCyber.NeonOrange,
-                                onClick = { backStack.add(NetworkLogsRoute) },
-                                modifier = Modifier.weight(1f)
-                            )
+                            NetworkShortcut(I18nR.string.net_hub_dns, Icons.language_24px) { backStack.add(NetworkDnsRoute) }
+                            NetworkShortcut(I18nR.string.net_hub_cat_firewall, Icons.apps_24px) { backStack.add(NetworkFirewallRoute) }
+                            NetworkShortcut(I18nR.string.net_hub_logs, Icons.manage_search_24px) { backStack.add(NetworkLogsRoute) }
+                            NetworkShortcut(I18nR.string.nsp_title, Icons.speed_24px) { backStack.add(NetworkSpeedTestRoute) }
                         }
                     }
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    TelosCyberSectionLabel(stringResource(I18nR.string.net_hub_status))
+                    Column(
+                        Modifier.fillMaxWidth().telosTechSurface().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        TelosCyberSectionLabel(stringResource(I18nR.string.network_widget_device_traffic))
+                        LiveTrafficGraph(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                        Text(
+                            stringResource(
+                                I18nR.string.netfw_l_app_summary,
+                                stats.connectionsAllowed + stats.connectionsBlocked,
+                                stats.connectionsBlocked,
+                                stats.dnsAllowed + stats.dnsBlocked,
+                                stats.dnsBlocked,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            stringResource(I18nR.string.net_hub_stats_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(onClick = { backStack.add(NetworkStatsRoute) }) {
+                            Text(stringResource(I18nR.string.netstats_title))
+                        }
+                    }
                 }
-                item(span = { GridItemSpan(maxLineSpan) }) { NetworkRouteChooser() }
-                item {
-                    TelosCyberHubTile(
-                        title = stringResource(I18nR.string.nsp_title),
-                        value = stringResource(I18nR.string.nsp_intro),
-                        icon = Icons.speed_24px,
-                        accent = TelosCyber.accentFor(0),
-                        onClick = { backStack.add(NetworkSpeedTestRoute) },
-                    )
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    NetworkRouteChooser()
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    TelosCyberSectionLabel(stringResource(I18nR.string.net_hub_cat_tools))
                 }
                 item {
                     TelosCyberHubTile(
@@ -333,20 +346,20 @@ fun NetworkHomeScreen() {
                 }
                 item {
                     TelosCyberHubTile(
-                        title = stringResource(I18nR.string.net_dns_system),
-                        value = stringResource(I18nR.string.net_dns_group_system),
-                        icon = Icons.language_24px,
-                        accent = TelosCyber.accentFor(0),
-                        onClick = { backStack.add(PrivateDnsRoute) },
-                    )
-                }
-                item {
-                    TelosCyberHubTile(
                         title = stringResource(I18nR.string.net_hub_cat_firewall),
                         value = stringResource(I18nR.string.net_hub_fw_apps_n, appRules.size),
                         icon = Icons.apps_24px,
                         accent = TelosCyber.accentFor(1),
                         onClick = { backStack.add(NetworkFirewallRoute) },
+                    )
+                }
+                item {
+                    TelosCyberHubTile(
+                        title = stringResource(I18nR.string.net_dns_system),
+                        value = stringResource(I18nR.string.net_dns_group_system),
+                        icon = Icons.language_24px,
+                        accent = TelosCyber.accentFor(0),
+                        onClick = { backStack.add(PrivateDnsRoute) },
                     )
                 }
                 item {
@@ -428,3 +441,10 @@ fun NetworkHomeScreen() {
     }
 }
 
+@Composable
+private fun NetworkShortcut(label: Int, icon: Int, onClick: () -> Unit) {
+    androidx.compose.material3.OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(stringResource(label), Modifier.padding(start = 6.dp))
+    }
+}

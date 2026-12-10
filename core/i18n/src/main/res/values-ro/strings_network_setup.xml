@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">În NextDNS, copiază ID-ul profilului din Configurare și cheia din Cont → API.</string>
+    <string name="nsp_auto_disclosure">Modul automat verifică mai multe servere publice înainte de a alege unul.</string>
+</resources>

@@ -92,7 +92,7 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:dd68cf4390bf8dbea67f5cb9511d3f2c30644286cafaa0938b21489bb485ad05 -->
+<!-- coderabbit-ai-generated-section:v1:eeec7b43286b693e9789c2fdc97eb7c7018c8b4ff22eda99ce22aab71116ccf9 -->
 
 | Part | What it is | Docs |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 | **Applications** | Installed packages: freeze, AppOps, per-app firewall rules stored in Telos Network, ART/dex | [Applications](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/apps/) |
 | **Telos System** | CPU and RAM availability, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), text size on the System tab | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
 | **Telos Downloads** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
-| **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, privacy-minded LibreSpeed test using a chosen community or self-hosted server. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
+| **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, one-tap graphical LibreSpeed test with automatic server selection and optional manual or self-hosted servers. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
 | **Telos Camera** | Native photo/video camera with capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
 | **Telos Calculator** | Standard and scientific calculator, VAT, unit and currency converter, history | [Calculator](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/) |
@@ -1080,14 +1080,32 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 
 - **Runtime fixes:** Tor mode can be changed while Network is active and reconnects with bootstrap progress. Messages requests the Android SMS role before SMS permissions and offers system settings after a denied prompt; conversation cards adapt to large fonts, and Phone has a Messages tab. Scrobbling settings remain in Music/Radio. Shutters persist virtual app targets and distinguish virtual hosts. Freeze usage access appears only when foreground protection needs it; the expanded freeze notification lists only available thawed candidates. Video, TV, YouTube and music retain foreground-service playback with the screen off; torrent streams supply non-null native flags and wait for asynchronous handle creation.
 - **VPN recovery:** previously active Network settings are restored after process restarts and app updates when Android permits. Sticky service restoration, immediate foreground promotion and bounded retries recover failures; explicit Stop and VPN revocation stay off. The boot receiver requires "Start on boot"; opening the launcher also restores saved active intent. A failed tunnel closes; use Android lockdown if connections must stay blocked while it is down. Telos itself remains outside the tunnel
-- **On/off hub** with the state (off, starting, on, stopped, permission needed), the active DNS server, the active WireGuard tunnels and the number of blocked DNS queries and connections
-- **DNS:** system DNS, plain DNS, DNS over HTTPS, DNS over TLS, DNSCrypt, Oblivious DoH and local DNS servers (custom DNS over HTTPS needs `https://`; `http://` only for loopback, link-local, private, `.local`/`.lan`/`.home.arpa`/`.internal` and single-label hosts), built-in providers (Mullvad is not offered), your own servers, a NextDNS setup by configuration ID and a test button, with a health display. Android system Private DNS has a Shizuku-backed settings screen and an optional Quick Settings Automatic/Off toggle; exact-SSID Wi-Fi rules are independently opt-in. The integrated NextDNS editor uses an encrypted API key to view profile analytics and DNS history, manage allowlist/denylist entries and configure profile rewrites; selecting that profile as the device DNS is a separate action
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9796f08933a73617b4cce41e8bdd0f718fa32649c28743127cd47048886e5cf7 -->
+
+- **Network dashboard:** VPN state and controls, quick access to DNS, Firewall, Logs and Speed test, live device traffic, and logged connection and DNS totals with blocked counts.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04d134ba8ea1648d223924419c60f87761f8ef14ce5ab37d0f276986d11345bc -->
+
+- **DNS:** system DNS, plain DNS, DNS over HTTPS, DNS over TLS, DNSCrypt, Oblivious DoH and local DNS servers (custom DNS over HTTPS needs `https://`; `http://` only for loopback, link-local, private, `.local`/`.lan`/`.home.arpa`/`.internal` and single-label hosts), built-in providers (Mullvad is not offered), your own servers, a NextDNS setup by configuration ID and a test button, with a health display. Android system Private DNS has a Shizuku-backed settings screen and an optional Quick Settings Automatic/Off toggle; exact-SSID Wi-Fi rules are independently opt-in. The integrated NextDNS editor links to the official NextDNS account page and uses your profile ID plus an encrypted API key to view profile analytics and DNS history, manage allowlist/denylist entries and configure profile rewrites; selecting that profile as the device DNS is a separate action
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Tor / Web3:** embedded Tor for `.onion` DNS and Tor-only app routing (TCP, blocked while Tor is unavailable within the running VPN); optional startup on visible onion queries. Telos itself remains outside the VPN. Read-only ASCII Web3 lookup separates websites and wallet addresses: `.eth` through ENS Ideas / eth.limo, supported Unstoppable names through your own HTTPS API proxy. Explicit website gateways, no universal blockchain DNS claim. [Setup and limits](docs/docs/user-guide/telos/network/tor-web3.md).
 - **WireGuard:** import `.conf` files, from a QR code image or pasted text, or add tunnels by hand, a system default tunnel, a tunnel per app, "only on mobile data" and lockdown (block the app while its tunnel is down). The tunnels run inside the engine, no second VPN is needed
 - **Firewall:** wrapping app cards with UID, traffic totals, allowed/blocked filters and immediate Wi-Fi, mobile/5G, LAN, other-VPN and VPN-exclusion chips; expanded per-app metered/unmetered blocking, notes and scoped IP/domain rules. Rethink-inspired controls include block everything, roaming, background, screen off, ignore universal rules, bypass the firewall, exclude from the VPN and temporary allow for 15 minutes to 8 hours; universal rules for all apps (including metered networks, device locked, new apps, unknown apps, UDP, plain HTTP, own-DNS bypass and default deny), and custom IP and domain rules that block or trust
 - **NetGuard-style extras (GPL-3, on the Rethink engine, no NetGuard native code):** notify on access, notify on new apps, pause filtering during a call, speed line in the VPN notification, import a hosts file as domain block rules
 - **Blocklists:** downloadable Rethink domain lists in groups (parental controls, security, privacy) that you switch on one by one, counters per list, update on request or daily on an unmetered network, and exceptions (trusted domains) for one app or for all
-- **Privacy-minded speed test:** run LibreSpeed against a server you choose, with ping, jitter, download and upload results kept on screen. Requests go directly to the chosen server (which sees your IP); Telos does not upload results or telemetry. You can enter your own HTTPS LibreSpeed endpoint instead of fetching the public server directory.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:379aa84924390b690a96f203c5c36e8db8881f15fe91be98c0e24634eea96c73 -->
+
+- **Privacy-minded speed test:** tap Start to select and test a public LibreSpeed server automatically. The live gauge and readings show ping, jitter, download and upload. Advanced settings let you pick a public server or use your own HTTPS backend. Public servers see your IP and the selected server sees test traffic; Telos does not upload results or telemetry.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Logs:** connection and DNS logs and per-app totals with search and filters, CSV export, limited by entry count and days
 - **Settings:** start on boot, IPv4 and/or IPv6, route the local network, exclude Telos, MTU, let apps bypass the VPN, notification detail, log retention, help for Android's always-on VPN and battery optimisation
 - **Not included, on purpose:** no subscription and no RPN, no account and no server of ours, none of the experimental features of RethinkDNS

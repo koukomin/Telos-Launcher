@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">In NextDNS, cóipeáil aitheantas na próifíle ón Socrú agus an eochair ó Chuntas → API.</string>
+    <string name="nsp_auto_disclosure">Seiceálann an mód uathoibríoch roinnt freastalaithe poiblí sula roghnaíonn sé ceann.</string>
+</resources>

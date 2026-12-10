@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">ב־NextDNS, יש להעתיק את מזהה הפרופיל מההגדרה ואת המפתח מחשבון ← API.</string>
+    <string name="nsp_auto_disclosure">המצב האוטומטי בודק כמה שרתים ציבוריים לפני בחירת אחד מהם.</string>
+</resources>

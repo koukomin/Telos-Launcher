@@ -7,6 +7,7 @@ import de.mm20.launcher2.base.R as BaseR
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -14,8 +15,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,7 +31,6 @@ import de.mm20.launcher2.network.nextdns.NextDnsSettingsValues
 import de.mm20.launcher2.network.nextdns.NextDnsAnalyticsMetric
 import de.mm20.launcher2.network.nextdns.NextDnsAnalyticsPeriod
 import de.mm20.launcher2.network.nextdns.NextDnsRewrite
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.serialization.Serializable
@@ -117,45 +119,31 @@ fun NextDnsScreen() {
                         Text(stringResource(I18nR.string.net_dns_vpn_only), style = MaterialTheme.typography.bodySmall)
                     }
                     if (!state.connected || settings) {
-                        var loginDialog by remember { mutableStateOf(false) }
-                        if (loginDialog) {
-                            NextDnsLoginDialog(
-                                onDismiss = { loginDialog = false },
-                                onSuccess = { pid, pkey ->
-                                    profile = pid
-                                    key = pkey
-                                    loginDialog = false
-                                    vm.connect(profile, key)
-                                    key = ""
-                                }
-                            )
-                        }
-                        
+                        val browser = LocalUriHandler.current
+                        var browserError by remember { mutableStateOf(false) }
                         Text(stringResource(I18nR.string.nd_help), style = MaterialTheme.typography.bodySmall)
-                        OutlinedTextField(profile, { profile = it.trim().take(6) }, enabled = !state.loading,
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = {
+                                browserError = runCatching { browser.openUri("https://my.nextdns.io/") }.isFailure
+                            }) { Text(stringResource(I18nR.string.nd_profile)) }
+                            TextButton(onClick = {
+                                browserError = runCatching { browser.openUri("https://my.nextdns.io/account") }.isFailure
+                            }) { Text(stringResource(I18nR.string.hc_account)) }
+                        }
+                        if (browserError) {
+                            Text("my.nextdns.io/account", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text(stringResource(I18nR.string.nd_setup_instructions), style = MaterialTheme.typography.bodySmall)
+                        OutlinedTextField(profile, { profile = it.trim() }, enabled = !state.loading,
                             label = { Text(stringResource(I18nR.string.nd_profile)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(key, { key = it }, enabled = !state.loading,
                             label = { Text(stringResource(I18nR.string.nd_key)) }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(enabled = !state.loading && profile.length == 6 && key.isNotBlank(), onClick = { vm.connect(profile, key); key = "" }) {
-                                Text(stringResource(I18nR.string.nd_connect))
-                            }
-                            if (!state.connected) {
-                                TextButton(enabled = !state.loading, onClick = { loginDialog = true }) { Text("Web Sign In") }
-                            }
-                        }
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                        ) {
-                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("📖 Οδηγίες Εύρεσης Στοιχείων NextDNS:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                                Text("1. Συνδεθείτε στο my.nextdns.io στον φυλλομετρητή σας.", style = MaterialTheme.typography.bodySmall)
-                                Text("2. Profile ID: Στην καρτέλα Setup, δείτε τον 6ψήφιο κωδικό δίπλα στο \"ID\" (π.χ. abc123).", style = MaterialTheme.typography.bodySmall)
-                                Text("3. API Key: Πηγαίνετε στο my.nextdns.io/account (Settings), κατεβείτε στα API Keys και πατήστε \"Show\".", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
+                        Button(enabled = !state.loading && profile.length == 6 && key.isNotBlank(), onClick = {
+                            vm.connect(profile, key)
+                            key = ""
+                        }) { Text(stringResource(I18nR.string.nd_connect)) }
                     }
                     if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (state.dnsApplied) Text(stringResource(I18nR.string.nd_applied), color = MaterialTheme.colorScheme.primary)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Kopieer in NextDNS de profiel-ID uit Instellen en de sleutel uit Account → API.</string>
+    <string name="nsp_auto_disclosure">De automatische modus controleert meerdere openbare servers voordat er één wordt gekozen.</string>
+</resources>
