@@ -81,8 +81,7 @@ jobs:
           exit 1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          github-token: ${{ github.token }}
-          artifact-ids: ${{ steps.upload-roundtrip.outputs.artifact-id }}
+          name: runtime-roundtrip
           path: runtime-restored
       - name: Verify artifact round trip
         run: cmp runtime-fixture/result.txt runtime-restored/result.txt
