@@ -84,9 +84,9 @@ features:
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:75f51db4730c3444818548cab331256b77a5d095c3d171c770f5372b57bbf99a -->
+<!-- coderabbit-ai-generated-section:v1:30434b2fff3cde1a2e0b4b2ea861a0e700fd1574e89106feabb6deb2ae1a75d1 -->
 
-- **[Contacts](/docs/user-guide/telos/contacts/):** a separate address book with groups, vCards, duplicate review and optional online lookups. Review images before saving them to a contact.
+- **[Contacts](/docs/user-guide/telos/contacts/):** a separate address book with groups, vCards, duplicate review and optional online lookups. Match a selected email to a public Gravatar profile and review missing details before saving.
 - **[Keyboard](/docs/user-guide/telos/keyboard/):** 47 direct typing layouts, a chooser for Chinese, Japanese and Korean composition, and System default, Light, Dark and Telos appearance options.
 - **[Media](/docs/user-guide/telos/media/):** one mini player per Music or Radio page, home-screen playback controls, and separate notifications by source. **[Video and Stremio Fork](/docs/user-guide/telos/video/library-player)** share thin-line controls, speed presets and credit skipping on supported videos. TV keeps a separate minimize action.
 - **[System](/docs/user-guide/telos/system/) and [Network](/docs/user-guide/telos/network/):** launcher-only updates can reconnect to the running built-in Shizuku server. The dashboard shows a dash for readings the device does not expose, and Network lets you stop the VPN while it connects.

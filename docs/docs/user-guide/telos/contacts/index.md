@@ -22,7 +22,21 @@ Open **Contacts** from the Telos drawer, launcher search, or Telos Store. It has
 
 Open the contact and select **More → Search online**. Review or edit the query, then open Google web search, image search, or search results narrowed to LinkedIn, Facebook, or Instagram. Only the query you submit goes to the browser. Check that you found the right person before saving anything.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:10af36b9a193b61b121e5dc658d5ac5ab5ef1f8f40c37a22e2b8068a0f283f1e -->
+
 You can use **Edit** to fill in a missing field through Android's contact editor. For a photo, save the image to your device, choose it in Contacts, review the preview, and tap **Save**. Use Android's contact editor for contacts linked across accounts or if the account provider won't accept a photo update.
+
+### Match by email with Gravatar
+
+In **More → Search online**, tap the Gravatar action for a specific email address. Telos sends a SHA-256 hash of that address to [Gravatar’s public profile API](https://docs.gravatar.com/api/profiles/). The lookup happens only after you tap. A matching hash points to the public profile registered for that primary email address, so people with the same name do not get matched automatically. A missing result does not rule out a profile under a different email address.
+
+Review the displayed profile before saving. Telos can add a profile link and work details only when the corresponding contact records are missing. An avatar can be previewed and saved when the contact has no photo. Existing values stay intact. For a contact linked across accounts, use Android’s contact editor to choose the right account. A contact’s synced account may propagate approved changes to its other devices.
+
+Telos does not bulk upload the address book or match Google and social profiles automatically. Google Contacts web features, label editing, recovery from Trash, and full-field vCard transfer are not part of this update.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## How Ermis reads contacts
 

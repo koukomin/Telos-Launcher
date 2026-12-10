@@ -778,7 +778,15 @@ Every Telos app has the same modern search bar (a rounded field with a clear but
 
 ### Contacts
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc9c646646338099fcebca6d7b7924fc65421a2315a100013fee07d0be60c865 -->
+
 Open the device address book independently of Phone. Browse accounts and groups, review duplicates, import or export vCards, and look up a contact online when you choose. You can preview and save a photo or fill missing fields in Android’s contact editor. [Contacts guide](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/contacts/).
+
+Contacts can match a selected email address to a public Gravatar profile. Review suggested work details, profile link, and avatar before saving missing fields.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Telos Phone
 

@@ -2,10 +2,11 @@ package de.mm20.launcher2.ui.contacts
 
 import android.Manifest
 import android.content.ContentUris
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
 import android.net.Uri
 import android.provider.ContactsContract
 import android.widget.Toast
@@ -44,7 +45,6 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 
 internal enum class ContactSearchSource(val site: String? = null) {
     Web, Images, LinkedIn("linkedin.com"), Facebook("facebook.com"), Instagram("instagram.com"),
@@ -64,6 +64,13 @@ internal fun ContactLookupDialog(contact: DialerContact, onDismiss: () -> Unit) 
     var query by remember(contact.id) { mutableStateOf(contact.displayName.take(200)) }
     var pendingPhoto by remember(contact.id) { mutableStateOf<Uri?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var matched by remember(contact.id) { mutableStateOf<ContactProfileResult?>(null) }
+    var avatar by remember(contact.id) { mutableStateOf<ByteArray?>(null) }
+    var profileWrite by remember(contact.id) { mutableStateOf<(() -> Unit)?>(null) }
+    val emails = remember(contact.emails) {
+        contact.emails.mapNotNull { email -> GravatarContactProfiles.emailHash(email)?.let { it to email } }
+            .distinctBy { it.first }
+    }
     val contactLookup by produceState<Uri?>(null, contact.id) {
         value = attemptContactIo {
             withContext(Dispatchers.IO) {
@@ -86,10 +93,40 @@ internal fun ContactLookupDialog(contact: DialerContact, onDismiss: () -> Unit) 
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         busy = false
-        if (granted) pendingPhoto?.let(::setPhoto)
+        val write = profileWrite
+        profileWrite = null
+        if (granted) {
+            if (write != null) write() else pendingPhoto?.let(::setPhoto)
+        }
     }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
         pendingPhoto = it
+    }
+
+    fun saveProfile(profile: GravatarContactProfile, photo: Boolean) {
+        val lookup = contactLookup ?: return
+        val bytes = if (photo) avatar ?: return else null
+        val write = {
+            busy = true
+            scope.launch {
+                val saved = attemptContactIo {
+                    withContext(Dispatchers.IO) {
+                        saveMatchedProfile(context, contact.id, lookup, profile, bytes)
+                    }
+                } == true
+                busy = false
+                if (saved && photo) avatar = null
+                Toast.makeText(context, if (saved) I18nR.string.hc_done else I18nR.string.au_phonea_action_failed, Toast.LENGTH_SHORT).show()
+            }
+            Unit
+        }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED) write()
+        else {
+            busy = true
+            profileWrite = write
+            permission.launch(Manifest.permission.WRITE_CONTACTS)
+        }
     }
 
     AlertDialog(
@@ -123,6 +160,60 @@ internal fun ContactLookupDialog(contact: DialerContact, onDismiss: () -> Unit) 
                         },
                     ) { Text(label) }
                 }
+                for ((_, email) in emails) {
+                    TextButton(enabled = !busy, onClick = {
+                        busy = true
+                        matched = null
+                        avatar = null
+                        scope.launch {
+                            val (result, image) = withContext(Dispatchers.IO) {
+                                val found = GravatarContactProfiles.lookup(email)
+                                val profile = (found as? ContactProfileResult.Matched)?.profile
+                                found to profile?.takeIf { contact.photoUri.isNullOrBlank() }
+                                    ?.let(GravatarContactProfiles::avatar)
+                            }
+                            matched = result
+                            avatar = image
+                            busy = false
+                        }
+                    }) {
+                        Text("${stringResource(I18nR.string.hc_search_online)} · Gravatar\n$email")
+                    }
+                }
+                when (val result = matched) {
+                    is ContactProfileResult.Matched -> {
+                        val profile = result.profile
+                        profile.name?.let { Text(it) }
+                        if (contact.company.isNullOrBlank() && contact.jobTitle.isNullOrBlank()) {
+                            listOfNotNull(profile.company, profile.role).forEach { Text(it) }
+                        }
+                        profile.profileUrl?.let { Text(it) }
+                        if (profile.profileUrl != null || ((profile.company != null || profile.role != null) &&
+                                contact.company.isNullOrBlank() && contact.jobTitle.isNullOrBlank())) {
+                            TextButton(enabled = !busy && contactLookup != null, onClick = { saveProfile(profile, false) }) {
+                                Text(stringResource(I18nR.string.hc_save))
+                            }
+                        }
+                        val preview by produceState<android.graphics.Bitmap?>(null, avatar) {
+                            value = null
+                            value = withContext(Dispatchers.IO) {
+                                avatar?.takeIf { safePhotoBounds(it, maxPixels = 1_048_576L) }
+                                    ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                            }
+                        }
+                        val bitmap = preview
+                        if (bitmap != null && avatar != null && contact.photoUri.isNullOrBlank()) {
+                            Image(bitmap.asImageBitmap(), stringResource(I18nR.string.file_type_image),
+                                Modifier.fillMaxWidth().heightIn(max = 144.dp))
+                            TextButton(enabled = !busy && contactLookup != null, onClick = { saveProfile(profile, true) }) {
+                                Text("${stringResource(I18nR.string.hc_save)} · ${stringResource(I18nR.string.file_type_image)}")
+                            }
+                        }
+                    }
+                    ContactProfileResult.Missing -> Text(stringResource(I18nR.string.od_no_results))
+                    ContactProfileResult.Unavailable -> Text(stringResource(I18nR.string.shortcut_label_unavailable))
+                    null -> Unit
+                }
                 TextButton(enabled = !busy, onClick = { ContactActions.edit(context, contact.id) }) {
                     Text(stringResource(I18nR.string.hc_edit))
                 }
@@ -150,48 +241,4 @@ internal fun ContactLookupDialog(contact: DialerContact, onDismiss: () -> Unit) 
             TextButton(enabled = !busy, onClick = onDismiss) { Text(stringResource(I18nR.string.hc_done)) }
         },
     )
-}
-
-private fun saveContactPhoto(context: Context, contactId: Long, lookup: Uri, photo: Uri): Boolean {
-    if (photo.scheme != "content" || contactId <= 0) return false
-    val resolver = context.contentResolver
-    val maxBytes = 12 * 1024 * 1024
-    val bytes = resolver.openInputStream(photo)?.use { input ->
-        val out = ByteArrayOutputStream()
-        val buffer = ByteArray(8192)
-        while (true) {
-            val count = input.read(buffer)
-            if (count < 0) break
-            if (out.size() + count > maxBytes) return false
-            out.write(buffer, 0, count)
-        }
-        out.toByteArray()
-    } ?: return false
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0 ||
-        bounds.outWidth.toLong() * bounds.outHeight > 40_000_000L) return false
-
-    val current = ContactsContract.Contacts.lookupContact(resolver, lookup) ?: return false
-    if (ContentUris.parseId(current) != contactId) return false
-    // Linked contacts have several raw/account rows. The system editor lets the user pick
-    // the right account rather than guessing which row should receive the photo.
-    val raw = resolver.query(
-        ContactsContract.RawContacts.CONTENT_URI,
-        arrayOf(ContactsContract.RawContacts._ID),
-        "${ContactsContract.RawContacts.CONTACT_ID}=? AND ${ContactsContract.RawContacts.DELETED}=0",
-        arrayOf(contactId.toString()),
-        null,
-    )?.use { cursor ->
-        if (!cursor.moveToFirst()) return@use null
-        val id = cursor.getLong(0)
-        id.takeUnless { cursor.moveToNext() }
-    } ?: return false
-    val target = Uri.withAppendedPath(
-        ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, raw),
-        ContactsContract.RawContacts.DisplayPhoto.CONTENT_DIRECTORY,
-    )
-    val file = resolver.openAssetFileDescriptor(target, "rw") ?: return false
-    file.use { descriptor -> descriptor.createOutputStream().use { it.write(bytes) } }
-    return true
 }
