@@ -1,4 +1,5 @@
 name: Validate encrypted contact database
+# Trigger PR check
 on:
   pull_request:
     paths:
