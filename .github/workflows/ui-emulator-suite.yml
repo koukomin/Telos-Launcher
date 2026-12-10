@@ -129,7 +129,9 @@ jobs:
           cache-provider: basic
           cache-read-only: false
       - name: Build Android test APKs
-        run: ./gradlew :app:ui:assembleDefaultDebugAndroidTest :data:comms:assembleDebugAndroidTest :services:app-management:assembleDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
+        run: |
+          ./gradlew :app:ui:assembleDefaultDebugAndroidTest :data:comms:assembleDebugAndroidTest :services:app-management:assembleDebugAndroidTest -Ptelos.pairingTestArm64=true --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
+          python3 tools/release-shizuku-native-check.py services/app-management/build/outputs/apk/androidTest/debug/*.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -146,7 +148,8 @@ jobs:
           script: |
             ./gradlew :app:ui:connectedDefaultDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.mm20.launcher2.ui.freeze.AutoFreezeImportDialogTest,de.mm20.launcher2.ui.freeze.RecentsBridgeTest,de.mm20.launcher2.ui.component.PerAppFontDragTest,de.mm20.launcher2.ui.component.HardwareIconRenderingTest,de.mm20.launcher2.ui.component.KeyboardTouchTest,de.mm20.launcher2.ui.component.KeyboardImeTest,de.mm20.launcher2.ui.apps.DexOptimizationTabTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
             ./gradlew :data:comms:connectedDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
-            ./gradlew :services:app-management:connectedDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
+            adb shell getprop ro.product.cpu.abilist | tr -d '\r' | grep -Eq '(^|,)arm64-v8a(,|$)'
+            ./gradlew :services:app-management:connectedDebugAndroidTest -Ptelos.pairingTestArm64=true --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -155,6 +158,7 @@ jobs:
             app/ui/build/outputs/androidTest-results/
             data/comms/build/reports/androidTests/
             services/app-management/build/reports/androidTests/
+            services/app-management/build/outputs/androidTest-results/
           if-no-files-found: warn
 
   media-stremio-emulator-tests:

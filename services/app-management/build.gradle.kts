@@ -41,6 +41,12 @@ android {
     }
     packaging {
         jniLibs.useLegacyPackaging = true
+        // Exercise the real ARM64 Shizuku libraries through native translation in
+        // the API 35 Google APIs emulator. An x86 library from a test dependency
+        // would otherwise cause Android to choose x86 for the whole test process.
+        if (providers.gradleProperty("telos.pairingTestArm64").orNull == "true") {
+            jniLibs.excludes += setOf("**/x86/**", "**/x86_64/**", "**/armeabi-v7a/**")
+        }
         resources.merges += setOf("META-INF/LICENSE.md", "META-INF/NOTICE.md")
         resources.excludes += setOf("META-INF/versions/**", "META-INF/DEPENDENCIES", "META-INF/INDEX.LIST")
     }
