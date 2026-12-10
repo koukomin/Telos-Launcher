@@ -6,7 +6,6 @@ import de.mm20.launcher2.base.R as BaseR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.appmanagement.art.OptimizationBucket
+import de.mm20.launcher2.appmanagement.art.StartupAuditReport
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosRadialGauge
@@ -43,6 +43,27 @@ fun DexOptimizationTab() {
         vm.refreshAudit(context)
     }
 
+    DexOptimizationTabContent(
+        auditReport = auditReport,
+        isScanning = isScanning,
+        isRunning = progress.isRunning,
+        onOptimize = { vm.startSmartOptimization(context, "speed-profile", true, "reset", true) },
+        onTrim = { vm.trimBgDexopt(context) },
+        onAdvanced = { backStack.add(ArtOptimizerRoute) },
+        onOptimizeApp = { vm.compileSingleApp(context, it, "speed-profile", true) },
+    )
+}
+
+@Composable
+internal fun DexOptimizationTabContent(
+    auditReport: StartupAuditReport?,
+    isScanning: Boolean,
+    isRunning: Boolean,
+    onOptimize: () -> Unit,
+    onTrim: () -> Unit,
+    onAdvanced: () -> Unit,
+    onOptimizeApp: (String) -> Unit,
+) {
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
@@ -82,8 +103,8 @@ fun DexOptimizationTab() {
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { vm.startSmartOptimization(context, "speed-profile", true, "reset", true) },
-                            enabled = !isScanning && !progress.isRunning,
+                            onClick = onOptimize,
+                            enabled = !isScanning && !isRunning,
                             colors = ButtonDefaults.buttonColors(containerColor = TelosCyber.NeonCyan)
                         ) {
                             Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = null)
@@ -92,8 +113,8 @@ fun DexOptimizationTab() {
                         }
 
                         OutlinedButton(
-                            onClick = { vm.trimBgDexopt(context) },
-                            enabled = !isScanning && !progress.isRunning
+                            onClick = onTrim,
+                            enabled = !isScanning && !isRunning
                         ) {
                             Text("Trim BG")
                         }
@@ -103,7 +124,7 @@ fun DexOptimizationTab() {
 
             item {
                 OutlinedButton(
-                    onClick = { backStack.add(ArtOptimizerRoute) },
+                    onClick = onAdvanced,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(I18nR.string.preference_category_advanced))
@@ -132,8 +153,8 @@ fun DexOptimizationTab() {
                         }
 
                         IconButton(
-                            onClick = { vm.compileSingleApp(context, app.packageName, "speed-profile", true) },
-                            enabled = !progress.isRunning
+                            onClick = { onOptimizeApp(app.packageName) },
+                            enabled = !isRunning
                         ) {
                             Icon(
                                 painter = painterResource(BaseR.drawable.play_arrow_24px),
