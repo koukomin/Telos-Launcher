@@ -125,7 +125,17 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae0e97735cd4b404e537193ef5c7eb1d5eb4adedaa7f78be966cdc7277aa083a -->
+
+### Telos System settings
+
+Telos System keeps Graphics API, Shizuku autostart and device tweaks together. Unsupported tweaks are hidden and excluded from boot restore. Use Applications for Freeze and ART, and Launcher Settings → Advanced for launcher preferences. [System guide](docs/docs/user-guide/telos/system/).
+
 ### Built-in Shizuku (no extra Shizuku app)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

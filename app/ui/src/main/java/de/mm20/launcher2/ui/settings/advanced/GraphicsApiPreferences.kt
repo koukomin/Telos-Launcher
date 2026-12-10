@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.graphics.HwuiRenderer
 import de.mm20.launcher2.preferences.comms.CommsSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
@@ -31,6 +30,7 @@ fun GraphicsApiPreferenceCategory() {
     val context = LocalContext.current
     val comms: CommsSettings = koinInject()
     val scope = rememberCoroutineScope()
+    val supportsVulkan = remember(context) { HwuiRenderer.supportsVulkan(context) }
     val hwuiRenderer by comms.hwuiRenderer.collectAsStateWithLifecycle("default")
     val hwuiRestoreOnBoot by comms.hwuiRestoreOnBoot.collectAsStateWithLifecycle(true)
     val restartNotice by comms.hwuiShowRestartNotice.collectAsStateWithLifecycle(true)
@@ -53,20 +53,27 @@ fun GraphicsApiPreferenceCategory() {
             title = stringResource(I18nR.string.hc_graphics_api_about),
             summary = stringResource(I18nR.string.hc_graphics_api_about_summary),
         )
+        val defaultLabel = stringResource(I18nR.string.hc_graphics_default)
+        val vulkanLabel = stringResource(I18nR.string.hc_graphics_vulkan)
+        val openGlLabel = stringResource(I18nR.string.hc_graphics_opengl)
+        val configuredRenderer = if (supportsVulkan || hwuiRenderer != HwuiRenderer.MODE_VULKAN) {
+            hwuiRenderer
+        } else {
+            HwuiRenderer.MODE_DEFAULT
+        }
         ListPreference(
             title = stringResource(I18nR.string.hc_graphics_renderer),
             summary = stringResource(I18nR.string.hc_graphics_renderer_summary),
-            items = listOf(
-                stringResource(I18nR.string.hc_graphics_default) to HwuiRenderer.MODE_DEFAULT,
-                stringResource(I18nR.string.hc_graphics_vulkan) to HwuiRenderer.MODE_VULKAN,
-                stringResource(I18nR.string.hc_graphics_opengl) to HwuiRenderer.MODE_OPENGL,
-            ),
-            value = hwuiRenderer,
+            items = buildList {
+                add(defaultLabel to HwuiRenderer.MODE_DEFAULT)
+                if (supportsVulkan) add(vulkanLabel to HwuiRenderer.MODE_VULKAN)
+                add(openGlLabel to HwuiRenderer.MODE_OPENGL)
+            },
+            value = configuredRenderer,
             onValueChanged = { mode ->
-                if (mode == null) return@ListPreference
                 comms.setHwuiRenderer(mode)
                 scope.launch {
-                    val ok = HwuiRenderer.apply(mode)
+                    val ok = HwuiRenderer.apply(context, mode)
                     liveRenderer = HwuiRenderer.current()
                     privileged = HwuiRenderer.privilegedAvailable()
                     if (ok && restartNotice) explainRestart = true
@@ -119,9 +126,9 @@ fun GraphicsApiPreferenceCategory() {
         )
         Preference(
             title = stringResource(I18nR.string.hc_graphics_copy_adb),
-            summary = HwuiRenderer.adbCommand(hwuiRenderer),
+            summary = HwuiRenderer.adbCommand(configuredRenderer),
             onClick = {
-                val clip = android.content.ClipData.newPlainText("adb", HwuiRenderer.adbCommand(hwuiRenderer))
+                val clip = android.content.ClipData.newPlainText("adb", HwuiRenderer.adbCommand(configuredRenderer))
                 context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(clip)
                 Toast.makeText(context, I18nR.string.hc_graphics_adb_copied, Toast.LENGTH_SHORT).show()
             },

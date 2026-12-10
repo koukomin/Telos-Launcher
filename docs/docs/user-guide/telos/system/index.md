@@ -94,13 +94,30 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 
 ## Other System tabs
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:750d840606bc24585e525502495545e0e04469273f6ffd1b8c43a5c5192559c8 -->
+
 | Tab | What it does |
 | --- | --- |
-| Dashboard | CPU, RAM, uptime, graphics API, battery, **text size** for Telos System (this tab only). Link to Network for saved Wi-Fi |
-| Apps | **Freeze Desk**: search and filter installed packages (All / Frozen / Running / System / Bloat), frozen badge, one-tap freeze/unfreeze via the existing Freeze backend, AppOps Next deep link, and per-package Network firewall. Detail sheet (embedded AppOps + multi-select) is not in this phase |
-| Tweaks | System tweaks |
-| Privacy Shield | Shizuku clients, banking cloak (Developer Options snapshot restore), clipboard |
-| Shizuku | Built-in server, pairing, ADB command, labs |
+| Dashboard | CPU, RAM, uptime, battery, Graphics API and Telos System text size. |
+| Tweaks | System settings available on this device. Shizuku or root is required to change them. |
+| Privacy Shield | Shizuku clients, privacy controls and clipboard. |
+| Shizuku | Built-in server, autostart, pairing and labs. |
+| Battery | Opt-in screen-off power rules. |
+| Watchdog | Camera, microphone and location event history. |
+
+### Where to change settings
+
+Open **Telos System → Dashboard → Graphics API** for renderer selection, boot restore and the optional widget controls. Vulkan appears only when Android reports Vulkan hardware support. The Shizuku autostart switch is in **System → Shizuku**; Launcher Settings still links there and keeps its diagnostics.
+
+**Telos Applications** owns the Freeze settings (overflow menu) and the ART optimizer (**ART / dex → Advanced**). Use **Launcher Settings → Advanced** for launcher performance, context profiles, plugins, app lock, work profile, backup and debugging.
+
+### How Tweaks checks this device
+
+The 120 Hz option needs a matching display mode, Always-on display needs Android's ambient display capability, and mobile data needs a cellular radio. The status bar clock, call vibration and legacy volume controls require their settings to be detectable; an OEM option without a verifiable signal is left hidden. Android 14 and later do not show the legacy volume control. These checks also run before applying saved tweaks after reboot. They do not reset saved preferences.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Wireless Shizuku setup
 

@@ -41,7 +41,7 @@ class NetworkAutomationReceiver : BroadcastReceiver(), KoinComponent {
                     Intent.ACTION_BOOT_COMPLETED -> {
                         CellularRadio.applyPreferred(context)
                         if (snap.hwuiRestoreOnBoot && snap.hwuiRenderer != HwuiRenderer.MODE_DEFAULT) {
-                            HwuiRenderer.apply(snap.hwuiRenderer)
+                            HwuiRenderer.apply(context, snap.hwuiRenderer)
                         }
                     }
                 }

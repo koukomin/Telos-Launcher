@@ -1,5 +1,7 @@
 package de.mm20.launcher2.comms.graphics
 
+import android.content.Context
+import android.content.pm.PackageManager
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,6 +23,10 @@ object HwuiRenderer {
     const val VALUE_VULKAN = "skiavk"
     const val VALUE_OPENGL = "skiagl"
 
+    fun supportsVulkan(context: Context): Boolean = runCatching {
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
+    }.getOrDefault(false)
+
     /** Shown when Shizuku and root are missing. */
     fun adbCommand(mode: String): String {
         val value = when (mode) {
@@ -40,7 +46,8 @@ object HwuiRenderer {
         parse(raw)
     }
 
-    suspend fun apply(mode: String): Boolean = withContext(Dispatchers.IO) {
+    suspend fun apply(context: Context, mode: String): Boolean = withContext(Dispatchers.IO) {
+        if (mode == MODE_VULKAN && !supportsVulkan(context)) return@withContext false
         val value = when (mode) {
             MODE_VULKAN -> VALUE_VULKAN
             MODE_OPENGL -> VALUE_OPENGL

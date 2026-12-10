@@ -26,11 +26,14 @@ import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosRadialGauge
 import de.mm20.launcher2.ui.component.telosTechCard
+import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.settings.art.ArtOptimizerRoute
 import de.mm20.launcher2.ui.settings.art.ArtOptimizerViewModel
 
 @Composable
 fun DexOptimizationTab() {
     val context = LocalContext.current
+    val backStack = LocalBackStack.current
     val vm: ArtOptimizerViewModel = viewModel()
     val auditReport = vm.auditReport.collectAsState().value
     val isScanning = vm.isScanningAudit.collectAsState().value
@@ -95,6 +98,15 @@ fun DexOptimizationTab() {
                             Text("Trim BG")
                         }
                     }
+                }
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = { backStack.add(ArtOptimizerRoute) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(I18nR.string.preference_category_advanced))
                 }
             }
 

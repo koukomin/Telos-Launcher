@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.appmanagement.tweaks.DeviceTweak
 import de.mm20.launcher2.ui.component.Banner
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -40,7 +39,6 @@ fun TweaksSettingsScreen() {
         scope.launch { vm.refreshBackendState() }
     }
 
-    val hasPrivilegedBackend = state.isShizukuAvailable || state.isRootAvailable
     val backendStatusSummary = when {
         state.isRootAvailable && state.isShizukuAvailable -> stringResource(I18nR.string.freeze_backend_root) + " · " + stringResource(I18nR.string.freeze_backend_shizuku)
         state.isRootAvailable -> stringResource(I18nR.string.freeze_backend_root)
@@ -58,7 +56,16 @@ fun TweaksSettingsScreen() {
             )
         }
 
-        item {
+        if (state.checked && state.supported.isEmpty() && state.hasPrivilegedBackend) {
+            item {
+                Text(
+                    stringResource(I18nR.string.virtual_telemetry_unavailable),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        }
+
+        if (state.supported.isNotEmpty()) item {
             androidx.compose.material3.Surface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.errorContainer,
@@ -80,132 +87,51 @@ fun TweaksSettingsScreen() {
             }
         }
 
-        item {
+        if (state.supported.isNotEmpty() || state.persistOnBoot) item {
             PreferenceCategory(title = stringResource(I18nR.string.tweaks_cat_boot)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.tweaks_persist_boot),
                     summary = stringResource(I18nR.string.tweaks_persist_boot_sum),
                     value = state.persistOnBoot,
-                    enabled = hasPrivilegedBackend,
-                    onValueChanged = { vm.togglePersistOnBoot(it) },
+                    enabled = state.persistOnBoot || state.hasPrivilegedBackend && state.supported.isNotEmpty(),
+                    onValueChanged = vm::togglePersistOnBoot,
                 )
             }
         }
 
-        item {
-            PreferenceCategory(title = stringResource(I18nR.string.tweaks_cat_display)) {
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_clock_seconds),
-                    summary = if (hasPrivilegedBackend) stringResource(I18nR.string.tweaks_clock_seconds_sum) else stringResource(I18nR.string.tweaks_requires_privileged),
-                    value = state.clockSeconds,
-                    enabled = hasPrivilegedBackend,
-                    onValueChanged = { vm.toggleClockSeconds(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_hide_nav_pill),
-                    summary = stringResource(I18nR.string.virtual_telemetry_unavailable),
-                    value = false,
-                    enabled = false,
-                    onValueChanged = { vm.toggleHideNavPill(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_peak_refresh),
-                    summary = if (hasPrivilegedBackend) stringResource(I18nR.string.tweaks_peak_refresh_sum) else stringResource(I18nR.string.tweaks_requires_privileged),
-                    value = state.peakRefresh120,
-                    enabled = hasPrivilegedBackend,
-                    onValueChanged = { vm.togglePeakRefresh120(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_aod),
-                    summary = if (hasPrivilegedBackend) stringResource(I18nR.string.tweaks_aod_sum) else stringResource(I18nR.string.tweaks_requires_privileged),
-                    value = state.alwaysOnDisplay,
-                    enabled = hasPrivilegedBackend,
-                    onValueChanged = { vm.toggleAlwaysOnDisplay(it) },
-                )
-            }
-        }
-
-        item {
-            PreferenceCategory(title = stringResource(I18nR.string.tweaks_cat_sound)) {
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_volume_30),
-                    summary = stringResource(I18nR.string.virtual_telemetry_unavailable),
-                    value = false,
-                    enabled = false,
-                    onValueChanged = { vm.toggleVolume30Steps(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_disable_safe_volume),
-                    summary = if (hasPrivilegedBackend) stringResource(I18nR.string.tweaks_disable_safe_volume_sum) else stringResource(I18nR.string.tweaks_requires_privileged),
-                    value = state.disableSafeVolume,
-                    enabled = hasPrivilegedBackend,
-                    onValueChanged = { vm.toggleDisableSafeVolume(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_call_vibrate),
-                    summary = if (hasPrivilegedBackend) stringResource(I18nR.string.tweaks_call_vibrate_sum) else stringResource(I18nR.string.tweaks_requires_privileged),
-                    value = state.callVibrateConnect,
-                    enabled = hasPrivilegedBackend,
-                    onValueChanged = { vm.toggleCallVibrateConnect(it) },
-                )
-            }
-        }
-
-        item {
-            PreferenceCategory(title = stringResource(I18nR.string.tweaks_cat_notifications)) {
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_flash_pulse),
-                    summary = stringResource(I18nR.string.virtual_telemetry_unavailable),
-                    value = false,
-                    enabled = false,
-                    onValueChanged = { vm.toggleFlashPulseCall(it) },
-                )
-            }
-        }
-
-        item {
-            PreferenceCategory(title = stringResource(I18nR.string.tweaks_cat_network)) {
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_mobile_data_always),
-                    summary = if (hasPrivilegedBackend) stringResource(I18nR.string.tweaks_mobile_data_always_sum) else stringResource(I18nR.string.tweaks_requires_privileged),
-                    value = state.mobileDataAlwaysOn,
-                    enabled = hasPrivilegedBackend,
-                    onValueChanged = { vm.toggleMobileDataAlwaysOn(it) },
-                )
-            }
-        }
-
-        item {
-            PreferenceCategory(title = stringResource(I18nR.string.tweaks_cat_battery)) {
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_aggressive_doze),
-                    summary = stringResource(I18nR.string.virtual_telemetry_unavailable),
-                    value = false,
-                    enabled = false,
-                    onValueChanged = { vm.toggleForceDoze(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_caffeinate),
-                    summary = stringResource(I18nR.string.virtual_telemetry_unavailable),
-                    value = false,
-                    enabled = false,
-                    onValueChanged = { vm.toggleCaffeinate(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_pocket),
-                    summary = stringResource(I18nR.string.virtual_telemetry_unavailable),
-                    value = false,
-                    enabled = false,
-                    onValueChanged = { vm.togglePocketMode(it) },
-                )
-                SwitchPreference(
-                    title = stringResource(I18nR.string.tweaks_double_tap_sleep),
-                    summary = stringResource(I18nR.string.virtual_telemetry_unavailable),
-                    value = false,
-                    enabled = false,
-                    onValueChanged = { vm.toggleDoubleTapSleep(it) },
-                )
+        for ((category, rows) in tweakGroups) {
+            val visible = rows.filter { it.tweak in state.supported }
+            if (visible.isEmpty()) continue
+            item {
+                PreferenceCategory(title = stringResource(category)) {
+                    visible.forEach { row ->
+                        SwitchPreference(
+                            title = stringResource(row.title),
+                            summary = stringResource(if (state.hasPrivilegedBackend) row.summary else I18nR.string.tweaks_requires_privileged),
+                            value = state.enabled[row.tweak] == true,
+                            enabled = state.hasPrivilegedBackend,
+                            onValueChanged = { vm.toggle(row.tweak, it) },
+                        )
+                    }
+                }
             }
         }
     }
 }
+
+private data class TweakRow(val tweak: DeviceTweak, val title: Int, val summary: Int)
+
+private val tweakGroups = listOf(
+    I18nR.string.tweaks_cat_display to listOf(
+        TweakRow(DeviceTweak.ClockSeconds, I18nR.string.tweaks_clock_seconds, I18nR.string.tweaks_clock_seconds_sum),
+        TweakRow(DeviceTweak.PeakRefresh120, I18nR.string.tweaks_peak_refresh, I18nR.string.tweaks_peak_refresh_sum),
+        TweakRow(DeviceTweak.AlwaysOnDisplay, I18nR.string.tweaks_aod, I18nR.string.tweaks_aod_sum),
+    ),
+    I18nR.string.tweaks_cat_sound to listOf(
+        TweakRow(DeviceTweak.LegacySafeVolume, I18nR.string.tweaks_disable_safe_volume, I18nR.string.tweaks_disable_safe_volume_sum),
+        TweakRow(DeviceTweak.CallVibration, I18nR.string.tweaks_call_vibrate, I18nR.string.tweaks_call_vibrate_sum),
+    ),
+    I18nR.string.tweaks_cat_network to listOf(
+        TweakRow(DeviceTweak.MobileDataAlwaysOn, I18nR.string.tweaks_mobile_data_always, I18nR.string.tweaks_mobile_data_always_sum),
+    ),
+)

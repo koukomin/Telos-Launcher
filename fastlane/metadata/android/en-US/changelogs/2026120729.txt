@@ -6,3 +6,5 @@
 - Contacts suggests missing details from a public profile matched by email.
 
 - Telos Network: guided NextDNS API setup, automatic graphical speed test, and dashboard shortcuts with traffic totals.
+
+- Telos System: duplicate settings consolidated; unsupported device tweaks stay hidden and are skipped on boot.

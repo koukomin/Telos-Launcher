@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.system
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -26,7 +25,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +42,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,7 +58,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,8 +76,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.comms.graphics.HwuiRenderer
-import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.TelosCyber
@@ -90,10 +84,10 @@ import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.settings.advanced.GraphicsApiPreferenceCategory
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import kotlinx.serialization.Serializable
@@ -110,20 +104,13 @@ internal data class ProcRow(val pid: Int, val name: String, val ramKb: Long?)
 fun SystemDashboardScreen(initialTab: String = "") {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
-    val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
     var cpu by remember { mutableStateOf<Float?>(null) }
     var ramUsed by remember { mutableStateOf(0L) }
     var ramTotal by remember { mutableStateOf(0L) }
     var processes by remember { mutableStateOf<List<ProcRow>>(emptyList()) }
-    var status by remember { mutableStateOf<String?>(null) }
     val uiSettings: UiSettings = koinInject()
-    val comms: CommsSettings = koinInject()
     val systemWidgetOn by uiSettings.systemWidgetEnabled.collectAsState(false)
-    val preferredRenderer by comms.hwuiRenderer.collectAsState(HwuiRenderer.MODE_DEFAULT)
-    val restartNotice by comms.hwuiShowRestartNotice.collectAsState(true)
-    var liveRenderer by remember { mutableStateOf(HwuiRenderer.MODE_DEFAULT) }
-    var explainRestart by remember { mutableStateOf(false) }
     var currentTab by androidx.compose.runtime.saveable.rememberSaveable {
         mutableStateOf(
             when (initialTab.lowercase()) {
@@ -147,14 +134,8 @@ fun SystemDashboardScreen(initialTab: String = "") {
     LaunchedEffect(lifecycle, currentTab) {
         if (currentTab != 0) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            var nextRendererPoll = 0L
             var previousCpu: Pair<Long, Long>? = null
             while (true) {
-                val now = android.os.SystemClock.elapsedRealtime()
-                if (now >= nextRendererPoll) {
-                    liveRenderer = HwuiRenderer.current()
-                    nextRendererPoll = now + 30_000L
-                }
                 val (currentCpu, memory, running) = withContext(Dispatchers.IO) {
                     val memoryInfo = runCatching {
                         val manager = context.getSystemService<ActivityManager>() ?: return@runCatching null
@@ -172,19 +153,6 @@ fun SystemDashboardScreen(initialTab: String = "") {
         }
     }
 
-    if (explainRestart) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { explainRestart = false },
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_graphics_api))  } },
-            text = { Text(stringResource(I18nR.string.app_polish_renderer_restart)) },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { explainRestart = false }) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
-        )
-    }
     de.mm20.launcher2.ui.component.VirtualAppWindow {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(scheme.primary.copy(alpha = 0.22f * MaterialTheme.transparency.surface), Color.Transparent)))) {
         Canvas(Modifier.fillMaxSize()) {
@@ -280,80 +248,6 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 }
                 item {
                     GlassCard {
-                        Text(stringResource(I18nR.string.hc_graphics_api), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(I18nR.string.hc_graphics_current) + ": " + when (liveRenderer) {
-                                HwuiRenderer.MODE_VULKAN -> stringResource(I18nR.string.hc_graphics_vulkan)
-                                HwuiRenderer.MODE_OPENGL -> stringResource(I18nR.string.hc_graphics_opengl)
-                                else -> stringResource(I18nR.string.hc_graphics_default)
-                            },
-                            color = scheme.primary,
-                        )
-                        Text(stringResource(I18nR.string.hc_graphics_api_about_summary), style = MaterialTheme.typography.bodySmall)
-                        Text(stringResource(I18nR.string.app_polish_renderer_restart), style = MaterialTheme.typography.bodySmall)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            FilterChip(
-                                selected = preferredRenderer == HwuiRenderer.MODE_VULKAN,
-                                onClick = {
-                                    scope.launch {
-                                        val mode = HwuiRenderer.MODE_VULKAN
-                                        comms.setHwuiRenderer(mode)
-                                        val ok = HwuiRenderer.apply(mode)
-                                        liveRenderer = HwuiRenderer.current()
-                                        status = if (ok) {
-                                            if (restartNotice) explainRestart = true
-                                            context.getString(I18nR.string.hc_graphics_applied)
-                                        } else {
-                                            context.getString(I18nR.string.hc_graphics_need_privilege, HwuiRenderer.adbCommand(mode))
-                                        }
-                                    }
-                                },
-                                label = { Text(stringResource(I18nR.string.hc_graphics_vulkan)) },
-                            )
-                            FilterChip(
-                                selected = preferredRenderer == HwuiRenderer.MODE_OPENGL,
-                                onClick = {
-                                    scope.launch {
-                                        val mode = HwuiRenderer.MODE_OPENGL
-                                        comms.setHwuiRenderer(mode)
-                                        val ok = HwuiRenderer.apply(mode)
-                                        liveRenderer = HwuiRenderer.current()
-                                        status = if (ok) {
-                                            if (restartNotice) explainRestart = true
-                                            context.getString(I18nR.string.hc_graphics_applied)
-                                        } else {
-                                            context.getString(I18nR.string.hc_graphics_need_privilege, HwuiRenderer.adbCommand(mode))
-                                        }
-                                    }
-                                },
-                                label = { Text(stringResource(I18nR.string.hc_graphics_opengl)) },
-                            )
-                            FilterChip(
-                                selected = preferredRenderer == HwuiRenderer.MODE_DEFAULT,
-                                onClick = {
-                                    scope.launch {
-                                        val mode = HwuiRenderer.MODE_DEFAULT
-                                        comms.setHwuiRenderer(mode)
-                                        val ok = HwuiRenderer.apply(mode)
-                                        liveRenderer = HwuiRenderer.current()
-                                        status = if (ok) {
-                                            if (restartNotice) explainRestart = true
-                                            context.getString(I18nR.string.hc_graphics_applied)
-                                        } else {
-                                            context.getString(I18nR.string.hc_graphics_need_privilege, HwuiRenderer.adbCommand(mode))
-                                        }
-                                    }
-                                },
-                                label = { Text(stringResource(I18nR.string.hc_graphics_default)) },
-                            )
-                        }
-                        status?.let { msg ->
-                            val ok = msg == context.getString(I18nR.string.hc_graphics_applied)
-                            Text(msg, color = if (ok) scheme.primary else scheme.error)
-                        }
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -401,7 +295,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                         }
                     }
                 }
-                item { SystemToolsSection() }
+                item { GraphicsApiPreferenceCategory() }
                 item { TelosCyberSectionLabel(stringResource(I18nR.string.telos_system_processes), accent = TelosCyber.NeonOrange) }
                 items(processes.take(40), key = { it.pid }) { p ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

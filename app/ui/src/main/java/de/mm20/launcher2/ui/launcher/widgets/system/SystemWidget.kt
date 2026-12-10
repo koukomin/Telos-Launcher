@@ -112,6 +112,7 @@ fun SystemWidget(widget: SystemWidget) {
     val dns: DnsController = koinInject()
     val allowSwitch by comms.hwuiWidgetSwitch.collectAsState(false)
     val savedRenderer by comms.hwuiRenderer.collectAsState("default")
+    val supportsVulkan = remember(context) { HwuiRenderer.supportsVulkan(context) }
     val netState by engine.state.collectAsState()
     val statsLog by logs.stats.collectAsState()
     val server by dns.selected.collectAsState()
@@ -215,7 +216,7 @@ fun SystemWidget(widget: SystemWidget) {
         val vulkanOn = liveRenderer == HwuiRenderer.MODE_VULKAN || savedRenderer == HwuiRenderer.MODE_VULKAN
         val glOn = liveRenderer == HwuiRenderer.MODE_OPENGL || savedRenderer == HwuiRenderer.MODE_OPENGL
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GraphicsButton(
+            if (supportsVulkan) GraphicsButton(
                 label = stringResource(I18nR.string.hc_graphics_vulkan),
                 selected = vulkanOn,
                 selectedColor = Color(0xFF00E5A8),
@@ -227,7 +228,7 @@ fun SystemWidget(widget: SystemWidget) {
                     }
                     scope.launch {
                         comms.setHwuiRenderer(HwuiRenderer.MODE_VULKAN)
-                        val ok = HwuiRenderer.apply(HwuiRenderer.MODE_VULKAN)
+                        val ok = HwuiRenderer.apply(context, HwuiRenderer.MODE_VULKAN)
                         liveRenderer = HwuiRenderer.current()
                         Toast.makeText(
                             context,
@@ -249,7 +250,7 @@ fun SystemWidget(widget: SystemWidget) {
                     }
                     scope.launch {
                         comms.setHwuiRenderer(HwuiRenderer.MODE_OPENGL)
-                        val ok = HwuiRenderer.apply(HwuiRenderer.MODE_OPENGL)
+                        val ok = HwuiRenderer.apply(context, HwuiRenderer.MODE_OPENGL)
                         liveRenderer = HwuiRenderer.current()
                         Toast.makeText(
                             context,
