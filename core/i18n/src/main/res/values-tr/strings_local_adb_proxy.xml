@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Yerel ADB proxy’si</string>
+    <string name="telos_local_adb_proxy_warning">Açıkken bu cihazdaki diğer uygulamalar size sormadan ayrıcalıklı komutlar çalıştırabilir. Yalnızca bu uygulamalara güveniyorsanız açın ve işiniz bitince kapatın.</string>
+</resources>

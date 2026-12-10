@@ -86,7 +86,17 @@ Root starts do not need wireless debugging. Without root, enable Wireless debugg
 the current Wi-Fi after reboot; Telos reconnects using the saved pairing identity. Telos does not
 silently enable this Android setting. See [startup requirements](/docs/developer-guide/startup-scripts).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e593c7c3de95c28bbe88bc6622a0ff9fa356109bff2ebc9901414dbb0fd887a -->
+
+### Local ADB Proxy
+
+The Local ADB Proxy starts off, even with Shizuku autostart enabled. Turning it on under **Telos System → Shizuku** asks for confirmation. Other apps on the device can run privileged commands while the proxy is enabled, so turn it off when done. It only accepts connections on this device. It turns off when Telos stops Shizuku and stays off after a launcher process restart.
+
 ### Labs
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Reboot, reboot to recovery, turn the screen off, reset display density, and a shell field. These run through the privileged session.
 

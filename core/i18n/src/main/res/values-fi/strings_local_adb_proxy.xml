@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Paikallinen ADB-välityspalvelin</string>
+    <string name="telos_local_adb_proxy_warning">Kun toiminto on käytössä, muut laitteen sovellukset voivat suorittaa komentoja korotetuilla oikeuksilla kysymättä sinulta. Ota se käyttöön vain, jos luotat näihin sovelluksiin, ja poista se käytöstä heti tarpeen päätyttyä.</string>
+</resources>

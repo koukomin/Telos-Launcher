@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -37,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,12 +56,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.appmanagement.shizuku.TelosAdbPairingService
+import de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuWatchdog
 import de.mm20.launcher2.ktx.ShizukuProcesses
 import de.mm20.launcher2.ktx.TelosShellEngine
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.component.Banner
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.settings.security.TelosShizukuAppsPanel
@@ -72,6 +76,9 @@ fun SystemShizukuTab() {
     val scope = rememberCoroutineScope()
     val ui: UiSettings = koinInject()
     val host by TelosShizukuHost.status.collectAsStateWithLifecycle()
+    val proxyRunning by TelosLocalAdbProxy.running.collectAsStateWithLifecycle()
+    var confirmProxy by remember { mutableStateOf(false) }
+    var startingProxy by remember { mutableStateOf(false) }
     val auto by ui.shizukuAutoStart.collectAsStateWithLifecycle(false)
     val disableWireless by ui.shizukuDisableWirelessAfterStart.collectAsStateWithLifecycle(true)
     var log by remember { mutableStateOf("") }
@@ -101,6 +108,39 @@ fun SystemShizukuTab() {
     }
 
     val running = host.running
+
+    if (confirmProxy) {
+        AlertDialog(
+            containerColor = virtualAppPopup(),
+            onDismissRequest = { confirmProxy = false },
+            title = { Text(stringResource(I18nR.string.telos_local_adb_proxy)) },
+            text = { Text(stringResource(I18nR.string.telos_local_adb_proxy_warning)) },
+            dismissButton = {
+                TextButton(onClick = { confirmProxy = false }) {
+                    Text(stringResource(I18nR.string.hc_cancel))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmProxy = false
+                    startingProxy = true
+                    scope.launch {
+                        try {
+                            if (!TelosLocalAdbProxy.start()) {
+                                val title = context.getString(I18nR.string.telos_local_adb_proxy)
+                                val message = context.getString(I18nR.string.net_error_start_failed, title)
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            }
+                        } finally {
+                            startingProxy = false
+                        }
+                    }
+                }) {
+                    Text(stringResource(I18nR.string.hc_continue))
+                }
+            },
+        )
+    }
 
     LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // 1. Hero Status Card with Single Primary Start/Stop Control
@@ -435,16 +475,14 @@ fun SystemShizukuTab() {
 
         // Shizuku+ Advanced Features
         item {
-            var proxyRunning by remember { mutableStateOf(de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.isRunning) }
             PreferenceCategory(title = "Shizuku+ Features") {
                 SwitchPreference(
-                    title = "Local ADB Proxy (Port 15555)",
-                    summary = if (proxyRunning) "Active on port 15555 - ADB apps connect without Wireless ADB" else "Emulate local ADB server on port 15555 for ADB-dependent apps",
+                    title = stringResource(I18nR.string.telos_local_adb_proxy),
+                    summary = TelosLocalAdbProxy.DEFAULT_PORT.toString(),
+                    enabled = !startingProxy,
                     value = proxyRunning,
                     onValueChanged = { enabled ->
-                        proxyRunning = enabled
-                        if (enabled) de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.start(context)
-                        else de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.stop()
+                        if (enabled) confirmProxy = true else TelosLocalAdbProxy.stop()
                     },
                 )
                 Preference(

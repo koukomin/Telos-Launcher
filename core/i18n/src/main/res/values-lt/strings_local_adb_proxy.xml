@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Vietinis ADB tarpinis serveris</string>
+    <string name="telos_local_adb_proxy_warning">Kol jis įjungtas, kitos šio įrenginio programos gali vykdyti komandas su aukštesnėmis teisėmis neprašydamos jūsų leidimo. Įjunkite tik jei pasitikite tomis programomis ir baigę išjunkite.</string>
+</resources>

@@ -149,7 +149,15 @@ Graphics API and Shizuku autostart can be changed only in Telos System. Unsuppor
 
 Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`. Open **Telos System → Shizuku**. Wireless setup uses a high-priority system notification with inline reply and optional Settings-only automatic code reading; there is no floating pairing overlay. Android 17 requests local-network access before discovery. See the [pairing audit and feature scope](docs/docs/developer-guide/shizuku-pairing.md).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e65bf6388fe26ece5b140ae6c934bbb981f71324b7d879b272e05bf3b650b92 -->
+
 Launcher updates reconnect to the running built-in Shizuku server. The server reloads when its own code changes. If you are upgrading from a release without this fix, restart Shizuku once to enable the new behavior.
+
+The Local ADB Proxy is off by default and is separate from Shizuku autostart. Enable it from System only after reading the warning. It accepts connections only from the device itself.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Lokālais ADB starpniekserveris</string>
+    <string name="telos_local_adb_proxy_warning">Kamēr tas ir ieslēgts, citas šīs ierīces lietotnes var izpildīt komandas ar paaugstinātām tiesībām, neprasot atļauju. Ieslēdziet to tikai tad, ja uzticaties šīm lietotnēm, un pēc lietošanas izslēdziet.</string>
+</resources>

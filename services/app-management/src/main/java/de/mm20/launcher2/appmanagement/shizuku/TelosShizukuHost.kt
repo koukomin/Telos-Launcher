@@ -372,7 +372,6 @@ object TelosShizukuHost {
             }
             refresh(app)
             if (ok || _status.value.running) {
-                TelosLocalAdbProxy.start(app)
                 runCatching { Shizuku.requestPermission(0x51) }
                 val disableWireless = runCatching {
                     org.koin.core.context.GlobalContext.get()
@@ -402,6 +401,7 @@ object TelosShizukuHost {
         }
 
     suspend fun stop(): Boolean = withContext(TelosDispatchers.Disk) {
+        TelosLocalAdbProxy.stop()
         val r = TelosShellEngine.execResult("killall shizuku_server", timeoutMs = 8_000L)
         delay(400)
         !runCatching { Shizuku.pingBinder() }.getOrDefault(false) || r.isSuccess

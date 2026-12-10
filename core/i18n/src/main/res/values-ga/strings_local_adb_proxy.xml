@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Seachfhreastalaí áitiúil ADB</string>
+    <string name="telos_local_adb_proxy_warning">Agus é ar siúl, is féidir le haipeanna eile ar an ngléas seo orduithe le pribhléidí ardaithe a rith gan cead a iarraidh ort. Cuir ar siúl é má tá muinín agat as na haipeanna sin amháin, agus múch é nuair a bheidh tú réidh.</string>
+</resources>

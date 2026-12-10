@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">พร็อกซี ADB ภายในเครื่อง</string>
+    <string name="telos_local_adb_proxy_warning">ขณะเปิดใช้งาน แอปอื่นในอุปกรณ์นี้สามารถเรียกใช้คำสั่งที่มีสิทธิ์ระดับสูงได้โดยไม่ขออนุญาตจากคุณ เปิดใช้เฉพาะเมื่อคุณไว้ใจแอปเหล่านั้น และปิดเมื่อใช้งานเสร็จ</string>
+</resources>

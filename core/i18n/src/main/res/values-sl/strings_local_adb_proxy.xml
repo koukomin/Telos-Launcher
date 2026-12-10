@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Lokalni posrednik ADB</string>
+    <string name="telos_local_adb_proxy_warning">Dokler je vklopljen, lahko druge aplikacije v tej napravi izvajajo ukaze s povišanimi pravicami brez vašega dovoljenja. Vklopite ga le, če zaupate tem aplikacijam, in ga po uporabi izklopite.</string>
+</resources>

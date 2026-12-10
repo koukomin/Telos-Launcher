@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">وكيل ADB محلي</string>
+    <string name="telos_local_adb_proxy_warning">عند تفعيله، يمكن لتطبيقات أخرى على هذا الجهاز تشغيل أوامر بصلاحيات مرتفعة دون سؤالك. فعّله فقط إذا كنت تثق بتلك التطبيقات، وأوقفه عند الانتهاء.</string>
+</resources>

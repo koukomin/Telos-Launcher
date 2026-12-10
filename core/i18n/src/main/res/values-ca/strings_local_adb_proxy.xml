@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Servidor intermediari ADB local</string>
+    <string name="telos_local_adb_proxy_warning">Mentre estigui activat, altres aplicacions del dispositiu poden executar ordres privilegiades sense demanar-vos permís. Activeu-lo només si confieu en aquestes aplicacions i desactiveu-lo quan acabeu.</string>
+</resources>

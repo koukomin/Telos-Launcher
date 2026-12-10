@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Lokalny serwer proxy ADB</string>
+    <string name="telos_local_adb_proxy_warning">Gdy jest włączony, inne aplikacje na tym urządzeniu mogą wykonywać polecenia z podwyższonymi uprawnieniami bez pytania o zgodę. Włącz go tylko wtedy, gdy ufasz tym aplikacjom, i wyłącz po użyciu.</string>
+</resources>

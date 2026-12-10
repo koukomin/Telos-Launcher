@@ -21,7 +21,17 @@ publisher runs that check before signing. The same check verifies both ARM paylo
 pairing workflow. The reported phone currently has 4 KB kernel pages; ELF alignment validation
 must not be described as physical testing on a 16 KB kernel.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8b18f974fdbf8a46f982f412ef7df548ce997d9dfda0b39d2534048defa7bd65 -->
+
+## Local ADB Proxy lifecycle
+
+Do not start the Local ADB Proxy from the Shizuku startup or recovery path. Only the confirmed user action may open it, and it must bind to loopback. The switch reflects the bound listener, not the last toggle request. Disabling the proxy or stopping Shizuku from Telos closes the listener and its client sockets.
+
 ## Notification device validation (2026-11-06)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The isolated production-service harness on the reported OnePlus completed manual notification
 reply pairing and a fresh server bootstrap (`Done`, `running=true`, UID 2000). Before typing,

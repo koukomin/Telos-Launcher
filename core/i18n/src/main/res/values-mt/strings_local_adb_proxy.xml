@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_local_adb_proxy">Proxy ADB lokali</string>
+    <string name="telos_local_adb_proxy_warning">Meta jkun mixgħul, apps oħra fuq dan l-apparat jistgħu jħaddmu kmandi bi privileġġi għoljin mingħajr ma jitolbuk permess. Ixgħelu biss jekk tafda dawk l-apps u itfih meta tlesti.</string>
+</resources>
