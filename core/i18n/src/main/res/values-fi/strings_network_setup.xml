@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Kopioi NextDNS:ssä profiilin tunnus asennusosiosta ja avain kohdasta Tili → API.</string>
+    <string name="nsp_auto_disclosure">Automaattitila tarkistaa useita julkisia palvelimia ennen valintaa.</string>
+</resources>

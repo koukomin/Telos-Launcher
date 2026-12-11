@@ -4,20 +4,38 @@ on:
   push:
     branches: [main]
     paths:
+      - '**/*.gradle'
       - '**/*.gradle.kts'
       - '**/gradle.properties'
       - '**/libs.versions.toml'
+      - '**/gradle.lockfile'
+      - '**/verification-metadata.xml'
       - '**/gradle-wrapper.properties'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'settings.gradle'
+      - 'settings.gradle.kts'
+      - 'gradle/wrapper/**'
+      - 'buildSrc/**'
       - 'tools/validation/security-dependencies.init.gradle'
       - '.github/workflows/dependency-graph.yml'
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
     paths:
+      - '**/*.gradle'
       - '**/*.gradle.kts'
       - '**/gradle.properties'
       - '**/libs.versions.toml'
+      - '**/gradle.lockfile'
+      - '**/verification-metadata.xml'
       - '**/gradle-wrapper.properties'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'settings.gradle'
+      - 'settings.gradle.kts'
+      - 'gradle/wrapper/**'
+      - 'buildSrc/**'
       - 'tools/validation/security-dependencies.init.gradle'
       - '.github/workflows/dependency-graph.yml'
   workflow_dispatch:
@@ -36,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           java-version: '21'

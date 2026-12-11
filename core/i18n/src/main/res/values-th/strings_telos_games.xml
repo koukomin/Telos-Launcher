@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">เกม</string>
+    <string name="mini_game_score">คะแนน: %1$d</string>
+    <string name="mini_game_best">สถิติ: %1$d</string>
+    <string name="mini_game_game_over">จบเกม</string>
+    <string name="mini_game_level">ระดับ</string>
+    <string name="mini_game_lines">แถว</string>
+    <string name="mini_game_lives">ชีวิต</string>
+    <string name="mini_game_flags">ธง</string>
+    <string name="mini_game_flappy_tap_to_start">แตะเพื่อบิน</string>
+    <string name="mini_game_snake_swipe_to_start">ปัดเพื่อเริ่ม</string>
+    <string name="mini_game_dino_tap_to_start">แตะเพื่อกระโดด</string>
+    <string name="mini_game_blocks_tap_to_start">แตะเพื่อหมุน ปัดเพื่อเลื่อนหรือปล่อยลง</string>
+    <string name="mini_game_bricks_tap_to_start">ลากเพื่อเล็ง แตะเพื่อยิง</string>
+</resources>

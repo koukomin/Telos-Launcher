@@ -44,7 +44,19 @@ A name blocked by a blocklist gets an empty answer (an unspecified address, `0.0
 
 ## NextDNS account editor
 
-Open **Telos Network → NextDNS** or **DNS → NextDNS editor**. Enter a six-character profile ID and the API key from [your NextDNS account](https://my.nextdns.io/account). The key is validated against the selected profile before being saved in Android Keystore-encrypted app-private storage excluded from backup. It is masked on screen, not saved in UI instance state, not logged, and sent only to the official HTTPS API without redirects.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d59aa8f5879580d08c390915fd993be4a112b7d06bef2ddc7402cae6ee05897c -->
+
+Open **Telos Network → NextDNS** or **DNS → NextDNS editor**:
+
+1. Sign in at [my.nextdns.io](https://my.nextdns.io/) in your browser, select the profile you want to edit, and copy its six-character ID from **Setup**.
+2. In [NextDNS Account](https://my.nextdns.io/account), go to **API** and copy or create an API key. NextDNS sign-in stays in your browser; Telos only needs your profile ID and API key.
+3. Paste both values into Telos and tap **Connect profile**. The key is validated for the selected profile, then encrypted with Android Keystore in app-private storage excluded from backups. The HTTPS request sends the key only to the [official NextDNS API](https://docs.nextdns.io/api-reference/quickstart), using the `X-Api-Key` header without redirects. Use **Remove saved key** to disconnect Telos. If a key is exposed, revoke it in your NextDNS account.
+
+Connecting the editor does not change your DNS. Select **Use this profile for DNS** separately if you want the Telos Network VPN to use it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The editor shows profile DNS history, domain search and a blocked-only filter. Load more retrieves the next page, with at most 1,000 history entries retained in memory. History availability depends on NextDNS logging settings and retention. It shows traffic from the entire profile, including other devices, rather than claiming all queries came from this phone. No background history polling or disk history cache is added.
 

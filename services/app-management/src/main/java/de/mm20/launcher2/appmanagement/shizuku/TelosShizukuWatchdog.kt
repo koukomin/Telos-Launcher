@@ -98,8 +98,11 @@ class TelosShizukuBootReceiver : BroadcastReceiver() {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             try {
                 withTimeoutOrNull(8_000L) {
+                    val app = context.applicationContext
+                    if (action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                        launch { TelosShizukuHost.reconnect(app) }
+                    }
                     runCatching {
-                        val app = context.applicationContext
                         val ui = org.koin.core.context.GlobalContext.get().get<UiSettings>()
                         if (ui.shizukuAutoStart.first()) TelosShizukuWatchdog.start(app)
                         de.mm20.launcher2.appmanagement.tweaks.TweaksApplier.applySavedOnBoot(app)

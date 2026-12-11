@@ -14,7 +14,13 @@ Applications is a virtual app for installed packages. Open it from the app grid 
 
 The firewall tab uses the same `FirewallController` and `NetworkEngine` as Telos Network. Turning the VPN on or off is done in Network. Applications only edits per-app rules.
 
-Password protection is in the overflow menu (whole app, plus Work / Private / Clone). Work, Private and Clone are locked by default.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a6a10f0a4ccce236bc048f7b2e45aac0d206925ffd4d1260bd0dcd0fc1fc962 -->
+
+The overflow menu opens Freeze settings and password protection (whole app, plus Work / Private / Clone). Work, Private and Clone are locked by default. In **ART / dex**, tap **Advanced** for the full optimizer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Copy to other profiles** on the Apps list copies freeze, AppOps modes and ART compile from Personal onto Work, Private and Dual when the package is installed there. Firewall rules are stored per app id in Telos Network and already apply across users of the same package.
 

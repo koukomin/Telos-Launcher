@@ -363,7 +363,7 @@ internal fun FitNutritionPane(
     if (showGoals) {
         GoalsDialog(
             goals = goals,
-            weightKg = viewModel.weight.value ?: 70f,
+            weightKg = viewModel.weight.value,
             heightCm = viewModel.heightCm.value,
             onDismiss = { showGoals = false },
             onSave = { viewModel.setGoals(it, context); showGoals = false },
@@ -694,7 +694,7 @@ private fun exerciseLabel(kind: String): String = stringResource(
 )
 
 @Composable
-private fun GoalsDialog(goals: FitGoals, weightKg: Float, heightCm: Float, onDismiss: () -> Unit, onSave: (FitGoals) -> Unit) {
+private fun GoalsDialog(goals: FitGoals, weightKg: Float?, heightCm: Float?, onDismiss: () -> Unit, onSave: (FitGoals) -> Unit) {
     var cal by remember { mutableStateOf(goals.calories.toString()) }
     var p by remember { mutableStateOf(goals.protein.toString()) }
     var c by remember { mutableStateOf(goals.carbs.toString()) }
@@ -712,7 +712,7 @@ private fun GoalsDialog(goals: FitGoals, weightKg: Float, heightCm: Float, onDis
                 OutlinedTextField(c, { c = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_carbs)) }, singleLine = true)
                 OutlinedTextField(f, { f = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_fat)) }, singleLine = true)
                 OutlinedTextField(w, { w = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_water_goal)) }, singleLine = true)
-                TextButton(onClick = { cal = FitEnergy.suggestedKcal(weightKg, heightCm, goals.age, goals.female, goals.activity).toString() }) {
+                if (weightKg != null && heightCm != null) TextButton(onClick = { cal = FitEnergy.suggestedKcal(weightKg, heightCm, goals.age, goals.female, goals.activity).toString() }) {
                     Text(stringResource(I18nR.string.fit_suggest_calories))
                 }
             }

@@ -43,12 +43,13 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.freeze.ShizukuSystemStatus
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
+import de.mm20.launcher2.ui.common.microg.MicroGCheckHelper
+import de.mm20.launcher2.store.catalog.RecommendedCategory
+import de.mm20.launcher2.ui.store.StoreDashboardRoute
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.applock.AppLockSettingsRoute
-import de.mm20.launcher2.ui.settings.art.ArtOptimizerRoute
 import de.mm20.launcher2.ui.settings.stealth.StealthCloakRoute
 import de.mm20.launcher2.ui.settings.backup.BackupSettingsRoute
 import de.mm20.launcher2.ui.settings.contextprofiles.ContextProfilesSettingsRoute
@@ -67,7 +68,6 @@ fun AdvancedSettingsScreen() {
     val vm: AdvancedSettingsScreenVM = viewModel()
     val context = LocalContext.current
 
-    val shizukuAutoStart by vm.shizukuAutoStart.collectAsStateWithLifecycle(false)
     val systemStatusState by vm.systemStatus.collectAsStateWithLifecycle()
     val status = systemStatusState
 
@@ -78,40 +78,10 @@ fun AdvancedSettingsScreen() {
     }
 
     PreferenceScreen(
-        title = { Text(stringResource(I18nR.string.preference_screen_advanced)) },
+        title = { Text(stringResource(I18nR.string.preference_category_advanced)) },
     ) {
         item {
             PreferenceCategory(title = stringResource(I18nR.string.settings_system_automation)) {
-                val currentStatus = status
-                val statusText = when {
-                    currentStatus?.hasWriteSecureSettings == true ->
-                        stringResource(I18nR.string.telos_shizuku_diag_ready)
-                    currentStatus?.isShizukuRunning == true ->
-                        stringResource(I18nR.string.telos_shizuku_diag_grant)
-                    else ->
-                        stringResource(I18nR.string.telos_shizuku_diag_start)
-                }
-                SwitchPreference(
-                    title = stringResource(I18nR.string.settings_shizuku_autostart),
-                    summary = stringResource(I18nR.string.telos_shizuku_autostart_summary) + "\n" + statusText,
-                    value = shizukuAutoStart,
-                    onValueChanged = { enabled ->
-                        vm.setShizukuAutoStart(
-                            context = context,
-                            enabled = enabled,
-                            onVerified = {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(I18nR.string.telos_shizuku_autostart_ok),
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            },
-                            onFailed = {
-                                showDiagnosticDialog = true
-                            }
-                        )
-                    }
-                )
                 Preference(
                     title = stringResource(I18nR.string.telos_shizuku_title),
                     summary = stringResource(I18nR.string.security_hub_summary),
@@ -130,25 +100,21 @@ fun AdvancedSettingsScreen() {
         }
 
         item {
-            GraphicsApiPreferenceCategory()
-        }
-
-        item {
             PreferenceCategory {
+                Preference(
+                    title = stringResource(I18nR.string.ermis_google_sign_in),
+                    onClick = {
+                        if (!MicroGCheckHelper.addGoogleAccount(context)) {
+                            backStack.add(StoreDashboardRoute(recommendedCategory = RecommendedCategory.Tools))
+                        }
+                    },
+                )
                 Preference(
                     icon = BaseR.drawable.speed_24px,
                     title = stringResource(id = I18nR.string.preference_screen_performance),
                     summary = stringResource(id = I18nR.string.preference_screen_performance_summary),
                     onClick = {
                         backStack.add(PerformanceSettingsRoute)
-                    }
-                )
-                Preference(
-                    icon = BaseR.drawable.bolt_24px,
-                    title = stringResource(id = I18nR.string.art_optimizer_title),
-                    summary = stringResource(id = I18nR.string.art_optimizer_summary),
-                    onClick = {
-                        backStack.add(ArtOptimizerRoute)
                     }
                 )
                 Preference(
@@ -224,10 +190,7 @@ fun AdvancedSettingsScreen() {
         ShizukuDiagnosticDialog(
             status = status,
             vm = vm,
-            onDismiss = {
-                vm.clearError()
-                showDiagnosticDialog = false
-            }
+            onDismiss = { showDiagnosticDialog = false }
         )
     }
 }

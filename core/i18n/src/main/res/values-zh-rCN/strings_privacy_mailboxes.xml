@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">隐私邮箱</string>
+    <string name="privacy_mailboxes_summary">将隐私邮箱的网页快捷方式保存到 Ermis。它们在 Telos 外部打开，不会与应用收件箱同步。</string>
+    <string name="privacy_mailboxes_proton_help">请在浏览器中登录。使用 IMAP 需要在电脑上运行 Proton Mail Bridge。</string>
+    <string name="privacy_mailboxes_tuta_help">请在浏览器中登录。Tuta 不支持 IMAP。</string>
+</resources>

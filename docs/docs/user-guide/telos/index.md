@@ -10,11 +10,32 @@ gallery, music, video and radio players, an app store and an app freezer.
 - **The Telos apps** are added on top. Each one has its own page below.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac43005df95cc99a5b62a6c22bcbc17b79df32c769eb0892be1e4fef6960bf94 -->
+
 ## ✨ Built-in apps
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dcfcd5ee4f11a03660d03e859b7e5ecfa3d6833d23edb46e583c083d4a5ac3e8 -->
+
+[Contacts](./contacts/) opens the shared Android address book as its own app, with groups, duplicate review and optional online lookups.
+
+[Games (Παιχνίδια)](./games/) includes eight offline Morphe mini-games and provides shortcuts to compatible installed Android games and the Store’s emulator recommendations.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d9f4ccd95cf29e4cad86f847359ac21d42a02f52cae0f25d322c7b7e7681c4b -->
 
 <div class="telos-grid">
 
 <a href="./phone/"><b>📞 Phone</b><span>Dialer, recents, contacts, dual SIM, call recording, screening, SIP</span></a>
+<a href="./contacts/"><b>👤 Contacts</b><span>Device address book, groups, vCards, duplicate review and online lookups</span></a>
 <a href="./messages/"><b>💬 Messages</b><span>SMS and MMS conversations, default SMS app, scheduled messages</span></a>
 <a href="./ermis/"><b>✉️ Ermis</b><span>Gmail-style email, IMAP/SMTP, notes on Gmail messages</span></a>
 <a href="./files/"><b>📁 Files</b><span>Local, USB, network and cloud, space meters, ISO and zip, RAW/HEIC thumbs</span></a>
@@ -37,8 +58,17 @@ gallery, music, video and radio players, an app store and an app freezer.
 <a href="./system/"><b>⚙️ System</b><span>CPU, RAM, Wi-Fi, built-in Shizuku server, pairing, ADB</span></a>
 <a href="./freeze/"><b>❄️ Smart Freeze</b><span>Freeze or hide apps through Shizuku, Dhizuku, root, Island or device owner</span></a>
 <a href="./media/"><b>🎬 Media</b><span>Listen / Watch / Live: music, radio, YouTube, TV, Stremio Fork (deep links, calendar)</span></a>
+<a href="./keyboard/"><b>⌨️ Keyboard</b><span>Multilingual typing, app themes, voice input and private fields</span></a>
+<a href="./launcher/full-snapshot"><b>💾 Backup and recovery</b><span>Automatic copies, reviewed restore and Full Snapshot</span></a>
+<a href="./fit/"><b>🏃 Fit</b><span>Health Connect, nutrition and activity</span></a>
+<a href="./akou/"><b>🎧 Akou</b><span>Music recognition and local history</span></a>
+<a href="./keepasstl"><b>🔑 KeePassTL</b><span>Open KeePass vaults and use matching credentials from the keyboard</span></a>
+<a href="./aether"><b>✦ Aether</b><span>Built-in client for Nostr</span></a>
+<a href="./clock"><b>🕒 Clock</b><span>World clock, alarm, timer and stopwatch</span></a>
 
 </div>
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <style>
 .telos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
@@ -48,9 +78,14 @@ gallery, music, video and radio players, an app store and an app freezer.
 .telos-grid a span { color: var(--vp-c-text-2); font-size: .9em; line-height: 1.4; }
 </style>
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db04e75eca643ed0189e5d36320a08ee480ba9b22cfb72792b75f9e278511095 -->
+
 | App | Purpose | Details |
 | --- | --- | --- |
 | Telos Phone | Calls, recents, contacts, call recording, call screening, SIP | [Phone](./phone/) |
+| Contacts | Device address book, groups, duplicate review, vCards and online lookups | [Contacts](./contacts/) |
 | Telos Messages | Text and picture messages | [Messages](./messages/) |
 | Ermis | Gmail-style email with IMAP/SMTP and notes on Gmail messages | [Ermis](./ermis/) |
 | Telos Files | Local, USB and remote space, ISO/zip folders, RAW/HEIC thumbs, SMB by name or IP | [Files](./files/) |
@@ -71,8 +106,17 @@ gallery, music, video and radio players, an app store and an app freezer.
 | Telos Network | Firewall and DNS filter through the VPN service, blocklists, WireGuard, logs (early version) | [Network](./network/) |
 | Telos Store | Obtainium-like app installer and updater, manages the Telos apps | [Store](./store/) |
 | Applications | Freeze, AppOps, per-app Network firewall, ART/dex | [Applications](./apps/) |
-| Telos System | CPU, RAM, Wi-Fi, built-in Shizuku server and pairing | [System](./system/) |
+| Telos System | System telemetry, privacy tools and built-in Shizuku | [System](./system/) |
 | Smart Freeze | Freeze or hide installed apps | [Smart Freeze](./freeze/) |
+| Keyboard | Multilingual Android input method | [Keyboard](./keyboard/) |
+| Backup and recovery | Automatic copies, manual restore and Full Snapshot | [Backup and recovery](./launcher/full-snapshot) |
+| Fit | Android Health Connect and nutrition | [Fit](./fit/) |
+| Akou | Music recognition | [Akou](./akou/) |
+| KeePassTL | KeePass vaults | [KeePassTL](./keepasstl) |
+| Aether | Built-in Nostr client | [Aether](./aether) |
+| Clock | World clock, alarms, timer and stopwatch | [Clock](./clock) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Launcher and apps compared
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privātas pastkastes</string>
+    <string name="privacy_mailboxes_summary">Saglabājiet privātā tīmekļa pasta saīsnes lietotnē Ermis. Tās tiek atvērtas ārpus Telos un netiek sinhronizētas ar lietotnes iesūtni.</string>
+    <string name="privacy_mailboxes_proton_help">Pierakstieties pārlūkā. IMAP izmantošanai datorā nepieciešams Proton Mail Bridge.</string>
+    <string name="privacy_mailboxes_tuta_help">Pierakstieties pārlūkā. Tuta neatbalsta IMAP.</string>
+</resources>

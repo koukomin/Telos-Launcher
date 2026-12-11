@@ -9,7 +9,23 @@ This document records detailed OEM and subsystem troubleshooting invariants, edg
 - Wireless start may reuse the last connect port. Prepare the starter synchronously and check that the copy and chmod succeeded. Detach the actual starter with stdin, stdout, and stderr redirected. The native starter handles stale servers. Retry only before dispatching its shell command, because the new server may already be starting. A TCP-open last port is not enough: handshake it, then fall back to `_adb-tls-connect._tcp` and classic `service.adb.tcp.port` / 5555 AUTH. Do not require the first ADB packet to be STLS (classic adbd sends AUTH). NsdManager resolves one service at a time (queue the rest). Prefer IPv4. TLS handshake failure is not a reason to wipe the saved identity; ask for pairing only when the device no longer trusts the key. Wait up to ~20s for the binder after the starter returns.
 - Wireless debugging is required to *start* Shizuku without root (and again after reboot). It is not required to *keep* the running `shizuku_server`. The Wi-Fi “allow wireless debugging on this network” dialog is Android SystemUI (`WifiDebuggingActivity`); Telos cannot dismiss it. Turning wireless debugging off after a verified start (`shizukuDisableWirelessAfterStart`, default true) stops that prompt. Disable via Shizuku shell when authorized, otherwise the still-open wireless ADB connection. Do not require `ShizukuProcesses.available()` alone or disable before the binder is live. Do not promise a silent always-allow of wireless ADB.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c1ea355e64d0e784012a866db3f21b6e3a79fec31a2f5d9fa6eeaf9cb4c8b023 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4acf458cc7d1ecf9ae1ecb1a1ef8961a73f6db706d54cd7ae618d2874fba3c1b -->
+
+For APK replacement, keep the built-in server on equal or unknown Shizuku source fingerprints. Only the existing server may reload a verified replacement from the same manager package, UID and signing identity. Nudge Binder delivery on package replacement regardless of autostart. Binder API-version integers do not identify the installed server code.
+
+On Android 9+, disable the ART JDWP provider explicitly for the built-in starter and debug UserServices; retain compiler debug metadata. Keep one active mDNS resolve per discovery and wait for cancellation to be acknowledged before starting another. Do not add a Local ADB Proxy to the built-in server.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## 2. Applications Subsystem & App Management (`telos_apps_app`)
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Applications (`telos_apps_app`) owns freeze, AppOps, per-app firewall and ART/dex. Register VirtualAppsApp, Store catalog, `ROUTE_APPS`, Recents alias, `TelosPages`. Rondo Apps icon uses Phone/Files disc + long shadow. Cyber-Tech HUD for profile filters. Work/Private/Clone tabs lock by default (`apps:work` / `apps:private` / `apps:clone`). Copy Personal freeze/AppOps/ART onto other profiles via `ProfilePolicyCopy`. Firewall rules stay in Network (`appId`); `AppDirectory.userIds` lists Work/clone users. `freezeTelosOwned` + `freezeRestoreTelosOwned` (default true) re-freeze packages thawed outside Telos Freeze; only `unfreeze(..., fromUser = true)` drops ownership. `freezeOnRecentsRemoval` is default true: last Recents swipe of a candidate or Telos-owned app freezes it (Shizuku/root).
 - App search matches the launcher-locale label, Greeklish, and the English/non-localized package label regardless of UI language. Rank as-typed exact/prefix/substring hits above Greeklish-only folds (`ResultScore.preferAsTyped`). Cache English aliases on `LauncherApp` at scan time, not per keystroke.
 - Home dock empty slots stay blank (long-press still assigns). Do not draw a faint add/plus glyph on the home dock. Keep the extra gap from dock to a bottom search bar at three-quarters of the previous 16.dp + 8.dp extras, and do not apply the search-bar inset twice on the fill-height clock.
@@ -34,3 +50,9 @@ This document records detailed OEM and subsystem troubleshooting invariants, edg
 
 ## 7. OpenFoodFacts Localized Fallback
 - In `OpenFoodFactsApi.kt`, search queries pass localized parameters (`el.openfoodfacts.org` with `cc=gr`). A dictionary fallback translates Greek food terms to English if localized queries return empty results.
+
+## 8. PR Validation, Selective CI Reruns & Agent Workflow
+- **Selective CI Reruns:** When fixing or re-triggering flaky PR status checks (such as Android emulator boot timeouts or transient runner failures), NEVER commit dummy whitespace changes or force-push unneeded commits if passing checks exist. Doing so cancels all passing checks (`✓`) and restarts the entire 28-job matrix from scratch.
+- **Rerun Failed Jobs:** Use `gh run rerun <run_id> --failed` to rerun ONLY the failed jobs in a workflow run without re-running passed jobs and without clearing green checkmarks.
+- **Path-Filtered Workflows:** If a path-filtered workflow (e.g. `validate-contact-db.yml`) was canceled by concurrency control on an earlier commit, trigger it individually using `gh workflow run <workflow_file> --ref <branch>` or dispatch its rerun directly rather than creating dummy commits.
+

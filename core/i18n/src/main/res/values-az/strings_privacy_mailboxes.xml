@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Məxfi poçt qutuları</string>
+    <string name="privacy_mailboxes_summary">Məxfi veb poçt qısayollarını Ermis-də saxlayın. Onlar Telos xaricində açılır və tətbiqin gələnlər qutusu ilə sinxronlaşmır.</string>
+    <string name="privacy_mailboxes_proton_help">Brauzerdə daxil olun. IMAP üçün kompüterdə Proton Mail Bridge lazımdır.</string>
+    <string name="privacy_mailboxes_tuta_help">Brauzerdə daxil olun. Tuta IMAP-ı dəstəkləmir.</string>
+</resources>

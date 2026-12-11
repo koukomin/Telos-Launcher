@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Bústies privades</string>
+    <string name="privacy_mailboxes_summary">Deseu dreceres de correu web privat a l’Ermis. S’obren fora del Telos i no se sincronitzen amb la safata d’entrada de l’aplicació.</string>
+    <string name="privacy_mailboxes_proton_help">Inicieu sessió al navegador. L’IMAP requereix Proton Mail Bridge en un ordinador.</string>
+    <string name="privacy_mailboxes_tuta_help">Inicieu sessió al navegador. Tuta no admet l’IMAP.</string>
+</resources>

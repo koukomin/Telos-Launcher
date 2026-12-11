@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Postontzi pribatuak</string>
+    <string name="privacy_mailboxes_summary">Gorde web-posta pribaturako lasterbideak Ermisen. Telosetik kanpo irekitzen dira eta ez dira aplikazioko sarrera-ontziarekin sinkronizatzen.</string>
+    <string name="privacy_mailboxes_proton_help">Hasi saioa arakatzailean. IMAP erabiltzeko Proton Mail Bridge behar da ordenagailuan.</string>
+    <string name="privacy_mailboxes_tuta_help">Hasi saioa arakatzailean. Tutak ez du IMAP onartzen.</string>
+</resources>

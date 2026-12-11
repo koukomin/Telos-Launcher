@@ -34,6 +34,7 @@ internal object StremioEpisodeContinuation {
                 data = null
                 putExtra("stremio_auto_continuation", true)
                 removeExtra("stremio_shared_server")
+                removeExtra("stremio_companion_audio")
                 removeExtra(VideoPlayerActivity.EXTRA_SOURCE)
                 removeExtra(VideoPlayerActivity.EXTRA_FILE_IDX)
                 removeExtra(VideoPlayerActivity.EXTRA_URIS)
@@ -51,12 +52,13 @@ internal object StremioEpisodeContinuation {
                 putIntegerArrayListExtra("stremio_next_seasons", ArrayList(seasons.drop(1)))
                 putIntegerArrayListExtra("stremio_next_episodes", ArrayList(episodes.drop(1)))
                 putExtra("stremio_stream_key", stream.streamKey().take(4096))
+                putExtra("stremio_user_agent", stream.userAgent)
                 putStringArrayListExtra("stremio_next_ids", ArrayList(ids.drop(1)))
                 putStringArrayListExtra("stremio_next_titles", ArrayList(titles.drop(1)))
                 putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(title))
             }
             if (stream.kind == StreamItem.Kind.Web) {
-                intent.putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(stream.url!!))
+                intent.putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(stream.playableUrl ?: return@withContext null))
             } else {
                 if (preferences.sharedServer) {
                     try { StremioStreamingServer.settings(preferences.streamingServer) }

@@ -9,11 +9,11 @@ class FitViewModelTest {
     fun startsWithSampleMealsOrActivity() {
         val vm = FitViewModel()
         assertEquals(0, vm.steps.value)
-        assertEquals(1250, vm.waterIntake.value)
+        assertEquals(0, vm.waterIntake.value)
         assertTrue(vm.loggedMeals.value.isEmpty())
-        assertEquals(72, vm.heartRate.value)
-        assertEquals(7.5f, vm.sleepHours.value!!, 0.01f)
-        assertEquals(74.5f, vm.weight.value!!, 0.01f)
+        assertEquals(null, vm.heartRate.value)
+        assertEquals(null, vm.sleepHours.value)
+        assertEquals(null, vm.weight.value)
     }
 
     @Test

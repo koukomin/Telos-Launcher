@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Caselle di posta private</string>
+    <string name="privacy_mailboxes_summary">Salva in Ermis i collegamenti alla webmail privata. Si aprono fuori da Telos e non si sincronizzano con la posta in arrivo dell’app.</string>
+    <string name="privacy_mailboxes_proton_help">Accedi dal browser. Per IMAP serve Proton Mail Bridge su un computer.</string>
+    <string name="privacy_mailboxes_tuta_help">Accedi dal browser. Tuta non supporta IMAP.</string>
+</resources>

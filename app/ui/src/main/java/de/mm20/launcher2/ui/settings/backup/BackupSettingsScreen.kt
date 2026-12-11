@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
 data object BackupSettingsRoute : NavKey
 
 @Composable
-fun BackupSettingsScreen() {
+fun BackupSettingsScreen(header: @Composable () -> Unit = {}) {
 
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -38,6 +38,7 @@ fun BackupSettingsScreen() {
     )
 
     PreferenceScreen(stringResource(I18nR.string.preference_screen_backup)) {
+        item { header() }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.snapshot_title)) {
                 Preference(

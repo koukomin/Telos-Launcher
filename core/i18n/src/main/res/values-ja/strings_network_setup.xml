@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">NextDNS の「セットアップ」からプロファイル ID を、「アカウント」→「API」からキーをコピーします。</string>
+    <string name="nsp_auto_disclosure">自動モードでは複数の公開サーバーを確認してから接続先を選びます。</string>
+</resources>

@@ -128,36 +128,28 @@ v_current = (uintptr_t) v + v_size - sizeof(char *); \
     ARG_PUSH(v, "-Xcompiler-option"); \
     ARG_PUSH(v, "--compiler-filter=speed")
 
-/*
- * A debugger port is another matter, and stays in debug builds: it is a listening socket and
- * a JDWP client on the other end of it, which a release has no business offering.
- */
 #ifdef JAVA_DEBUGGABLE
 #define ARG_PUSH_DEBUG_ONLY(v, arg) ARG_PUSH(v, arg)
-#define ARG_PUSH_JDWP_PARAMS(v) \
-    if (android_get_device_api_level() >= 30) { \
-        ARG_PUSH(v, "-XjdwpProvider:adbconnection"); \
-        ARG_PUSH(v, "-XjdwpOptions:suspend=n,server=y"); \
-    } else if (android_get_device_api_level() >= 28) { \
-        ARG_PUSH(v, "-XjdwpProvider:internal"); \
-        ARG_PUSH(v, "-XjdwpOptions:transport=dt_android_adb,suspend=n,server=y"); \
-    } else { \
-        ARG_PUSH(v, "-agentlib:jdwp=transport=dt_android_adb,suspend=n,server=y"); \
-    }
 #else
-#define ARG_PUSH_JDWP_PARAMS(v)
 #define ARG_PUSH_DEBUG_ONLY(v, arg)
 #endif
 
     char lib_path[PATH_MAX]{0};
     snprintf(lib_path, PATH_MAX, "%s/lib/%s", dirname(dex_path), ABI);
 
+    // Keep Android's library paths, but prevent a caller's preload from leaking into ART.
+    unsetenv("LD_PRELOAD");
+
     ARG(argv)
     ARG_PUSH(argv, "/system/bin/app_process")
     ARG_PUSH_FMT(argv, "-Djava.class.path=%s", dex_path)
     ARG_PUSH_FMT(argv, "-Dshizuku.library.path=%s", lib_path)
     ARG_PUSH_DEBUGGABLE_PARAMS(argv)
-    ARG_PUSH_JDWP_PARAMS(argv)
+    // Android 17 can abort while loading ART's debugger client. Keep compiler debug
+    // metadata without exposing a debugger endpoint. The option arrived in Android 9.
+    if (android_get_device_api_level() >= 28) {
+        ARG_PUSH(argv, "-XjdwpProvider:none")
+    }
     ARG_PUSH(argv, "/system/bin")
     ARG_PUSH_FMT(argv, "--nice-name=%s", process_name)
     ARG_PUSH(argv, main_class)

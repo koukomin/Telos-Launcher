@@ -13,5 +13,7 @@ interface ContactDirectoryRepository {
     suspend fun moveContactToAccount(contactId: Long, accountName: String?, accountType: String?): Boolean
     suspend fun mergeContactGroup(group: List<DialerContact>): Boolean
     suspend fun mergeAllDuplicateGroups(): Int
+    /** Preflight recovery of a single provider export before a local contact can be deleted. */
+    fun canRestoreVcf(content: String): Boolean = false
     suspend fun importVcf(content: String): Int
 }

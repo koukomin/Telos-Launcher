@@ -96,6 +96,9 @@ internal fun DeleteContactDialog(
     val repo: de.mm20.launcher2.comms.repository.ContactDirectoryRepository = org.koin.compose.koinInject()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val localTrash = de.mm20.launcher2.ui.locals.LocalBackStack.current.firstOrNull() ==
+        de.mm20.launcher2.ui.contacts.TelosContactsRoute &&
+        contact.accounts.isNotEmpty() && contact.accounts.all { it.name == null && it.type == null }
     val deleting = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     fun failed() {
         android.widget.Toast.makeText(context, de.mm20.launcher2.i18n.R.string.au_phonea_action_failed,
@@ -104,7 +107,10 @@ internal fun DeleteContactDialog(
     fun delete() {
         deleting.value = true
         scope.launch {
-            val deleted = try { repo.deleteContact(contact.id) }
+            val deleted = try {
+                if (localTrash) de.mm20.launcher2.ui.contacts.ContactTrash.move(context, contact, repo)
+                else repo.deleteContact(contact.id)
+            }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) { false }
             deleting.value = false
@@ -119,8 +125,16 @@ internal fun DeleteContactDialog(
     }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { if (!deleting.value) onDismiss() },
-        title = { TelosCyberHeading {  androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(de.mm20.launcher2.i18n.R.string.hc_delete))  } },
-        text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(de.mm20.launcher2.i18n.R.string.contacts_delete_confirm, contact.displayName)) },
+        title = { TelosCyberHeading {
+            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(
+                if (localTrash) de.mm20.launcher2.i18n.R.string.telos_trash_move else de.mm20.launcher2.i18n.R.string.hc_delete,
+            ))
+        } },
+        text = {
+            androidx.compose.material3.Text(if (localTrash) contact.displayName else androidx.compose.ui.res.stringResource(
+                de.mm20.launcher2.i18n.R.string.contacts_delete_confirm, contact.displayName,
+            ))
+        },
         confirmButton = {
             androidx.compose.material3.TextButton(enabled = !deleting.value, onClick = {
                 if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.WRITE_CONTACTS) ==

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">プライベートメールボックス</string>
+    <string name="privacy_mailboxes_summary">プライベートなウェブメールへのショートカットを Ermis に保存できます。Telos の外で開き、アプリの受信トレイには同期されません。</string>
+    <string name="privacy_mailboxes_proton_help">ブラウザーでログインしてください。IMAP を使うにはパソコンに Proton Mail Bridge が必要です。</string>
+    <string name="privacy_mailboxes_tuta_help">ブラウザーでログインしてください。Tuta は IMAP に対応していません。</string>
+</resources>

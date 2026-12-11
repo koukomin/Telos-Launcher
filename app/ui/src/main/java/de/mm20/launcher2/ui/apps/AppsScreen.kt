@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +50,7 @@ import de.mm20.launcher2.ui.component.rememberPersistentUiState
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen
 import de.mm20.launcher2.ui.settings.freeze.FreezeDashboardScreen
+import de.mm20.launcher2.ui.settings.freeze.FreezeSettingsRoute
 import de.mm20.launcher2.ui.system.SystemAppDetailsRoute
 import de.mm20.launcher2.ui.system.SystemAppsTab
 import dev.izumi.appopsnext.EmbeddedAppOpsScreen
@@ -117,6 +119,13 @@ fun AppsScreen() {
                                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                             }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(I18nR.string.preference_screen_freeze)) },
+                                    onClick = {
+                                        menu = false
+                                        backStack.add(FreezeSettingsRoute)
+                                    },
+                                )
                                 VirtualAppLockPreference(appId = "apps")
                                 VirtualAppTabLockPreference(tabId = "apps:work", title = stringResource(I18nR.string.apps_profile_work))
                                 VirtualAppTabLockPreference(tabId = "apps:private", title = stringResource(I18nR.string.apps_profile_private))

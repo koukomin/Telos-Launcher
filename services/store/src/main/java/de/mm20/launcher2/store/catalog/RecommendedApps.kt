@@ -44,6 +44,12 @@ object RecommendedApps {
         RecommendedApp("Shizuku", RecommendedCategory.Tools, AppSource.GitHub("RikkaApps", "Shizuku"), "moe.shizuku.privileged.api"),
         RecommendedApp("Shizuku Next", RecommendedCategory.Tools, AppSource.GitHub("rushiranpise", "Shizuku-Next")),
         RecommendedApp("Morphe Manager", RecommendedCategory.Tools, AppSource.GitHub("MorpheApp", "morphe-manager")),
+        RecommendedApp(
+            "microG Services (official)", RecommendedCategory.Tools,
+            // Select upstream's standard build, excluding Companion, Huawei and development variants.
+            AppSource.GitHub("microg", "GmsCore", assetNameRegex = """^com[.]google[.]android[.]gms-[0-9]+[.]apk$"""),
+            "com.google.android.gms",
+        ),
         RecommendedApp("Morphe microG", RecommendedCategory.Tools, AppSource.GitHub("MorpheApp", "MicroG-RE", assetNameRegex = "^microg-[0-9.]+\\.apk$")),
         RecommendedApp("SD Maid SE", RecommendedCategory.Tools, AppSource.GitHub("d4rken-org", "sdmaid-se"), "eu.darken.sdmse"),
 

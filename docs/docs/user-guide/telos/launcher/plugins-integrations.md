@@ -68,7 +68,15 @@ that is not on it gets a `SecurityException`. Disabling a plugin in Telos stops 
 - **Widget plugins** supply rows of title, subtitle and optional value. Telos draws them with its own
   widget design and refreshes them every few minutes while visible. Add one through **Add widget**.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8e78dd86c8ba235042c90689b122cbc1e90caca162764ff73707495e25d005ff -->
+
 ## Weather
+
+Telos Weather shows forecast data from the selected provider. If a measurement is missing, Telos omits it. The app does not estimate minute-by-minute rain, air quality or astronomy from hourly forecasts.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Settings > Integrations > Weather.
 

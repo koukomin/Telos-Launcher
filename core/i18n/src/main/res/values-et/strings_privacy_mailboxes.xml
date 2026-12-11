@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privaatsed postkastid</string>
+    <string name="privacy_mailboxes_summary">Salvesta Ermisses privaatse veebimeili otseteed. Need avanevad väljaspool Telost ja neid ei sünkroonita rakenduse postkastiga.</string>
+    <string name="privacy_mailboxes_proton_help">Logi brauseris sisse. IMAP nõuab arvutis Proton Mail Bridge’i.</string>
+    <string name="privacy_mailboxes_tuta_help">Logi brauseris sisse. Tuta ei toeta IMAP-i.</string>
+</resources>

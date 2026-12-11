@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">الألعاب</string>
+    <string name="mini_game_score">النقاط: %1$d</string>
+    <string name="mini_game_best">الأفضل: %1$d</string>
+    <string name="mini_game_game_over">انتهت اللعبة</string>
+    <string name="mini_game_level">المستوى</string>
+    <string name="mini_game_lines">الصفوف</string>
+    <string name="mini_game_lives">المحاولات</string>
+    <string name="mini_game_flags">الأعلام</string>
+    <string name="mini_game_flappy_tap_to_start">اضغط للطيران</string>
+    <string name="mini_game_snake_swipe_to_start">اسحب للبدء</string>
+    <string name="mini_game_dino_tap_to_start">اضغط للقفز</string>
+    <string name="mini_game_blocks_tap_to_start">اضغط للتدوير؛ اسحب للتحريك أو الإسقاط</string>
+    <string name="mini_game_bricks_tap_to_start">اسحب للتصويب؛ اضغط للإطلاق</string>
+</resources>

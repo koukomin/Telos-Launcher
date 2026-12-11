@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privata brevlådor</string>
+    <string name="privacy_mailboxes_summary">Spara genvägar till privat webbmejl i Ermis. De öppnas utanför Telos och synkroniseras inte med appens inkorg.</string>
+    <string name="privacy_mailboxes_proton_help">Logga in i webbläsaren. IMAP kräver Proton Mail Bridge på en dator.</string>
+    <string name="privacy_mailboxes_tuta_help">Logga in i webbläsaren. Tuta stöder inte IMAP.</string>
+</resources>

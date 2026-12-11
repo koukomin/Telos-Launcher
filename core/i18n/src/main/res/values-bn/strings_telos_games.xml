@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">গেম</string>
+    <string name="mini_game_score">স্কোর: %1$d</string>
+    <string name="mini_game_best">সেরা: %1$d</string>
+    <string name="mini_game_game_over">খেলা শেষ</string>
+    <string name="mini_game_level">স্তর</string>
+    <string name="mini_game_lines">সারি</string>
+    <string name="mini_game_lives">জীবন</string>
+    <string name="mini_game_flags">পতাকা</string>
+    <string name="mini_game_flappy_tap_to_start">উড়তে ট্যাপ করুন</string>
+    <string name="mini_game_snake_swipe_to_start">শুরু করতে সোয়াইপ করুন</string>
+    <string name="mini_game_dino_tap_to_start">লাফাতে ট্যাপ করুন</string>
+    <string name="mini_game_blocks_tap_to_start">ঘোরাতে ট্যাপ করুন; সরাতে বা ফেলতে সোয়াইপ করুন</string>
+    <string name="mini_game_bricks_tap_to_start">লক্ষ্য করতে টানুন; ছুড়তে ট্যাপ করুন</string>
+</resources>

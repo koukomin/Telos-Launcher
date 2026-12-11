@@ -7,11 +7,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-enum class KeyboardLanguage {
-    Greek,
-    English,
-}
-
 enum class KeyboardMode {
     Letters,
     Numbers,
@@ -44,6 +39,7 @@ object TelosKeyboardState {
         get() = isIncognitoMode || privateEditor
 
     var currentLanguage by mutableStateOf(KeyboardLanguage.Greek)
+    var alphabetExtras by mutableStateOf(false)
     var keyboardMode by mutableStateOf(KeyboardMode.Letters)
     var isShifted by mutableStateOf(false)
     var isCapsLock by mutableStateOf(false)

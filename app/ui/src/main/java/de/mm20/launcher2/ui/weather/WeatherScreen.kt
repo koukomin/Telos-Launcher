@@ -3,9 +3,7 @@ package de.mm20.launcher2.ui.weather
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,14 +18,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,8 +37,6 @@ import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.VirtualAppWindow
-import de.mm20.launcher2.ui.component.telosAmbientGlow
-import de.mm20.launcher2.ui.component.telosScanlines
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.weather.AnimatedWeatherIcon
 import de.mm20.launcher2.ui.component.weather.WeatherIcon as UIWeatherIcon
@@ -104,7 +97,8 @@ fun WeatherScreen() {
         VirtualAppWindow {
 
         val currentForecast = forecasts.firstOrNull()
-        val locationName = location?.name ?: currentForecast?.location ?: "Athens"
+        val locationName = location?.name ?: currentForecast?.location
+        val title = locationName ?: stringResource(I18nR.string.widget_name_weather)
 
         Box(Modifier.fillMaxSize()) {
         de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
@@ -125,8 +119,7 @@ fun WeatherScreen() {
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     title = {
                         TelosCyberAppBarTitle(
-                            title = locationName,
-                            status = stringResource(I18nR.string.weather_radar_sweep),
+                            title = title,
                             statusColor = TelosCyber.NeonCyan,
                             modifier = Modifier.clickable { showLocationSearch = true },
                         )
@@ -134,16 +127,16 @@ fun WeatherScreen() {
                     navigationIcon = {
                         if (backStack.size > 1) {
                             IconButton(onClick = { backStack.removeLastOrNull() }) {
-                                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = "Back")
+                                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
                             }
                         }
                     },
                     actions = {
                         IconButton(onClick = { showLocationSearch = true }) {
-                            Icon(painterResource(BaseR.drawable.search_24px), contentDescription = "Search Location")
+                            Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.hc_search))
                         }
                         IconButton(onClick = { vm.refresh(context) }) {
-                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Refresh")
+                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
                         }
                         IconButton(onClick = { showFontDialog = true }) {
                             Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
@@ -170,34 +163,12 @@ fun WeatherScreen() {
                     onAddLocation = { showLocationSearch = true }
                 )
 
-                // Cyber Radar HUD Banner
-                CyberWeatherRadarHUD(currentForecast)
-
-                // Next 60-Minute Precipitation Minute-by-Minute Chart
-                WeatherNextHourRainCard(currentForecast)
-
-                // Today Weather Hero Card
-                TodayHeroCard(currentForecast, forecasts, locationName, unitSystem)
-
-                // Details Grid (6-Tile Today Weather Metrics)
-                if (currentForecast != null) {
-                    WeatherMetricsGrid(currentForecast, unitSystem)
+                if (currentForecast == null) {
+                    Text(stringResource(I18nR.string.weather_no_data))
+                } else {
+                    TodayHeroCard(currentForecast, forecasts, title, unitSystem)
+                    WeatherMetricsGrid(currentForecast)
                 }
-
-                // Smart Outfit & Activity Recommendations Index
-                WeatherActivityIndexCard(currentForecast)
-
-                // Barometric Pressure Trend & Migraine Sensitivity
-                WeatherPressureTrendCard(currentForecast)
-
-                // Beaufort Wind Scale & Compass Direction
-                WeatherWindBeaufortCard(currentForecast)
-
-                // Air Quality Index (AQI) & Pollen Card
-                WeatherAQICard(currentForecast)
-
-                // Sun & Moon Astronomy Card
-                WeatherAstronomyCard(currentForecast)
 
                 // Relaxing Weather Ambient Soundscapes
                 WeatherSoundscapeCard()
@@ -220,7 +191,7 @@ fun WeatherScreen() {
 
 @Composable
 private fun WeatherLocationFavoritesRow(
-    currentLocationName: String,
+    currentLocationName: String?,
     savedLocations: List<WeatherSavedLocation>,
     onSelectLocation: (WeatherSavedLocation) -> Unit,
     onAddLocation: () -> Unit
@@ -265,319 +236,6 @@ private fun WeatherLocationFavoritesRow(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text("+", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
-        }
-    }
-}
-
-@Composable
-private fun WeatherNextHourRainCard(forecast: Forecast?) {
-    val precipProb = forecast?.precipProbability ?: 89
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TelosDotMatrixText(
-                    text = stringResource(I18nR.string.weather_section_next_hour),
-                    fontSize = 11.sp,
-                    color = TelosCyber.NeonCyan,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Text(
-                    text = if (precipProb > 50) stringResource(I18nR.string.weather_rain_expected_min, 12) else stringResource(I18nR.string.weather_no_rain_next_hour),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (precipProb > 50) TelosCyber.NeonCyan else Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Minute-by-minute bar simulation
-            Row(
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                for (min in 0..59) {
-                    val heightRatio = if (min in 12..38) (0.3f + (min % 5) * 0.12f) else 0.05f
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(heightRatio)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(if (heightRatio > 0.1f) TelosCyber.NeonCyan else MaterialTheme.colorScheme.surfaceContainerHigh)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Now", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("15m", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("30m", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("45m", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("60m", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
-@Composable
-private fun WeatherActivityIndexCard(forecast: Forecast?) {
-    val tempC = forecast?.temperature?.let { it - 273.15 } ?: 18.0
-    val precipProb = forecast?.precipProbability ?: 20
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonGreen, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            TelosDotMatrixText(
-                text = stringResource(I18nR.string.weather_section_lifestyle),
-                fontSize = 11.sp,
-                color = TelosCyber.NeonGreen,
-            )
-            Spacer(Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ActivityTile(
-                    title = stringResource(I18nR.string.weather_lifestyle_outfit),
-                    advice = if (tempC < 15.0) stringResource(I18nR.string.weather_outfit_warm) else stringResource(I18nR.string.weather_outfit_light),
-                    modifier = Modifier.weight(1f)
-                )
-                ActivityTile(
-                    title = stringResource(I18nR.string.weather_lifestyle_sports),
-                    advice = if (precipProb > 50) stringResource(I18nR.string.weather_sports_fair) else stringResource(I18nR.string.weather_sports_ideal),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ActivityTile(
-                    title = stringResource(I18nR.string.weather_lifestyle_car_wash),
-                    advice = if (precipProb > 40) stringResource(I18nR.string.weather_car_wash_not_advised) else stringResource(I18nR.string.weather_car_wash_recommended),
-                    modifier = Modifier.weight(1f)
-                )
-                ActivityTile(
-                    title = stringResource(I18nR.string.weather_lifestyle_drying),
-                    advice = if (precipProb > 30) stringResource(I18nR.string.weather_drying_indoors) else stringResource(I18nR.string.weather_drying_fast),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActivityTile(title: String, advice: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(10.dp)
-    ) {
-        Text(title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TelosCyber.NeonGreen, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(4.dp))
-        Text(advice, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-private fun WeatherPressureTrendCard(forecast: Forecast?) {
-    val pressure = forecast?.pressure?.roundToInt() ?: 1013
-    val trend = "Falling 📉"
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TelosDotMatrixText("BAROMETRIC PRESSURE & MIGRAINE RISK", fontSize = 11.sp, color = TelosCyber.NeonMagenta)
-                Text(trend, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TelosCyber.NeonMagenta)
-            }
-
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Current Pressure: $pressure hPa. Pressure is dropping - individuals sensitive to barometric pressure shifts may experience mild headaches.",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 16.sp
-            )
-        }
-    }
-}
-
-@Composable
-private fun WeatherWindBeaufortCard(forecast: Forecast?) {
-    val windMs = forecast?.windSpeed ?: 8.0
-    val windKmh = (windMs * 3.6).roundToInt()
-    val bft = when {
-        windKmh < 2 -> 0
-        windKmh < 6 -> 1
-        windKmh < 12 -> 2
-        windKmh < 20 -> 3
-        windKmh < 29 -> 4
-        windKmh < 39 -> 5
-        windKmh < 50 -> 6
-        else -> 7
-    }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            TelosDotMatrixText("BEAUFORT WIND SCALE & DIRECTION", fontSize = 11.sp, color = TelosCyber.NeonCyan)
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text("$windKmh km/h ($bft Beaufort)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Direction: NE (45°) - Moderate Breeze", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-
-                Text("🧭 NE", fontSize = 28.sp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun WeatherAQICard(forecast: Forecast?) {
-    val aqi = 38
-    val aqiStatus = "Good"
-    val aqiColor = Color(0xFF00E676)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonGreen, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TelosDotMatrixText("AIR QUALITY INDEX (AQI)", fontSize = 11.sp, color = TelosCyber.NeonGreen)
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = aqiColor.copy(alpha = 0.2f)
-                ) {
-                    Text(
-                        text = "$aqi - $aqiStatus",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = aqiColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AQIMetricItem("PM2.5", "8.2 µg/m³", Modifier.weight(1f))
-                AQIMetricItem("PM10", "18.4 µg/m³", Modifier.weight(1f))
-                AQIMetricItem("O3", "42.0 µg/m³", Modifier.weight(1f))
-                AQIMetricItem("NO2", "12.1 µg/m³", Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun AQIMetricItem(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TelosCyber.NeonGreen)
-        Spacer(Modifier.height(2.dp))
-        Text(value, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun WeatherAstronomyCard(forecast: Forecast?) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            TelosDotMatrixText("ASTRONOMY & MOON PHASES", fontSize = 11.sp, color = TelosCyber.NeonCyan)
-            Spacer(Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text("Sunrise", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("07:18", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Sunset", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("17:12", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                }
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("🌔", fontSize = 38.sp)
-                    Spacer(Modifier.height(4.dp))
-                    Text("Waxing Gibbous", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = TelosCyber.NeonCyan)
-                    Text("84% Illumination", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
             }
         }
     }
@@ -700,39 +358,41 @@ private fun SoundscapeChip(
 
 @Composable
 private fun TodayHeroCard(
-    forecast: Forecast?,
+    forecast: Forecast,
     allForecasts: List<Forecast>,
     locationName: String,
     unitSystem: MeasurementSystem
 ) {
     val isImperial = unitSystem == MeasurementSystem.UnitedStates
-    val tempC = forecast?.temperature?.let { it - 273.15 } ?: 19.0
+    val tempC = forecast.temperature - 273.15
     val tempStr = formatTemp(tempC, isImperial)
 
     val todayForecasts = allForecasts.take(24)
-    val minC = todayForecasts.minOfOrNull { it.temperature - 273.15 } ?: 12.0
-    val maxC = todayForecasts.maxOfOrNull { it.temperature - 273.15 } ?: 18.0
+    val minC = todayForecasts.minOfOrNull { it.temperature - 273.15 } ?: tempC
+    val maxC = todayForecasts.maxOfOrNull { it.temperature - 273.15 } ?: tempC
     val minMaxStr = "${formatTemp(maxC, isImperial)} / ${formatTemp(minC, isImperial)}"
 
-    val icon = forecast?.toUIWeatherIcon() ?: UIWeatherIcon.PartlyCloudy
-    val conditionText = forecast?.condition ?: stringResource(I18nR.string.weather_condition_partlycloudy)
+    val icon = forecast.toUIWeatherIcon()
+    val conditionText = forecast.condition
 
     val dateFormat = remember { DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()) }
     val dateStr = try {
-        Instant.ofEpochMilli(forecast?.timestamp ?: System.currentTimeMillis())
+        Instant.ofEpochMilli(forecast.timestamp)
             .atZone(ZoneId.systemDefault())
             .format(dateFormat)
             .uppercase(Locale.getDefault())
     } catch (e: Exception) {
-        "TODAY"
+        "—"
     }
 
-    val windMs = forecast?.windSpeed ?: 3.0
-    val windStr = if (isImperial) "${(windMs * 2.23694).roundToInt()} mph" else "${(windMs * 3.6).roundToInt()} km/h"
-    val precipProb = forecast?.precipProbability ?: 89
-    val precipAmount = forecast?.precipitation ?: 1.52
-
-    val summaryText = "$conditionText. ${stringResource(I18nR.string.weather_metric_wind)} $windStr. ${stringResource(I18nR.string.weather_forecast_precipitation)} $precipProb%, ${String.format(Locale.getDefault(), "%.2f", precipAmount)} mm."
+    val windLabel = stringResource(I18nR.string.weather_metric_wind)
+    val precipitationLabel = stringResource(I18nR.string.weather_forecast_precipitation)
+    val summaryText = listOfNotNull(
+        conditionText,
+        forecast.windSpeed?.let { "$windLabel: ${formatWind(it, isImperial)}" },
+        forecast.precipProbability?.let { "$precipitationLabel: $it%" },
+        forecast.precipitation?.let { String.format(Locale.getDefault(), "%.2f mm", it) }
+    ).joinToString(" · ")
 
     Card(
         modifier = Modifier
@@ -828,72 +488,17 @@ private fun TodayHeroCard(
 @Composable
 private fun WeatherMetricsGrid(
     forecast: Forecast,
-    unitSystem: MeasurementSystem
 ) {
-    val isImperial = unitSystem == MeasurementSystem.UnitedStates
-    val tempC = forecast.temperature - 273.15
-    val feelsC = forecast.temperature - 273.15
-    val feelsStr = formatTemp(feelsC, isImperial)
-    val humidity = forecast.humidity?.roundToInt() ?: 70
-    val uv = forecast.uvIndex?.roundToInt() ?: 2
-    val visibilityKm = 14
-    val dewPointC = (tempC - 4.0)
-    val dewPointStr = formatTemp(dewPointC, isImperial)
-    val pressure = forecast.pressure?.roundToInt() ?: 1013
-
+    val metrics = listOfNotNull(
+        forecast.humidity?.let { Triple(I18nR.string.weather_metric_humidity_rel, "${it.roundToInt()}%", BaseR.drawable.humidity_percentage_20px) },
+        forecast.uvIndex?.let { Triple(I18nR.string.weather_metric_uv, it.roundToInt().toString(), BaseR.drawable.light_mode_24px) },
+        forecast.pressure?.let { Triple(I18nR.string.weather_metric_pressure, "${it.roundToInt()} hPa", BaseR.drawable.speed_24px) },
+    )
+    if (metrics.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TelosDotMatrixText(
-            stringResource(I18nR.string.weather_section_details),
-            fontSize = 11.sp,
-            color = TelosCyber.NeonCyan
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            MetricTile(
-                title = stringResource(I18nR.string.weather_metric_feels_like),
-                value = feelsStr,
-                iconRes = BaseR.drawable.air_24px,
-                modifier = Modifier.weight(1f)
-            )
-            MetricTile(
-                title = stringResource(I18nR.string.weather_metric_humidity_rel),
-                value = "$humidity%",
-                iconRes = BaseR.drawable.humidity_percentage_20px,
-                modifier = Modifier.weight(1f)
-            )
-            MetricTile(
-                title = stringResource(I18nR.string.weather_metric_uv),
-                value = "$uv",
-                iconRes = BaseR.drawable.light_mode_24px,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            MetricTile(
-                title = stringResource(I18nR.string.weather_metric_visibility),
-                value = "$visibilityKm km",
-                iconRes = BaseR.drawable.visibility_24px,
-                modifier = Modifier.weight(1f)
-            )
-            MetricTile(
-                title = stringResource(I18nR.string.weather_metric_humidity),
-                value = dewPointStr,
-                iconRes = BaseR.drawable.humidity_percentage_20px,
-                modifier = Modifier.weight(1f)
-            )
-            MetricTile(
-                title = stringResource(I18nR.string.weather_metric_pressure),
-                value = "$pressure hPa",
-                iconRes = BaseR.drawable.speed_24px,
-                modifier = Modifier.weight(1f)
-            )
+        Text(stringResource(I18nR.string.weather_section_details))
+        metrics.forEach { (label, value, icon) ->
+            MetricTile(stringResource(label), value, icon, Modifier.fillMaxWidth())
         }
     }
 }
@@ -970,12 +575,11 @@ private fun HourlyForecastCard(
                     val hourText = try {
                         Instant.ofEpochMilli(item.timestamp).atZone(ZoneId.systemDefault()).format(timeFormat)
                     } catch (e: Exception) {
-                        "12:00"
+                        "—"
                     }
                     val itemC = item.temperature - 273.15
                     val precip = item.precipProbability ?: 0
-                    val windSpeedMs = item.windSpeed ?: 1.0
-                    val windStr = if (isImperial) "${(windSpeedMs * 2.23694).roundToInt()} mph" else "${(windSpeedMs * 3.6).roundToInt()} km/h"
+                    val windStr = item.windSpeed?.let { formatWind(it, isImperial) } ?: "—"
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1130,107 +734,14 @@ private fun dayToUIWeatherIcon(icon: Int): UIWeatherIcon = when (icon) {
     else -> UIWeatherIcon.PartlyCloudy
 }
 
+private fun formatWind(metersPerSecond: Double, imperial: Boolean): String =
+    if (imperial) "${(metersPerSecond * 2.23694).roundToInt()} mph"
+    else "${(metersPerSecond * 3.6).roundToInt()} km/h"
+
 private fun formatTemp(celsius: Double, imperial: Boolean): String {
     return if (imperial) {
         "${((celsius * 9 / 5) + 32).roundToInt()}°"
     } else {
         "${celsius.roundToInt()}°"
-    }
-}
-
-@Composable
-private fun CyberWeatherRadarHUD(
-    forecast: Forecast? = null,
-    modifier: Modifier = Modifier
-) {
-    val cyan = Color(0xFF00F2FE)
-    val pink = Color(0xFFFF007F)
-
-    val transition = rememberInfiniteTransition(label = "radar")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "angle"
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .telosAmbientGlow(glowColor = cyan, borderRadius = 20.dp, glowRadius = 10.dp, alpha = 0.25f)
-            .telosScanlines(scanlineColor = cyan, lineSpacing = 4.dp, alpha = 0.06f)
-            .border(1.2.dp, cyan.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TelosDotMatrixText(stringResource(I18nR.string.weather_radar_title), fontSize = 11.sp, color = TelosCyber.NeonCyan)
-            TelosDotMatrixText(stringResource(I18nR.string.weather_radar_sweep), fontSize = 9.sp, color = TelosCyber.NeonMagenta)
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            // Radar Animation
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(100.dp)) {
-                Canvas(modifier = Modifier.size(100.dp)) {
-                    val center = Offset(size.width / 2, size.height / 2)
-                    val radius = size.minDimension / 2 - 4.dp.toPx()
-
-                    drawCircle(color = cyan.copy(alpha = 0.18f), radius = radius, center = center, style = Stroke(width = 1.5.dp.toPx()))
-                    drawCircle(color = cyan.copy(alpha = 0.18f), radius = radius * 0.66f, center = center, style = Stroke(width = 1.dp.toPx()))
-                    drawCircle(color = cyan.copy(alpha = 0.18f), radius = radius * 0.33f, center = center, style = Stroke(width = 1.dp.toPx()))
-
-                    drawLine(color = cyan.copy(alpha = 0.22f), start = Offset(center.x, 0f), end = Offset(center.x, size.height), strokeWidth = 1.dp.toPx())
-                    drawLine(color = cyan.copy(alpha = 0.22f), start = Offset(0f, center.y), end = Offset(size.width, center.y), strokeWidth = 1.dp.toPx())
-
-                    val rad = Math.toRadians((angle - 90).toDouble())
-                    val endX = center.x + radius * Math.cos(rad).toFloat()
-                    val endY = center.y + radius * Math.sin(rad).toFloat()
-                    drawLine(color = cyan, start = center, end = Offset(endX, endY), strokeWidth = 2.dp.toPx())
-                }
-            }
-
-            // Real-time Telemetry Metrics
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                val humVal = ((forecast?.humidity ?: 70.0) / 100.0).toFloat()
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(I18nR.string.weather_forecast_humidity) + ":", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = cyan)
-                    Text("${(humVal * 100).toInt()}%", fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = Color.White)
-                }
-                de.mm20.launcher2.ui.component.TelosWaveProgress(
-                    progress = humVal,
-                    color = cyan,
-                    waveAmplitude = 2.5.dp,
-                    modifier = Modifier.fillMaxWidth().height(10.dp)
-                )
-
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(I18nR.string.weather_forecast_wind) + ":", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = pink)
-                    Text("${forecast?.windSpeed?.roundToInt() ?: 12} km/h", fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = Color.White)
-                }
-
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(I18nR.string.weather_metric_pressure) + ":", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFA855F7))
-                    Text("${forecast?.pressure?.roundToInt() ?: 1013} hPa", fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = Color.White)
-                }
-            }
-        }
     }
 }

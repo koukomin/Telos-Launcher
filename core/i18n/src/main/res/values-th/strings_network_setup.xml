@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">ใน NextDNS ให้คัดลอก ID โปรไฟล์จากการตั้งค่าและคีย์จากบัญชี → API</string>
+    <string name="nsp_auto_disclosure">โหมดอัตโนมัติจะตรวจสอบเซิร์ฟเวอร์สาธารณะหลายแห่งก่อนเลือกหนึ่งแห่ง</string>
+</resources>

@@ -1557,7 +1557,7 @@ data class CommsGroup(
     val hwuiRenderer: String = "default",
     val hwuiRestoreOnBoot: Boolean = true,
     val hwuiShowRestartNotice: Boolean = true,
-    /** Allow Vulkan/OpenGL tap-switch on the System home widget. */
+    /** Legacy widget control retained for compatibility with older launcher backups. */
     val hwuiWidgetSwitch: Boolean = false,
 )
 

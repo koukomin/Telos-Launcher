@@ -1017,7 +1017,7 @@ private fun TelosMediaErrorBoundary(spaceName: String, content: @Composable () -
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("⚠️ $spaceName encountered a temporary issue", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (errorMessage.isNotBlank()) Text(errorMessage, style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = { hasError = false }) { Text("Retry") }
+                OutlinedButton(onClick = { hasError = false }) { Text(stringResource(I18nR.string.hc_retry)) }
             }
         }
     } else {

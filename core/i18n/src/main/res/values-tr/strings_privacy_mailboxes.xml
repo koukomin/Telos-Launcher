@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Özel posta kutuları</string>
+    <string name="privacy_mailboxes_summary">Özel web postası kısayollarını Ermis’e kaydedin. Telos dışında açılırlar ve uygulamanın gelen kutusuyla eşitlenmezler.</string>
+    <string name="privacy_mailboxes_proton_help">Tarayıcıda oturum açın. IMAP için bilgisayarda Proton Mail Bridge gerekir.</string>
+    <string name="privacy_mailboxes_tuta_help">Tarayıcıda oturum açın. Tuta, IMAP’i desteklemez.</string>
+</resources>

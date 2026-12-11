@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Boîtes mail privées</string>
+    <string name="privacy_mailboxes_summary">Enregistrez des raccourcis de webmail privé dans Ermis. Ils s’ouvrent hors de Telos et ne se synchronisent pas avec la boîte de réception de l’application.</string>
+    <string name="privacy_mailboxes_proton_help">Connectez-vous dans votre navigateur. IMAP nécessite Proton Mail Bridge sur un ordinateur.</string>
+    <string name="privacy_mailboxes_tuta_help">Connectez-vous dans votre navigateur. Tuta ne prend pas en charge IMAP.</string>
+</resources>

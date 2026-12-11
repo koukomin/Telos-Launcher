@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Ігри</string>
+    <string name="mini_game_score">Очки: %1$d</string>
+    <string name="mini_game_best">Рекорд: %1$d</string>
+    <string name="mini_game_game_over">Гру завершено</string>
+    <string name="mini_game_level">Рівень</string>
+    <string name="mini_game_lines">Рядки</string>
+    <string name="mini_game_lives">Життя</string>
+    <string name="mini_game_flags">Прапорці</string>
+    <string name="mini_game_flappy_tap_to_start">Торкніться, щоб злетіти</string>
+    <string name="mini_game_snake_swipe_to_start">Проведіть, щоб почати</string>
+    <string name="mini_game_dino_tap_to_start">Торкніться, щоб стрибнути</string>
+    <string name="mini_game_blocks_tap_to_start">Торкніться для обертання; проведіть для руху або скидання</string>
+    <string name="mini_game_bricks_tap_to_start">Перетягніть, щоб прицілитися; торкніться, щоб запустити</string>
+</resources>

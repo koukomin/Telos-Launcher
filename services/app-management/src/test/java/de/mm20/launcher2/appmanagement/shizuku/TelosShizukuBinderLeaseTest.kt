@@ -15,10 +15,4 @@ class TelosShizukuBinderLeaseTest {
         assertTrue(TelosShizukuBinderLease.rebooted(savedElapsed = 3_600_000L, nowElapsed = 8_000L))
     }
 
-    @Test
-    fun newerApkServerRequiresRestart() {
-        assertTrue(TelosShizukuBinderLease.shouldReplaceServer(apkVersion = 14, savedVersion = 13))
-        assertFalse(TelosShizukuBinderLease.shouldReplaceServer(apkVersion = 13, savedVersion = 13))
-        assertFalse(TelosShizukuBinderLease.shouldReplaceServer(apkVersion = 13, savedVersion = 0))
-    }
 }

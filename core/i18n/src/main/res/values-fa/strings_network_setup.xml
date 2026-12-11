@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">در NextDNS، شناسهٔ نمایه را از راه‌اندازی و کلید را از حساب ← API کپی کنید.</string>
+    <string name="nsp_auto_disclosure">حالت خودکار چند سرور عمومی را پیش از انتخاب بررسی می‌کند.</string>
+</resources>

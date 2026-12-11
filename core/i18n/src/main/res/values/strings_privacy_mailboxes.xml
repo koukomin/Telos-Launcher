@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privacy Mailboxes</string>
+    <string name="privacy_mailboxes_summary">Save private webmail shortcuts in Ermis. They open outside Telos and do not sync to the native inbox.</string>
+    <string name="privacy_mailboxes_proton_help">Sign in in your browser. IMAP requires Proton Mail Bridge on a computer.</string>
+    <string name="privacy_mailboxes_tuta_help">Sign in in your browser. Tuta does not support IMAP.</string>
+</resources>

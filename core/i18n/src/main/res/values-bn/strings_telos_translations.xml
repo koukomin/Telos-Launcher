@@ -2100,4 +2100,6 @@
     <string name="media_pause_screen_off_stremio">Stremio</string>
     <string name="media_pause_screen_off_youtube">YouTube</string>
     <string name="media_pause_screen_off_youtube_summary">Off by default. YouTube Music is never paused for screen off.</string>
+    <string name="privacy_watchdog_title">গোপনীয়তা পর্যবেক্ষণ</string>
+    <string name="privacy_watchdog_no_events">এখনও কোনো গোপনীয়তা সংক্রান্ত ঘটনা রেকর্ড করা হয়নি</string>
 </resources>

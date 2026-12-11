@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Hộp thư riêng tư</string>
+    <string name="privacy_mailboxes_summary">Lưu lối tắt thư web riêng tư trong Ermis. Chúng mở bên ngoài Telos và không đồng bộ với hộp thư đến của ứng dụng.</string>
+    <string name="privacy_mailboxes_proton_help">Đăng nhập trong trình duyệt. IMAP yêu cầu Proton Mail Bridge trên máy tính.</string>
+    <string name="privacy_mailboxes_tuta_help">Đăng nhập trong trình duyệt. Tuta không hỗ trợ IMAP.</string>
+</resources>

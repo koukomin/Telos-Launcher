@@ -79,4 +79,13 @@ class AdaptiveLayoutPolicyTest {
         assertEquals(148f, AdaptiveLayoutPolicy.mediaPosterMinDp(900f))
         assertTrue(AdaptiveLayoutPolicy.mediaLandscapePosterMinDp(900f) > AdaptiveLayoutPolicy.mediaPosterMinDp(900f))
     }
+
+    @Test
+    fun fiveNetworkTabsScrollOnNarrowWindowsOrWhenLargeTextNeedsMoreRoom() {
+        assertTrue(AdaptiveLayoutPolicy.navigationTabsNeedScrolling(320f, 5, 1f, 8f))
+        assertFalse(AdaptiveLayoutPolicy.navigationTabsNeedScrolling(600f, 5, 1f, 8f))
+        assertTrue(AdaptiveLayoutPolicy.navigationTabsNeedScrolling(600f, 5, 2f, 8f))
+        assertFalse(AdaptiveLayoutPolicy.navigationTabsNeedScrolling(840f, 5, 2f, 8f))
+    }
+
 }

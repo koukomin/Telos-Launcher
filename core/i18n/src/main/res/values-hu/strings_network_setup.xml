@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">A NextDNS-ben másold ki a profilazonosítót a Beállításból, a kulcsot pedig a Fiók → API részből.</string>
+    <string name="nsp_auto_disclosure">Az automatikus mód a választás előtt több nyilvános kiszolgálót ellenőriz.</string>
+</resources>

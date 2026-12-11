@@ -179,7 +179,7 @@ private fun ApkInstallerScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Install (InstallerX Engine)")
+                        Text(stringResource(I18nR.string.installerx_install_btn))
                     }
 
                     OutlinedButton(
@@ -198,17 +198,17 @@ private fun ApkInstallerScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Fallback to Default System Installer")
+                        Text(stringResource(I18nR.string.installerx_fallback_btn))
                     }
                 }
             } else {
-                Text("Failed to read APK file")
+                Text(stringResource(I18nR.string.au9_share_apk_failed))
             }
         }
 
         Spacer(Modifier.height(16.dp))
         OutlinedButton(onClick = onClose) {
-            Text("Cancel")
+            Text(stringResource(I18nR.string.hc_cancel))
         }
     }
 }

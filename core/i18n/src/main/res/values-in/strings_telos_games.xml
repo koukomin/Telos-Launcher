@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Gim</string>
+    <string name="mini_game_score">Skor: %1$d</string>
+    <string name="mini_game_best">Rekor: %1$d</string>
+    <string name="mini_game_game_over">Permainan berakhir</string>
+    <string name="mini_game_level">Level</string>
+    <string name="mini_game_lines">Baris</string>
+    <string name="mini_game_lives">Nyawa</string>
+    <string name="mini_game_flags">Bendera</string>
+    <string name="mini_game_flappy_tap_to_start">Ketuk untuk terbang</string>
+    <string name="mini_game_snake_swipe_to_start">Usap untuk mulai</string>
+    <string name="mini_game_dino_tap_to_start">Ketuk untuk melompat</string>
+    <string name="mini_game_blocks_tap_to_start">Ketuk untuk memutar; usap untuk menggeser atau menjatuhkan</string>
+    <string name="mini_game_bricks_tap_to_start">Seret untuk membidik; ketuk untuk meluncurkan</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Spēles</string>
+    <string name="mini_game_score">Punkti: %1$d</string>
+    <string name="mini_game_best">Rekords: %1$d</string>
+    <string name="mini_game_game_over">Spēle beigusies</string>
+    <string name="mini_game_level">Līmenis</string>
+    <string name="mini_game_lines">Rindas</string>
+    <string name="mini_game_lives">Dzīvības</string>
+    <string name="mini_game_flags">Karodziņi</string>
+    <string name="mini_game_flappy_tap_to_start">Pieskarieties, lai lidotu</string>
+    <string name="mini_game_snake_swipe_to_start">Velciet, lai sāktu</string>
+    <string name="mini_game_dino_tap_to_start">Pieskarieties, lai lēktu</string>
+    <string name="mini_game_blocks_tap_to_start">Pieskarieties, lai pagrieztu; velciet, lai pārvietotu vai nomestu</string>
+    <string name="mini_game_bricks_tap_to_start">Velciet, lai mērķētu; pieskarieties, lai palaistu</string>
+</resources>

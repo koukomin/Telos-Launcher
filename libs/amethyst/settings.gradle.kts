@@ -1,14 +1,16 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("com\\.google.*")
                 includeGroupByRegex("androidx.*")
+                // KSP is published to Maven Central; Google Maven serves AGP.
+                excludeGroup("com.google.devtools.ksp")
             }
         }
         mavenCentral()
+        gradlePluginPortal()
         maven {
             url = uri("https://jitpack.io")
             content {

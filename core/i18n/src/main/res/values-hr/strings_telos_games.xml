@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Igre</string>
+    <string name="mini_game_score">Bodovi: %1$d</string>
+    <string name="mini_game_best">Rekord: %1$d</string>
+    <string name="mini_game_game_over">Kraj igre</string>
+    <string name="mini_game_level">Razina</string>
+    <string name="mini_game_lines">Redovi</string>
+    <string name="mini_game_lives">Životi</string>
+    <string name="mini_game_flags">Zastave</string>
+    <string name="mini_game_flappy_tap_to_start">Dodirnite za let</string>
+    <string name="mini_game_snake_swipe_to_start">Povucite za početak</string>
+    <string name="mini_game_dino_tap_to_start">Dodirnite za skok</string>
+    <string name="mini_game_blocks_tap_to_start">Dodirnite za okretanje; povucite za pomicanje ili spuštanje</string>
+    <string name="mini_game_bricks_tap_to_start">Povucite za ciljanje; dodirnite za ispaljivanje</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">صناديق بريد خاصة</string>
+    <string name="privacy_mailboxes_summary">احفظ اختصارات بريد الويب الخاص في Ermis. تُفتح خارج Telos ولا تتزامن مع صندوق الوارد في التطبيق.</string>
+    <string name="privacy_mailboxes_proton_help">سجّل الدخول عبر المتصفح. يتطلب IMAP تشغيل Proton Mail Bridge على حاسوب.</string>
+    <string name="privacy_mailboxes_tuta_help">سجّل الدخول عبر المتصفح. لا يدعم Tuta بروتوكول IMAP.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">صندوق‌های پستی خصوصی</string>
+    <string name="privacy_mailboxes_summary">میان‌برهای وب‌میل خصوصی را در Ermis ذخیره کنید. آن‌ها بیرون از Telos باز می‌شوند و با صندوق ورودی برنامه همگام نمی‌شوند.</string>
+    <string name="privacy_mailboxes_proton_help">در مرورگر وارد شوید. برای IMAP به Proton Mail Bridge روی رایانه نیاز دارید.</string>
+    <string name="privacy_mailboxes_tuta_help">در مرورگر وارد شوید. Tuta از IMAP پشتیبانی نمی‌کند.</string>
+</resources>

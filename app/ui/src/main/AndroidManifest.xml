@@ -538,6 +538,18 @@
             android:label="@string/notes_title"
             android:icon="@drawable/ic_app_notes_full" />
         <activity-alias
+            android:name=".settings.TelosApp_games"
+            android:targetActivity=".settings.TelosAppActivity"
+            android:exported="false"
+            android:label="@string/telos_games_title"
+            android:icon="@drawable/ic_app_games_full" />
+        <activity-alias
+            android:name=".settings.TelosApp_contacts"
+            android:targetActivity=".settings.TelosAppActivity"
+            android:exported="false"
+            android:label="@string/preference_search_contacts"
+            android:icon="@drawable/ic_app_contacts_full" />
+        <activity-alias
             android:name=".settings.TelosApp_ermis"
             android:targetActivity=".settings.TelosAppActivity"
             android:exported="false"

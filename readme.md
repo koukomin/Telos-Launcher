@@ -90,22 +90,27 @@ its own process). Each app has an icon in the app grid, shows up in search, and 
 from Telos Store. Virtual-app chrome uses a shared **Cyber-Tech** kit (neon borders, tech pills, dot-matrix
 status HUDs and gauges) on opaque Material containers over the single frosted wallpaper root — not a second blur.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:240d2884927ea3f051abb0a105dca5edad40bd5f8e129e3f11dcf6160e519eb3 -->
+
 | Part | What it is | Docs |
 | --- | --- | --- |
 | **The launcher** | Unified search with tiered match ranking (exact > prefix > substring > fuzzy), 4 Cyber-Tech App Drawer animation styles (Classic Slide, Cyber-Matrix Reveal, Holo-Portal Expansion, Command Deck HUD) with live demo preview, home screen, widgets, favorites and tags, themes, plugins, desktop mode, overlays, protection | [Launcher](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/) |
 | **Telos Phone** | Dialer, recents, contacts, dual SIM, call recording (VOICE_CALL first, silence retry, Shizuku/root CAPTURE_AUDIO_OUTPUT), call screening (prefix/regex/outgoing, max priority), SIP | [Phone](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/phone/) |
+| **Contacts** | Address book (**Επαφές** in Greek) with account filters, label editing, duplicate review, rich vCard import and export, private Trash for device contacts, and reviewed public profile lookup | [Contacts](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/contacts/) |
 | **Telos Messages** | SMS and MMS conversations, default SMS app, scheduled messages | [Messages](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/messages/) |
 | **Telos Files** | File manager: local/USB/remote space, ISO and zip folders, RAW/HEIC/HEVC previews, SMB by name or IP, archives, Cryptomator vaults, SSH key generation, Shizuku access, search across all storage, direct network music playback | [Files](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/files/) |
 | **Telos Screenshot** | Full, partial and scrolling screenshots with an editor and multi-select sharing from its gallery | [Screenshot](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/screenshot/) |
 | **Telos Screen Recorder** | Screen to video with microphone, pause, countdown and multi-select recording sharing | [Screen Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/screen-recorder/) |
-| **Telos Keyboard** | Custom IME keyboard with gesture glide typing, KeePass bridge, OTP detection, Cyber-Tech theme, and 100% offline on-device speech-to-text voice typing across 35+ supported languages | [Keyboard](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/keyboard/) |
+| **Keyboard** | Android input method with 47 direct typing layouts, Material light and dark themes, a Telos preset, swipe typing, private input, KeePassTL and downloadable voice models | [Keyboard](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/keyboard/) |
 | **Telos Notes** | Notes with labels, sync with a Markdown folder or Nextcloud Notes, Keep and Evernote import | [Notes](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/notes/) |
 | **Ermis** | Native IMAP/SMTP email with verified TLS, full-screen reading/composition, passive offline HTML with a bounded resident mail cache, existing folders and safe moves, bounded recent server search, reply-all, original-message forwarding, encrypted local drafts, Cc/Bcc, device contact picking, multiple accounts, conversations, attachments, notes and optional Google/microG account consent (provider dependent; not Gmail feature parity) | [Ermis](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/ermis/) |
 | **Telos Calendar** | Month and agenda calendar, local calendar, Google and CalDAV through the system | [Calendar](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calendar/) |
 | **Applications** | Installed packages: freeze, AppOps, per-app firewall rules stored in Telos Network, ART/dex | [Applications](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/apps/) |
-| **Telos System** | CPU, RAM, IPs, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), text size on the System tab | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
+| **Telos System** | CPU and RAM availability, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), text size on the System tab | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
 | **Telos Downloads** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
-| **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, privacy-minded LibreSpeed test using a chosen community or self-hosted server. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
+| **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, one-tap graphical LibreSpeed test with automatic server selection and optional manual or self-hosted servers. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
 | **Telos Camera** | Native photo/video camera with capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
 | **Telos Calculator** | Standard and scientific calculator, VAT, unit and currency converter, history | [Calculator](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/) |
@@ -113,15 +118,82 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 | **Telos Viewer** | Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, immersive viewer, EXIF, editor, multi-file sharing) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
 | **Telos Media** | Music, Radio, YouTube Music, local Video, YouTube, TV and **Stremio Fork** in one app: **Listen / Watch / Live** tabs with source chips (the last source is remembered), one mini player above the bar, brightness/volume bars on video and TV, home-screen media metadata and controls for built-in playback as well as external players, the older apps open inside it, **TV** with live channels from iptv-org (country, language and category filters, favorites, recents, your own channels and M3U import, automatic failover to another or updated stream, optional extra Greek playlists and a Greek programme guide with now/next, favorites-first home with Browse and localized categories, optional background playback with a notification, automatic reconnecting when the connection is lost, and animated TV static for channels that are offline; **Stremio Fork**: Telos' own client for Stremio add-ons, written from the public add-on protocol, with add-on management and a directory of add-ons, catalogs, search, detail pages with episodes, a stream list (web, torrent with the file an add-on names, YouTube), subtitles from add-ons, a library and continue watching, Stremio account sign-in shown on entry, a separate account panel with sign-out, account sync (unofficial) for add-ons, library and continue watching, watched marks on movies and episodes from Stremio and the connected Trakt account, no add-ons or content included and not affiliated with Stremio), music and radio pause while a video plays, Share from long-press menus (songs, albums, videos, radio stations with a Telos import link, contacts, notes, files, documents, installed APKs); file shares from Files, Viewer, Media and Screenshot use the shared share/grant handling | [Media](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/media/) |
 | **Telos Music** | Local library with a Home tab (genre chips, quick picks, shelves), artwork-tinted Now Playing, sharing, lyrics, scrobbling, tag editor; Media3 plus official NextLib FFmpeg decoders | [Music](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/) |
-| **Telos Video** | Library, player, web streams, torrents, subtitles, Trakt; Media3 plus official NextLib FFmpeg decoders (AC3, DTS, TrueHD) inside Telos | [Video](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/video/) |
+| **Telos Video** | Library, streams, torrents, subtitles and Trakt; shared thin-line player with Stremio, speed presets and chapter-aware credit skipping | [Video](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/video/) |
 | **Telos Radio** | Internet radio with station search, sleep timer and stream recording; Media3 plus official NextLib FFmpeg decoders | [Radio](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/radio/) |
 | **Telos Store** | Install and update apps from GitHub, F-Droid and more, manages the Telos apps, and lists Play Store apps when Play is installed. App details show the installer recorded by Android. If an individual update has a different signing certificate, Store opens the recorded installer when available. Opening Store with Play installed goes to Play updates, scans, and **Unfreeze and update in Play Store** thaws frozen apps, can block their network, and opens Play on the updates list | [Store](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/) |
-| **Keyboard** | Greek/English direct typing, Android setup and chooser, numeric editors, standard editor actions and private-input handling | [Keyboard](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/keyboard/) |
 | **Smart Freeze** | Freeze or hide apps through Shizuku, root, device owner or Island, with a Freeze Now Quick Settings tile (`Freeze Now`) showing thawed app count and on-demand freeze (a launcher feature in Settings, not a Telos app) | [Smart Freeze](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/freeze/) |
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae0e97735cd4b404e537193ef5c7eb1d5eb4adedaa7f78be966cdc7277aa083a -->
+
+### Telos System settings
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39886122a590e3215bf10dc6f020092178204c412e47d5a54c4590fa05e2fed8 -->
+
+Graphics API and Shizuku autostart can be changed only in Telos System. Unsupported tweaks stay hidden and are skipped at boot. Use Applications for Freeze and ART, and Launcher Settings → Advanced for launcher preferences. [System guide](docs/docs/user-guide/telos/system/).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e500c1327985bc0ccebb26d80ef485adcd14976c6e3eda5cf8002ae919bdbe2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05604e48bf2933c3520a75a7b7d5b68d60f5d3e99637b0236c96e7c3446e78c6 -->
+
+### Privacy Mailboxes
+
+**Telos Settings → Privacy Mailboxes** lists Proton Mail and Tuta Mail with setup instructions. Save either web inbox as an Ermis shortcut and open it through your browser. See the [Ermis guide](docs/docs/user-guide/telos/ermis/index.md#privacy-mailboxes) for the difference between browser shortcuts and native mail accounts.
+
+### Google accounts and Games
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:897daccfd92259cfbe8fac1e6df765c1179ffd7604311226df61ee7e50db125a -->
+
+Open **Launcher Settings → Advanced → Google / microG sign-in** to add an Android account. Telos Store lists the official microG Services build separately from Morphe microG. Synced Android contacts are visible to Contacts, and Ermis can request mail access with your consent. Keep and YouTube use their official browser flows for account features.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+**Games (Παιχνίδια)** includes Morphe Manager’s eight offline mini-games, a list of Android games on the current profile, and a shortcut to Store emulator recommendations. See the [Games guide](docs/docs/user-guide/telos/games/index.md).
 
 ### Built-in Shizuku (no extra Shizuku app)
 
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a27b665f2a96542cad32c94e0cab3e41591133a28a192a600a4a58056652239 -->
+
 Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`. Open **Telos System → Shizuku**. Wireless setup uses a high-priority system notification with inline reply and optional Settings-only automatic code reading; there is no floating pairing overlay. Android 17 requests local-network access before discovery. See the [pairing audit and feature scope](docs/docs/developer-guide/shizuku-pairing.md).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e65bf6388fe26ece5b140ae6c934bbb981f71324b7d879b272e05bf3b650b92 -->
+
+Launcher updates reconnect to the running built-in Shizuku server. The server reloads when its own code changes. If you are upgrading from a release without this fix, restart Shizuku once to enable the new behavior.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e76cbd8b3ba62cab7a7722075dc42137e78528b53ee682f144a24097b89141b0 -->
+
+Telos has removed the Local ADB Proxy. Shizuku keeps its existing root, wireless debugging and USB startup options. The built-in server and wireless pairing include compatibility fixes from Shizuku Next and Shizuku+.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Άκου / YouTube links:** Άκου can listen automatically on entry after opting in and granting microphone access, and offers Telos YouTube Music plus the installed official app. Telos YouTube and YouTube Music expose separate Android link handlers; their account panel can select the declared domains through authorized Shizuku and verify the current user’s settings.
 
@@ -176,7 +248,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 - **Contacts and Phone:** edit through the Android contact editor, explicitly confirmed deletion, persistent all/selected-account filters, account membership in duplicate-contact groups and live contact photos in recent calls. The large dialer heading is removed; search and menu share the top row.
 - **Compact Media:** one source/action toolbar replaces stacked source chips and headings; labeled overflow actions and scrolling category tabs leave more space for media and large fonts. TV uses horizontal channel swipes, wrapping now/next programme details and independent Greek playlist fallback when the main catalog is unavailable. Local Video, Music, Radio, TV, YouTube and YouTube Music share one Media3 player stack with official NextLib FFmpeg software decoders from Maven; playback stays in Telos. Telos Viewer (photos and documents) stays built into the launcher.
-- **Home glass and System widget:** Appearance exposes drawer blur and opacity directly. Built-in widget cards use wallpaper glass by default, with a switch, and the sidebar is slimmer. The Network widget is gone. The System widget (off in the picker until you enable it in Telos System) shows RAM used of total, storage used of total plus free space, opaque Vulkan/OpenGL buttons for the live renderer, LAN IP, public online IP, VPN tunnel IP, VPN state and device traffic. Tap RAM to open an installed task killer/booster (or Telos System). Tap storage to open Telos disk cleanup. Vulkan/OpenGL can be switched from the widget when that option is on in Settings → Advanced. The clock weather row is larger, uses vivid animated icons, and opens the weather app.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:97362972f6879ccd688588b6d1a9500db63c915608132fdad4132bb6fd0690cf -->
+
+- **Home glass and System widget:** Appearance exposes drawer blur and opacity. The System widget shows RAM, storage, network addresses, VPN state, and device traffic; its settings button opens Telos System. Tap RAM or storage for the corresponding device tools.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Termux:** install and update the official separate app from Store → Recommended → Tools. No terminal runtime or bootstrap downloader is bundled in Telos.
 
 ### Installer, dock, drawer and GIF wallpaper updates
@@ -578,11 +656,39 @@ Plugins can store references (must work offline) or copies of saved items. Devel
 
 Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/system-catalogue#plugins).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:84eb08839b7234de928b0434a89b23d998a76f958f861f866a8d3d35cced9e9e -->
+
 ### Backup and restore
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df84abf3184270938b7810f5a38e19fc3cedcefe0f02bc0a152e2d4437c10618 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:716cef7589da437f556087d72dff3967dc86844caf74c024afb34b0010e9e2ae -->
+
+The Backup app opens the snapshot tools for export, scheduling and recovery.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Telos Full Snapshot** in **Settings > Advanced settings > Backup and restore** creates a `.telosbak` with selected Launcher, Freeze, Network, Store and Notes data. It supports passphrase-authenticated encryption, direct import and export with SMB, WebDAV or Nextcloud and scheduled rotation in local or remote folders. [Full Snapshot guide](docs/docs/user-guide/telos/launcher/full-snapshot.md)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8aa5bc2d325db17ae46142a1a7ed29672cfcc5ca9a35b3a9fd78b04f4ceac431 -->
+
+On first launch, **Auto-Backup & Recovery Setup** lets you select a folder for automatic recovery copies or pick an existing backup with **Restore**. Selecting the folder does not restore its contents. Use the separate [Full Snapshot guide](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/full-snapshot) if you have a Full Snapshot archive.
+
 The legacy ZIP controls remain available for earlier backups. The table below describes the legacy backup format.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Backup and restore ask first **what** to include: **Launcher** (settings and the rest of the table), **Notes**, **Calendar** (the local calendars as `.ics`) and **Downloads** (download list and settings), each with a checkbox and an **All** button. On restore only the parts that the file contains are offered, and unticked parts are not touched.
 
@@ -730,7 +836,25 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 Every Telos app has the same modern search bar (a rounded field with a clear button and room for filters), and each search is limited to what the app is about: Phone searches contacts, call history or messages, Video only videos, Music songs, albums and artists, Radio stations, Viewer pictures and documents, Files the files of the folder you are in, Store apps, Network its apps, DNS providers, rules and logs, and so on. Matching understands Greek with and without accents and the final sigma, and Greeklish in both directions (`giorgos`, `yiorgos` and `Γιώργος` find each other). Phone numbers match without spaces or dashes. The matching is deliberately loose, so occasional extra results are possible.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:501edf566632cc46ebf5428b4fca3ada40cbfdb7f07f11f1751ab6736d49c9e3 -->
+
+### Contacts
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc9c646646338099fcebca6d7b7924fc65421a2315a100013fee07d0be60c865 -->
+
+Open the device address book independently of Phone. Browse accounts and groups, review duplicates, import or export vCards, and look up a contact online when you choose. You can preview and save a photo or fill missing fields in Android’s contact editor. [Contacts guide](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/contacts/).
+
+Contacts can match a selected email address to a public Gravatar profile. Review suggested work details, profile link, and avatar before saving missing fields.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### Telos Phone
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A complete phone app inside the launcher. Its layout follows [Right Dialer](https://github.com/Goodwy/Dialer); privacy and power-user ideas come from [Secure Dialer](https://github.com/Secure-Phone-apps/Secure-Dialer) and [Ever Dialer](https://github.com/hari161008/Ever-Dialer). [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/phone/). Most call features need Telos to be the default phone app (Settings > Default phone app). Opening Phone shows **recents**. The menu is a side sheet (not full width) with settings, clear history, Messages, and installed messengers with **icon and name**, including Dual App copies.
 
@@ -797,7 +921,13 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 - **Smart gestures** (off by default, SIM calls only): raise to answer, flip to decline, rain mode shake gesture, pocket mode, proximity speaker, volume-button Do Not Disturb shortcut
 - **Auto redial** for busy, missed or rejected outgoing calls (configurable attempts and delay), fake incoming calls (scheduled)
 - **Cellular network mode switcher** (Shizuku or root) with a Quick Settings tile and screen-off / battery-saver automation
-- **Graphics API:** Vulkan or OpenGL for Android’s HWUI renderer (`debug.hwui.renderer`, `skiavk` / `skiagl`), in Settings → Advanced, with an explanation, live status there and in Telos System, Shizuku property API or `setprop`/`resetprop`, optional restore after reboot, and a System-widget switch that is off until you enable it
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:58926d81bcd7c10745dd422521c3b3e9a413c03242bdd976540d1916b7903891 -->
+
+- **Graphics API:** Change Android's HWUI override in **Telos System → Dashboard → Graphics API**. Telos verifies the property before saving a renderer and can restore it after reboot once Shizuku or root is available. Restart affected apps after changing it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Home screen widgets:** recent calls and direct call (dialpad)
 - **Settings page** in the Right Dialer style (accent section captions, rounded cards)
 - **SIP / VoIP (experimental):** a SIP account (for example a FRITZ!Box IP telephone) on top of [baresip](https://github.com/baresip/baresip), kept registered in the background only while it is switched on. **Verify the server certificate** (TLS) is on for new accounts and stays off for accounts saved earlier; a FRITZ!Box with a self-signed certificate usually needs it off, and a certificate-looking registration failure shows a clear message. Incoming SIP calls with a call screen, notification and call log entries. Outgoing as a separate SIP button, as the default, or not at all so that it only receives calls. Opus and G.711, one SIP call at a time, no hold, merge or recording. TLS certificates are not verified, so use it only on networks you trust.
@@ -850,7 +980,15 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 
 ### Telos Files
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:13965bd976c25b0f8924e82535c74eceee6306e08f78aa9e85b0d2ed349f5b59 -->
+
 File searches reuse a compiled query across results to reduce repeated text normalization and temporary allocations.
+
+Files can show storage cards for work profiles, Android Private Space and supported Dual Apps profiles. Android and the device’s profile policy still decide whether the profile can be unlocked or its storage opened.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 
@@ -1000,20 +1138,44 @@ A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/d
 
 **Status and limitations:** downloads run only while the launcher process lives; Android 15 stops the data sync service after about six hours a day (the downloads and seeding are paused). No FTP, no tar.gz, 7z or rar extraction, no browser that finds media on pages. The torrent engine and the media engine have unit tests for their logic but have **not been run on a device yet** (starting Python, yt-dlp and FFmpeg, the real yt-dlp output, the update and the cookie hand-over are untested); while a torrent seeds, its data exists twice (working folder and your folder); the two IP lists offered besides Naunter are security lists, not classic p2p lists.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:11273895144b770584501102b837655f5fcbc428b4041a70a63ca04b5d377fd1 -->
+
 ### Telos Network
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A firewall and DNS filter that works through the Android VPN service, built on the engine of [RethinkDNS](https://github.com/celzero/rethink-app) (Rethink's Go engine, firestack, used unchanged as a Maven dependency). [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/).
 
 - **Runtime fixes:** Tor mode can be changed while Network is active and reconnects with bootstrap progress. Messages requests the Android SMS role before SMS permissions and offers system settings after a denied prompt; conversation cards adapt to large fonts, and Phone has a Messages tab. Scrobbling settings remain in Music/Radio. Shutters persist virtual app targets and distinguish virtual hosts. Freeze usage access appears only when foreground protection needs it; the expanded freeze notification lists only available thawed candidates. Video, TV, YouTube and music retain foreground-service playback with the screen off; torrent streams supply non-null native flags and wait for asynchronous handle creation.
 - **VPN recovery:** previously active Network settings are restored after process restarts and app updates when Android permits. Sticky service restoration, immediate foreground promotion and bounded retries recover failures; explicit Stop and VPN revocation stay off. The boot receiver requires "Start on boot"; opening the launcher also restores saved active intent. A failed tunnel closes; use Android lockdown if connections must stay blocked while it is down. Telos itself remains outside the tunnel
-- **On/off hub** with the state (off, starting, on, stopped, permission needed), the active DNS server, the active WireGuard tunnels and the number of blocked DNS queries and connections
-- **DNS:** system DNS, plain DNS, DNS over HTTPS, DNS over TLS, DNSCrypt, Oblivious DoH and local DNS servers (custom DNS over HTTPS needs `https://`; `http://` only for loopback, link-local, private, `.local`/`.lan`/`.home.arpa`/`.internal` and single-label hosts), built-in providers (Mullvad is not offered), your own servers, a NextDNS setup by configuration ID and a test button, with a health display. Android system Private DNS has a Shizuku-backed settings screen and an optional Quick Settings Automatic/Off toggle; exact-SSID Wi-Fi rules are independently opt-in. The integrated NextDNS editor uses an encrypted API key to view profile analytics and DNS history, manage allowlist/denylist entries and configure profile rewrites; selecting that profile as the device DNS is a separate action
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9796f08933a73617b4cce41e8bdd0f718fa32649c28743127cd47048886e5cf7 -->
+
+- **Network dashboard:** VPN state and controls, quick access to DNS, Firewall, Logs and Speed test, live device traffic, and logged connection and DNS totals with blocked counts.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04d134ba8ea1648d223924419c60f87761f8ef14ce5ab37d0f276986d11345bc -->
+
+- **DNS:** system DNS, plain DNS, DNS over HTTPS, DNS over TLS, DNSCrypt, Oblivious DoH and local DNS servers (custom DNS over HTTPS needs `https://`; `http://` only for loopback, link-local, private, `.local`/`.lan`/`.home.arpa`/`.internal` and single-label hosts), built-in providers (Mullvad is not offered), your own servers, a NextDNS setup by configuration ID and a test button, with a health display. Android system Private DNS has a Shizuku-backed settings screen and an optional Quick Settings Automatic/Off toggle; exact-SSID Wi-Fi rules are independently opt-in. The integrated NextDNS editor links to the official NextDNS account page and uses your profile ID plus an encrypted API key to view profile analytics and DNS history, manage allowlist/denylist entries and configure profile rewrites; selecting that profile as the device DNS is a separate action
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Tor / Web3:** embedded Tor for `.onion` DNS and Tor-only app routing (TCP, blocked while Tor is unavailable within the running VPN); optional startup on visible onion queries. Telos itself remains outside the VPN. Read-only ASCII Web3 lookup separates websites and wallet addresses: `.eth` through ENS Ideas / eth.limo, supported Unstoppable names through your own HTTPS API proxy. Explicit website gateways, no universal blockchain DNS claim. [Setup and limits](docs/docs/user-guide/telos/network/tor-web3.md).
 - **WireGuard:** import `.conf` files, from a QR code image or pasted text, or add tunnels by hand, a system default tunnel, a tunnel per app, "only on mobile data" and lockdown (block the app while its tunnel is down). The tunnels run inside the engine, no second VPN is needed
 - **Firewall:** wrapping app cards with UID, traffic totals, allowed/blocked filters and immediate Wi-Fi, mobile/5G, LAN, other-VPN and VPN-exclusion chips; expanded per-app metered/unmetered blocking, notes and scoped IP/domain rules. Rethink-inspired controls include block everything, roaming, background, screen off, ignore universal rules, bypass the firewall, exclude from the VPN and temporary allow for 15 minutes to 8 hours; universal rules for all apps (including metered networks, device locked, new apps, unknown apps, UDP, plain HTTP, own-DNS bypass and default deny), and custom IP and domain rules that block or trust
 - **NetGuard-style extras (GPL-3, on the Rethink engine, no NetGuard native code):** notify on access, notify on new apps, pause filtering during a call, speed line in the VPN notification, import a hosts file as domain block rules
 - **Blocklists:** downloadable Rethink domain lists in groups (parental controls, security, privacy) that you switch on one by one, counters per list, update on request or daily on an unmetered network, and exceptions (trusted domains) for one app or for all
-- **Privacy-minded speed test:** run LibreSpeed against a server you choose, with ping, jitter, download and upload results kept on screen. Requests go directly to the chosen server (which sees your IP); Telos does not upload results or telemetry. You can enter your own HTTPS LibreSpeed endpoint instead of fetching the public server directory.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:379aa84924390b690a96f203c5c36e8db8881f15fe91be98c0e24634eea96c73 -->
+
+- **Privacy-minded speed test:** tap Start to select and test a public LibreSpeed server automatically. The live gauge and readings show ping, jitter, download and upload. Advanced settings let you pick a public server or use your own HTTPS backend. Public servers see your IP and the selected server sees test traffic; Telos does not upload results or telemetry.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Logs:** connection and DNS logs and per-app totals with search and filters, CSV export, limited by entry count and days
 - **Settings:** start on boot, IPv4 and/or IPv6, route the local network, exclude Telos, MTU, let apps bypass the VPN, notification detail, log retention, help for Android's always-on VPN and battery optimisation
 - **Not included, on purpose:** no subscription and no RPN, no account and no server of ours, none of the experimental features of RethinkDNS
@@ -1106,7 +1268,14 @@ A video library and player. It plays the videos on your phone, web streams, and 
 **Player**
 
 - Full screen player: swipe to seek, brightness (left) and volume (right), double tap to jump 10 seconds, press and hold for double speed. Video, Stremio Fork and TV show vertical brightness/volume sliders with icons alongside playback controls; the top-left back button stops playback and returns. TV keeps a separate minimize action for continued playback. Brightness changes are local to the player window and restored on exit.
-- Speed presets (0.5x to 2x), picture size (fit, fill, zoom), audio and subtitle track choice, repeat, sleep timer, picture in picture
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be53f652a3419c13c9878d8e70ca684bbfd5de83c4d475c8916ba20130d036d3 -->
+
+- Telos Video and Stremio use one thin-line playback bar with **Speed** presets from 0.25× to 4×. Use **Skip credits** with recognized chapters, or **Skip to end** near the end of unmarked seekable videos. Picture size, audio and subtitle selection, repeat, the sleep timer and picture in picture are still available.
+- Stremio plays direct media links, supported torrents, and YouTube streams it can resolve in Telos Video. Website links open in a browser. Retry an empty source list to refresh installed add-on manifests and check again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - FFmpeg software decoders (official NextLib) for AC3, E-AC3, DTS, TrueHD and more
 - Also used when another app opens a video; playlists for series and folders
 - Picture size (fit, fill, zoom, fixed width or height), frame rate matching on Android 11 and later, subtitle delay, size, colour and edge (remembered)
@@ -1162,7 +1331,15 @@ Internet radio with your own station collection. Behavior and logic follow [Tran
 
 ### Telos Store
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2c45553c193428c5b516941badda70dfbe501caff12a33a31a51747f9da1d7d0 -->
+
 An app installer and updater that works like [Obtainium](https://github.com/ImranR98/Obtainium) (the behavior is re-implemented, no code was copied). There is no central Telos catalog and no account. It also manages the Telos apps. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/).
+
+In **Recommended → Emulators**, add supported projects such as RetroArch, PPSSPP, Lemuroid or DOSBox to your tracked apps. The Store links to the upstream release source; the selection does not bundle emulators or games.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Sources**
 

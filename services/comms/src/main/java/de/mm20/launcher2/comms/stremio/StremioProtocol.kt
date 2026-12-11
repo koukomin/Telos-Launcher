@@ -15,10 +15,14 @@ object StremioProtocol {
         var s = input.trim()
         if (s.startsWith("stremio://", true)) s = "https://" + s.substring("stremio://".length)
         if (!s.startsWith("https://", true) && !s.startsWith("http://", true)) return null
-        s = s.substringBefore('#').substringBefore('?')
-        s = s.removeSuffix("/manifest.json").trimEnd('/')
-        return s.takeIf { it.substringAfter("://").isNotBlank() }
+        s = s.substringBefore('#')
+        val base = s.substringBefore('?').trimEnd('/').removeSuffix("/manifest.json")
+        if (base.substringAfter("://").isBlank()) return null
+        return base + querySuffix(s)
     }
+
+    private fun querySuffix(url: String): String =
+        url.substringAfter('?', "").takeIf { it.isNotEmpty() }?.let { "?$it" }.orEmpty()
 
     private fun seg(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20").replace("%3A", ":")
 
@@ -26,13 +30,13 @@ object StremioProtocol {
     fun resourceUrl(baseUrl: String, resource: String, type: String, id: String, extra: Map<String, String> = emptyMap()): String {
         val extras = extra.entries.joinToString("&") { "${seg(it.key)}=${seg(it.value)}" }
         return buildString {
-            append(baseUrl.trimEnd('/')).append('/').append(resource).append('/').append(seg(type)).append('/').append(seg(id))
+            append(baseUrl.substringBefore('?').trimEnd('/')).append('/').append(resource).append('/').append(seg(type)).append('/').append(seg(id))
             if (extras.isNotEmpty()) append('/').append(extras)
-            append(".json")
+            append(".json").append(querySuffix(baseUrl))
         }
     }
 
-    fun manifestUrl(baseUrl: String): String = baseUrl.trimEnd('/') + "/manifest.json"
+    fun manifestUrl(baseUrl: String): String = baseUrl.substringBefore('?').trimEnd('/') + "/manifest.json" + querySuffix(baseUrl)
 
     /** `stremio:///detail/{type}/{id}`, `stremio://detail/{type}/{id}`, or an add-on `manifest.json` URL. */
     fun parseDeepLink(input: String): StremioDeepLink? {
@@ -70,7 +74,7 @@ object StremioProtocol {
             (0 until arr.length()).mapNotNull { i ->
                 when (val item = arr.opt(i)) {
                     is String -> AddonResource(item)
-                    is JSONObject -> item.str("name")?.let { AddonResource(it, item.optJSONArray("types").strings(), item.optJSONArray("idPrefixes").strings()) }
+                    is JSONObject -> item.str("name")?.let { AddonResource(it, item.optJSONArray("types")?.strings(), item.optJSONArray("idPrefixes").strings()) }
                     else -> null
                 }
             }
@@ -188,6 +192,9 @@ object StremioProtocol {
     fun parseStreams(json: String, addonName: String): List<StreamItem> {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()
         return o.optJSONArray("streams").objects { s ->
+            val hints = s.optJSONObject("behaviorHints")
+            val headers = hints?.optJSONObject("proxyHeaders")?.optJSONObject("request")
+            val userAgentKey = headers?.keys()?.asSequence()?.firstOrNull { it.equals("User-Agent", true) }
             StreamItem(
                 addonName = addonName,
                 name = s.str("name"),
@@ -201,8 +208,9 @@ object StremioProtocol {
                 sources = (s.optJSONArray("sources") ?: s.optJSONArray("announce")).strings(),
                 fileMustInclude = s.optJSONArray("fileMustInclude").strings().take(32),
                 subtitles = s.optJSONArray("subtitles").objects(::subtitleOf),
-                filename = s.optJSONObject("behaviorHints")?.str("filename"),
-                sizeBytes = s.optJSONObject("behaviorHints")?.optLong("videoSize", 0)?.takeIf { it > 0 },
+                filename = hints?.str("filename"),
+                sizeBytes = hints?.optLong("videoSize", 0)?.takeIf { it > 0 },
+                userAgent = StremioStreamTargets.userAgent(userAgentKey?.let { headers.str(it) }),
             )
         }
     }

@@ -2,8 +2,6 @@ package de.mm20.launcher2.ui.launcher.scaffold
 
 import de.mm20.launcher2.i18n.R as I18nR
 import android.app.WallpaperManager
-import androidx.compose.material3.*
-import androidx.compose.ui.res.stringResource
 import android.view.animation.PathInterpolator
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
@@ -110,6 +108,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.searchactions.actions.SearchAction
+import de.mm20.launcher2.ui.backup.AutoBackupSetupSheet
 import de.mm20.launcher2.ui.component.SearchBarLevel
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.SharedLauncherActivity
@@ -180,85 +179,24 @@ internal fun LauncherScaffold(
     val desktopModeSettings = koinInject<de.mm20.launcher2.preferences.ui.DesktopModeSettings>()
     val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
 
+    val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
+    var showAutoBackupSetup by rememberSaveable {
+        mutableStateOf(!autoSnapshotManager.setupCompleted && !autoSnapshotManager.explicitlyDisabled)
+    }
     val themeRepository = koinInject<de.mm20.launcher2.themes.ThemeRepository>()
     val searchableRepository = koinInject<de.mm20.launcher2.searchable.SavableSearchableRepository>()
-
-    val autoSnapshotManager = koinInject<de.mm20.launcher2.backup.AutoSnapshotManager>()
-    var showAutoBackupSetup by remember { mutableStateOf(false) }
-    var showRestorePasswordDialog by remember { mutableStateOf(false) }
-    var restorePassInput by remember { mutableStateOf("") }
-    var restorePassCont by remember { mutableStateOf<((String?) -> Unit)?>(null) }
-
-    LaunchedEffect(Unit) {
-        if (!autoSnapshotManager.restoreEvaluated) {
-            val isFreshInstall = !java.io.File(activity.filesDir, "datastore/settings.json").exists()
-            val restored = autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall) {
-                kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-                    restorePassInput = ""
-                    restorePassCont = { pass -> cont.resume(pass, null) }
-                    showRestorePasswordDialog = true
-                }
-            }
-            if (restored) {
-                android.widget.Toast.makeText(
-                    activity,
-                    activity.getString(I18nR.string.auto_backup_restored_toast),
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
-            }
-        }
+    LaunchedEffect(autoSnapshotManager, themeRepository, searchableRepository) {
+        // Start backups for configured folders. Restore is a separate user action.
+        autoSnapshotManager.evaluateAndAutoRestore(isFreshInstall = false) { null }
         autoSnapshotManager.startObservingChanges(
-            listOf(
-                themeRepository.colors.getAll(),
-                searchableRepository.get(),
-            )
-        )
-        if (!autoSnapshotManager.setupCompleted && !autoSnapshotManager.explicitlyDisabled) {
-            showAutoBackupSetup = true
-        }
-    }
-
-    if (showRestorePasswordDialog) {
-        AlertDialog(
-            onDismissRequest = {
-                showRestorePasswordDialog = false
-                restorePassCont?.invoke(null)
-                restorePassCont = null
-            },
-            title = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
-            text = {
-                OutlinedTextField(
-                    value = restorePassInput,
-                    onValueChange = { restorePassInput = it },
-                    label = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
-                    singleLine = true,
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
-                )
-            },
-            confirmButton = {
-                Button(onClick = {
-                    showRestorePasswordDialog = false
-                    restorePassCont?.invoke(restorePassInput)
-                    restorePassCont = null
-                }) {
-                    Text(stringResource(I18nR.string.hc_done))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    showRestorePasswordDialog = false
-                    restorePassCont?.invoke(null)
-                    restorePassCont = null
-                }) {
-                    Text(stringResource(I18nR.string.hc_cancel))
-                }
-            }
+            listOf(themeRepository.colors.getAll(), searchableRepository.get()),
         )
     }
 
     if (showAutoBackupSetup) {
-        de.mm20.launcher2.ui.backup.AutoBackupSetupSheet(
-            onDismiss = { showAutoBackupSetup = false }
+        AutoBackupSetupSheet(
+            onDismiss = { showAutoBackupSetup = false },
+            autoSnapshotManager = autoSnapshotManager,
         )
     }
 

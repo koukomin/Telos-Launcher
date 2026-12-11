@@ -58,26 +58,14 @@ fun RestoreBackupSheet(
     ) {
 
         val viewModel: RestoreBackupSheetVM = viewModel()
-        var password by remember { mutableStateOf("") }
-        var showPasswordPrompt by remember { mutableStateOf(false) }
+        var password by remember(uri) { mutableStateOf("") }
 
-        if (uri != null) {
-            LaunchedEffect(uri, password) {
-                if (showPasswordPrompt && password.isBlank()) return@LaunchedEffect
-                viewModel.setInputUri(uri, password.takeIf { it.isNotBlank() })
-            }
+        LaunchedEffect(uri) {
+            if (uri != null) viewModel.setInputUri(uri)
         }
 
         val state by viewModel.state
         val compatibility by viewModel.compatibility
-        
-        LaunchedEffect(state) {
-            if (state == RestoreBackupState.InvalidFile) {
-                if (password.isBlank() && !showPasswordPrompt) {
-                    showPasswordPrompt = true
-                }
-            }
-        }
 
         Column(
             modifier = Modifier
@@ -127,20 +115,20 @@ fun RestoreBackupSheet(
                                 icon = BaseR.drawable.error_48px,
                                 text = stringResource(id = I18nR.string.restore_invalid_file)
                             )
-                            if (showPasswordPrompt) {
+                            if (uri != null) {
                                 OutlinedTextField(
                                     value = password,
                                     onValueChange = { password = it },
                                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                                    label = { Text("Κωδικός Προστασίας") },
+                                    label = { Text(stringResource(I18nR.string.hc_backup_password)) },
                                     singleLine = true,
                                     visualTransformation = PasswordVisualTransformation()
                                 )
                                 Button(
-                                    onClick = { viewModel.setInputUri(uri!!, password) },
+                                    onClick = { viewModel.setInputUri(uri, password) },
                                     enabled = password.isNotBlank(),
                                     modifier = Modifier.padding(top = 16.dp),
-                                ) { Text("Ξεκλείδωμα Backup") }
+                                ) { Text(stringResource(I18nR.string.settings_locked_unlock)) }
                             }
                         }
                     }

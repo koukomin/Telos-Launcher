@@ -87,10 +87,14 @@ and stays on while the player is open.
 
 ### Layout
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c235abfc6999680506d96cebc2019c9792a1b0291c689ec114577596042d955d -->
+
 | Part | Details |
 | --- | --- |
-| Top bar | Back arrow, title, **Subtitles...** and a three-dot **Playback options** button. Shown with the controls |
-| Transport bar | The standard player bar with play, pause, seek, previous and next in a playlist |
+| Top bar | Back arrow, title, video information and a three-dot **Playback options** button |
+| Transport bar | Thin-line controls for play, pause, seek, previous and next in a playlist, plus **Speed** and **Subtitles** |
 | Torrent line | "Peers N, N KB/s, N% downloaded" while a torrent plays |
 | Gesture hint | A short overlay for seek, brightness and volume |
 
@@ -109,7 +113,6 @@ and stays on while the player is open.
 
 | Option | Details |
 | --- | --- |
-| Speed | 0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x, chosen with chips |
 | Picture | Fit, Fill, Zoom, Fixed width or Fixed height. The choice is remembered |
 | Match frame rate | On (default) lets Android switch the screen refresh rate to the video frame rate when that is possible without a visible switch (Android 11 and later). Off never asks for it. Remembered |
 | Audio | Choose between the audio tracks of the file (shown when there is more than one) |
@@ -119,8 +122,12 @@ and stays on while the player is open.
 | Repeat this video | On or off (repeat one) |
 | Sleep timer | Off, 15, 30 or 60 minutes |
 
-**Subtitles...** in the top bar adds an external file or searches online, see
+**Subtitles** in the bottom bar adds an external file or searches online, see
 [Subtitles](./streams-torrents-subtitles#subtitles).
+
+Choose **Speed** in the bottom bar for 0.25× to 4× playback in Telos Video and Stremio. The **Skip credits** button appears when a video exposes a named credits chapter. If another chapter follows, the player jumps to that chapter so you can watch the remaining scene. For seekable videos without a marker, **Skip to end** is available near the end and only acts when tapped.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Decoding
 

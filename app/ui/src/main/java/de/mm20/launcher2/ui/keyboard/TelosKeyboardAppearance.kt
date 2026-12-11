@@ -17,6 +17,7 @@ object TelosKeyboardAppearance {
         0xFFFFFFFFL, 0xFF82B1FFL, 0xFFFF5252L, 0xFFD500F9L,
     )
 
+    internal var theme by mutableStateOf(KeyboardTheme.System)
     var accentArgb by mutableLongStateOf(DEFAULT_ACCENT)
     var keyboardScale by mutableFloatStateOf(1f)
     var keyHeightDp by mutableFloatStateOf(52f)
@@ -32,6 +33,7 @@ object TelosKeyboardAppearance {
 
     fun load(context: Context) {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        theme = KeyboardTheme.fromPreference(p.getString("theme", null))
         accentArgb = p.getLong("accent", DEFAULT_ACCENT)
         keyboardScale = p.getFloat("scale", 1f).coerceIn(0.75f, 1.4f)
         keyHeightDp = p.getFloat("key_height", 52f).coerceIn(38f, 76f)
@@ -43,6 +45,7 @@ object TelosKeyboardAppearance {
 
     fun save(context: Context) {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("theme", theme.preferenceValue)
             .putLong("accent", accentArgb)
             .putFloat("scale", keyboardScale)
             .putFloat("key_height", keyHeightDp)

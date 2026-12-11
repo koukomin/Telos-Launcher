@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Παιχνίδια</string>
+    <string name="mini_game_score">Σκορ: %1$d</string>
+    <string name="mini_game_best">Ρεκόρ: %1$d</string>
+    <string name="mini_game_game_over">Τέλος παιχνιδιού</string>
+    <string name="mini_game_level">Επίπεδο</string>
+    <string name="mini_game_lines">Γραμμές</string>
+    <string name="mini_game_lives">Ζωές</string>
+    <string name="mini_game_flags">Σημαίες</string>
+    <string name="mini_game_flappy_tap_to_start">Πατήστε για πτήση</string>
+    <string name="mini_game_snake_swipe_to_start">Σύρετε για έναρξη</string>
+    <string name="mini_game_dino_tap_to_start">Πατήστε για άλμα</string>
+    <string name="mini_game_blocks_tap_to_start">Πατήστε για περιστροφή· σύρετε για μετακίνηση ή πτώση</string>
+    <string name="mini_game_bricks_tap_to_start">Σύρετε για στόχευση· πατήστε για εκτόξευση</string>
+</resources>

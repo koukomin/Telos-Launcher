@@ -87,7 +87,7 @@ internal fun FitSourcesPane(
                 vendor.id == FitHealthSourceId.HealthConnect && needsPermission ->
                     stringResource(I18nR.string.fit_source_grant)
                 vendor.id == FitHealthSourceId.HealthConnect && healthConnectAvailable ->
-                    stringResource(I18nR.string.fit_status_partial)
+                    stringResource(I18nR.string.fit_source_health_connect)
                 installed -> stringResource(I18nR.string.fit_source_installed_bridge)
                 else -> stringResource(I18nR.string.fit_source_not_installed)
             }

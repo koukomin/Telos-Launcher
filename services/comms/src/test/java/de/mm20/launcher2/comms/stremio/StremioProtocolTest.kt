@@ -10,7 +10,7 @@ class StremioProtocolTest {
     @Test
     fun baseUrlAcceptsStremioLinksAndManifestAddresses() {
         assertEquals("https://example.com/addon", StremioProtocol.baseUrl("stremio://example.com/addon/manifest.json"))
-        assertEquals("https://example.com/addon", StremioProtocol.baseUrl(" https://example.com/addon/manifest.json?x=1 "))
+        assertEquals("https://example.com/addon?x=1", StremioProtocol.baseUrl(" https://example.com/addon/manifest.json?x=1 "))
         assertEquals("https://example.com", StremioProtocol.baseUrl("https://example.com/"))
         assertNull(StremioProtocol.baseUrl("ftp://example.com"))
         assertNull(StremioProtocol.baseUrl("not a url"))
@@ -40,6 +40,25 @@ class StremioProtocolTest {
         assertTrue(!m.supports("stream", "series", "tt1"))
         assertTrue(!m.supports("stream", "movie", "yt:1"))
         assertTrue(!m.supports("meta", "movie", "tt1"))
+    }
+
+    @Test
+    fun objectResourceWithoutIdPrefixesDoesNotInheritManifestPrefixes() {
+        val m = StremioProtocol.parseManifest(
+            """{"id":"x","name":"X","types":["movie","series"],"idPrefixes":["tt"],
+                "resources":["meta",{"name":"stream","types":["movie"]},{"name":"stream","types":["series"],"idPrefixes":["tv:"]}]}"""
+        )!!
+        assertTrue(m.supports("stream", "movie", "custom:1"))
+        assertTrue(m.supports("stream", "series", "tv:1"))
+        assertTrue(!m.supports("stream", "series", "other:1"))
+        assertTrue(!m.supports("meta", "movie", "other:1"))
+    }
+
+    @Test
+    fun configuredAddonQuerySurvivesRequestsAtTheSameBaseAddress() {
+        val base = StremioProtocol.baseUrl("https://example.com/plugin/manifest.json?config=a%2Fb#ignored")!!
+        assertEquals("https://example.com/plugin/manifest.json?config=a%2Fb", StremioProtocol.manifestUrl(base))
+        assertEquals("https://example.com/plugin/stream/movie/tt1.json?config=a%2Fb", StremioProtocol.resourceUrl(base, "stream", "movie", "tt1"))
     }
 
     @Test

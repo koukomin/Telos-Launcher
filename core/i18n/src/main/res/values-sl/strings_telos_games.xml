@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Igre</string>
+    <string name="mini_game_score">Točke: %1$d</string>
+    <string name="mini_game_best">Rekord: %1$d</string>
+    <string name="mini_game_game_over">Konec igre</string>
+    <string name="mini_game_level">Raven</string>
+    <string name="mini_game_lines">Vrstice</string>
+    <string name="mini_game_lives">Življenja</string>
+    <string name="mini_game_flags">Zastavice</string>
+    <string name="mini_game_flappy_tap_to_start">Tapnite za let</string>
+    <string name="mini_game_snake_swipe_to_start">Podrsajte za začetek</string>
+    <string name="mini_game_dino_tap_to_start">Tapnite za skok</string>
+    <string name="mini_game_blocks_tap_to_start">Tapnite za vrtenje; podrsajte za premik ali spust</string>
+    <string name="mini_game_bricks_tap_to_start">Povlecite za merjenje; tapnite za izstrelitev</string>
+</resources>

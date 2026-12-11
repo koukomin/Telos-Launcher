@@ -4,11 +4,13 @@ import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.annotation.RequiresApi
 import java.net.Inet4Address
 import java.net.InetAddress
-import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.ArrayDeque
 
 /**
  * Finds wireless-debugging mDNS listeners (`_adb-tls-pairing._tcp` or `_adb-tls-connect._tcp`).
@@ -22,61 +24,92 @@ internal class TelosAdbPairingDiscovery(
 ) {
     private val contextApp = context.applicationContext
     private val nsd = contextApp.getSystemService(Context.NSD_SERVICE) as? NsdManager
-    @Volatile
-    private var running = false
-    @Volatile
-    private var pendingResolve: NsdServiceInfo? = null
-    private val resolveQueue = ConcurrentLinkedQueue<NsdServiceInfo>()
+    private val handler = Handler(Looper.getMainLooper())
     private val resolveLock = Any()
+    private var discovery: Discovery? = null
+    private var pending: Resolution? = null
+    private val resolveQueue = ArrayDeque<NsdServiceInfo>()
 
-    private val listener = object : NsdManager.DiscoveryListener {
+    private inner class Discovery : NsdManager.DiscoveryListener {
         override fun onDiscoveryStarted(regType: String) = Unit
         override fun onDiscoveryStopped(serviceType: String) = Unit
         override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
             Log.w(TAG, "NSD start failed type=$serviceType code=$errorCode")
-            running = false
+            synchronized(resolveLock) {
+                if (discovery === this) stop()
+            }
         }
         override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
         override fun onServiceLost(serviceInfo: NsdServiceInfo) = Unit
         override fun onServiceFound(serviceInfo: NsdServiceInfo) {
-            if (!running) return
             synchronized(resolveLock) {
-                if (pendingResolve == null) resolve(serviceInfo)
-                else resolveQueue.add(serviceInfo)
+                if (discovery !== this) return
+                if (resolveQueue.size >= MAX_QUEUED_SERVICES) return
+                resolveQueue.addLast(serviceInfo)
+                resolveNext()
             }
         }
     }
 
-    private val resolveListener = object : NsdManager.ResolveListener {
+    // Keep a listener per request: a callback for a stopped discovery or timed-out resolve
+    // must never clear the newer request or change its pairing endpoint.
+    private inner class Resolution(val info: NsdServiceInfo) : NsdManager.ResolveListener {
+        val timeout = Runnable {
+            synchronized(resolveLock) {
+                if (pending === this) requestStop()
+            }
+        }
         override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
             Log.w(TAG, "NSD resolve failed ${serviceInfo.serviceName} code=$errorCode")
-            drain()
+            finish(this)
         }
-        override fun onServiceResolved(resolved: NsdServiceInfo) {
-            if (running) emit(resolved)
-            drain()
+        override fun onServiceResolved(serviceInfo: NsdServiceInfo) {
+            finish(this, serviceInfo)
         }
-    }
-
-    private fun resolve(info: NsdServiceInfo) {
-        pendingResolve = info
-        try {
-            nsd?.resolveService(info, resolveListener)
-        } catch (error: Exception) {
-            Log.w(TAG, "NSD resolve threw ${info.serviceName}", error)
-            drain()
+        override fun onResolutionStopped(serviceInfo: NsdServiceInfo) {
+            finish(this)
+        }
+        override fun onStopResolutionFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+            // The framework may still own the resolve. Let its normal callback release the queue.
+            Log.w(TAG, "NSD resolve cancellation failed code=$errorCode")
         }
     }
 
-    private fun drain() {
-        synchronized(resolveLock) {
-            pendingResolve = null
-            if (!running) {
-                resolveQueue.clear()
-                return
+    // Called with resolveLock held. Older Android has no public cancellation API, so keep its
+    // one-at-a-time behavior rather than starting another resolve behind the framework's back.
+    private fun Resolution.requestStop() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            runCatching { nsd?.stopServiceResolution(this) }.onFailure {
+                Log.w(TAG, "Could not cancel NSD resolution", it)
             }
-            val next = resolveQueue.poll() ?: return
-            resolve(next)
+        }
+    }
+
+    private fun resolveNext() {
+        val manager = nsd ?: return
+        while (discovery != null && pending == null) {
+            val request = Resolution(resolveQueue.pollFirst() ?: return)
+            pending = request
+            try {
+                manager.resolveService(request.info, request)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    handler.postDelayed(request.timeout, RESOLVE_TIMEOUT_MS)
+                }
+            } catch (error: Exception) {
+                Log.w(TAG, "NSD resolve threw ${request.info.serviceName}", error)
+                pending = null
+            }
+        }
+    }
+
+    private fun finish(request: Resolution, response: NsdServiceInfo? = null) {
+        synchronized(resolveLock) {
+            if (pending !== request) return
+            handler.removeCallbacks(request.timeout)
+            pending = null
+            if (discovery == null) return
+            if (response != null) emit(response)
+            resolveNext()
         }
     }
 
@@ -104,7 +137,7 @@ internal class TelosAdbPairingDiscovery(
     }
 
     fun start() {
-        if (running) return
+        val manager = nsd ?: return
         if (Build.VERSION.SDK_INT >= 37 &&
             contextApp.checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") !=
             android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -112,26 +145,33 @@ internal class TelosAdbPairingDiscovery(
             Log.w(TAG, "ACCESS_LOCAL_NETWORK denied; mDNS skipped")
             return
         }
-        running = true
-        val started = runCatching {
-            nsd?.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener)
-            true
-        }.getOrDefault(false)
-        if (!started) running = false
+        synchronized(resolveLock) {
+            if (discovery != null) return
+            val session = Discovery()
+            discovery = session
+            runCatching { manager.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, session) }
+                .onFailure { discovery = null }
+        }
     }
 
     fun stop() {
-        if (!running) return
-        running = false
         synchronized(resolveLock) {
+            val session = discovery ?: return
+            discovery = null
             resolveQueue.clear()
-            pendingResolve = null
+            pending?.let {
+                handler.removeCallbacks(it.timeout)
+                it.requestStop()
+            }
+            pending = null
+            runCatching { nsd?.stopServiceDiscovery(session) }
         }
-        runCatching { nsd?.stopServiceDiscovery(listener) }
     }
 
     companion object {
         const val TYPE = "_adb-tls-pairing._tcp"
+        private const val MAX_QUEUED_SERVICES = 32
+        private const val RESOLVE_TIMEOUT_MS = 8_000L
         private const val TAG = "TelosAdbMdns"
     }
 }
