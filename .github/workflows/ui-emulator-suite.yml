@@ -7,6 +7,7 @@ on:
       - 'app/ui/**'
       - 'data/comms/**'
       - 'libs/appops-next/**'
+      - 'libs/shizuku-next/**'
       - 'core/base/**'
       - 'core/compat/**'
       - 'core/ktx/**'
@@ -84,6 +85,7 @@ jobs:
               "core/preferences/",
               "data/comms/",
               "libs/appops-next/",
+              "libs/shizuku-next/",
               "services/app-management/",
               "services/freeze/",
           )
@@ -133,6 +135,7 @@ jobs:
         run: |
           ./gradlew :app:ui:assembleDefaultDebugAndroidTest :data:comms:assembleDebugAndroidTest :services:app-management:assembleDebugAndroidTest -Ptelos.pairingTestArm64=true --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
           python3 tools/release-shizuku-native-check.py services/app-management/build/outputs/apk/androidTest/debug/*.apk
+          ./gradlew :services:app-management:testDebugUnitTest --tests '*TelosShizuku*Test' :libs:shizuku-next:testDebugUnitTest --tests '*ServiceLossConfirmationTest' --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

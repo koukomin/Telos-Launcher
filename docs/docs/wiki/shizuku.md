@@ -67,3 +67,18 @@ required. The optional wireless-off switch acts only after a verified server sta
 not need Termux or a port scan. See the [System guide](/docs/user-guide/telos/system/#startup-scripts)
 and [startup design and limitations](/docs/developer-guide/startup-scripts), informed by
 [Shizuku discussion #462](https://github.com/RikkaApps/Shizuku/discussions/462).
+
+
+### When Shizuku stops
+
+Open **Telos System → Shizuku → Shizuku Diagnostics & Setup Instructions** after the
+interruption. The selectable local history shows binder loss and reattachment, attempts to
+start the watchdog, and any recognized shutdown reason recorded by the built-in server.
+Android's numeric app-exit reason, when available, refers to **Telos itself**, not the
+privileged Shizuku process. A binder loss alone does not establish why Shizuku stopped.
+The report excludes pairing codes, network addresses and shell output; it is not uploaded.
+
+The server requires three consecutive observations of the same missing Android service
+before it exits for that reason. A single failed lookup does not stop it. Restart from the
+Shizuku tab resumes the watchdog when autostart is enabled. Diagnostics do not enable
+wireless debugging or restart a running server.

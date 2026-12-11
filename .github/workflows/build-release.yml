@@ -251,8 +251,13 @@ jobs:
           git fetch origin refs/heads/main
           git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
           bash tools/release-notes.sh "$TAG" "$RUNNER_TEMP/notes.md"
+          if [ -z "$REMOTE_COMMIT" ]; then
+            # A draft alone does not create its tag. Create it only after builds,
+            # signing and the security gate passed, and never move an existing tag.
+            git push origin "$GITHUB_SHA:refs/tags/$TAG"
+          fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+            gh release create "$TAG" --draft --verify-tag \
               --title "Telos $TAG" --notes-file "$RUNNER_TEMP/notes.md"
           fi
           REMOTE_COMMIT=$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n 1 | cut -f1)

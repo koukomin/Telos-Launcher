@@ -10,9 +10,11 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import de.mm20.launcher2.base.R as BaseR
+import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuDiagnostics.Event
 import de.mm20.launcher2.coroutines.TelosDispatchers
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.preferences.ui.UiSettings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -43,23 +45,35 @@ class TelosShizukuWatchdog : Service(), KoinComponent {
                 NotificationChannel(CHANNEL, getString(I18nR.string.telos_shizuku_watchdog_channel), NotificationManager.IMPORTANCE_MIN),
             )
         }
-        startForeground(
-            0x5140,
-            NotificationCompat.Builder(this, CHANNEL)
-                .setSmallIcon(BaseR.drawable.ic_glyph_system)
-                .setContentTitle(getString(I18nR.string.telos_shizuku_watchdog_title))
-                .setOngoing(true)
-                .build(),
-        )
+        try {
+            startForeground(
+                0x5140,
+                NotificationCompat.Builder(this, CHANNEL)
+                    .setSmallIcon(BaseR.drawable.ic_glyph_system)
+                    .setContentTitle(getString(I18nR.string.telos_shizuku_watchdog_title))
+                    .setOngoing(true)
+                    .build(),
+            )
+        } catch (_: RuntimeException) {
+            TelosShizukuDiagnostics.record(this, Event.WATCHDOG_FOREGROUND_REJECTED)
+            stopSelf()
+            return
+        }
         scope.launch {
+            TelosShizukuDiagnostics.record(applicationContext, Event.WATCHDOG_STARTED)
             var failures = 0
             while (isActive) {
-                if (!runCatching { ui.shizukuAutoStart.first() }.getOrDefault(false)) {
-                    stopSelf()
-                    break
-                }
-                runCatching {
+                try {
+                    if (!ui.shizukuAutoStart.first()) {
+                        TelosShizukuDiagnostics.record(applicationContext, Event.WATCHDOG_DISABLED)
+                        stopSelf()
+                        break
+                    }
                     TelosShizukuHost.watchdogTick(this@TelosShizukuWatchdog, true, TelosShizukuHost.StartMethod.Auto)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    TelosShizukuDiagnostics.record(applicationContext, Event.WATCHDOG_CHECK_FAILED)
                 }
                 failures = if (TelosShizukuHost.status.value.running) 0 else (failures + 1).coerceAtMost(4)
                 delay(if (failures == 0) 30_000L else (30_000L shl failures).coerceAtMost(300_000L))
@@ -69,6 +83,7 @@ class TelosShizukuWatchdog : Service(), KoinComponent {
 
     override fun onDestroy() {
         scope.cancel()
+        TelosShizukuDiagnostics.record(applicationContext, Event.WATCHDOG_STOPPED)
         super.onDestroy()
     }
 
@@ -80,6 +95,8 @@ class TelosShizukuWatchdog : Service(), KoinComponent {
             // Boot/background FGS restrictions differ by Android/OEM. Opening the launcher retries.
             runCatching {
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)
+            }.onFailure {
+                TelosShizukuDiagnostics.record(context.applicationContext, Event.WATCHDOG_START_REJECTED)
             }
         }
         fun stop(context: Context) {

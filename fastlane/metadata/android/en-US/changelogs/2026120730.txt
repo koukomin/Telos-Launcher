@@ -1,0 +1,1 @@
+- Shizuku: record local stop diagnostics and avoid shutdown on transient Android service misses.

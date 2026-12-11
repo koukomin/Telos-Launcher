@@ -1,5 +1,6 @@
 package de.mm20.launcher2.appmanagement.shizuku
 
+import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuDiagnostics.Event
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -286,11 +287,16 @@ object TelosShizukuHost {
                         version = -1,
                     )
                     CoroutineScope(TelosDispatchers.Disk).launch {
+                        TelosShizukuDiagnostics.record(app, Event.BINDER_LOST)
                         reconnect(app)
+                        TelosShizukuDiagnostics.refresh(app)
                     }
                 }
                 Shizuku.addBinderReceivedListenerSticky {
                     Log.i(TAG, "Shizuku binder received")
+                    CoroutineScope(TelosDispatchers.Disk).launch {
+                        TelosShizukuDiagnostics.record(app, Event.BINDER_RECEIVED)
+                    }
                     rememberBinder(app)
                     refresh(app)
                 }
@@ -321,7 +327,11 @@ object TelosShizukuHost {
 
     suspend fun start(context: Context, method: StartMethod = StartMethod.Auto): Result<String> =
         withContext(TelosDispatchers.Disk) {
-            startMutex.withLock { startLocked(context, method) }
+            startMutex.withLock {
+                startLocked(context, method).also {
+                    TelosShizukuDiagnostics.record(context, if (it.isSuccess) Event.START_SUCCEEDED else Event.START_FAILED)
+                }
+            }
         }
 
     private suspend fun startLocked(context: Context, method: StartMethod): Result<String> =
@@ -387,7 +397,8 @@ object TelosShizukuHost {
                         }.getOrNull()
                     } else null
                     val disabled = viaShizuku?.isSuccess == true || TelosWirelessAdb.disableWirelessDebugging(app)
-                    if (!disabled) log.appendLine("Wireless debugging unchanged")
+                    if (disabled) TelosShizukuDiagnostics.record(app, Event.WIRELESS_DEBUGGING_DISABLED)
+                    else log.appendLine("Wireless debugging unchanged")
                 }
                 Result.success(log.toString())
             } else {
@@ -400,7 +411,8 @@ object TelosShizukuHost {
             )
         }
 
-    suspend fun stop(): Boolean = withContext(TelosDispatchers.Disk) {
+    suspend fun stop(context: Context): Boolean = withContext(TelosDispatchers.Disk) {
+        TelosShizukuDiagnostics.record(context, Event.STOP_REQUESTED)
         val r = TelosShellEngine.execResult("killall shizuku_server", timeoutMs = 8_000L)
         delay(400)
         !runCatching { Shizuku.pingBinder() }.getOrDefault(false) || r.isSuccess
@@ -419,11 +431,13 @@ object TelosShizukuHost {
         val nowElapsed = android.os.SystemClock.elapsedRealtime()
         when {
             TelosShizukuBinderLease.rebooted(savedElapsed, nowElapsed) -> {
+                TelosShizukuDiagnostics.record(context, Event.WATCHDOG_REBOOT_START)
                 Log.i(TAG, "Device reboot since last Shizuku binder; starting server")
                 start(context, method)
             }
             savedElapsed == 0L && savedVersion == 0 -> {
                 if (!reconnect(context)) {
+                    TelosShizukuDiagnostics.record(context, Event.WATCHDOG_NO_LEASE_START)
                     Log.i(TAG, "No Shizuku lease or live binder; starting")
                     start(context, method)
                 }
@@ -450,12 +464,15 @@ object TelosShizukuHost {
         reconnectMutex.withLock {
             val app = context.applicationContext
             init(app)
-            if (!waitBinder(attempts = 1, delayMs = 0)) {
+            val needed = !waitBinder(attempts = 1, delayMs = 0)
+            if (needed) {
                 TelosShizukuBinderNudge.poke(app)
                 waitBinder(attempts = 10, delayMs = 250L)
             }
             refresh(app)
-            _status.value.running
+            _status.value.running.also {
+                if (needed) TelosShizukuDiagnostics.record(app, if (it) Event.REATTACH_SUCCEEDED else Event.REATTACH_NO_BINDER)
+            }
         }
     }
 
