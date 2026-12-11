@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Cluichí</string>
+    <string name="mini_game_score">Scór: %1$d</string>
+    <string name="mini_game_best">Curiarracht: %1$d</string>
+    <string name="mini_game_game_over">Cluiche thart</string>
+    <string name="mini_game_level">Leibhéal</string>
+    <string name="mini_game_lines">Línte</string>
+    <string name="mini_game_lives">Saolta</string>
+    <string name="mini_game_flags">Bratacha</string>
+    <string name="mini_game_flappy_tap_to_start">Tapáil le heitilt</string>
+    <string name="mini_game_snake_swipe_to_start">Svaidhpeáil le tosú</string>
+    <string name="mini_game_dino_tap_to_start">Tapáil le léim</string>
+    <string name="mini_game_blocks_tap_to_start">Tapáil le casadh; svaidhpeáil le bogadh nó le ligean anuas</string>
+    <string name="mini_game_bricks_tap_to_start">Tarraing le díriú; tapáil le caitheamh</string>
+</resources>

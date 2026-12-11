@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Trò chơi</string>
+    <string name="mini_game_score">Điểm: %1$d</string>
+    <string name="mini_game_best">Kỷ lục: %1$d</string>
+    <string name="mini_game_game_over">Trò chơi kết thúc</string>
+    <string name="mini_game_level">Cấp độ</string>
+    <string name="mini_game_lines">Hàng</string>
+    <string name="mini_game_lives">Mạng</string>
+    <string name="mini_game_flags">Cờ</string>
+    <string name="mini_game_flappy_tap_to_start">Chạm để bay</string>
+    <string name="mini_game_snake_swipe_to_start">Vuốt để bắt đầu</string>
+    <string name="mini_game_dino_tap_to_start">Chạm để nhảy</string>
+    <string name="mini_game_blocks_tap_to_start">Chạm để xoay; vuốt để di chuyển hoặc thả</string>
+    <string name="mini_game_bricks_tap_to_start">Kéo để ngắm; chạm để phóng</string>
+</resources>

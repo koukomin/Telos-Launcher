@@ -20,9 +20,13 @@ Device verification of the reported black or empty Recents screen is pending.
 
 ## Graphics API (Vulkan / OpenGL)
 
-Settings > Advanced, at the top of the screen. Forces Android’s HWUI renderer with `debug.hwui.renderer` (`skiavk` for Vulkan, `skiagl` for OpenGL), the same switch used by [GAMA](https://github.com/palincat/gama). Telos does not copy GAMA code. Vulkan often uses less power; OpenGL is the fallback if Vulkan glitches. The **active renderer** is shown here and in Telos System.
+<!-- coderabbit-ai-generated:v1 -->
 
-Applying it needs **Shizuku**, **root**, or the **ADB** command on the screen (copyable). Telos sets the property through Shizuku’s system-property API when the UserService spawn is unavailable, then through `setprop` / `resetprop`. Android clears the property on reboot; **Restore after reboot** re-applies it when Shizuku or root is available. **Switch from System widget** (off by default) lets the home-screen System widget change Vulkan or OpenGL. If the screen freezes, hold Volume down and Power. The process that is already running keeps its renderer until it restarts.
+<!-- coderabbit-ai-generated-section:v1:d3973f7edb67801c35d06b83c18ec2eec0acf86d5be383983c76e62fe10d99d0 -->
+
+Open [Telos System → Dashboard → Graphics API](../system/#where-to-change-settings). This is Android's HWUI override, not an API override for games or other apps that choose their own renderer. The property row confirms what Android reports, and its new value takes effect in a process after that process restarts. Shizuku, root, or an authorized ADB shell is required to write the override. With **Restore after reboot** enabled, Telos restores the last verified override when a privileged backend becomes available.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Setting | Where | Default | Range | What it does |
 | --- | --- | --- | --- | --- |

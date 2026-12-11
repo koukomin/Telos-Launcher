@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Kopiera profil-ID:t från Konfiguration och nyckeln från Konto → API i NextDNS.</string>
+    <string name="nsp_auto_disclosure">Automatiskt läge kontrollerar flera offentliga servrar innan det väljer en.</string>
+</resources>

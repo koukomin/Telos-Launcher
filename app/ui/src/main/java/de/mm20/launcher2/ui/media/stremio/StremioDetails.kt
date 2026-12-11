@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -149,7 +150,7 @@ private fun Episodes(vm: StremioViewModel, meta: Meta) {
 @Composable
 private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
     val context = LocalContext.current
-    val state by vm.streams.collectAsStateWithLifecycle()
+    val state = vm.streams.collectAsStateWithLifecycle().value
     val preferences by androidx.compose.runtime.produceState<de.mm20.launcher2.comms.stremio.StremioPlaybackSettings?>(null) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(context)
@@ -179,6 +180,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
             }
             state != null && visibleStreams.isEmpty() -> {
                 Text(stringResource(I18nR.string.au22_stremio_no_streams), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                TextButton(onClick = { vm.retryStreams(state) }) { Text(stringResource(I18nR.string.hc_retry)) }
             }
             state != null -> {
                 visibleStreams.take(15).forEach { s ->
@@ -186,7 +188,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                     Surface(
                         onClick = {
                             if (supported) {
-                                vm.play(context, s, state!!) { opened ->
+                                vm.play(context, s, state) { opened ->
                                     if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
                                 }
                             }
@@ -194,7 +196,7 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth().telosTechCard(
-                            borderColor = if (s.streamKey() == state?.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            borderColor = if (s.streamKey() == state.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                             shape = RoundedCornerShape(12.dp),
                             borderWidth = 1.dp,
                             alpha = 0.5f,
@@ -246,6 +248,7 @@ internal fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
                 Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else if (state.items.isEmpty()) {
                 Text(stringResource(I18nR.string.au22_stremio_no_streams), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 16.dp))
+                TextButton(onClick = { vm.retryStreams(state) }) { Text(stringResource(I18nR.string.hc_retry)) }
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth().height(420.dp)) {
                     items(visibleStreams, key = { it.streamKey() + "#" + state.items.indexOf(it) }) { s ->

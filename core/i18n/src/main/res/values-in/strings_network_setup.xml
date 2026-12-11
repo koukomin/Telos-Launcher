@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Di NextDNS, salin ID profil dari Penyiapan dan kunci dari Akun → API.</string>
+    <string name="nsp_auto_disclosure">Mode otomatis memeriksa beberapa server publik sebelum memilih satu.</string>
+</resources>

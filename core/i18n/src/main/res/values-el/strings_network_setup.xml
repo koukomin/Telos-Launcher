@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Στο NextDNS, αντιγράψτε το ID προφίλ από τη Ρύθμιση και το κλειδί από Λογαριασμός → API.</string>
+    <string name="nsp_auto_disclosure">Η αυτόματη λειτουργία ελέγχει αρκετούς δημόσιους διακομιστές πριν επιλέξει έναν.</string>
+</resources>

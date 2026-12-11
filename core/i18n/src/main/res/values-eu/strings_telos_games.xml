@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Jokoak</string>
+    <string name="mini_game_score">Puntuak: %1$d</string>
+    <string name="mini_game_best">Errekorra: %1$d</string>
+    <string name="mini_game_game_over">Jokoa amaitu da</string>
+    <string name="mini_game_level">Maila</string>
+    <string name="mini_game_lines">Lerroak</string>
+    <string name="mini_game_lives">Bizitzak</string>
+    <string name="mini_game_flags">Banderak</string>
+    <string name="mini_game_flappy_tap_to_start">Ukitu hegan egiteko</string>
+    <string name="mini_game_snake_swipe_to_start">Irristatu hasteko</string>
+    <string name="mini_game_dino_tap_to_start">Ukitu jauzi egiteko</string>
+    <string name="mini_game_blocks_tap_to_start">Ukitu biratzeko; irristatu mugitzeko edo erortzen uzteko</string>
+    <string name="mini_game_bricks_tap_to_start">Arrastatu apuntatzeko; ukitu jaurtitzeko</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Гульні</string>
+    <string name="mini_game_score">Ачкі: %1$d</string>
+    <string name="mini_game_best">Рэкорд: %1$d</string>
+    <string name="mini_game_game_over">Гульня скончана</string>
+    <string name="mini_game_level">Узровень</string>
+    <string name="mini_game_lines">Лініі</string>
+    <string name="mini_game_lives">Жыцці</string>
+    <string name="mini_game_flags">Сцяжкі</string>
+    <string name="mini_game_flappy_tap_to_start">Націсніце для палёту</string>
+    <string name="mini_game_snake_swipe_to_start">Правядзіце для пачатку</string>
+    <string name="mini_game_dino_tap_to_start">Націсніце для скачка</string>
+    <string name="mini_game_blocks_tap_to_start">Націсніце для павароту; правядзіце для руху або скідання</string>
+    <string name="mini_game_bricks_tap_to_start">Цягніце для прыцэлу; націсніце для запуску</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privačios pašto dėžutės</string>
+    <string name="privacy_mailboxes_summary">Išsaugokite privačiojo žiniatinklio pašto nuorodas „Ermis“. Jos atidaromos už „Telos“ ribų ir nesinchronizuojamos su programos gautaisiais.</string>
+    <string name="privacy_mailboxes_proton_help">Prisijunkite naršyklėje. Norint naudoti IMAP, kompiuteryje reikia „Proton Mail Bridge“.</string>
+    <string name="privacy_mailboxes_tuta_help">Prisijunkite naršyklėje. „Tuta“ nepalaiko IMAP.</string>
+</resources>

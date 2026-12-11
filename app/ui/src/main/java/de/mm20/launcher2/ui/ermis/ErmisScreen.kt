@@ -286,6 +286,11 @@ private fun ErmisMailbox() {
                 TextButton(onClick = { task { repository.removeAccount(account.id); if (accountId == account.id) accountId = null } }) { Text(stringResource(I18nR.string.ermis_remove)) }
             }
             Button(onClick = { reconnecting = null; adding = true; accounts = false }) { Text(stringResource(I18nR.string.ermis_add_account)) }
+            OutlinedButton(onClick = {
+                accounts = false
+                backStack.add(PrivacyMailboxesRoute)
+            }) { Text(stringResource(I18nR.string.privacy_mailboxes_title)) }
+            SavedPrivacyMailboxButtons()
         }
     }, confirmButton = { TextButton(onClick = { accounts = false }) { Text(stringResource(I18nR.string.hc_close)) } })
     if (adding) AddAccountDialog(

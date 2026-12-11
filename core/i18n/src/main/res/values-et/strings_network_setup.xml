@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Kopeeri NextDNS-is profiili ID häälestusest ja võti jaotisest Konto → API.</string>
+    <string name="nsp_auto_disclosure">Automaatrežiim kontrollib enne valikut mitut avalikku serverit.</string>
+</resources>

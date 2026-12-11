@@ -9,14 +9,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -33,6 +35,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import de.mm20.launcher2.base.R as BaseR
+import de.mm20.launcher2.i18n.R as I18nR
 import kotlinx.coroutines.delay
 
 @Composable
@@ -50,13 +58,15 @@ fun TelosKeyboardView(
     onSpace: () -> Unit,
     onToggleIncognito: () -> Unit,
     onSwitchLanguage: () -> Unit,
-    onPasteText: (String) -> Unit,
+    onSelectLanguage: (KeyboardLanguage) -> Unit,
+    onPickSystemKeyboard: () -> Unit,
+    onSelectSuggestion: (String) -> Unit,
     onPasteClipboardItem: (ClipboardItem) -> Unit,
     onStartVoiceTyping: () -> Unit,
     onTextEditingAction: (String) -> Unit,
     onVibrate: () -> Unit,
     credentialStrip: @Composable () -> Unit = {},
-) {
+) = KeyboardVisualTheme {
     val state = TelosKeyboardState
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
 
@@ -74,34 +84,50 @@ fun TelosKeyboardView(
                 .navigationBarsPadding()
                 .padding(start = 3.dp, end = 3.dp, top = 4.dp, bottom = 4.dp)
         ) {
-            // Gboard Style Toolbar Row
-            GboardToolbar(
-                onVibrate = onVibrate,
-                onToggleIncognito = onToggleIncognito,
-                onSwitchLanguage = onSwitchLanguage,
-                onPasteClipboardItem = onPasteClipboardItem,
-                onStartVoiceTyping = onStartVoiceTyping
-            )
-
-            credentialStrip()
-
-            // Gboard Style Candidate Strip (Word Suggestions)
-            if (TelosKeyboardBuffer.activeSuggestions.isNotEmpty()) {
-                GboardCandidateStrip(
-                    suggestions = TelosKeyboardBuffer.activeSuggestions.toList(),
-                    onSelectWord = { sugWord ->
-                        onVibrate()
-                        onPasteText("$sugWord ")
-                        TelosKeyboardDictionary.learnWord(sugWord, state.privateMode)
-                        TelosKeyboardBuffer.clear()
-                    }
-                )
+            val suggestions = if (state.keyboardMode == KeyboardMode.Letters && !state.privateMode) {
+                TelosKeyboardBuffer.activeSuggestions.toList()
+            } else emptyList()
+            var showTools by remember(suggestions.isEmpty(), state.keyboardMode) {
+                mutableStateOf(suggestions.isEmpty())
             }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (state.isListeningVoice) {
+                    KeyboardToolbar(onVibrate, onToggleIncognito, onSwitchLanguage, onPasteClipboardItem, onStartVoiceTyping)
+                } else {
+                    KeyboardRoundTool(
+                        icon = if (showTools) BaseR.drawable.arrow_back_24px else BaseR.drawable.apps_24px,
+                        label = stringResource(if (showTools) I18nR.string.hc_back else I18nR.string.hc_more),
+                        selected = showTools,
+                        onClick = { onVibrate(); showTools = !showTools },
+                    )
+                    Box(Modifier.weight(1f)) {
+                        if (showTools) {
+                            KeyboardToolbar(onVibrate, onToggleIncognito, onSwitchLanguage, onPasteClipboardItem, onStartVoiceTyping)
+                        } else {
+                            KeyboardCandidateStrip(suggestions) { word ->
+                                onVibrate()
+                                onSelectSuggestion(word)
+                            }
+                        }
+                    }
+                    KeyboardRoundTool(
+                        icon = BaseR.drawable.mic_24px,
+                        label = stringResource(I18nR.string.desktop_perm_microphone),
+                        selected = false,
+                        onClick = { onVibrate(); onStartVoiceTyping() },
+                    )
+                }
+            }
+            credentialStrip()
 
             Box(modifier = Modifier.fillMaxWidth()) {
                 // Main Keyboard Area
                 when (state.keyboardMode) {
-                    KeyboardMode.Letters ->
+                    KeyboardMode.Letters -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         LetterKeyboardGrid(
                             onKeyTap = onKeyTap,
                             onBackspace = onBackspace,
@@ -109,7 +135,14 @@ fun TelosKeyboardView(
                             onSpace = onSpace,
                             onVibrate = onVibrate,
                             onSwitchLanguage = onSwitchLanguage,
+                            onSelectLanguage = onSelectLanguage,
+                            onPickSystemKeyboard = onPickSystemKeyboard,
+                            onMoveCursor = { steps ->
+                                val direction = if (steps < 0) "left" else "right"
+                                repeat(kotlin.math.abs(steps)) { onTextEditingAction(direction) }
+                            },
                         )
+                    }
                     KeyboardMode.Numbers ->
                         SymbolKeyboardGrid(
                             isSymbols = false,
@@ -254,7 +287,7 @@ private fun OneHandedControls(onExpand: () -> Unit, onSwitchSide: () -> Unit) {
 }
 
 @Composable
-private fun GboardToolbar(
+private fun KeyboardToolbar(
     onVibrate: () -> Unit,
     onToggleIncognito: () -> Unit,
     onSwitchLanguage: () -> Unit,
@@ -262,7 +295,9 @@ private fun GboardToolbar(
     onStartVoiceTyping: () -> Unit,
 ) {
     val state = TelosKeyboardState
-    val primaryColor = TelosKeyboardAppearance.accent
+    val legacy = TelosKeyboardAppearance.theme == KeyboardTheme.Telos
+    val colors = MaterialTheme.colorScheme
+    val primaryColor = if (legacy) TelosKeyboardAppearance.accent else colors.primary
 
     if (state.isListeningVoice) {
         Row(
@@ -285,9 +320,9 @@ private fun GboardToolbar(
                     border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan)
                 ) {
                     Text(
-                        text = "🎙️ STT · ${state.voiceActiveLanguage.uppercase()}",
+                        text = if (legacy) "🎙️ STT · ${state.voiceActiveLanguage.uppercase()}" else state.voiceActiveLanguage.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = TelosCyber.NeonCyan,
+                        color = if (legacy) TelosCyber.NeonCyan else colors.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         fontWeight = FontWeight.Bold
                     )
@@ -296,7 +331,7 @@ private fun GboardToolbar(
                 Text(
                     text = state.voicePartialText.ifBlank { "Listening..." },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (state.voicePartialText.isNotBlank()) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (legacy && state.voicePartialText.isNotBlank()) TelosCyber.NeonGreen else colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -310,8 +345,8 @@ private fun GboardToolbar(
             ) {
                 Icon(
                     painterResource(BaseR.drawable.close_24px),
-                    contentDescription = "Stop Voice Typing",
-                    tint = TelosCyber.NeonMagenta,
+                    contentDescription = stringResource(I18nR.string.close),
+                    tint = if (legacy) TelosCyber.NeonMagenta else colors.onSurface,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -328,24 +363,10 @@ private fun GboardToolbar(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(
+            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Voice Typing Microphone Button
-            IconButton(
-                onClick = {
-                    onVibrate()
-                    onStartVoiceTyping()
-                }
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.mic_24px),
-                    contentDescription = "Voice Typing",
-                    tint = if (state.isListeningVoice) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
             // Emoji Mode Button
             IconButton(
                 onClick = {
@@ -353,10 +374,15 @@ private fun GboardToolbar(
                     state.keyboardMode = if (state.keyboardMode == KeyboardMode.Emojis) KeyboardMode.Letters else KeyboardMode.Emojis
                 }
             ) {
-                Text(
-                    if (state.keyboardMode == KeyboardMode.Emojis) "ABC" else "😊",
-                    fontSize = 17.sp,
-                )
+                if (state.keyboardMode == KeyboardMode.Emojis) {
+                    Text("ABC", fontSize = 13.sp)
+                } else {
+                    Icon(
+                        painterResource(BaseR.drawable.emoji_people_24px),
+                        contentDescription = stringResource(I18nR.string.tag_icon_emoji),
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
 
             // Clipboard Panel Button
@@ -368,7 +394,7 @@ private fun GboardToolbar(
             ) {
                 Icon(
                     painterResource(BaseR.drawable.content_copy_24px),
-                    contentDescription = "Clipboard",
+                    contentDescription = stringResource(I18nR.string.desktop_opsec_clipboard_title),
                     modifier = Modifier.size(20.dp),
                     tint = if (state.keyboardMode == KeyboardMode.Clipboard) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -383,7 +409,7 @@ private fun GboardToolbar(
             ) {
                 Icon(
                     painterResource(BaseR.drawable.edit_24px),
-                    contentDescription = "Text Editing",
+                    contentDescription = stringResource(I18nR.string.hc_edit),
                     modifier = Modifier.size(20.dp),
                     tint = if (state.keyboardMode == KeyboardMode.TextEditing) primaryColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -417,7 +443,7 @@ private fun GboardToolbar(
             ) {
                 Icon(
                     painterResource(BaseR.drawable.lock_24px),
-                    contentDescription = "Incognito",
+                    contentDescription = stringResource(I18nR.string.keyboard_incognito_title),
                     tint = if (state.privateMode) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(20.dp),
                 )
@@ -425,7 +451,7 @@ private fun GboardToolbar(
         }
 
         // Quick Clipboard Snippet Chip (Text or Image Thumbnail)
-        val lastClip = state.lastClipboardItem
+        val lastClip = state.lastClipboardItem.takeUnless { state.privateMode }
         if (lastClip != null && ((lastClip.text != null && lastClip.text.length > 0) || lastClip.imageUri != null)) {
             Surface(
                 modifier = Modifier
@@ -471,7 +497,7 @@ private fun GboardToolbar(
 
         // Language Pill Switcher
         Text(
-            text = if (state.currentLanguage == KeyboardLanguage.Greek) "ΕΛ" else "EN",
+            text = state.currentLanguage.locale.language.uppercase(),
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,
             color = primaryColor,
@@ -488,73 +514,54 @@ private fun GboardToolbar(
 }
 
 @Composable
-private fun GboardCandidateStrip(
-    suggestions: List<String>,
-    onSelectWord: (String) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(42.dp)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val primaryWord = if (suggestions.size > 0) suggestions[0] else ""
-        val word2 = if (suggestions.size > 1) suggestions[1] else null
-        val word3 = if (suggestions.size > 2) suggestions[2] else null
-
-        if (word2 != null) {
-            CandidateItem(
-                text = word2,
-                isPrimary = false,
-                modifier = Modifier.weight(1f),
-                onClick = { onSelectWord(word2) }
-            )
-        }
-
-        if (primaryWord.length > 0) {
-            CandidateItem(
-                text = primaryWord,
-                isPrimary = true,
-                modifier = Modifier.weight(1.2f),
-                onClick = { onSelectWord(primaryWord) }
-            )
-        }
-
-        if (word3 != null) {
-            CandidateItem(
-                text = word3,
-                isPrimary = false,
-                modifier = Modifier.weight(1f),
-                onClick = { onSelectWord(word3) }
-            )
+private fun KeyboardRoundTool(icon: Int, label: String, selected: Boolean, onClick: () -> Unit) {
+    val colorScheme = MaterialTheme.colorScheme
+    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+        Surface(
+            shape = CircleShape,
+            color = if (selected) colorScheme.primaryContainer else colorScheme.surfaceContainerHigh,
+            contentColor = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+        ) {
+            Box(modifier = Modifier.size(30.dp), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), label, modifier = Modifier.size(18.dp))
+            }
         }
     }
 }
 
 @Composable
-private fun CandidateItem(
-    text: String,
-    isPrimary: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() },
-        color = if (isPrimary) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+private fun KeyboardCandidateStrip(suggestions: List<String>, onSelectWord: (String) -> Unit) {
+    if (suggestions.isEmpty()) return
+
+    val visible = listOf(suggestions.getOrNull(1), suggestions.first(), suggestions.getOrNull(2))
+    Row(
+        modifier = Modifier.fillMaxWidth().height(40.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp)) {
-            Text(
-                text = text,
-                fontSize = if (isPrimary) 15.sp else 13.sp,
-                fontWeight = if (isPrimary) FontWeight.Bold else FontWeight.Medium,
-                color = if (isPrimary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        visible.forEachIndexed { index, word ->
+            if (index > 0) {
+                VerticalDivider(
+                    modifier = Modifier.height(20.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
+            Box(
+                modifier = Modifier.weight(1f).fillMaxHeight()
+                    .then(if (word == null) Modifier else Modifier.clickable { onSelectWord(word) })
+                    .padding(horizontal = 3.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (word != null) {
+                    Text(
+                        text = word,
+                        fontSize = 15.sp,
+                        fontWeight = if (index == 1) FontWeight.Medium else FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
@@ -567,65 +574,62 @@ fun LetterKeyboardGrid(
     onSpace: () -> Unit,
     onVibrate: () -> Unit,
     onSwitchLanguage: () -> Unit,
+    onSelectLanguage: (KeyboardLanguage) -> Unit,
+    onPickSystemKeyboard: () -> Unit,
+    onMoveCursor: (Int) -> Unit,
 ) {
     val state = TelosKeyboardState
     val look = TelosKeyboardAppearance
 
-    val letterRows = if (state.currentLanguage == KeyboardLanguage.Greek) {
-        listOf(
-            listOf(";", "ς", "ε", "ρ", "τ", "υ", "θ", "ι", "ο", "π"),
-            listOf("α", "σ", "δ", "φ", "γ", "η", "ξ", "κ", "λ"),
-            listOf("ζ", "χ", "ψ", "ω", "β", "ν", "μ"),
-        )
-    } else {
-        listOf(
-            listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
-            listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
-            listOf("z", "x", "c", "v", "b", "n", "m"),
-        )
-    }
-
-    val symbolHintsMap = mapOf(
-        "q" to "1", "w" to "2", "e" to "3", "r" to "4", "t" to "5",
-        "y" to "6", "u" to "7", "i" to "8", "o" to "9", "p" to "0",
-        ";" to "1", "ς" to "2", "ε" to "3", "ρ" to "4", "τ" to "5",
-        "υ" to "6", "θ" to "7", "ι" to "8", "ο" to "9", "π" to "0"
-    )
+    val language = state.currentLanguage
+    val letterRows = if (state.alphabetExtras) language.extraPage else language.rows
+    val activeLetters = remember(language) { language.rows.flatten().toSet() }
+    val cursorStep = with(LocalDensity.current) { 12.dp.toPx() }
+    val moveCursor by rememberUpdatedState(onMoveCursor)
+    val showExtras = language.extraPage.isNotEmpty()
+    var languageMenuOpen by remember { mutableStateOf(false) }
+    var gridOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp)
-            .pointerInput(state.currentLanguage) {
+            .onGloballyPositioned { gridOrigin = it.positionInRoot() }
+            .pointerInput(language, state.alphabetExtras, state.privateMode) {
+                if (state.alphabetExtras) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val start = down.position
+                    val keys = TelosKeyboardHits.snapshot().filter { it.letter in activeLetters && it.letter.any(Char::isLetter) }
+                    if (keys.none { it.bounds.contains(start + gridOrigin) }) return@awaitEachGesture
                     var dragging = false
-                    drag(down.id) { change ->
+                    val completed = drag(down.id) { change ->
                         val dist = (change.position - start).getDistance()
                         if (!dragging && dist > 28f) {
                             dragging = true
                             TelosGlideTyping.startSwipe()
-                            TelosGlideTyping.addPoint(start)
+                            TelosGlideTyping.addPoint(start + gridOrigin)
                         }
                         if (dragging) {
                             change.consume()
-                            TelosGlideTyping.addPoint(change.position)
+                            TelosGlideTyping.addPoint(change.position + gridOrigin)
                         }
                     }
-                    if (dragging) {
-                        TelosGlideTyping.finishSwipe(state.currentLanguage) { word ->
+                    if (dragging && completed) {
+                        TelosGlideTyping.finishSwipe(language, keys, state.privateMode) { word ->
                             onKeyTap(word)
                             onSpace()
                         }
+                    } else if (dragging) {
+                        TelosGlideTyping.currentPathPoints.clear()
                     }
                 }
             },
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(KeyboardChrome.verticalSpacing),
     ) {
         // Dedicated Number Row (if enabled)
         if (look.showNumberRow) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing)) {
                 listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").forEach { num ->
                     KeyboardKey(text = num, modifier = Modifier.weight(1f)) {
                         onVibrate()
@@ -635,31 +639,34 @@ fun LetterKeyboardGrid(
             }
         }
 
-        // Row 1
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            letterRows[0].forEach { char ->
-                val hint = if (look.showSymbolHints) symbolHintsMap[char] else null
-                KeyboardKey(text = char, subLabel = hint, modifier = Modifier.weight(1f)) {
-                    onVibrate()
-                    onKeyTap(char)
+        letterRows.dropLast(1).forEachIndexed { rowIndex, row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing)) {
+                val inset = KeyboardChrome.rowInset(letterRows.first().size, row.size)
+                if (inset > 0f) Spacer(Modifier.weight(inset))
+                row.forEachIndexed { index, char ->
+                    val hint = if (rowIndex == 0 && look.showSymbolHints && !state.alphabetExtras && index < 10) {
+                        "1234567890"[index].toString()
+                    } else null
+                    KeyboardKey(
+                        text = char,
+                        subLabel = hint,
+                        modifier = Modifier.weight(1f),
+                        alternateLetters = language.accents(char),
+                        onSelectAlternate = onKeyTap,
+                        tracksSwipe = !state.alphabetExtras,
+                    ) {
+                        onVibrate()
+                        onKeyTap(char)
+                    }
                 }
-            }
-        }
-
-        // Row 2
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            letterRows[1].forEach { char ->
-                KeyboardKey(text = char, modifier = Modifier.weight(1f)) {
-                    onVibrate()
-                    onKeyTap(char)
-                }
+                if (inset > 0f) Spacer(Modifier.weight(inset))
             }
         }
 
         // Row 3 (Shift + Letters + Backspace)
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Shift Key
@@ -667,7 +674,7 @@ fun LetterKeyboardGrid(
                 modifier = Modifier
                     .weight(1.3f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(KeyboardChrome.keyShape)
                     .clickable {
                         onVibrate()
                         if (state.isShifted && !state.isCapsLock) {
@@ -677,7 +684,7 @@ fun LetterKeyboardGrid(
                             state.isCapsLock = false
                         }
                     },
-                color = if (state.isCapsLock || state.isShifted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
+                color = if (state.isCapsLock || state.isShifted) MaterialTheme.colorScheme.primary else keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
@@ -689,8 +696,14 @@ fun LetterKeyboardGrid(
                 }
             }
 
-            letterRows[2].forEach { char ->
-                KeyboardKey(text = char, modifier = Modifier.weight(1f)) {
+            letterRows.lastOrNull().orEmpty().forEach { char ->
+                KeyboardKey(
+                    text = char,
+                    modifier = Modifier.weight(1f),
+                    alternateLetters = language.accents(char),
+                    onSelectAlternate = onKeyTap,
+                    tracksSwipe = !state.alphabetExtras,
+                ) {
                     onVibrate()
                     onKeyTap(char)
                 }
@@ -701,12 +714,12 @@ fun LetterKeyboardGrid(
                 modifier = Modifier
                     .weight(1.3f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(KeyboardChrome.keyShape)
                     .clickable {
                         onVibrate()
                         onBackspace()
                     },
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text("⌫", fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -717,47 +730,61 @@ fun LetterKeyboardGrid(
         // Bottom Control Row (Gboard Style)
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(KeyboardChrome.horizontalSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // ?123 Mode Toggle
             Surface(
                 modifier = Modifier
                     .weight(1.4f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(KeyboardChrome.actionShape)
                     .clickable {
                         onVibrate()
                         state.keyboardMode = KeyboardMode.Numbers
                     },
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = keyboardModifierColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text("?123", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
-            // Globe Language Switcher
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable {
-                        onVibrate()
-                        onSwitchLanguage()
-                    },
-                color = MaterialTheme.colorScheme.surfaceContainer,
+            KeyboardKey(
+                text = ",",
+                subLabel = "☺",
+                modifier = Modifier.weight(1f),
+                onSecondaryAction = { state.keyboardMode = KeyboardMode.Emojis },
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("🌐", fontSize = 16.sp)
-                }
-            }
-
-            // Comma
-            KeyboardKey(text = ",", modifier = Modifier.weight(1f)) {
                 onVibrate()
                 onKeyTap(",")
+            }
+
+            Box(Modifier.weight(1f)) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth()
+                        .height(look.scaledKeyHeightDp().dp)
+                        .clip(KeyboardChrome.keyShape)
+                        .combinedClickable(
+                            onLongClickLabel = stringResource(I18nR.string.preference_language),
+                            onLongClick = { languageMenuOpen = true },
+                            onClick = { onVibrate(); onSwitchLanguage() },
+                        ),
+                    color = keyboardModifierColor(),
+                ) {
+                    Box(contentAlignment = Alignment.Center) { Icon(
+                        painterResource(BaseR.drawable.language_24px),
+                        stringResource(I18nR.string.preference_language),
+                        modifier = Modifier.size(18.dp),
+                    ) }
+                }
+                KeyboardLanguageMenu(languageMenuOpen, { languageMenuOpen = false }, onSelectLanguage, onPickSystemKeyboard)
+            }
+
+            if (showExtras) {
+                KeyboardKey(
+                    text = if (state.alphabetExtras) "ABC" else "…",
+                    modifier = Modifier.weight(1f),
+                ) { state.alphabetExtras = !state.alphabetExtras }
             }
 
             // Spacebar (Pill Shape with Language Label)
@@ -765,17 +792,34 @@ fun LetterKeyboardGrid(
                 modifier = Modifier
                     .weight(4.2f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .pointerInput(cursorStep) {
+                        var remaining = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { remaining = 0f },
+                            onHorizontalDrag = { change, distance ->
+                                change.consume()
+                                remaining += distance
+                                val steps = (remaining / cursorStep).toInt()
+                                if (steps != 0) {
+                                    remaining -= steps * cursorStep
+                                    moveCursor(steps.coerceIn(-16, 16))
+                                }
+                            },
+                        )
+                    }
+                    .clip(KeyboardChrome.keyShape)
                     .clickable {
                         onVibrate()
                         onSpace()
                     },
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color = keyboardLetterColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        if (state.currentLanguage == KeyboardLanguage.Greek) "Ελληνικά" else "English",
+                        language.label,
                         fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -788,7 +832,7 @@ fun LetterKeyboardGrid(
             }
 
             // Gboard Dynamic Enter Key
-            GboardEnterKey(
+            KeyboardEnterKey(
                 imeAction = state.imeAction,
                 modifier = Modifier
                     .weight(1.8f)
@@ -803,14 +847,14 @@ fun LetterKeyboardGrid(
 }
 
 @Composable
-private fun GboardEnterKey(
+private fun KeyboardEnterKey(
     imeAction: Int,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(KeyboardChrome.actionShape)
             .clickable { onClick() },
         color = MaterialTheme.colorScheme.primary,
     ) {
@@ -819,21 +863,21 @@ private fun GboardEnterKey(
                 EditorInfo.IME_ACTION_SEARCH ->
                     Icon(
                         painter = painterResource(BaseR.drawable.search_24px),
-                        contentDescription = "Search",
+                        contentDescription = stringResource(I18nR.string.hc_search),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                 EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT ->
                     Icon(
                         painter = painterResource(BaseR.drawable.arrow_forward_24px),
-                        contentDescription = "Next",
+                        contentDescription = stringResource(I18nR.string.hc_next),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                 EditorInfo.IME_ACTION_DONE ->
                     Icon(
                         painter = painterResource(BaseR.drawable.check_24px),
-                        contentDescription = "Done",
+                        contentDescription = stringResource(I18nR.string.hc_done),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -854,14 +898,16 @@ fun KeyboardKey(
     text: String,
     subLabel: String? = null,
     modifier: Modifier = Modifier,
+    alternateLetters: List<String> = emptyList(),
+    onSelectAlternate: (String) -> Unit = {},
+    tracksSwipe: Boolean = false,
+    onSecondaryAction: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val state = TelosKeyboardState
     val look = TelosKeyboardAppearance
-    val displayText = when {
-        state.isShifted || state.isCapsLock -> text.uppercase()
-        else -> text.lowercase()
-    }
+    val displayText = if (state.isShifted || state.isCapsLock) text.uppercase(state.currentLanguage.locale) else text
+    var showAlternates by remember(text) { mutableStateOf(false) }
 
     val borderStroke = if (look.showKeyBorders) {
         BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -871,18 +917,22 @@ fun KeyboardKey(
         modifier = modifier
             .height(look.scaledKeyHeightDp().dp)
             .onGloballyPositioned { coords ->
+                if (!tracksSwipe) return@onGloballyPositioned
                 val box = coords.boundsInRoot()
                 TelosKeyboardHits.remember(
                     text,
                     androidx.compose.ui.geometry.Rect(box.left, box.top, box.right, box.bottom),
                 )
             }
-            .clip(RoundedCornerShape(12.dp))
-            .clickable {
-                state.activeKeyPreview = displayText
-                onClick()
-            },
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            .clip(KeyboardChrome.keyShape)
+            .combinedClickable(
+                onLongClick = if (alternateLetters.isNotEmpty()) ({ showAlternates = true }) else onSecondaryAction,
+                onClick = {
+                    state.activeKeyPreview = displayText
+                    onClick()
+                },
+            ),
+        color = keyboardLetterColor(),
         border = borderStroke,
     ) {
         Box(
@@ -892,9 +942,22 @@ fun KeyboardKey(
             Text(
                 text = displayText,
                 fontSize = look.scaledFontSp().sp,
-                fontWeight = FontWeight.Medium,
+                fontWeight = if (TelosKeyboardAppearance.theme == KeyboardTheme.Telos) FontWeight.Medium else FontWeight.Normal,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+
+            if (showAlternates) {
+                DropdownMenu(expanded = true, onDismissRequest = { showAlternates = false }, modifier = Modifier.heightIn(max = 200.dp)) {
+                    alternateLetters.forEach { alternate ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (state.isShifted || state.isCapsLock) alternate.uppercase(state.currentLanguage.locale) else alternate)
+                            },
+                            onClick = { showAlternates = false; onSelectAlternate(alternate) },
+                        )
+                    }
+                }
+            }
 
             if (subLabel != null) {
                 Text(
@@ -908,6 +971,20 @@ fun KeyboardKey(
             }
         }
     }
+}
+
+@Composable
+private fun keyboardLetterColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    return if (TelosKeyboardAppearance.theme != KeyboardTheme.Telos && colors.surface.luminance() > .5f) {
+        colors.surfaceContainerLowest
+    } else colors.surfaceContainerHighest
+}
+
+@Composable
+private fun keyboardModifierColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    return if (TelosKeyboardAppearance.theme == KeyboardTheme.Telos) colors.surfaceContainer else colors.secondaryContainer
 }
 
 @Composable
@@ -1033,7 +1110,7 @@ fun SymbolKeyboardGrid(
                         onVibrate()
                         onSpace()
                     },
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color = keyboardLetterColor(),
             ) {
                 Box(contentAlignment = Alignment.Center) { Text("Space", fontSize = 13.sp) }
             }
@@ -1132,12 +1209,12 @@ fun NumpadGrid(
                         modifier = Modifier
                             .weight(1f)
                             .height(look.scaledKeyHeightDp().dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(KeyboardChrome.keyShape)
                             .clickable {
                                 onVibrate()
                                 onKeyTap(digit)
                             },
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        color = keyboardLetterColor(),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(digit, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -1152,7 +1229,7 @@ fun NumpadGrid(
                 modifier = Modifier
                     .weight(1f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(KeyboardChrome.keyShape)
                     .clickable {
                         onVibrate()
                         onBackspace()
@@ -1168,7 +1245,7 @@ fun NumpadGrid(
                 modifier = Modifier
                     .weight(2f)
                     .height(look.scaledKeyHeightDp().dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(KeyboardChrome.keyShape)
                     .clickable {
                         onVibrate()
                         onEnter()
@@ -1185,46 +1262,10 @@ fun NumpadGrid(
 
 @Composable
 fun EmojiKeyboardGrid(onSelectEmoji: (String) -> Unit) {
-    var searchQuery by remember { mutableStateOf("") }
-    val allEmojis = listOf(
-        "😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "🥲", "🥹", "☺️", "😊",
-        "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋",
-        "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥸", "🤩", "🥳", "😏",
-        "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺",
-        "😢", "😭", "😮‍💨", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥶", "😱", "😨",
-        "😰", "😥", "😓", "🤗", "🤔", "🫣", "🤭", "🫢", "🫡", "🤫", "🫠", "🤥",
-        "😶", "😶‍🌫️", "😐", "😑", "😬", "🫨", "🫠", "🇬🇷", "👍", "👎", "👏", "🙌",
-        "🫶", "❤️", "🔥", "✨", "💯", "🎉", "🚀", "💡", "⚽", "🇬🇷", "🇬🇷", "🇬🇷"
+    de.mm20.launcher2.ui.component.emojipicker.EmojiPicker(
+        modifier = Modifier.fillMaxWidth().height(240.dp).padding(8.dp),
+        onEmojiSelected = onSelectEmoji,
     )
-
-    Column(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Search Emojis...") },
-            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-            singleLine = true
-        )
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(8),
-            modifier = Modifier.fillMaxWidth().height(180.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            items(allEmojis) { emoji ->
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onSelectEmoji(emoji) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(emoji, fontSize = 22.sp)
-                }
-            }
-        }
-    }
 }
 
 @Composable

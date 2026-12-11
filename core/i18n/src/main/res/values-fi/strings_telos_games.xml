@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Pelit</string>
+    <string name="mini_game_score">Pisteet: %1$d</string>
+    <string name="mini_game_best">Ennätys: %1$d</string>
+    <string name="mini_game_game_over">Peli päättyi</string>
+    <string name="mini_game_level">Taso</string>
+    <string name="mini_game_lines">Rivit</string>
+    <string name="mini_game_lives">Elämät</string>
+    <string name="mini_game_flags">Liput</string>
+    <string name="mini_game_flappy_tap_to_start">Lennä napauttamalla</string>
+    <string name="mini_game_snake_swipe_to_start">Aloita pyyhkäisemällä</string>
+    <string name="mini_game_dino_tap_to_start">Hyppää napauttamalla</string>
+    <string name="mini_game_blocks_tap_to_start">Käännä napauttamalla; siirrä tai pudota pyyhkäisemällä</string>
+    <string name="mini_game_bricks_tap_to_start">Tähtää vetämällä; ammu napauttamalla</string>
+</resources>

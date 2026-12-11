@@ -11,6 +11,7 @@ import android.os.ParcelFileDescriptor
 import de.mm20.launcher2.ktx.shizuku.ICommandService
 import de.mm20.launcher2.ktx.shizuku.ShizukuCommandService
 import moe.shizuku.server.IRemoteProcess
+import moe.shizuku.server.IShizukuService
 import rikka.shizuku.Shizuku
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -19,6 +20,8 @@ import java.util.concurrent.TimeUnit
 object ShizukuProcesses {
     @Volatile private var appContext: Context? = null
     private val monitor = Any()
+    // AIDL declaration uses method ID 7. Binder offsets method IDs by FIRST_CALL_TRANSACTION.
+    internal const val NEW_PROCESS_TRANSACTION = IBinder.FIRST_CALL_TRANSACTION + 7
     private class UnsupportedNewProcessTransaction : UnsupportedOperationException("newProcess transact rejected")
     private class Binding {
         val ready = CountDownLatch(1)
@@ -103,7 +106,7 @@ object ShizukuProcesses {
     }
 
     /**
-     * Direct IShizukuService.newProcess (transaction 7). Built-in Telos Shizuku
+     * Direct IShizukuService.newProcess. Built-in Telos Shizuku
      * always exposes this; UserService spawning can still fail when the manager
      * provider races or the APK id has a flavor suffix.
      */
@@ -120,7 +123,7 @@ object ShizukuProcesses {
             data.writeStringArray(args)
             data.writeStringArray(environment)
             data.writeString(directory)
-            if (!binder.transact(7, data, reply, 0)) {
+            if (!binder.transact(NEW_PROCESS_TRANSACTION, data, reply, 0)) {
                 throw UnsupportedNewProcessTransaction()
             }
             reply.readException()
@@ -135,41 +138,14 @@ object ShizukuProcesses {
     fun getSystemProperty(name: String, defaultValue: String = ""): String? {
         if (!available()) return null
         val binder = Shizuku.getBinder() ?: return null
-        val data = android.os.Parcel.obtain()
-        val reply = android.os.Parcel.obtain()
-        return try {
-            data.writeInterfaceToken("moe.shizuku.server.IShizukuService")
-            data.writeString(name)
-            data.writeString(defaultValue)
-            if (!binder.transact(9, data, reply, 0)) return null
-            reply.readException()
-            reply.readString()
-        } catch (_: Throwable) {
-            null
-        } finally {
-            data.recycle()
-            reply.recycle()
-        }
+        return runCatching { IShizukuService.Stub.asInterface(binder).getSystemProperty(name, defaultValue) }
+            .getOrNull()
     }
 
     fun setSystemProperty(name: String, value: String): Boolean {
         if (!available()) return false
         val binder = Shizuku.getBinder() ?: return false
-        val data = android.os.Parcel.obtain()
-        val reply = android.os.Parcel.obtain()
-        return try {
-            data.writeInterfaceToken("moe.shizuku.server.IShizukuService")
-            data.writeString(name)
-            data.writeString(value)
-            if (!binder.transact(10, data, reply, 0)) return false
-            reply.readException()
-            true
-        } catch (_: Throwable) {
-            false
-        } finally {
-            data.recycle()
-            reply.recycle()
-        }
+        return runCatching { IShizukuService.Stub.asInterface(binder).setSystemProperty(name, value) }.isSuccess
     }
 
     /** Descriptor ownership boundary, also exercised with a fake binder by Android regression tests. */

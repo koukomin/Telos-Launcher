@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Trong NextDNS, sao chép ID hồ sơ từ phần Thiết lập và khóa từ Tài khoản → API.</string>
+    <string name="nsp_auto_disclosure">Chế độ tự động kiểm tra một số máy chủ công khai trước khi chọn một máy chủ.</string>
+</resources>

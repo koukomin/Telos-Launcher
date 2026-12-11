@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">NextDNS में, सेटअप से प्रोफ़ाइल आईडी और खाता → API से कुंजी कॉपी करें।</string>
+    <string name="nsp_auto_disclosure">स्वचालित मोड किसी एक सर्वर को चुनने से पहले कई सार्वजनिक सर्वर जाँचता है।</string>
+</resources>

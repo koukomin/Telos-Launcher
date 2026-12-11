@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Поверителни пощенски кутии</string>
+    <string name="privacy_mailboxes_summary">Запазете преки пътища към поверителна уеб поща в Ermis. Те се отварят извън Telos и не се синхронизират с входящата поща в приложението.</string>
+    <string name="privacy_mailboxes_proton_help">Влезте през браузъра. За IMAP е необходим Proton Mail Bridge на компютър.</string>
+    <string name="privacy_mailboxes_tuta_help">Влезте през браузъра. Tuta не поддържа IMAP.</string>
+</resources>

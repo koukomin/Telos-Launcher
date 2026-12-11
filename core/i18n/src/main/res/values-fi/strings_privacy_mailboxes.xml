@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Yksityiset postilaatikot</string>
+    <string name="privacy_mailboxes_summary">Tallenna yksityisen verkkopostin pikakuvakkeet Ermisiin. Ne avautuvat Telosin ulkopuolella eivätkä synkronoidu sovelluksen postilaatikkoon.</string>
+    <string name="privacy_mailboxes_proton_help">Kirjaudu selaimessa. IMAP edellyttää Proton Mail Bridgeä tietokoneella.</string>
+    <string name="privacy_mailboxes_tuta_help">Kirjaudu selaimessa. Tuta ei tue IMAPia.</string>
+</resources>

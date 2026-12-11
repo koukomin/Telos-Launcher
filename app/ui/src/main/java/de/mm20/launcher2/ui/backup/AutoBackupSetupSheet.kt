@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -17,8 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import de.mm20.launcher2.backup.AutoSnapshotManager
+import de.mm20.launcher2.ui.common.RestoreBackupSheet
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.base.R as BaseR
@@ -32,8 +33,9 @@ fun AutoBackupSetupSheet(
     autoSnapshotManager: AutoSnapshotManager = koinInject(),
 ) {
     val context = LocalContext.current
-    var selectedTreeUri by remember { mutableStateOf<Uri?>(autoSnapshotManager.treeUri) }
-    var withPassword by remember { mutableStateOf(false) }
+    var selectedTreeUri by rememberSaveable { mutableStateOf<Uri?>(autoSnapshotManager.treeUri) }
+    var restoreUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var withPassword by rememberSaveable { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -43,6 +45,15 @@ fun AutoBackupSetupSheet(
             selectedTreeUri = uri
             errorMessage = null
         }
+    }
+
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        restoreUri = uri
+    }
+
+    if (restoreUri != null) {
+        RestoreBackupSheet(uri = restoreUri, onDismissRequest = { restoreUri = null })
+        return
     }
 
     ModalBottomSheet(
@@ -71,6 +82,14 @@ fun AutoBackupSetupSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            OutlinedButton(
+                onClick = { restoreLauncher.launch(arrayOf("*/*")) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Text(stringResource(I18nR.string.preference_restore))
+            }
+
             // Step 1: SAF Folder Picker
             OutlinedButton(
                 onClick = { safLauncher.launch(null) },
@@ -97,7 +116,7 @@ fun AutoBackupSetupSheet(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        stringResource(I18nR.string.auto_backup_mode_no_password),
+                        stringResource(I18nR.string.snapshot_unencrypted),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -123,7 +142,7 @@ fun AutoBackupSetupSheet(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it; errorMessage = null },
-                        label = { Text(stringResource(I18nR.string.auto_backup_password_label)) },
+                        label = { Text(stringResource(I18nR.string.hc_backup_password)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
@@ -150,7 +169,7 @@ fun AutoBackupSetupSheet(
             ) {
                 OutlinedButton(
                     onClick = {
-                        autoSnapshotManager.setExplicitlyDisabled(true)
+                        autoSnapshotManager.configureAutoBackup(treeUri = null)
                         onDismiss()
                     },
                     modifier = Modifier.weight(1f)
@@ -158,34 +177,19 @@ fun AutoBackupSetupSheet(
                     Text(stringResource(I18nR.string.auto_backup_disable))
                 }
 
-                val scope = rememberCoroutineScope()
                 Button(
                     enabled = selectedTreeUri != null,
                     onClick = {
-                        if (withPassword && password != confirmPassword) {
+                        if (withPassword && (password.isBlank() || password != confirmPassword)) {
                             errorMessage = context.getString(I18nR.string.auto_backup_passwords_mismatch)
                             return@Button
                         }
-                        scope.launch {
-                            val uri = selectedTreeUri!!
-                            if (autoSnapshotManager.hasSnapshotInTree(uri)) {
-                                val restored = autoSnapshotManager.restoreFromSafTree(uri) {
-                                    if (withPassword) password else null
-                                }
-                                if (restored) {
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        context.getString(I18nR.string.auto_backup_restored_toast),
-                                        android.widget.Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                            }
-                            autoSnapshotManager.configureAutoBackup(
-                                treeUri = uri,
-                                password = if (withPassword) password else null
-                            )
-                            onDismiss()
-                        }
+                        val configured = autoSnapshotManager.configureAutoBackup(
+                            treeUri = selectedTreeUri,
+                            password = if (withPassword) password else null
+                        )
+                        if (configured) onDismiss()
+                        else errorMessage = context.getString(I18nR.string.snapshot_failed)
                     },
                     modifier = Modifier.weight(1f)
                 ) {

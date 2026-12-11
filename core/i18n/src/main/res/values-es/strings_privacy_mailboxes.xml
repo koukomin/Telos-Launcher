@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Buzones privados</string>
+    <string name="privacy_mailboxes_summary">Guarda accesos directos al correo web privado en Ermis. Se abren fuera de Telos y no se sincronizan con la bandeja de entrada de la aplicación.</string>
+    <string name="privacy_mailboxes_proton_help">Inicia sesión en el navegador. IMAP requiere Proton Mail Bridge en un ordenador.</string>
+    <string name="privacy_mailboxes_tuta_help">Inicia sesión en el navegador. Tuta no admite IMAP.</string>
+</resources>

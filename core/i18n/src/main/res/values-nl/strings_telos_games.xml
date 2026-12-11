@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Games</string>
+    <string name="mini_game_score">Score: %1$d</string>
+    <string name="mini_game_best">Record: %1$d</string>
+    <string name="mini_game_game_over">Spel afgelopen</string>
+    <string name="mini_game_level">Niveau</string>
+    <string name="mini_game_lines">Rijen</string>
+    <string name="mini_game_lives">Levens</string>
+    <string name="mini_game_flags">Vlaggen</string>
+    <string name="mini_game_flappy_tap_to_start">Tik om te vliegen</string>
+    <string name="mini_game_snake_swipe_to_start">Veeg om te beginnen</string>
+    <string name="mini_game_dino_tap_to_start">Tik om te springen</string>
+    <string name="mini_game_blocks_tap_to_start">Tik om te draaien; veeg om te verplaatsen of te laten vallen</string>
+    <string name="mini_game_bricks_tap_to_start">Sleep om te richten; tik om te schieten</string>
+</resources>

@@ -92,6 +92,7 @@ fun ContactsScreen(
     starredOnly: Boolean = false,
     showLocalSearch: Boolean = true,
     showAddFab: Boolean = true,
+    standalone: Boolean = false,
 ) {
     val viewModel: ContactsViewModel = viewModel()
     val permissionsManager: PermissionsManager = koinInject()
@@ -124,7 +125,7 @@ fun ContactsScreen(
     var authGateUnlocked by remember { mutableStateOf(false) }
 
     de.mm20.launcher2.ui.component.AuthGate(
-        enabled = isLocked,
+        enabled = isLocked && !standalone,
         title = stringResource(I18nR.string.contact_details_title),
         unlocked = authGateUnlocked,
         onUnlocked = { authGateUnlocked = true },
@@ -310,7 +311,7 @@ fun ContactsScreen(
                                             backStack.add(ContactDetailsRoute(contactId = item.contact.id))
                                         },
                                         onCall = {
-                                            if (!tapToCall || number.isEmpty()) {
+                                            if (standalone || !tapToCall || number.isEmpty()) {
                                                 backStack.add(ContactDetailsRoute(contactId = item.contact.id))
                                             } else if (confirmBeforeCall) {
                                                 pendingCall = number

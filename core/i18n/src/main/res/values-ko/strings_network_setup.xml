@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">NextDNS의 설정에서 프로필 ID를, 계정 → API에서 키를 복사하세요.</string>
+    <string name="nsp_auto_disclosure">자동 모드는 여러 공개 서버를 확인한 뒤 하나를 선택합니다.</string>
+</resources>

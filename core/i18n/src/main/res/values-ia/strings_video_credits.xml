@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_skip_credits">Saltar le creditos final</string>
+    <string name="video_skip_to_end">Ir al fin</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">En NextDNS, copia el ID del perfil de Configuración y la clave de Cuenta → API.</string>
+    <string name="nsp_auto_disclosure">El modo automático comprueba varios servidores públicos antes de elegir uno.</string>
+</resources>

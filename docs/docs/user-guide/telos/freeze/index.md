@@ -209,7 +209,15 @@ Turning the screen on cancels pending deadlines. Alarms use elapsed time, persis
 
 Descriptions and the Recommended / Advanced / Expert / Unsafe removal labels come from [UAD-NG](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation), the same upstream used by Canta and Thor. They describe removal impacts and may be in English. They are not a guarantee that freezing is safe on your particular ROM.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e8d07ada726a69175daca5cdffe646809fd215d345cd1d81189da4f12eaf955 -->
+
 **Update app descriptions automatically** is enabled by default in the Settings tab. Every entry into Freeze Manager checks the upstream HTTPS endpoint; unchanged content uses ETag/304 instead of downloading the list again. Disable this preference to use the installed database without automatic network checks. A bundled snapshot works on first use offline. Failed downloads, invalid or oversized responses never replace the last validated cache.
+
+The bundled catalog is the [UAD-NG snapshot from November 5, 2026](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/commit/31e3dea4546c9b05eb975474d30ea7c88fd0b930). The refresh added 18 packages without changing existing removal recommendations.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The freeze service blocks Unsafe **system** apps and requires explicit per-app consent for Expert system apps. If no valid database can be loaded, system freezing fails closed; unfreezing remains available. Packages without a description are shown as unknown, never as safe. These gates also cover bulk and automatic freeze paths.
 

@@ -29,10 +29,15 @@ object TelosKeyboardSwipe {
         return visited.joinToString("")
     }
 
-    fun recognize(path: List<Offset>, keys: List<KeyboardHitKey>, lang: KeyboardLanguage): String? {
+    fun recognize(
+        path: List<Offset>,
+        keys: List<KeyboardHitKey>,
+        lang: KeyboardLanguage,
+        privateMode: Boolean = false,
+    ): String? {
         val raw = lettersAlongPath(path, keys)
         if (raw.length < 2) return null
-        val suggestions = TelosKeyboardDictionary.suggestions(raw, lang)
+        val suggestions = TelosKeyboardDictionary.suggestions(raw, lang, privateMode)
         return suggestions.firstOrNull { it.length >= 2 } ?: raw.takeIf { it.length >= 3 }
     }
 }

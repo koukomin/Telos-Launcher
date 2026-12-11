@@ -20,7 +20,7 @@
   "uad-ng": {
     "repo": "Universal-Debloater-Alliance/universal-android-debloater-next-generation",
     "path": "services/freeze/src/main/assets/uad_lists.json.gz",
-    "current_commit": "e0af3336d8f71fcb2b65ad4949051cf25c654f61",
+    "current_commit": "31e3dea4546c9b05eb975474d30ea7c88fd0b930",
     "type": "asset_data"
   },
   "flow-tube": {

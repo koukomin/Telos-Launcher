@@ -6,6 +6,7 @@ import de.mm20.launcher2.comms.youtube.flow.NewPipeDownloader
 import de.mm20.launcher2.comms.youtube.flow.YouTubeLink
 import de.mm20.launcher2.comms.youtube.flow.parseYouTubeLink
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -97,7 +98,7 @@ class YouTubeRepository(private val context: Context) {
             is YouTubeLink.Short -> link.id
             else -> error("A video seed is required")
         }
-        val tracks = fetchPlaylist("https://www.youtube.com/watch?v=$id&list=RDAMVM$id").second.distinctBy { it.url }
+        val tracks = fetchPlaylist("https://www.youtube.com/watch?v=$id&list=RDAMVM$id", firstPageOnly = true).second.distinctBy { it.url }
         require(tracks.isNotEmpty()) { "Empty artist radio" }
         tracks
     }
@@ -107,14 +108,31 @@ class YouTubeRepository(private val context: Context) {
     }
 
     /** Fetches tracks inside any YouTube / YT Music playlist URL (including private ones when logged in). */
-    suspend fun fetchPlaylist(url: String): Pair<String, List<YouTubeEntry>> = withContext(Dispatchers.IO) {
+    suspend fun fetchPlaylist(
+        url: String,
+        firstPageOnly: Boolean = false,
+    ): Pair<String, List<YouTubeEntry>> = withContext(Dispatchers.IO) {
         initialize()
-        val info = PlaylistInfo.getInfo(ServiceList.YouTube, url)
-        val name: String = info.name
-        val entries: List<YouTubeEntry> = info.relatedItems.filterIsInstance<StreamInfoItem>().map {
+        val session = YouTubeAccountManager.getCookie(context)
+        val service = ServiceList.YouTube
+        val info = PlaylistInfo.getInfo(service, url)
+        val items = info.relatedItems.filterIsInstance<StreamInfoItem>().toMutableList()
+        var next = info.nextPage
+        var pages = 1
+        while (!firstPageOnly && org.schabi.newpipe.extractor.Page.isValid(next)) {
+            ensureActive()
+            // An import either finishes within this budget or reports failure without saving a partial list.
+            check(pages < 100 && YouTubeAccountManager.getCookie(context) == session)
+            val page = PlaylistInfo.getMoreItems(service, url, next)
+            items += page.items
+            next = page.nextPage
+            pages++
+        }
+        ensureActive()
+        check(YouTubeAccountManager.getCookie(context) == session)
+        info.name to items.map {
             YouTubeEntry(it.url, it.name, it.uploaderName.orEmpty(), it.thumbnails.lastOrNull()?.url, it.duration)
         }
-        Pair(name, entries)
     }
 
     suspend fun fetchHomeFeed(): List<YouTubeEntry> = withContext(Dispatchers.IO) {

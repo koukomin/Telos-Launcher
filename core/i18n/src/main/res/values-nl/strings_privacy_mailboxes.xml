@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privémailboxen</string>
+    <string name="privacy_mailboxes_summary">Sla snelkoppelingen naar privéwebmail op in Ermis. Ze openen buiten Telos en worden niet gesynchroniseerd met het postvak van de app.</string>
+    <string name="privacy_mailboxes_proton_help">Log in via je browser. Voor IMAP heb je Proton Mail Bridge op een computer nodig.</string>
+    <string name="privacy_mailboxes_tuta_help">Log in via je browser. Tuta ondersteunt geen IMAP.</string>
+</resources>

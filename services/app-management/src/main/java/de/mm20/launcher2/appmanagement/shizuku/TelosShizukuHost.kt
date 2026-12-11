@@ -268,7 +268,7 @@ object TelosShizukuHost {
 
     @Volatile
     private var listenersRegistered = false
-    private var isReattaching = false
+    private val reconnectMutex = kotlinx.coroutines.sync.Mutex()
 
     fun init(context: Context) {
         val app = context.applicationContext
@@ -285,10 +285,8 @@ object TelosShizukuHost {
                         uid = -1,
                         version = -1,
                     )
-                    if (!isReattaching) {
-                        CoroutineScope(TelosDispatchers.Disk).launch {
-                            reattach(app)
-                        }
+                    CoroutineScope(TelosDispatchers.Disk).launch {
+                        reconnect(app)
                     }
                 }
                 Shizuku.addBinderReceivedListenerSticky {
@@ -374,7 +372,6 @@ object TelosShizukuHost {
             }
             refresh(app)
             if (ok || _status.value.running) {
-                TelosLocalAdbProxy.start(app)
                 runCatching { Shizuku.requestPermission(0x51) }
                 val disableWireless = runCatching {
                     org.koin.core.context.GlobalContext.get()
@@ -419,24 +416,21 @@ object TelosShizukuHost {
         val p = prefs(context)
         val savedElapsed = p.getLong("binder_elapsed", 0L)
         val savedVersion = p.getInt("server_version", 0)
-        val apkVersion = rikka.shizuku.ShizukuApiConstants.SERVER_VERSION
         val nowElapsed = android.os.SystemClock.elapsedRealtime()
         when {
-            TelosShizukuBinderLease.shouldReplaceServer(apkVersion, savedVersion) -> {
-                Log.i(TAG, "Shizuku server in this APK is newer ($apkVersion > $savedVersion); restarting")
-                start(context, method)
-            }
             TelosShizukuBinderLease.rebooted(savedElapsed, nowElapsed) -> {
                 Log.i(TAG, "Device reboot since last Shizuku binder; starting server")
                 start(context, method)
             }
             savedElapsed == 0L && savedVersion == 0 -> {
-                Log.i(TAG, "Shizuku never started on this boot; starting")
-                start(context, method)
+                if (!reconnect(context)) {
+                    Log.i(TAG, "No Shizuku lease or live binder; starting")
+                    start(context, method)
+                }
             }
             else -> {
                 Log.i(TAG, "Shizuku server likely still running; reattaching binder")
-                reattach(context)
+                reconnect(context)
             }
         }
     }
@@ -451,19 +445,17 @@ object TelosShizukuHost {
             .apply()
     }
 
-    private suspend fun reattach(context: Context): Boolean {
-        if (runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)) return true
-        if (isReattaching) return false
-        isReattaching = true
-        try {
+    /** Request a binder from the existing server, including after an APK update with autostart off. */
+    suspend fun reconnect(context: Context): Boolean = withContext(TelosDispatchers.Disk) {
+        reconnectMutex.withLock {
             val app = context.applicationContext
-            TelosShizukuBinderNudge.poke(app)
-            val ok = waitBinder(attempts = 10, delayMs = 250L)
+            init(app)
+            if (!waitBinder(attempts = 1, delayMs = 0)) {
+                TelosShizukuBinderNudge.poke(app)
+                waitBinder(attempts = 10, delayMs = 250L)
+            }
             refresh(app)
-            if (ok || _status.value.running) rememberBinder(app)
-            return ok || _status.value.running
-        } finally {
-            isReattaching = false
+            _status.value.running
         }
     }
 

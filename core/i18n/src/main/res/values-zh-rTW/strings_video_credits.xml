@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_skip_credits">跳過片尾字幕</string>
+    <string name="video_skip_to_end">跳到結尾</string>
+</resources>

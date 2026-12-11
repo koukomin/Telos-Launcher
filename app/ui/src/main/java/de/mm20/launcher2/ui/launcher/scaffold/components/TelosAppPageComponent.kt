@@ -88,6 +88,10 @@ internal object TelosPages {
 
     /** Same screens as the entries of the same routes in SettingsActivity */
     val entries = entryProvider {
+        entry<de.mm20.launcher2.ui.backup.BackupRoute> {
+            de.mm20.launcher2.ui.backup.TelosBackupScreen()
+        }
+        entry<de.mm20.launcher2.ui.sync.SyncRoute> { de.mm20.launcher2.ui.sync.SyncScreen() }
         entry<de.mm20.launcher2.ui.help.HelpDashboardRoute> { de.mm20.launcher2.ui.help.HelpDashboardScreen() }
         entry<de.mm20.launcher2.ui.help.HelpLessonRoute> { de.mm20.launcher2.ui.help.HelpLessonScreen(it.topicId) }
         entry<de.mm20.launcher2.ui.help.HelpAppDetailRoute> { de.mm20.launcher2.ui.help.HelpAppDetailScreen(it.appKey) }
@@ -143,6 +147,7 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.network.firewall.NetworkFirewallRoute> { de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen() }
         entry<de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesRoute> { de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesScreen() }
         entry<de.mm20.launcher2.ui.network.firewall.NetworkAppRulesRoute> { key -> de.mm20.launcher2.ui.network.firewall.NetworkCustomRulesScreen(key.appId) }
+        entry<de.mm20.launcher2.ui.settings.art.ArtOptimizerRoute> { de.mm20.launcher2.ui.settings.art.ArtOptimizerScreen() }
         entry<de.mm20.launcher2.ui.settings.freeze.FreezeSettingsRoute> { de.mm20.launcher2.ui.settings.freeze.FreezeSettingsScreen() }
         entry<de.mm20.launcher2.ui.settings.freeze.SmartFreezeDashboardRoute> { de.mm20.launcher2.ui.settings.freeze.FreezeSettingsScreen() }
         entry<de.mm20.launcher2.ui.settings.freeze.FreezeDashboardRoute> { de.mm20.launcher2.ui.settings.freeze.FreezeDashboardScreen() }

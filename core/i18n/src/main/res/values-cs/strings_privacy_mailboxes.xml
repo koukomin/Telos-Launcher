@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Soukromé poštovní schránky</string>
+    <string name="privacy_mailboxes_summary">Uložte si v Ermisu zástupce soukromé webové pošty. Otevírají se mimo Telos a nesynchronizují se s doručenou poštou aplikace.</string>
+    <string name="privacy_mailboxes_proton_help">Přihlaste se v prohlížeči. Pro IMAP je nutný Proton Mail Bridge v počítači.</string>
+    <string name="privacy_mailboxes_tuta_help">Přihlaste se v prohlížeči. Tuta nepodporuje IMAP.</string>
+</resources>

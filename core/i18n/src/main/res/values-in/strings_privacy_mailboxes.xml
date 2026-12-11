@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Kotak surat pribadi</string>
+    <string name="privacy_mailboxes_summary">Simpan pintasan webmail pribadi di Ermis. Pintasan terbuka di luar Telos dan tidak disinkronkan ke kotak masuk aplikasi.</string>
+    <string name="privacy_mailboxes_proton_help">Masuk melalui browser. IMAP memerlukan Proton Mail Bridge di komputer.</string>
+    <string name="privacy_mailboxes_tuta_help">Masuk melalui browser. Tuta tidak mendukung IMAP.</string>
+</resources>

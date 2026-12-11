@@ -55,6 +55,36 @@ class LibreSpeedTestClientTest {
     }
 
     @Test
+    fun publicDirectoryResolvesRelativeEndpointsAgainstBackendPath() {
+        val servers = LibreSpeedTestClient.parsePublicServers(
+            """
+            [
+              {
+                "name": "Backend base without slash",
+                "server": "https://speed.example/backend",
+                "pingURL": "empty.php",
+                "dlURL": "garbage.php",
+                "ulURL": "empty.php"
+              },
+              {
+                "name": "Conflicting origin",
+                "server": "https://speed2.example/",
+                "pingURL": "backend/empty.php",
+                "dlURL": "//other.example/garbage.php",
+                "ulURL": "backend/empty.php"
+
+              }
+            ]
+            """.trimIndent(),
+        )
+
+        val server = servers.single()
+        assertEquals("https://speed.example/backend/empty.php", server.pingUrl.toString())
+        assertEquals("https://speed.example/backend/garbage.php", server.downloadUrl.toString())
+        assertEquals(server.pingUrl, server.uploadUrl)
+    }
+
+    @Test
     fun publicServerNamesAreBoundedForDisplay() {
         val servers = LibreSpeedTestClient.parsePublicServers(
             """

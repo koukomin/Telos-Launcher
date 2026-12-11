@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Boscaí poist príobháideacha</string>
+    <string name="privacy_mailboxes_summary">Sábháil aicearraí ríomhphoist gréasáin phríobháidigh in Ermis. Osclaítear lasmuigh de Telos iad agus ní shioncronaíonn siad le bosca isteach na haipe.</string>
+    <string name="privacy_mailboxes_proton_help">Sínigh isteach sa bhrabhsálaí. Teastaíonn Proton Mail Bridge ar ríomhaire chun IMAP a úsáid.</string>
+    <string name="privacy_mailboxes_tuta_help">Sínigh isteach sa bhrabhsálaí. Ní thacaíonn Tuta le IMAP.</string>
+</resources>

@@ -1,7 +1,9 @@
 package de.mm20.launcher2.comms.stremio
 
 import de.mm20.launcher2.comms.media.video.Http
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
@@ -29,9 +31,15 @@ class StremioClient {
     suspend fun meta(addon: Addon, type: String, id: String): Meta? =
         runCatching { StremioProtocol.parseMeta(get(StremioProtocol.resourceUrl(addon.baseUrl, "meta", type, id))) }.getOrNull()
 
-    suspend fun streams(addon: Addon, type: String, id: String): List<StreamItem> =
-        runCatching { StremioProtocol.parseStreams(get(StremioProtocol.resourceUrl(addon.baseUrl, "stream", type, id)), addon.name) }
-            .getOrDefault(emptyList())
+    private suspend fun streams(addon: Addon, type: String, id: String): List<StreamItem> = try {
+        withTimeoutOrNull(12_000) {
+            StremioProtocol.parseStreams(get(StremioProtocol.resourceUrl(addon.baseUrl, "stream", type, id)), addon.name)
+        }.orEmpty()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        emptyList()
+    }
 
     suspend fun subtitles(addon: Addon, type: String, id: String, extra: Map<String, String> = emptyMap()): List<SubtitleItem> =
         runCatching { StremioProtocol.parseSubtitles(get(StremioProtocol.resourceUrl(addon.baseUrl, "subtitles", type, id, extra))) }

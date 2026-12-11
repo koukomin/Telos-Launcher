@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">משחקים</string>
+    <string name="mini_game_score">ניקוד: %1$d</string>
+    <string name="mini_game_best">שיא: %1$d</string>
+    <string name="mini_game_game_over">המשחק הסתיים</string>
+    <string name="mini_game_level">שלב</string>
+    <string name="mini_game_lines">שורות</string>
+    <string name="mini_game_lives">חיים</string>
+    <string name="mini_game_flags">דגלים</string>
+    <string name="mini_game_flappy_tap_to_start">הקישו כדי לעוף</string>
+    <string name="mini_game_snake_swipe_to_start">החליקו כדי להתחיל</string>
+    <string name="mini_game_dino_tap_to_start">הקישו כדי לקפוץ</string>
+    <string name="mini_game_blocks_tap_to_start">הקישו כדי לסובב; החליקו כדי להזיז או להוריד</string>
+    <string name="mini_game_bricks_tap_to_start">גררו כדי לכוון; הקישו כדי לשגר</string>
+</resources>

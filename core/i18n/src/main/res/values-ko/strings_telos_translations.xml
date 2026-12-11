@@ -1745,4 +1745,6 @@
     <string name="media_pause_screen_off_stremio">Stremio</string>
     <string name="media_pause_screen_off_youtube">YouTube</string>
     <string name="media_pause_screen_off_youtube_summary">Off by default. YouTube Music is never paused for screen off.</string>
+    <string name="privacy_watchdog_title">개인정보 보호 모니터링</string>
+    <string name="privacy_watchdog_no_events">아직 기록된 개인정보 보호 이벤트가 없습니다</string>
 </resources>

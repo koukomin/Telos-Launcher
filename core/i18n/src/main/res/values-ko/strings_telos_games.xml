@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">게임</string>
+    <string name="mini_game_score">점수: %1$d</string>
+    <string name="mini_game_best">최고 점수: %1$d</string>
+    <string name="mini_game_game_over">게임 종료</string>
+    <string name="mini_game_level">레벨</string>
+    <string name="mini_game_lines">줄</string>
+    <string name="mini_game_lives">목숨</string>
+    <string name="mini_game_flags">깃발</string>
+    <string name="mini_game_flappy_tap_to_start">탭하여 날기</string>
+    <string name="mini_game_snake_swipe_to_start">밀어서 시작</string>
+    <string name="mini_game_dino_tap_to_start">탭하여 점프</string>
+    <string name="mini_game_blocks_tap_to_start">탭하여 회전하고 밀어서 이동하거나 떨어뜨리기</string>
+    <string name="mini_game_bricks_tap_to_start">끌어서 조준하고 탭하여 발사</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">隱私郵箱</string>
+    <string name="privacy_mailboxes_summary">將隱私郵箱的網頁捷徑儲存到 Ermis。捷徑會在 Telos 外部開啟，且不會與應用程式的收件匣同步。</string>
+    <string name="privacy_mailboxes_proton_help">請在瀏覽器中登入。使用 IMAP 需要在電腦上執行 Proton Mail Bridge。</string>
+    <string name="privacy_mailboxes_tuta_help">請在瀏覽器中登入。Tuta 不支援 IMAP。</string>
+</resources>

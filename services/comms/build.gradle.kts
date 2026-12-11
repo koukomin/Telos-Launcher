@@ -47,6 +47,15 @@ android {
         }
     }
 
+    packaging.resources.pickFirsts += setOf(
+        "META-INF/NOTICE.md",
+        "META-INF/LICENSE.md",
+        "META-INF/NOTICE",
+        "META-INF/LICENSE",
+        "META-INF/LICENSE.txt",
+        "META-INF/NOTICE.txt"
+    )
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

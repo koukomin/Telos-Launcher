@@ -46,9 +46,14 @@ If you use [Obtainium](https://obtainium.imranr.dev/), tap below to import Telos
 
 Two kinds of build are published on the [releases page](https://github.com/koukomin/Telos-Launcher/releases):
 
-- **Stable releases** are signed with the Telos release key. This is the recommended download for everyday use. A new stable release is published automatically for every change that is merged into the main branch (changes to the documentation alone do not count), with the next patch number (for example `v1.40.3`). Telos Store notices it and offers the update.
-- **Development builds** are debug-signed pre-releases, published from every successful build of the development
-  branch for people who want to try the newest changes. The three newest are kept.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26b3dfa9d9dc5f414225fd66908eca099a09afea8de3fa992b140a10320baf72 -->
+
+- **Stable releases** are signed with the Telos release key. These are the recommended builds for everyday use. Android publication requires the version and security checks and both release APKs to pass. Documentation changes alone do not queue an APK release.
+- **Development builds** can be published from the development workflow. Check the release or workflow page for the available files and signing information.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 1. Open the [releases page](https://github.com/koukomin/Telos-Launcher/releases) on your phone. For everyday use,
    download the APK for your phone from the latest release, see **Which APK?** below; to try the newest changes,
@@ -80,7 +85,16 @@ When Android asks, choose **Telos** and **Always**. You can also do it yourself:
 Default apps > Home app > Telos. Telos works best as the home app. Some features need it, among them app shortcuts,
 the Work Mode switch and the private space lock.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7b64a1108cda5f6c521c6638c06fc71113f0049dc36ca41f0349ea9a09a0a543 -->
+
 ## First steps
+
+- **Recover or set up backups.** In **Auto-Backup & Recovery Setup**, select **Restore** to choose a compatible existing backup, or choose a folder for future automatic copies. Selecting a folder does not restore it. See [Backup and recovery](./telos/launcher/full-snapshot#recover-from-the-first-launch-setup).
+- **Open Contacts or Keyboard.** [Contacts](./telos/contacts/) shares the Android address book with Phone. [Keyboard](./telos/keyboard/) explains how to enable and select the input method in Android.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 1. **Search.** Swipe down on the home screen, tap the search bar, or tap the magnifying-glass icon. Type a few letters of anything: an app, a
    contact, a file, a calendar event, a calculation (`12*7`), a unit conversion (`5 km in miles`), a web search, or a setting (Android, Telos, or a Telos app). Greeklish works too (`tilefono`, `anazitisi`).

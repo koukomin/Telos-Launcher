@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Jocuri</string>
+    <string name="mini_game_score">Scor: %1$d</string>
+    <string name="mini_game_best">Record: %1$d</string>
+    <string name="mini_game_game_over">Joc terminat</string>
+    <string name="mini_game_level">Nivel</string>
+    <string name="mini_game_lines">Linii</string>
+    <string name="mini_game_lives">Vieți</string>
+    <string name="mini_game_flags">Steaguri</string>
+    <string name="mini_game_flappy_tap_to_start">Atinge pentru a zbura</string>
+    <string name="mini_game_snake_swipe_to_start">Glisează pentru a începe</string>
+    <string name="mini_game_dino_tap_to_start">Atinge pentru a sări</string>
+    <string name="mini_game_blocks_tap_to_start">Atinge pentru a roti; glisează pentru a muta sau coborî</string>
+    <string name="mini_game_bricks_tap_to_start">Trage pentru a ținti; atinge pentru a lansa</string>
+</resources>

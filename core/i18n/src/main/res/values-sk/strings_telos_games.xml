@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Hry</string>
+    <string name="mini_game_score">Skóre: %1$d</string>
+    <string name="mini_game_best">Rekord: %1$d</string>
+    <string name="mini_game_game_over">Koniec hry</string>
+    <string name="mini_game_level">Úroveň</string>
+    <string name="mini_game_lines">Riadky</string>
+    <string name="mini_game_lives">Životy</string>
+    <string name="mini_game_flags">Vlajky</string>
+    <string name="mini_game_flappy_tap_to_start">Ťuknutím leťte</string>
+    <string name="mini_game_snake_swipe_to_start">Potiahnutím začnite</string>
+    <string name="mini_game_dino_tap_to_start">Ťuknutím skočte</string>
+    <string name="mini_game_blocks_tap_to_start">Ťuknite na otočenie; potiahnite na presun alebo spustenie</string>
+    <string name="mini_game_bricks_tap_to_start">Potiahnite na zamierenie; ťuknite na vystrelenie</string>
+</resources>

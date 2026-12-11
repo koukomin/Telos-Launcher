@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Peti mel peribadi</string>
+    <string name="privacy_mailboxes_summary">Simpan pintasan mel web peribadi dalam Ermis. Pintasan dibuka di luar Telos dan tidak disegerakkan ke peti masuk aplikasi.</string>
+    <string name="privacy_mailboxes_proton_help">Log masuk melalui pelayar. IMAP memerlukan Proton Mail Bridge pada komputer.</string>
+    <string name="privacy_mailboxes_tuta_help">Log masuk melalui pelayar. Tuta tidak menyokong IMAP.</string>
+</resources>

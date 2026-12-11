@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">En NextDNS kopiu la profilan identigilon el Agordo kaj la ŝlosilon el Konto → API.</string>
+    <string name="nsp_auto_disclosure">Aŭtomata reĝimo kontrolas plurajn publikajn servilojn antaŭ ol elekti unu.</string>
+</resources>

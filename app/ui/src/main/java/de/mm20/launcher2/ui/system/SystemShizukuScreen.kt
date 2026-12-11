@@ -3,11 +3,11 @@ package de.mm20.launcher2.ui.system
 import kotlin.onSuccess
 import kotlin.onFailure
 
-import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.appmanagement.shizuku.TelosAdbPairingService
@@ -79,9 +80,27 @@ fun SystemShizukuTab() {
     var shellOut by remember { mutableStateOf("") }
     var automaticPairing by rememberSaveable { mutableStateOf(true) }
 
+    // The pairing code is entered through this channel. Do not start an invisible session.
+    fun startVisiblePairing(automatic: Boolean) {
+        val appNotificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        val channelBlocked = context.getSystemService(NotificationManager::class.java)
+            ?.getNotificationChannel(TelosAdbPairingService.CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
+        val settings = when {
+            !appNotificationsEnabled -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            channelBlocked -> Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, TelosAdbPairingService.CHANNEL)
+            else -> null
+        }
+        if (settings != null) {
+            context.startActivity(settings.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+        } else {
+            TelosAdbPairingService.start(context, automatic)
+        }
+    }
+
     val pairingPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-        if (results.isNotEmpty() && results.values.all { it }) TelosAdbPairingService.start(context, automaticPairing)
-        else Toast.makeText(context, context.getString(I18nR.string.preference_weather_alerts_test_failed), Toast.LENGTH_LONG).show()
+        if (results.isNotEmpty() && results.values.all { it }) startVisiblePairing(automaticPairing)
+        else Toast.makeText(context, I18nR.string.au3_launcher3_permission_denied, Toast.LENGTH_LONG).show()
     }
 
     fun beginPairing(automatic: Boolean) {
@@ -91,13 +110,11 @@ fun SystemShizukuTab() {
             if (Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(context, "android.permission.ACCESS_LOCAL_NETWORK") != PackageManager.PERMISSION_GRANTED) add("android.permission.ACCESS_LOCAL_NETWORK")
         }
         if (missing.isNotEmpty()) pairingPermissions.launch(missing.toTypedArray())
-        else if (!androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-            context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-        } else TelosAdbPairingService.start(context, automatic)
+        else startVisiblePairing(automatic)
     }
 
     LaunchedEffect(Unit) {
-        TelosShizukuHost.refresh(context)
+        TelosShizukuHost.reconnect(context)
     }
 
     val running = host.running
@@ -429,27 +446,6 @@ fun SystemShizukuTab() {
                     summary = stringResource(I18nR.string.startup_wireless_off_summary),
                     value = disableWireless,
                     onValueChanged = ui::setShizukuDisableWirelessAfterStart,
-                )
-            }
-        }
-
-        // Shizuku+ Advanced Features
-        item {
-            var proxyRunning by remember { mutableStateOf(de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.isRunning) }
-            PreferenceCategory(title = "Shizuku+ Features") {
-                SwitchPreference(
-                    title = "Local ADB Proxy (Port 15555)",
-                    summary = if (proxyRunning) "Active on port 15555 - ADB apps connect without Wireless ADB" else "Emulate local ADB server on port 15555 for ADB-dependent apps",
-                    value = proxyRunning,
-                    onValueChanged = { enabled ->
-                        proxyRunning = enabled
-                        if (enabled) de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.start(context)
-                        else de.mm20.launcher2.appmanagement.shizuku.TelosLocalAdbProxy.stop()
-                    },
-                )
-                Preference(
-                    title = "SU Bridge (Root Emulation)",
-                    summary = "Apps requesting root ('su' command) execute via Shizuku+ engine",
                 )
             }
         }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">V NextDNS kopirajte ID profila iz nastavitev in ključ iz razdelka Račun → API.</string>
+    <string name="nsp_auto_disclosure">Samodejni način pred izbiro preveri več javnih strežnikov.</string>
+</resources>

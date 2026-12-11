@@ -18,7 +18,10 @@ def fetch(repo, route, *, optional=False):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "Telos-Upstream-Sentinel"}
     if token := os.environ.get("GH_TOKEN"):
         headers["Authorization"] = f"Bearer {token}"
-    request = Request(f"https://api.github.com/repos/{repo}/{route}", headers=headers)
+    url = f"https://api.github.com/repos/{repo}"
+    if route:
+        url += f"/{route}"
+    request = Request(url, headers=headers)
     try:
         with urlopen(request, timeout=15) as response:
             return json.load(response)

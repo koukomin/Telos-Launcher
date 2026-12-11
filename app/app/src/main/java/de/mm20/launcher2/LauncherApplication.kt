@@ -272,13 +272,10 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
             de.mm20.launcher2.ui.performance.TelosSelfOptimizer.runBackgroundOptimizations(this@LauncherApplication)
         }
 
-        // Restore persisted renderer intent on process startup too; do not block first frame.
-        launch(Dispatchers.IO) {
-            runCatching {
-                val graphics = get<CommsSettings>().snapshot.first()
-                val renderer = de.mm20.launcher2.comms.graphics.HwuiRenderer
-                if (graphics.hwuiRestoreOnBoot && graphics.hwuiRenderer != renderer.MODE_DEFAULT && renderer.current() != graphics.hwuiRenderer) renderer.apply(graphics.hwuiRenderer)
-            }
+        // At startup the built-in server may still be reconnecting on ColorOS. Retry when
+        // Shizuku delivers the binder or the user grants permission, without blocking UI startup.
+        launch {
+            de.mm20.launcher2.comms.graphics.HwuiRenderer.restoreWhenAvailable(this@LauncherApplication, get<CommsSettings>())
         }
         // Resume the floating quick launcher overlay after a process restart (e.g. reboot),
         // since it isn't a persistent system-level component and only runs while this process

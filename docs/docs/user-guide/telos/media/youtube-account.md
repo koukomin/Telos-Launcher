@@ -8,7 +8,15 @@ This is a browser account option, **not native account synchronization**. Native
 
 If there is no installed browser that supports Custom Tabs, the panel explains that a compatible browser is needed. Links are explicitly sent to that browser instead of being redirected to the installed YouTube app.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:23a17c2088ef8f434a2eedf73915ababf76abac87fe8d514d3a91b51b025e84d -->
+
+Adding a Google account to Android through official microG does not authorize the native Telos YouTube or YouTube Music player. Browser account actions remain available with the official websites.
+
 ## Why native browser sign-in remains pending
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Signing into Chrome does not expose its authenticated cookies to Telos. Flow's `InnerTube.cookie` and `account/account_menu` hooks require an already authenticated cookie session; they are not a browser authorization implementation.
 

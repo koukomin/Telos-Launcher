@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Mängud</string>
+    <string name="mini_game_score">Punktid: %1$d</string>
+    <string name="mini_game_best">Rekord: %1$d</string>
+    <string name="mini_game_game_over">Mäng läbi</string>
+    <string name="mini_game_level">Tase</string>
+    <string name="mini_game_lines">Read</string>
+    <string name="mini_game_lives">Elud</string>
+    <string name="mini_game_flags">Lipud</string>
+    <string name="mini_game_flappy_tap_to_start">Lendamiseks puuduta</string>
+    <string name="mini_game_snake_swipe_to_start">Alustamiseks pühi</string>
+    <string name="mini_game_dino_tap_to_start">Hüppamiseks puuduta</string>
+    <string name="mini_game_blocks_tap_to_start">Pööramiseks puuduta; liigutamiseks või kukutamiseks pühi</string>
+    <string name="mini_game_bricks_tap_to_start">Sihtimiseks lohista; laskmiseks puuduta</string>
+</resources>

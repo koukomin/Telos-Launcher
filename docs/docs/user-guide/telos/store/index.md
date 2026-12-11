@@ -76,7 +76,17 @@ The **Play Store** tab appears only when `com.android.vending` is installed. Ope
 
 ### Recommended
 
-Suggested apps in four groups. **Add** puts one into your tracked apps, where it is installed and updated like any other (an app that is already tracked shows "Added"). The Store only adds the place where the app's releases are published; it does not host anything.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78b1ffd65d077ce3c1e65e575454efdb887c5b7faea8d5c3e3deb29a0a9e5cc6 -->
+
+Suggested apps are organized by category. **Add** puts one into your tracked apps, where it is installed and updated like any other (an app that is already tracked shows "Added"). The Store only adds the place where the app's releases are published; it does not host anything.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7c198c91a153bb95e151148c191b50ef4d34ac4155c6e313a7f9aa10e2fff9d4 -->
 
 | Group | Apps |
 | --- | --- |
@@ -84,6 +94,9 @@ Suggested apps in four groups. **Add** puts one into your tracked apps, where it
 | Tools | Shizuku, Shizuku Next, Morphe Manager, Morphe microG, SD Maid SE |
 | Browser | IronFox, Cromite, Titanium Browser, Iceraven, Tor Browser, Waterfox |
 | Media | Nova Video Player, Transistor, VLC, BoomingMusic |
+| Emulators | RetroArch, Vectras VM, MAME4droid, PPSSPP, ARMSX2, Lemuroid, Joey64, DOSBox (whereq) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Icons: installed apps are shown with their icon as the launcher draws it (your icon pack and icon shape); apps that are not installed yet show a letter. Not every source was checked on a device, so an app can fail to add when its release page changes or has no APK (this may happen with Waterfox, whose project page is for the desktop browser); the error is shown. Tor Browser is read from the Tor Project's download folder, newest version first. There is no "IzzyOnDroid" entry because it is a repository and not an app: add any of its apps through its F-Droid page address instead.
 
@@ -109,7 +122,25 @@ The details of these settings are in [Sources and updates](./sources-updates#per
   keeps the ones it finds up to date.
 - **Store settings**: see [Updates](./sources-updates#updates).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f022f26b7ecacb27cdd012358410533c7b811bb27fa2094f47fb9e722bc7ecf2 -->
+
+### Official microG Services
+
+Open **Recommended → Tools → microG Services (official)**. This entry selects the standard GmsCore APK from the [official release](https://github.com/microg/GmsCore/releases/latest). It does not select the separate microG Companion, Huawei build or development preview. The standard build is for Android systems that support microG; it cannot replace a differently signed copy of Google Play services on a stock phone. On those phones, use the installed Google account provider instead. The Morphe microG entry remains available for Morphe patched apps.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2bc39a567486bc31ad04d68f1e8cedcec5e151d365506a5e8e76ab6d238fcc1a -->
+
+Open **Launcher Settings → Advanced → Google / microG sign-in** to use Android’s account setup. If there is no Google authenticator, Telos opens the Tools recommendations. Telos does not collect your password or automatically install the provider.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Managing the Telos apps
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The **Telos apps** tab lists the built-in apps with a description and feature list of each one. Its search field also matches the same English and Greek synonym keywords as the launcher search (for example `pdf` or `gallery` for Telos Viewer).
 

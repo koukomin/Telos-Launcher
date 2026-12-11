@@ -1,42 +1,24 @@
-# Android and Desktop releases
+<!-- coderabbit-ai-generated:v1 -->
 
-`version.properties` is the single source for Android versionName/versionCode,
-Linux package version and JAR Implementation-Version, and the GitHub release tag.
-Release version codes are committed positive integers and must increase with each
-release; they are not generated from a workflow counter or date. The initial
-unified release retains a code above the previously committed 2026110505.
-Current published line is **v1.45.79** (`versionCode` 2026112303).
+<!-- coderabbit-ai-generated-section:v1:961ae332d2476f698ddf86cd1a1c59c7f96eaa05f23cf2911b725071239fbbd6 -->
 
-1. Increase both values in `version.properties` and merge the reviewed PR into main.
-2. Push the matching tag (`v<versionName>`) at that main commit, or dispatch
-   **Release Android and Linux** on main. Do not run both for the same version.
-3. `build-release.yml` validates the version, builds the ARM64, ARMv7 and x86_64 VM Android release APKs
-   using the repository signing key, tests/builds Linux with JDK 21, and collects
-   all artifacts before creating a draft. It publishes and marks Latest only
-   after every required asset uploads successfully.
+# Android releases
 
-The workflow rejects mismatched/older tags, dispatches from other branches,
-and already-published versions. A failed upload leaves a draft for a retry.
-Missing signing secrets fail the job instead of generating a new signing key.
-PR validation builds the three Android ABIs without repository secrets and tests/builds
-Linux; it cannot publish. The Android profile uses class patterns and explicit
-method descriptors, avoiding the invalid trailing return-type wildcard that
-crashed profgen in previous release builds. Device startup performance is not
-certified by this build check.
+The current stable publisher is [Release Telos Android](https://github.com/koukomin/Telos-Launcher/blob/main/.github/workflows/build-release.yml). Check [GitHub Releases](https://github.com/koukomin/Telos-Launcher/releases) for published versions. The repository's `version.properties` supplies the Android version name and code. The tag must match the version and the release code must exceed the previous one.
 
-`release.yml` (the independent `v1.0.<run_number>` publisher) has been removed.
-Debug and F-Droid workflows upload Actions artifacts only; Linux validation uses
-JDK 21 and also uploads artifacts. Only `build-release.yml` publishes stable
-application releases. The separate `sip-libs` prerelease is a native build input,
-not an application release. Historical tags/releases are retained.
+On the upstream repository, **Auto Release Bump** handles eligible pushes to `main`. It skips documentation-only changes and a head commit that already changed `version.properties`. It commits the version and localized Fastlane notes, pushes the tag, and dispatches the Android build. The publisher also accepts a matching version tag or a manual dispatch on `main` or a supported version tag. Avoid starting another publication for the same tag.
 
-Download `telos-arm64-v8a.apk` for modern ARM phones or `telos-armeabi-v7a.apk`
-for 32-bit ARM. The existing x86_64 VM build is `telos-x86_64.apk`. Linux users need the JAR, launcher script, and Java 21 or newer;
-Linux session scripts are supplied in `telos-linux-session.tar.gz`.
+<!-- coderabbit-ai-generated:v1 -->
 
-Full Linux validation also checks archive paths: absolute paths and traversal
-entries are rejected. Split-archive fixtures use stored data so the test actually
-creates multiple volumes; ACE-root tests create the required archive fixture.
+<!-- coderabbit-ai-generated-section:v1:04c29ef12b2eda1dc02e60ea3de9e0b9350870d9bc8e401b722416e8e34337fb -->
+
+The workflow checks versioning and runs the security gates before compiling. It builds and signs `telos-arm64-v8a.apk` and `telos-armeabi-v7a.apk` with the configured key. Publication checks that both APKs are present and uploads the release artifacts, including the signing sidecars. A qualifying pull request can validate the Android build without publishing a release. Device startup still needs a separate Android check.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Download the ARM64 APK for most devices or ARMv7 for older 32-bit devices. The current stable workflow does not publish a Linux, Windows, or x86_64 APK. Historical releases can contain different assets. The `sip-libs` prerelease is a native build input.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Both PR and production builds verify that the APK contains `.so` files for
 exactly the selected ABI. Packaging exclusions follow `telos.abi`, including
@@ -48,11 +30,19 @@ on every push (`apk-size-guard`, Visual Regression Guard, Edge-to-Edge Insets
 Audit, Shizuku IPC compile) were removed; they failed for unrelated Gradle
 errors and did not test size, layout, insets or Shizuku.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2cfa950fd97a88c3f981857ed2eeb1027586eb976e69531b609d5aa4a6f9f350 -->
+
 CodeQL uses a manual, uncached compilation for Java/Kotlin, with incremental
 compilation disabled. Restoring compiled Gradle outputs would leave CodeQL
 without compiler activity and fail analysis with "No source code was seen
 during the build". The Actions language uses `build-mode: none` so GitHub can
 build overlay databases on pull requests (`manual` cannot overlay).
+
+The repository CodeQL workflow runs on pull requests targeting `main` or `release`. Check the result attached to the current PR revision before merging.
+
+<!-- /coderabbit-ai-generated:v1 -->
 `:libs:shizuku-next` applies HiddenApiRefinePlugin for `ActivityManagerHidden`
 and similar stub types. `UserService` calls `UserHandle.of` and
 `Context.createPackageContextAsUser` through reflection so javac never casts
@@ -66,18 +56,24 @@ reference. Those classes exist on the device, not in `android.jar`.
 
 ## GitHub Actions runtime maintenance
 
-All JavaScript Actions use Node.js 24 runtimes. Current supported majors are
-checkout v7, setup-java v6, setup-node/setup-python/setup-go v7, Gradle setup v6,
-cache v6, upload-artifact v7, download-artifact v8, CodeQL v4, stale v11,
-upload-pages-artifact v5 and deploy-pages v5. The emulator runner's v2 major
-already uses Node.js 24. Action major versions are independent of the installed
-JDK: Android and Linux continue to build with the project's JDK 21 toolchain.
+<!-- coderabbit-ai-generated:v1 -->
 
-Documentation builds select `lts/*` with `check-latest: true` for the installed
-Node.js version. Actions use their maintained major tags to receive compatible
-patch/minor updates. `.github/dependabot.yml` checks GitHub Actions, Gradle and the docs npm lockfile
-daily at 06:00 Europe/Athens, including weekends and major updates, and groups
-each ecosystem into a PR for CI. Agents also fetch open **Dependabot security
+<!-- coderabbit-ai-generated-section:v1:94a956036be4f79751599feb529fde63d8d5d1d1ceff918fb020f6eb9af52124 -->
+
+GitHub Actions use Node.js 24. The workflow references pin verified action
+releases; the Pages artifact action is composite and delegates upload to a
+Node 24 action. This runtime is independent of the JDK: Android builds
+continue to use JDK 21.
+
+The docs deployment and compatibility workflows install Node 24 from the
+repository's `.node-version`; the docs package also requires Node 24. The
+runtime smoke test checks the installed major before running npm. Dependabot
+checks GitHub Actions, Gradle and the docs npm lockfile daily at 06:00
+Europe/Athens, and groups each ecosystem into a PR for CI.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Agents also fetch open **Dependabot security
 alerts** and apply patched versions (CRITICAL then HIGH) without waiting for
 that schedule; see [Dependabot](/docs/developer-guide/dependabot).
 On forks, enable **Settings > Advanced Security > Dependabot version updates**
@@ -100,17 +96,25 @@ Upstream references: [setup-java](https://github.com/actions/setup-java),
 
 ## Avoiding duplicate and obsolete runs
 
-`build-release.yml` is the single stable publisher. The unused auto-changelog
-workflow and duplicate Linux desktop workflow were removed. Release notes are
-created by `tools/release-notes.sh`. The retained desktop workflow keeps Linux
-ARM64 artifacts on tags; x64 Linux and Windows release artifacts come from the
-publisher. Desktop pull-request/manual checks still cover both Linux
-architectures and Windows, including the former Linux session-script checks.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1ea45a81d0ec24db3982c97ad3fc4ba03ab4f5b581a7d2d45c8f81b28bb20224 -->
+
+`build-release.yml` is the stable Android publisher. It assembles release notes with `tools/release-notes.sh` and uploads the release artifacts together. Earlier desktop and VM bundles are historical assets.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Heavy PR workflows group concurrency by PR number. Closing or merging a PR
 cancels its older checks through a skipped `closed` run. Publication stays
 serialized and is never cancelled by a PR update. Before upload, the publisher
 checks that the remote tag still names the built commit and that current main
+
+### Selective CI Reruns for Agents & Developers
+
+When AI agents or developers need to retry flaky emulator jobs or transient runner failures on an active PR:
+- Do **NOT** push dummy or empty commits when code hasn't changed. Creating a new commit cancels all passing checks (`✓`) and restarts the entire 28-workflow suite from scratch.
+- Use `gh run rerun <run_id> --failed` to rerun **ONLY** the failed jobs in a workflow run.
+- For path-filtered workflows (e.g. `validate-contact-db.yml`), dispatch the workflow directly via `gh workflow run <workflow_file> --ref <branch>` if concurrency canceled an earlier run.
 contains it.
 
 `cancel-obsolete-ci.yml` also cancels checks for already closed PRs and older
@@ -126,12 +130,15 @@ the two Kotlin versions cannot each start an additional large compiler daemon.
 The nightly JDK matches the required JDK 21. Unique APK, AAB, F-Droid, emulator,
 CodeQL and native checks remain separate.
 
-The Windows VM archive is staged from published launcher output, its toolchain,
-setup scripts and the x86_64 APK. It excludes repository metadata and installer
-caches. Required executables must pass version checks before packaging. The ISO
-is downloaded separately during user setup; `-SkipIso` keeps the release archive
-from bundling the multi-gigabyte guest image. A Windows build/packaging result
-does not certify an actual BlissOS guest boot on a physical host.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:03bdf5a66eb269838f94655e0047b72157c0297063d6552f1c7415177d5e13e1 -->
+
+## GitHub Pages publication
+
+[Deploy static content to Pages](https://github.com/koukomin/Telos-Launcher/blob/main/.github/workflows/deploy-docs.yml) runs when relevant docs or SDK inputs reach `main`, or when maintainers dispatch it. It generates the SDK reference, installs docs dependencies with Node.js 24, builds VitePress, and publishes `docs/.vitepress/dist` to GitHub Pages. To preview locally, run `npm ci`, `npm run docs:build` and `npm run docs:preview` from `docs/` under Node.js 24.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## SQLite startup regression
 

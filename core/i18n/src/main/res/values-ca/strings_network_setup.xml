@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">Al NextDNS, copia l’identificador del perfil de Configuració i la clau de Compte → API.</string>
+    <string name="nsp_auto_disclosure">El mode automàtic comprova diversos servidors públics abans de triar-ne un.</string>
+</resources>

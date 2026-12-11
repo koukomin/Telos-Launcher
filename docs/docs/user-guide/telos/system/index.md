@@ -1,6 +1,12 @@
 # Telos System
 
-Telos System is a virtual app: CPU, RAM, network addresses, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3236540bb2f20de86e982df1da680adc6104f778ac26ffe93a7b18ce05871c65 -->
+
+Telos System is a virtual app: CPU, RAM, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. The dashboard shows a dash when the device does not expose CPU or memory readings. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 After a Telos update, Android often unbinds a **video or GIF live wallpaper** even though the file is still in Telos storage. Telos tries to bind it again (Shizuku/root) and otherwise shows a notification to confirm the live wallpaper. Static image wallpapers set through Telos stay as the system wallpaper.
 
@@ -18,7 +24,17 @@ This does not change the Dialer blocklist. Radio mode (4G/3G/2G) is OEM-specific
 
 Telos ships the Shizuku-Next server classes and native starter (`libshizuku.so`) inside the launcher APK (`:libs:shizuku-next`, Apache-2.0). The starter is built as a CMake executable named `libshizuku.so` and extracted on install so Telos System → Shizuku can exec it. You do not need the `moe.shizuku.privileged.api` app. Freeze, Store privileged install, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:846da8437fa3083e9c1b92c067115e6674e2492e9b1683abbc17612616ceb45f -->
+
 Settings live on **Telos System → Shizuku**.
+
+### Launcher updates
+
+An update that leaves the built-in Shizuku code unchanged keeps the server running and reconnects Telos, including when Shizuku autostart is off. If the built-in Shizuku code changes, the running server reloads from the updated APK under the same Android identity. If you had already started Shizuku before installing the first release with this fix, restart it once to load the new update handling.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Start methods
 
@@ -70,7 +86,25 @@ Root starts do not need wireless debugging. Without root, enable Wireless debugg
 the current Wi-Fi after reboot; Telos reconnects using the saved pairing identity. Telos does not
 silently enable this Android setting. See [startup requirements](/docs/developer-guide/startup-scripts).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e593c7c3de95c28bbe88bc6622a0ff9fa356109bff2ebc9901414dbb0fd887a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e6f5eca5ac5f7efa905e073790d9ed27e21dbc76bfb8c752052239d11ac10938 -->
+
+### Wireless pairing troubleshooting
+
+If pairing notifications or the pairing channel are disabled, Telos opens Android’s notification settings. Allow the pairing notification, then retry from System. On Android 14 and newer, Telos asks Android to cancel a stalled discovery lookup so another device announcement can be resolved.
+
+The Local ADB Proxy has been removed. Shizuku autostart, Android wireless or USB debugging, and Android app authorization still work through their separate paths.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### Labs
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Reboot, reboot to recovery, turn the screen off, reset display density, and a shell field. These run through the privileged session.
 
@@ -78,13 +112,40 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 
 ## Other System tabs
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:750d840606bc24585e525502495545e0e04469273f6ffd1b8c43a5c5192559c8 -->
+
 | Tab | What it does |
 | --- | --- |
-| Dashboard | CPU, RAM, uptime, graphics API, battery, **text size** for Telos System (this tab only). Link to Network for saved Wi-Fi |
-| Apps | **Freeze Desk**: search and filter installed packages (All / Frozen / Running / System / Bloat), frozen badge, one-tap freeze/unfreeze via the existing Freeze backend, AppOps Next deep link, and per-package Network firewall. Detail sheet (embedded AppOps + multi-select) is not in this phase |
-| Tweaks | System tweaks |
-| Privacy Shield | Shizuku clients, banking cloak (Developer Options snapshot restore), clipboard |
-| Shizuku | Built-in server, pairing, ADB command, labs |
+| Dashboard | CPU, RAM, uptime, battery, Graphics API and Telos System text size. |
+| Tweaks | System settings available on this device. Shizuku or root is required to change them. |
+| Privacy Shield | Shizuku clients, privacy controls and clipboard. |
+| Shizuku | Built-in server, autostart, pairing and labs. |
+| Battery | Opt-in screen-off power rules. |
+| Watchdog | Camera, microphone and location event history. |
+
+### Where to change settings
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e06ec19e920aa0c96260612f51f2ce4905d4653c3fdef0d42db91d0d2e91ac2 -->
+
+**Telos System → Dashboard → Graphics API** is the only place to change the HWUI renderer. The System home widget still shows device and network statistics. **Telos System → Shizuku** is the only place to toggle Shizuku autostart; Launcher Settings retains the link and diagnostics.
+
+Choose **Vulkan**, **OpenGL**, or **System default**. **Apply and check** can retry the selected renderer. The property row shows what Android reports for `debug.hwui.renderer`: `skiavk` for Vulkan, `skiagl` for OpenGL, or System default when the override is empty. An unknown or unchanged value does not confirm the switch. Telos verifies the value before saving it and retries enabled boot restore after Shizuku reconnects.
+
+On OnePlus/ColorOS, start Shizuku and grant Telos access before applying. Vulkan appears when Android advertises Vulkan hardware support or reports that Vulkan is its default HWUI renderer. After the property changes, restart the affected app; already-running processes keep the renderer they started with. If ColorOS refuses the write, try the **Copy ADB command** fallback or select **System default**. Firmware may still restrict system properties.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+**Telos Applications** owns the Freeze settings (overflow menu) and the ART optimizer (**ART / dex → Advanced**). Use **Launcher Settings → Advanced** for launcher performance, context profiles, plugins, app lock, work profile, backup and debugging.
+
+### How Tweaks checks this device
+
+The 120 Hz option needs a matching display mode, Always-on display needs Android's ambient display capability, and mobile data needs a cellular radio. The status bar clock, call vibration and legacy volume controls require their settings to be detectable; an OEM option without a verifiable signal is left hidden. Android 14 and later do not show the legacy volume control. These checks also run before applying saved tweaks after reboot. They do not reset saved preferences.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Wireless Shizuku setup
 

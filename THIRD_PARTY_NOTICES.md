@@ -3,7 +3,23 @@
 Telos Launcher is licensed under the GNU General Public License 3.0 (see `LICENSE.txt`). It contains
 code, designs and behaviour taken from the projects below. Their copyright notices are preserved
 here, as their licenses require. This list is kept up to date together with the "Projects Telos is
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b9b32362e073ee0e763fafbb7b998aaff4f033dc07bc4b1cb9a031bfb7329222 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd31f2339f9ed7ea265f33d243d9cb5f5ac6f6a0300e6952e1b170149d1922c3 -->
+
 based on" table in `readme.md`.
+
+Privacy Mailboxes uses the official [Proton Mail](https://mail.proton.me/assets/android-chrome-96x96.png) and [Tuta Mail](https://app.tuta.com/images/logo-favicon-192.png) web app icons to identify the two providers. Their marks belong to the respective owners; neither mail client is bundled or affiliated with Telos.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+The eight arcade games and score tests were adapted from [Morphe Manager’s mini-games](https://github.com/MorpheApp/morphe-manager/tree/6ac2405892c672347d6840a3f6bd8a5de5019d5f/app/src/main/java/app/morphe/manager/ui/screen/games) under GPL-3.0, copyright 2026 Morphe. The upstream headers are retained. Telos adapts navigation, icons, resources and local score storage.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Project | License | Copyright notice found in the project |
 | --- | --- | --- |
@@ -252,11 +268,16 @@ Next Player, https://github.com/anilbeesetti/nextplayer (GPL-3.0). No code was c
 
 ## Nova Video Player
 
-The network storage playback, library scanning from network folders and the subtitle search of Telos Video
-are inspired by Nova Video Player, https://github.com/nova-video-player/aos-AVP (Apache-2.0, derived from
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c566e6a0393bbb628174e0df2ec2ccca356f9cc52116e1d67dd7db524625b3bc -->
+
+The network storage playback, library scanning, subtitle search and end-of-playback skip controls of Telos Video are inspired by Nova Video Player, https://github.com/nova-video-player/aos-AVP (Apache-2.0, derived from
 the Archos Video Player, Copyright Archos SA and the Nova Video Player contributors). It is implemented
 independently with Media3 and Telos' own code. No source code and none of its prebuilt binaries (FFmpeg,
 dav1d, torrentd) were copied. The Apache-2.0 license text: https://www.apache.org/licenses/LICENSE-2.0
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## OpenSubtitles and Podnapisi
 
@@ -353,14 +374,20 @@ Video glass instrumentation uses the existing AndroidX Test JUnit extension (Apa
 
 ## UAD-NG package descriptions
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d12d0798fdafb9e4253ac9c9a1123e40afa1b4bc9f5640495e715b53cd0cce68 -->
+
 The unmodified `resources/assets/uad_lists.json` from Universal-Debloater-Alliance/
 universal-android-debloater-next-generation is bundled with gzip compression in
 `services/freeze/src/main/assets/uad_lists.json.gz`. Snapshot: upstream commit
-`e0af3336d8f71fcb2b65ad4949051cf25c654f61` (2026-10-19), GPL-3.0; copyright
+`31e3dea4546c9b05eb975474d30ea7c88fd0b930` (2026-11-05), GPL-3.0; copyright
 Universal Debloater Alliance and its contributors. The full GPL-3.0 text is in
 `LICENSE.txt`; original source is available at
-https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/tree/e0af3336d8f71fcb2b65ad4949051cf25c654f61.
+https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/tree/31e3dea4546c9b05eb975474d30ea7c88fd0b930.
 Runtime updates use that same project’s main-branch JSON. Attribution remains visible in app details.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Canta (samolego/Canta, LGPL-3.0) was inspected to identify its UAD-NG source URL;
 no Canta source code is copied. Thor commit `6dbf7ee4f3777b8cb26790facb8846f3706b3699`
@@ -419,7 +446,15 @@ The existing Shizuku-Next JNI pairing code is built and bound to Telos's `Pairin
 Protocol and lifecycle behavior were reviewed against Shizuku-Next
 `8508e1d50a293cec82eb60465bcc17022d7a5926` and Shizuku+
 `80330704be4ebc46e282334b9c542d4a7d071b1b` (Apache-2.0; RikkaW/RikkaApps and their fork contributors).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39157cf668dbed2c50d80c2fbc46c3c5bf3cb926417663694c3d7a55540ff543 -->
+
 The Telos ADB transport and UI changes are GPL-3.0-or-later.
+
+The built-in starter additionally adapts Shizuku Next commits [`36fb26b`](https://github.com/rushiranpise/Shizuku-Next/commit/36fb26be2a4fc3e5574491e2cecf86dd2e20b686) and [`fa0449f`](https://github.com/rushiranpise/Shizuku-Next/commit/fa0449f0a223cc48084dbc03d0b49695ce846bf4). The wireless discovery and notification checks adapt the approach in Shizuku+ commits [`b869c3f`](https://github.com/thejaustin/ShizukuPlus/commit/b869c3f88ce53f80748834d21f0bb858935af20b) and [`3ead06c`](https://github.com/thejaustin/ShizukuPlus/commit/3ead06c31c).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 `io.github.vvb2060.ndk:boringssl:20251124` supplies the static crypto prefab for SPAKE2.
 The packaging repository is https://github.com/vvb2060/BoringSSL_Android; its source submodule is

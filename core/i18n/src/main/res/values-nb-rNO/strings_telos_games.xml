@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Spill</string>
+    <string name="mini_game_score">Poeng: %1$d</string>
+    <string name="mini_game_best">Rekord: %1$d</string>
+    <string name="mini_game_game_over">Spillet er slutt</string>
+    <string name="mini_game_level">Nivå</string>
+    <string name="mini_game_lines">Rader</string>
+    <string name="mini_game_lives">Liv</string>
+    <string name="mini_game_flags">Flagg</string>
+    <string name="mini_game_flappy_tap_to_start">Trykk for å fly</string>
+    <string name="mini_game_snake_swipe_to_start">Sveip for å starte</string>
+    <string name="mini_game_dino_tap_to_start">Trykk for å hoppe</string>
+    <string name="mini_game_blocks_tap_to_start">Trykk for å rotere; sveip for å flytte eller slippe</string>
+    <string name="mini_game_bricks_tap_to_start">Dra for å sikte; trykk for å skyte</string>
+</resources>

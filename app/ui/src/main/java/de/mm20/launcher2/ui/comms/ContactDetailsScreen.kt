@@ -327,7 +327,16 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     var showMoveAccount by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
 
-    val contact = ui.contact
+    val inContactsTask = backStack.firstOrNull() == de.mm20.launcher2.ui.contacts.TelosContactsRoute
+    val contact = if (inContactsTask) {
+        val contactsVm: ContactsViewModel = viewModel()
+        val visible by contactsVm.contacts.collectAsStateWithLifecycle()
+        ui.contact?.takeIf { current -> visible.any { it.id == current.id } }
+    } else ui.contact
+    var showOnlineLookup by remember { mutableStateOf(false) }
+    if (showOnlineLookup && contact != null && inContactsTask) {
+        de.mm20.launcher2.ui.contacts.ContactLookupDialog(contact) { showOnlineLookup = false }
+    }
     val blocked = ui.blockStatus == ContactBlockStatus.Blocked
     val primary = contact?.phoneNumbers?.firstOrNull().orEmpty()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -424,6 +433,12 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                     }
                     androidx.compose.material3.DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                        if (inContactsTask && contact != null && contact.id > 0) {
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.hc_search_online)) },
+                                onClick = { more = false; showOnlineLookup = true },
+                            )
+                        }
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.comms_clear_history)) },
                             enabled = contact != null && ui.recents.isNotEmpty(),

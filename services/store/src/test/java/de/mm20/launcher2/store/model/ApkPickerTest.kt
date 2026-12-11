@@ -1,5 +1,6 @@
 package de.mm20.launcher2.store.model
 
+import de.mm20.launcher2.store.catalog.RecommendedApps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -25,6 +26,24 @@ class ApkPickerTest {
     fun theFilterNarrowsTheCandidates() {
         val assets = listOf(asset("app-play.apk"), asset("app-foss.apk"))
         assertEquals("app-foss.apk", ApkPicker.pick(assets, "foss")?.name)
+    }
+
+    @Test
+    fun officialMicrogOnlySelectsTheStandardServicesApk() {
+        val recommended = RecommendedApps.all.single {
+            (it.source as? AppSource.GitHub)?.owner == "microg"
+        }
+        val source = recommended.source as AppSource.GitHub
+        assertEquals("GmsCore", source.repo)
+        val standard = asset("com.google.android.gms-252432036.apk")
+        val alternatives = listOf(
+            asset("com.android.vending-84022636.apk"),
+            asset("com.google.android.gms-252432036-hw.apk"),
+            asset("org.microg.gms-252432036-user.apk"),
+            asset("com.google.android.gms-252432036.apk.asc"),
+        )
+        assertEquals(standard, ApkPicker.pick(alternatives + standard, source.assetNameRegex))
+        assertNull(ApkPicker.pick(alternatives, source.assetNameRegex))
     }
 
     @Test

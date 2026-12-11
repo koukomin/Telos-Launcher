@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privatni poštanski sandučići</string>
+    <string name="privacy_mailboxes_summary">Spremite prečace za privatnu web-poštu u Ermisu. Otvaraju se izvan Telosa i ne sinkroniziraju se s pristiglom poštom u aplikaciji.</string>
+    <string name="privacy_mailboxes_proton_help">Prijavite se u pregledniku. Za IMAP je potreban Proton Mail Bridge na računalu.</string>
+    <string name="privacy_mailboxes_tuta_help">Prijavite se u pregledniku. Tuta ne podržava IMAP.</string>
+</resources>

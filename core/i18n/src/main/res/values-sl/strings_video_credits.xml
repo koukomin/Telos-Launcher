@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_skip_credits">Preskoči odjavno špico</string>
+    <string name="video_skip_to_end">Pojdi na konec</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">תיבות דואר פרטיות</string>
+    <string name="privacy_mailboxes_summary">שמרו קיצורים לדואר פרטי באינטרנט ב־Ermis. הם נפתחים מחוץ ל־Telos ואינם מסתנכרנים עם תיבת הדואר הנכנס של האפליקציה.</string>
+    <string name="privacy_mailboxes_proton_help">היכנסו בדפדפן. כדי להשתמש ב־IMAP נדרש Proton Mail Bridge במחשב.</string>
+    <string name="privacy_mailboxes_tuta_help">היכנסו בדפדפן. Tuta אינו תומך ב־IMAP.</string>
+</resources>

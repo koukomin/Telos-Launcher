@@ -91,14 +91,14 @@ fun SystemWatchdogTab() {
                 TelosHudAction(
                     id = "all",
                     icon = de.mm20.launcher2.base.R.drawable.apps_24px,
-                    label = stringResource(I18nR.string.privacy_watchdog_filter_all),
+                    label = stringResource(I18nR.string.filter_all),
                     selected = selectedFilter == "all",
                     onClick = { selectedFilter = "all" },
                 ),
                 TelosHudAction(
                     id = "camera",
                     icon = de.mm20.launcher2.base.R.drawable.ic_glyph_camera,
-                    label = stringResource(I18nR.string.privacy_watchdog_camera),
+                    label = stringResource(I18nR.string.camera_title),
                     selected = selectedFilter == "camera",
                     badge = cameraCount.takeIf { it > 0 }?.toString(),
                     onClick = { selectedFilter = "camera" },
@@ -106,7 +106,7 @@ fun SystemWatchdogTab() {
                 TelosHudAction(
                     id = "mic",
                     icon = de.mm20.launcher2.base.R.drawable.mic_24px,
-                    label = stringResource(I18nR.string.privacy_watchdog_mic),
+                    label = stringResource(I18nR.string.desktop_perm_microphone),
                     selected = selectedFilter == "mic",
                     badge = micCount.takeIf { it > 0 }?.toString(),
                     onClick = { selectedFilter = "mic" },
@@ -114,7 +114,7 @@ fun SystemWatchdogTab() {
                 TelosHudAction(
                     id = "location",
                     icon = de.mm20.launcher2.base.R.drawable.directions_24px,
-                    label = stringResource(I18nR.string.privacy_watchdog_location),
+                    label = stringResource(I18nR.string.preference_location),
                     selected = selectedFilter == "location",
                     badge = locationCount.takeIf { it > 0 }?.toString(),
                     onClick = { selectedFilter = "location" },
@@ -201,7 +201,7 @@ fun SystemWatchdogTab() {
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(I18nR.string.privacy_watchdog_action_freeze))
+                    Text(stringResource(I18nR.string.freeze_widget_freeze_now))
                 }
                 OutlinedButton(
                     onClick = {
@@ -213,7 +213,7 @@ fun SystemWatchdogTab() {
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(I18nR.string.privacy_watchdog_action_appops))
+                    Text(stringResource(I18nR.string.menu_app_info))
                 }
             }
         }

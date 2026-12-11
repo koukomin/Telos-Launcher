@@ -63,7 +63,13 @@ class KeyboardImeTest {
         if (ownedKoin)
             startKoin {
                 androidContext(context.applicationContext)
-                modules(preferencesModule, databaseModule, themesModule)
+                modules(
+                    preferencesModule,
+                    databaseModule,
+                    themesModule,
+                    de.mm20.launcher2.keepasstl.keepassKeyboardModule,
+                    keyboardModule,
+                )
             }
         TelosKeyboardState.currentLanguage = KeyboardLanguage.Greek
         TelosKeyboardState.isShifted = false
@@ -195,6 +201,19 @@ class KeyboardImeTest {
             }
             tapKey("σ")
             awaitText("ασ")
+
+            active.onActivity { activity ->
+                editor.setText("")
+                activity.getSystemService(InputMethodManager::class.java).restartInput(editor)
+            }
+            tapKey("κ")
+            tapKey("α")
+            tapKey("λ")
+            awaitText("καλ")
+            tapKey("καλημέρα")
+            awaitText("καλημέρα ")
+            tapKey("⌫")
+            awaitText("καλ")
         } catch (failure: Throwable) {
             val crashes = shell("logcat -d -b crash -t 60")
             val state =

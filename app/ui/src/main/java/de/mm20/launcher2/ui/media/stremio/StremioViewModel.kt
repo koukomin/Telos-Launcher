@@ -19,6 +19,9 @@ import de.mm20.launcher2.comms.stremio.StremioClient
 import de.mm20.launcher2.comms.stremio.StremioLibrary
 import de.mm20.launcher2.comms.stremio.StremioLocalProfiles
 import de.mm20.launcher2.comms.stremio.StremioPlaybackSettings
+import de.mm20.launcher2.comms.stremio.StremioStreamTargets
+import de.mm20.launcher2.comms.youtube.YouTubeEntry
+import de.mm20.launcher2.comms.youtube.YouTubeRepository
 import de.mm20.launcher2.comms.stremio.StremioStreamingServer
 import de.mm20.launcher2.comms.stremio.StremioLibraryNotifier
 import de.mm20.launcher2.comms.stremio.StremioProtocol
@@ -88,6 +91,7 @@ data class StreamsState(
 class StremioViewModel : ViewModel(), KoinComponent {
     private val store: StremioAddons by inject()
     private val client: StremioClient by inject()
+    private val youtube: YouTubeRepository by inject()
     private val library: StremioLibrary by inject()
     private val account: StremioAccount by inject()
     private val appContext: Context by inject()
@@ -445,7 +449,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
 
     /** Asks all stream add-ons for [video] (or for the movie itself when [video] is null) */
     fun showStreams(meta: Meta, video: Video?) {
-        val videoId = video?.id ?: meta.id
+        val videoId = video?.id ?: meta.defaultVideoId ?: meta.id
         val title = if (video == null) meta.name else listOfNotNull(
             meta.name,
             video.season?.let { s -> video.episode?.let { e -> "S%02dE%02d".format(s, e) } },
@@ -453,12 +457,24 @@ class StremioViewModel : ViewModel(), KoinComponent {
         ).joinToString(" · ")
         val last = library.lastStream(meta.id)
         _streams.value = StreamsState(meta.type, meta.id, videoId, meta.name, meta.poster, title, lastUsed = last)
+        findStreams(_streams.value ?: return)
+    }
+
+    fun retryStreams(state: StreamsState) = findStreams(state, refreshAddons = true)
+
+    private fun findStreams(state: StreamsState, refreshAddons: Boolean = false) {
         streamsJob?.cancel()
         streamsJob = viewModelScope.launch {
-            val all = client.allStreams(addons.value, meta.type, videoId)
-            // the stream that was used last first, then what Telos can play, the rest at the end
-            val sorted = all.sortedWith(compareBy<StreamItem>({ it.streamKey() != last }, { it.kind == StreamItem.Kind.Unsupported }))
-            _streams.update { if (it?.videoId == videoId) it.copy(items = sorted, loading = false) else it }
+            _streams.update { if (it?.videoId == state.videoId) it.copy(loading = true) else it }
+            account.awaitReady()
+            if (refreshAddons) withTimeoutOrNull(8_000) { store.refresh() }
+            val all = client.allStreams(addons.value, state.type, state.videoId)
+            val sorted = all.distinct().sortedWith(compareBy<StreamItem>(
+                { it.kind == StreamItem.Kind.Unsupported },
+                { it.kind == StreamItem.Kind.External },
+                { it.streamKey() != state.lastUsed },
+            ))
+            _streams.update { if (it?.videoId == state.videoId) it.copy(items = sorted, loading = false) else it }
         }
     }
 
@@ -499,7 +515,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
                     return@launch
                 }
             } else null
-            val needsPlayer = stream.kind == StreamItem.Kind.Web || stream.kind == StreamItem.Kind.Torrent
+            val needsPlayer = stream.kind in setOf(StreamItem.Kind.Web, StreamItem.Kind.Torrent, StreamItem.Kind.YouTube)
             val subtitles = if (!needsPlayer) emptyList() else {
                 val extra = stream.filename?.let { mapOf("filename" to it) }.orEmpty()
                 val fromAddons = withTimeoutOrNull(6_000) { client.allSubtitles(addons.value, state.type, state.videoId, extra) }.orEmpty()
@@ -539,51 +555,84 @@ class StremioViewModel : ViewModel(), KoinComponent {
                 .putExtra("stremio_type", state.type)
                 .putExtra("stremio_addon", stream.addonName)
                 .putExtra("stremio_kind", stream.kind.name)
+                .putExtra("stremio_user_agent", stream.userAgent)
                 .putExtra("stremio_playback", true)
                 .putExtra("stremio_shared_server", sharedTorrent != null)
                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_SUB_URLS, ArrayList(subtitles.map { it.url }))
                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_SUB_LANGS, ArrayList(subtitles.map { it.lang }))
                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_SUB_LABELS, ArrayList(subtitles.map { it.label.orEmpty() }))
-            val opened = when (stream.kind) {
-                StreamItem.Kind.Web -> {
-                    context.startActivity(
-                        withSubtitles(
-                            Intent(context, PlayerChoice.playerClass(context))
-                                .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(stream.url!!))
-                                .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title))
-                        )
-                    )
-                    true
-                }
-                StreamItem.Kind.Torrent -> {
-                    val magnet = StremioProtocol.magnet(stream, state.title)
-                    if (sharedTorrent != null) {
-                        context.startActivity(withSubtitles(Intent(context, PlayerChoice.playerClass(context))
-                            .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(sharedTorrent))
-                            .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title))))
-                        true
-                    } else if (magnet == null) false else {
-                        // the torrent player opens the torrent (finding peers), then plays the file the add-on named, or the biggest
-                        // video; the torrent route and Wi-Fi rules of Telos Video apply
-                        context.startActivity(
-                            withSubtitles(
-                                Intent(context, PlayerChoice.playerClass(context))
-                                    .putExtra(VideoPlayerActivity.EXTRA_SOURCE, magnet)
-                                    .apply { stream.fileIdx?.let { putExtra(VideoPlayerActivity.EXTRA_FILE_IDX, it) } }
+            val opened = try {
+                when (stream.kind) {
+                    StreamItem.Kind.Web -> {
+                        val sourceUrl = stream.playableUrl
+                        if (sourceUrl == null) false else {
+                            context.startActivity(
+                                withSubtitles(
+                                    Intent(context, PlayerChoice.playerClass(context))
+                                        .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(sourceUrl))
+                                        .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title))
+                                )
                             )
-                        )
-                        true
+                            true
+                        }
                     }
+                    StreamItem.Kind.Torrent -> {
+                        val magnet = StremioProtocol.magnet(stream, state.title)
+                        if (sharedTorrent != null) {
+                            context.startActivity(withSubtitles(Intent(context, PlayerChoice.playerClass(context))
+                                .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(sharedTorrent))
+                                .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title))))
+                            true
+                        } else if (magnet == null) false else {
+                            // the torrent player opens the torrent (finding peers), then plays the file the add-on named, or the biggest
+                            // video; the torrent route and Wi-Fi rules of Telos Video apply
+                            context.startActivity(
+                                withSubtitles(
+                                    Intent(context, PlayerChoice.playerClass(context))
+                                        .putExtra(VideoPlayerActivity.EXTRA_SOURCE, magnet)
+                                        .apply { stream.fileIdx?.let { putExtra(VideoPlayerActivity.EXTRA_FILE_IDX, it) } }
+                                )
+                            )
+                            true
+                        }
+                    }
+                    StreamItem.Kind.YouTube -> {
+                        val ytId = stream.ytId?.takeIf { YOUTUBE_ID.matches(it) }
+                        val playback = if (ytId == null) null else try {
+                            youtube.resolve(
+                                YouTubeEntry("https://www.youtube.com/watch?v=$ytId", state.title, "", null, 0),
+                                audioOnly = false,
+                            )
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            null
+                        }
+                        val videoUrl = StremioStreamTargets.playerUrl(playback?.streamUrl)
+                        val audioUrl = StremioStreamTargets.playerUrl(playback?.audioUrl)
+                        if (videoUrl == null || (playback?.audioUrl != null && audioUrl == null)) false else {
+                            context.startActivity(
+                                withSubtitles(Intent(context, PlayerChoice.playerClass(context))
+                                    .putExtra("stremio_companion_audio", audioUrl)
+                                    .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, arrayListOf(videoUrl))
+                                    .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, arrayListOf(state.title)))
+                            )
+                            true
+                        }
+                    }
+                    StreamItem.Kind.External -> {
+                        val url = StremioStreamTargets.httpUrl(stream.externalUrl)
+                        if (url == null) false else {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            true
+                        }
+                    }
+                    StreamItem.Kind.Unsupported -> false
                 }
-                StreamItem.Kind.YouTube -> {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=${Uri.encode(stream.ytId)}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    true
-                }
-                StreamItem.Kind.External -> {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(stream.externalUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    true
-                }
-                StreamItem.Kind.Unsupported -> false
+            } catch (_: android.content.ActivityNotFoundException) {
+                false
+            } catch (_: SecurityException) {
+                false
             }
             _streams.update { it?.copy(loading = false) }
             onDone(opened)
@@ -593,5 +642,6 @@ class StremioViewModel : ViewModel(), KoinComponent {
     companion object {
         private const val MAX_ROWS = 30
         private const val MAX_SUBTITLES = 15
+        private val YOUTUBE_ID = Regex("[A-Za-z0-9_-]{11}")
     }
 }

@@ -36,6 +36,10 @@ The pages above explain how the launcher works. These three list every feature a
 
 ## Where to find a setting
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b1c41d65ef24c2e5843425f5e60dda8595dfb6bca357ec26231ff3fa65a0a1d -->
+
 | Looking for | Path in Settings |
 | --- | --- |
 | Search sources, filters, favorites, hidden items, tags, locks | Search |
@@ -47,8 +51,11 @@ The pages above explain how the launcher works. These three list every feature a
 | Dynamic Island | Dynamic Island |
 | Weather, media, Nextcloud, Tasks and similar | Integrations |
 | Language, units, time format | Language and region |
-| Graphics API (Vulkan / OpenGL), performance, context profiles, plugins, App Lock, work profile, backup, debug | Advanced settings |
-| Smart Freeze | Freeze Manager, see [Smart Freeze](../freeze/) |
+| Graphics API and device tweaks | [Telos System](../system/) |
+| Performance, context profiles, plugins, App Lock, work profile, backup, debug | Advanced |
+| Smart Freeze | Applications → overflow menu → Freeze; see [Smart Freeze](../freeze/) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## What Telos adds to Kvaesitso
 

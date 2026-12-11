@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">กล่องจดหมายส่วนตัว</string>
+    <string name="privacy_mailboxes_summary">บันทึกทางลัดเว็บเมลส่วนตัวใน Ermis ทางลัดจะเปิดนอก Telos และไม่ซิงค์กับกล่องขาเข้าของแอป</string>
+    <string name="privacy_mailboxes_proton_help">ลงชื่อเข้าใช้ในเบราว์เซอร์ การใช้ IMAP ต้องมี Proton Mail Bridge บนคอมพิวเตอร์</string>
+    <string name="privacy_mailboxes_tuta_help">ลงชื่อเข้าใช้ในเบราว์เซอร์ Tuta ไม่รองรับ IMAP</string>
+</resources>

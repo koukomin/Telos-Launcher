@@ -22,6 +22,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,10 +77,15 @@ class DuplicateContactsViewModel : ViewModel(), KoinComponent {
         runCatching { repo.mergeAllDuplicateGroups() }.getOrDefault(0)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DuplicateContactsScreen() {
     val viewModel: DuplicateContactsViewModel = viewModel()
     val backStack = LocalBackStack.current
+    val contactsTask = backStack.firstOrNull() == de.mm20.launcher2.ui.contacts.TelosContactsRoute
+    val contacts: ContactsViewModel = viewModel()
+    val visible by contacts.contacts.collectAsStateWithLifecycle()
+    val visibleIds = remember(visible) { visible.mapTo(mutableSetOf()) { it.id } }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -90,7 +98,8 @@ fun DuplicateContactsScreen() {
         loaded = true
     }
 
-    pending?.let { toClean ->
+    val shownGroups = if (contactsTask) groups.filter { group -> group.all { it.id in visibleIds } } else groups
+    pending?.takeIf { !contactsTask || it.all { group -> group.all { contact -> contact.id in visibleIds } } }?.let { toClean ->
         val count = viewModel.idsToDelete(toClean).size
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pending = null },
@@ -121,7 +130,7 @@ fun DuplicateContactsScreen() {
                 }
             }
         }
-        if (loaded && groups.isEmpty()) {
+        if (loaded && shownGroups.isEmpty()) {
             item {
                 Text(
                     stringResource(I18nR.string.hc_no_duplicate_numbers_found),
@@ -129,7 +138,7 @@ fun DuplicateContactsScreen() {
                 )
             }
         }
-        groups.forEachIndexed { index, group ->
+        shownGroups.forEachIndexed { index, group ->
             item {
                 androidx.compose.material3.Card(
                     modifier = Modifier
@@ -163,7 +172,7 @@ fun DuplicateContactsScreen() {
                             }
                         }
                         Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
                                 onClick = { backStack.add(ContactDetailsRoute(contactId = group.first().id)) }
                             ) { Text(stringResource(I18nR.string.hc_open)) }
@@ -187,10 +196,10 @@ fun DuplicateContactsScreen() {
                 }
             }
         }
-        if (groups.isNotEmpty()) {
+        if (shownGroups.isNotEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 12.dp)) {
-                    Button(
+                    if (!contactsTask) Button(
                         onClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             scope.launch {
@@ -201,7 +210,7 @@ fun DuplicateContactsScreen() {
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(I18nR.string.comms_merge)) }
                     TextButton(
-                        onClick = { pending = groups },
+                        onClick = { pending = shownGroups },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(I18nR.string.hc_keep_first_in_every_group_delete_extras)) }
                 }

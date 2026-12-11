@@ -46,6 +46,7 @@ android {
 
 dependencies {
     implementation(libs.bundles.kotlin)
+    testImplementation(libs.bundles.tests)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation("androidx.test:runner:1.7.0")
     implementation(libs.androidx.core)

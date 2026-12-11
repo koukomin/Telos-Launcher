@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import de.mm20.launcher2.search.GreekFold
 import java.io.File
-import java.util.Locale
+import java.text.Normalizer
 
 object TelosSystemSuggestions {
     @Volatile var extra: (String, KeyboardLanguage) -> List<String> = { _, _ -> emptyList() }
@@ -14,15 +14,17 @@ object TelosSystemSuggestions {
     fun current(input: String, lang: KeyboardLanguage): List<String> =
         runCatching { extra(input, lang) }.getOrDefault(emptyList())
 
-    fun fromUserDictionary(context: android.content.Context, prefix: String): List<String> {
+    fun fromUserDictionary(context: android.content.Context, prefix: String, language: KeyboardLanguage): List<String> {
         if (prefix.length < 2) return emptyList()
         return runCatching {
             val uri = android.provider.UserDictionary.Words.CONTENT_URI
             context.contentResolver.query(
                 uri,
                 arrayOf(android.provider.UserDictionary.Words.WORD),
-                "${android.provider.UserDictionary.Words.WORD} LIKE ?",
-                arrayOf("$prefix%"),
+                "${android.provider.UserDictionary.Words.WORD} LIKE ? AND " +
+                    "(${android.provider.UserDictionary.Words.LOCALE} IS NULL OR " +
+                    "${android.provider.UserDictionary.Words.LOCALE} = ? OR ${android.provider.UserDictionary.Words.LOCALE} LIKE ?)",
+                arrayOf("$prefix%", language.locale.toString(), "${language.locale.language}%"),
                 null,
             )?.use { cursor ->
                 val col = cursor.getColumnIndex(android.provider.UserDictionary.Words.WORD)
@@ -52,7 +54,7 @@ object TelosKeyboardDictionary {
     )
 
     private val downloadedWords = java.util.concurrent.ConcurrentHashMap<KeyboardLanguage, List<String>>()
-    private val learnedWords = mutableSetOf<String>()
+    private val learnedWords = mutableMapOf<String, MutableSet<String>>()
 
     fun loadDownloadedDictionary(lang: KeyboardLanguage, file: File) {
         runCatching {
@@ -72,35 +74,41 @@ object TelosKeyboardDictionary {
         downloadedWords.remove(lang)
     }
 
-    fun suggestions(input: String, lang: KeyboardLanguage): List<String> {
+    fun suggestions(input: String, lang: KeyboardLanguage, privateMode: Boolean = false): List<String> {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return emptyList()
-        val foldedInput = GreekFold.fold(trimmed.lowercase(Locale.ROOT))
+        fun fold(word: String): String {
+            val lower = word.lowercase(lang.locale)
+            return if (lang == KeyboardLanguage.Greek) GreekFold.fold(lower)
+            else Normalizer.normalize(lower, Normalizer.Form.NFC)
+        }
+        val foldedInput = fold(trimmed)
 
-        val staticPool = when (lang) {
-            KeyboardLanguage.Greek -> greekWords
-            KeyboardLanguage.English -> englishWords
+        val staticPool = when (lang.locale.language) {
+            "el" -> greekWords
+            "en" -> englishWords
+            else -> emptyList()
         }
         val downloaded = downloadedWords[lang] ?: emptyList()
-        val pool = listOf(staticPool, downloaded, learnedWords.toList()).flatten()
+        val pool = staticPool + downloaded + if (privateMode) emptyList() else learnedWords[lang.tag].orEmpty()
 
-        val system = TelosSystemSuggestions.current(trimmed, lang)
+        val system = if (privateMode) emptyList() else TelosSystemSuggestions.current(trimmed, lang)
         val exactPrefixes = pool.filter {
-            GreekFold.fold(it.lowercase(Locale.ROOT)).startsWith(foldedInput)
+            fold(it).startsWith(foldedInput)
         }
 
         val fuzzyMatches = if (exactPrefixes.size < 3) {
             pool.filter {
-                GreekFold.fold(it.lowercase(Locale.ROOT)).contains(foldedInput) && it !in exactPrefixes
+                fold(it).contains(foldedInput) && it !in exactPrefixes
             }
         } else emptyList()
 
         return listOf(system, exactPrefixes, fuzzyMatches).flatten().distinct().take(5)
     }
 
-    fun learnWord(word: String, isIncognito: Boolean) {
+    fun learnWord(word: String, lang: KeyboardLanguage, isIncognito: Boolean) {
         if (isIncognito || word.isBlank() || word.length < 3) return
-        learnedWords.add(word.trim())
+        learnedWords.getOrPut(lang.tag) { mutableSetOf() }.add(word.trim())
     }
 }
 
@@ -109,6 +117,14 @@ object TelosKeyboardBuffer {
     val activeSuggestions = mutableStateListOf<String>()
 
     fun appendChar(char: String, lang: KeyboardLanguage) {
+        if (char.none(Char::isLetter) && char.none { Character.getType(it) in setOf(
+            Character.NON_SPACING_MARK.toInt(),
+            Character.ENCLOSING_MARK.toInt(),
+            Character.COMBINING_SPACING_MARK.toInt(),
+        ) }) {
+            clear()
+            return
+        }
         currentWordBuffer += char
         updateSuggestions(lang)
     }

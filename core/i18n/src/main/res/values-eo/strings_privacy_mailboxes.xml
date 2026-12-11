@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Privataj poŝtkestoj</string>
+    <string name="privacy_mailboxes_summary">Konservu ligilojn al privata retpoŝto en Ermis. Ili malfermiĝas ekster Telos kaj ne sinkroniĝas kun la enirkesto de la aplikaĵo.</string>
+    <string name="privacy_mailboxes_proton_help">Ensalutu per via retumilo. IMAP bezonas Proton Mail Bridge en komputilo.</string>
+    <string name="privacy_mailboxes_tuta_help">Ensalutu per via retumilo. Tuta ne subtenas IMAP.</string>
+</resources>

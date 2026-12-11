@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nd_setup_instructions">NextDNS’te profil kimliğini Kurulum’dan, anahtarı ise Hesap → API bölümünden kopyalayın.</string>
+    <string name="nsp_auto_disclosure">Otomatik mod, birini seçmeden önce birkaç herkese açık sunucuyu kontrol eder.</string>
+</resources>

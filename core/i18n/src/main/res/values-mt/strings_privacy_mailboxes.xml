@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Kaxxi tal-posta privati</string>
+    <string name="privacy_mailboxes_summary">Issejvja shortcuts għall-webmail privat f’Ermis. Jinfetħu barra minn Telos u ma jiġux sinkronizzati mal-inbox tal-app.</string>
+    <string name="privacy_mailboxes_proton_help">Idħol mill-brawżer. L-IMAP jeħtieġ Proton Mail Bridge fuq kompjuter.</string>
+    <string name="privacy_mailboxes_tuta_help">Idħol mill-brawżer. Tuta ma jappoġġjax l-IMAP.</string>
+</resources>

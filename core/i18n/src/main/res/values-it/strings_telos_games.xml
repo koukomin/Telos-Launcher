@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_games_title">Giochi</string>
+    <string name="mini_game_score">Punti: %1$d</string>
+    <string name="mini_game_best">Record: %1$d</string>
+    <string name="mini_game_game_over">Partita terminata</string>
+    <string name="mini_game_level">Livello</string>
+    <string name="mini_game_lines">Righe</string>
+    <string name="mini_game_lives">Vite</string>
+    <string name="mini_game_flags">Bandiere</string>
+    <string name="mini_game_flappy_tap_to_start">Tocca per volare</string>
+    <string name="mini_game_snake_swipe_to_start">Scorri per iniziare</string>
+    <string name="mini_game_dino_tap_to_start">Tocca per saltare</string>
+    <string name="mini_game_blocks_tap_to_start">Tocca per ruotare; scorri per spostare o far cadere</string>
+    <string name="mini_game_bricks_tap_to_start">Trascina per mirare; tocca per lanciare</string>
+</resources>

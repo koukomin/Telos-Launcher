@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_mailboxes_title">Căsuțe poștale private</string>
+    <string name="privacy_mailboxes_summary">Salvează în Ermis scurtături pentru poșta web privată. Se deschid în afara Telos și nu se sincronizează cu mesajele primite în aplicație.</string>
+    <string name="privacy_mailboxes_proton_help">Autentifică-te în browser. Pentru IMAP ai nevoie de Proton Mail Bridge pe un computer.</string>
+    <string name="privacy_mailboxes_tuta_help">Autentifică-te în browser. Tuta nu acceptă IMAP.</string>
+</resources>
