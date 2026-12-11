@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -55,6 +56,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.appmanagement.shizuku.TelosAdbPairingService
+import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuDiagnostics
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuWatchdog
 import de.mm20.launcher2.ktx.ShizukuProcesses
@@ -73,6 +75,7 @@ fun SystemShizukuTab() {
     val scope = rememberCoroutineScope()
     val ui: UiSettings = koinInject()
     val host by TelosShizukuHost.status.collectAsStateWithLifecycle()
+    val diagnostics by TelosShizukuDiagnostics.report.collectAsStateWithLifecycle()
     val auto by ui.shizukuAutoStart.collectAsStateWithLifecycle(false)
     val disableWireless by ui.shizukuDisableWirelessAfterStart.collectAsStateWithLifecycle(true)
     var log by remember { mutableStateOf("") }
@@ -115,6 +118,7 @@ fun SystemShizukuTab() {
 
     LaunchedEffect(Unit) {
         TelosShizukuHost.reconnect(context)
+        TelosShizukuDiagnostics.refresh(context)
     }
 
     val running = host.running
@@ -183,7 +187,7 @@ fun SystemShizukuTab() {
                                 onClick = {
                                     scope.launch {
                                         TelosShizukuWatchdog.stop(context)
-                                        TelosShizukuHost.stop()
+                                        TelosShizukuHost.stop(context)
                                         TelosShizukuHost.refresh(context)
                                         Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_stop), Toast.LENGTH_SHORT).show()
                                     }
@@ -201,11 +205,12 @@ fun SystemShizukuTab() {
                                 onClick = {
                                     scope.launch {
                                         TelosShizukuWatchdog.stop(context)
-                                        TelosShizukuHost.stop()
+                                        TelosShizukuHost.stop(context)
                                         TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Auto)
                                             .onSuccess { res ->
                                                 log = res
                                                 Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_pair_ok), Toast.LENGTH_SHORT).show()
+                                                if (auto) TelosShizukuWatchdog.start(context)
                                             }
                                             .onFailure { err ->
                                                 val msg = err.message.orEmpty().ifBlank { context.getString(I18nR.string.telos_shizuku_pair_fail) }
@@ -457,6 +462,20 @@ fun SystemShizukuTab() {
         item {
             PreferenceCategory(title = stringResource(I18nR.string.security_hub_tab_shizuku)) {
                 TelosShizukuAppsPanel()
+            }
+        }
+
+        if (diagnostics.isNotBlank()) {
+            item {
+                PreferenceCategory(title = stringResource(I18nR.string.settings_shizuku_diagnostics)) {
+                    SelectionContainer {
+                        Text(
+                            text = diagnostics,
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
             }
         }
 

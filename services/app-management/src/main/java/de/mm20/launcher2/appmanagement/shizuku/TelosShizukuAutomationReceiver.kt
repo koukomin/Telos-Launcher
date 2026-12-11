@@ -28,7 +28,7 @@ class TelosShizukuAutomationReceiver : BroadcastReceiver() {
             try {
                 when (action) {
                     ACTION_START -> TelosShizukuHost.start(app, TelosShizukuHost.StartMethod.Auto)
-                    ACTION_STOP -> TelosShizukuHost.stop()
+                    ACTION_STOP -> TelosShizukuHost.stop(app)
                     ACTION_EXEC_SHELL -> {
                         val cmd = intent.getStringExtra("command") ?: ""
                         if (cmd.length > 0) {

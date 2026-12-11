@@ -109,6 +109,7 @@ public final class ServerWatchdog {
         thread = new Thread(new Runnable() {
             @Override
             public void run() {
+                ServiceLossConfirmation serviceLoss = new ServiceLossConfirmation();
                 while (!stopped) {
                     try {
                         Thread.sleep(CHECK_INTERVAL_MS);
@@ -128,7 +129,7 @@ public final class ServerWatchdog {
                     }
 
                     String dead = deadSystemService();
-                    if (dead != null) {
+                    if (serviceLoss.observe(dead)) {
                         ServerLog.mark("system service " + dead + " is gone; this process cannot go on");
                         LOGGER.e("system service %s is gone, exiting", dead);
                         die();
@@ -153,13 +154,13 @@ public final class ServerWatchdog {
     }
 
     /**
-     * The name of the first required system service that is gone, or null when all of them answer.
+     * The first service observed missing, or null if none is confirmed missing by this probe.
      *
      * Asked of [ServiceManager] every time rather than of a remembered binder: the question is
      * whether the platform still has the service, and a cached proxy is exactly what cannot be
      * trusted here.
      */
-    @NonNull
+    @Nullable
     private static String deadSystemService() {
         for (String name : REQUIRED_SERVICES) {
             try {
@@ -168,8 +169,8 @@ public final class ServerWatchdog {
                     return name;
                 }
             } catch (Throwable tr) {
+                // A failed probe is not evidence that the remote service went away.
                 LOGGER.w(tr, "could not ask about the %s service", name);
-                return name;
             }
         }
         return null;
