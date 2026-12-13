@@ -49,8 +49,8 @@ fun LauncherTheme(
     val reduceAnimations by remember { performanceSettings.reduceAnimations }.collectAsState(false)
     val borderEffectPref by remember { uiSettings.cyberTechBorderEffect }.collectAsState("sweep")
     val borderEffect = remember(borderEffectPref, reduceAnimations) {
-        if (reduceAnimations) de.mm20.launcher2.ui.component.TelosTechBorderEffect.Solid
-        else de.mm20.launcher2.ui.component.TelosTechBorderEffect.fromPref(borderEffectPref)
+        de.mm20.launcher2.ui.component.TelosTechBorderEffect.fromPref(borderEffectPref)
+            .withReducedMotion(reduceAnimations)
     }
     val animationSpeed by remember { performanceSettings.animationSpeed }.collectAsState(1f)
     val badgeColorArgb by remember { badgeSettings.notificationColor }.collectAsState(null)

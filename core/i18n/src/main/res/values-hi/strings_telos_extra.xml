@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Telos Keyboard सक्षम करें</string>
     <string name="keyboard_enable_summary">Android इनपुट सेटिंग में Telos Keyboard चालू करें और इसे अपनी डिफ़ॉल्ट इनपुट विधि चुनें।</string>
     <string name="keyboard_enable_action">इनपुट सेटिंग खोलें</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">भोजन, ब्रांड या बारकोड</string>
     <string name="sync_preview_title">Sync पूर्वावलोकन</string>
     <string name="sync_preview_summary">फ़ोल्डर और डिवाइस सूचियाँ नमूना डेटा हैं। पेयरिंग और लाइव सिंक अभी उपलब्ध नहीं हैं।</string>
-    <string name="aether_compose_title">नोट लिखें</string>
-    <string name="aether_compose_hint">स्थानीय नोट लिखें। रिले अभी जुड़े नहीं हैं।</string>
-    <string name="aether_preview_summary">Aether स्थानीय पूर्वावलोकन है। Nostr रिले पर प्रसारण अभी उपलब्ध नहीं है।</string>
-    <string name="aether_broadcast_unavailable">प्रसारण अनुपलब्ध</string>
-    <string name="aether_attached_media">संलग्न मीडिया: %1$s</string>
-    <string name="aether_dm_unavailable_title">सीधे संदेश अनुपलब्ध</string>
-    <string name="aether_dm_unavailable_summary">एन्क्रिप्टेड DM के लिए सक्रिय Nostr सत्र चाहिए। यह बिल्ड बातचीत केवल स्थानीय रखता है।</string>
     <string name="keepass_db_password">डेटाबेस पासवर्ड</string>
     <string name="keepass_lock">वॉल्ट लॉक करें</string>
     <string name="keepass_open_kdbx">KDBX खोलें</string>

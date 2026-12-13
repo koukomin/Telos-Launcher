@@ -142,6 +142,7 @@ fun StoreDashboardScreen(
         deepLinkTab = value.takeIf { recommendedCategory != null }
         if (recommendedCategory == null) savedTab = value
     }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab, ::selectTab)
     var showAdd by remember { mutableStateOf(false) }
     var addPrefill by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
@@ -210,7 +211,7 @@ fun StoreDashboardScreen(
                 }
             }
             IconButton(onClick = { showTerminal = true }) {
-                Icon(painterResource(BaseR.drawable.terminal_24px), contentDescription = "Terminal Logs", tint = Color(0xFF00F2FE))
+                Icon(painterResource(BaseR.drawable.terminal_24px), contentDescription = "Terminal Logs", tint = MaterialTheme.colorScheme.primary)
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
@@ -257,9 +258,9 @@ fun StoreDashboardScreen(
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { selectTab(0) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonCyan, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { selectTab(1) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonGreen, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { selectTab(2) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonOrange, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tabHistory.select(0) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonCyan, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tabHistory.select(1) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonGreen, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tabHistory.select(2) }, modifier = Modifier.weight(1f), accentColor = TelosCyber.NeonOrange, compact = true)
                     if (showStoreTab) {
                         TelosTechPill(
                             preferredStoreTitle,

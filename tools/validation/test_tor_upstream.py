@@ -1,8 +1,10 @@
 """Regression tests for the Android Tor upstream sentinel."""
 
 import importlib.util
+import io
 import json
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -73,6 +75,13 @@ class TorAndroidUpstreamTest(unittest.TestCase):
         )
         with self.assertRaises(HTTPError):
             check_tor.latest_tor_android()
+
+    def test_main_reports_android_without_the_removed_client(self):
+        output = io.StringIO()
+        with patch.dict(check_tor.os.environ, {}, clear=True), redirect_stdout(output):
+            check_tor.main()
+        self.assertIn("Telos Network tor-android", output.getvalue())
+        self.assertIn(self.guardian_aar, output.getvalue())
 
 
 if __name__ == "__main__":

@@ -80,7 +80,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
     internal var onFilesChanged: () -> Unit = {}
     internal var onLocationChanged: () -> Unit = {}
     val transferQueue = FilesTransferQueue.get(application)
-    var sharedClipboard = FilesClipboard()
+    var sharedClipboard = SharedFilesClipboard.clipboard
     var clipboard: ClipboardState?
         get() = sharedClipboard.value
         private set(value) { sharedClipboard.value = value }
@@ -134,6 +134,10 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private val fs: Fs get() = fsFor(path ?: "/")
+
+    internal suspend fun canBrowseProfile(path: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching { fsFor(path).list(path); true }.getOrDefault(false)
+    }
 
     /** The saved network and cloud storages */
     var connections by mutableStateOf<List<RemoteConnection>>(emptyList())
@@ -373,6 +377,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         selection = if (entry.path in selection) selection - entry.path else selection + entry.path
     }
 
+    internal fun addToSelection(paths: Collection<String>) { selection = selection + paths }
     fun selectAll() { selection = visible.map { it.path }.toSet() }
     fun clearSelection() { selection = emptySet() }
     fun selectedEntries(): List<FsEntry> = (searchResults ?: entries).filter { it.path in selection }

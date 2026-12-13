@@ -32,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,6 +93,9 @@ private fun ApkInstallerScreen(
     val freezeManager: FreezeManager = koinInject()
     val autoFreeze: AutoFreezeController = koinInject()
     val storeOptions: StoreOptions = koinInject()
+    val profileManager: de.mm20.launcher2.profiles.ProfileManager = koinInject()
+    val profiles by profileManager.profiles.collectAsState(emptyList())
+    val workProfiles = profiles.filter { it.type == de.mm20.launcher2.profiles.Profile.Type.Work }
 
     var tempFile by remember { mutableStateOf<File?>(null) }
     var reportState by remember { mutableStateOf<ApkSecurityReport?>(null) }
@@ -199,6 +203,41 @@ private fun ApkInstallerScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(I18nR.string.installerx_fallback_btn))
+                    }
+                    Text(stringResource(I18nR.string.work_install_hint), style = MaterialTheme.typography.bodySmall)
+                    if (workProfiles.isEmpty()) {
+                        Text(stringResource(I18nR.string.work_install_no_profile), style = MaterialTheme.typography.bodySmall)
+                    }
+                    workProfiles.forEach { profile ->
+                        OutlinedButton(
+                            onClick = {
+                                isInstalling = true
+                                scope.launch {
+                                    try {
+                                        val apk = tempFile ?: return@launch
+                                        val current = profileManager.getProfile(de.mm20.launcher2.profiles.Profile.Type.Work)
+                                        if (profiles.none { it == profile } || current == null) {
+                                            Toast.makeText(context, I18nR.string.work_install_no_profile, Toast.LENGTH_LONG).show()
+                                            return@launch
+                                        }
+                                        val result = de.mm20.launcher2.data.store.installer.WorkProfileApkInstaller(context)
+                                            .install(apk, report.packageName, profile.userHandle)
+                                        when (result) {
+                                            de.mm20.launcher2.data.store.installer.WorkProfileInstallResult.Success -> {
+                                                Toast.makeText(context, I18nR.string.work_install_success, Toast.LENGTH_LONG).show()
+                                                onClose()
+                                            }
+                                            is de.mm20.launcher2.data.store.installer.WorkProfileInstallResult.Failed ->
+                                                Toast.makeText(context, context.getString(I18nR.string.work_install_failed, result.reason), Toast.LENGTH_LONG).show()
+                                        }
+                                    } finally { isInstalling = false }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(if (workProfiles.size == 1) stringResource(I18nR.string.work_install_action)
+                                else stringResource(I18nR.string.work_install_profile, profile.userHandle.hashCode()))
+                        }
                     }
                 }
             } else {

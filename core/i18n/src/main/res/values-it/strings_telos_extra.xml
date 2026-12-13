@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Tastiera</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">Cassaforte KeePassTL</string>
     <string name="backup_group_keepass_summary">Password e credenziali salvate</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Chiavi Nostr e configurazioni relay</string>
     <string name="keepass_db_password">Password del database</string>
     <string name="keepass_wrong_password">Password errata o file non valido</string>
     <string name="keepass_open_kdbx">Apri KDBX</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">Cibo, marca o codice a barre</string>
     <string name="sync_preview_title">Anteprima Sync</string>
     <string name="sync_preview_summary">Le liste di cartelle e dispositivi sono dati di esempio. L\'abbinamento e la sincronizzazione live non sono ancora disponibili.</string>
-    <string name="aether_compose_title">Componi nota</string>
-    <string name="aether_compose_hint">Scrivi una nota locale. I relay non sono ancora collegati.</string>
-    <string name="aether_preview_summary">Aether è un\'anteprima locale. La trasmissione ai relay Nostr non è ancora disponibile.</string>
-    <string name="aether_broadcast_unavailable">Trasmissione non disponibile</string>
-    <string name="aether_attached_media">Media allegato: %1$s</string>
-    <string name="aether_dm_unavailable_title">Messaggi diretti non disponibili</string>
-    <string name="aether_dm_unavailable_summary">I DM crittografati richiedono una sessione Nostr attiva. Questa build mantiene le conversazioni solo in locale.</string>
 <string name="fit_sources_tab">Fonti</string>
 <string name="fit_sources_intro">Fit legge passi, frequenza cardiaca, sonno, peso, calorie e distanza da Health Connect. Google Fit, Garmin Connect, Samsung Health e Huawei Health sincronizzano lì; aprili, attiva Health Connect e concedi l’accesso a Fit.</string>
 <string name="fit_source_health_connect">Health Connect</string>

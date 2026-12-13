@@ -63,8 +63,15 @@ screenshot in the app) opens the editor:
 | Notification after a capture | On | The notification with share, edit and delete |
 
 Screenshots are saved in `Pictures/Screenshots` as `Screenshot_<date>_<time>_Telos.png`. The app lists the ones that
-Telos made. Long-press a screenshot to select it; select more screenshots with additional taps, then use **Share**
-to send them together. The share action gives the receiving app temporary read access to staged copies.
+Telos made.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:18ad709823daa00f5f05cb2130c4d38b6a0397db265812043d7b255512c90a80 -->
+
+Long-press a screenshot to select it; tap or drag across more screenshots. The selection bar offers cut, copy, delete and share. Accessible local files can be pasted in Telos Files. Sharing gives the receiving app temporary read access to staged copies.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Limitations
 

@@ -128,12 +128,14 @@ fun VideoPlayerScreen(
                     modifier = Modifier.padding(top = 16.dp),
                 )
                 if (error == null && torrent.stage == TorrentState.Stage.FindingPeers) {
-                    TorrentConnectionCard(torrent)
                     Text(stringResource(I18nR.string.hc_this_can_take_a_minute), color = Color(0xB3FFFFFF), style = MaterialTheme.typography.bodySmall)
                 }
                 TextButton(onClick = onClose, modifier = Modifier.padding(top = 16.dp)) {
                     Text(stringResource(if (error != null) I18nR.string.hc_close else I18nR.string.hc_cancel), color = Color.White)
                 }
+            }
+            if (error == null && torrent.stage == TorrentState.Stage.FindingPeers) {
+                TorrentConnectionCard(torrent, Modifier.align(Alignment.TopEnd).padding(12.dp))
             }
         }
         return
@@ -1010,9 +1012,9 @@ private fun PlayerContent(
             )
         }
         if (isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING) {
-            TorrentConnectionCard(torrent, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
+            TorrentConnectionCard(torrent, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp, end = 12.dp))
         }
-        if (isTorrent && !inPictureInPicture && controlsVisible) {
+        if (isTorrent && !inPictureInPicture && controlsVisible && playbackStage != Player.STATE_BUFFERING) {
             Text(
                 text = stringResource(
                     I18nR.string.au_video_torrent_stats, torrent.peers, torrent.downloadBytesPerSecond / 1024, (torrent.progress * 100).toInt()

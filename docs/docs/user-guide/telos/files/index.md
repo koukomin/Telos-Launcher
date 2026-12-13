@@ -74,7 +74,23 @@ legacy storage permission prompt on Android 10 and older).
 
 <!-- coderabbit-ai-generated-section:v1:7b400c1282e82e9fdfdae3314a532c3a6cfac4a4042869dc2a6867b07c1ebcb2 -->
 
-In **Home → Storage**, Files can show cards for work profiles, Android Private Space (Android 15 and later), and supported OEM Dual Apps profiles. A locked card asks Android to resume the profile. An unlocked card opens its storage path if Android grants access. These cards do not override administrator rules or Android’s storage isolation.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f6ad065eb8a55cbfff258524b9e63bf743cbe40cf810d11faad81dc904b6fc04 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f24df8e253be9f02af25f37ac91953d72a9868e4aebb030e6cd1176506ddabe8 -->
+
+To install a single APK in a work profile, long-press the APK, open More, and choose **Install in work profile**. Review the APK and choose the work profile in the installer. This requires authorized Shizuku or root and an unlocked work profile. The install does not replace an existing app; use Applications to add an already installed version. Split APK bundles require a compatible installer.
+
+In **Home → Storage**, Files can show work, Private Space and supported Dual Apps profiles.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+A locked card asks Android to resume the profile. If the storage path is accessible it opens in Files; otherwise Android’s document picker opens. Choose its Work tab to select an individual file. Your profile owner must allow cross-profile file picking; availability varies by Android and administrator policy. This does not mount the work profile as a folder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Storage drawer
 

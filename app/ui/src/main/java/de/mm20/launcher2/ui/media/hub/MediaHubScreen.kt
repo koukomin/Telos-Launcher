@@ -89,6 +89,11 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -220,7 +225,9 @@ fun MediaHubScreen(
         }
     }
 
+    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     var space by rememberSaveable { mutableStateOf(initialSpace) }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(space) { space = it }
     // Deep links / search must apply a new space even when rememberSaveable already has a prior value.
     LaunchedEffect(initialSpace) {
         if (initialSpace.isNotBlank() && MediaSpace.entries.any { it.id == initialSpace }) {
@@ -288,6 +295,7 @@ fun MediaHubScreen(
     val blurRadius by uiSettings.drawerBackgroundBlur.collectAsState(32)
     val t = MaterialTheme.transparency
     val hazeState = de.mm20.launcher2.ui.component.rememberVirtualAppBlur()
+    var userShowBar by rememberSaveable { mutableStateOf(true) }
 
     Surface(
         color = Color.Transparent,
@@ -299,7 +307,7 @@ fun MediaHubScreen(
         val wide = useMediaRail(maxWidth.value, maxHeight.value, scale)
         Row(Modifier.fillMaxSize()) {
         if (wide && current != null) HubNavigationRail(current, railSpaces) { dest ->
-            space = dest.id
+            tabHistory.select(dest.id)
         }
         Column(
             Modifier
@@ -315,7 +323,20 @@ fun MediaHubScreen(
                 )
                 .statusBarsPadding()
         ) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().pointerInput(wide) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    var moved = false
+                    var pressed = true
+                    while (pressed) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                        pressed = change.pressed
+                    }
+                    if (!wide && !moved && !pressed) userShowBar = false
+                }
+            }) {
                 AnimatedContent(
                     targetState = current,
                     transitionSpec = {
@@ -339,8 +360,8 @@ fun MediaHubScreen(
                                     HubToolbar(
                                         current = target,
                                         available = available,
-                                        onSelect = { space = it.id },
-                                        onBack = { backStack.removeLastOrNull() },
+                                        onSelect = { tabHistory.select(it.id) },
+                                        onBack = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() },
                                         actions = actions,
                                         haze = hazeState,
                                         blurRadius = blurRadius,
@@ -376,7 +397,7 @@ fun MediaHubScreen(
             }
 
             if (current == MediaSpace.YouTube || current == MediaSpace.YouTubeMusic) de.mm20.launcher2.ui.media.youtube.YouTubeMiniPlayer(youtubeVm, current == MediaSpace.YouTubeMusic) { music ->
-                space = if (music) MediaSpace.YouTubeMusic.id else MediaSpace.YouTube.id
+                tabHistory.select(if (music) MediaSpace.YouTubeMusic.id else MediaSpace.YouTube.id)
             }
             if (current != null && !(current == MediaSpace.Music && musicNowPlayingOpen)) {
                 HubMiniPlayer(
@@ -390,23 +411,13 @@ fun MediaHubScreen(
                     onOpen = { target ->
                         if (target == MediaSpace.Music) openMusicPlayer = true
                         if (target == MediaSpace.Tv) tvVm.openPlayer()
-                        space = target.id
+                        tabHistory.select(target.id)
                     },
                 )
                 if (!wide) {
-                    val context = LocalContext.current
-                    val autoHidePref = de.mm20.launcher2.comms.media.video.VideoPrefs.autoHideBottomBar(context)
-                    var userShowBar by rememberSaveable { mutableStateOf(!autoHidePref) }
-
-                    LaunchedEffect(userShowBar, autoHidePref) {
-                        if (autoHidePref && userShowBar) {
-                            delay(3000)
-                            userShowBar = false
-                        }
-                    }
-
                     val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
-                    val barVisible = (userShowBar || !autoHidePref) && !isImeVisible
+                    val barVisible = userShowBar && !isImeVisible
+                    val showBarLabel = stringResource(I18nR.string.media_show_navigation)
 
                     Column(
                         modifier = Modifier.zIndex(1f)
@@ -414,8 +425,19 @@ fun MediaHubScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { userShowBar = !userShowBar }
-                                .padding(vertical = 4.dp),
+                                .heightIn(min = 48.dp)
+                                .pointerInput(Unit) {
+                                    var distance = 0f
+                                    detectVerticalDragGestures(
+                                        onDragStart = { distance = 0f },
+                                        onVerticalDrag = { change, amount ->
+                                            distance += amount
+                                            if (distance < -viewConfiguration.touchSlop) { userShowBar = true; change.consume() }
+                                        },
+                                    )
+                                }
+                                .semantics { contentDescription = showBarLabel }
+                                .clickable { userShowBar = true },
                             contentAlignment = Alignment.Center
                         ) {
                             Box(
@@ -432,7 +454,7 @@ fun MediaHubScreen(
                                 groupSpaces = groupSpaces,
                                 haze = hazeState,
                                 blurRadius = blurRadius,
-                                onSelect = { dest -> space = dest.id },
+                                onSelect = { dest -> tabHistory.select(dest.id) },
                             )
                         }
                     }

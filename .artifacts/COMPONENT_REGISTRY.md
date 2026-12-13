@@ -24,7 +24,7 @@ DO NOT write raw UI layouts, repeated search logic, or raw shell commands if a c
 | **String Folding (Greek/Latin)** | `GreekFold.fold(text)` | `de.mm20.launcher2.search.GreekFold` |
 | **Execute Root/Shizuku Cmd** | `TelosShellEngine.execResult()` | `de.mm20.launcher2.base.TelosShellEngine` |
 | **Virtual App Definitions** | `interface VirtualApplication` | `de.mm20.launcher2.search.VirtualApplication` |
-| **Virtual App Icons** | `VirtualAppIcon.tileOnPlate()` | `de.mm20.launcher2.search.VirtualAppIcon` |
+| **Virtual App Icons** | `VirtualAppIcon.adaptive()` | `de.mm20.launcher2.search.VirtualAppIcon` |
 
 ## 3. Repositories & State Management (Single Source of Truth)
 | Need | Repository / Manager | Inject Type |

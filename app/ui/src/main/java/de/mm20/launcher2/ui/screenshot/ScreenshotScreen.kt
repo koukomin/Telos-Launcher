@@ -11,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,8 @@ import de.mm20.launcher2.globalactions.GlobalActionsService
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.component.SearchEmptyState
+import de.mm20.launcher2.ui.component.FileSelectionBar
+import de.mm20.launcher2.ui.component.dragSelectGrid
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
@@ -111,12 +114,16 @@ fun ScreenshotScreen() {
 
     var shotQuery by rememberSaveable { mutableStateOf("") }
     var selectedShots by remember { mutableStateOf<Set<Uri>>(emptySet()) }
+    var deletingSelection by remember { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
+    val trash: de.mm20.launcher2.comms.files.TelosTrash = koinInject()
     val selecting = selectedShots.isNotEmpty()
     BackHandler(enabled = selecting) { selectedShots = emptySet() }
     val shownShots = remember(shots, shotQuery) {
         val df = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
         de.mm20.launcher2.comms.search.TelosSearch.filter(shots, shotQuery) { listOf(it.name, df.format(java.util.Date(it.modified))) }
     }
+    LaunchedEffect(shots) { selectedShots = selectedShots.intersect(shots.map { it.uri }.toSet()) }
 
     fun capture(block: () -> Unit) {
         block()
@@ -135,15 +142,28 @@ fun ScreenshotScreen() {
             }
         }
     }
+    fun stageSelected(cut: Boolean) {
+        val snapshot = selectedShots.toList()
+        scope.launch {
+            val ok = de.mm20.launcher2.ui.files.SharedFilesClipboard.stage(snapshot, cut, trash)
+            if (ok) selectedShots = selectedShots - snapshot.toSet()
+            Toast.makeText(context, if (ok) {
+                if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint
+            } else I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     de.mm20.launcher2.ui.component.VirtualAppWindow {
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
         LazyVerticalGrid(
+            state = gridState,
             columns = GridCells.Adaptive(120.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
             contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).dragSelectGrid(gridState, shownShots.map { it.uri.toString() }) { keys ->
+                selectedShots = selectedShots + keys.map(Uri::parse)
+            },
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -210,19 +230,18 @@ fun ScreenshotScreen() {
                         .aspectRatio(0.62f)
                         .clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .combinedClickable(
-                            onClick = {
+                        .clickable {
                                 selectedShots = if (selecting) {
                                     if (isSelected) selectedShots - shot.uri else selectedShots + shot.uri
                                 } else {
                                     ScreenshotEditorActivity.open(context, shot.uri)
                                     selectedShots
                                 }
-                            },
-                            onLongClick = {
-                                selectedShots = if (isSelected) selectedShots - shot.uri else selectedShots + shot.uri
-                            },
-                        )
+                        }
+                        .semantics { this.onLongClick(action = {
+                            selectedShots = if (isSelected) selectedShots - shot.uri else selectedShots + shot.uri
+                            true
+                        }) }
                         .semantics { selected = isSelected },
                 ) {
                     AsyncImage(
@@ -238,33 +257,21 @@ fun ScreenshotScreen() {
                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                             contentAlignment = Alignment.TopEnd,
                         ) {
-                            Text("✓", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(8.dp))
+                            Text("✓", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.padding(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape).padding(horizontal = 6.dp))
                         }
                     }
                 }
             }
         }
         if (selecting) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(I18nR.string.au_viewer_items, selectedShots.size),
-                    modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                IconButton(onClick = ::shareSelected) {
-                    Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.hc_share))
-                }
-                IconButton(onClick = { selectedShots = emptySet() }) {
-                    Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.hc_cancel))
-                }
-            }
+            FileSelectionBar(count = selectedShots.size, onCut = { stageSelected(true) }, onCopy = { stageSelected(false) },
+                onDelete = { deletingSelection = true }, onShare = ::shareSelected, onClose = { selectedShots = emptySet() })
         }
+    }
+    if (deletingSelection && selectedShots.isNotEmpty()) {
+        de.mm20.launcher2.ui.trash.UriDeleteDialog(selectedShots.toList(),
+            onDeleted = { selectedShots = emptySet(); reload++ }, onDismiss = { deletingSelection = false })
     }
     }
 }

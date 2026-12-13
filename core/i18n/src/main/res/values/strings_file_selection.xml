@@ -1,0 +1,10 @@
+<resources>
+    <string name="file_selection_unavailable">Some selected files cannot be accessed by Telos Files.</string>
+    <string name="trash_unlock_unavailable">Authentication is unavailable. Set up a screen lock or biometrics in this Android user, then try again.</string>
+    <string name="video_rewind_five">Rewind 5 seconds</string>
+    <string name="video_forward_fifteen">Forward 15 seconds</string>
+    <string name="network_live_download">Download</string>
+    <string name="network_live_upload">Upload</string>
+    <string name="media_show_navigation">Show media navigation</string>
+    <string name="file_work_picker_hint">Choose the Work tab in the system file picker. Your profile administrator must allow cross-profile file access.</string>
+</resources>

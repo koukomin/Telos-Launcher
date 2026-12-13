@@ -63,13 +63,9 @@ jobs:
         with:
           cache-provider: basic
           cache-read-only: ${{ github.event_name == 'pull_request' }}
-      - name: Verify launcher and included-build dependency graphs
+      - name: Verify launcher dependency graphs
         run: |
           ./gradlew -I tools/validation/security-dependencies.init.gradle verifyDokkaSecurityDependencies verifyBuildSecurityDependencies \
             --no-configuration-cache --no-daemon --max-workers=1 --console=plain \
             -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process \
             '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
-          ./gradlew -p libs/amethyst -I "$PWD/tools/validation/security-dependencies.init.gradle" verifyBuildSecurityDependencies \
-            --no-configuration-cache --no-daemon --max-workers=1 --console=plain \
-            -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process \
-            '-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8'

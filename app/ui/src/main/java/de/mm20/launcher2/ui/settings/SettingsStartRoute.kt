@@ -88,7 +88,7 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsActivity.ROUTE_NETWORK -> de.mm20.launcher2.ui.network.NetworkRoute
         SettingsDeepLinkContract.ROUTE_NETWORK_SPEED_TEST -> de.mm20.launcher2.ui.network.NetworkSpeedTestRoute
         SettingsDeepLinkContract.ROUTE_NETWORK_PRIVATE_DNS -> de.mm20.launcher2.ui.network.PrivateDnsRoute
-        SettingsDeepLinkContract.ROUTE_SYSTEM -> de.mm20.launcher2.ui.system.SystemDashboardRoute(
+        SettingsDeepLinkContract.ROUTE_SYSTEM, "settings/advanced" -> de.mm20.launcher2.ui.system.SystemDashboardRoute(
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_SYSTEM_TAB).orEmpty(),
         )
         SettingsDeepLinkContract.ROUTE_APPS, "settings/apps" -> de.mm20.launcher2.ui.apps.AppsRoute
@@ -98,7 +98,6 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsActivity.ROUTE_VOICE_RECORDER -> de.mm20.launcher2.ui.voice.VoiceRecorderRoute
         SettingsDeepLinkContract.ROUTE_KEYBOARD -> de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute
         SettingsDeepLinkContract.ROUTE_KEEPASS -> de.mm20.launcher2.ui.keepass.KeePassDashboardRoute
-        SettingsDeepLinkContract.ROUTE_AETHER -> de.mm20.launcher2.ui.aether.AetherDashboardRoute()
         SettingsDeepLinkContract.ROUTE_BACKUP -> de.mm20.launcher2.ui.backup.BackupRoute
         SettingsDeepLinkContract.ROUTE_SYNC -> de.mm20.launcher2.ui.sync.SyncRoute
         SettingsDeepLinkContract.ROUTE_FIT -> de.mm20.launcher2.ui.fit.FitDashboardRoute()

@@ -104,7 +104,15 @@ Settings > Grid and icons.
 
 The dock has its own grid and background, see [Home screen](./home-screen#dock).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:79aee2459f6aa6ada42fc097caf8defe907d3577e623512fefcd40272b9dd596 -->
+
 ## Icons
+
+Telos app icons use the selected launcher shape, including square and rounded-square shapes. Their foreground glyphs remain separate from the background.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Setting | Default | What it does |
 | --- | --- | --- |

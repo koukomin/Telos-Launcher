@@ -33,6 +33,10 @@ import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import androidx.compose.foundation.border
+import de.mm20.launcher2.ui.component.dragSelectGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -205,6 +209,7 @@ fun PhotosScreen(
     LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("photos.tab", 0)
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
     var kind by de.mm20.launcher2.ui.component.rememberPersistentUiState(
         "photos.kind",
         MediaKind.All,
@@ -214,6 +219,22 @@ fun PhotosScreen(
     var album by remember { mutableStateOf<Album?>(null) }
     var columns by rememberSaveable { mutableIntStateOf(4) }
     var selected by remember { mutableStateOf<Set<Uri>>(emptySet()) }
+    var deleteSelected by remember { mutableStateOf(false) }
+    val trash: de.mm20.launcher2.comms.files.TelosTrash = org.koin.compose.koinInject()
+    val photoGridState = rememberLazyGridState()
+    if (deleteSelected && selected.isNotEmpty()) {
+        de.mm20.launcher2.ui.trash.UriDeleteDialog(selected.toList(),
+            onDeleted = { selected = emptySet(); viewModel.load(context) },
+            onDismiss = { deleteSelected = false })
+    }
+    fun stageSelected(cut: Boolean) {
+        val snapshot = selected.toList()
+        scope.launch {
+            val ok = de.mm20.launcher2.ui.files.SharedFilesClipboard.stage(snapshot, cut, trash)
+            if (ok) selected = selected - snapshot.toSet()
+            Toast.makeText(context, if (ok) { if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint } else I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
     val selecting = selected.isNotEmpty()
     androidx.activity.compose.BackHandler(enabled = album != null || selecting) {
         if (selecting) selected = emptySet() else album = null
@@ -263,51 +284,36 @@ fun PhotosScreen(
     }
 
     androidx.compose.material3.Scaffold(
+        // The Viewer host already applies its window insets; adding them again here creates a gap.
+        contentWindowInsets = if (embedded) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         containerColor = virtualAppSurface(),
         contentColor = MaterialTheme.colorScheme.onSurface,
         bottomBar = {
             if (selecting) {
-                NavigationBar(modifier = Modifier.virtualAppGlass(blur, bar), containerColor = androidx.compose.ui.graphics.Color.Transparent) {
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = {
-                            val selectedUris = items.asSequence()
-                                .filter { it.uri in selected }
-                                .map { it.uri }
-                                .toList()
-                            scope.launch {
-                                val ok = withContext(Dispatchers.IO) {
-                                    ShareActions.shareUris(context, selectedUris)
-                                }
-                                if (!ok) {
-                                    Toast.makeText(context, I18nR.string.au20_viewer_share_failed, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        },
-                        icon = { Icon(painterResource(BaseR.drawable.share_24px), contentDescription = null) },
-                        label = { Text(stringResource(I18nR.string.hc_share)) },
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = {
+                de.mm20.launcher2.ui.component.FileSelectionBar(
+                    count = selected.size,
+                    onCut = { stageSelected(true) }, onCopy = { stageSelected(false) },
+                    onDelete = { deleteSelected = true },
+                    onShare = {
+                        val selectedUris = selected.toList()
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) { ShareActions.shareUris(context, selectedUris) }
+                            if (!ok) Toast.makeText(context, I18nR.string.au20_viewer_share_failed, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onClose = { selected = emptySet() },
+                    extra = {
+                        IconButton(onClick = {
                             selected.forEach { ViewerLibrary.toggleWallpaper(context, it) }
                             wallpaperTagRev++
                             selected = emptySet()
-                        },
-                        icon = { Icon(painterResource(BaseR.drawable.wallpaper_24px), contentDescription = null) },
-                        label = { Text(stringResource(I18nR.string.viewer_add_to_wallpapers)) },
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = { selected = emptySet() },
-                        icon = { Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null) },
-                        label = { Text(stringResource(I18nR.string.hc_cancel)) },
-                    )
-                }
+                        }) { Icon(painterResource(BaseR.drawable.wallpaper_24px), stringResource(I18nR.string.viewer_add_to_wallpapers)) }
+                    },
+                )
             } else if (album == null) {
                 NavigationBar(modifier = Modifier.virtualAppGlass(blur, bar), containerColor = androidx.compose.ui.graphics.Color.Transparent) {
                     NavigationBarItem(
-                        selected = tab == 0, onClick = { tab = 0 },
+                        selected = tab == 0, onClick = { tabHistory.select(0) },
                         icon = {
                             de.mm20.launcher2.ui.component.TelosCyberIcon(
                                 painter = painterResource(BaseR.drawable.photo_24px),
@@ -321,7 +327,7 @@ fun PhotosScreen(
                         label = { Text(stringResource(I18nR.string.hc_photos)) },
                     )
                     NavigationBarItem(
-                        selected = tab == 1, onClick = { tab = 1 },
+                        selected = tab == 1, onClick = { tabHistory.select(1) },
                         icon = {
                             de.mm20.launcher2.ui.component.TelosCyberIcon(
                                 painter = painterResource(BaseR.drawable.crop_square_24px),
@@ -340,7 +346,7 @@ fun PhotosScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Row(
-                Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.statusBarsPadding()).padding(start = 20.dp, end = 12.dp, top = if (embedded) 4.dp else 12.dp, bottom = 8.dp),
+                Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.statusBarsPadding()).padding(start = 20.dp, end = 12.dp, top = if (embedded) 0.dp else 12.dp, bottom = if (embedded) 0.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (album != null) {
@@ -412,7 +418,7 @@ fun PhotosScreen(
                         TelosTechPill(
                             text = stringResource(I18nR.string.photos_filter_folders),
                             isSelected = tab == 1 && album == null,
-                            onClick = { tab = 1; album = null },
+                            onClick = { tabHistory.select(1); album = null },
                             accentColor = TelosCyber.NeonCyan,
                         )
                     }
@@ -480,10 +486,13 @@ fun PhotosScreen(
                     }
                 }
                 LazyVerticalGrid(
+                    state = photoGridState,
                     columns = GridCells.Fixed(columns),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.fillMaxSize().pointerInput(columns) {
+                    modifier = Modifier.fillMaxSize().dragSelectGrid(photoGridState, shown.map { it.uri.toString() }) { paths ->
+                        selected = selected + paths.map(Uri::parse)
+                    }.pointerInput(columns) {
                         detectTransformGestures { _, _, zoom, _ ->
                             if (zoom > 1.08f) columns = (columns - 1).coerceIn(3, 5)
                             else if (zoom < 0.92f) columns = (columns + 1).coerceIn(3, 5)
@@ -491,14 +500,14 @@ fun PhotosScreen(
                     },
                 ) {
                     byMonth.forEach { (month, list) ->
-                        item(span = { GridItemSpan(maxLineSpan) }) {
+                        item(key = "month:$month", span = { GridItemSpan(maxLineSpan) }) {
                             TelosCyberSectionLabel(
                                 text = month,
                                 accent = TelosCyber.NeonCyan,
                                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 6.dp),
                             )
                         }
-                        items(list.size) { i ->
+                        items(list.size, key = { list[it].uri.toString() }) { i ->
                             val item = list[i]
                             val on = item.uri in selected
                             Box {
@@ -510,18 +519,14 @@ fun PhotosScreen(
                                             if (on) Modifier.border(1.5.dp, TelosCyber.NeonCyan)
                                             else Modifier
                                         )
-                                        .combinedClickable(
-                                        onLongClick = {
-                                            selected = if (on) selected - item.uri else selected + item.uri
-                                        },
-                                        onClick = {
+                                        .semantics { onLongClick(action = { selected = selected + item.uri; true }) }
+                                        .clickable(onClick = {
                                             if (selecting) {
                                                 selected = if (on) selected - item.uri else selected + item.uri
                                             } else if (wallpaperPick && onWallpaperPicked != null) {
                                                 onWallpaperPicked(item)
                                             } else openViewer(context, shown, shown.indexOf(item))
-                                        },
-                                    ),
+                                        }),
                                 )
                                 if (item.isVideo) {
                                     Icon(

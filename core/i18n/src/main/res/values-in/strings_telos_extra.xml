@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Papan ketik</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">Brankas KeePassTL</string>
     <string name="backup_group_keepass_summary">Kata sandi dan kredensial tersimpan</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keepass_db_password">Kata sandi database</string>
     <string name="keepass_wrong_password">Kata sandi salah atau berkas tidak valid</string>
     <string name="keepass_open_kdbx">Buka KDBX</string>
@@ -56,13 +53,6 @@
     <string name="fit_food_search_hint">Makanan, merek, atau barcode</string>
     <string name="sync_preview_title">Pratinjau Sync</string>
     <string name="sync_preview_summary">Daftar folder dan perangkat adalah contoh. Pemasangan dan sinkronisasi langsung belum tersedia.</string>
-    <string name="aether_compose_title">Tulis catatan</string>
-    <string name="aether_compose_hint">Tulis catatan lokal. Relay belum terhubung.</string>
-    <string name="aether_preview_summary">Aether adalah pratinjau lokal. Siaran ke relay Nostr belum tersedia.</string>
-    <string name="aether_broadcast_unavailable">Siaran tidak tersedia</string>
-    <string name="aether_attached_media">Media terlampir: %1$s</string>
-    <string name="aether_dm_unavailable_title">Pesan langsung tidak tersedia</string>
-    <string name="aether_dm_unavailable_summary">DM terenkripsi membutuhkan sesi Nostr aktif. Build ini menyimpan percakapan hanya secara lokal.</string>
 <string name="fit_sources_tab">Sources</string>
 <string name="fit_sources_intro">Fit reads today\'s steps, heart rate, sleep, weight, calories and distance from Health Connect. Google Fit, Garmin Connect, Samsung Health and Huawei Health sync into Health Connect on the phone; open those apps and enable Health Connect, then grant Fit access here.</string>
 <string name="fit_source_health_connect">Health Connect</string>

@@ -50,11 +50,10 @@ internal class VirtualStoreApp(private val context: Context) : VirtualApplicatio
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? {
-        return VirtualAppIcon.tileOnPlate(
+        return VirtualAppIcon.adaptive(
             context,
-            Domain,
-            de.mm20.launcher2.base.R.drawable.ic_app_store_full,
-            0xFF12131C.toInt(),
+            de.mm20.launcher2.base.R.drawable.ic_app_store_fg,
+            0xFF1E69B8.toInt(),
         )
     }
 

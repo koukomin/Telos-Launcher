@@ -248,10 +248,10 @@ private fun GenrePill(label: String, selected: Boolean, reduce: Boolean, onClick
     val bg by animateColorAsState(if (selected) scheme.onSurface else scheme.surfaceContainerHigh, spec, label = "pillBg")
     val fg by animateColorAsState(if (selected) scheme.surface else scheme.onSurface, spec, label = "pillFg")
     Box(
-        Modifier.height(32.dp).clip(CircleShape).background(bg).pressScale(reduce, onClick).padding(horizontal = 12.dp),
+        Modifier.heightIn(min = 48.dp).clip(CircleShape).background(bg).pressScale(reduce, onClick).padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = fg, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = fg)
     }
 }
 

@@ -1,0 +1,10 @@
+<resources>
+    <string name="file_selection_unavailable">Το Telos Files δεν έχει πρόσβαση σε ορισμένα από τα επιλεγμένα αρχεία.</string>
+    <string name="trash_unlock_unavailable">Ο έλεγχος ταυτότητας δεν είναι διαθέσιμος. Ρυθμίστε κλείδωμα οθόνης ή βιομετρικά για αυτόν τον χρήστη Android και δοκιμάστε ξανά.</string>
+    <string name="video_rewind_five">Πίσω 5 δευτερόλεπτα</string>
+    <string name="video_forward_fifteen">Μπροστά 15 δευτερόλεπτα</string>
+    <string name="network_live_download">Λήψη</string>
+    <string name="network_live_upload">Μεταφόρτωση</string>
+    <string name="media_show_navigation">Εμφάνιση πλοήγησης πολυμέσων</string>
+    <string name="file_work_picker_hint">Επιλέξτε την καρτέλα Εργασία στον επιλογέα αρχείων. Ο διαχειριστής του προφίλ πρέπει να επιτρέπει την πρόσβαση μεταξύ προφίλ.</string>
+</resources>

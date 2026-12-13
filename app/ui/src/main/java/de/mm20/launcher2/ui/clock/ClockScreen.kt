@@ -78,7 +78,10 @@ fun ClockScreen() {
     val activity = context as? Activity
     val backStack = LocalBackStack.current
     var selectedTab by de.mm20.launcher2.ui.component.rememberPersistentUiState("clock.tab", 0)
+    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { selectedTab = it }
     var night by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = night) { night = false }
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
     LaunchedEffect(Unit) { while (isActive) { now = ZonedDateTime.now(); delay(1000) } }
     if (night) {
@@ -104,8 +107,8 @@ fun ClockScreen() {
     }
     Scaffold(containerColor = Color.Transparent, topBar = {
         TopAppBar(title = { TelosCyberHeading {  Text(stringResource(I18nR.string.preference_screen_clockwidget))  } }, navigationIcon = {
-            if (backStack.size > 1) {
-                IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back)) }
+            if (backStack.isNotEmpty()) {
+                IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back)) }
             }
         }, actions = { IconButton(onClick = { night = true }) {
             Icon(painterResource(BaseR.drawable.light_mode_24px), stringResource(I18nR.string.clock_night))
@@ -134,7 +137,7 @@ fun ClockScreen() {
                         TelosTechPill(
                             text = stringResource(title),
                             isSelected = selectedTab == index,
-                            onClick = { selectedTab = index },
+                            onClick = { tabHistory.select(index) },
                             accentColor = tabAccents[index],
                         )
                     }
@@ -185,8 +188,10 @@ fun ClockScreen() {
 
 @Composable
 private fun CyberAnalogClock(now: ZonedDateTime, modifier: Modifier = Modifier) {
-    val cyan = Color(0xFF00F2FE)
-    val pink = Color(0xFFFF007F)
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val cyan = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.primary)
+    val pink = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.tertiary)
+    val foreground = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurface)
 
     Column(
         modifier = modifier
@@ -202,7 +207,7 @@ private fun CyberAnalogClock(now: ZonedDateTime, modifier: Modifier = Modifier) 
 
                 // Dial track
                 drawCircle(
-                    color = Color.White.copy(alpha = 0.08f),
+                    color = foreground.copy(alpha = 0.15f),
                     radius = radius,
                     center = center,
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx())
@@ -228,7 +233,7 @@ private fun CyberAnalogClock(now: ZonedDateTime, modifier: Modifier = Modifier) 
                     val endX = center.x + radius * Math.cos(angle).toFloat()
                     val endY = center.y + radius * Math.sin(angle).toFloat()
                     drawLine(
-                        color = if (i % 3 == 0) cyan else Color.White.copy(alpha = 0.3f),
+                        color = if (i % 3 == 0) cyan else foreground.copy(alpha = 0.55f),
                         start = Offset(startX, startY),
                         end = Offset(endX, endY),
                         strokeWidth = if (i % 3 == 0) 3.dp.toPx() else 1.5.dp.toPx(),
@@ -240,7 +245,7 @@ private fun CyberAnalogClock(now: ZonedDateTime, modifier: Modifier = Modifier) 
                 val hourAngle = Math.toRadians(((now.hour % 12 + now.minute / 60f) * 30 - 90).toDouble())
                 val hourLength = radius * 0.5f
                 drawLine(
-                    color = Color.White,
+                    color = foreground,
                     start = center,
                     end = Offset(center.x + hourLength * Math.cos(hourAngle).toFloat(), center.y + hourLength * Math.sin(hourAngle).toFloat()),
                     strokeWidth = 4.dp.toPx(),
@@ -282,7 +287,7 @@ private fun CyberAnalogClock(now: ZonedDateTime, modifier: Modifier = Modifier) 
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Black,
             fontFamily = FontFamily.Monospace,
-            color = Color.White,
+            color = foreground,
             letterSpacing = 2.sp
         )
         Text(
@@ -309,6 +314,18 @@ private fun ClockDigits(text: String, color: Color = MaterialTheme.colorScheme.p
             softWrap = false,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
+    }
+}
+
+@Composable
+internal fun LocalTimeCard(title: String, time: String, date: String) {
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val foreground = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurface)
+    val secondary = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.primary).padding(20.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = foreground)
+        Text(time, style = MaterialTheme.typography.headlineLarge, color = foreground)
+        Text(date, style = MaterialTheme.typography.bodyMedium, color = secondary)
     }
 }
 
@@ -340,14 +357,11 @@ private fun WorldClockTab() {
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
-            Column(Modifier.fillMaxWidth().telosTechCard(borderColor = Color(0xFF00F0FF)).padding(4.dp)) {
-                de.mm20.launcher2.ui.kmp.SharedClockHost(
-                    title = stringResource(I18nR.string.clock_local),
-                    time = local.format(localTimeFormat),
-                    date = local.format(localDateFormat),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            LocalTimeCard(
+                title = stringResource(I18nR.string.clock_local),
+                time = local.format(localTimeFormat),
+                date = local.format(localDateFormat),
+            )
         }
         item {
             de.mm20.launcher2.ui.component.TelosSearchBar(

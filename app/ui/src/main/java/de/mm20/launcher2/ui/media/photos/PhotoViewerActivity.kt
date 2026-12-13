@@ -258,7 +258,7 @@ private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                .telosTechCard(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(18.dp))
+                .telosTechCard(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(18.dp), backgroundColor = Color(0xFF0D0E15))
                 .padding(horizontal = 14.dp, vertical = 8.dp)
         ) {
             Row(

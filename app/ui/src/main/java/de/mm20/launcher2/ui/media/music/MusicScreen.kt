@@ -24,6 +24,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -46,9 +47,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.gestures.Orientation
@@ -71,6 +73,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.common.share.ShareMenuItem
+import de.mm20.launcher2.ui.component.FileSelectionBar
+import de.mm20.launcher2.ui.component.dragSelectList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -143,6 +147,7 @@ fun MusicScreen(
         if (!ShareActions.shareText(context, text, g.title)) Toast.makeText(context, shareFailed, Toast.LENGTH_SHORT).show()
     }
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("music.tab", 0)
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var group by remember { mutableStateOf<TrackGroup?>(null) }
@@ -428,9 +433,10 @@ fun MusicScreen(
                         onPlay = { i -> viewModel.play(current.tracks, i) },
                         onShuffle = { viewModel.play(current.tracks.shuffled(), 0) },
                         onShareTrack = { shareTrack(it) },
+                        onDeleted = { group = null; viewModel.loadLibrary(context) },
                     )
                 } else {
-                    CyberTechMusicTabStrip(selectedTab = tab, onTabSelected = { tab = it })
+                    CyberTechMusicTabStrip(selectedTab = tab, onTabSelected = { tabHistory.select(it) })
                     when {
                         loading -> MusicHomeSkeleton(reduceAnimations)
                         tracks.isEmpty() -> MusicEmptyState(stringResource(I18nR.string.hc_no_music_found_on_this_device), Modifier.fillMaxSize())
@@ -449,7 +455,7 @@ fun MusicScreen(
                             songsFormat = songsFormat,
                             reduceAnimations = reduceAnimations,
                         )
-                        tab == 1 -> TrackList(filtered, nowPlaying?.mediaId, playing, reduceAnimations, headers = true, onPlay = { i -> viewModel.play(filtered, i) }, onShare = { shareTrack(it) })
+                        tab == 1 -> TrackList(filtered, nowPlaying?.mediaId, playing, reduceAnimations, headers = true, onPlay = { i -> viewModel.play(filtered, i) }, onShare = { shareTrack(it) }, onDeleted = { viewModel.loadLibrary(context) })
                         tab == 2 -> LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             contentPadding = PaddingValues(20.dp, 8.dp, 20.dp, 112.dp),
@@ -588,19 +594,50 @@ private fun TrackList(
     headers: Boolean,
     onPlay: (Int) -> Unit,
     onShare: (MusicTrack) -> Unit,
+    onDeleted: () -> Unit,
     header: (@Composable () -> Unit)? = null,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val trash: de.mm20.launcher2.comms.files.TelosTrash = koinInject()
+    val listState = rememberLazyListState()
+    var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var deleting by remember { mutableStateOf(false) }
     val sections = remember(list, headers) {
         if (!headers) null else list.withIndex().groupBy { (_, t) ->
             val c = t.title.trim().firstOrNull()?.uppercaseChar()
             if (c != null && c.isLetter()) c.toString() else "#"
         }
     }
-    LazyColumn(contentPadding = PaddingValues(bottom = 112.dp), modifier = Modifier.fillMaxSize()) {
+    val shownKeys = remember(list, sections) {
+        sections?.values?.flatten()?.map { it.value.uri.toString() } ?: list.map { it.uri.toString() }
+    }
+    LaunchedEffect(shownKeys) { selected = selected.intersect(shownKeys.toSet()) }
+    BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
+    fun stage(cut: Boolean) {
+        val snapshot = selected.toList()
+        scope.launch {
+            val ok = de.mm20.launcher2.ui.files.SharedFilesClipboard.stage(snapshot.map(android.net.Uri::parse), cut, trash)
+            if (ok) selected = selected - snapshot.toSet()
+            Toast.makeText(context, if (ok) {
+                if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint
+            } else I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+    if (deleting && selected.isNotEmpty()) {
+        de.mm20.launcher2.ui.trash.UriDeleteDialog(selected.map(android.net.Uri::parse),
+            onDeleted = { selected = emptySet(); onDeleted() }, onDismiss = { deleting = false })
+    }
+    val miniPlayerInset = if (!de.mm20.launcher2.ui.media.LocalInMediaHub.current && currentId != null) 80.dp else 0.dp
+    Column(Modifier.fillMaxSize().padding(bottom = miniPlayerInset)) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), state = listState,
+        modifier = Modifier.weight(1f).dragSelectList(listState, shownKeys) { selected = selected + it }) {
         if (header != null) item(key = "header") { header() }
         if (sections == null) {
-            itemsIndexed(list, key = { _, t -> t.id }) { index, track ->
-                TrackRow(track, index, currentId, isPlaying, reduce, onPlay, onShare)
+            itemsIndexed(list, key = { _, t -> t.uri.toString() }) { index, track ->
+                TrackRow(track, index, currentId, isPlaying, reduce, onPlay, onShare, track.uri.toString() in selected, selected.isNotEmpty()) {
+                    val key = track.uri.toString(); selected = if (key in selected) selected - key else selected + key
+                }
             }
         } else {
             sections.forEach { (letter, entries) ->
@@ -613,11 +650,24 @@ private fun TrackList(
                         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)).padding(horizontal = 20.dp, vertical = 6.dp),
                     )
                 }
-                items(entries, key = { it.value.id }) { (index, track) ->
-                    TrackRow(track, index, currentId, isPlaying, reduce, onPlay, onShare)
+                items(entries, key = { it.value.uri.toString() }) { (index, track) ->
+                    TrackRow(track, index, currentId, isPlaying, reduce, onPlay, onShare, track.uri.toString() in selected, selected.isNotEmpty()) {
+                        val key = track.uri.toString(); selected = if (key in selected) selected - key else selected + key
+                    }
                 }
             }
         }
+    }
+    if (selected.isNotEmpty()) FileSelectionBar(
+        count = selected.size, onCut = { stage(true) }, onCopy = { stage(false) },
+        onDelete = { deleting = true }, onShare = {
+            val uris = selected.map(android.net.Uri::parse)
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) { ShareActions.shareUris(context, uris, "audio/*") }
+                if (!ok) Toast.makeText(context, I18nR.string.au9_share_failed, Toast.LENGTH_SHORT).show()
+            }
+        }, onClose = { selected = emptySet() },
+    )
     }
 }
 
@@ -631,22 +681,22 @@ private fun TrackRow(
     reduce: Boolean,
     onPlay: (Int) -> Unit,
     onShare: (MusicTrack) -> Unit,
+    selected: Boolean,
+    selecting: Boolean,
+    onToggleSelected: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val haptic = LocalHapticFeedback.current
     val active = currentId != null && track.id.toString() == currentId
     val bg by animateColorAsState(
-        if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        if (active || selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
         animationSpec = if (reduce) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(200),
         label = "rowBg",
     )
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(8.dp)).background(bg)
-            .combinedClickable(
-                onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
-                onClick = { onPlay(index) },
-            )
+            .clickable { if (selecting) onToggleSelected() else onPlay(index) }
+            .semantics { this.onLongClick(action = { onToggleSelected(); true }); selectedSemantics = selected }
             .padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -663,22 +713,23 @@ private fun TrackRow(
                 track.title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                color = if (active || selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 listOf(track.artist, track.album).filter { it.isNotBlank() }.joinToString(" · "),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (active || selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Text(formatDuration(track.durationMs), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(formatDuration(track.durationMs), style = MaterialTheme.typography.labelMedium, color = if (active || selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         Box {
             IconButton(onClick = { menu = true }) {
-                Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.au10_music_more))
+                Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.au10_music_more),
+                    tint = if (active || selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
                 DropdownMenuItem(
@@ -703,11 +754,12 @@ private fun GroupPage(
     onPlay: (Int) -> Unit,
     onShuffle: () -> Unit,
     onShareTrack: (MusicTrack) -> Unit,
+    onDeleted: () -> Unit,
 ) {
     val artUrl = group.tracks.firstOrNull()?.albumArtUri?.toString()
     val tint by rememberArtworkTint(artUrl, MaterialTheme.colorScheme.primary, reduce)
     val surface = MaterialTheme.colorScheme.surface
-    TrackList(group.tracks, currentId, isPlaying, reduce, headers = false, onPlay = onPlay, onShare = onShareTrack, header = {
+    TrackList(group.tracks, currentId, isPlaying, reduce, headers = false, onPlay = onPlay, onShare = onShareTrack, onDeleted = onDeleted, header = {
         Column(
             Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.55f), surface))).padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1129,7 +1181,7 @@ private fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack
                 // YouTube Music style tabs at the bottom: tap or drag up for up next, lyrics and related
                 val openDescription = stringResource(I18nR.string.au10_music_open_sheet)
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp)
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).horizontalScroll(rememberScrollState())
                         .semantics { contentDescription = openDescription }
                         .draggable(rememberDraggableState { }, Orientation.Vertical, onDragStopped = { v -> if (v < -300f) sheet = true }),
                     horizontalArrangement = Arrangement.SpaceEvenly,

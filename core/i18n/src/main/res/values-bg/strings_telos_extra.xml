@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Активиране на Telos Keyboard</string>
     <string name="keyboard_enable_summary">Включете Telos Keyboard в настройките за въвеждане на Android и го изберете като метод по подразбиране.</string>
     <string name="keyboard_enable_action">Отваряне на настройките за въвеждане</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Храна, марка или баркод</string>
     <string name="sync_preview_title">Преглед на Sync</string>
     <string name="sync_preview_summary">Списъците с папки и устройства са примерни. Сдвояването и живата синхронизация още не са налични.</string>
-    <string name="aether_compose_title">Напиши бележка</string>
-    <string name="aether_compose_hint">Напишете локална бележка. Relays още не са свързани.</string>
-    <string name="aether_preview_summary">Aether е локален преглед. Излъчването към Nostr relays още не е налично.</string>
-    <string name="aether_broadcast_unavailable">Излъчването не е налично</string>
-    <string name="aether_attached_media">Прикачена медия: %1$s</string>
-    <string name="aether_dm_unavailable_title">Директните съобщения не са налични</string>
-    <string name="aether_dm_unavailable_summary">Шифрованите DM изискват активна Nostr сесия. Тази версия държи разговорите само локално.</string>
     <string name="keepass_db_password">Парола на базата</string>
     <string name="keepass_lock">Заключи трезора</string>
     <string name="keepass_open_kdbx">Отвори KDBX</string>

@@ -3,7 +3,13 @@
 ![Telos Camera](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-24-camera.webp)
 
 
-Camera opens a native Telos viewfinder. Photos and videos are captured inside Telos using CameraX; there is no external camera handoff. The dark, responsive control layout places the mode strip, zoom and capture action next to the preview in landscape and beneath it in portrait.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:41e70277267c6414c0c2ae2343915685f88360c8c5841c68714e8edb0e5b4925 -->
+
+Camera opens a native Telos viewfinder. Photos and videos are captured inside Telos using CameraX. Its dark controls include a mode strip, zoom, camera switch, gallery and an orange photo shutter. The controls sit beside the preview in landscape and below it in portrait.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Capture
 

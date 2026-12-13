@@ -39,8 +39,13 @@ Bump `docs/package.json` and set `overrides`, then regenerate
 `docs/package-lock.json`. `npm audit` in `docs/` must be clean or each leftover
 must be explained.
 
-Do not dismiss an alert without a written false-positive. Do not take a
-GPL-incompatible upgrade. Do not merge or release unless the user asked.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:225d2a0570432bdbf82051e3e6a2815162314b45455353a0434c651b3902b670 -->
+
+Document the reason before dismissing a false positive. Reject GPL-incompatible dependency upgrades, and merge or release only when requested by the user. Search calculations use mXparser 4.4.2 under BSD-2-Clause; mXparser 5 and later use a different, dual license and must not be upgraded automatically.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Dependabot version updates (`.github/dependabot.yml`) cover GitHub Actions,
 Gradle and the docs npm lockfile on a daily Europe/Athens schedule.
@@ -109,7 +114,15 @@ Jackson/jsoup/FreeMarker security pins are retained. The pairing regression work
 both ARM native payloads and compiles the actual UI; physical-device evidence is recorded in
 the [pairing audit](./shizuku-pairing.md).
 
-## Embedded Aether build (2026-11-18)
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5f27d2f294ecce7a7ed7e11d6d83a0157a9baa36d843a34d1ac101b843c580ed -->
+
+## Historical embedded Aether build (2026-11-18)
+
+The Aether client and its embedded build have since been removed. The following section records earlier dependency and security checks.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The included Amethyst build has its own dependency catalog. Its direct jsoup
 and Jackson versions are aligned to Telos (1.24.1 and 2.23.0), so independently
@@ -195,8 +208,7 @@ and no claim that the private alert list is empty is made. The picomatch advisor
 The embedded Tor JNI binaries are rebuilt with Rustls 0.23.46, including all four
 Android ABIs and the Linux test fixture. Native provenance checks bind the
 actual `.so` files to the patched-source dependency lock and pinned toolchains;
-updating only `Cargo.lock` now fails the release gate. See the Aether integration
-record for build evidence and the additional code-scanning fixes.
+updating only `Cargo.lock` now fails the release gate.
 
 ### Retired graph snapshots and Cargo review (2026-11-19)
 

@@ -81,6 +81,7 @@ private fun RadioDashboardContent(
     val isRadioPlaying by playerViewModel.isPlaying.collectAsStateWithLifecycle()
 
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTabIndex) { selectedTabIndex = it }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var collectionQuery by rememberSaveable { mutableStateOf("") }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
@@ -89,7 +90,6 @@ private fun RadioDashboardContent(
         if (!searchExpanded) { keyboard?.hide(); focus.clearFocus() }
     }
     var collectionSearchExpanded by rememberSaveable { mutableStateOf(false) }
-    androidx.activity.compose.BackHandler(selectedTabIndex != 0 && !searchExpanded) { selectedTabIndex = 0 }
     androidx.activity.compose.BackHandler(searchExpanded) {
         searchExpanded = false
         viewModel.updateSearchQuery("")
@@ -159,11 +159,11 @@ private fun RadioDashboardContent(
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.tsm_search_my_stations)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
-                    onClick = { menuOpen = false; searchExpanded = false; selectedTabIndex = 0; collectionSearchExpanded = true })
+                    onClick = { menuOpen = false; searchExpanded = false; tabHistory.select(0); collectionSearchExpanded = true })
                 DropdownMenuItem(
                     text = { Text(stringResource(if (selectedTabIndex == 0) I18nR.string.au_radio_tab_history else I18nR.string.au_radio_tab_collection)) },
                     leadingIcon = { Icon(painterResource(if (selectedTabIndex == 0) BaseR.drawable.schedule_24px else BaseR.drawable.radio_24px), null) },
-                    onClick = { menuOpen = false; searchExpanded = false; selectedTabIndex = if (selectedTabIndex == 0) 2 else 0 },
+                    onClick = { menuOpen = false; searchExpanded = false; tabHistory.select(if (selectedTabIndex == 0) 2 else 0) },
                 )
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_settings)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.settings_24px), null) },
@@ -328,7 +328,7 @@ private fun RadioDashboardContent(
                     item {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             TelosCyberSectionLabel(stringResource(I18nR.string.au_radio_tab_history))
-                            TextButton(onClick = { selectedTabIndex = 0 }) { Text(stringResource(I18nR.string.au_radio_tab_collection)) }
+                            TextButton(onClick = { tabHistory.select(0) }) { Text(stringResource(I18nR.string.au_radio_tab_collection)) }
                         }
                     }
                     if (values.controlsScroll) item { RadioNowPlayingBar(favorites, onOpen = { showNowPlaying = true }) }

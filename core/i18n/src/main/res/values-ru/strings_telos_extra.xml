@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Клавиатура</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">Хранилище KeePassTL</string>
     <string name="backup_group_keepass_summary">Сохраненные пароли и учетные данные</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Ключи Nostr и конфигурации реле</string>
     <string name="keepass_db_password">Пароль базы данных</string>
     <string name="keepass_wrong_password">Неверный пароль или поврежденный файл</string>
     <string name="keepass_open_kdbx">Открыть KDBX</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">Еда, бренд или штрихкод</string>
     <string name="sync_preview_title">Предпросмотр Sync</string>
     <string name="sync_preview_summary">Списки папок и устройств — примеры. Сопряжение и живая синхронизация пока недоступны.</string>
-    <string name="aether_compose_title">Создать заметку</string>
-    <string name="aether_compose_hint">Напишите локальную заметку. Relays ещё не подключены.</string>
-    <string name="aether_preview_summary">Aether — локальный предпросмотр. Отправка на Nostr relays пока недоступна.</string>
-    <string name="aether_broadcast_unavailable">Трансляция недоступна</string>
-    <string name="aether_attached_media">Вложение: %1$s</string>
-    <string name="aether_dm_unavailable_title">Личные сообщения недоступны</string>
-    <string name="aether_dm_unavailable_summary">Зашифрованные ЛС требуют активной сессии Nostr. Эта сборка хранит переписки только локально.</string>
 <string name="fit_sources_tab">Источники</string>
 <string name="fit_sources_intro">Fit читает шаги, пульс, сон, вес, калории и дистанцию из Health Connect. Google Fit, Garmin Connect, Samsung Health и Huawei Health пишут туда; откройте эти приложения, включите Health Connect и дайте Fit доступ.</string>
 <string name="fit_source_health_connect">Health Connect</string>

@@ -35,6 +35,7 @@ internal fun fileDragSource(entry: FsEntry, vm: FilesViewModel): Modifier {
         }, block = {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
+                if (down.type != androidx.compose.ui.input.pointer.PointerType.Mouse) return@awaitEachGesture
                 val held = awaitLongPressOrCancellation(down.id)
                 if (held != null) {
                     var distance = androidx.compose.ui.geometry.Offset.Zero

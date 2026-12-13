@@ -539,8 +539,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.fit.FitDashboardRoute> {
                 de.mm20.launcher2.ui.fit.FitDashboardScreen(it.barcode)
             }
+            // A previously saved Aether task opens Settings after the client is removed.
             entry<de.mm20.launcher2.ui.aether.AetherDashboardRoute> {
-                de.mm20.launcher2.ui.aether.AetherDashboardScreen()
+                MainSettingsScreen()
             }
             entry<de.mm20.launcher2.ui.sync.SyncRoute> {
                 de.mm20.launcher2.ui.sync.SyncScreen()
@@ -732,8 +733,8 @@ open class SettingsActivity : BaseActivity() {
             val backStack = rememberNavBackStack(MainRoute)
             val navigation = androidx.compose.runtime.remember(backStack) {
                 if (this@SettingsActivity is TelosAppActivity) {
-                    BackgroundOnRootBackStack(backStack) {
-                        this@SettingsActivity.moveTaskToBack(true)
+                    CloseOnRootBackStack(backStack) {
+                        this@SettingsActivity.finish()
                     }
                 } else backStack
             }
@@ -741,7 +742,7 @@ open class SettingsActivity : BaseActivity() {
             androidx.activity.compose.BackHandler(
                 enabled = this@SettingsActivity is TelosAppActivity && backStack.size == 1,
             ) {
-                this@SettingsActivity.moveTaskToBack(true)
+                this@SettingsActivity.finish()
             }
 
             LaunchedEffect(initialRoute) {
@@ -754,6 +755,7 @@ open class SettingsActivity : BaseActivity() {
             if (this@SettingsActivity is TelosAppActivity) {
                 initialRoute?.let { de.mm20.launcher2.ui.component.PersistNavigation(backStack, it) }
             }
+            val tabDispatcher = androidx.compose.runtime.remember { de.mm20.launcher2.ui.component.VirtualTabBackDispatcher() }
             val wallpaperColors by wallpaperColorsAsState()
             CompositionLocalProvider(
                 de.mm20.launcher2.ui.locals.LocalWindowSize provides androidx.compose.ui.geometry.Size(
@@ -761,6 +763,7 @@ open class SettingsActivity : BaseActivity() {
                 ),
                 LocalWallpaperColors provides wallpaperColors,
                 LocalBackStack provides navigation,
+                de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher provides tabDispatcher,
             ) {
                 ProvideCompositionLocals {
                     LauncherTheme {
@@ -875,7 +878,6 @@ open class SettingsActivity : BaseActivity() {
             SettingsDeepLinkContract.ROUTE_FIT -> "telos_fit_app"
             SettingsDeepLinkContract.ROUTE_KEYBOARD -> "telos_keyboard_app"
             SettingsDeepLinkContract.ROUTE_KEEPASS -> "telos_keepass_app"
-            SettingsDeepLinkContract.ROUTE_AETHER -> "telos_aether_app"
             else -> return
         }
         de.mm20.launcher2.search.VirtualAppAppearance.applyRecents(this, domain)

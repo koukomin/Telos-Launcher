@@ -1,0 +1,9 @@
+<resources>
+    <string name="work_install_action">Εγκατάσταση στο προφίλ εργασίας</string>
+    <string name="work_install_profile">Εγκατάσταση στο προφίλ εργασίας (%1$d)</string>
+    <string name="work_install_hint">Απαιτείται ξεκλείδωτο προφίλ εργασίας και εξουσιοδοτημένο Shizuku ή root. Το APK δεν αντικαθιστά εφαρμογή που υπάρχει ήδη στη συσκευή· χρησιμοποιήστε τις Εφαρμογές για να προσθέσετε την υπάρχουσα έκδοση.</string>
+    <string name="work_install_no_profile">Δεν υπάρχει διαθέσιμο προφίλ εργασίας.</string>
+    <string name="work_install_success">Η εφαρμογή εγκαταστάθηκε στο προφίλ εργασίας.</string>
+    <string name="work_install_failed">Αποτυχία εγκατάστασης στο προφίλ εργασίας: %1$s</string>
+    <string name="work_install_existing_error">Ξεκλειδώστε το προφίλ εργασίας και εξουσιοδοτήστε το Shizuku ή root. Ο διαχειριστής μπορεί να περιορίζει την εγκατάσταση.</string>
+</resources>

@@ -11,12 +11,6 @@
     "current_version": "v1.2.0",
     "type": "vendored_module"
   },
-  "amethyst": {
-    "repo": "vitorpamplona/amethyst",
-    "path": "libs/amethyst",
-    "type": "included_build",
-    "current_commit": "75bb07fa3adf4ef5d590bb5379d87f01c139a430"
-  },
   "uad-ng": {
     "repo": "Universal-Debloater-Alliance/universal-android-debloater-next-generation",
     "path": "services/freeze/src/main/assets/uad_lists.json.gz",

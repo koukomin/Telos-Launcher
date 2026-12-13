@@ -62,8 +62,6 @@ Popups over glass still use `virtualAppPopup()`.
 
 Formal role names live in `:ui-kmp` (`TelosSurfaceTokens`) and are mirrored on
 Android in `app/ui/.../component/TelosSurfaceTokens.kt` (MaterialTheme accessors).
-`:app:app` must not depend on the retired `:desktop-linux` module; both Helix and virtual apps import
-`:ui-kmp` (or the Android Material bindings) only.
 
 | Token | Role | Contract |
 | --- | --- | --- |
@@ -280,4 +278,4 @@ The IME decor and each input view expose the service lifecycle, saved-state and 
 
 The IME service and its metadata live with its implementation in `:app:ui`, so the production APK and library instrumentation host merge the same declaration. `LauncherTheme` retains its default glass behavior; the IME opts out and supplies immediate keyboard content while its theme loads. An additional Android test selects the real service, opens its input window and commits text into a native EditText across hide/show, restoring the previous IME and hardware-keyboard setting afterward.
 
-Release validation for 1.45.57: commit `72f888c18` passed 514 JVM tests and all eight Android regressions, including selecting the production IME, opening its real window, typing into a native editor and typing again after hide/show. [GitHub validation run](https://github.com/koukomin/Telos-Launcher/actions/runs/43799757594). The hardware icon, enrollment, privileged task-removal and continuous font-drag regressions also passed. Physical OnePlus/Android 17 validation and a complete per-screen visual review remain outstanding. Full embedded Amethyst functionality remains pending separately.
+Release validation for 1.45.57: commit `72f888c18` passed 514 JVM tests and all eight Android regressions, including selecting the production IME, opening its real window, typing into a native editor and typing again after hide/show. [GitHub validation run](https://github.com/koukomin/Telos-Launcher/actions/runs/43799757594). The hardware icon, enrollment, privileged task-removal and continuous font-drag regressions also passed. Physical OnePlus/Android 17 validation and a complete per-screen visual review remain outstanding.

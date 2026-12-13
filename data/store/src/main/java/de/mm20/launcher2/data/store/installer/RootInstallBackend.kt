@@ -27,7 +27,10 @@ internal class RootInstallBackend : InstallBackend {
 
     override suspend fun requestPermission(): Boolean = isAvailable()
 
-    override suspend fun install(apk: File, packageName: String, allowDowngrade: Boolean): BackendInstallResult {
+    override suspend fun install(apk: File, packageName: String, allowDowngrade: Boolean): BackendInstallResult =
+        installForUser(apk, packageName, android.os.Process.myUid() / 100000, allowDowngrade, replaceExisting = true)
+
+    suspend fun installForUser(apk: File, packageName: String, userId: Int, allowDowngrade: Boolean, replaceExisting: Boolean): BackendInstallResult {
         if (!hasPermission()) {
             return BackendInstallResult.Failed("Root is not available")
         }
@@ -35,9 +38,10 @@ internal class RootInstallBackend : InstallBackend {
             try {
                 installPrivilegedSession(
                     apk = apk,
-                    userId = android.os.Process.myUid() / 100000,
+                    userId = userId,
                     preserveEnabled = true,
                     allowDowngrade = allowDowngrade,
+                    replaceExisting = replaceExisting,
                 ) { command, input ->
                     runInstallCommand(input, startRootShell(command))
                 }

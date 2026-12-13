@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -162,7 +163,7 @@ internal fun VideoThinHudOverlay(
                 }
             }
             IconButton(onClick = { onSeekTo((currentPositionMs - 5000L).coerceAtLeast(0L)) }) {
-                Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Rewind -5s", tint = Color.White, modifier = Modifier.size(32.dp))
+                Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_rewind_five), tint = Color.White, modifier = Modifier.size(32.dp))
             }
 
             IconButton(
@@ -181,7 +182,7 @@ internal fun VideoThinHudOverlay(
             }
 
             IconButton(onClick = { onSeekTo((currentPositionMs + 15000L).coerceAtMost(durationMs)) }) {
-                Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = "Forward +15s", tint = Color.White, modifier = Modifier.size(32.dp))
+                Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_forward_fifteen), tint = Color.White, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = -1f))
             }
             if (player.hasNextMediaItem()) {
                 IconButton(onClick = { player.seekToNextMediaItem() }) {

@@ -40,10 +40,24 @@ The documentation site is published via GitHub Pages at <https://koukomin.github
 
 > **Note:** The Telos apps use flat Material icons: a white glyph on an intense, saturated background of its own
 > (navy for Phone, teal for Messages, amber for Files, slate for Calculator, blue for Screenshot, orange for Screen Recorder, cyan for Voice Recorder, amber for Notes, blue for Calendar, deep purple for Downloads, deep emerald green for Network, purple for Music, red for
-> Video, green for Radio, orange for Camera). Telos Store uses the launcher icon. The name and the final branding are
+> Video, green for Radio, orange for Camera). The name and the final branding are
 > still in progress.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:870c363774b87b5f3c0247fc8ca13fb101ae635bac5a3ad9b1de86f2afcaef91 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8cbe37d10ec53042eaee28f37bb000811e128114578cb3332d424a29e4bfbbed -->
+
+Telos app icons follow the launcher’s selected shape. Cybertech borders animate around the full card outline, and Applications keeps search and profile filters inside its Applications tab. Search calculations use the BSD-licensed mXparser 4.4.2; functions added in later versions are unavailable.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Contents
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - [The story behind Telos](#the-story-behind-telos)
 - [What is Telos](#what-is-telos)
@@ -53,7 +67,6 @@ The documentation site is published via GitHub Pages at <https://koukomin.github
 - [Languages](#languages)
 - [Honest status](#honest-status)
 - [Planned](#planned)
-- [TelosAndroidVm](#telosandroidvm)
 - [Build](#build)
 - [Contributing](#contributing)
 - [Credits](#credits) and [Projects Telos is based on](#projects-telos-is-based-on)
@@ -175,7 +188,27 @@ Open **Launcher Settings → Advanced → Google / microG sign-in** to add an An
 
 <!-- coderabbit-ai-generated-section:v1:2a27b665f2a96542cad32c94e0cab3e41591133a28a192a600a4a58056652239 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8bdb29f9c11aa93a70a6fc65958e801b6132c53d5b2fb0fa8f8d003e36838449 -->
+
 Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`. Open **Telos System → Shizuku**. Wireless setup uses a high-priority system notification with inline reply and optional Settings-only automatic code reading; there is no floating pairing overlay. Android 17 requests local-network access before discovery. See the [pairing audit and feature scope](docs/docs/developer-guide/shizuku-pairing.md).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7254a003e9184ddc16a7a965e5fcb18dfd26c9f21c5ea52481f52aff507e81d7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f2b65d926d06832d86fbcb6db2d450f4f9818f5bc0bbec15c53a0365bb080d94 -->
+
+The built-in or standalone Shizuku server can connect to Telos in an unlocked work profile or another Android user, subject to device and profile policy. Start the chosen server in the primary user. The standalone manager must approve Telos separately and may require installation in a secondary user. Automatic Telos starts preserve an existing server when switching users.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -201,15 +234,20 @@ Telos has removed the Local ADB Proxy. Shizuku keeps its existing root, wireless
 
 Smart Freeze can offer to import existing frozen apps when auto-freeze is enabled. Import and enable happen together; skipping keeps the existing list. Companion launch rules are read from saved preferences at launch time, including Gemini → Google when that rule is explicitly enabled. Recents removal checks run per package with fresh privileged snapshots and respect multiple tasks, profiles and safety holds.
 
-Built-in app root Back backgrounds its document task, retaining its navigation and saveable state in Recents. Font-size controls keep stable gesture bounds while their preview and app text update during the drag; preferences are saved on release. Shared preference rows and category labels use Cyber-Tech chrome with opaque fills. Launcher cards, inner cards, app search pills, app bars and alert-dialog titles across launcher sheets, apps and detailed settings share Cyber-Tech chrome; transparent home treatments remain unplated. Tech pills retain readable text and minimum touch height. Changing an icon from the drawer avoids a redundant GPU upload/readback. Hardware-backed icon sources can also be recomposed into software-rendered previews and folder grids without recycling their shared source.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2c720d8fa29364c33d468f56d7924623adbc21c55c08be06ac0aace9c0d15a03 -->
+
+In built-in apps, Back returns through visited tabs and closes the app task when that history is exhausted. Dialogs, editing and playback retain their own Back handling.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Font-size controls keep stable gesture bounds while their preview and app text update during the drag; preferences are saved on release. Shared preference rows and category labels use Cyber-Tech chrome with opaque fills. Launcher cards, inner cards, app search pills, app bars and alert-dialog titles across launcher sheets, apps and detailed settings share Cyber-Tech chrome; transparent home treatments remain unplated. Tech pills retain readable text and minimum touch height. Changing an icon from the drawer avoids a redundant GPU upload/readback. Hardware-backed icon sources can also be recomposed into software-rendered previews and folder grids without recycling their shared source.
 
 Phone settings expose Android’s caller-identification/blocking role on supported devices and a battery-optimization settings shortcut. Incoming screening uses dedicated foreground-priority workers that expire after inactivity, one settings snapshot per decision, a separate response deadline, and exactly one response per call. No permanent polling service or wake lock is added; root and Shizuku are not required for this screening path. Actual latency remains device-dependent.
 
 Telos Keyboard setup offers both Android input settings and the input-method chooser. The IME installs Compose owners on its window, recreates input views safely, routes taps directly to its keys, uses numeric layouts for numeric editors and honors Search/Done/Send actions. Password/PIN and no-learning editors keep their privacy requirement independently of the manual incognito switch and clear transient word/clipboard state when editors change.
 
-Embedded Aether uses the Telos Network Tor controller and its active SOCKS port. The Telos APK excludes Amethyst’s standalone Arti library.
-
-Version 1.45.71 embeds the Amethyst F-Droid client in Aether inside the Telos APK, including multiple accounts, settings, feeds, relays, messaging and media. No external Amethyst APK is required. This version also fixes a cold-start crash affecting direct Telos app entry. The client inherits Telos fonts and Cybertech settings chrome; encrypted account data is isolated from launcher preferences and Android backup. See the [integration and validation record](docs/docs/developer-guide/aether-amethyst.md) for test scope and distribution differences.
 
 
 
@@ -996,7 +1034,17 @@ Files can show storage cards for work profiles, Android Private Space and suppor
 - Independent folder tabs and an adaptive two-panel workspace, with shared copy/cut/paste, internal drag-and-drop with a copy/move choice, and Telos styling. Hardware shortcuts cover tabs, search, selection, copy/cut/paste, refresh, hidden files, rename and confirmed deletion.
 - Advanced local search: extension/type, size and modified-date filters, optional subfolders, a one-minute metadata cache capped at 50,000 entries and 16 MiB, and clear partial-results reporting. Network, archive and vault filters apply to the current folder.
 - Shared trash across Files, Viewer, Media, radio/voice/call/screen recordings, completed Downloads and screenshot notification actions: choose trash or permanent deletion, restore without overwriting, default 30-day retention configurable from 1–365 days for local files. Android-managed media trash keeps its system 30-day policy.
-- View, sorting and hidden-file preferences are remembered per folder. Long-press peeks at a file; picture folders show a filmstrip. Thumbnails are cached on disk. Home and the drawer show free/total space for the phone, SD/USB and remote volumes that report a quota.
+- View, sorting and hidden-file preferences are remembered per folder.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:950dc9d467dd71563e1ec3b56e35b12657d8d694c25f028a5ad76d25fbabf72c -->
+
+Long-press selects a file; use the selection menu for its preview. Picture folders show a filmstrip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Thumbnails are cached on disk. Home and the drawer show free/total space for the phone, SD/USB and remote volumes that report a quota.
 - Camera RAW (embedded JPEG) and HEIC/HEIF stills, plus HEVC/H.265 video, use the same preview catalog as the Viewer.
 - SMB connections accept a computer name, `.local` name, IP or `smb://host/share`, list nearby mDNS servers, and can list shares when the share name is left empty.
 - Export/import Files display settings, per-folder options, toolbar shortcuts, bookmarks and up to 16 workspace tabs as validated JSON (512 KiB maximum). Connection credentials and transfer journals are excluded.
@@ -1442,24 +1490,6 @@ Some features are new and not tested on every device. This is what the project's
 | **Debug and nightly builds only** | Feed and the Smartspacer integration |
 | **Disabled or hidden in this build** | Extra home screens, the Favorites widget in the picker, fallback icon pack setting, Dynamic Island timer (no source) |
 
-## TelosAndroidVm
-
-
-| Host | Start | Acceleration |
-| --- | --- | --- |
-| Windows 10/11 x64 | `TelosAndroidVm.exe` | WHPX → HAXM → TCG |
-| macOS Apple Silicon | `python3 telos_android_vm.py` | TCG (x86_64 guest) |
-
-Intel Macs are unsupported. Step-by-step packages for Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch, Gentoo, Windows Hypervisor Platform, and Homebrew: [user guide](docs/docs/user-guide/telos/android-vm.md) (Pages: [TelosAndroidVm](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/android-vm)).
-
-```bash
-cd tools/windows-qemu-android
-./fetch-toolchain.sh && ./prepare-qcow2.sh && ./patch-android-boot.sh
-python3 telos_android_vm.py                    # Linux / macOS ARM
-python3 blissos_catalog.py --update            # opt-in ISO; keeps the qcow2
-# Windows: .\TelosAndroidVm.exe   and   .\TelosAndroidVm.exe --update-bliss
-```
-
 ## Planned
 
 - SIP: text messages, video and Bluetooth routing, and Android Telecom integration (SIP calls are
@@ -1480,7 +1510,7 @@ See [dependency security checks](docs/docs/developer-guide/dependabot.md) and
 
 ```sh
 ./gradlew assembleDefaultDebug      # build a debug APK
-./gradlew installDefaultDebug       # install to a connected device or emulator
+./gradlew installDefaultDebug       # install to a connected device
 ./gradlew test                      # run all unit tests
 ./gradlew :core:base:test           # run the tests of a single module
 ```
@@ -1519,7 +1549,6 @@ adapted, the original license is respected.
 | [Daily Dozen Android](https://github.com/nutritionfactsorg/daily-dozen-android) | GPL-3.0 | Ideas for Telos Fit plant-food serving checklist (no Daily Dozen source copied) |
 | [Tailscale Android](https://github.com/tailscale/tailscale-android) | BSD-3-Clause | Ideas for Telos Network Tailscale connect/disconnect intents (official app not bundled) |
 | [KTailctl](https://github.com/f-koehler/KTailctl) | GPL-3.0 | Ideas for Telos Network Tailscale peer list and exit-node controls (no KTailctl source copied) |
-| [Amethyst](https://github.com/vitorpamplona/amethyst) | MIT | F-Droid Android client embedded in the **Aether** virtual app inside Telos, including multiple accounts and settings (1.45.71) |
 | [QUIK](https://github.com/quik-sms/quik) | GPL-3.0 | Ideas for Telos Messages: pin, archive, delayed send, any-file attachments, speech-to-text (written in Compose, no QUIK code copied) |
 | [Right Dialer (Goodwy/Dialer)](https://github.com/Goodwy/Dialer) | GPL-3.0 | Phone app layout and look: recents, contacts, dialpad, call screens |
 | [Secure Dialer](https://github.com/Secure-Phone-apps/Secure-Dialer) | GPL-3.0 | Privacy features: biometric lock, secure call screen, call screening, callback reminders |
@@ -1745,11 +1774,6 @@ validated from committed Fastlane notes instead of an ignored detached-tag push.
 See [workflow ownership](docs/docs/developer-guide/releases.md#avoiding-duplicate-and-obsolete-runs).
 
 SQLite startup config reads the result of `PRAGMA mmap_size` through a cursor, preventing the `SQLITE_OK` startup crash while preserving existing launcher data. Android instrumentation checks fresh database opening and reopening with retained records.
-
-Aether's Tor native binaries use Rustls 0.23.46 and compatible TLS, async-runtime
-and compression security updates, with checked version floors and a build-input/binary
-provenance record. See [embedded Aether validation](docs/docs/developer-guide/aether-amethyst.md)
-for native build evidence and the inherited code-scanning hardening.
 
 On ColorOS-family devices, Telos leaves launcher scheduling and process importance to Android for app switching and Recents. See the [performance guide](docs/docs/user-guide/telos/launcher/performance.md#coloros-app-switching-and-recents).
 

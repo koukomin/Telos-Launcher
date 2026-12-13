@@ -25,6 +25,8 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: 'org.jetbrains.kotlin*'
+      - dependency-name: 'org.mariuszgromada.math:MathParser.org-mXparser'
+        versions: ['[5.0,)']
     groups:
       tor-android:
         patterns:

@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">فعال‌سازی Telos Keyboard</string>
     <string name="keyboard_enable_summary">Telos Keyboard را در تنظیمات ورودی اندروید روشن کنید و آن را به‌عنوان روش ورودی پیش‌فرض انتخاب کنید.</string>
     <string name="keyboard_enable_action">باز کردن تنظیمات ورودی</string>
@@ -41,13 +38,6 @@
     <string name="fit_food_search_hint">غذا، برند یا بارکد</string>
     <string name="sync_preview_title">پیش‌نمایش Sync</string>
     <string name="sync_preview_summary">فهرست پوشه‌ها و دستگاه‌ها نمونه هستند. جفت‌سازی و همگام‌سازی زنده هنوز در دسترس نیست.</string>
-    <string name="aether_compose_title">نوشتن یادداشت</string>
-    <string name="aether_compose_hint">یک یادداشت محلی بنویسید. رله‌ها هنوز متصل نیستند.</string>
-    <string name="aether_preview_summary">Aether یک پیش‌نمایش محلی است. پخش به رله‌های Nostr هنوز در دسترس نیست.</string>
-    <string name="aether_broadcast_unavailable">پخش در دسترس نیست</string>
-    <string name="aether_attached_media">رسانه پیوست‌شده: %1$s</string>
-    <string name="aether_dm_unavailable_title">پیام‌های مستقیم در دسترس نیست</string>
-    <string name="aether_dm_unavailable_summary">DMهای رمزگذاری‌شده به جلسه فعال Nostr نیاز دارند. این نسخه گفتگوها را فقط به‌صورت محلی نگه می‌دارد.</string>
     <string name="keepass_db_password">رمز پایگاه داده</string>
     <string name="keepass_lock">قفل خزانه</string>
     <string name="keepass_open_kdbx">باز کردن KDBX</string>

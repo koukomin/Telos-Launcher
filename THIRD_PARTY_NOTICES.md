@@ -13,7 +13,21 @@ here, as their licenses require. This list is kept up to date together with the 
 
 based on" table in `readme.md`.
 
-Privacy Mailboxes uses the official [Proton Mail](https://mail.proton.me/assets/android-chrome-96x96.png) and [Tuta Mail](https://app.tuta.com/images/logo-favicon-192.png) web app icons to identify the two providers. Their marks belong to the respective owners; neither mail client is bundled or affiliated with Telos.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d9bcab64006768094270a4926d45c05f53ce7a5bca2a5947a5fca549f2dcd89c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c763264fbb17f517d169e05b37a112339b454f63e1d44cb7b02774cffb7c5436 -->
+
+Privacy Mailboxes identifies [Proton Mail](https://mail.proton.me/assets/android-chrome-96x96.png) and [Tuta Mail](https://app.tuta.com/images/logo-favicon-192.png) using their official web icons. Their marks belong to their respective owners; neither mail client is bundled or affiliated with Telos.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Search calculations use [mXparser 4.4.2](https://github.com/mariuszgromada/MathParser.org-mXparser) under the BSD 2-Clause license, copyright 2010–2020 Mariusz Gromada. Its license text is included in the app’s open-source licenses.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -37,7 +51,6 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 | [jsoup 1.24.1](https://github.com/jhy/jsoup) | MIT | Copyright (c) 2009–2026 Jonathan Hedley. Used as an unmodified Maven dependency. The full upstream copyright and license are retained in `app/app/src/main/assets/licenses/jsoup-1.24.1-LICENSE.txt`. |
 | [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) (server, starter, JNI; based on [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) and thedjchi's fork) | Apache-2.0 | Copyright of RikkaW / RikkaApps, thedjchi, rushiranpise and Shizuku-Next contributors. Vendored under `libs/shizuku-next`. |
 | [Kvaesitso](https://github.com/MM2-0/Kvaesitso) | GPL-3.0 | Copyright (C) 2021-2026 MM2-0 and the Kvaesitso contributors |
-| [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) | Apache-2.0 | Copyright 2020-2026 JetBrains s.r.o. and Kotlin Programming Language contributors. Used only by the retired `:desktop-linux` JVM module (not in the Android APK). |
 | [QEMU](https://www.qemu.org/) (Windows builds from [qemu.weilnetz.de](https://qemu.weilnetz.de/)) | GPL-2.0 | Copyright the QEMU authors and Stefan Weil. Downloaded by `tools/windows-qemu-android/fetch-toolchain.sh` into gitignored `vendor/qemu`; not shipped in the Android APK. |
 | [scrcpy](https://github.com/Genymobile/scrcpy) | Apache-2.0 | Copyright Genymobile / Romain Vimont. Downloaded into gitignored `vendor/scrcpy` with platform-tools adb. |
 | [BlissOS x86](https://blissos.org/) / [android-x86](https://www.android-x86.org/) | Apache-2.0 / GPL | Guest ISO downloaded into gitignored `images/`; not redistributed by the Telos APK. |
@@ -421,19 +434,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 [AppOpsNext](https://github.com/1zumiii/AppOpsNext), by 1zumiii, GPL-3.0. The complete upstream application source, tests and native daemon are adapted under `libs/appops-next`; the exact source commit and version are recorded in its `UPSTREAM.md`, with the full GPL license retained. The source is embedded in Telos rather than depending on an installed companion. Its Phosphor icon license is retained in `src/main/assets/licenses/phosphor-icons.txt`. Telos-specific changes include host-owned lifecycle/storage, internal per-package navigation, shared Shizuku UserService process transport and inherited Telos typography. The native ARM64 daemon is built from source; other ABIs retain the UserService backend. Integration validation and additional locale coverage are in progress; this notice is not a device-validation claim.
 
-## Desktop cursor themes (optional downloads)
-
-Telos Desktop can optionally download GPL-compatible XCursor packs into the
-portable/vault Freedesktop icons directory (`…/icons/<Theme>/cursors`). Nothing
-from these projects is bundled in the repository or APK; archives are fetched
-only when the user taps Download in Settings → Cursor.
-
-| Project | License | Notes |
-| --- | --- | --- |
-| [BreezeX_Cursor](https://github.com/ful1e5/BreezeX_Cursor) (ful1e5) | GPL-3.0-or-later | Breeze-inspired XCursor themes offered as optional downloads |
-| [Bibata_Cursor](https://github.com/ful1e5/Bibata_Cursor) (ful1e5) | GPL-3.0-or-later | Bibata Modern/Original Classic XCursor themes offered as optional downloads |
-| [KDE Breeze cursors](https://invent.kde.org/plasma/breeze) | LGPL-2.1-or-later (upstream Plasma) | Discovered from distro `/usr/share/icons` when installed; not redistributed by Telos |
-
 ## Camera recognition and searchable PDF
 
 - [Tesseract4Android 4.9.0](https://github.com/adaptech-cz/Tesseract4Android/tree/4.9.0), Copyright Adaptech s.r.o., Robert Pösel, Google Inc., Robert Theis and contributors, Apache-2.0. Used as a pinned Android dependency for local OCR and searchable PDF rendering. The Apache-2.0, Leptonica, libpng and Independent JPEG Group license texts are retained explicitly in `app/app/src/main/assets/licenses/tesseract4android-4.9.0-NOTICES.txt`, independently of META-INF packaging exclusions.
@@ -475,45 +475,6 @@ licenses (Apache-2.0 with LLVM exceptions and legacy notices) are reproduced in 
 NDK consolidated notices; this asset is retained to preserve all runtime attributions.
 
 
-## Amethyst — embedded Aether client
-
-Source: https://github.com/vitorpamplona/amethyst
-Pinned revision: `75bb07fa3adf4ef5d590bb5379d87f01c139a430`.
-Copyright (c) 2023 Vitor Pamplona; individual source headers retain their
-respective years and notices. MIT license, reproduced in full in
-`libs/amethyst/LICENSE`. The source is adapted into an Android library for
-Aether inside the Telos APK (version 1.45.70); no external client APK is required.
-Telos-specific adapters retain their GPL-3.0-or-later headers.
-The native Arti and zxing-cpp source/build instructions and license information
-remain under `libs/amethyst/tools`. The embedded build aligns jsoup to 1.24.1 (MIT) and Jackson to 2.23.0
-(Apache-2.0), matching the launcher dependency catalog. Quartz is pinned to
-JitPack commit `009e4c8dcb23578638f10f66ebc42c04ebaf0c88`; the Android APK
-selects Tink Android 1.17.0 rather than packaging its duplicate JVM artifact.
-The F-Droid source set is selected; proprietary Play-only integrations are not
-shipped. Original native notices and source/build instructions remain included.
-
-
 Documentation site: Vue and `@vue/server-renderer` are aligned at 3.5.45 (MIT)
 to use a single Vue runtime during static rendering. Existing Vue copyright and
 license notices remain in their distributed packages.
-
-The included Amethyst build also applies the launcher's patched transitive
-versions to its own plugin and project classpaths. OpenTelemetry Java API and
-context are aligned at 1.68.0 (Apache-2.0). Existing third-party notices remain preserved.
-
-### Embedded Arti rebuild
-
-Telos rebuilds Amethyst's Arti JNI wrapper against Arti tag `arti-v2.6.0`
-(commit `a71097fdf7b141b56d1eb3709628ee38d232c9d1`) with Rustls 0.23.46.
-Arti retains its upstream MIT/Apache-2.0 licenses and Rustls its upstream
-Apache-2.0/ISC/MIT licenses. The Android ABI binaries and Linux JNI test fixture,
-locked dependency graph and pinned Rust/NDK build inputs are recorded in
-`libs/amethyst/tools/arti-build/TELOS_NATIVE_BUILD.json`.
-
-The security rebuild also selects ctutils 0.4.4, Tokio 1.53.3, rustix 1.1.6,
-rustls-webpki 0.103.17, zstd 0.14.3, zstd-safe 8.2.0 and zstd-sys 2.1.2.
-Their upstream notices remain in the source distributions.
-The Rust interoperability fixtures are development tools and are not Android
-APK components. See the Dependabot guide for maintenance advisories and the
-scoped RSA/SQLite trust-boundary review; this notice does not assert that every
-locked optional dependency is compiled or that all upstream advisories are patched.

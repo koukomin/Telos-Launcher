@@ -49,10 +49,8 @@ data class BackupMetadata(
                         timestamp = json.optLong("timestamp"),
                         format = json.optString("format"),
                         appVersionName = json.optString("versionName"),
-                        groups = json.optJSONArray("groups")
-                            ?.let { array -> (0 until array.length()).mapNotNull { BackupGroup.fromKey(array.optString(it)) }.toSet() }
-                            ?.takeIf { it.isNotEmpty() }
-                            ?: setOf(BackupGroup.Launcher),
+                        groups = BackupGroup.fromStoredKeys(json.optJSONArray("groups")
+                            ?.let { array -> (0 until array.length()).map { array.optString(it) } }),
                     )
                 } catch (e: JSONException) {
                     return@withContext null

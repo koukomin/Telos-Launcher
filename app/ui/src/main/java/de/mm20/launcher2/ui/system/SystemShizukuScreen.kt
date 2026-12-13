@@ -56,6 +56,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.appmanagement.shizuku.TelosAdbPairingService
+import de.mm20.launcher2.appmanagement.ShizukuManager
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuDiagnostics
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuWatchdog
@@ -67,6 +68,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.settings.security.TelosShizukuAppsPanel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import org.koin.compose.koinInject
 
 @Composable
@@ -74,6 +76,7 @@ fun SystemShizukuTab() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ui: UiSettings = koinInject()
+    val shizuku: ShizukuManager = koinInject()
     val host by TelosShizukuHost.status.collectAsStateWithLifecycle()
     val diagnostics by TelosShizukuDiagnostics.report.collectAsStateWithLifecycle()
     val auto by ui.shizukuAutoStart.collectAsStateWithLifecycle(false)
@@ -82,6 +85,7 @@ fun SystemShizukuTab() {
     var shellCmd by remember { mutableStateOf("id") }
     var shellOut by remember { mutableStateOf("") }
     var automaticPairing by rememberSaveable { mutableStateOf(true) }
+    var requestingAccess by remember { mutableStateOf(false) }
 
     // The pairing code is entered through this channel. Do not start an invisible session.
     fun startVisiblePairing(automatic: Boolean) {
@@ -174,6 +178,24 @@ fun SystemShizukuTab() {
                             modifier = Modifier.size(36.dp),
                             tint = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                         )
+                    }
+
+                    ShizukuAuthorizationButton(running, host.authorized, requestingAccess) {
+                        requestingAccess = true
+                        scope.launch {
+                            try {
+                                if (!shizuku.requestPermission()) {
+                                    Toast.makeText(context, I18nR.string.telos_files_shizuku_denied, Toast.LENGTH_LONG).show()
+                                }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                Toast.makeText(context, I18nR.string.telos_files_shizuku_denied, Toast.LENGTH_LONG).show()
+                            } finally {
+                                requestingAccess = false
+                                TelosShizukuHost.refresh(context)
+                            }
+                        }
                     }
 
                     // Unified Start/Stop Primary Control Row
@@ -510,5 +532,19 @@ fun SystemShizukuTab() {
         }
 
         item { Spacer(Modifier.height(24.dp)) }
+    }
+}
+
+@Composable
+internal fun ShizukuAuthorizationButton(
+    running: Boolean,
+    authorized: Boolean,
+    requesting: Boolean,
+    onRequest: () -> Unit,
+) {
+    if (running && !authorized) {
+        FilledTonalButton(onClick = onRequest, enabled = !requesting, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(I18nR.string.telos_system_wifi_grant_shizuku))
+        }
     }
 }

@@ -47,11 +47,15 @@ the video. The paused state expires after 30 minutes. Music and radio also pause
 
 ## Share
 
-Long-press an item to **Share** it: songs (the audio file), albums and artists (a title list), radio stations (see below), videos
-(a copy of the file, with a confirmation above 50 MB, or the link or magnet of a web video). Contacts (vCard), notes (text or a
-Markdown file), files from Telos Files (network and cloud files are downloaded first, with a warning above 50 MB; vault files cannot be
-shared), documents in the viewer, and installed apps (an APK, or an `.apks` archive for split apps) have Share in their long-press or
-overflow menus too. Files from Files, Viewer and Media use the same private share cache and temporary read grants.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:29cb34bc123b405035c62beb67388e9a99482f2e1b980663efbdbfa3961a08c4 -->
+
+Long-press a song in the track list or a local video to select it; tap or drag across more items. The selection bar offers cut, copy, delete and share. Accessible local files can be pasted in Telos Files. Video shares over 50 MB ask for confirmation. Use an item's overflow menu for its other actions.
+
+Albums and artists share a title list, and radio stations share a link (see below). Contacts, notes, Files, Viewer and installed apps also offer sharing. Network files from Files are downloaded first, with a warning above 50 MB; vault files cannot be shared. Files from Files, Viewer and Media use the same private share cache and temporary read grants.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Radio stations:** the shared text has the name, the address and a `telos-radio://add` link. If the receiver has Telos, opening it
 asks "Add station X to Telos Radio?" with the name and address editable. Nothing is played or fetched before the receiver confirms,
@@ -218,7 +222,9 @@ menu opens the information and its visibility switch again.
 
 ## Account and audio implementation limits
 
-YouTube native session cookies are Keystore protected. Cached library data is bounded and scoped to the session; logout clears Telos credentials/library data and YouTube cookies without clearing unrelated Web app sessions. <!-- coderabbit-ai-generated:v1 -->
+YouTube native session cookies are Keystore protected. Cached library data is bounded and scoped to the session; logout clears Telos credentials/library data and YouTube cookies without clearing unrelated Web app sessions.
+
+<!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:5e4a4efd5a6ca38e0e214e406387f16fe981db423d6ba286d1b25d4f9c1b2b44 -->
 

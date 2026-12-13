@@ -54,7 +54,7 @@ internal class VirtualTrashApp(context: Context) : Application {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.delete_24px)
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_trash_fg, 0xFFE53935.toInt())
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 

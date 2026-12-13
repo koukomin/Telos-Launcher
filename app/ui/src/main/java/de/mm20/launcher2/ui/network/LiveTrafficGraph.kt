@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.network
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -36,6 +37,9 @@ fun LiveTrafficGraph(modifier: Modifier = Modifier) {
         if (txHistory.size > maxPoints) txHistory.removeAt(0)
     }
 
+    val downloadColor = MaterialTheme.colorScheme.primary
+    val uploadColor = MaterialTheme.colorScheme.tertiary
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
     Canvas(modifier = modifier.fillMaxWidth()) {
         val width = size.width
         val height = size.height
@@ -48,19 +52,21 @@ fun LiveTrafficGraph(modifier: Modifier = Modifier) {
 
         val stepX = width / (maxPoints - 1).toFloat()
 
+        for (i in 1..3) drawLine(gridColor, Offset(0f, height * i / 4f), Offset(width, height * i / 4f), strokeWidth = 1.dp.toPx())
         fun drawGraph(history: List<Float>, color: Color) {
             if (history.size < 2) return
             val path = Path()
-            path.moveTo(0f, height - (history[0] / maxVal) * height)
+            val startX = width - (history.size - 1) * stepX
+            path.moveTo(startX, height - (history[0] / maxVal) * height)
             for (i in 1 until history.size) {
-                val x = i * stepX
+                val x = startX + i * stepX
                 val y = height - (history[i] / maxVal) * height
                 path.lineTo(x, y)
             }
             drawPath(path, color = color, style = Stroke(width = 4f))
         }
 
-        drawGraph(rxHistory, Color(0xFF00E5FF)) // Download (Cyan)
-        drawGraph(txHistory, Color(0xFFFF3D00)) // Upload (Red)
+        drawGraph(rxHistory, downloadColor)
+        drawGraph(txHistory, uploadColor)
     }
 }

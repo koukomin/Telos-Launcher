@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Activează Telos Keyboard</string>
     <string name="keyboard_enable_summary">Activează Telos Keyboard în setările de introducere Android și alege-l ca metodă de introducere implicită.</string>
     <string name="keyboard_enable_action">Deschide setările de introducere</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Aliment, marcă sau cod de bare</string>
     <string name="sync_preview_title">Previzualizare Sync</string>
     <string name="sync_preview_summary">Listele de foldere și dispozitive sunt exemple. Asocierea și sincronizarea live nu sunt încă disponibile.</string>
-    <string name="aether_compose_title">Compune notă</string>
-    <string name="aether_compose_hint">Scrieți o notă locală. Relay-urile nu sunt încă conectate.</string>
-    <string name="aether_preview_summary">Aether este o previzualizare locală. Difuzarea către relay-uri Nostr nu este încă disponibilă.</string>
-    <string name="aether_broadcast_unavailable">Difuzare indisponibilă</string>
-    <string name="aether_attached_media">Media atașată: %1$s</string>
-    <string name="aether_dm_unavailable_title">Mesaje directe indisponibile</string>
-    <string name="aether_dm_unavailable_summary">DM-urile criptate necesită o sesiune Nostr activă. Această versiune păstrează conversațiile doar local.</string>
     <string name="keepass_db_password">Parolă bază de date</string>
     <string name="keepass_lock">Blochează seiful</string>
     <string name="keepass_open_kdbx">Deschide KDBX</string>

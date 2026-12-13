@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Уключыць Telos Keyboard</string>
     <string name="keyboard_enable_summary">Уключыце Telos Keyboard у наладах уводу Android і абярыце яго метадам уводу па змаўчанні.</string>
     <string name="keyboard_enable_action">Адкрыць налады ўводу</string>
@@ -41,13 +38,6 @@
     <string name="fit_food_search_hint">Ежа, брэнд або штрихкод</string>
     <string name="sync_preview_title">Перадпрагляд Sync</string>
     <string name="sync_preview_summary">Спісы папак і прылад — узоры. Спалучэнне і жывая сінхранізацыя пакуль недаступныя.</string>
-    <string name="aether_compose_title">Стварыць нататку</string>
-    <string name="aether_compose_hint">Напішыце лакальную нататку. Relays яшчэ не падключаныя.</string>
-    <string name="aether_preview_summary">Aether — лакальны перадпрагляд. Трансляцыя на Nostr relays пакуль недаступная.</string>
-    <string name="aether_broadcast_unavailable">Трансляцыя недаступная</string>
-    <string name="aether_attached_media">Далучанае медыя: %1$s</string>
-    <string name="aether_dm_unavailable_title">Прамыя паведамленні недаступныя</string>
-    <string name="aether_dm_unavailable_summary">Шыфраваныя DM патрабуюць актыўнай сесіі Nostr. Гэтая зборка захоўвае гутаркі толькі лакальна.</string>
     <string name="keepass_db_password">Пароль базы даных</string>
     <string name="keepass_lock">Замкнуць сховішча</string>
     <string name="keepass_open_kdbx">Адкрыць KDBX</string>

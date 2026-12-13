@@ -38,10 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.profiles.Profile
-import de.mm20.launcher2.ui.component.TelosCommandHud
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
-import de.mm20.launcher2.ui.component.TelosHudAction
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.VirtualAppWindow
 import de.mm20.launcher2.ui.component.preferences.VirtualAppLockPreference
@@ -65,6 +63,8 @@ fun AppsScreen() {
     val backStack = LocalBackStack.current
     val context = LocalContext.current
     var currentTab by rememberPersistentUiState("apps.tab", 0)
+    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(currentTab) { currentTab = it }
     var menu by remember { mutableStateOf(false) }
     var hudQuery by rememberSaveable { mutableStateOf("") }
     var profileFilter by rememberSaveable { mutableIntStateOf(-1) }
@@ -107,8 +107,8 @@ fun AppsScreen() {
                         )
                     },
                     navigationIcon = {
-                        if (backStack.size > 1) {
-                            IconButton(onClick = { backStack.removeLastOrNull() }) {
+                        if (backStack.isNotEmpty()) {
+                            IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) {
                                 Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
                             }
                         }
@@ -137,46 +137,6 @@ fun AppsScreen() {
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
-                TelosCommandHud(
-                    searchQuery = hudQuery,
-                    onSearchQueryChange = { hudQuery = it },
-                    searchPlaceholder = stringResource(I18nR.string.hf_freeze_search_apps),
-                    status = stringResource(I18nR.string.apps_hud_status).uppercase(),
-                    actions = listOf(
-                        TelosHudAction(
-                            id = "all",
-                            icon = BaseR.drawable.ic_glyph_apps,
-                            label = stringResource(I18nR.string.filter_all),
-                            selected = profileFilter < 0,
-                            accent = TelosCyber.NeonCyan,
-                            onClick = { profileFilter = -1 },
-                        ),
-                        TelosHudAction(
-                            id = "work",
-                            icon = BaseR.drawable.ic_glyph_apps,
-                            label = stringResource(I18nR.string.apps_profile_work),
-                            selected = profileFilter == Profile.Type.Work.ordinal,
-                            accent = TelosCyber.NeonOrange,
-                            onClick = { profileFilter = Profile.Type.Work.ordinal },
-                        ),
-                        TelosHudAction(
-                            id = "private",
-                            icon = BaseR.drawable.ic_glyph_apps,
-                            label = stringResource(I18nR.string.apps_profile_private),
-                            selected = profileFilter == Profile.Type.Private.ordinal,
-                            accent = TelosCyber.NeonMagenta,
-                            onClick = { profileFilter = Profile.Type.Private.ordinal },
-                        ),
-                        TelosHudAction(
-                            id = "clone",
-                            icon = BaseR.drawable.ic_glyph_apps,
-                            label = stringResource(I18nR.string.apps_profile_clone),
-                            selected = profileFilter == Profile.Type.Clone.ordinal,
-                            accent = TelosCyber.NeonGreen,
-                            onClick = { profileFilter = Profile.Type.Clone.ordinal },
-                        ),
-                    ),
-                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -187,49 +147,49 @@ fun AppsScreen() {
                     TelosTechPill(
                         text = stringResource(I18nR.string.hc_apps),
                         isSelected = currentTab == 0,
-                        onClick = { currentTab = 0 },
+                        onClick = { tabHistory.select(0) },
                         accentColor = TelosCyber.NeonGreen,
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.preference_freeze_dashboard),
                         isSelected = currentTab == 1,
-                        onClick = { currentTab = 1 },
+                        onClick = { tabHistory.select(1) },
                         accentColor = TelosCyber.NeonCyan,
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.telos_apps_tab_appops),
                         isSelected = currentTab == 2,
-                        onClick = { currentTab = 2 },
+                        onClick = { tabHistory.select(2) },
                         accentColor = TelosCyber.NeonOrange,
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.net_hub_cat_firewall),
                         isSelected = currentTab == 3,
-                        onClick = { currentTab = 3 },
+                        onClick = { tabHistory.select(3) },
                         accentColor = TelosCyber.NeonMagenta,
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.art_optimizer_title),
                         isSelected = currentTab == 4,
-                        onClick = { currentTab = 4 },
+                        onClick = { tabHistory.select(4) },
                         accentColor = TelosCyber.NeonCyan,
                     )
                     TelosTechPill(
                         text = "Favorite Media",
                         isSelected = currentTab == 5,
-                        onClick = { currentTab = 5 },
+                        onClick = { tabHistory.select(5) },
                         accentColor = TelosCyber.NeonCyan,
                     )
                     TelosTechPill(
                         text = "Virtual Apps",
                         isSelected = currentTab == 6,
-                        onClick = { currentTab = 6 },
+                        onClick = { tabHistory.select(6) },
                         accentColor = TelosCyber.NeonGreen,
                     )
                 }
 
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    if (profileLocked) {
+                    if (currentTab == 0 && profileLocked) {
                         de.mm20.launcher2.ui.component.AuthGate(
                             enabled = true,
                             title = stringResource(I18nR.string.hc_apps),

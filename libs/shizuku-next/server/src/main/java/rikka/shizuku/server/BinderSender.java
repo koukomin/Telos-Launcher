@@ -148,6 +148,12 @@ public class BinderSender {
         ServerLog.mark("sendBinder to uid " + uid + ", pid " + pid);
 
         int userId = uid / 100000;
+        // Check the manager before other packages that could share this UID.
+        if (packages.contains(ShizukuService.MANAGER_APPLICATION_ID)
+                && sShizukuService.isManagerPackage(ShizukuService.MANAGER_APPLICATION_ID, uid)) {
+            ShizukuService.sendBinderToManager(sShizukuService, userId);
+            return;
+        }
         for (String packageName : packages) {
             PackageInfo pi = Android17Compat.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS, userId);
             if (pi == null || pi.requestedPermissions == null)
@@ -164,7 +170,8 @@ public class BinderSender {
                     ShizukuService.sendBinderToManager(sShizukuService, userId);
                     return;
                 }
-            } else if (ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
+            }
+            if (ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
                 ShizukuService.sendBinderToUserApp(sShizukuService, packageName, userId);
                 return;
             }
