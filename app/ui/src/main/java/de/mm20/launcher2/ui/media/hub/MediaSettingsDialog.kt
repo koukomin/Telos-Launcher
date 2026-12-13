@@ -25,7 +25,6 @@ fun MediaSettingsDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    var autoHideBar by remember { mutableStateOf(VideoPrefs.autoHideBottomBar(context)) }
     var tmdbKey by remember { mutableStateOf(VideoPrefs.tmdbKey(context)) }
     var matchFps by remember { mutableStateOf(VideoPrefs.matchFrameRate(context)) }
     var prefSubLang by remember { mutableStateOf(VideoPrefs.preferredSubtitleLanguage(context)) }
@@ -72,32 +71,6 @@ fun MediaSettingsDialog(
                     color = TelosCyber.NeonCyan,
                     fontWeight = FontWeight.Bold
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(I18nR.string.media_settings_auto_hide_bottom_bar),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            stringResource(I18nR.string.media_settings_auto_hide_bottom_bar_summary),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = autoHideBar,
-                        onCheckedChange = {
-                            autoHideBar = it
-                            VideoPrefs.setAutoHideBottomBar(context, it)
-                        }
-                    )
-                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),

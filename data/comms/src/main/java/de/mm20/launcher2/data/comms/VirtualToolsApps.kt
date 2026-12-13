@@ -54,7 +54,7 @@ internal class VirtualClockApp(context: Context) : Application {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.schedule_24px)
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_clock_fg, 0xFF1F1A3A.toInt())
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -101,7 +101,7 @@ internal class VirtualAkouApp(context: Context) : Application {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.ic_app_akou_full)
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_akou_fg, 0xFF8E24AA.toInt())
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -148,7 +148,7 @@ internal class VirtualMagnifierApp(context: Context) : Application {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.search_24px)
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_magnifier_fg, 0xFF3F51B5.toInt())
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -195,7 +195,7 @@ internal class VirtualFlashlightApp(context: Context) : Application {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.light_mode_24px)
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_flashlight_fg, 0xFFFF9F00.toInt())
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -242,7 +242,7 @@ internal class VirtualFitApp(context: Context) : Application {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.tile(context, Domain, de.mm20.launcher2.base.R.drawable.ic_app_fit_full)
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_fit_fg, 0xFF00E676.toInt())
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 
@@ -289,7 +289,7 @@ internal class VirtualWeatherApp(context: Context) : Application {
     }
 
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
-        VirtualAppIcon.disc(context, de.mm20.launcher2.base.R.drawable.ic_app_weather_fg, 0xFF0288D1.toInt())
+        VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_weather_fg, 0xFF0288D1.toInt())
 
     override fun getSerializer(): SearchableSerializer = NullSerializer()
 

@@ -47,6 +47,7 @@ fun NextDnsScreen() {
     var key by remember { mutableStateOf("") }
     var settings by rememberSaveable { mutableStateOf(false) }
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("nextdns.tab", 0)
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var blockedOnly by rememberSaveable { mutableStateOf(false) }
     var editDomain by remember { mutableStateOf<String?>(null) }
@@ -163,7 +164,7 @@ fun NextDnsScreen() {
                             I18nR.string.net_hub_status,
                             I18nR.string.nd_rule_title,
                         ).forEachIndexed { index, label ->
-                            FilterChip(tab == index, onClick = { tab = index }, label = { Text(stringResource(label)) })
+                            FilterChip(tab == index, onClick = { tabHistory.select(index) }, label = { Text(stringResource(label)) })
                         }
                     }
                     if (tab == 3) {

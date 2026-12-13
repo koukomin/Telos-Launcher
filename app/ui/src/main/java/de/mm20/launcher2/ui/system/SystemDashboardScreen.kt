@@ -121,6 +121,8 @@ fun SystemDashboardScreen(initialTab: String = "") {
             }
         )
     }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(currentTab) { currentTab = it }
+    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     androidx.compose.runtime.LaunchedEffect(initialTab) {
         if (initialTab.equals("apps", ignoreCase = true)) {
             backStack.add(de.mm20.launcher2.ui.apps.AppsRoute)
@@ -162,8 +164,8 @@ fun SystemDashboardScreen(initialTab: String = "") {
         }
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (backStack.size > 1) {
-                    IconButton(onClick = { backStack.removeLastOrNull() }) {
+                if (backStack.isNotEmpty()) {
+                    IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) {
                         Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back))
                     }
                 }
@@ -171,7 +173,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                     title = stringResource(I18nR.string.telos_system_label),
                     status = stringResource(I18nR.string.net_hub_status),
                     statusColor = TelosCyber.NeonCyan,
-                    modifier = Modifier.weight(1f).padding(start = if (backStack.size > 1) 0.dp else 8.dp),
+                    modifier = Modifier.weight(1f).padding(start = if (backStack.isNotEmpty()) 0.dp else 8.dp),
                 )
             }
             Row(
@@ -184,37 +186,37 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 TelosTechPill(
                     text = stringResource(I18nR.string.telos_system_label),
                     isSelected = currentTab == 0,
-                    onClick = { currentTab = 0 },
+                    onClick = { tabHistory.select(0) },
                     accentColor = TelosCyber.NeonCyan,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.preference_screen_tweaks),
                     isSelected = currentTab == 1,
-                    onClick = { currentTab = 1 },
+                    onClick = { tabHistory.select(1) },
                     accentColor = TelosCyber.NeonOrange,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.security_hub_tab_title),
                     isSelected = currentTab == 2,
-                    onClick = { currentTab = 2 },
+                    onClick = { tabHistory.select(2) },
                     accentColor = TelosCyber.NeonMagenta,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.telos_shizuku_title),
                     isSelected = currentTab == 3,
-                    onClick = { currentTab = 3 },
+                    onClick = { tabHistory.select(3) },
                     accentColor = TelosCyber.NeonCyan,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.battery_tab),
                     isSelected = currentTab == 4,
-                    onClick = { currentTab = 4 },
+                    onClick = { tabHistory.select(4) },
                     accentColor = TelosCyber.NeonOrange,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.privacy_watchdog_title),
                     isSelected = currentTab == 5,
-                    onClick = { currentTab = 5 },
+                    onClick = { tabHistory.select(5) },
                     accentColor = TelosCyber.NeonGreen,
                 )
             }

@@ -51,6 +51,7 @@ fun FitDashboardScreen(barcode: String = "") {
     }
 
     val selectedTab by viewModel.selectedTab
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { viewModel.selectedTab.value = it }
     val steps by viewModel.steps.collectAsStateWithLifecycle()
     val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
     val sleepHours by viewModel.sleepHours.collectAsStateWithLifecycle()
@@ -114,19 +115,19 @@ fun FitDashboardScreen(barcode: String = "") {
                     TelosTechPill(
                         text = stringResource(I18nR.string.fit_dashboard),
                         isSelected = selectedTab == FitTab.Dashboard,
-                        onClick = { viewModel.selectedTab.value = FitTab.Dashboard },
+                        onClick = { tabHistory.select(FitTab.Dashboard) },
                         accentColor = neonGreen
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.fit_nutrition),
                         isSelected = selectedTab == FitTab.Nutrition,
-                        onClick = { viewModel.selectedTab.value = FitTab.Nutrition },
+                        onClick = { tabHistory.select(FitTab.Nutrition) },
                         accentColor = neonCyan
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.fit_sources_tab),
                         isSelected = selectedTab == FitTab.Sources,
-                        onClick = { viewModel.selectedTab.value = FitTab.Sources },
+                        onClick = { tabHistory.select(FitTab.Sources) },
                         accentColor = neonOrange
                     )
                 }

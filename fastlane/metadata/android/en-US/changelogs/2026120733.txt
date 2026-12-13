@@ -1,0 +1,6 @@
+- Improve Shizuku across users and work profiles.
+- Add work-profile app installation and file selection.
+- Update Camera, Akou, Network, Weather and Media.
+- Fix Messages, authentication, navigation and theme contrast.
+- Make Telos icons adaptive; remove Aether and Amethyst.
+- Restore the BSD-licensed search calculator.

@@ -7,7 +7,23 @@ Tap the large microphone and grant microphone permission. While Akou is listenin
 
 Open Άκου’s settings menu and enable **Listen automatically when opened** to request one sample each time the screen is entered. It is off by default. Grant microphone access once using **Record and recognize**; automatic entry does not repeatedly prompt after a denial. The setting applies on the next entry. Rotation and ordinary redraws do not request a second sample, and leaving still cancels the current work.
 
-A successful match shows cover art, title, artist, album and release year when those fields are available. Existing history entries without art are filled from iTunes Search. Long-press a history card for YouTube Music, share, or delete that song. Clear all history from the three-dot menu. **Find in YouTube Music** (or a tap on the card) searches YouTube Music, warms the first audio stream, then opens the official **YouTube Music** app when it is installed, otherwise Telos YouTube Music, with the query already filled.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:19b4ab52f709dc51cf9fbbeaf46fe90bd57a52e9b25c541c8eee8e8ccfa7a9ff -->
+
+A successful match shows cover art, title, artist, album and release year when available. The history button opens the full list; tap an entry to search for a matching YouTube Music result and play it in Akou. The in-app player identifies the result and provides playback controls. Search results can differ from the recognized recording.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:47b12726b23607a6dd167b2aa4396de44450d10b26f125888d67b1f86c6ce8a0 -->
+
+Use **Find in YouTube Music** to open the resolved track, or the search if no track has resolved, in YouTube Music. Share the track link from Akou.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Long-press a history card for these actions or to delete it; clear all history from the menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Quiet recordings, unsupported microphones, missing connectivity, rate limits and unknown songs produce an error or no match, never a sample song. Recognition needs Internet access; the unofficial third-party endpoint can change or become unavailable. There is no continuous background listening.
 

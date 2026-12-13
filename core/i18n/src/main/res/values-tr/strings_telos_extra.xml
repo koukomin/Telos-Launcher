@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Klavye</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Kasası</string>
     <string name="backup_group_keepass_summary">Kayıtlı şifreler ve kimlik bilgileri</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keepass_db_password">Veritabanı Şifresi</string>
     <string name="keepass_wrong_password">Hatalı şifre veya geçersiz dosya</string>
     <string name="keepass_open_kdbx">KDBX Aç</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">Yiyecek, marka veya barkod</string>
     <string name="sync_preview_title">Sync önizlemesi</string>
     <string name="sync_preview_summary">Klasör ve cihaz listeleri örnek veridir. Eşleme ve canlı senkronizasyon henüz yok.</string>
-    <string name="aether_compose_title">Not yaz</string>
-    <string name="aether_compose_hint">Yerel bir not yazın. Relay\'ler henüz bağlı değil.</string>
-    <string name="aether_preview_summary">Aether yerel bir önizlemedir. Nostr relay yayınları henüz yok.</string>
-    <string name="aether_broadcast_unavailable">Yayın kullanılamıyor</string>
-    <string name="aether_attached_media">Ekli medya: %1$s</string>
-    <string name="aether_dm_unavailable_title">Doğrudan mesajlar kullanılamıyor</string>
-    <string name="aether_dm_unavailable_summary">Şifreli DM\'ler canlı bir Nostr oturumu ister. Bu sürüm sohbetleri yalnızca yerelde tutar.</string>
 <string name="fit_sources_tab">Kaynaklar</string>
 <string name="fit_sources_intro">Fit; adım, nabız, uyku, kilo, kalori ve mesafeyi Health Connect’ten okur. Google Fit, Garmin Connect, Samsung Health ve Huawei Health oraya yazar; uygulamayı açın, Health Connect’i açın ve Fit’e izin verin.</string>
 <string name="fit_source_health_connect">Health Connect</string>

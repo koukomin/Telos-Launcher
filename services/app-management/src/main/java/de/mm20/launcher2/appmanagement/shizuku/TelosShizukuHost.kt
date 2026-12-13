@@ -118,7 +118,7 @@ object TelosShizukuHost {
         val apk = context.applicationInfo.sourceDir
         val temporary = "/data/local/tmp/shizuku_starter"
         val prepare = prepareShizukuStarter(starter, temporary)
-        val launch = "${quoteStarterArgument(temporary)} --apk=${quoteStarterArgument(apk)}"
+        val launch = shizukuStarterLaunch(temporary, apk, preserveExisting = false)
         return "adb shell ${quoteStarterArgument(detachedShizukuStarter(prepare, launch))}"
     }
 
@@ -326,21 +326,30 @@ object TelosShizukuHost {
     }
 
     suspend fun start(context: Context, method: StartMethod = StartMethod.Auto): Result<String> =
+        start(context, method, preserveExisting = false)
+
+    internal suspend fun startAutomatically(context: Context, method: StartMethod = StartMethod.Auto): Result<String> =
+        start(context, method, preserveExisting = true)
+
+    private suspend fun start(context: Context, method: StartMethod, preserveExisting: Boolean): Result<String> =
         withContext(TelosDispatchers.Disk) {
             startMutex.withLock {
-                startLocked(context, method).also {
+                startLocked(context, method, preserveExisting).also {
                     TelosShizukuDiagnostics.record(context, if (it.isSuccess) Event.START_SUCCEEDED else Event.START_FAILED)
                 }
             }
         }
 
-    private suspend fun startLocked(context: Context, method: StartMethod): Result<String> =
+    private suspend fun startLocked(context: Context, method: StartMethod, preserveExisting: Boolean): Result<String> =
         withContext(TelosDispatchers.Disk) {
             val app = context.applicationContext
             init(app)
             val isHealthy = runCatching { Shizuku.pingBinder() && Shizuku.getVersion() > 0 }.getOrDefault(false)
             if (isHealthy) {
                 refresh(app)
+                return@withContext Result.success("running")
+            }
+            if (preserveExisting && reconnect(app)) {
                 return@withContext Result.success("running")
             }
             val starter = ensureStarter(app)
@@ -351,7 +360,7 @@ object TelosShizukuHost {
             val apk = app.applicationInfo.sourceDir
             val tmpStarter = "/data/local/tmp/shizuku_starter"
             val copyCmd = prepareShizukuStarter(starter.absolutePath, tmpStarter)
-            val runCmd = "${quoteStarterArgument(tmpStarter)} --apk=${quoteStarterArgument(apk)}"
+            val runCmd = shizukuStarterLaunch(tmpStarter, apk, preserveExisting)
             val cmd = "$copyCmd && $runCmd"
             val chosen = when (method) {
                 StartMethod.Root -> StartMethod.Root
@@ -433,13 +442,13 @@ object TelosShizukuHost {
             TelosShizukuBinderLease.rebooted(savedElapsed, nowElapsed) -> {
                 TelosShizukuDiagnostics.record(context, Event.WATCHDOG_REBOOT_START)
                 Log.i(TAG, "Device reboot since last Shizuku binder; starting server")
-                start(context, method)
+                startAutomatically(context, method)
             }
             savedElapsed == 0L && savedVersion == 0 -> {
                 if (!reconnect(context)) {
                     TelosShizukuDiagnostics.record(context, Event.WATCHDOG_NO_LEASE_START)
                     Log.i(TAG, "No Shizuku lease or live binder; starting")
-                    start(context, method)
+                    startAutomatically(context, method)
                 }
             }
             else -> {

@@ -1,0 +1,9 @@
+<resources>
+    <string name="work_install_action">Install in work profile</string>
+    <string name="work_install_profile">Install in work profile (%1$d)</string>
+    <string name="work_install_hint">Requires an unlocked work profile and authorized Shizuku or root. An APK cannot replace an app already installed on this device; use Apps to add the existing version instead.</string>
+    <string name="work_install_no_profile">No work profile is available.</string>
+    <string name="work_install_success">Installed in the work profile.</string>
+    <string name="work_install_failed">Could not install in the work profile: %1$s</string>
+    <string name="work_install_existing_error">Unlock the work profile and authorize Shizuku or root. Your administrator may restrict installation.</string>
+</resources>

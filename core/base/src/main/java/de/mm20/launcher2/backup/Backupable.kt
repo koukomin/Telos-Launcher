@@ -23,13 +23,15 @@ enum class BackupGroup(val key: String) {
     VirtualApps("virtual_apps"),
     /** Password manager vault */
     KeePassTL("keepass"),
-    /** Aether Nostr keys and relays */
-    Aether("aether"),
     /** Telos Fit health and fitness records */
     Fit("fit");
 
     companion object {
         fun fromKey(key: String): BackupGroup? = entries.firstOrNull { it.key == key }
+
+        /** Legacy backups without groups contain launcher data; unknown groups do not. */
+        fun fromStoredKeys(keys: List<String>?): Set<BackupGroup> =
+            if (keys.isNullOrEmpty()) setOf(Launcher) else keys.mapNotNull(::fromKey).toSet()
     }
 }
 

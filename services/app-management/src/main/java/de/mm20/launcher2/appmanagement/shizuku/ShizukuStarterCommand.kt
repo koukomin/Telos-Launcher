@@ -5,6 +5,10 @@ internal const val SHIZUKU_STARTER_LAUNCHED = "TELOS_SHIZUKU_STARTER_LAUNCHED"
 internal fun quoteStarterArgument(argument: String): String =
     "'" + argument.replace("'", "'\\''") + "'"
 
+internal fun shizukuStarterLaunch(starter: String, apk: String, preserveExisting: Boolean): String =
+    "${quoteStarterArgument(starter)} --apk=${quoteStarterArgument(apk)}" +
+        if (preserveExisting) " --keep-existing" else ""
+
 internal fun prepareShizukuStarter(source: String, destination: String): String {
     val input = quoteStarterArgument(source)
     val output = quoteStarterArgument(destination)

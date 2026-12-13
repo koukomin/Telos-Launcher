@@ -67,6 +67,9 @@ internal class ShizukuInstallBackend(private val context: android.content.Contex
         }
 
     override suspend fun install(apk: File, packageName: String, allowDowngrade: Boolean): BackendInstallResult =
+        installForUser(apk, packageName, android.os.Process.myUid() / 100000, allowDowngrade, replaceExisting = true)
+
+    suspend fun installForUser(apk: File, packageName: String, userId: Int, allowDowngrade: Boolean, replaceExisting: Boolean): BackendInstallResult =
         withContext(Dispatchers.IO) {
             if (!hasPermission()) {
                 return@withContext BackendInstallResult.Failed("Shizuku is not authorized")
@@ -76,9 +79,10 @@ internal class ShizukuInstallBackend(private val context: android.content.Contex
 
                 installPrivilegedSession(
                     apk = apk,
-                    userId = android.os.Process.myUid() / 100000,
+                    userId = userId,
                     preserveEnabled = true,
                     allowDowngrade = allowDowngrade,
+                    replaceExisting = replaceExisting,
                 ) { command, input ->
                     runInstallCommand(input, de.mm20.launcher2.ktx.ShizukuProcesses.start(command.toTypedArray()))
                 }

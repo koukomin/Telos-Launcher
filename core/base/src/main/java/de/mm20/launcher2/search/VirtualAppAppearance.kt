@@ -21,7 +21,7 @@ object VirtualAppAppearance {
     fun glyph(domain: String): Int? = when (domain) {
         "telos_phone_app" -> R.drawable.ic_app_phone_fg
         "telos_contacts_app" -> R.drawable.ic_app_contacts_fg
-        "telos_games_app" -> R.drawable.sports_esports_24px
+        "telos_games_app" -> R.drawable.ic_app_games_fg
         "telos_messages_app" -> R.drawable.ic_app_messages_fg
         "telos_ermis_app" -> R.drawable.ic_app_ermis_fg
         "telos_radio_app" -> R.drawable.ic_app_radio_fg
@@ -56,7 +56,6 @@ object VirtualAppAppearance {
         "telos_tv_app" -> R.drawable.ic_app_tv_fg
         "telos_keyboard_app" -> R.drawable.ic_app_keyboard_fg
         "telos_keepass_app" -> R.drawable.ic_app_keepass_fg
-        "telos_aether_app" -> R.drawable.ic_app_aether_fg
         "telos_fit_app" -> R.drawable.ic_app_fit_fg
         "telos_stremio_app" -> R.drawable.ic_app_stremio_fg
         else -> TelosAppIcons.forDomain(domain)

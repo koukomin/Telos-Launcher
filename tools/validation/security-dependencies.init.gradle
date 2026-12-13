@@ -6,7 +6,7 @@ import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 gradle.allprojects { target ->
     target.tasks.register('verifyBuildSecurityDependencies') {
         group = 'verification'
-        description = 'Check actual plugin and Android dependency graphs, including standalone Amethyst.'
+        description = 'Check actual plugin and Android dependency graphs, including the launcher.'
         doLast {
             // Advisory minima, not copies of the selected dependency versions.
             def minima = [
@@ -39,9 +39,8 @@ gradle.allprojects { target ->
             target.buildscript.configurations.findAll { it.canBeResolved && it.name == 'classpath' }.each {
                 graphs["${target.path}:buildscript:${it.name}"] = it
             }
-            boolean includedClient = target.rootProject.name == 'TelosAmethyst'
-            boolean ownsRuntime = target.path == (includedClient ? ':amethyst' : ':app:app')
-            def runtimeName = includedClient ? 'fdroidDebugRuntimeClasspath' : 'defaultDebugRuntimeClasspath'
+            boolean ownsRuntime = target.path == ':app:app'
+            def runtimeName = 'defaultDebugRuntimeClasspath'
             if (ownsRuntime) {
                 def runtime = target.configurations.findByName(runtimeName)
                 if (runtime == null || !runtime.canBeResolved) {

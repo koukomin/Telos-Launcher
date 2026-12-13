@@ -121,8 +121,8 @@ public class ShizukuConfigManager extends ConfigManager {
     @Nullable
     private Map<Integer, List<PackageInfo>> installedSnapshot;
 
-    /** Whether user 0 had not unlocked when the packages were listed, so the list is the partial one. */
-    private boolean listedWhileLocked;
+    /** Users whose package lists were partial when sampled. */
+    private final Set<Integer> usersListedWhileLocked = new LinkedHashSet<>();
 
     public ShizukuConfigManager() {
         ServerLog.phase("ShizukuConfigManager: start");
@@ -145,12 +145,17 @@ public class ShizukuConfigManager extends ConfigManager {
         // between would read as unlocked while the list it gave was the direct-boot-only one, and
         // the cleanup would take the grant away from every app that is not direct-boot aware.
         Boolean user0Unlocked = UsersCompat.isUserUnlocked(0);
-        listedWhileLocked = Boolean.FALSE.equals(user0Unlocked);
+        if (Boolean.FALSE.equals(user0Unlocked)) {
+            usersListedWhileLocked.add(0);
+        }
         Map<Integer, Boolean> unlockedAtListing = new LinkedHashMap<>();
         unlockedAtListing.put(0, user0Unlocked);
         for (int userId : UsersCompat.getUserIdsNoThrow()) {
             if (userId != 0) {
                 unlockedAtListing.put(userId, UsersCompat.isUserUnlocked(userId));
+            }
+            if (Boolean.FALSE.equals(unlockedAtListing.get(userId))) {
+                usersListedWhileLocked.add(userId);
             }
             ServerLog.phase("listing packages of user " + userId);
             List<PackageInfo> forUser = InstalledPackagesCompat.getInstalledPackagesNoThrow(PackageManager.GET_PERMISSIONS, userId);
@@ -286,9 +291,9 @@ public class ShizukuConfigManager extends ConfigManager {
         ServerLog.phase("ShizukuConfigManager: done");
     }
 
-    /** Whether the packages were listed before user 0 had unlocked, which makes the list a partial one. */
-    public boolean wasListedWhileLocked() {
-        return listedWhileLocked;
+    /** Users whose lists were taken before unlock; callers may consume the returned copy. */
+    public Set<Integer> usersListedWhileLocked() {
+        return new LinkedHashSet<>(usersListedWhileLocked);
     }
 
     /**

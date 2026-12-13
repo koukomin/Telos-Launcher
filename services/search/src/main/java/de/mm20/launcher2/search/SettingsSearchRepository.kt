@@ -80,7 +80,7 @@ class SettingsSearchRepository(private val context: Context) {
                 subtitle = app.getString(I18nR.string.search_settings_source_telos_app, name),
                 source = SettingsSearchSource.TelosApp,
                 telosRoute = route,
-                iconRes = TelosAppIcons.forDomain(domain) ?: BaseR.drawable.settings_24px,
+                iconRes = VirtualAppAppearance.glyph(domain) ?: BaseR.drawable.settings_24px,
                 keywords = combinedKeywords,
             )
         }
@@ -117,7 +117,6 @@ class SettingsSearchRepository(private val context: Context) {
             telos("settings/gestures", I18nR.string.preference_screen_gestures, BaseR.drawable.gesture_24px, "gestures"),
             telos("settings/backup", I18nR.string.preference_screen_backup, BaseR.drawable.settings_backup_restore_24px, "backup", "restore"),
             telos("settings/integrations", I18nR.string.preference_screen_integrations, BaseR.drawable.apps_24px, "accounts", "plugins"),
-            telos("settings/advanced", I18nR.string.preference_screen_advanced, BaseR.drawable.tune_24px, "advanced", "graphics", "vulkan"),
             telos("settings/about", I18nR.string.preference_screen_about, BaseR.drawable.info_24px, "about", "license"),
             telos("settings/debug", I18nR.string.preference_screen_debug, BaseR.drawable.bug_report_24px, "debug"),
             telos("settings/freeze", I18nR.string.preference_screen_freeze, BaseR.drawable.ac_unit_24px, "freeze"),
@@ -140,7 +139,7 @@ class SettingsSearchRepository(private val context: Context) {
             appSetting(SettingsDeepLinkContract.ROUTE_FILES, "telos_files_app", listOf("files", "storage")),
             appSetting(SettingsDeepLinkContract.ROUTE_NETWORK, "telos_network_app", listOf("vpn", "firewall", "dns", "tailscale")),
             appSetting(SettingsDeepLinkContract.ROUTE_STORE, "telos_store_app", listOf("fdroid", "apk")),
-            appSetting(SettingsDeepLinkContract.ROUTE_SYSTEM, "telos_system_app", listOf("shizuku", "appops")),
+            appSetting(SettingsDeepLinkContract.ROUTE_SYSTEM, "telos_system_app", listOf("shizuku", "appops", "advanced", "graphics", "vulkan")),
             appSetting(SettingsDeepLinkContract.ROUTE_WEATHER, "telos_weather_app"),
             appSetting(SettingsDeepLinkContract.ROUTE_CALCULATOR, "telos_calculator_app"),
             appSetting(SettingsDeepLinkContract.ROUTE_NOTES, "telos_notes_app"),

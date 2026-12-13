@@ -274,7 +274,6 @@ fun SystemAppsTab(
                         color =
                             if (backend == null) TelosCyber.NeonMagenta else TelosCyber.NeonCyan,
                     )
-                    if (onHudQuery == null) {
                     OutlinedTextField(
                         value = query,
                         onValueChange = setQuery,
@@ -289,13 +288,12 @@ fun SystemAppsTab(
                         singleLine = true,
                         shape = MaterialTheme.shapes.extraLarge,
                     )
-                    }
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (profileTypes.size > 1 && onSelectedProfile == null) {
+                        if (profileTypes.size > 1) {
                             TelosTechPill(
                                 text = stringResource(I18nR.string.filter_all),
                                 isSelected = profileFilter < 0,
@@ -525,6 +523,31 @@ fun SystemAppsTab(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        profiles.filter { profile ->
+                            profile.type == Profile.Type.Work && profile.userHandle.hashCode() != app.userId &&
+                                apps.none { it.pkg == app.pkg && it.userId == profile.userHandle.hashCode() }
+                        }.forEach { profile ->
+                            OutlinedButton(
+                                onClick = {
+                                    busyPkg = app.pkg
+                                    scope.launch {
+                                        try {
+                                            val ok = installExistingInWorkProfile(context, profileManager, profile, app.pkg)
+                                            outcome = if (ok) context.getString(I18nR.string.work_install_success)
+                                            else context.getString(I18nR.string.work_install_failed, context.getString(I18nR.string.work_install_existing_error))
+                                            if (selectedPackage == app.rowKey) selectedPackage = null
+                                            revision++
+                                        } finally { busyPkg = null }
+                                    }
+                                },
+                                enabled = busyPkg == null,
+                                modifier = Modifier.sizeIn(minHeight = UiSpacing.TouchTarget),
+                            ) {
+                                Text(if (profiles.count { it.type == Profile.Type.Work } == 1)
+                                    stringResource(I18nR.string.work_install_action)
+                                else stringResource(I18nR.string.work_install_profile, profile.userHandle.hashCode()))
+                            }
+                        }
                         FilledTonalButton(
                             onClick = {
                                 busyPkg = app.pkg

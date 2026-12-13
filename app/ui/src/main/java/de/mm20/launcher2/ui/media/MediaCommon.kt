@@ -77,6 +77,7 @@ fun MediaFrame(
     content: @Composable () -> Unit,
 ) {
     val backStack = LocalBackStack.current
+    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     if (guardKey != null) VirtualAppGuardEffect(guardKey)
     if (askNotifications) RequestNotificationPermission()
     if (LocalInMediaHub.current) {
@@ -94,13 +95,19 @@ fun MediaFrame(
     }
     val blur = rememberVirtualAppBlur()
     val bar = virtualAppElevated()
+    val barContent = de.mm20.launcher2.ui.component.readableTechTextColor(bar, MaterialTheme.colorScheme.onSurface)
     Scaffold(
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         topBar = {
             CenterAlignedTopAppBar(
                 modifier = Modifier.virtualAppGlass(blur, bar),
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    titleContentColor = barContent,
+                    navigationIconContentColor = barContent,
+                    actionIconContentColor = barContent,
+                ),
                 title = {
                     Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
                         TelosCyberHeading { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -108,7 +115,7 @@ fun MediaFrame(
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TelosCyber.NeonCyan,
+                                color = de.mm20.launcher2.ui.component.readableTechTextColor(bar, TelosCyber.NeonCyan),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -116,8 +123,8 @@ fun MediaFrame(
                     }
                 },
                 navigationIcon = {
-                    if (backStack.size > 1) {
-                        IconButton(onClick = { backStack.removeLastOrNull() }) {
+                    if (backStack.isNotEmpty()) {
+                        IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) {
                             Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
                         }
                     }

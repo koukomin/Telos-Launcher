@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Dayakan Telos Keyboard</string>
     <string name="keyboard_enable_summary">Hidupkan Telos Keyboard dalam tetapan input Android dan pilihnya sebagai kaedah input lalai.</string>
     <string name="keyboard_enable_action">Buka tetapan input</string>
@@ -41,13 +38,6 @@
     <string name="fit_food_search_hint">Makanan, jenama atau kod bar</string>
     <string name="sync_preview_title">Pratonton Sync</string>
     <string name="sync_preview_summary">Senarai folder dan peranti ialah sampel. Pemasangan dan segerak langsung belum tersedia.</string>
-    <string name="aether_compose_title">Tulis nota</string>
-    <string name="aether_compose_hint">Tulis nota tempatan. Relay belum disambungkan.</string>
-    <string name="aether_preview_summary">Aether ialah pratonton tempatan. Siaran ke relay Nostr belum tersedia.</string>
-    <string name="aether_broadcast_unavailable">Siaran tidak tersedia</string>
-    <string name="aether_attached_media">Media dilampirkan: %1$s</string>
-    <string name="aether_dm_unavailable_title">Mesej terus tidak tersedia</string>
-    <string name="aether_dm_unavailable_summary">DM disulitkan memerlukan sesi Nostr aktif. Binaan ini mengekalkan perbualan hanya secara tempatan.</string>
     <string name="keepass_db_password">Kata laluan pangkalan data</string>
     <string name="keepass_lock">Kunci peti</string>
     <string name="keepass_open_kdbx">Buka KDBX</string>

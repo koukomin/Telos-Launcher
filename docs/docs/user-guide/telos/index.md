@@ -6,7 +6,7 @@ set of **built-in apps** that run inside the launcher: a phone app, messages, a 
 gallery, music, video and radio players, an app store and an app freezer.
 
 ::: tip Two parts
-- [**The launcher**](./launcher/) is **Telos**: search, home screen, widgets, icons and themes (inherited from Kvaesitso). Aether is a built-in Nostr app, not the launcher name.
+- [**The launcher**](./launcher/) is **Telos**: search, home screen, widgets, icons and themes (inherited from Kvaesitso).
 - **The Telos apps** are added on top. Each one has its own page below.
 :::
 
@@ -63,7 +63,6 @@ gallery, music, video and radio players, an app store and an app freezer.
 <a href="./fit/"><b>🏃 Fit</b><span>Health Connect, nutrition and activity</span></a>
 <a href="./akou/"><b>🎧 Akou</b><span>Music recognition and local history</span></a>
 <a href="./keepasstl"><b>🔑 KeePassTL</b><span>Open KeePass vaults and use matching credentials from the keyboard</span></a>
-<a href="./aether"><b>✦ Aether</b><span>Built-in client for Nostr</span></a>
 <a href="./clock"><b>🕒 Clock</b><span>World clock, alarm, timer and stopwatch</span></a>
 
 </div>
@@ -113,7 +112,6 @@ gallery, music, video and radio players, an app store and an app freezer.
 | Fit | Android Health Connect and nutrition | [Fit](./fit/) |
 | Akou | Music recognition | [Akou](./akou/) |
 | KeePassTL | KeePass vaults | [KeePassTL](./keepasstl) |
-| Aether | Built-in Nostr client | [Aether](./aether) |
 | Clock | World clock, alarms, timer and stopwatch | [Clock](./clock) |
 
 <!-- /coderabbit-ai-generated:v1 -->

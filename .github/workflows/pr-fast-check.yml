@@ -50,4 +50,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compile App UI Module
-        run: ./gradlew :app:ui:compileDefaultDebugKotlin --stacktrace
+        # Reduce peak memory during a cold UI compile.
+        run: >-
+          ./gradlew :app:ui:compileDefaultDebugKotlin --stacktrace --no-daemon
+          --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process

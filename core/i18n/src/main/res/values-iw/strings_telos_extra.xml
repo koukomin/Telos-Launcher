@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">הפעלת Telos Keyboard</string>
     <string name="keyboard_enable_summary">הפעילו את Telos Keyboard בהגדרות הקלט של Android ובחרו בו כשיטת הקלט שמוגדרת כברירת מחדל.</string>
     <string name="keyboard_enable_action">פתיחת הגדרות קלט</string>
@@ -41,13 +38,6 @@
     <string name="fit_food_search_hint">מזון, מותג או ברקוד</string>
     <string name="sync_preview_title">תצוגה מקדימה של Sync</string>
     <string name="sync_preview_summary">רשימות תיקיות ומכשירים הן לדוגמה. צימוד וסנכרון חי עדיין אינם זמינים.</string>
-    <string name="aether_compose_title">כתוב הערה</string>
-    <string name="aether_compose_hint">כתוב הערה מקומית. ממסרים עדיין אינם מחוברים.</string>
-    <string name="aether_preview_summary">Aether הוא תצוגה מקדימה מקומית. שידור לממסרי Nostr עדיין אינו זמין.</string>
-    <string name="aether_broadcast_unavailable">שידור אינו זמין</string>
-    <string name="aether_attached_media">מדיה מצורפת: %1$s</string>
-    <string name="aether_dm_unavailable_title">הודעות ישירות אינן זמינות</string>
-    <string name="aether_dm_unavailable_summary">הודעות מוצפנות דורשות הפעלת Nostr פעילה. גרסה זו שומרת שיחות רק באופן מקומי.</string>
     <string name="keepass_db_password">סיסמת מסד נתונים</string>
     <string name="keepass_lock">נעל כספת</string>
     <string name="keepass_open_kdbx">פתח KDBX</string>

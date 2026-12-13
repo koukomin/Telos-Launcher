@@ -60,6 +60,11 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
 
+internal fun ermisPasswordKeyboardOptions() = androidx.compose.foundation.text.KeyboardOptions(
+    keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+    autoCorrectEnabled = false,
+)
+
 @Serializable
 data object ErmisRoute : NavKey
 
@@ -459,7 +464,7 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
             if (authenticating) LinearProgressIndicator(Modifier.fillMaxWidth())
             OutlinedTextField(email, { email = it; if (it.trim().endsWith("@gmail.com", true) || it.trim().endsWith("@googlemail.com", true)) { imap = "imap.gmail.com"; smtp = "smtp.gmail.com" } }, label = { Text(stringResource(I18nR.string.ermis_email)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(username, { username = it }, label = { Text(stringResource(I18nR.string.ermis_username)) }, supportingText = { Text(stringResource(I18nR.string.ermis_username_help)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            OutlinedTextField(password, { password = it }, label = { Text(stringResource(I18nR.string.ermis_password)) }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(password, { password = it }, label = { Text(stringResource(I18nR.string.ermis_password)) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = ermisPasswordKeyboardOptions(), modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(imap, { imap = it }, label = { Text(stringResource(I18nR.string.ermis_imap_host)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(imapPort, { imapPort = it.filter(Char::isDigit) }, label = { Text(stringResource(I18nR.string.ermis_imap_port)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(smtp, { smtp = it }, label = { Text(stringResource(I18nR.string.ermis_smtp_host)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)

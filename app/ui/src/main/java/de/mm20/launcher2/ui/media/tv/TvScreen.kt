@@ -325,6 +325,11 @@ private fun TvHomeContent(
     // last used view; null = never chosen (Favorites when there is at least one favorite, otherwise Browse)
     var stored by remember { mutableStateOf(readTvView(context)) }
     val showFavorites = stored?.let { it == VIEW_FAVORITES } ?: favorites.isNotEmpty()
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(if (showFavorites) 0 else 1) {
+        val view = if (it == 0) VIEW_FAVORITES else VIEW_BROWSE
+        stored = view
+        saveTvView(context, view)
+    }
     CompositionLocalProvider(LocalTvCardInfo provides info) {
         Column(Modifier.fillMaxSize()) {
             TvSegmentedControl(
@@ -336,9 +341,7 @@ private fun TvHomeContent(
                 icons = listOf(BaseR.drawable.star_24px_filled, BaseR.drawable.travel_explore_24px),
                 reduceAnimations = reduceAnimations,
                 onSelect = {
-                    val v = if (it == 0) VIEW_FAVORITES else VIEW_BROWSE
-                    stored = v
-                    saveTvView(context, v)
+                    tabHistory.select(it)
                 },
                 modifier = Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -347,8 +350,7 @@ private fun TvHomeContent(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (showFavorites) {
                     TvFavoritesBody(vm, reduceAnimations, onEdit, onDelete) {
-                        stored = VIEW_BROWSE
-                        saveTvView(context, VIEW_BROWSE)
+                        tabHistory.select(1)
                     }
                 } else {
                     TvHomeBody(vm, reduceAnimations, onEdit, onDelete, onShowCountries)

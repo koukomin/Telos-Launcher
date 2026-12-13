@@ -40,9 +40,11 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import kotlin.collections.ArraysKt;
@@ -193,8 +195,8 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     }
 
     /**
-     * When the user had not unlocked at start-up, hands the binder to the clients again once they
-     * do.
+     * When a user had not unlocked at start-up, hands the binder to that user's manager and
+     * clients again once they do.
      *
      * Before the unlock the package manager lists only direct-boot aware apps, and the provider of
      * an app that is not direct-boot aware cannot be started for a locked user, so the pass above
@@ -209,28 +211,31 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private void scheduleBinderSweepAfterUnlock() {
         // Asked of what the listing saw, not of now: the unlock may have come while the passes above
         // were running, with the partial list in them.
-        if (!configManager.wasListedWhileLocked()) {
+        final Set<Integer> pendingUsers = configManager.usersListedWhileLocked();
+        if (pendingUsers.isEmpty()) {
             return;
         }
-        ServerLog.mark("user 0 had not unlocked at start-up: the clients get the binder again when it does");
+        ServerLog.mark("users locked at start-up will receive the binder after unlock: " + pendingUsers);
         final long giveUpAt = SystemClock.uptimeMillis() + UNLOCK_SWEEP_GIVE_UP_MS;
         mainHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (Boolean.FALSE.equals(UsersCompat.isUserUnlocked(0))) {
+                for (Iterator<Integer> it = pendingUsers.iterator(); it.hasNext();) {
+                    int userId = it.next();
+                    if (Boolean.TRUE.equals(UsersCompat.isUserUnlocked(userId))) {
+                        ServerLog.phase("user " + userId + " unlocked: handing out the binder");
+                        sendBinderToManager(ShizukuService.this, userId);
+                        sendBinderToClient(ShizukuService.this, userId, null);
+                        it.remove();
+                    }
+                }
+                if (!pendingUsers.isEmpty()) {
                     if (SystemClock.uptimeMillis() < giveUpAt) {
                         mainHandler.postDelayed(this, UNLOCK_SWEEP_INTERVAL_MS);
                     } else {
-                        ServerLog.mark("user 0 has not unlocked; no longer waiting to hand out binders");
+                        ServerLog.mark("users still locked; no longer waiting to hand out binders: " + pendingUsers);
                     }
-                    return;
                 }
-                ServerLog.phase("user 0 unlocked: handing the binder to the clients again");
-                // Not the snapshot: it was taken while locked, which is the reason for this pass.
-                for (int userId : UsersCompat.getUserIdsNoThrow()) {
-                    sendBinderToClient(ShizukuService.this, userId, null);
-                }
-                ServerLog.phase("handed the binder to the clients again");
             }
         }, UNLOCK_SWEEP_INTERVAL_MS);
     }
@@ -261,6 +266,10 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     @Override
     public boolean checkCallerManagerPermission(String func, int callingUid, int callingPid) {
         return UserHandleCompat.getAppId(callingUid) == managerAppId;
+    }
+
+    boolean isManagerPackage(String packageName, int uid) {
+        return ManagerIdentity.matches(MANAGER_APPLICATION_ID, managerAppId, packageName, uid);
     }
 
     private int checkCallingPermission() {
@@ -327,7 +336,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             throw new SecurityException("Request package " + requestPackageName + "does not belong to uid " + callingUid);
         }
 
-        isManager = MANAGER_APPLICATION_ID.equals(requestPackageName);
+        isManager = isManagerPackage(requestPackageName, callingUid);
 
         // The existing client is taken, not just looked for: asking whether one is there and
         // adding one only when there is not left clientRecord null for a client that was already
@@ -343,6 +352,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 LOGGER.w("Add client failed");
                 return;
             }
+        }
+
+        // The manager already has manager privileges for this app ID. Its client record must
+        // agree even when this profile was locked or installed after the initial config scan.
+        if (isManager) {
+            clientRecord.allowed = true;
         }
 
         LOGGER.d("attachApplication: %s %d %d", requestPackageName, callingUid, callingPid);
@@ -365,6 +380,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             reply.putBoolean(BIND_APPLICATION_PERMISSION_GRANTED, Objects.requireNonNull(clientRecord).allowed);
             reply.putBoolean(BIND_APPLICATION_SHOULD_SHOW_REQUEST_PERMISSION_RATIONALE, false);
         } else {
+            reply.putBoolean(BIND_APPLICATION_PERMISSION_GRANTED, true);
             // Granted to itself so a fresh install can switch wireless debugging on without
             // anyone at a computer. The compat layer says whether the platform was reached at
             // all: a signature it could not match is not the same thing as a platform that

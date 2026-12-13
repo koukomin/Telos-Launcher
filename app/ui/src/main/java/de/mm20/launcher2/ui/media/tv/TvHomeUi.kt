@@ -39,6 +39,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -139,50 +142,38 @@ fun TvSegmentedControl(
         animationSpec = if (reduceAnimations) tween(0) else spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium),
         label = "tvSeg",
     )
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .height(44.dp)
+    val indicator = MaterialTheme.colorScheme.primaryContainer
+    Row(
+        modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 48.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .drawWithContent {
+                val segment = size.width / labels.size.coerceAtLeast(1)
+                val inset = 4.dp.toPx()
+                val indicatorHeight = (size.height - 2 * inset).coerceAtLeast(0f)
+                drawRoundRect(
+                    color = indicator,
+                    topLeft = androidx.compose.ui.geometry.Offset(segment * fraction + inset, inset),
+                    size = androidx.compose.ui.geometry.Size((segment - 2 * inset).coerceAtLeast(0f), indicatorHeight),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(indicatorHeight / 2),
+                )
+                drawContent()
+            },
     ) {
-        val segment = maxWidth / labels.size
-        Box(
-            Modifier
-                .offset(x = segment * fraction)
-                .width(segment)
-                .fillMaxHeight()
-                .padding(4.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-        )
-        Row(Modifier.fillMaxSize()) {
-            labels.forEachIndexed { i, label ->
-                val active = i == selected
-                Row(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .clickable(role = Role.Tab) { onSelect(i) },
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        painterResource(icons[i]), null,
-                        tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
+        labels.forEachIndexed { i, label ->
+            val active = i == selected
+            Row(
+                Modifier.weight(1f).fillMaxHeight().clip(CircleShape)
+                    .clickable(role = Role.Tab) { onSelect(i) }.padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(icons[i]), null,
+                    tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp))
+                Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+                    color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp))
             }
         }
     }

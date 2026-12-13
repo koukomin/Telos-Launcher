@@ -16,15 +16,23 @@ assert application is not None
 aliases = {item.get(android + 'name').removeprefix('.settings.TelosApp_'): item
            for item in application.findall('activity-alias')
            if item.get(android + 'name', '').startswith('.settings.TelosApp_')}
-assert identities == aliases.keys(), (identities - aliases.keys(), aliases.keys() - identities)
-for identity, alias in aliases.items():
+legacy_identities = {'aether'}
+assert legacy_identities <= aliases.keys() and not (legacy_identities & identities)
+active_aliases = {key: value for key, value in aliases.items() if key not in legacy_identities}
+assert identities == active_aliases.keys(), (identities - active_aliases.keys(), active_aliases.keys() - identities)
+legacy = aliases['aether']
+assert legacy.get(android + 'targetActivity') == '.settings.TelosAppActivity'
+assert legacy.get(android + 'exported') == 'false'
+assert legacy.get(android + 'label') == '@string/settings'
+assert legacy.get(android + 'icon') == '@drawable/ic_app_system_full'
+for identity, alias in active_aliases.items():
     assert alias.get(android + 'targetActivity') == '.settings.TelosAppActivity', identity
     assert alias.get(android + 'exported') == 'false', identity
     assert alias.get(android + 'label', '').startswith('@string/'), identity
     assert alias.get(android + 'label') not in {'@string/settings', '@string/app_name'}, identity
     icon = alias.get(android + 'icon', '').removeprefix('@drawable/')
     assert icon and any(root.glob(f'*/**/src/main/res/drawable/{icon}.xml')), identity
-print(f'Static Recents metadata verified for {len(aliases)} virtual-app task identities.')
+print(f'Static Recents metadata verified for {len(active_aliases)} virtual-app task identities and one legacy alias.')
 
 ui = root / 'app/ui/src/main/java/de/mm20/launcher2/ui'
 embedded = (ui / 'launcher/scaffold/components/TelosAppPageComponent.kt').read_text()

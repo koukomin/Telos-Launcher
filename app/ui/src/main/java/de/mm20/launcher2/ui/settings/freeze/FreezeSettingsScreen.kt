@@ -61,7 +61,8 @@ fun FreezeSettingsScreen() {
     val rootVm: FreezeSettingsScreenVM = viewModel()
     LaunchedEffect(Unit) { rootVm.enterFreezeManagement() }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
-    val tabs: @Composable () -> Unit = { FreezeManagementTabs(tab) { tab = it } }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabs: @Composable () -> Unit = { FreezeManagementTabs(tab) { tabHistory.select(it) } }
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     holder.SaveableStateProvider(tab) {
         when (tab) {

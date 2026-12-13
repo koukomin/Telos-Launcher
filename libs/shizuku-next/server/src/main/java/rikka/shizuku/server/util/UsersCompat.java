@@ -141,15 +141,7 @@ public final class UsersCompat {
             // with an access error, which the catch below would report as "cannot tell". The
             // interface the proxy implements is public, so the method is looked up there when
             // the platform has it, and the proxy class remains the fallback.
-            Class<?> owner = um.getClass();
-            try {
-                Class<?> iface = Class.forName("android.os.IUserManager");
-                if (iface.isInstance(um)) {
-                    owner = iface;
-                }
-            } catch (Throwable ignored) {
-                // No such interface on this platform: nothing to prefer over the proxy class.
-            }
+            Class<?> owner = methodOwner(um);
             Method method = owner.getMethod("isUserUnlocked", int.class);
             Object result = method.invoke(um, userId);
             return result instanceof Boolean ? (Boolean) result : null;
@@ -163,12 +155,21 @@ public final class UsersCompat {
     @NonNull
     private static List<Method> overloads(@NonNull Object target, @NonNull String name) {
         List<Method> found = new ArrayList<>();
-        for (Method method : target.getClass().getMethods()) {
+        for (Method method : methodOwner(target).getMethods()) {
             if (name.equals(method.getName())) {
                 found.add(method);
             }
         }
         return found;
+    }
+
+    // INVARIANT: Android's Binder proxy class is private; invoke its public interface's methods.
+    private static Class<?> methodOwner(@NonNull Object target) {
+        try {
+            return UserManagerMethodOwner.resolve(target, Class.forName("android.os.IUserManager"));
+        } catch (Throwable ignored) {
+            return target.getClass();
+        }
     }
 
     /**

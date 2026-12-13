@@ -122,6 +122,14 @@ fun TelosKeyboardView(
                     )
                 }
             }
+            if (state.privateMode) {
+                Text(
+                    text = stringResource(I18nR.string.keyboard_incognito_title),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                )
+            }
             credentialStrip()
 
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -204,7 +212,7 @@ fun TelosKeyboardView(
 
                 // Floating Key Preview Bubble (Magnifier)
                 val previewText = state.activeKeyPreview
-                if (previewText != null) {
+                if (previewText != null && !state.privateMode) {
                     KeyPreviewBubble(text = previewText)
                 }
             }
@@ -928,7 +936,7 @@ fun KeyboardKey(
             .combinedClickable(
                 onLongClick = if (alternateLetters.isNotEmpty()) ({ showAlternates = true }) else onSecondaryAction,
                 onClick = {
-                    state.activeKeyPreview = displayText
+                    state.activeKeyPreview = keyPreviewFor(state.privateMode, displayText)
                     onClick()
                 },
             ),
@@ -1343,3 +1351,5 @@ fun ClipboardPanel(
         }
     }
 }
+
+internal fun keyPreviewFor(privateMode: Boolean, text: String): String? = if (privateMode) null else text

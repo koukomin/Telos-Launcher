@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Įjungti Telos Keyboard</string>
     <string name="keyboard_enable_summary">Įjunkite Telos Keyboard „Android“ įvesties nustatymuose ir pasirinkite jį kaip numatytąjį įvesties metodą.</string>
     <string name="keyboard_enable_action">Atidaryti įvesties nustatymus</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Maistas, prekės ženklas arba brūkšninis kodas</string>
     <string name="sync_preview_title">Sync peržiūra</string>
     <string name="sync_preview_summary">Aplankų ir įrenginių sąrašai yra pavyzdžiai. Susiejimas ir tiesioginė sinchronizacija dar nepasiekiami.</string>
-    <string name="aether_compose_title">Rašyti užrašą</string>
-    <string name="aether_compose_hint">Parašykite vietinį užrašą. Relay dar neprijungti.</string>
-    <string name="aether_preview_summary">Aether yra vietinė peržiūra. Transliavimas į Nostr relay dar nepasiekiamas.</string>
-    <string name="aether_broadcast_unavailable">Transliavimas nepasiekiamas</string>
-    <string name="aether_attached_media">Pridėta medija: %1$s</string>
-    <string name="aether_dm_unavailable_title">Tiesioginiai pranešimai nepasiekiami</string>
-    <string name="aether_dm_unavailable_summary">Šifruotiems DM reikia aktyvios Nostr sesijos. Ši versija pokalbius saugo tik vietoje.</string>
     <string name="keepass_db_password">Duomenų bazės slaptažodis</string>
     <string name="keepass_lock">Užrakinti saugyklą</string>
     <string name="keepass_open_kdbx">Atidaryti KDBX</string>

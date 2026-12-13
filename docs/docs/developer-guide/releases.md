@@ -100,7 +100,7 @@ Upstream references: [setup-java](https://github.com/actions/setup-java),
 
 <!-- coderabbit-ai-generated-section:v1:1ea45a81d0ec24db3982c97ad3fc4ba03ab4f5b581a7d2d45c8f81b28bb20224 -->
 
-`build-release.yml` is the stable Android publisher. It assembles release notes with `tools/release-notes.sh` and uploads the release artifacts together. Earlier desktop and VM bundles are historical assets.
+`build-release.yml` is the stable Android publisher. It assembles release notes with `tools/release-notes.sh` and uploads the release artifacts together.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -111,7 +111,7 @@ checks that the remote tag still names the built commit and that current main
 
 ### Selective CI Reruns for Agents & Developers
 
-When AI agents or developers need to retry flaky emulator jobs or transient runner failures on an active PR:
+When AI agents or developers need to retry transient runner failures on an active PR:
 - Do **NOT** push dummy or empty commits when code hasn't changed. Creating a new commit cancels all passing checks (`✓`) and restarts the entire 28-workflow suite from scratch.
 - Use `gh run rerun <run_id> --failed` to rerun **ONLY** the failed jobs in a workflow run.
 - For path-filtered workflows (e.g. `validate-contact-db.yml`), dispatch the workflow directly via `gh workflow run <workflow_file> --ref <branch>` if concurrency canceled an earlier run.
@@ -155,12 +155,6 @@ failed with the exact `SQLiteException: unknown error (code 0 SQLITE_OK)` at the
 mmap statement in `AppDatabase.onOpen`; after the cursor fix,
 `DatabaseStartupTest.productionDatabaseOpensAndReopensWithoutLosingData` passed.
 The CI startup instrumentation matrix also covers API 26 and API 35.
-
-The 1.45.71 Windows VM preflight
-([run 44407609261](https://github.com/koukomin/Telos-Launcher/actions/runs/44407609261))
-published the actual self-contained win-x64 launcher and downloaded/extracted
-QEMU and scrcpy on Windows. All four packaged executables passed their version
-checks. This verifies compilation and toolchain assembly, not an Android guest boot.
 
 
 The tag-time changelog check reads the committed English and Greek Fastlane

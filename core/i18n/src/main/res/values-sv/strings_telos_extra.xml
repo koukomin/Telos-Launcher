@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Aktivera Telos Keyboard</string>
     <string name="keyboard_enable_summary">Aktivera Telos Keyboard i Androids inmatningsinställningar och välj det som standardinmatningsmetod.</string>
     <string name="keyboard_enable_action">Öppna inmatningsinställningar</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Mat, märke eller streckkod</string>
     <string name="sync_preview_title">Sync-förhandsvisning</string>
     <string name="sync_preview_summary">Mapp- och enhetslistor är exempel. Parkoppling och livesynk är ännu inte tillgängliga.</string>
-    <string name="aether_compose_title">Skriv anteckning</string>
-    <string name="aether_compose_hint">Skriv en lokal anteckning. Relays är ännu inte anslutna.</string>
-    <string name="aether_preview_summary">Aether är en lokal förhandsvisning. Sändning till Nostr-relays är ännu inte tillgänglig.</string>
-    <string name="aether_broadcast_unavailable">Sändning otillgänglig</string>
-    <string name="aether_attached_media">Bifogat medium: %1$s</string>
-    <string name="aether_dm_unavailable_title">Direktmeddelanden otillgängliga</string>
-    <string name="aether_dm_unavailable_summary">Krypterade DM kräver en aktiv Nostr-session. Denna version behåller konversationer endast lokalt.</string>
     <string name="keepass_db_password">Databaslösenord</string>
     <string name="keepass_lock">Lås valv</string>
     <string name="keepass_open_kdbx">Öppna KDBX</string>

@@ -54,17 +54,8 @@
 
     <uses-permission android:name="android.permission.REORDER_TASKS" />
 
-    <permission-group
-        android:name="moe.shizuku.manager.permission-group.API"
-        android:label="Shizuku"
-        android:protectionLevel="normal" />
-    <permission
-        android:name="moe.shizuku.manager.permission.API_V23"
-        android:label="Shizuku API"
-        android:permissionGroup="moe.shizuku.manager.permission-group.API"
-        android:protectionLevel="normal" />
-
-    <uses-permission android:name="moe.shizuku.manager.permission.MANAGER" />
+    <!-- The standalone manager owns these permission definitions. The embedded server
+         identifies Telos by package and app ID and keeps client grants in its config. -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <uses-permission android:name="dev.rikka.shizuku.permission.API_V23" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -183,17 +174,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- One Health Connect rationale per APK (FitHealthRationaleActivity in :app:ui).
-             Replace Amethyst's duplicate system filters; keep the class for in-app workouts. -->
-        <activity
-            android:name="com.vitorpamplona.amethyst.ui.screen.loggedIn.workouts.health.HealthConnectRationaleActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.Amethyst"
-            tools:node="replace" />
-        <activity-alias
-            android:name="com.vitorpamplona.amethyst.ViewPermissionUsageActivity"
-            tools:node="remove" />
     </application>
 
 </manifest>

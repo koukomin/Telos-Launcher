@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Luba Telos Keyboard</string>
     <string name="keyboard_enable_summary">Lülitage Telos Keyboard Androidi sisestusseadetes sisse ja valige see vaikimisi sisestusmeetodiks.</string>
     <string name="keyboard_enable_action">Ava sisestusseaded</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Toit, bränd või triipkood</string>
     <string name="sync_preview_title">Synci eelvaade</string>
     <string name="sync_preview_summary">Kausta- ja seadmenimekirjad on näidised. Sidumine ja reaalajas sünkroon pole veel saadaval.</string>
-    <string name="aether_compose_title">Koosta märge</string>
-    <string name="aether_compose_hint">Kirjuta kohalik märge. Relayd pole veel ühendatud.</string>
-    <string name="aether_preview_summary">Aether on kohalik eelvaade. Nostr-relaydesse edastamine pole veel saadaval.</string>
-    <string name="aether_broadcast_unavailable">Edastus pole saadaval</string>
-    <string name="aether_attached_media">Manustatud meedia: %1$s</string>
-    <string name="aether_dm_unavailable_title">Otse sõnumid pole saadaval</string>
-    <string name="aether_dm_unavailable_summary">Krüptitud DM-id vajavad aktiivset Nostr-seanssi. See versioon hoiab vestlusi ainult kohalikult.</string>
     <string name="keepass_db_password">Andmebaasi parool</string>
     <string name="keepass_lock">Lukusta hoidla</string>
     <string name="keepass_open_kdbx">Ava KDBX</string>

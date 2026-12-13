@@ -9,30 +9,17 @@ See [Adaptive UI contract](./adaptive-ui) for the in-repo scope, component contr
 criteria and test matrix. Shared Material theme tokens remain the palette/type/shape source;
 no new production library or replacement design framework is introduced.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:385556a2c57315c5aee08049f8e8e2879de806d81e5292d9e7b09c484be86b2f -->
+
 ## Execution evidence
 
-### Embedded Aether (2026-11-19)
+### Shizuku authorization action (2026-12-13)
 
-Runtime revision `1303431d3`, including main through `a48e12f0a`, PR #131 and
-the rebuilt native security dependencies, passed all four jobs in
-[run 44477312223](https://github.com/koukomin/Telos-Launcher/actions/runs/44477312223):
-ARM64 debug/R8 release builds, resolved plugin/runtime security checks,
-shell/communications/app-management/freeze units, the library suite (1,526 tests,
-zero failures/errors, nine upstream skips), seven emoji archive JVM tests,
-seven storage/JNI/notification/Keystore Android cases, and the real-Telos
-multi-account UI/process-restart scenario plus three Island intent cases.
-Earlier revisions encountered a stock Pixel Launcher ANR and an ordering issue
-between HOME/configuration dispatch and process death. The driver now waits for
-those transitions; the final native candidate passed on its first device attempt.
-The seven captures identify that runtime revision; later release-metadata/docs
-changes do not change application code or native binaries.
+The System → Shizuku screen offers the existing localized access action when a running server has not authorized Telos. An Android Compose test covers stopped, unauthorized, pending and authorized states. Device execution, cross-profile permission prompts, the layout and font-size matrix, and visual review remain unverified in the sandbox; compilation alone does not establish those results.
 
-[Reviewed captures](./aether-amethyst#reviewed-captures) show the Aether login
-without the erroneous internal-task URI toast, normal/2.0-font settings, landscape
-layout and the two-account selector with the first account active after process
-restart. Sheets are opaque and text stays readable. The shared wallpaper/glass
-wrapper is included in this tested revision. No full wallpaper/theme/locale matrix,
-live publishing, external-signer or physical Android 17 certification is claimed.
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Άκου automatic entry and Android YouTube link handlers
 

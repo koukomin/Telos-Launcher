@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Aktiver Telos Keyboard</string>
     <string name="keyboard_enable_summary">Slå på Telos Keyboard i Androids inndata-innstillinger og velg det som standard inndatametode.</string>
     <string name="keyboard_enable_action">Åpne inndata-innstillinger</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Mat, merke eller strekkode</string>
     <string name="sync_preview_title">Sync-forhåndsvisning</string>
     <string name="sync_preview_summary">Mappe- og enhetslister er eksempler. Paring og livesynk er ikke tilgjengelig ennå.</string>
-    <string name="aether_compose_title">Skriv notat</string>
-    <string name="aether_compose_hint">Skriv et lokalt notat. Relays er ikke tilkoblet ennå.</string>
-    <string name="aether_preview_summary">Aether er en lokal forhåndsvisning. Sending til Nostr-relays er ikke tilgjengelig ennå.</string>
-    <string name="aether_broadcast_unavailable">Sending utilgjengelig</string>
-    <string name="aether_attached_media">Vedlagt medium: %1$s</string>
-    <string name="aether_dm_unavailable_title">Direktemeldinger utilgjengelige</string>
-    <string name="aether_dm_unavailable_summary">Krypterte DM-er trenger en aktiv Nostr-økt. Denne versjonen holder samtaler bare lokalt.</string>
     <string name="keepass_db_password">Databasepassord</string>
     <string name="keepass_lock">Lås hvelv</string>
     <string name="keepass_open_kdbx">Åpne KDBX</string>

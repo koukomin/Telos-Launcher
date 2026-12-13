@@ -356,6 +356,7 @@ class TelosKeyboardService :
         TelosKeyboardBuffer.clear()
         clearClipboardPreview()
         TelosKeyboardState.privateEditor = false
+        TelosKeyboardState.activeKeyPreview = null
         val info = attribute ?: return
         TelosKeyboardState.imeAction = info.imeOptions and EditorInfo.IME_MASK_ACTION
         TelosKeyboardState.keyboardMode =
@@ -501,6 +502,7 @@ class TelosKeyboardService :
         lastSuggestion = null
         TelosKeyboardState.isIncognitoMode = !TelosKeyboardState.isIncognitoMode
         if (TelosKeyboardState.privateMode) {
+            TelosKeyboardState.activeKeyPreview = null
             stopVoiceTyping()
             TelosKeyboardBuffer.clear()
             clearClipboardPreview()

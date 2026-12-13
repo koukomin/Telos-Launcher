@@ -294,14 +294,14 @@ fun AppDetailsScreen(itemId: String) {
                         Text(
                             "[SAFETY_SCAN: VERIFIED]",
                             style = MaterialTheme.typography.labelMedium,
-                            color = androidx.compose.ui.graphics.Color(0xFF00F2FE),
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
                             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                         )
                         Text(
                             "[ABI: ARM64-V8A]",
                             style = MaterialTheme.typography.labelMedium,
-                            color = androidx.compose.ui.graphics.Color(0xFFFF007F),
+                            color = MaterialTheme.colorScheme.secondary,
                             fontWeight = FontWeight.Bold,
                             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                         )
@@ -333,7 +333,7 @@ fun AppDetailsScreen(itemId: String) {
                                     ) {
                                         AppIcon(rec.packageName, rec.name, 40, source = rec.source)
                                         Text(rec.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("[+ ADD & INSTALL]", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFF00F2FE), fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                                        Text("[+ ADD & INSTALL]", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
                                     }
                                 }
                             }

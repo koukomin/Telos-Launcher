@@ -54,7 +54,15 @@ Recordings are named `Recording_<date>_<time>` and listed newest first with thei
 Recordings stay in the app's own storage (`files/VoiceRecordings`), nothing is uploaded. Other apps cannot read them
 unless you share a recording. Recordings of Telos Voice Recorder are not encrypted at rest, the call recordings of
 Telos Phone are (AES-256-GCM, Android Keystore). Sharing stages readable copies in the app cache and grants
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ea0091d044e6929d8fec59750349edc1468ac3dd42a642ab86ffffb64348d8e3 -->
+
 receiving apps temporary read access; call recordings are decrypted only for this sharing operation.
+
+Long-press a recording, then tap or drag across more recordings to select them. The selection bar offers share and delete. Voice memos can also be cut or copied for pasting in Telos Files. Call recordings stay out of the file clipboard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Limitations
 

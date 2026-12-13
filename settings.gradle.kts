@@ -6,16 +6,8 @@ pluginManagement {
     }
 }
 
-val telosAmethystRepository = providers.gradleProperty("telosAmethystRepository").orNull
-
 dependencyResolutionManagement {
     repositories {
-        telosAmethystRepository?.let { repository ->
-            exclusiveContent {
-                forRepository { maven(repository) }
-                filter { includeGroup("com.telos.amethyst") }
-            }
-        }
         maven("https://raw.githubusercontent.com/guardianproject/gpmaven/master") {
             content { includeGroup("info.guardianproject") }
         }
@@ -27,7 +19,6 @@ dependencyResolutionManagement {
                 includeGroup("com.github.davotoula")
                 includeGroup("com.github.lincollincol")
                 includeGroup("com.github.rikkahub.jlatexmath-android")
-                includeGroupByRegex("com\\.github\\.vitorpamplona(\\..*)?")
             }
         }
         google()
@@ -174,11 +165,3 @@ include(":ui-kmp")
 // JVM `:desktop-linux` is retired. Do not include it.
 include(":services:keepasstl")
 include(":libs:kotpass")
-
-// The full Aether client is compiled from source into the Telos APK.
-if (telosAmethystRepository == null) includeBuild("libs/amethyst") {
-    name = "amethyst"
-    dependencySubstitution {
-        substitute(module("com.telos.amethyst:amethyst")).using(project(":amethyst"))
-    }
-}

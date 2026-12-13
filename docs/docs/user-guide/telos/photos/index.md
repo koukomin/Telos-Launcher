@@ -3,7 +3,17 @@
 ![Telos Viewer](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-08-viewer.webp)
 
 
-**Telos Viewer** is one app with two tabs: **Photos** (the photo gallery: photos, albums, EXIF, editor) and **Documents** (a library with category chips (All, Documents, PDF, Spreadsheets, Presentations, E-books, Other), search, sort by date, name or size, a **Recent** shelf (up to 50 files you opened from it), **Open file…** and a long-press menu (Share, Open with, Info). Both tabs support sharing selected files together. Shared files are copied to Telos' private share cache and handed off with temporary read access. The tab you used last is remembered. Telos Photos used to be a separate app: there is no separate icon anymore, and a Photos icon that was on the home screen or in the dock opens the Viewer. To list the documents on the phone it needs the same **All files access** as Telos Files; without it, Recent and **Open file…** still work, and "Open with" from other apps always works. The sections below describe both tabs.
+**Telos Viewer** is one app with two tabs: **Photos** (the photo gallery: photos, albums, EXIF, editor) and **Documents** (a library with category chips (All, Documents, PDF, Spreadsheets, Presentations, E-books, Other), search, sort by date, name or size, a **Recent** shelf (up to 50 files you opened from it), **Open file…**
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:47ba2759669bde058982dd4d5acd8b788c901d6c0e4c8b837746ed72b52417ce -->
+
+and a menu (Share, Open with, Info). Long-press an item, then tap or drag across others to select files in either tab. The selection bar offers cut, copy, delete and share; accessible local files can be pasted in Telos Files.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Shared files are copied to Telos' private share cache and handed off with temporary read access. The tab you used last is remembered. Telos Photos used to be a separate app: there is no separate icon anymore, and a Photos icon that was on the home screen or in the dock opens the Viewer. To list the documents on the phone it needs the same **All files access** as Telos Files; without it, Recent and **Open file…** still work, and "Open with" from other apps always works. The sections below describe both tabs.
 
 A photo gallery, a metadata (EXIF) tool, a simple photo editor and a document viewer in one app.
 

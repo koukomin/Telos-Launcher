@@ -42,7 +42,7 @@ import java.io.File
 internal data class FilesTab(val id: Long, val browser: FilesViewModel, val store: ViewModelStore)
 
 internal class FilesWorkspaceViewModel(application: Application) : AndroidViewModel(application) {
-    private val clipboard = FilesClipboard()
+    private val clipboard = SharedFilesClipboard.clipboard
     var tabs by mutableStateOf<List<FilesTab>>(emptyList())
         private set
     var left by mutableStateOf(0L)

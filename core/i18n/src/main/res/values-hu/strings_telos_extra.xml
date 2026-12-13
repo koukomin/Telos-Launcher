@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Telos Keyboard engedélyezése</string>
     <string name="keyboard_enable_summary">Kapcsolja be a Telos Keyboardot az Android beviteli beállításaiban, és válassza alapértelmezett beviteli módszernek.</string>
     <string name="keyboard_enable_action">Beviteli beállítások megnyitása</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Étel, márka vagy vonalkód</string>
     <string name="sync_preview_title">Sync előnézet</string>
     <string name="sync_preview_summary">A mappa- és eszközlisták minták. A párosítás és az élő szinkron még nem érhető el.</string>
-    <string name="aether_compose_title">Jegyzet írása</string>
-    <string name="aether_compose_hint">Írjon helyi jegyzetet. A relayek még nincsenek csatlakoztatva.</string>
-    <string name="aether_preview_summary">Az Aether helyi előnézet. A Nostr relayekre küldés még nem érhető el.</string>
-    <string name="aether_broadcast_unavailable">Közvetítés nem érhető el</string>
-    <string name="aether_attached_media">Csatolt média: %1$s</string>
-    <string name="aether_dm_unavailable_title">Közvetlen üzenetek nem érhetők el</string>
-    <string name="aether_dm_unavailable_summary">A titkosított DM-ekhez élő Nostr munkamenet kell. Ez a build csak helyben tartja a beszélgetéseket.</string>
     <string name="keepass_db_password">Adatbázis jelszó</string>
     <string name="keepass_lock">Trezor zárolása</string>
     <string name="keepass_open_kdbx">KDBX megnyitása</string>

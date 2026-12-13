@@ -12,11 +12,8 @@
     <string name="keyboard_key_height_title">Key height</string>
     <string name="keyboard_key_font_title">Key text size</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keepass_db_password">Database Password</string>
     <string name="keepass_wrong_password">Wrong password or invalid file</string>
     <string name="keepass_open_kdbx">Open KDBX</string>
@@ -50,13 +47,6 @@
     <string name="fit_food_search_hint">Food, brand, or barcode</string>
     <string name="sync_preview_title">Sync preview</string>
     <string name="sync_preview_summary">Folder and device lists are sample data. Pairing and live sync are not available yet.</string>
-    <string name="aether_compose_title">Compose note</string>
-    <string name="aether_compose_hint">Write a local note. Relays are not connected yet.</string>
-    <string name="aether_preview_summary">Aether is a local preview. Broadcasting to Nostr relays is not available yet.</string>
-    <string name="aether_broadcast_unavailable">Broadcast unavailable</string>
-    <string name="aether_attached_media">Attached media: %1$s</string>
-    <string name="aether_dm_unavailable_title">Direct messages unavailable</string>
-    <string name="aether_dm_unavailable_summary">Encrypted DMs need a live Nostr session. This build keeps conversations local-only.</string>
     <string name="telos_apps_tab_appops">AppOps</string>
     <string name="telos_apps_firewall_managed">Per-app rules use Telos Network. Turn the VPN and global firewall on in Network.</string>
     <string name="apps_copy_policies_result">Copied freeze %1$d, AppOps %2$d, ART %3$d to other profiles</string>

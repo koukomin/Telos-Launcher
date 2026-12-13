@@ -13,16 +13,15 @@ class VirtualAppTaskTest {
             contract.ROUTE_NOTES, contract.ROUTE_CONTACTS, contract.ROUTE_GAMES, contract.ROUTE_ERMIS, contract.ROUTE_CALENDAR, contract.ROUTE_DOWNLOADS,
             "settings/clock", "settings/akou", "settings/magnifier", "settings/flashlight",
             contract.ROUTE_WEATHER, contract.ROUTE_SYNC, contract.ROUTE_BACKUP,
-            contract.ROUTE_KEYBOARD, contract.ROUTE_KEEPASS, contract.ROUTE_AETHER, contract.ROUTE_FIT)
+            contract.ROUTE_KEYBOARD, contract.ROUTE_KEEPASS, contract.ROUTE_FIT)
         val ids = routes.map { contract.virtualAppTaskId(it) }
         assertFalse(ids.contains(null))
         assertEquals(routes.size, ids.toSet().size)
     }
 
-    @Test fun keyboardKeepassAetherAndFitHaveStableAliases() {
+    @Test fun keyboardKeepassAndFitHaveStableAliases() {
         assertEquals("keyboard", contract.virtualAppTaskId(contract.ROUTE_KEYBOARD))
         assertEquals("keepass", contract.virtualAppTaskId(contract.ROUTE_KEEPASS))
-        assertEquals("aether", contract.virtualAppTaskId(contract.ROUTE_AETHER))
         assertEquals("fit", contract.virtualAppTaskId(contract.ROUTE_FIT))
         assertEquals(
             "de.mm20.launcher2.ui.settings.TelosApp_keyboard",

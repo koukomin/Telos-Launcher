@@ -28,7 +28,39 @@ Telos ships the Shizuku-Next server classes and native starter (`libshizuku.so`)
 
 <!-- coderabbit-ai-generated-section:v1:846da8437fa3083e9c1b92c067115e6674e2492e9b1683abbc17612616ceb45f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a6c916b87f0398b97dcc4682fb27badb81d43c374dc54f1480a85a3b1e160d17 -->
+
 Settings live on **Telos System → Shizuku**.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2d18d96bf7547380a74fd2906991136414691dea62a8c22d417e6293c9b97655 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a720d67ee44389067f7a300c3aeee52f9c18bfdbe0556a1dff82e556c3214f54 -->
+
+To use either the built-in server or the standalone Shizuku app in another profile, start the chosen server in the primary user, install Telos in the target profile, and unlock or turn on that profile. Open **Telos System → Shizuku** there. If the service is running but Telos lacks access, use **Grant Shizuku permission to Telos** and approve the request. A work-profile request can appear in the primary user; a separate Android user may need the standalone manager installed in that user for approval. Android or device-management policies can block delivery. After updating the built-in server, restart it if the older server has not reloaded. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7b043c0ecfd0ac3b8c99e9a04afe97d018993d84b7b06acf0a9cc07b137b5da -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e2cb7200da595bc37aa237e05e28e653d105b6d4ed1958f3ab3cc79cb2946756 -->
+
+Telos keeps its current live connection, so stop that server before switching to the other one. When returning to the launcher, Telos asks a running server to reconnect even if autostart is off. Automatic starts preserve an existing server during user switches; if Android or the device stops it, reconnect or start it again with the required privileges.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Launcher updates
 

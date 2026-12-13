@@ -17,7 +17,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -34,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +75,8 @@ import androidx.navigation3.runtime.NavKey
 import androidx.compose.runtime.saveable.rememberSaveable
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchEmptyState
+import de.mm20.launcher2.ui.component.FileSelectionBar
+import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
@@ -154,7 +157,10 @@ fun ScreenRecorderScreen() {
     val state by ScreenRecorderState.state.collectAsState()
     var reload by remember { mutableStateOf(0) }
     var deleting by remember { mutableStateOf<ScreenRecording?>(null) }
+    var deletingSelected by remember { mutableStateOf(false) }
     var selectedForShare by remember { mutableStateOf<Set<Uri>>(emptySet()) }
+    val trash: de.mm20.launcher2.comms.files.TelosTrash = org.koin.compose.koinInject()
+    val listState = rememberLazyListState()
     val selecting = selectedForShare.isNotEmpty()
     BackHandler(enabled = selecting) { selectedForShare = emptySet() }
     val recordings by produceState(emptyList<ScreenRecording>(), reload, state.status) {
@@ -190,13 +196,28 @@ fun ScreenRecorderScreen() {
             }
         }
     }
+    fun stageSelected(cut: Boolean) {
+        val snapshot = selectedForShare.toList()
+        scope.launch {
+            val ok = de.mm20.launcher2.ui.files.SharedFilesClipboard.stage(snapshot, cut, trash)
+            if (ok) selectedForShare = selectedForShare - snapshot.toSet()
+            Toast.makeText(context, if (ok) {
+                if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint
+            } else I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
     LaunchedEffect(state.error) {
         if (state.error) ScreenRecorderState.set(ScreenRecState())
     }
 
     de.mm20.launcher2.ui.component.VirtualAppWindow {
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(
+            modifier = Modifier.weight(1f).dragSelectList(listState, shownRecordings.map { it.uri.toString() }) { keys ->
+                selectedForShare = selectedForShare + keys.map(Uri::parse)
+            },
+            state = listState,
+        ) {
             item(key = "controls") {
             var showFontDialog by remember { mutableStateOf(false) }
             if (showFontDialog) {
@@ -321,31 +342,27 @@ fun ScreenRecorderScreen() {
             }
         }
         if (selecting) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(I18nR.string.au_viewer_items, selectedForShare.size),
-                    modifier = Modifier.weight(1f).padding(start = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                IconButton(onClick = ::shareSelected) {
-                    Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.hc_share))
-                }
-                IconButton(onClick = { selectedForShare = emptySet() }) {
-                    Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.hc_cancel))
-                }
-            }
+            FileSelectionBar(
+                count = selectedForShare.size,
+                onCut = { stageSelected(true) },
+                onCopy = { stageSelected(false) },
+                onDelete = { deletingSelected = true },
+                onShare = ::shareSelected,
+                onClose = { selectedForShare = emptySet() },
+            )
         }
     }
 
     deleting?.let { rec ->
         de.mm20.launcher2.ui.trash.UriDeleteDialog(rec.uri,
             onDeleted = { reload++ }, onDismiss = { deleting = null })
+    }
+    if (deletingSelected && selectedForShare.isNotEmpty()) {
+        de.mm20.launcher2.ui.trash.UriDeleteDialog(
+            selectedForShare.toList(),
+            onDeleted = { selectedForShare = emptySet(); reload++ },
+            onDismiss = { deletingSelected = false },
+        )
     }
     }
 
@@ -367,8 +384,7 @@ private fun RecordingRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .combinedClickable(
-                onClick = {
+            .clickable {
                     if (selecting) {
                         onToggleSelected()
                     } else {
@@ -378,9 +394,8 @@ private fun RecordingRow(
                             )
                         }.onFailure { Toast.makeText(context, I18nR.string.screenrec_cannot_open, Toast.LENGTH_SHORT).show() }
                     }
-                },
-                onLongClick = onToggleSelected,
-            )
+            }
+            .semantics { this.onLongClick(action = { onToggleSelected(); true }) }
             .semantics { selectedSemantics = selected }
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .padding(horizontal = 20.dp, vertical = 12.dp),

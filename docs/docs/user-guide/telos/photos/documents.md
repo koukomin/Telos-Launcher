@@ -53,9 +53,13 @@ Encrypted Office files are not supported.
 | Content | A progress circle while loading, then the document, or a message |
 | Message line | "Saved", "Could not save", shown at the bottom for about 2.5 seconds |
 
-In the Documents library, long-press files to select them. The selection toolbar can share all
-selected documents together; Telos copies them into its private share cache and grants the
-receiving app temporary read access.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6db730f95ba40426935e95ed55c9633cfebcf87e5110c1774526df454a5a84a4 -->
+
+In the Documents library, long-press a file, then tap or drag across others to select them. The selection bar offers cut, copy, delete and share. Cut and copy can be pasted in Telos Files when the selected files are accessible there. Sharing uses temporary read access.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Messages you can see
 

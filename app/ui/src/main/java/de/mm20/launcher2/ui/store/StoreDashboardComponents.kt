@@ -64,12 +64,15 @@ internal fun StoreItemRow(
     var menu by remember { mutableStateOf(false) }
     val cyan = Color(0xFF00F2FE)
     val pink = Color(0xFFFF007F)
-    val darkCard = Color(0xFF0D0E15)
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val readableCyan = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, cyan)
+    val readablePink = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, pink)
 
     Box {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = darkCard.copy(alpha = 0.85f),
+        color = cardColor,
+        contentColor = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurface),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             .border(
                 1.dp,
@@ -90,7 +93,7 @@ internal fun StoreItemRow(
                             Text(
                                 "[UPDATE]",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = pink,
+                                color = readablePink,
                                 fontWeight = FontWeight.Black,
                                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                             )
@@ -100,7 +103,7 @@ internal fun StoreItemRow(
                         item.versionLine(row.updateAvailable),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        color = if (row.updateAvailable) pink else cyan
+                        color = if (row.updateAvailable) readablePink else readableCyan
                     )
 
                     val installerPkg: String? = remember(item.packageName) {
@@ -138,7 +141,7 @@ internal fun StoreItemRow(
                             text = storeLabel,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (installerPkg == "com.android.vending") Color(0xFF34A853) else cyan
+                            color = if (installerPkg == "com.android.vending") de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, Color(0xFF34A853)) else readableCyan
                         )
                     }
 
@@ -148,7 +151,7 @@ internal fun StoreItemRow(
                         if (row.options.pinned) stringResource(I18nR.string.au_store_pinned) else null).joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium,
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        color = Color.White.copy(alpha = 0.7f))
+                        color = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurfaceVariant))
                 }
             }
             StoreTransferProgress(item.id)

@@ -60,4 +60,21 @@ class PrivilegedInstallSessionTest {
             assertEquals(2, calls)
         } finally { file.delete() }
     }
+
+    @Test fun workProfileInstallNeverRequestsReplacementEvenInFallback() = runBlocking {
+        val file = apk()
+        val calls = mutableListOf<List<String>>()
+        try {
+            installPrivilegedSession(file, 10, replaceExisting = false) { args, _ ->
+                calls += args
+                InstallCommandResult(1, "Failure")
+            }
+            assertEquals(listOf("install-create", "install"), calls.map { it[1] })
+            calls.forEach { args ->
+                assertTrue(args.contains("-R"))
+                assertFalse(args.contains("-r"))
+                assertEquals("10", args[args.indexOf("--user") + 1])
+            }
+        } finally { file.delete() }
+    }
 }

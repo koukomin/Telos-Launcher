@@ -52,23 +52,34 @@ fun AuthGate(
     }
     val activity = LocalActivity.current as? FragmentActivity
     val lockVm: SettingsLockVM = viewModel()
-    val useCustom by lockVm.useCustomLock.collectAsStateWithLifecycle(false)
-    val hashed by lockVm.customLockHashed.collectAsStateWithLifecycle(null)
-    val custom = useCustom == true && !hashed.isNullOrBlank()
+    var custom by remember { mutableStateOf<Boolean?>(null) }
+    var authenticating by remember { mutableStateOf(false) }
     var showPin by remember { mutableStateOf(false) }
     var pinWrong by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val promptTitle = title
 
     fun promptSystem() {
+        if (authenticating) return
+        authenticating = true
         scope.launch {
-            val ok = activity != null && AuthManager().authenticateNative(activity, promptTitle)
-            if (ok) onUnlocked() else onCancelled()
+            try {
+                val ok = try { activity != null && AuthManager().authenticateNative(activity, promptTitle) }
+                    catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                    catch (_: Exception) { false }
+                if (ok) onUnlocked() else onCancelled()
+            } finally {
+                authenticating = false
+            }
         }
     }
 
-    LaunchedEffect(custom) {
-        if (custom) showPin = true else promptSystem()
+    LaunchedEffect(lockVm) {
+        val configured = try { lockVm.customLockConfigured() }
+            catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) { onCancelled(); return@LaunchedEffect }
+        custom = configured
+        if (configured) showPin = true else promptSystem()
     }
 
     if (showPin) {
@@ -112,7 +123,7 @@ fun AuthGate(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 16.dp),
         )
-        Button(onClick = { if (custom) showPin = true else promptSystem() }, modifier = Modifier.padding(top = 16.dp)) {
+        Button(onClick = { if (custom == true) showPin = true else promptSystem() }, enabled = custom != null && !authenticating, modifier = Modifier.padding(top = 16.dp)) {
             Text(stringResource(I18nR.string.auth_gate_unlock))
         }
     }

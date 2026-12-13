@@ -24,6 +24,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -42,6 +44,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -55,6 +60,9 @@ import de.mm20.launcher2.comms.media.video.ResumeStore
 import de.mm20.launcher2.comms.media.video.VideoItem
 import de.mm20.launcher2.comms.search.GreekText
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.dragSelectList
+import de.mm20.launcher2.ui.component.dragSelectGrid
+import de.mm20.launcher2.ui.component.FileSelectionBar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,6 +81,12 @@ internal val libraryVersion = androidx.compose.runtime.mutableIntStateOf(0)
 internal class VideoActions(val onDelete: (VideoItem) -> Unit, val onShare: (VideoItem) -> Unit)
 
 internal val LocalVideoActions = androidx.compose.runtime.staticCompositionLocalOf<VideoActions?> { null }
+
+internal class VideoSelection {
+    var keys by mutableStateOf<Set<String>>(emptySet())
+    fun toggle(key: String) { keys = if (key in keys) keys - key else keys + key }
+}
+internal val LocalVideoSelection = androidx.compose.runtime.staticCompositionLocalOf<VideoSelection?> { null }
 
 internal data class VideoGroup(
     val title: String,
@@ -132,10 +146,14 @@ fun VideoScreen() {
     }
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("video.tab", 0)
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var group by remember { mutableStateOf<VideoGroup?>(null) }
     BackHandler(enabled = group != null) { group = null }
+    val selection = remember { VideoSelection() }
+    BackHandler(enabled = selection.keys.isNotEmpty()) { selection.keys = emptySet() }
+    LaunchedEffect(items) { selection.keys = selection.keys.intersect(items.map { it.uri.toString() }.toSet()) }
 
     val filtered = remember(items, query) {
         de.mm20.launcher2.comms.search.TelosSearch.filter(items, query) { listOf(it.title, it.fileName, it.folder) }
@@ -243,6 +261,48 @@ fun VideoScreen() {
             },
         )
     }
+    val selectedVideos = items.filter { it.uri.toString() in selection.keys }
+    val trash: de.mm20.launcher2.comms.files.TelosTrash = org.koin.compose.koinInject()
+    var deleteSelection by remember { mutableStateOf(false) }
+    var shareSelection by remember { mutableStateOf<List<VideoItem>?>(null) }
+    fun stageSelection(cut: Boolean) {
+        val snapshot = selectedVideos.map { it.uri }
+        shareScope.launch {
+            val ok = de.mm20.launcher2.ui.files.SharedFilesClipboard.stage(snapshot, cut, trash)
+            if (ok) selection.keys = selection.keys - snapshot.map { it.toString() }.toSet()
+            toast(context, context.getString(if (ok) {
+                if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint
+            } else I18nR.string.file_selection_unavailable))
+        }
+    }
+    fun shareVideos(videos: List<VideoItem>) {
+        if (videos.any { it.uri.scheme?.lowercase() !in listOf("content", "file") }) {
+            toast(context, context.getString(I18nR.string.au10_video_share_remote_private))
+            return
+        }
+        shareScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                de.mm20.launcher2.ui.common.share.ShareActions.shareUris(context, videos.map { it.uri }, "video/*")
+            }
+            if (!ok) toast(context, context.getString(I18nR.string.au10_video_share_failed))
+        }
+    }
+    if (deleteSelection && selectedVideos.isNotEmpty()) {
+        de.mm20.launcher2.ui.trash.UriDeleteDialog(selectedVideos.map { it.uri },
+            onDeleted = {
+                selectedVideos.forEach { ResumeStore.markUnwatched(context, it.uri) }
+                selection.keys = emptySet(); viewModel.load(context)
+            }, onDismiss = { deleteSelection = false })
+    }
+    shareSelection?.let { videos ->
+        AlertDialog(
+            onDismissRequest = { shareSelection = null },
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.au10_video_share_large_title)) } },
+            text = { Text(stringResource(I18nR.string.au10_video_share_large_message, de.mm20.launcher2.ui.files.formatSize(videos.sumOf { it.sizeBytes.coerceAtLeast(0) }))) },
+            confirmButton = { TextButton(onClick = { shareSelection = null; shareVideos(videos) }) { Text(stringResource(I18nR.string.au10_video_share_large_confirm)) } },
+            dismissButton = { TextButton(onClick = { shareSelection = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        )
+    }
     confirmShare?.let { video ->
         AlertDialog(
             onDismissRequest = { confirmShare = null },
@@ -317,8 +377,10 @@ fun VideoScreen() {
     }) {
     if (showOpen) OpenSourceDialog { showOpen = false }
     if (showServices) VideoServicesDialog { showServices = false; servicesVersion++; viewModel.load(context) }
-    androidx.compose.runtime.CompositionLocalProvider(LocalVideoActions provides videoActions) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalVideoActions provides videoActions, LocalVideoSelection provides selection) {
     Column(Modifier.fillMaxSize()) {
+    Box(Modifier.weight(1f)) {
+    Column(Modifier.fillMaxSize()) content@{
         if (!hasPermission) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(32.dp),
@@ -341,7 +403,7 @@ fun VideoScreen() {
                     }) { Text(stringResource(I18nR.string.au_video_open_settings)) }
                 }
             }
-            return@Column
+            return@content
         }
 
         val current = group
@@ -356,13 +418,15 @@ fun VideoScreen() {
             val shown = remember(current, present) { current.items.filter { it.id in present } }
             LaunchedEffect(shown.isEmpty()) { if (shown.isEmpty()) group = null }
             val meta = metas[metaKey(current)]
-            DetailPage(current, shown, meta, traktConnected, onBack = { group = null }) { index -> openPlayer(context, shown, index) }
-            return@Column
+            if (shown.isNotEmpty()) {
+                DetailPage(current, shown, meta, traktConnected, onBack = { group = null }) { index -> openPlayer(context, shown, index) }
+            }
+            return@content
         }
 
         CyberTechVideoTabStrip(
             selectedTab = tab,
-            onTabSelected = { tab = it },
+            onTabSelected = { tabHistory.select(it) },
         )
         when {
             loading -> VideoSkeleton()
@@ -371,9 +435,13 @@ fun VideoScreen() {
             tab == 0 && query.isBlank() -> TintedHeader(null, Modifier.fillMaxSize()) {
                 VideoHome(items, continueWatching, movies, series, others, folders, metas, showContinue = true) { group = it }
             }
-            tab == 0 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
+            tab == 0 -> {
+                val listState = rememberLazyListState()
+                LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), state = listState,
+                    modifier = Modifier.fillMaxSize().dragSelectList(listState, filtered.map { it.uri.toString() }) { selection.keys = selection.keys + it }) {
                 items(filtered, key = { it.uri.toString() }) { video ->
                     VideoRow(video) { openPlayer(context, filtered, filtered.indexOf(video)) }
+                }
                 }
             }
             tab == 1 -> PosterGrid(movies, metas, stringResource(I18nR.string.au_video_no_movies)) { group = it }
@@ -385,7 +453,19 @@ fun VideoScreen() {
         }
     }
     }
+    if (selection.keys.isNotEmpty()) {
+        FileSelectionBar(
+            count = selection.keys.size, onCut = { stageSelection(true) }, onCopy = { stageSelection(false) },
+            onDelete = { deleteSelection = true }, onShare = {
+                if (selectedVideos.size == 1) videoActions.onShare(selectedVideos.first())
+                else if (selectedVideos.sumOf { it.sizeBytes.coerceAtLeast(0) } > 50L * 1024 * 1024) shareSelection = selectedVideos
+                else shareVideos(selectedVideos)
+            }, onClose = { selection.keys = emptySet() },
+        )
     }
+    }
+    }
+}
 }
 
 @Composable
@@ -485,8 +565,14 @@ private fun DetailPage(
     var overflow by remember { mutableStateOf(false) }
     val title = meta?.title?.ifBlank { null } ?: group.title
     val shape = RoundedCornerShape(20.dp)
+    val indices = shown.indices.filter { !group.series || seasons.size <= 1 || parsed[it].season == season }
+    val selection = LocalVideoSelection.current
+    val listState = rememberLazyListState()
 
-    LazyColumn(contentPadding = PaddingValues(bottom = 32.dp), modifier = Modifier.fillMaxSize()) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 32.dp), state = listState,
+        modifier = Modifier.fillMaxSize().dragSelectList(listState, indices.map { shown[it].uri.toString() }) { keys ->
+            selection?.let { it.keys = it.keys + keys }
+        }) {
         item(key = "header") {
             Box(Modifier.fillMaxWidth().height(320.dp)) {
                 val blurMod = if (Build.VERSION.SDK_INT >= 31) Modifier.blur(18.dp) else Modifier
@@ -578,7 +664,6 @@ private fun DetailPage(
                 PillTabs(seasons.map { stringResource(I18nR.string.au7_vidfolders_season, it) }, seasonIndex.coerceIn(0, seasons.size - 1), { seasonIndex = it })
             }
         }
-        val indices = shown.indices.filter { !group.series || seasons.size <= 1 || parsed[it].season == season }
         items(indices, key = { shown[it].uri.toString() }) { index ->
             VideoRow(shown[index], number = if (group.series) parsed[index].episode else null) { onPlay(index) }
         }
@@ -634,27 +719,38 @@ internal fun VideoList(list: List<VideoItem>, onPlay: (Int) -> Unit) {
         VideoEmptyState(BaseR.drawable.movie_24px, stringResource(I18nR.string.au10_video_nothing_here), "")
         return
     }
+    val selection = LocalVideoSelection.current
+    val gridState = rememberLazyGridState()
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+        state = gridState,
         columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(320.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
         contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxSize()) {
+        horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxSize()
+            .dragSelectGrid(gridState, list.map { it.uri.toString() }) { keys -> selection?.let { it.keys = it.keys + keys } }) {
         items(list.size, key = { list[it].uri.toString() }) { index -> VideoRow(list[index], tile = true) { onPlay(index) } }
     }
 }
 
-/** A rounded card row: 16:9 thumbnail with progress, title, duration; long press opens the menu */
+/** A rounded card row with selection and an overflow menu. */
 @Composable
 internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = false, onClick: () -> Unit) {
     val context = LocalContext.current
     val progress = remember(video.uri, libraryVersion.intValue) { ResumeStore.progress(context, video.uri) }
     var menu by remember { mutableStateOf(false) }
+    val selection = LocalVideoSelection.current
+    val selected = video.uri.toString() in selection?.keys.orEmpty()
+    val foreground = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+    val secondary = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    fun tap() { if (selection?.keys?.isNotEmpty() == true) selection.toggle(video.uri.toString()) else onClick() }
+    fun longPress() { if (selection == null) menu = true else selection.toggle(video.uri.toString()) }
     val seen = remember(video.uri, libraryVersion.intValue) { ResumeStore.isWatched(context, video.uri) }
     val watched = seen || remember(video.uri, traktVersion.intValue) {
         de.mm20.launcher2.comms.media.video.trakt.Trakt.isWatched(context, EpisodeParser.parse(video.fileName, video.locationHint))
     }
     if (tile) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow).pressScale(onClick) { menu = true }) {
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable { tap() }.semantics { this.onLongClick(action = { longPress(); true }); selectedSemantics = selected }) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 VideoThumb(video, Modifier.fillMaxSize())
                 if (progress > 0.02f) LinearProgressIndicator(progress = { progress.coerceAtMost(1f) },
@@ -663,12 +759,12 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
             }
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(video.title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(video.title, style = MaterialTheme.typography.titleMedium, color = foreground, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     Text(formatDuration(video.durationMs) + " · " + video.folder,
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        style = MaterialTheme.typography.bodySmall, color = secondary)
                 }
                 IconButton(onClick = { menu = true }) {
-                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.au10_music_more))
+                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.au10_music_more), tint = foreground)
                 }
             }
             VideoMenu(video, menu, seen) { menu = false }
@@ -677,8 +773,8 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
     }
     Row(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .pressScale(onClick) { menu = true }
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable { tap() }.semantics { this.onLongClick(action = { longPress(); true }); selectedSemantics = selected }
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -693,17 +789,20 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
             }
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(video.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(video.title, style = MaterialTheme.typography.titleMedium, color = foreground, maxLines = 2, overflow = TextOverflow.Ellipsis)
             VideoMenu(video, menu, seen) { menu = false }
             Text(
                 formatDuration(video.durationMs) + " · " + video.folder.ifBlank { stringResource(I18nR.string.au_video_other_folder) },
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = secondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         if (watched) WatchedBadge(Modifier.padding(start = 8.dp))
+        IconButton(onClick = { menu = true }) {
+            Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.au10_music_more), tint = foreground)
+        }
     }
 }
 

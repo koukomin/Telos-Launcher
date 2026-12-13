@@ -203,6 +203,7 @@ private fun PreferenceScreenTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val backStack = LocalBackStack.current
+    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
     val activity = LocalActivity.current
@@ -226,10 +227,9 @@ private fun PreferenceScreenTopBar(
         ),
         navigationIcon = {
             IconButton(onClick = {
-                if (backStack.size <= 1) {
-                    activity?.onBackPressed()
-                } else {
-                    backStack.removeLastOrNull()
+                if (tabDispatcher?.back(backStack.lastOrNull()) != true) {
+                    if (backStack.size <= 1) activity?.onBackPressed()
+                    else backStack.removeLastOrNull()
                 }
             }) {
                 Icon(

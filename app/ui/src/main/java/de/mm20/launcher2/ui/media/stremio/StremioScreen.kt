@@ -342,6 +342,7 @@ private fun StremioHome(vm: StremioViewModel) {
     val upcoming by vm.upcoming.collectAsStateWithLifecycle()
     val saved by vm.saved.collectAsStateWithLifecycle()
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("stremio.tab", 0)
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
 
     var yearFilter by rememberSaveable { mutableStateOf("All") }
@@ -352,7 +353,7 @@ private fun StremioHome(vm: StremioViewModel) {
     Column(Modifier.fillMaxSize()) {
         StremioBrowseControls(
             tab = tab,
-            onTab = { tab = it },
+            onTab = { tabHistory.select(it) },
             query = query,
             onQuery = vm::setQuery,
             searchExpanded = searchExpanded,
@@ -612,14 +613,14 @@ private fun CyberTechFilterDropdown(
     var expanded by remember { mutableStateOf(false) }
     Box {
         Surface(
-            modifier = Modifier.height(42.dp).clickable { expanded = true },
+            modifier = Modifier.heightIn(min = 48.dp).clickable { expanded = true },
             shape = RoundedCornerShape(21.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = TelosCyber.NeonCyan,
             border = androidx.compose.foundation.BorderStroke(1.dp, TelosCyber.NeonCyan.copy(alpha = 0.5f))
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -628,8 +629,6 @@ private fun CyberTechFilterDropdown(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
                 Icon(
                     painter = painterResource(BaseR.drawable.arrow_drop_down_24px),
@@ -1027,7 +1026,7 @@ private fun DirectorySheet(vm: StremioViewModel, onDismiss: () -> Unit) {
             } else if (list.isEmpty()) {
                 Text(stringResource(I18nR.string.au22_stremio_directory_empty), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 16.dp))
             } else {
-                LazyColumn(Modifier.fillMaxWidth().height(460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(list, key = { it.baseUrl }) { d ->
                         val isInstalled = installed.any { it.baseUrl == d.baseUrl || it.manifest.id == d.manifest.id }
                         Card(Modifier.fillMaxWidth()) {

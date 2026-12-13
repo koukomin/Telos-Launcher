@@ -73,8 +73,20 @@ content constraints. Display scaling changes available dp; do not apply it a sec
 
 **CRITICAL RESPONSIVENESS MANDATES FOR VIRTUAL APPS:**
 1. **Never use hardcoded heights (`height(dp)`) for structural containers.** If a container holds dynamic text or scaling UI elements, use `heightIn(min = ...)` combined with `Modifier.weight(1f)` for flexible expansion. Hardcoding heights will cause vertical overflow and clipping when the user increases the font scale up to 2.0x.
-2. **Always handle Landscape properly (Side-by-Side).** Apps with a top content area (e.g., results, previews) and a bottom control area (e.g., dialpads, calculator keys, media controls) MUST switch to a `Row` (Side-by-Side) layout in landscape mode (`maxWidth > maxHeight`). Do not stack tall control panels vertically in landscape, as it forces unusable scrolling or glitches.
-3. **Use WindowInsets.safeDrawing universally.** Virtual app hosts must pad content with the full `WindowInsets.safeDrawing` (not just horizontal), so that system bars and navigation gestures never overlap with the app's interactive areas.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0c235f5c207f50e1cd6092ad9601a2860c44c0a0e3dc44e6b7551c876051ba5c -->
+
+2. **Adapt to the actual available space.** Use side-by-side content only when both width and height fit the text, controls and active font scale. In short landscape or narrow windows, use an accessible scrolling or single-pane layout; do not infer fit from orientation alone.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1131da5c488cf4e41df087ff4047edb751af36a934efbc8e5c4547d451b309c5 -->
+
+3. **Protect safe areas exactly once.** Standalone and embedded hosts and their screens must coordinate system bars, cutouts and IME insets so content and interactive controls remain reachable without duplicate padding.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 `AdaptiveLayoutPolicy` centralizes only pure space decisions, not rendering or mutable state:
 

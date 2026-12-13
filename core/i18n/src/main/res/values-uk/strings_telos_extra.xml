@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Клавіатура</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">Сховище KeePassTL</string>
     <string name="backup_group_keepass_summary">Збережені паролі та облікові дані</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keepass_db_password">Пароль бази даних</string>
     <string name="keepass_wrong_password">Невірний пароль або пошкоджений файл</string>
     <string name="keepass_open_kdbx">Відкрити KDBX</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">Їжа, бренд або штрихкод</string>
     <string name="sync_preview_title">Попередній перегляд Sync</string>
     <string name="sync_preview_summary">Списки тек і пристроїв — зразки. Спарювання та жива синхронізація ще недоступні.</string>
-    <string name="aether_compose_title">Створити нотатку</string>
-    <string name="aether_compose_hint">Напишіть локальну нотатку. Relays ще не підключені.</string>
-    <string name="aether_preview_summary">Aether — локальний попередній перегляд. Трансляція на Nostr relays ще недоступна.</string>
-    <string name="aether_broadcast_unavailable">Трансляція недоступна</string>
-    <string name="aether_attached_media">Прикріплене медіа: %1$s</string>
-    <string name="aether_dm_unavailable_title">Прямі повідомлення недоступні</string>
-    <string name="aether_dm_unavailable_summary">Зашифровані DM потребують активної сесії Nostr. Ця збірка зберігає розмови лише локально.</string>
 <string name="fit_sources_tab">Джерела</string>
 <string name="fit_sources_intro">Fit читає кроки, пульс, сон, вагу, калорії та дистанцію з Health Connect. Google Fit, Garmin Connect, Samsung Health і Huawei Health пишуть туди; відкрийте ці програми, увімкніть Health Connect і дайте Fit доступ.</string>
 <string name="fit_source_health_connect">Health Connect</string>
