@@ -1,0 +1,3 @@
+- fix(build): resolve Kotlin serialization plugin from Gradle Plugin Portal in pluginManagement
+- chore(ci): Automated daily library & dependency check - 2026-12-12
+- chore(docs): bump sass in /docs in the docs-npm group (#171)

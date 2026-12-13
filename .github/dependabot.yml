@@ -23,6 +23,8 @@ updates:
       cronjob: '0 6 * * *'
       timezone: Europe/Athens
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: 'org.jetbrains.kotlin*'
     groups:
       tor-android:
         patterns:
