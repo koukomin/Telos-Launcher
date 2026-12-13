@@ -17,7 +17,35 @@ def is_managed_dependency_submission(run):
     )
 
 
-def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor):
+def workflow_identity(run):
+    if run.get("workflow_id") is not None:
+        return ("workflow_id", run["workflow_id"])
+    path = run.get("path", "").split("@", 1)[0]
+    if path:
+        return ("path", path)
+    return None
+
+
+def has_newer_default_branch_run(run, branch_runs, is_ancestor):
+    """Return True when the same workflow has a non-cancelled run on a newer commit."""
+    identity = workflow_identity(run)
+    run_sha = run.get("head_sha")
+    if not identity or not run_sha:
+        return False
+    for other in branch_runs:
+        if other.get("id") == run.get("id"):
+            continue
+        if other.get("conclusion") in ("cancelled", "skipped", "startup_failure"):
+            continue
+        if workflow_identity(other) != identity:
+            continue
+        other_sha = other.get("head_sha")
+        if other_sha and other_sha != run_sha and is_ancestor(run_sha, other_sha):
+            return True
+    return False
+
+
+def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor, has_replacement=None):
     path = run.get("path", "").split("@", 1)[0]
     if run.get("event") != "pull_request" and path in {
         ".github/workflows/build-release.yml", ".github/workflows/fdroid-release.yml",
@@ -50,6 +78,11 @@ def cancellation_reason(run, default_branch, latest_sha, pulls, is_ancestor):
           and (run.get("event") == "push" or run.get("path", "").startswith("dynamic/dependency-graph/"))
           and run.get("head_sha") and run["head_sha"] != latest_sha
           and is_ancestor(run["head_sha"], latest_sha)):
+        # Do not cancel a default-branch run (e.g. CodeQL) when HEAD moved via a
+        # GITHUB_TOKEN bot commit (such as Auto Release Bump) that did not trigger
+        # a replacement run of the same workflow.
+        if has_replacement is not None and not has_replacement(run):
+            return None
         return "older default-branch commit superseded by current main"
     return None
 
@@ -125,6 +158,7 @@ def main():
     branch = api("")["default_branch"]
     latest = api(f"commits/{branch}")["sha"]
     pulls = pages("pulls?state=all")
+    branch_runs = api(f"actions/runs?branch={branch}&per_page=100").get("workflow_runs", [])
     runs = {}
     for status in ACTIVE:
         runs.update({r["id"]: r for r in pages(f"actions/runs?status={status}", "workflow_runs")})
@@ -134,13 +168,16 @@ def main():
     already_finished = []
     checked = 0
 
+    def has_replacement(run):
+        return has_newer_default_branch_run(run, branch_runs, is_ancestor)
+
     def recheck(run):
         return cancellation_reason(run, branch, api(f"commits/{branch}")["sha"],
-                                   pages("pulls?state=all"), is_ancestor)
+                                   pages("pulls?state=all"), is_ancestor, has_replacement)
     for run in runs.values():
         if str(run["id"]) == os.environ.get("GITHUB_RUN_ID"):
             continue
-        reason = cancellation_reason(run, branch, latest, pulls, is_ancestor)
+        reason = cancellation_reason(run, branch, latest, pulls, is_ancestor, has_replacement)
         if not reason:
             continue
         checked += 1
