@@ -37,6 +37,8 @@ def has_newer_default_branch_run(run, branch_runs, is_ancestor):
             continue
         if other.get("conclusion") in ("cancelled", "skipped", "startup_failure"):
             continue
+        if other.get("event") in ("pull_request", "pull_request_target"):
+            continue
         if workflow_identity(other) != identity:
             continue
         other_sha = other.get("head_sha")

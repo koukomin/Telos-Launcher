@@ -84,6 +84,12 @@ class RunSelectionTest(unittest.TestCase):
             run, "main", "current", [], is_ancestor,
             lambda r: module.has_newer_default_branch_run(r, [run, cancelled_newer], is_ancestor),
         ))
+        # Pull request runs (e.g. from a fork branch named "main") do not replace default-branch runs.
+        fork_pr_newer = dict(run, id=13, event="pull_request", head_sha="current", conclusion=None)
+        self.assertIsNone(module.cancellation_reason(
+            run, "main", "current", [], is_ancestor,
+            lambda r: module.has_newer_default_branch_run(r, [run, fork_pr_newer], is_ancestor),
+        ))
         # A real active or completed run on "current" supersedes the older run.
         active_newer = dict(run, id=12, head_sha="current", conclusion=None)
         self.assertIsNotNone(module.cancellation_reason(

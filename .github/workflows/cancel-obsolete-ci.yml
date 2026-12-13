@@ -11,10 +11,6 @@ on:
     types: [requested, in_progress]
   workflow_dispatch:
 
-concurrency:
-  group: obsolete-ci-maintenance
-  cancel-in-progress: true
-
 permissions:
   actions: write
   contents: read
@@ -25,6 +21,10 @@ jobs:
     # Avoid pull_request_target (blocked by GitHub's default public-repo policy)
     # and skip fork/Dependabot PR runs whose tokens lack actions:write.
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    # Job-level concurrency ensures skipped fork/Dependabot PR runs never cancel active cleanup runs.
+    concurrency:
+      group: obsolete-ci-maintenance
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
