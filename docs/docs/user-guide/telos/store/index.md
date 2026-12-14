@@ -194,7 +194,15 @@ but Telos cannot judge whether the source itself is trustworthy.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ebd3af36e37e78dd993ba6ebeeb1ec2dad4c3fb6da11cb36b0289fc29b001e24 -->
+
+Completed APK downloads are cleaned up after validation and installation, including failures.
+
 ## Limitations
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Only the listed sources. Obtainium sources such as APKMirror, Uptodown, Aptoide, APKPure, the Play Store, Huawei,
   Tencent, RuStore and Telegram are skipped when importing.

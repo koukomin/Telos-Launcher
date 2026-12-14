@@ -100,7 +100,13 @@ hours. Tapping it opens the Store. Notifications are not counted as announced wh
 
 <!-- coderabbit-ai-generated-section:v1:028bf778f831643317ba882b522727727f8beceb76ebc44e2d6995043a3e9b72 -->
 
-The APK is streamed directly to private app storage and then installed. The list and app page show progress and speed, with Pause/Resume. A network interruption is retried automatically. Partial files remain after a cancelled task or process restart: request the same release again to resume it, including files started before this update. Separate tracked entries download independently even when they share a URL. HTTP Range and a server validator protect resumption; if the server cannot safely resume, the download restarts. APKs are not loaded as a single byte array in memory.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f53297e27b332f17276ddb3fba340d17c757d6686f2e1735f04fe1318c59aebe -->
+
+The APK is streamed directly to private app storage and then installed. The list and app page show progress and speed, with Pause/Resume. A network interruption is retried automatically. Partial files remain after a cancelled task or process restart: request the same release again to resume it, including files started before this update. Separate tracked entries download independently even when they share a URL. HTTP Range and a server validator protect resumption; if the server cannot safely resume, the download restarts. Completed APK downloads are cleaned up after validation or installation, including failures. APKs are not loaded as a single byte array in memory.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

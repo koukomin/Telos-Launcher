@@ -1598,7 +1598,13 @@ Internet radio with your own station collection. Behavior and logic follow [Tran
 
 <!-- coderabbit-ai-generated-section:v1:bd1231d6fa2ab29283231c96df5f64bc995ce74f32fe55e4aad3df2396f52902 -->
 
-An app installer and updater that works like [Obtainium](https://github.com/ImranR98/Obtainium) (the behavior is re-implemented, no code was copied). There is no central Telos catalog and no account. It also manages the Telos apps. Parallel entries download independently, and older partial APK downloads can resume. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01093ddeff7e0246ee32b5bd2744ffcfee5147a1e2020b318f8ffe7095f4d8fc -->
+
+An app installer and updater that works like [Obtainium](https://github.com/ImranR98/Obtainium) (the behavior is re-implemented, no code was copied). There is no central Telos catalog and no account. It also manages the Telos apps. Parallel entries download independently, older partial APK downloads can resume, and completed downloads are cleaned up after validation or installation. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
