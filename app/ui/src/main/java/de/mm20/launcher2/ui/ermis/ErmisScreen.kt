@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -315,14 +316,16 @@ private fun ErmisMailbox() {
     fun closeComposer() { composing = false; reply = null; editingDraft = null; forwarding = null; replyAll = false }
     if (composing) ComposeDialog(state.accounts, accountId, reply, replyAll, forwarding, editingDraft, state.loading,
         onDismiss = { closeComposer() },
-        onSave = { id, draft -> task { repository.saveDraft(id, draft); closeComposer() } },
-        onDiscard = { id -> task { repository.deleteDraft(id); closeComposer() } },
-        onSend = { id, draft -> task {
-            repository.send(draft)
-            val sentWarning = repository.state.value.error
-            closeComposer() // SMTP already accepted the mail; never leave Send available during cache cleanup.
-            if (repository.state.value.drafts.any { it.id == id }) repository.deleteDraft(id)
-            error = sentWarning
+        onSave = { id, draft, finished -> task { try { repository.saveDraft(id, draft); closeComposer() } finally { finished() } } },
+        onDiscard = { id, finished -> task { try { repository.deleteDraft(id); closeComposer() } finally { finished() } } },
+        onSend = { id, draft, finished -> task {
+            try {
+                repository.send(draft)
+                val sentWarning = repository.state.value.error
+                closeComposer() // SMTP already accepted the mail; never leave Send available during cache cleanup.
+                if (repository.state.value.drafts.any { it.id == id }) repository.deleteDraft(id)
+                error = sentWarning
+            } finally { finished() }
         } })
     selected?.let { message ->
         val messageFolders = remember(state.folders, message.accountId) { state.folders.filter { it.accountId == message.accountId } }
@@ -477,7 +480,7 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
 }
 
 @Composable
-private fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?, reply: ErmisMessage?, replyAll: Boolean, forwarding: ErmisForwardSource?, saved: ErmisSavedDraft?, busy: Boolean, onDismiss: () -> Unit, onSave: (String, ErmisDraft) -> Unit, onDiscard: (String) -> Unit, onSend: (String, ErmisDraft) -> Unit) {
+internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?, reply: ErmisMessage?, replyAll: Boolean, forwarding: ErmisForwardSource?, saved: ErmisSavedDraft?, busy: Boolean, onDismiss: () -> Unit, onSave: (String, ErmisDraft, () -> Unit) -> Unit, onDiscard: (String, () -> Unit) -> Unit, onSend: (String, ErmisDraft, () -> Unit) -> Unit) {
     val context = LocalContext.current
     val recipients = remember(reply, replyAll, accounts, forwarding) {
         if (reply == null || forwarding != null) ErmisReplyRecipients("", "")
@@ -493,16 +496,27 @@ private fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?,
     var attachments by remember { mutableStateOf(saved?.attachmentUris?.map(Uri::parse).orEmpty()) }
     val scope = rememberCoroutineScope()
     var contactError by remember { mutableStateOf(false) }
+    var contactLoading by remember { mutableStateOf(false) }
+    var cloudUploading by remember { mutableStateOf(false) }
+    // INVARIANT: A submission owns its snapshot until completion; no later edits may be silently discarded.
+    var submitting by remember { mutableStateOf(false) }
+    val editingEnabled = !busy && !submitting
+    val canSubmit = editingEnabled && !contactLoading && !cloudUploading
     val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data
-        if (result.resultCode == android.app.Activity.RESULT_OK && uri != null) scope.launch {
-            val address = withContext(Dispatchers.IO) {
+        if (result.resultCode == android.app.Activity.RESULT_OK && uri != null) {
+          contactLoading = true
+          scope.launch {
+            try {
+              val address = withContext(Dispatchers.IO) {
                 runCatching { context.contentResolver.query(uri, arrayOf(ContactsContract.CommonDataKinds.Email.ADDRESS), null, null, null)?.use {
                     if (it.moveToFirst()) it.getString(0) else null
                 } }.getOrNull()
-            }
-            if (address.isNullOrBlank()) contactError = true
-            else { contactError = false; to = if (to.isBlank()) address else to.trimEnd().trimEnd(',') + ", " + address }
+              }
+              if (address.isNullOrBlank()) contactError = true
+              else { contactError = false; to = if (to.isBlank()) address else to.trimEnd().trimEnd(',') + ", " + address }
+            } finally { contactLoading = false }
+          }
         }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -511,33 +525,35 @@ private fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?,
     }
     fun currentDraft() = ErmisDraft(account!!, to.trim(), subject, body, attachments,
         saved?.inReplyTo ?: reply?.messageId?.takeIf { forwarding == null }, saved?.references ?: if (forwarding != null) emptyList() else (reply?.references.orEmpty() + listOfNotNull(reply?.messageId)).distinct(), cc = cc.trim(), bcc = bcc.trim(), forwardSource = original)
+    fun save() { if (busy || submitting || contactLoading || cloudUploading) return; submitting = true; onSave(draftId, currentDraft()) { submitting = false } }
+    fun send() { if (busy || submitting || contactLoading || cloudUploading) return; submitting = true; onSend(draftId, currentDraft()) { submitting = false } }
+    fun discard() { if (busy || submitting || contactLoading || cloudUploading) return; submitting = true; onDiscard(draftId) { submitting = false } }
     fun requestClose() {
         val changed = if (saved != null) account != saved.accountId || to != saved.to || subject != saved.subject || body != saved.body || cc != saved.cc || bcc != saved.bcc || attachments.map { it.toString() } != saved.attachmentUris || original != saved.forwardSource
             else to.isNotBlank() || subject.isNotBlank() || body.isNotBlank() || cc.isNotBlank() || bcc.isNotBlank() || attachments.isNotEmpty() || original != null
         if (changed) confirmClose = true else onDismiss()
     }
-    MailPage(onDismiss = { if (!busy) requestClose() }, title = stringResource(I18nR.string.ermis_compose), action = {
-        IconButton(enabled = !busy && account != null, onClick = { onSave(draftId, currentDraft()) }) { Icon(painterResource(BaseR.drawable.save_24px), stringResource(I18nR.string.hc_save)) }
-        TextButton(enabled = !busy && account != null && listOf(to, cc, bcc).any { it.contains('@') }, onClick = { onSend(draftId, currentDraft()) }) { Text(stringResource(I18nR.string.ermis_send)) }
+    MailPage(onDismiss = { if (!busy && !submitting && !contactLoading && !cloudUploading) requestClose() }, title = stringResource(I18nR.string.ermis_compose), action = {
+        IconButton(enabled = canSubmit && account != null, onClick = ::save) { Icon(painterResource(BaseR.drawable.save_24px), stringResource(I18nR.string.hc_save)) }
+        TextButton(enabled = canSubmit && account != null && listOf(to, cc, bcc).any { it.contains('@') }, onClick = ::send) { Text(stringResource(I18nR.string.ermis_send)) }
     }) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FlowRow { accounts.forEach { a -> FilterChip(account == a.id, onClick = { account = a.id }, label = { Text(a.email) }) } }
-            OutlinedTextField(to, { to = it }, label = { Text(stringResource(I18nR.string.ermis_to)) }, modifier = Modifier.fillMaxWidth(),
-                trailingIcon = { IconButton(onClick = { runCatching { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Email.CONTENT_URI)) }.onFailure { contactError = true } }) {
+            FlowRow { accounts.forEach { a -> FilterChip(account == a.id, enabled = editingEnabled, onClick = { account = a.id }, label = { Text(a.email) }) } }
+            OutlinedTextField(to, { to = it }, enabled = editingEnabled, label = { Text(stringResource(I18nR.string.ermis_to)) }, modifier = Modifier.fillMaxWidth(),
+                trailingIcon = { IconButton(enabled = editingEnabled && !contactLoading, onClick = { runCatching { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Email.CONTENT_URI)) }.onFailure { contactError = true } }) {
                     Icon(painterResource(BaseR.drawable.person_24px), stringResource(I18nR.string.tsp_search_contacts))
                 } })
-            OutlinedTextField(cc, { cc = it }, label = { Text(stringResource(I18nR.string.ermis_cc)) }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(bcc, { bcc = it }, label = { Text(stringResource(I18nR.string.ermis_bcc)) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(cc, { cc = it }, enabled = editingEnabled, label = { Text(stringResource(I18nR.string.ermis_cc)) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(bcc, { bcc = it }, enabled = editingEnabled, label = { Text(stringResource(I18nR.string.ermis_bcc)) }, modifier = Modifier.fillMaxWidth())
             if (contactError) Text(stringResource(I18nR.string.hc_no_contacts_found), color = MaterialTheme.colorScheme.error)
-            OutlinedTextField(subject, { subject = it }, label = { Text(stringResource(I18nR.string.ermis_subject)) }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(body, { body = it }, label = { Text(stringResource(I18nR.string.ermis_body)) }, minLines = 5, modifier = Modifier.fillMaxWidth())
-    var cloudUploading by remember { mutableStateOf(false) }
+            OutlinedTextField(subject, { subject = it }, enabled = editingEnabled, label = { Text(stringResource(I18nR.string.ermis_subject)) }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(body, { body = it }, enabled = editingEnabled, label = { Text(stringResource(I18nR.string.ermis_body)) }, minLines = 5, modifier = Modifier.fillMaxWidth().testTag("ermis_compose_body"))
     val cloudUploadPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             cloudUploading = true
             scope.launch {
-                val res = de.mm20.launcher2.downloads.TransferUploader.upload(context, uri, de.mm20.launcher2.downloads.UploadService.FileIo)
-                cloudUploading = false
+                val res = try { de.mm20.launcher2.downloads.TransferUploader.upload(context, uri, de.mm20.launcher2.downloads.UploadService.FileIo) }
+                    finally { cloudUploading = false }
                 res.onSuccess { r ->
                     body += (if (body.isNotBlank()) "\n\n" else "") + "Attachment Link (${r.fileName}): ${r.downloadUrl}"
                     Toast.makeText(context, "Attachment uploaded & link added to email!", Toast.LENGTH_SHORT).show()
@@ -547,8 +563,8 @@ private fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?,
             }
         }
     }
-    TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Icon(painterResource(BaseR.drawable.attach_file_24px), null); Spacer(Modifier.width(8.dp)); Text(stringResource(I18nR.string.ermis_attach)) }
-    TextButton(onClick = { cloudUploadPicker.launch("*/*") }, enabled = !cloudUploading) {
+    TextButton(enabled = editingEnabled, onClick = { picker.launch(arrayOf("*/*")) }) { Icon(painterResource(BaseR.drawable.attach_file_24px), null); Spacer(Modifier.width(8.dp)); Text(stringResource(I18nR.string.ermis_attach)) }
+    TextButton(onClick = { cloudUploadPicker.launch("*/*") }, enabled = editingEnabled && !cloudUploading) {
         if (cloudUploading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         else Icon(painterResource(BaseR.drawable.share_24px), null)
         Spacer(Modifier.width(8.dp))
@@ -557,18 +573,18 @@ private fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?,
             Text(stringResource(I18nR.string.ermis_saf_help), style = MaterialTheme.typography.bodySmall)
             if (original != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(I18nR.string.ermis_forward_original), Modifier.weight(1f))
-                IconButton(onClick = { original = null }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.ermis_remove)) }
+                IconButton(enabled = editingEnabled, onClick = { original = null }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.ermis_remove)) }
             }
             attachments.forEach { uri ->
                 val name by produceState(uri.lastPathSegment.orEmpty(), uri) { value = withContext(Dispatchers.IO) { runCatching { context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() ?: uri.lastPathSegment.orEmpty() } }
-                Row(verticalAlignment = Alignment.CenterVertically) { Text(name, Modifier.weight(1f)); IconButton(onClick = { attachments = attachments - uri }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.ermis_remove)) } }
+                Row(verticalAlignment = Alignment.CenterVertically) { Text(name, Modifier.weight(1f)); IconButton(enabled = editingEnabled, onClick = { attachments = attachments - uri }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.ermis_remove)) } }
             }
         }
     }
     if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_drafts))  } },
         text = { Text(subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) },
-        confirmButton = { TextButton(enabled = !busy && account != null, onClick = { onSave(draftId, currentDraft()) }) { Text(stringResource(I18nR.string.hc_save)) } },
-        dismissButton = { FlowRow { TextButton(onClick = { confirmClose = false }) { Text(stringResource(I18nR.string.hc_cancel)) }; TextButton(enabled = !busy, onClick = { onDiscard(draftId) }) { Text(stringResource(I18nR.string.ermis_remove)) } } })
+        confirmButton = { TextButton(enabled = canSubmit && account != null, onClick = ::save) { Text(stringResource(I18nR.string.hc_save)) } },
+        dismissButton = { FlowRow { TextButton(onClick = { confirmClose = false }) { Text(stringResource(I18nR.string.hc_cancel)) }; TextButton(enabled = canSubmit, onClick = ::discard) { Text(stringResource(I18nR.string.ermis_remove)) } } })
 
 }
 

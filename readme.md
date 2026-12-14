@@ -136,6 +136,20 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 | **Telos Store** | Install and update apps from GitHub, F-Droid and more, manages the Telos apps, and lists Play Store apps when Play is installed. App details show the installer recorded by Android. If an individual update has a different signing certificate, Store opens the recorded installer when available. Opening Store with Play installed goes to Play updates, scans, and **Unfreeze and update in Play Store** thaws frozen apps, can block their network, and opens Play on the updates list | [Store](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/) |
 | **Smart Freeze** | Freeze or hide apps through Shizuku, root, device owner or Island, with a Freeze Now Quick Settings tile (`Freeze Now`) showing thawed app count and on-demand freeze (a launcher feature in Settings, not a Telos app) | [Smart Freeze](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/freeze/) |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be818216113054f573c3abc1243998bf465668d106d27a57e31014785e5ec8eb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2304564c63d5872f3e743167970749162f0c27d1cb696e65fa00652835114f1a -->
+
+Ermis protects the current composition from edits while saving or sending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->

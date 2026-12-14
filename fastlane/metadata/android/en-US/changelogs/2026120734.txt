@@ -7,6 +7,6 @@
 - Fixed Calendar, Clock and Reminders.
 - Fixed Camera, Network and Store.
 - Fixed Files, Music, Video, TV, Akou and Stremio.
-- Fixed Contacts, Viewer, Notes, SMS and MMS.
+- Fixed Contacts, Viewer, Notes, Ermis, SMS/MMS.
 - Fixed photo exports and screenshots.
 - Fixed Voice, Screen and Radio recording saves.
