@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import de.mm20.launcher2.ui.theme.LocalOnWallpaper
 import de.mm20.launcher2.ui.theme.transparency.transparency
 
 /** Compatibility token for screen chrome; all pixels come from the shared provider. */
@@ -72,7 +73,12 @@ fun Modifier.virtualAppGlass(blur: VirtualAppBlur, color: Color): Modifier = fro
         surfaceDim = base.surfaceDim.copy(alpha = 1f),
         surfaceVariant = base.surfaceVariant.copy(alpha = 1f),
     ) }
-    CompositionLocalProvider(LocalVirtualAppBlur provides token, LocalGlassSurface provides true, androidx.compose.material3.LocalContentColor provides colors.onSurface) {
+    CompositionLocalProvider(
+        LocalVirtualAppBlur provides token,
+        LocalGlassSurface provides true,
+        LocalOnWallpaper provides true,
+        androidx.compose.material3.LocalContentColor provides colors.onSurface,
+    ) {
         MaterialTheme(colorScheme = colors, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
             Box(Modifier.fillMaxSize().frostedGlass(backing, fallbackColor = base.surface)) { content() }
         }
