@@ -1,0 +1,2 @@
+- fix(ui): dock icons follow IconShape and glass titles stay readable (#177)
+- chore(catalog): Synchronize Radio, TV & Weather stream catalogs - 2026-12-14
