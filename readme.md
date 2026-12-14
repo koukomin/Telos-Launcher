@@ -1537,7 +1537,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 <!-- coderabbit-ai-generated-section:v1:e29c566b9679a971a9de99722f5a8797a76bb6b025b2cb68da77085186095a66 -->
 
-The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:adb6f34da7f104fd29c2e6b38cf2a194ffb8851c3562e36da0ab366c60e5cd0b -->
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor and reports backup or cover read failures.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

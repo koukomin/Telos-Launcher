@@ -34,7 +34,13 @@ parts of Telos Music that write files or use the network. The library and the pl
 
 <!-- coderabbit-ai-generated-section:v1:4e18c258ae981cd3599a71fe8159ac824995446dec9d95450f56874f390e9616 -->
 
-Tag and cover edits remain attached to the song you opened in the editor, even if playback advances while the picker or permission prompt is open. If Music cannot read the file’s tags, it reports the error and does not open a partial editor.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:89aa38925aef520f4b622b935e43fd489c8f31357e1318a5a6c743e2f7dfb080 -->
+
+Tag and cover edits remain attached to the song you opened in the editor, even if playback advances while the picker or permission prompt is open. If Music cannot read the file’s tags, it reports the error and does not open a partial editor. A missing backup location or an unreadable cover is reported as a failed save.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

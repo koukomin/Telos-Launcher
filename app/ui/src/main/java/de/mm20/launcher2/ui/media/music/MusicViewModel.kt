@@ -109,9 +109,7 @@ class MusicViewModel : ViewModel() {
     fun saveCover(context: Context, uri: Uri, image: Uri) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
-                val bytes = context.contentResolver.openInputStream(image)?.use { it.readBytes() }
-                val mime = context.contentResolver.getType(image) ?: "image/jpeg"
-                bytes != null && TagEditor.writeCover(context, uri, bytes, mime)
+                TagEditor.writeCoverFromUri(context, uri, image)
             }
             _message.value = if (ok) context.getString(I18nR.string.au_music_cover_saved) else context.getString(I18nR.string.au_music_cover_failed)
             if (ok) loadLibrary(context)

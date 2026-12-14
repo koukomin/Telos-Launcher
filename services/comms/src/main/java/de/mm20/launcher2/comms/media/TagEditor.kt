@@ -5,6 +5,7 @@ import android.net.Uri
 import com.kyant.taglib.Picture
 import com.kyant.taglib.TagLib
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Reads and writes the tags of audio files (MP3, FLAC, M4A, OGG, ...) with TagLib. */
 object TagEditor {
@@ -48,7 +49,8 @@ object TagEditor {
     @Synchronized
     private fun safeEdit(context: Context, uri: Uri, edit: (fd: () -> Int) -> Boolean): Boolean {
         val resolver = context.contentResolver
-        val backup = File.createTempFile("tagbackup", ".bin", context.cacheDir)
+        val backup = runCatching { File.createTempFile("tagbackup", ".bin", context.cacheDir) }.getOrNull()
+            ?: return false
         try {
             val copied = runCatching {
                 resolver.openInputStream(uri)?.use { input ->
@@ -98,5 +100,16 @@ object TagEditor {
         return safeEdit(context, uri) { fd ->
             TagLib.savePictures(fd(), arrayOf(Picture(image, "", "Front Cover", mimeType)))
         }
+    }
+
+    /** Read a picked cover before touching the audio file. */
+    fun writeCoverFromUri(context: Context, uri: Uri, image: Uri): Boolean = try {
+        val bytes = context.contentResolver.openInputStream(image)?.use { it.readBytes() }
+        val mime = context.contentResolver.getType(image) ?: "image/jpeg"
+        bytes != null && writeCover(context, uri, bytes, mime)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
     }
 }
