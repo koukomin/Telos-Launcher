@@ -984,7 +984,13 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 
 <!-- coderabbit-ai-generated-section:v1:2877b01ff4f6d6d7c8eb6e15c9f09fc0d7d7f0615564f97905fa36ef1127cf90 -->
 
-Contact ringtones support Silent, Default, and individual ringtones. Merging duplicates links their Android records and retains their fields and accounts; the separate delete-extras action permanently deletes records. Moves to writable contacts accounts preserve supported standard fields; contacts with photos, labels, linked records or provider-specific data stay in the original account.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6de28e2c8be43f0b402674555c8593382ec872b0df541bf0fe79368dfa574de0 -->
+
+Contact ringtones support Silent, Default, and individual ringtones. Merging duplicates links their Android records and retains their fields and accounts; the separate delete-extras action permanently deletes records. Label changes reject stale or read-only memberships. Moves to writable contacts accounts preserve supported standard fields; contacts with photos, labels, linked records or provider-specific data stay in the original account.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

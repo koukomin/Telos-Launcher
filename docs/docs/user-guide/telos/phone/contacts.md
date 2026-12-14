@@ -36,7 +36,15 @@ Long-press a contact or open its details to **Edit** in the installed Android co
 
 <!-- coderabbit-ai-generated-section:v1:8303cf9a7558f0be6d02881bc1baa7a3d7e0f7ea7b0a735586a1a575469e785a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e3968478c65cf2a9219fd583f4499af08f90aaf08835d37a77097668cb2069fa -->
+
 Recent calls resolve current names/photos from the contact directory, rather than relying only on the call log’s cached photo.
+
+When editing labels in Telos Contacts, a membership change that conflicts with a concurrent update or a read-only record is rejected; refresh the list before retrying.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

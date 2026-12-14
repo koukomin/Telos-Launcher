@@ -49,7 +49,13 @@ Use **More → Google / microG sign-in** to open Android’s account setup. Enab
 
 <!-- coderabbit-ai-generated-section:v1:1b7cb4f14974bb90eeb4b1d8aa64b98ff297d0b82b2483597585108da678e2f8 -->
 
-The contact ringtone picker supports Silent, Default, and individual ringtones. Merging duplicate contacts links their Android records and retains their fields and accounts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:56aed8cd7c9a0af747bd4983ba748f0d7368d29f038c3bc6058dcb78ea0c96ad -->
+
+The contact ringtone picker supports Silent, Default, and individual ringtones. Merging duplicate contacts links their Android records and retains their fields and accounts. Label changes are rejected if the membership changes during the operation or includes read-only records; refresh and try again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
