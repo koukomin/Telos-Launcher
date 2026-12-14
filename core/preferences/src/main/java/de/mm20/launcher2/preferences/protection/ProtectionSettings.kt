@@ -41,6 +41,22 @@ class ProtectionSettings internal constructor(
         get() = dataStore.data.map { it.protection.protectionCustomLockHashed }
             .distinctUntilChanged()
 
+    val customPinState
+        get() = dataStore.data.map { it.protection.customPinState() }.distinctUntilChanged()
+
+    /** Atomically replace the PIN only while the authenticated settings snapshot still matches. */
+    suspend fun setCustomPinIfUnchanged(expected: CustomPinState, newHash: String): Boolean {
+        var changed = false
+        dataStore.updateAndWait { current ->
+            val updated = replaceCustomPin(current.protection, expected, newHash)
+            if (updated == null) current else {
+                changed = true
+                current.copy(protection = updated)
+            }
+        }
+        return changed
+    }
+
     fun setCustomLockHashed(hashed: String?) {
         dataStore.update { it.copy(protection = it.protection.copy(protectionCustomLockHashed = hashed)) }
     }

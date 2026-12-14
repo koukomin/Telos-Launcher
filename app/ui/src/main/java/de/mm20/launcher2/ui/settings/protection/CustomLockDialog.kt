@@ -31,6 +31,7 @@ fun CustomLockDialog(
     onDismiss: () -> Unit,
     errorMessage: String? = null,
     onPinChanged: () -> Unit = {},
+    busy: Boolean = false,
 ) {
     var pin by remember { mutableStateOf("") }
     var confirmPin by remember { mutableStateOf("") }
@@ -38,7 +39,7 @@ fun CustomLockDialog(
     var showError by remember { mutableStateOf(false) }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading {  Text(if (isConfirming) confirmTitle ?: title else title)  } },
         text = {
             Column {
@@ -76,13 +77,13 @@ fun CustomLockDialog(
                         }
                     }
                 },
-                enabled = (if (isConfirming) confirmPin else pin).length >= 4
+                enabled = !busy && (if (isConfirming) confirmPin else pin).length >= 4
             ) {
                 Text(stringResource(if (confirmTitle != null && !isConfirming) I18nR.string.action_next else android.R.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, enabled = !busy) {
                 Text(stringResource(android.R.string.cancel))
             }
         }

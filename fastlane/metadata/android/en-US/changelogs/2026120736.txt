@@ -1,4 +1,4 @@
-- Fix call-history deletion for selected ranges, contacts and grouped calls.
-- Protect Phone and Messages when restoring screens.
-- Secure Viewer, Media and profile locks.
+- Require authentication to enable or change a custom PIN.
+- Fix call-history deletion and grouped calls.
+- Protect Phone, Messages, Viewer, Media and profile locks.
 - Fix Calculator, Telos Fit and other app issues.

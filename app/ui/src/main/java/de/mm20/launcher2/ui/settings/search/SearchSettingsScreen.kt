@@ -14,6 +14,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,6 +26,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.preferences.SettingsLockMethod
+import de.mm20.launcher2.preferences.protection.CustomPinChangeAuth
+import de.mm20.launcher2.preferences.protection.changeAuthentication
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.SmallMessage
@@ -419,25 +422,79 @@ fun SearchSettingsScreen() {
                 val lockMethod by lockViewModel.lockMethod.collectAsStateWithLifecycle()
                 val useCustomLock by lockViewModel.useCustomLock.collectAsStateWithLifecycle()
                 val customLockHashed by lockViewModel.customLockHashed.collectAsStateWithLifecycle()
+                val customPinState by lockViewModel.customPinState.collectAsStateWithLifecycle()
+                val latestCustomPinState by rememberUpdatedState(customPinState)
                 val activity = LocalContext.current as? FragmentActivity
                 val promptTitle = stringResource(I18nR.string.settings_lock_prompt_title)
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
 
                 var onUnlockAction by remember { mutableStateOf<(() -> Unit)?>(null) }
                 var showSetPinDialog by remember { mutableStateOf(false) }
+                var authorizedPinChange by remember { mutableStateOf<de.mm20.launcher2.preferences.protection.CustomPinState?>(null) }
+                var pinBusy by remember { mutableStateOf(false) }
+                var pinError by remember { mutableStateOf<Int?>(null) }
+                var devicePromptPending by remember { mutableStateOf(false) }
+
+                fun beginPinChange(snapshot: de.mm20.launcher2.preferences.protection.CustomPinState) {
+                    if (!snapshot.settingsLocked || pinBusy || devicePromptPending) return
+                    val openEditor = {
+                        if (latestCustomPinState == snapshot) {
+                            authorizedPinChange = snapshot
+                            pinError = null
+                            showSetPinDialog = true
+                        }
+                    }
+                    when (snapshot.changeAuthentication()) {
+                        CustomPinChangeAuth.ExistingPin -> onUnlockAction = openEditor
+                        CustomPinChangeAuth.System -> if (activity != null) {
+                            devicePromptPending = true
+                            try {
+                                authenticateSettings(activity, snapshot.method, promptTitle) { ok ->
+                                    devicePromptPending = false
+                                    if (ok) openEditor()
+                                }
+                            } catch (_: Exception) {
+                                devicePromptPending = false
+                            }
+                        }
+                        CustomPinChangeAuth.Unavailable -> Unit
+                    }
+                }
 
                 if (onUnlockAction != null) {
                     de.mm20.launcher2.ui.settings.protection.CustomLockDialog(
                         title = stringResource(I18nR.string.custom_lock_dialog_title),
                         onConfirm = { pin ->
-                            scope.launch {
-                                if (lockViewModel.verifyCustomLock(pin)) {
-                                    onUnlockAction?.invoke()
-                                    onUnlockAction = null
+                            val action = onUnlockAction
+                            if (action != null && !pinBusy) {
+                                pinBusy = true
+                                scope.launch {
+                                    try {
+                                        val ok = lockViewModel.verifyCustomLock(pin)
+                                        if (onUnlockAction === action) {
+                                            if (ok) {
+                                                onUnlockAction = null
+                                                pinError = null
+                                                action()
+                                            } else {
+                                                kotlinx.coroutines.delay(800)
+                                                if (onUnlockAction === action) pinError = I18nR.string.au3_secplug_wrong_pin
+                                            }
+                                        }
+                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        if (onUnlockAction === action) pinError = I18nR.string.hc_failed_try_again
+                                    } finally {
+                                        pinBusy = false
+                                    }
                                 }
                             }
                         },
-                        onDismiss = { onUnlockAction = null }
+                        onDismiss = { onUnlockAction = null; pinError = null },
+                        errorMessage = pinError?.let { stringResource(it) },
+                        onPinChanged = { pinError = null },
+                        busy = pinBusy,
                     )
                 }
 
@@ -446,11 +503,32 @@ fun SearchSettingsScreen() {
                         title = stringResource(I18nR.string.custom_lock_dialog_title),
                         confirmTitle = stringResource(I18nR.string.custom_lock_dialog_confirm_title),
                         onConfirm = { pin ->
-                            lockViewModel.setCustomLock(pin)
-                            lockViewModel.setUseCustomLock(true)
-                            showSetPinDialog = false
+                            val expected = authorizedPinChange
+                            if (expected != null && !pinBusy) {
+                                pinBusy = true
+                                scope.launch {
+                                    try {
+                                        if (lockViewModel.setCustomLockIfUnchanged(pin, expected)) {
+                                            showSetPinDialog = false
+                                            authorizedPinChange = null
+                                            pinError = null
+                                        } else {
+                                            pinError = I18nR.string.hc_failed_try_again
+                                        }
+                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        pinError = I18nR.string.hc_failed_try_again
+                                    } finally {
+                                        pinBusy = false
+                                    }
+                                }
+                            }
                         },
-                        onDismiss = { showSetPinDialog = false }
+                        onDismiss = { showSetPinDialog = false; authorizedPinChange = null; pinError = null },
+                        errorMessage = pinError?.let { stringResource(it) },
+                        onPinChanged = { pinError = null },
+                        busy = pinBusy,
                     )
                 }
 
@@ -481,9 +559,10 @@ fun SearchSettingsScreen() {
                             summary = stringResource(I18nR.string.preference_use_custom_lock_summary),
                             iconPadding = true,
                             value = useCustomLock == true,
+                            enabled = customPinState != null && !pinBusy && !devicePromptPending,
                             onValueChanged = { use ->
                                 if (use) {
-                                    showSetPinDialog = true
+                                    customPinState?.takeIf { !it.usesCustomPin }?.let(::beginPinChange)
                                 } else if (activity != null) {
                                     onUnlockAction = { lockViewModel.setUseCustomLock(false) }
                                 }
@@ -519,7 +598,8 @@ fun SearchSettingsScreen() {
                                 title = stringResource(I18nR.string.preference_set_custom_lock),
                                 summary = stringResource(if (customLockHashed != null) I18nR.string.custom_lock_pin_set else I18nR.string.custom_lock_no_pin),
                                 iconPadding = true,
-                                onClick = { showSetPinDialog = true }
+                                enabled = customPinState != null && !pinBusy && !devicePromptPending,
+                                onClick = { customPinState?.takeIf { it.usesCustomPin }?.let(::beginPinChange) }
                             )
                         }
                     }

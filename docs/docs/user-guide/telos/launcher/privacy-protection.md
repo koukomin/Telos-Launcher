@@ -24,7 +24,21 @@ another way, is not stopped by them.
 | [Backup](#backup-and-restore) | Your setup | Settings > Advanced > Backup and restore |
 | [Shizuku and Privacy Shield](#shizuku-and-privacy-shield) | Clipboard, Shizuku clients, banking cloak | Telos System (search-bar shield icon) |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01b7ef4f3103d310071fbae354ca3efd1d6f8f30387270fbf80e2a09836c6e9f -->
+
 ## Settings lock
+
+Enabling a separate PIN requires the current device authentication method. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:74b27b5b91e69ed9f69d984efdfa63cfa35cd65fb6253f21b3daf204acb7c003 -->
+
+Changing an existing PIN requires the current PIN. If the saved PIN is missing, device authentication is used to recover it.
+
+<!-- /coderabbit-ai-generated:v1 --> The new PIN and custom-lock setting are saved together only if the authenticated settings are still current.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Lock sensitive settings** asks for authentication before the pages **Excluded search results** and
 **Excluded folders** open. Without it, anyone who opens the settings can see what you hid.

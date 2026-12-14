@@ -70,9 +70,11 @@ class SettingsLockVM : ViewModel(), KoinComponent {
 
     fun setUseCustomLock(use: Boolean) = protectionSettings.setUseCustomLock(use)
 
-    fun setCustomLock(pin: String) {
-        protectionSettings.setCustomLockHashed(hashPin(pin, newSalt()))
-    }
+    val customPinState = protectionSettings.customPinState
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    suspend fun setCustomLockIfUnchanged(pin: String, expected: de.mm20.launcher2.preferences.protection.CustomPinState): Boolean =
+        protectionSettings.setCustomPinIfUnchanged(expected, hashPin(pin, newSalt()))
 
     /** Read the persisted choice before selecting an authentication method. */
     suspend fun customLockConfigured(): Boolean =
