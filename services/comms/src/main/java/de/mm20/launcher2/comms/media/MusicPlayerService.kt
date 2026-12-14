@@ -78,6 +78,7 @@ class MusicPlayerService : MediaSessionService() {
             .build()
         player.addListener(object : Player.Listener {
             private var effectSession = -1
+            private val historyOccurrence = MusicPlayOccurrence()
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 MediaAudioFx.detachFromSession(effectSession)
                 PlaybackSpectrum.detach(effectSession)
@@ -108,6 +109,10 @@ class MusicPlayerService : MediaSessionService() {
             }
 
             override fun onEvents(player: Player, events: Player.Events) {
+                val trackId = player.currentMediaItem?.mediaId?.toLongOrNull()
+                if (historyOccurrence.shouldRecord(events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION), player.isPlaying, trackId != null)) {
+                    MusicHistory.recordAsync(applicationContext, requireNotNull(trackId))
+                }
                 if (events.containsAny(
                         Player.EVENT_TIMELINE_CHANGED,
                         Player.EVENT_MEDIA_ITEM_TRANSITION,

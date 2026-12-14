@@ -1,4 +1,6 @@
 package de.mm20.launcher2.ui.media.music
+
+import de.mm20.launcher2.comms.media.MusicHistory
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.foundation.ExperimentalFoundationApi

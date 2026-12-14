@@ -1,6 +1,10 @@
-package de.mm20.launcher2.ui.media.music
+package de.mm20.launcher2.comms.media
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import java.util.concurrent.Executors
 
 /**
  * A tiny play history: how often and when each track (media store id) was started. Kept in its own
@@ -10,8 +14,17 @@ object MusicHistory {
     private const val PREFS = "telos_music_history"
     private const val KEY = "plays"
     private const val MAX = 2000
+    private val executor = Executors.newSingleThreadExecutor { task -> Thread(task, "music-history").apply { isDaemon = true } }
+    private val mutableChanges = MutableStateFlow(0L)
+    val changes = mutableChanges.asStateFlow()
 
     data class Entry(val count: Int, val lastPlayedMs: Long)
+
+    /** Serialize disk work away from player callbacks; the application context survives the screen. */
+    fun recordAsync(context: Context, id: Long) {
+        val app = context.applicationContext
+        runCatching { executor.execute { record(app, id); mutableChanges.update { it + 1 } } }
+    }
 
     fun load(context: Context): Map<Long, Entry> = runCatching {
         val raw = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null).orEmpty()

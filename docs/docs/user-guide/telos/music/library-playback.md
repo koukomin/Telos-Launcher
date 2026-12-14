@@ -89,7 +89,13 @@ or cancel another service’s media notification.
 
 <!-- coderabbit-ai-generated-section:v1:f38e585d88b51cfbdb3504d9e8f0d9bcfe3f777feb4cc9be3ab258160bbe597b -->
 
-The **Up next** list follows the player’s actual shuffle order. Repeat all wraps around once in the list; repeat one keeps repeating the current track. Full queue snapshots are written off the playback thread. If writing the full snapshot fails but its fallback succeeds, restoration keeps the first 1,000 tracks and the current track.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3fffe80ce85a30b9aac1b7f032b2d3d6436dc2a26eb7d3094c70883bdbeedccb -->
+
+The **Up next** list follows the player’s actual shuffle order. Repeat all wraps around once in the list; repeat one keeps repeating the current track. Full queue snapshots are written off the playback thread. If writing the full snapshot fails but its fallback succeeds, restoration keeps the first 1,000 tracks and the current track. The local play history counts tracks when playback starts, including in the background; pausing and resuming does not count another play.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

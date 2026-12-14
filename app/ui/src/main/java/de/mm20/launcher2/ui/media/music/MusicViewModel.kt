@@ -17,6 +17,7 @@ import de.mm20.launcher2.comms.media.MusicLibrary
 import de.mm20.launcher2.comms.media.MusicPlayerService
 import de.mm20.launcher2.comms.media.MusicSleepTimer
 import de.mm20.launcher2.comms.media.MusicTrack
+import de.mm20.launcher2.comms.media.MusicHistory
 import de.mm20.launcher2.comms.media.TagEditor
 import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +51,7 @@ class MusicViewModel : ViewModel() {
 
     private val _history = MutableStateFlow<Map<Long, MusicHistory.Entry>>(emptyMap())
     val history: StateFlow<Map<Long, MusicHistory.Entry>> = _history
-    private var lastRecordedId = ""
+    private var historyJob: Job? = null
 
     private val _upNext = MutableStateFlow<List<QueueItem>>(emptyList())
     val upNext: StateFlow<List<QueueItem>> = _upNext
@@ -186,7 +187,11 @@ class MusicViewModel : ViewModel() {
         // the application context: this view model outlives the screen, an activity must not be kept
         val app = context.applicationContext
         appContext = app
-        _history.value = MusicHistory.load(app)
+        if (historyJob == null) historyJob = viewModelScope.launch {
+            MusicHistory.changes.collect {
+                _history.value = withContext(Dispatchers.IO) { MusicHistory.load(app) }
+            }
+        }
         // a failing connection (service missing, session refused) must not crash the screen
         val future = runCatching {
             val token = SessionToken(app, ComponentName(app, MusicPlayerService::class.java))
@@ -279,12 +284,6 @@ class MusicViewModel : ViewModel() {
         }.map { i ->
             val m = c.getMediaItemAt(i)
             QueueItem(i, m.mediaId, m.mediaMetadata.title?.toString().orEmpty(), m.mediaMetadata.artist?.toString().orEmpty())
-        }
-        val id = item.mediaId
-        val ctx = appContext
-        if (ctx != null && id.isNotEmpty() && id != lastRecordedId) {
-            lastRecordedId = id
-            id.toLongOrNull()?.let { _history.value = MusicHistory.record(ctx, it) }
         }
         loadLyrics(playing, md.albumTitle?.toString().orEmpty())
     }
