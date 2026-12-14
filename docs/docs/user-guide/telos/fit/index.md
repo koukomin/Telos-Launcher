@@ -158,7 +158,13 @@ Shared sensor samples are counted once, including delayed samples. The widget ca
 
 <!-- coderabbit-ai-generated-section:v1:dcd40404b1fff0f6f315c49b7dff572f544c91e6ced25a79c371356789530ad9 -->
 
-Recents and starred favorites re-log in one tap. An entry that is both a favorite and recent appears once in the shortcut list.
+Recents and starred favorites re-log in one tap. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd0b5e42cf76c36533ff4c31e882cb1030e6d7516d704f636225aac0b753a32a -->
+
+An entry that is both a favorite and recent appears once in the shortcut list. Favorite changes refresh the list while Nutrition is open.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Search shows remaining calories if you add that item (what-if). Fud AI photo/voice BYOK coach, Bluetooth scales, and the 877-exercise library are not in Telos.
 

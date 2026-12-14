@@ -66,6 +66,8 @@ internal fun FitNutritionPane(
 ) {
     val context = LocalContext.current
     val meals by viewModel.loggedMeals.collectAsStateWithLifecycle()
+    val library by remember(context) { FitDiary.libraryChanges(context.applicationContext) }
+        .collectAsState(initial = emptyList())
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
@@ -247,7 +249,7 @@ internal fun FitNutritionPane(
             }
         }
         item {
-            val shortcuts = FitDiary.savedMealShortcuts(meals, FitDiary.loadLibrary(context))
+            val shortcuts = FitDiary.savedMealShortcuts(meals, library)
             if (shortcuts.isNotEmpty()) {
                 Text(stringResource(I18nR.string.fit_saved_meals), fontWeight = FontWeight.Bold)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

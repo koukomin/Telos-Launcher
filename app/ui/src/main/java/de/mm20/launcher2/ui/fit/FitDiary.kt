@@ -127,6 +127,11 @@ object FitDiary {
         awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal fun libraryChanges(context: Context): Flow<List<LoggedMeal>> =
+        preferenceChanges(context, setOf("library"))
+            .mapLatest { withContext(Dispatchers.IO) { loadLibrary(context) } }.distinctUntilChanged()
+
     /** The widget displays the calorie and water goals. */
     @OptIn(ExperimentalCoroutinesApi::class)
     internal fun widgetGoalChanges(context: Context): Flow<FitGoals> =
