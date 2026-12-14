@@ -1,3 +1,4 @@
+- Keep protected screens locked if PIN verification fails.
 - Require system authentication to disable Launcher Lock.
 - Secure custom PIN changes and search-filter access.
 - Fix call-history deletion and grouped calls.

@@ -915,7 +915,13 @@ Affected virtual app screens wait for their lock settings before showing content
 
 <!-- coderabbit-ai-generated-section:v1:c39b30673849f4916614c960e4e74d812cfc01d24c5628d585500395239c6355 -->
 
-Enabling a separate PIN requires device authentication; replacing it requires the existing PIN. Turning off Launcher Lock requires system authentication even when a separate PIN is configured.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:46ad3b3c6c38705e8075c200857f97a8c3434a61618e75f5fedfda80f4ff512d -->
+
+Enabling a separate PIN requires device authentication; replacing it requires the existing PIN. Turning off Launcher Lock requires system authentication even when a separate PIN is configured. Protected screens stay locked if PIN verification fails.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> The default search filter waits for lock settings and accepts the configured authentication method.
 

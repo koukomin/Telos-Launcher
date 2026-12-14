@@ -55,7 +55,13 @@ Changing an existing PIN requires the current PIN. If the saved PIN is missing, 
 | Use separate lock | Off | Use a custom PIN instead of the device credential |
 | Set custom PIN | n/a | At least 4 digits, entered twice. Stored as a salted SHA-256 hash, which is light protection |
 
-A wrong custom PIN shows "Wrong PIN" after a delay of 1 second.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:baa8914c64c6af05fb06d0e4d88fc885d78d9be1b82dd53a7c04cb5f44d50080 -->
+
+A wrong custom PIN shows "Wrong PIN" after a delay of 1 second. If the PIN cannot be checked, protected screens stay locked and show a retry message.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Turning the lock off again needs the same authentication, so a stranger cannot simply disable it. If no
 screen lock or biometric is set up on the device, the protected pages say so and stay locked until you

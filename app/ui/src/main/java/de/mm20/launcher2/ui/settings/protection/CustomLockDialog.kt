@@ -45,6 +45,7 @@ fun CustomLockDialog(
             Column {
                 TextField(
                     value = if (isConfirming) confirmPin else pin,
+                    enabled = !busy,
                     onValueChange = {
                         showError = false
                         onPinChanged()

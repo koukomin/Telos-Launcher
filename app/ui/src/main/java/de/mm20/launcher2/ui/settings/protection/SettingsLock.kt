@@ -228,31 +228,17 @@ fun ProtectedSettingsScreen(
 
     var unlocked by remember { mutableStateOf(false) }
     var showPinDialog by remember { mutableStateOf(false) }
-    var pinWrong by remember { mutableStateOf(false) }
     val activity = LocalContext.current as? FragmentActivity
     val promptTitle = stringResource(I18nR.string.settings_lock_prompt_title)
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-
     if (showPinDialog) {
-        CustomLockDialog(
-            title = stringResource(I18nR.string.custom_lock_dialog_title),
-            onConfirm = { pin ->
-                scope.launch {
-                    if (viewModel.verifyCustomLock(pin)) {
-                        pinWrong = false
-                        unlocked = true
-                        showPinDialog = false
-                    } else {
-                        // Small delay slows down brute forcing the short PIN.
-                        kotlinx.coroutines.delay(1000)
-                        pinWrong = true
-                    }
-                }
+        CustomPinVerificationDialog(
+            verify = viewModel::verifyCustomLock,
+            wrongPinDelayMillis = 1000,
+            onVerified = {
+                unlocked = true
+                showPinDialog = false
             },
-            errorMessage = if (pinWrong) stringResource(I18nR.string.au3_secplug_wrong_pin) else null,
-            onPinChanged = { pinWrong = false },
             onDismiss = {
-                pinWrong = false
                 showPinDialog = false
             }
         )

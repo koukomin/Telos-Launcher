@@ -29,7 +29,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.AuthManager
 import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.settings.protection.CustomLockDialog
+import de.mm20.launcher2.ui.settings.protection.CustomPinVerificationDialog
 import de.mm20.launcher2.ui.settings.protection.SettingsLockVM
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
@@ -55,7 +55,6 @@ fun AuthGate(
     var custom by remember { mutableStateOf<Boolean?>(null) }
     var authenticating by remember { mutableStateOf(false) }
     var showPin by remember { mutableStateOf(false) }
-    var pinWrong by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val promptTitle = title
 
@@ -83,22 +82,13 @@ fun AuthGate(
     }
 
     if (showPin) {
-        CustomLockDialog(
-            title = stringResource(I18nR.string.custom_lock_dialog_title),
-            onConfirm = { pin ->
-                scope.launch {
-                    val ok = lockVm.verifyCustomLock(pin)
-                    if (ok) {
-                        showPin = false
-                        onUnlocked()
-                    } else {
-                        kotlinx.coroutines.delay(800)
-                        pinWrong = true
-                    }
-                }
+        CustomPinVerificationDialog(
+            verify = lockVm::verifyCustomLock,
+            wrongPinDelayMillis = 800,
+            onVerified = {
+                showPin = false
+                onUnlocked()
             },
-            errorMessage = if (pinWrong) stringResource(I18nR.string.au3_secplug_wrong_pin) else null,
-            onPinChanged = { pinWrong = false },
             onDismiss = {
                 showPin = false
                 onCancelled()
