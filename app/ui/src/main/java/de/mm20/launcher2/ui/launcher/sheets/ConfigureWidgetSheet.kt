@@ -192,6 +192,14 @@ fun ColumnScope.ConfigureWeatherWidget(
                     onWidgetUpdated(widget.copy(config = widget.config.copy(showForecast = !it)))
                 }
             )
+            SwitchPreference(
+                title = stringResource(I18nR.string.weather_dashboard_radar),
+                iconPadding = false,
+                value = widget.config.showRadarShortcut,
+                onValueChanged = {
+                    onWidgetUpdated(widget.copy(config = widget.config.copy(showRadarShortcut = it)))
+                },
+            )
             if (widget.config.showForecast) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.weather_dashboard_probability),

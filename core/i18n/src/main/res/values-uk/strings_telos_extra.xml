@@ -143,4 +143,8 @@
     <string name="weather_dashboard_gusts">Пориви</string>
     <string name="weather_sound_crickets">Цвіркуни</string>
     <string name="weather_dashboard_no_advisories">Немає чинних попереджень</string>
+    <string name="weather_nearby_photos">Фотографії поблизу</string>
+    <string name="weather_storm_tracks">Траєкторії тропічних штормів</string>
+    <string name="weather_no_active_storms">Немає активних тропічних штормів</string>
+    <string name="weather_flat_icons">Пласкі піктограми погоди</string>
 </resources>

@@ -1,1 +1,1 @@
-Weather: redesigned forecast, radar, more forecast providers, official US advisories, a local photo background, a daily summary, and an optional widget chart.
+Weather: interactive radar, forecast alerts, more public providers, photo backgrounds and sharing, nearby Wikimedia photos, NOAA storm tracks, daily summaries, and widget forecast and radar controls.

@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Vindkast</string>
     <string name="weather_sound_crickets">Sirisser</string>
     <string name="weather_dashboard_no_advisories">Ingen aktive varsler</string>
+    <string name="weather_nearby_photos">Bilder fra nærområdet</string>
+    <string name="weather_storm_tracks">Baner for tropiske stormer</string>
+    <string name="weather_no_active_storms">Ingen aktive tropiske stormer</string>
+    <string name="weather_flat_icons">Flate værikoner</string>
 </resources>

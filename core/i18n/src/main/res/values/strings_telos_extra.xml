@@ -81,4 +81,8 @@
     <string name="weather_dashboard_us_aqi" translatable="false">%1$d US AQI</string>
     <string name="weather_sound_crickets">Crickets</string>
     <string name="weather_dashboard_no_advisories">No active advisories</string>
+    <string name="weather_nearby_photos">Nearby photos</string>
+    <string name="weather_storm_tracks">Tropical storm tracks</string>
+    <string name="weather_no_active_storms">No active tropical storms</string>
+    <string name="weather_flat_icons">Flat weather icons</string>
 </resources>

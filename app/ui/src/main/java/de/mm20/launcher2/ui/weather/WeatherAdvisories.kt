@@ -38,6 +38,7 @@ internal fun WeatherAdvisoriesSection(point: LatLon?) {
     var showAdvisories by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     WeatherSection(I18nR.string.weather_alert_channel) {
+        WeatherStormTracks()
         if (point != null) {
             OutlinedButton(
                 onClick = { showAdvisories = true },

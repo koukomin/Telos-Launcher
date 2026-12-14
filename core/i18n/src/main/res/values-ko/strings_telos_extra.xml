@@ -143,4 +143,8 @@
     <string name="weather_dashboard_gusts">돌풍</string>
     <string name="weather_sound_crickets">귀뚜라미</string>
     <string name="weather_dashboard_no_advisories">발효 중인 기상 특보 없음</string>
+    <string name="weather_nearby_photos">주변 사진</string>
+    <string name="weather_storm_tracks">열대 폭풍 경로</string>
+    <string name="weather_no_active_storms">활동 중인 열대 폭풍 없음</string>
+    <string name="weather_flat_icons">평면 날씨 아이콘</string>
 </resources>

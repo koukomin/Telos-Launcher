@@ -31,6 +31,9 @@ class WeatherViewModel : ViewModel(), KoinComponent {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val alertConfig = weatherSettings.alerts
+    val flatIcons = weatherSettings.flatIcons
+
+    fun setFlatIcons(enabled: Boolean) = weatherSettings.setFlatIcons(enabled)
 
     val canRefresh = weatherSettings.providerId.map { it != de.mm20.launcher2.weather.breezy.BreezyWeatherProvider.Id }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)

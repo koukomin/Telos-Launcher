@@ -143,4 +143,8 @@
     <string name="weather_dashboard_gusts">陣風</string>
     <string name="weather_sound_crickets">蟋蟀</string>
     <string name="weather_dashboard_no_advisories">沒有生效中的警報</string>
+    <string name="weather_nearby_photos">附近的相片</string>
+    <string name="weather_storm_tracks">熱帶風暴路徑</string>
+    <string name="weather_no_active_storms">沒有活躍的熱帶風暴</string>
+    <string name="weather_flat_icons">扁平天氣圖示</string>
 </resources>

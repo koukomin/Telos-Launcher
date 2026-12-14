@@ -332,6 +332,12 @@ class WeatherSettings internal constructor(
         }
     }
 
+    val flatIcons = launcherDataStore.data.map { it.weather.weatherFlatIcons }.distinctUntilChanged()
+
+    fun setFlatIcons(enabled: Boolean) {
+        launcherDataStore.update { it.copy(weather = it.weather.copy(weatherFlatIcons = enabled)) }
+    }
+
     val dailyNotificationLastDay = launcherDataStore.data.map { it.weather.weatherDailyNotificationLastDay }
 
     suspend fun recordDailyNotification(day: Long) {

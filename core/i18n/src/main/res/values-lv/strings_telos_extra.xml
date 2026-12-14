@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Brāzmas</string>
     <string name="weather_sound_crickets">Sienāži</string>
     <string name="weather_dashboard_no_advisories">Nav aktīvu brīdinājumu</string>
+    <string name="weather_nearby_photos">Apkaimes fotoattēli</string>
+    <string name="weather_storm_tracks">Tropisko vētru trajektorijas</string>
+    <string name="weather_no_active_storms">Nav aktīvu tropisko vētru</string>
+    <string name="weather_flat_icons">Plakanas laikapstākļu ikonas</string>
 </resources>

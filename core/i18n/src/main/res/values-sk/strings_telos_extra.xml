@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Nárazy</string>
     <string name="weather_sound_crickets">Cvrčky</string>
     <string name="weather_dashboard_no_advisories">Žiadne platné výstrahy</string>
+    <string name="weather_nearby_photos">Fotografie z okolia</string>
+    <string name="weather_storm_tracks">Dráhy tropických búrok</string>
+    <string name="weather_no_active_storms">Žiadne aktívne tropické búrky</string>
+    <string name="weather_flat_icons">Ploché ikony počasia</string>
 </resources>

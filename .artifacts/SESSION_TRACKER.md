@@ -12,7 +12,13 @@
 
 <!-- coderabbit-ai-generated-section:v1:369481de2ec37037cc616f028da1c426f2fce0a833654bef418388cf875eeed6 -->
 
-Verify Weather, photo import and sharing, radar gestures, and daily notification delivery on Android. Shared Chromium covered the reference and provider map, and the sandbox has no Android device. The dashboard supports a local photo, a configurable daily summary, official US advisories, NOAA hurricane map links, and a widget chart. A community photo service, in-app storm paths and warning overlays from additional agencies, dedicated radar widgets, commercial forecast providers, and Wear OS and Android TV clients still need separate work.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7c6bd109275fbcd9e8f0f44f53f7105816c1472bae7aeab97c9acca8a7fa198f -->
+
+Verify Weather on Android, including radar shortcut app lock, flat icons, photo loading and sharing, and daily notifications. Nearby Wikimedia photos, NOAA track plots, a widget radar shortcut and four additional public models are implemented. Compare a live NOAA storm track when one becomes active. Remaining product differences include an upload and weather-matching photo service, in-widget live radar, additional storm agencies and official map overlays, commercial forecast providers, and Wear OS and Android TV clients.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

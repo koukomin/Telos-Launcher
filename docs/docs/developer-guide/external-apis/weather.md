@@ -57,7 +57,17 @@ The worker and database continue to own the cached forecast for all providers. T
 
 The radar panel uses the official [Windy web map](https://www.windy.com/) on demand. It sends rounded coordinates, preserves provider attribution, and uses a dedicated Android WebView without a JavaScript bridge or local file access.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4ac62e6bd5f098fd58b5711dab7c6626bf15c22ad7e131b684ef95a62e3fb11f -->
+
 National Weather Service forecasts query [api.weather.gov](https://www.weather.gov/documentation/services-web-api) for the local grid identifier and then request its hourly forecasts. The official advisory panel queries active advisories only on request. Provider failures leave the previously cached forecast in place. Open-Meteo model entries pass a specific model ID while keeping attribution and missing values. The daily summary uses WorkManager and the cached forecast; it does not request a new location or use an exact alarm.
+
+Telos queries [NOAA National Hurricane Center](https://www.nhc.noaa.gov/gis/) for active storms and loads the selected storm’s KMZ forecast track on request. The archive is read into bounded memory without extracting files, and the plot handles tracks that cross the international date line. The storm panel remains separate from local forecast alerts.
+
+The nearby gallery queries [Wikimedia Commons](https://commons.wikimedia.org/) on request using rounded forecast coordinates. It accepts photos with known licenses, shows attribution and source links, and downloads only thumbnails from Wikimedia hosts. It does not publish photos or need a Telos server.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

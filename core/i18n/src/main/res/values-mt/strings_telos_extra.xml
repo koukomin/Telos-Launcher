@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Buffuri</string>
     <string name="weather_sound_crickets">Grilli</string>
     <string name="weather_dashboard_no_advisories">L-ebda twissija attiva</string>
+    <string name="weather_nearby_photos">Ritratti mill-viċin</string>
+    <string name="weather_storm_tracks">Rotot tal-maltempati tropikali</string>
+    <string name="weather_no_active_storms">L-ebda maltempata tropikali attiva</string>
+    <string name="weather_flat_icons">Ikoni ċatti tat-temp</string>
 </resources>

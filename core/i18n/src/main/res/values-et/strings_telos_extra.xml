@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Puhangud</string>
     <string name="weather_sound_crickets">Ritsikad</string>
     <string name="weather_dashboard_no_advisories">Kehtivaid hoiatusi pole</string>
+    <string name="weather_nearby_photos">Läheduses tehtud fotod</string>
+    <string name="weather_storm_tracks">Troopiliste tormide liikumisteed</string>
+    <string name="weather_no_active_storms">Aktiivseid troopilisi torme pole</string>
+    <string name="weather_flat_icons">Lamedad ilmaikoonid</string>
 </resources>

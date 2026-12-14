@@ -68,9 +68,10 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen() {
+fun WeatherScreen(startWithRadar: Boolean = false) {
     val vm: WeatherViewModel = viewModel()
     val context = LocalContext.current
+    val flatIcons by vm.flatIcons.collectAsStateWithLifecycle(false)
     val backStack = LocalBackStack.current
     val location by vm.location.collectAsStateWithLifecycle()
     val savedLocations by vm.savedLocations.collectAsStateWithLifecycle()
@@ -83,7 +84,7 @@ fun WeatherScreen() {
 
     var showLocationSearch by rememberSaveable { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    var showRadar by rememberSaveable { mutableStateOf(false) }
+    var showRadar by rememberSaveable(startWithRadar) { mutableStateOf(startWithRadar) }
     var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedDayLocation by rememberSaveable { mutableStateOf<String?>(null) }
     var refreshDetails by remember { mutableIntStateOf(0) }
@@ -117,7 +118,7 @@ fun WeatherScreen() {
         onUnlocked = { authGateUnlocked = true },
         onCancelled = { (context as? android.app.Activity)?.finish() }
     ) {
-        VirtualAppWindow {
+        WeatherWindow(flatIcons) {
             val currentForecast = forecasts.firstOrNull()
             val locationName = currentForecast?.location?.takeIf(String::isNotBlank) ?: location?.name
             val title = locationName ?: stringResource(I18nR.string.widget_name_weather)
@@ -292,6 +293,11 @@ fun WeatherScreen() {
                                             }
                                         }
                                         DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.weather_flat_icons)) },
+                                            trailingIcon = { Checkbox(checked = flatIcons, onCheckedChange = null) },
+                                            onClick = { vm.setFlatIcons(!flatIcons) },
+                                        )
+                                        DropdownMenuItem(
                                             text = { Text(stringResource(I18nR.string.per_app_font_size)) },
                                             onClick = { showSettings = false; showFontDialog = true },
                                         )
@@ -378,6 +384,7 @@ fun WeatherScreen() {
                                 }
                             }
                             item("official-advisories") { WeatherAdvisoriesSection(target?.coordinates) }
+                            target?.coordinates?.let { point -> item("location-photos") { WeatherLocationPhotos(point) } }
                             item("source") {
                                 Text(currentForecast.provider, style = MaterialTheme.typography.labelMedium)
                             }
@@ -397,6 +404,13 @@ fun WeatherScreen() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WeatherWindow(flatIcons: Boolean, content: @Composable () -> Unit) {
+    VirtualAppWindow {
+        CompositionLocalProvider(LocalFlatWeatherIcons provides flatIcons, content = content)
     }
 }
 

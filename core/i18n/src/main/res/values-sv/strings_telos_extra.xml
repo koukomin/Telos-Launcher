@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Vindbyar</string>
     <string name="weather_sound_crickets">Syrsor</string>
     <string name="weather_dashboard_no_advisories">Inga aktiva varningar</string>
+    <string name="weather_nearby_photos">Bilder från området</string>
+    <string name="weather_storm_tracks">Tropiska stormars banor</string>
+    <string name="weather_no_active_storms">Inga aktiva tropiska stormar</string>
+    <string name="weather_flat_icons">Platta väderikoner</string>
 </resources>

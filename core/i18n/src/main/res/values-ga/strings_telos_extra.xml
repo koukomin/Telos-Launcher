@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Séideáin</string>
     <string name="weather_sound_crickets">Criogair</string>
     <string name="weather_dashboard_no_advisories">Níl aon rabhadh i bhfeidhm</string>
+    <string name="weather_nearby_photos">Grianghraif ón gceantar</string>
+    <string name="weather_storm_tracks">Rianta stoirmeacha trópaiceacha</string>
+    <string name="weather_no_active_storms">Níl aon stoirm thrópaiceach ghníomhach ann</string>
+    <string name="weather_flat_icons">Deilbhíní aimsire cothroma</string>
 </resources>

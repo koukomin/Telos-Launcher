@@ -143,4 +143,8 @@
     <string name="weather_dashboard_gusts">Rafales</string>
     <string name="weather_sound_crickets">Grillons</string>
     <string name="weather_dashboard_no_advisories">Aucune alerte en cours</string>
+    <string name="weather_nearby_photos">Photos des environs</string>
+    <string name="weather_storm_tracks">Trajectoires des tempêtes tropicales</string>
+    <string name="weather_no_active_storms">Aucune tempête tropicale active</string>
+    <string name="weather_flat_icons">Icônes météo plates</string>
 </resources>

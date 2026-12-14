@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">हवा के झोंके</string>
     <string name="weather_sound_crickets">झींगुर</string>
     <string name="weather_dashboard_no_advisories">कोई सक्रिय मौसम चेतावनी नहीं</string>
+    <string name="weather_nearby_photos">आसपास की तस्वीरें</string>
+    <string name="weather_storm_tracks">उष्णकटिबंधीय तूफ़ानों के मार्ग</string>
+    <string name="weather_no_active_storms">कोई सक्रिय उष्णकटिबंधीय तूफ़ान नहीं</string>
+    <string name="weather_flat_icons">सपाट मौसम आइकन</string>
 </resources>

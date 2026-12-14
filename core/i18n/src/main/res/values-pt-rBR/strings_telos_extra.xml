@@ -143,4 +143,8 @@
     <string name="weather_dashboard_gusts">Rajadas</string>
     <string name="weather_sound_crickets">Grilos</string>
     <string name="weather_dashboard_no_advisories">Nenhum alerta ativo</string>
+    <string name="weather_nearby_photos">Fotos da região</string>
+    <string name="weather_storm_tracks">Trajetórias de tempestades tropicais</string>
+    <string name="weather_no_active_storms">Nenhuma tempestade tropical ativa</string>
+    <string name="weather_flat_icons">Ícones de clima planos</string>
 </resources>

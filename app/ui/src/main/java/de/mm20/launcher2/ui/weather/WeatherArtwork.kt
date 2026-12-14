@@ -2,6 +2,8 @@ package de.mm20.launcher2.ui.weather
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -18,6 +20,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+internal val LocalFlatWeatherIcons = compositionLocalOf { false }
+
 /** Original scalable artwork; the provider's condition and day/night flag choose the glyph. */
 @Composable
 internal fun WeatherArtwork(
@@ -26,6 +30,7 @@ internal fun WeatherArtwork(
     modifier: Modifier = Modifier,
     description: String? = null,
 ) {
+    val flat = LocalFlatWeatherIcons.current
     Canvas(if (description == null) modifier else modifier.semantics { contentDescription = description }) {
         val factor = size.minDimension / 100f
         scale(factor, pivot = Offset.Zero) {
@@ -48,13 +53,15 @@ internal fun WeatherArtwork(
                         val to = Offset(origin.x + cos(angle).toFloat() * 29, origin.y + sin(angle).toFloat() * 29)
                         drawLine(Color(0xFFFFB33F), from, to, strokeWidth = 4f, cap = StrokeCap.Round)
                     }
-                    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE893), Color(0xFFFFA62B)), origin, 22f), 18f, origin)
+                    if (flat) drawCircle(Color(0xFFFFB33F), 18f, origin)
+                    else drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE893), Color(0xFFFFA62B)), origin, 22f), 18f, origin)
                 }
             }
             if (cloud) {
                 val top = if (storm) Color(0xFF8797B5) else Color(0xFFF2F7FF)
                 val bottom = if (storm) Color(0xFF475A7E) else Color(0xFF9FB7D4)
-                val brush = Brush.verticalGradient(listOf(top, bottom), 20f, 72f)
+                val brush = if (flat) SolidColor(if (storm) Color(0xFF778AA7) else Color(0xFFA4B8D3))
+                else Brush.verticalGradient(listOf(top, bottom), 20f, 72f)
                 drawCircle(brush, 19f, Offset(40f, 44f)); drawCircle(brush, 24f, Offset(58f, 40f)); drawCircle(brush, 17f, Offset(76f, 49f))
                 drawRoundRect(brush, Offset(21f, 45f), Size(70f, 24f), CornerRadius(12f))
             }

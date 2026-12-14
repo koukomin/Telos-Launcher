@@ -50,7 +50,19 @@ Use **Choose image** in the Weather menu to add a local photo to the current con
 
 In **Settings > Integrations > Weather**, enable **Daily forecast** and tap the time to change it. Android runs the notification around that time when a recent forecast is available. It may run later when battery is low. This is separate from ongoing weather and threshold alerts.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b2c942b5e45b543695a650007312eee6d5730855d145485fe46e08e650ec0826 -->
+
 Select National Weather Service as the provider for hourly forecasts in US coverage areas. The NOAA buttons show official advisories for the displayed coordinates or open the National Hurricane Center storm maps. Under Open-Meteo, you can also select ECMWF, UK Met Office or Météo-France directly. Model coverage and available metrics vary.
+
+Choose **Tropical storm tracks** under Severe weather to see a plot of an active storm’s NOAA forecast track. This covers the Atlantic and eastern and central Pacific. The plotted line is a forecast path, and does not show the uncertainty cone. Follow the official NOAA link on the dashboard for the cone, watches, or warnings.
+
+**Nearby photos** searches Wikimedia Commons around the forecast location. Telos sends a rounded location when you open the gallery. Each result shows its credit and license and opens the original file page. These are local-area photos, which may have been taken in different weather. **Flat weather icons** in the menu switches the dashboard to the flat version of the Telos icons.
+
+Open-Meteo also offers NOAA GFS, DWD ICON, JMA, and ECCC GEM in the provider list. No API key is required for the public service; each model supplies its own forecast length and available measurements.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

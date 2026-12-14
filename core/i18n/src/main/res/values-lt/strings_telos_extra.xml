@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Gūsiai</string>
     <string name="weather_sound_crickets">Svirpliai</string>
     <string name="weather_dashboard_no_advisories">Aktyvių įspėjimų nėra</string>
+    <string name="weather_nearby_photos">Nuotraukos iš apylinkių</string>
+    <string name="weather_storm_tracks">Tropinių audrų trajektorijos</string>
+    <string name="weather_no_active_storms">Aktyvių tropinių audrų nėra</string>
+    <string name="weather_flat_icons">Plokščios orų piktogramos</string>
 </resources>

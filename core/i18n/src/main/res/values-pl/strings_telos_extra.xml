@@ -143,4 +143,8 @@
     <string name="weather_dashboard_gusts">Porywy</string>
     <string name="weather_sound_crickets">Świerszcze</string>
     <string name="weather_dashboard_no_advisories">Brak aktywnych ostrzeżeń</string>
+    <string name="weather_nearby_photos">Zdjęcia z okolicy</string>
+    <string name="weather_storm_tracks">Trasy burz tropikalnych</string>
+    <string name="weather_no_active_storms">Brak aktywnych burz tropikalnych</string>
+    <string name="weather_flat_icons">Płaskie ikony pogody</string>
 </resources>

@@ -125,4 +125,8 @@ internal enum class OpenMeteoModel(val id: String, val apiId: String, val label:
     Ecmwf("openmeteo_ecmwf", "ecmwf_ifs", "Open-Meteo · ECMWF IFS"),
     MetOffice("openmeteo_ukmo", "ukmo_seamless", "Open-Meteo · UK Met Office"),
     MeteoFrance("openmeteo_meteofrance", "meteofrance_seamless", "Open-Meteo · Météo-France"),
+    Gfs("openmeteo_gfs", "gfs_seamless", "Open-Meteo · NOAA GFS"),
+    Icon("openmeteo_icon", "icon_seamless", "Open-Meteo · DWD ICON"),
+    Jma("openmeteo_jma", "jma_seamless", "Open-Meteo · JMA"),
+    Gem("openmeteo_gem", "gem_seamless", "Open-Meteo · ECCC GEM"),
 }

@@ -158,4 +158,8 @@
     <string name="weather_dashboard_gusts">Ριπές</string>
     <string name="weather_sound_crickets">Γρύλοι</string>
     <string name="weather_dashboard_no_advisories">Δεν υπάρχουν ενεργές προειδοποιήσεις</string>
+    <string name="weather_nearby_photos">Φωτογραφίες από την περιοχή</string>
+    <string name="weather_storm_tracks">Πορείες τροπικών καταιγίδων</string>
+    <string name="weather_no_active_storms">Δεν υπάρχουν ενεργές τροπικές καταιγίδες</string>
+    <string name="weather_flat_icons">Επίπεδα εικονίδια καιρού</string>
 </resources>

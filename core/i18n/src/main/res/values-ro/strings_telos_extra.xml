@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Rafale</string>
     <string name="weather_sound_crickets">Greieri</string>
     <string name="weather_dashboard_no_advisories">Nicio atenționare activă</string>
+    <string name="weather_nearby_photos">Fotografii din apropiere</string>
+    <string name="weather_storm_tracks">Traiectoriile furtunilor tropicale</string>
+    <string name="weather_no_active_storms">Nu există furtuni tropicale active</string>
+    <string name="weather_flat_icons">Pictograme meteo plate</string>
 </resources>

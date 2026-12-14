@@ -135,4 +135,8 @@
     <string name="weather_dashboard_gusts">Udari</string>
     <string name="weather_sound_crickets">Cvrčci</string>
     <string name="weather_dashboard_no_advisories">Nema aktivnih upozorenja</string>
+    <string name="weather_nearby_photos">Fotografije iz okolice</string>
+    <string name="weather_storm_tracks">Putanje tropskih oluja</string>
+    <string name="weather_no_active_storms">Nema aktivnih tropskih oluja</string>
+    <string name="weather_flat_icons">Ravne vremenske ikone</string>
 </resources>
