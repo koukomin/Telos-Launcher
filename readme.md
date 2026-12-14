@@ -1900,7 +1900,15 @@ Applications → an application → **AppOps** opens embedded [AppOpsNext](https
 
 Network log app icons open the full per-app firewall editor, including temporary access. Home/Statistics/Logs/Apps/Settings share responsive navigation and Rethink-inspired rule tiles using Telos colors. Statistics summarize retained logs, not exact system traffic counters. User-configured SOCKS5/HTTP CONNECT endpoints support encrypted authentication and per-app/default/direct routing; unavailable assigned endpoints block traffic. WireGuard can use a verified two-tunnel entry/exit chain. RPN is excluded.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af4a1bfb966631d7dcf395a129416e11e9b2889de52276ae5ff285be2ec307f9 -->
+
 Stremio and Trakt refresh watchlists, watched movie/episode identities and resume progress at login. Actual playback updates use account/session isolation and durable progress queues. Delayed Trakt events preserve newer remote progress. Shared caching requires a compatible running Stremio streaming server: Telos reads and updates its existing cache folder/budget and sends torrent playback to that server. Another Android application's private cache cannot be mounted directly.
+
+Stremio playback uses the exact saved position when available and falls back to the saved percentage for entries without one.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Camera recognizes QR and common barcodes and offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale. Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
 

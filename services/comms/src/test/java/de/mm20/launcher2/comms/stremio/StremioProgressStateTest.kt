@@ -59,6 +59,17 @@ class StremioProgressStateTest {
         assertEquals(field, StremioProgressState.markEpisode(field, listOf("tt1:1:1"), "tt1:1:1"))
     }
 
+    @Test fun playbackKeepsAnExactOffsetEvenWhenTheSavedPercentageDiffers() {
+        assertNull(StremioProgressState.percentResumeTarget(2500, 10000, 80.0))
+        assertEquals(8000L, StremioProgressState.percentResumeTarget(0, 10000, 80.0))
+    }
+
+    @Test fun percentageFallbackWaitsForAKnownDurationAndRejectsInvalidPercentages() {
+        assertNull(StremioProgressState.percentResumeTarget(0, 0, 80.0))
+        assertNull(StremioProgressState.percentResumeTarget(0, 10000, Double.NaN))
+        assertNull(StremioProgressState.percentResumeTarget(0, 10000, 100.0))
+    }
+
     @Test fun resumeUiPrefersMillisecondOffsetOverPercent() {
         val ui = StremioProgressState.resumeUi(2500, 10000, 80.0)!!
         assertEquals(0.25f, ui.fraction, 0.001f)

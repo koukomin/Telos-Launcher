@@ -63,7 +63,15 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 <!-- /coderabbit-ai-generated:v1 -->
 - A video resumes where it stopped when it was between **2 percent and 95 percent** watched. Outside that range it
   starts from the beginning.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0a72aab27f81b92a0db90713a6e93f048133ed72694ad136679a5d39574ba8a -->
+
 - "Continue watching" lists started and unfinished videos, most recently watched first, up to 10.
+
+- Stremio resumes from the exact saved position when available. If a synced entry has only a percentage, the player uses it after the stream reports its duration.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - A playlist (a series folder, or the videos of a Telos Files folder) saves progress when an item ends and moves to the
   next one.
 

@@ -30,6 +30,12 @@ object StremioProgressState {
         return null
     }
 
+    /** Imported percentage-only progress is used once the stream exposes its duration. */
+    fun percentResumeTarget(savedPositionMs: Long, durationMs: Long, percent: Double): Long? {
+        if (savedPositionMs > 0L || durationMs <= 0L || !percent.isFinite() || percent !in 0.0..<100.0) return null
+        return (durationMs * (percent / 100.0)).toLong()
+    }
+
     fun orderedVideoIds(videos: List<Video>): List<String> = videos.map { video ->
         video to (video.released?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: Long.MIN_VALUE)
     }.sortedWith(compareBy<Pair<Video, Long>>({ it.first.season ?: Int.MIN_VALUE }, { it.first.episode ?: Int.MIN_VALUE }, { it.second }))

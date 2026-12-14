@@ -193,6 +193,7 @@ private fun PlayerContent(
     val managedNetwork = isTorrent || uris.any { it.scheme in setOf("http", "https") && it.host !in setOf("127.0.0.1", "localhost", "::1", "[::1]") }
     val stremioIntent = remember(context) { context.findActivity()?.intent?.let { android.content.Intent(it) } }
     val stremio = stremioIntent?.getBooleanExtra("stremio_playback", false) == true
+    val stremioResumeMs = stremioIntent?.getLongExtra("stremio_resume_ms", 0L)?.coerceAtLeast(0L) ?: 0L
     val playbackRuntime by produceState<Pair<de.mm20.launcher2.comms.stremio.StremioPlaybackSettings, androidx.media3.datasource.DataSource.Factory>?>(null, stremio) {
         if (stremio) value = withContext(Dispatchers.IO) {
             val settings = de.mm20.launcher2.comms.stremio.StremioPlaybackSettings.load(context)
@@ -319,7 +320,7 @@ private fun PlayerContent(
             }
             val resumeKey = Uri.parse(media.mediaIds[startIndex])
             val progress = ResumeStore.progress(context, resumeKey)
-            val resumeAt = if (stremio) stremioIntent?.getLongExtra("stremio_resume_ms", 0L)?.coerceAtLeast(0L) ?: 0L
+            val resumeAt = if (stremio) stremioResumeMs
                 else if (progress in 0.02f..0.95f) ResumeStore.position(context, resumeKey) else 0L
             setMediaItems(items, startIndex, resumeAt)
             if (!managedNetwork || networkGate.allowed.value) prepare()
@@ -452,6 +453,15 @@ private fun PlayerContent(
     var percentResumeApplied by remember(player) { mutableStateOf(false) }
     val continuationScope = rememberCoroutineScope()
     var continuationRequested by remember(player) { mutableStateOf(false) }
+    fun applyPercentResumeIfReady() {
+        if (!stremio || percentResumeApplied || player.playbackState != Player.STATE_READY) return
+        val percent = stremioIntent?.getDoubleExtra("stremio_resume_percent", Double.NaN) ?: Double.NaN
+        val target = de.mm20.launcher2.comms.stremio.StremioProgressState.percentResumeTarget(
+            stremioResumeMs, player.duration, percent,
+        ) ?: return
+        percentResumeApplied = true
+        player.seekTo(target)
+    }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -462,14 +472,12 @@ private fun PlayerContent(
                 if (isPlaying || reconnector?.reconnecting?.value != true) scrobble(if (isPlaying) "start" else "pause")
             }
 
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                applyPercentResumeIfReady()
+            }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_READY && !percentResumeApplied) {
-                    percentResumeApplied = true
-                    val percent = stremioIntent?.getDoubleExtra("stremio_resume_percent", Double.NaN) ?: Double.NaN
-                    if (stremio && percent.isFinite() && percent in 0.0..<100.0 && player.duration > 0) {
-                        player.seekTo((player.duration * percent / 100).toLong())
-                    }
-                }
+                applyPercentResumeIfReady()
                 if (playbackState == Player.STATE_ENDED) {
                     saveProgress(ended = true)
                     scrobble("stop", finished = true)
@@ -519,6 +527,7 @@ private fun PlayerContent(
             }
         }
         player.addListener(listener)
+        applyPercentResumeIfReady()
         onDispose {
             saveProgress()
             scrobble("stop")
