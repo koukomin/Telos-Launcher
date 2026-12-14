@@ -30,6 +30,7 @@ object DesktopLanPairClient {
     private const val KEY_TOKEN = "pair_token"
     private const val KEY_HOST = "pair_host"
     private const val KEY_PORT = "pair_port"
+    private const val KEY_TLS = "pair_tls"
     private const val KEY_DEVICE = "device_id"
     private const val TAG = "TelosLanPair"
     private const val CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -113,6 +114,7 @@ object DesktopLanPairClient {
             .remove(KEY_TOKEN)
             .remove(KEY_HOST)
             .remove(KEY_PORT)
+            .remove(KEY_TLS)
             .apply()
     }
 
@@ -150,6 +152,7 @@ object DesktopLanPairClient {
                 .putString(KEY_TOKEN, token)
                 .putString(KEY_HOST, payload.host)
                 .putInt(KEY_PORT, payload.port)
+                .putBoolean(KEY_TLS, payload.tls)
                 .apply()
             Log.i(TAG, "paired with desktop host=${payload.host} port=${payload.port}")
             PairResult(token = token, expiresAtEpochMs = expires, bundleName = bundleName)
@@ -163,7 +166,7 @@ object DesktopLanPairClient {
                 val token = prefs.getString(KEY_TOKEN, null) ?: error("not_paired")
                 val host = prefs.getString(KEY_HOST, null) ?: error("not_paired")
                 val port = prefs.getInt(KEY_PORT, DEFAULT_PORT)
-                val url = URL("http://$host:$port/v1/bundle")
+                val url = URL(bundleUrl(host, port, prefs.getBoolean(KEY_TLS, false)))
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 8_000
@@ -196,7 +199,7 @@ object DesktopLanPairClient {
                 val token = prefs.getString(KEY_TOKEN, null) ?: error("not_paired")
                 val host = prefs.getString(KEY_HOST, null) ?: error("not_paired")
                 val port = prefs.getInt(KEY_PORT, DEFAULT_PORT)
-                val url = URL("http://$host:$port/v1/bundle")
+                val url = URL(bundleUrl(host, port, prefs.getBoolean(KEY_TLS, false)))
                 val bytes = bundle.readBytes()
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
@@ -218,6 +221,9 @@ object DesktopLanPairClient {
                 Unit
             }
         }
+
+    internal fun bundleUrl(host: String, port: Int, tls: Boolean): String =
+        PairPayload(code = "", host = host, port = port, tls = tls).httpBaseUrl() + "/v1/bundle"
 
     private fun extractJsonString(body: String, key: String): String? {
         val pattern = Regex(""""$key"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"""")

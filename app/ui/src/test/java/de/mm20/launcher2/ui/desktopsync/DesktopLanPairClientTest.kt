@@ -30,4 +30,15 @@ class DesktopLanPairClientTest {
         assertEquals("ABCD2345", DesktopLanPairClient.normalizeCode(" abcd2345 "))
         assertEquals("ABCD", DesktopLanPairClient.normalizeCode("AB0O1ICD")) // strips 0/O/1/I
     }
+
+    @Test
+    fun bundleUrlUsesPairingTransportAndSupportsIpv6() {
+        assertEquals("https://192.168.1.42:17890/v1/bundle",
+            DesktopLanPairClient.bundleUrl("192.168.1.42", 17890, tls = true))
+        assertEquals("http://127.0.0.1:17890/v1/bundle",
+            DesktopLanPairClient.bundleUrl("127.0.0.1", 17890, tls = false))
+        assertEquals("https://[fd00::1]:17890/v1/bundle",
+            DesktopLanPairClient.bundleUrl("fd00::1", 17890, tls = true))
+    }
+
 }
