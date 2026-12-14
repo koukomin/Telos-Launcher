@@ -59,7 +59,7 @@
     <string name="cyber_border_pulse">Pulse</string>
     <string name="cyber_border_chase">Twin chase</string>
     <string name="cyber_border_solid">Solid neon</string>
-    <string name="cyber_border_off">Off</string>
+    <string name="cyber_border_off">@string/hc_off</string>
     <string name="au_tv_sort_favorites_usage">Sort favorites by watching</string>
     <string name="au_tv_sort_favorites_usage_summary">Alphabetical list, with recently watched favorites first. On by default. Continue watching and recents shelves stay off the home tab.</string>
     <string name="au_media_pip_on_leave">Mini screen when leaving</string>

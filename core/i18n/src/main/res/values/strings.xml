@@ -310,10 +310,10 @@
     <string name="context_profile_override_vpn_on">Start Network VPN</string>
     <string name="context_profile_override_vpn_off">Stop Network VPN</string>
     <string name="context_profile_override_private_dns">Private DNS</string>
-    <string name="context_profile_override_private_dns_off">Off</string>
-    <string name="context_profile_override_private_dns_automatic">Automatic</string>
-    <string name="telos_link_router_label">Telos Link Router</string>
-    <string name="telos_link_router_title">Telos Link Router</string>
+    <string name="context_profile_override_private_dns_off">@string/hc_off</string>
+    <string name="context_profile_override_private_dns_automatic">@string/dl_category_auto</string>
+    <string name="telos_link_router_label">@string/link_router_title</string>
+    <string name="telos_link_router_title">@string/link_router_title</string>
     <string name="telos_link_router_expand">Expand Redirect</string>
 
     <string name="preference_screen_desktop_mode">Desktop mode</string>
