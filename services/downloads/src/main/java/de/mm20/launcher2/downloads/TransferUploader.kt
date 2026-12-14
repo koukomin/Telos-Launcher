@@ -7,10 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONObject
 import java.io.File
-import java.io.InputStream
 import java.util.concurrent.TimeUnit
 
 enum class UploadService(val displayName: String, val host: String) {
@@ -38,36 +37,27 @@ object TransferUploader {
         runCatching {
             val contentResolver = context.contentResolver
             var fileName = "file"
-            var fileSize = 0L
-
             contentResolver.query(uri, null, null, null, null)?.use { cursor ->
                 val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
                 if (cursor.moveToFirst()) {
                     if (nameIndex != -1) fileName = cursor.getString(nameIndex)
-                    if (sizeIndex != -1) fileSize = cursor.getLong(sizeIndex)
                 }
             }
-
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: throw IllegalArgumentException("Could not read file data")
-
-            if (fileSize <= 0) fileSize = bytes.size.toLong()
-
-            val link = when (service) {
-                UploadService.FileIo -> uploadToFileIo(fileName, bytes)
-                UploadService.Catbox -> uploadToCatbox(fileName, bytes)
-                UploadService.Gofile -> uploadToGofile(fileName, bytes)
+            UploadStaging.withFile(context.cacheDir, { contentResolver.openInputStream(uri) }) { staged ->
+                val link = when (service) {
+                    UploadService.FileIo -> uploadToFileIo(fileName, staged)
+                    UploadService.Catbox -> uploadToCatbox(fileName, staged)
+                    UploadService.Gofile -> uploadToGofile(fileName, staged)
+                }
+                UploadResult(service, fileName, link, staged.length())
             }
-
-            UploadResult(service, fileName, link, fileSize)
         }
     }
 
-    private fun uploadToFileIo(fileName: String, bytes: ByteArray): String {
+    private fun uploadToFileIo(fileName: String, file: File): String {
         val requestBody = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
-            .addFormDataPart("file", fileName, bytes.toRequestBody("application/octet-stream".toMediaTypeOrNull()))
+            .addFormDataPart("file", fileName, file.asRequestBody("application/octet-stream".toMediaTypeOrNull()))
             .build()
 
         val request = Request.Builder()
@@ -86,11 +76,11 @@ object TransferUploader {
         }
     }
 
-    private fun uploadToCatbox(fileName: String, bytes: ByteArray): String {
+    private fun uploadToCatbox(fileName: String, file: File): String {
         val requestBody = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("reqtype", "fileupload")
-            .addFormDataPart("fileToUpload", fileName, bytes.toRequestBody("application/octet-stream".toMediaTypeOrNull()))
+            .addFormDataPart("fileToUpload", fileName, file.asRequestBody("application/octet-stream".toMediaTypeOrNull()))
             .build()
 
         val request = Request.Builder()
@@ -105,7 +95,7 @@ object TransferUploader {
         }
     }
 
-    private fun uploadToGofile(fileName: String, bytes: ByteArray): String {
+    private fun uploadToGofile(fileName: String, file: File): String {
         // Step 1: Get best server
         val serverReq = Request.Builder().url("https://api.gofile.io/servers").build()
         val serverName = httpClient.newCall(serverReq).execute().use { res ->
@@ -116,7 +106,7 @@ object TransferUploader {
         // Step 2: Upload
         val requestBody = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
-            .addFormDataPart("file", fileName, bytes.toRequestBody("application/octet-stream".toMediaTypeOrNull()))
+            .addFormDataPart("file", fileName, file.asRequestBody("application/octet-stream".toMediaTypeOrNull()))
             .build()
 
         val uploadReq = Request.Builder()

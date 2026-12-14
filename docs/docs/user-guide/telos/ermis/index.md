@@ -54,7 +54,13 @@ Open a message to read its text, reply, save a note or save an attachment using 
 
 <!-- coderabbit-ai-generated-section:v1:0ebb36f3cb96bceb9396807b2f8515f35a8e31a19cb08613942f7601a8846841 -->
 
-While saving or sending, Ermis holds the current composition and temporarily disables edits; a failed operation restores editing. Sending and saving also wait for a selected contact or requested link upload to finish. Removing an account keeps drafts owned by other accounts, including their forwarded-message references. If the original account is unavailable, you can still edit and save the draft; remove the original attachment before sending.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f2eb382349f2e489ff1267a9658e4fe3858800ac68e6a85567538ce914fee2c1 -->
+
+While saving or sending, Ermis holds the current composition and temporarily disables edits; a failed operation restores editing. Sending and saving also wait for a selected contact or requested link upload to finish. Removing an account keeps drafts owned by other accounts, including their forwarded-message references. If the original account is unavailable, you can still edit and save the draft; remove the original attachment before sending. The optional Upload & Attach Link action sends your chosen file to file.io and needs enough private cache space for a temporary copy.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

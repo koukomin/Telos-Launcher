@@ -5,4 +5,4 @@
 - Fixed backup, Work Mode, Freeze, battery, graphics and startup.
 - Fixed Calendar, Clock, Reminders, Files, photos and recordings.
 - Fixed Music, Video, TV, Stremio, Contacts, Viewer and Notes.
-- Fixed Ermis, encrypted SMS, MMS and Store downloads.
+- Fixed Ermis, SMS/MMS, Store and uploads.

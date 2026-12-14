@@ -1339,6 +1339,14 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 ### Telos Downloads
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d7a2241db0f09a546ffde3601caa5fc97424b7117b540badf014a0d0a68ecc1 -->
+
+Uploads use bounded memory and a temporary private cache copy. They need free cache space for the file.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/).
 
 - HTTP and HTTPS downloads with up to 16 connections per file (byte ranges); an idle connection takes over half of the biggest part that is left

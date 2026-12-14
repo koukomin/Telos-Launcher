@@ -102,6 +102,16 @@ this app. **Not** included: the downloaded files and partial data, cookies (the 
 headers, and the default folder (its permission does not exist on another phone). After a restore finished downloads whose file is not there are marked
 **File missing**; downloads that were not finished come back **paused** and start from the beginning when you resume them.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b5ac63e8cba10bb387cf3397ff9b9febcf928d8c78aa94dccc729eaa1148b154 -->
+
+## Upload a file
+
+In Downloads, open the menu and choose the cloud upload option. Select a file and a hosting service to receive a sharing link. The upload uses a temporary private cache copy, so it needs free space equal to the file size. Telos removes the copy after the transfer completes or fails; an abrupt process termination can leave it until Android clears the cache.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Status and limitations
 
 - **Implemented:** HTTP and HTTPS downloads as described above, torrents ([Torrents](torrents.md)), video and audio sites ([Video and audio sites](media.md), optional in the build), clipboard capture (optional), a schedule, zip extraction, the backup part and queue order (move to the top or bottom).
