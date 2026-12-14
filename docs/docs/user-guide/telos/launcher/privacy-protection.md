@@ -64,7 +64,13 @@ set one up in Android.
 ## Launcher lock
 
 **Lock launcher** requires authentication to view the home screen after you leave it. It uses the device
-credential only, not the separate PIN.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fe7a28062f9a6572b0aeec12b9f6a051df14972c1fd94a1be8ea085afe29fd53 -->
+
+credential only, not the separate PIN. Turning Launcher Lock off also requires the configured system authentication method.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: warning If you get locked out
 The launcher lock cannot be turned off from the locked home screen. Open Android Settings > Apps > Telos

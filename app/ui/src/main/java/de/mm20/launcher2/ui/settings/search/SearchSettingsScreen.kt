@@ -448,6 +448,7 @@ fun SearchSettingsScreen() {
                 var pinBusy by remember { mutableStateOf(false) }
                 var pinError by remember { mutableStateOf<Int?>(null) }
                 var devicePromptPending by remember { mutableStateOf(false) }
+                var launcherPromptPending by remember { mutableStateOf(false) }
 
                 fun beginPinChange(snapshot: de.mm20.launcher2.preferences.protection.CustomPinState) {
                     if (!snapshot.settingsLocked || pinBusy || devicePromptPending) return
@@ -597,17 +598,31 @@ fun SearchSettingsScreen() {
                     ),
                     icon = BaseR.drawable.lock_24px,
                     value = lockLauncher == true,
+                    enabled = lockLauncher != null && lockMethod != null && !launcherPromptPending && (lockLauncher != true || activity != null),
                     onValueChanged = { newValue ->
                         if (newValue) {
                             lockViewModel.setLockLauncher(true)
-                        } else if (activity != null) {
-                            if (useCustomLock == true) {
-                                onUnlockAction = { lockViewModel.setLockLauncher(false) }
-                            } else {
-                                val method = lockMethod ?: SettingsLockMethod.DeviceCredential
-                                authenticateSettings(activity, method, promptTitle) { ok ->
-                                    if (ok) lockViewModel.setLockLauncher(false)
-                                }
+                        } else if (lockLauncher == true && activity != null && !launcherPromptPending) {
+                            val method = lockMethod
+                            if (method != null) {
+                                launcherPromptPending = true
+                                try {
+                                    authenticateSettings(activity, method, promptTitle) { ok ->
+                                        if (!ok) launcherPromptPending = false else scope.launch {
+                                            try {
+                                                if (!lockViewModel.disableLauncherLockIfUnchanged(method)) {
+                                                    android.widget.Toast.makeText(activity, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                                                }
+                                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                                throw cancelled
+                                            } catch (_: Exception) {
+                                                android.widget.Toast.makeText(activity, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                                            } finally {
+                                                launcherPromptPending = false
+                                            }
+                                        }
+                                    }
+                                } catch (_: Exception) { launcherPromptPending = false }
                             }
                         }
                     }

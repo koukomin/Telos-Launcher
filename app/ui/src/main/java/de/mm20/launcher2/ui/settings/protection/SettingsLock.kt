@@ -63,6 +63,9 @@ class SettingsLockVM : ViewModel(), KoinComponent {
 
     fun setLockLauncher(locked: Boolean) = protectionSettings.setLockLauncher(locked)
 
+    suspend fun disableLauncherLockIfUnchanged(method: SettingsLockMethod): Boolean =
+        protectionSettings.disableLauncherLockIfUnchanged(method)
+
     fun setLockSensitiveSettings(locked: Boolean) =
         protectionSettings.setLockSensitiveSettings(locked)
 

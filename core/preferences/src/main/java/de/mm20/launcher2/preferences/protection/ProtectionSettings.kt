@@ -72,4 +72,16 @@ class ProtectionSettings internal constructor(
     fun setLockLauncher(locked: Boolean) {
         dataStore.update { it.copy(protection = it.protection.copy(protectionLockLauncher = locked)) }
     }
+
+    suspend fun disableLauncherLockIfUnchanged(authenticatedMethod: SettingsLockMethod): Boolean {
+        var changed = false
+        dataStore.updateAndWait { current ->
+            val updated = disableLauncherLock(current.protection, authenticatedMethod)
+            if (updated == null) current else {
+                changed = true
+                current.copy(protection = updated)
+            }
+        }
+        return changed
+    }
 }
