@@ -267,6 +267,35 @@ class PreferenceAdaptiveTest {
         assertTrue(labelHeight("PQRS") > lettersHeight)
     }
 
+    @Test fun ermisSearchAndAccountActionFitCompactLargeText() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val query = mutableStateOf("")
+        var accountClicks = 0
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                MaterialTheme {
+                    Box(Modifier.width(320.dp)) {
+                        de.mm20.launcher2.ui.ermis.ErmisMailboxHeader(
+                            mailbox = "INBOX", query = query.value, onQueryChange = { query.value = it },
+                            onBack = {}, onFontSize = {}, onAccounts = { accountClicks++ },
+                        )
+                    }
+                }
+            }
+        }
+
+        val search = compose.onNode(hasSetTextAction())
+        val account = compose.onNodeWithContentDescription(context.getString(I18nR.string.ermis_accounts))
+        val searchBounds = search.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val accountBounds = account.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue(searchBounds.top >= accountBounds.bottom)
+        search.performTextInput("invoice")
+        search.assertTextContains("invoice")
+        account.performClick()
+        compose.runOnIdle { assertTrue(accountClicks == 1) }
+    }
+
     private fun saveScreenshot(name: String) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()

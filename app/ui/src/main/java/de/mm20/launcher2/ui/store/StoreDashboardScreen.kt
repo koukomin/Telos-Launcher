@@ -678,9 +678,9 @@ private fun RecommendedTab(
                     }
                     Box(Modifier.align(Alignment.End)) {
                         if (isTracked) {
-                            OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(I18nR.string.dl_detail_created)) }
+                            StoreStatusLabel(stringResource(I18nR.string.dl_detail_created))
                         } else if (app.name in adding) {
-                            OutlinedButton(onClick = {}, enabled = false) { CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) }
+                            StoreStatusLabel(stringResource(I18nR.string.ermis_loading), busy = true)
                         } else {
                             Button(onClick = {
                                 adding = adding + app.name

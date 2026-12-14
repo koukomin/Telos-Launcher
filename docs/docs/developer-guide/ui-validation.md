@@ -19,7 +19,25 @@ no new production library or replacement design framework is introduced.
 
 ## Execution evidence
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cf6ae00bcaedc7289432191fe6f2ccf61d510093770168f1c183f0f1abfba543 -->
+
+### Ermis and Store: readable controls and status
+
+The Ermis mailbox header separates search from the navigation, font and account controls.
+Search uses the full row and grows with the font; the header respects the shared maximum reading
+width. The conversation picker shows one actionable message count. Telos Store places the localized
+update status below the app name and displays installation and recommendation progress as labeled
+status, without inactive buttons.
+
+The UI emulator suite now selects the Phone dialpad, shared navigation and Ermis header regressions
+explicitly and verifies that all three execute. The full window, font, theme and account/device matrix
+still needs observed results.
+
 ### Downloads, Phone and shared navigation readability
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The cloud upload sheet scrolls in short windows. Provider chips and footer actions wrap, and the
 selected file name and sharing result can wrap at larger text sizes. Torrent details use scrollable

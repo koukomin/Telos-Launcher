@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.ermis.*
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
@@ -83,6 +82,53 @@ fun ErmisScreen() {
         onSurfaceVariant = ink.copy(alpha = .78f)) }
     MaterialTheme(colorScheme = colors) {
         Surface(color = androidx.compose.ui.graphics.Color.Transparent, modifier = Modifier.fillMaxSize()) { ErmisMailbox() }
+    }
+}
+
+@Composable
+internal fun ErmisMailboxHeader(
+    mailbox: String,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onBack: () -> Unit,
+    onFontSize: () -> Unit,
+    onAccounts: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), contentAlignment = Alignment.TopCenter) {
+        Surface(
+            modifier = Modifier.widthIn(max = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.ContentWidth.dp)
+                .fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_close))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(I18nR.string.ermis_title), style = MaterialTheme.typography.titleMedium)
+                        Text(mailbox, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = onFontSize) {
+                        Icon(painterResource(BaseR.drawable.settings_24px), stringResource(I18nR.string.per_app_font_size))
+                    }
+                    IconButton(onClick = onAccounts) {
+                        Icon(painterResource(BaseR.drawable.person_24px), stringResource(I18nR.string.ermis_accounts))
+                    }
+                }
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    label = { Text(stringResource(I18nR.string.ermis_search)) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.large,
+                )
+            }
+        }
     }
 }
 
@@ -150,46 +196,15 @@ private fun ErmisMailbox() {
     }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = MaterialTheme.shapes.extraLarge)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            ) {
-                TelosCyberAppBarTitle(
-                    title = stringResource(I18nR.string.ermis_title),
-                    status = mailboxId,
-                    statusColor = TelosCyber.NeonCyan,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp),
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)
-                ) {
-                    IconButton(onClick = { backStack.removeLastOrNull() }) {
-                        Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_close))
-                    }
-                    OutlinedTextField(
-                        query, { query = it; serverResults = null },
-                        placeholder = { Text(stringResource(I18nR.string.ermis_search)) },
-                        modifier = Modifier.weight(1f).height(52.dp),
-                        singleLine = true,
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                            focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent
-                        )
-                    )
-                    IconButton(onClick = { showFontDialog = true }) {
-                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
-                    }
-                    IconButton(onClick = { accounts = true }) {
-                        Icon(painterResource(BaseR.drawable.person_24px), stringResource(I18nR.string.ermis_accounts))
-                    }
-                }
-            }
+            ErmisMailboxHeader(
+                mailbox = mailboxId,
+                query = query,
+                onQueryChange = { query = it; serverResults = null },
+                onBack = { backStack.removeLastOrNull() },
+                onFontSize = { showFontDialog = true },
+                onAccounts = { accounts = true },
+                modifier = Modifier.statusBarsPadding(),
+            )
         },
         floatingActionButton = { if (state.accounts.isNotEmpty()) ExtendedFloatingActionButton(
             onClick = { editingDraft = null; reply = null; replyAll = false; forwarding = null; composing = true }, icon = { Icon(painterResource(BaseR.drawable.edit_24px), null) },
@@ -607,7 +622,6 @@ private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage
     MailPage(onDismiss, title = message.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }, action = { TextButton(onClick = onReply) { Text(stringResource(I18nR.string.ermis_reply)) } }) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (conversation.size > 1) {
-                Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size), style = MaterialTheme.typography.labelLarge)
                 TextButton(onClick = { conversationOpen = true }) { Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size)) }
             }
             Text(message.from, style = MaterialTheme.typography.titleMedium)
