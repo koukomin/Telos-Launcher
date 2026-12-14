@@ -37,6 +37,7 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 
 | Project | License | Copyright notice found in the project |
 | --- | --- | --- |
+| [Essentials](https://github.com/sameerasw/essentials) | MIT | Copyright (c) 2025 Sameera Sandakelum. Hub layout ideas (device hero, searchable feature cards) adapted in Telos System; no Essentials source or assets were copied. |
 | [FoodYou](https://github.com/maksimowiczm/FoodYou) | GPL-3.0 | Copyright (C) 2024-2026 Mateusz Maksimowicz. Diary feature ideas only (Open Food Facts + USDA search, local recipes); no FoodYou source was copied. |
 | [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) | GPL-3.0 | Copyright the OpenNutriTracker authors. Diary ideas only (profile calorie estimate, streaks, quick-add, kJ, export, fasting warning); no ONT source was copied. |
 | [Fud AI](https://github.com/apoorvdarshan/fud-ai) | MIT | Copyright Apoorv Darshan. Ideas only (describe-meal lookup, recents/favorites, remaining-calorie what-if); no Fud AI source was copied. |

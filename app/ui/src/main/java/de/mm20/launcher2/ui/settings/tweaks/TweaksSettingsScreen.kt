@@ -105,12 +105,16 @@ fun TweaksSettingsScreen() {
             item {
                 PreferenceCategory(title = stringResource(category)) {
                     visible.forEach { row ->
-                        SwitchPreference(
+                        val on = state.enabled[row.tweak] == true
+                        de.mm20.launcher2.ui.component.TelosFeatureCard(
                             title = stringResource(row.title),
                             summary = stringResource(if (state.hasPrivilegedBackend) row.summary else I18nR.string.tweaks_requires_privileged),
-                            value = state.enabled[row.tweak] == true,
-                            enabled = state.hasPrivilegedBackend,
-                            onValueChanged = { vm.toggle(row.tweak, it) },
+                            icon = BaseR.drawable.settings_24px,
+                            accent = de.mm20.launcher2.ui.component.TelosCyber.NeonOrange,
+                            checked = on,
+                            checkedEnabled = state.hasPrivilegedBackend,
+                            onCheckedChange = { vm.toggle(row.tweak, it) },
+                            onClick = { if (state.hasPrivilegedBackend) vm.toggle(row.tweak, !on) },
                         )
                     }
                 }
