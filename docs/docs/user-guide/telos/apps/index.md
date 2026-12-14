@@ -20,7 +20,13 @@ Search and profile filters are inside the Applications tab. <!-- coderabbit-ai-g
 
 Work, private and clone profile locks also apply in the All list, counts and profile-copy actions. Unlock a protected Work profile in Applications before installing an app there.
 
-<!-- /coderabbit-ai-generated:v1 --> Applications waits for saved app and tab lock settings before showing content; profile authentication is requested again after screen recreation.
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:295274b71c0168f326823233142faae7868646725d9e458a7fc73668622b7d62 -->
+
+Applications waits for saved app and tab lock settings before showing content; profile authentication is requested again after screen recreation. Turning off an app or tab lock requires authentication.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Open an installed app and choose **Install in work profile** to make its existing version available there. An unlocked work profile and authorized Shizuku or root are required; administrator policy may block installation.
 

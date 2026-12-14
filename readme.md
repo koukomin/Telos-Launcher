@@ -887,7 +887,13 @@ Full catalogues: [Dynamic Island, web apps and weather](https://koukomin.github.
 
 <!-- coderabbit-ai-generated-section:v1:6367916feb8efe5ce8fbddd72243e062c38bd1019f7dae23794c115937c921bf -->
 
-Affected virtual app screens wait for their lock settings before showing content. Applications excludes locked profiles from its All list and profile-copy actions until they are authenticated.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1daf768e908faa2dcc6a96230419f8e8579dc4e62132ee8254660d3895bc5cf1 -->
+
+Affected virtual app screens wait for their lock settings before showing content, and disabling a virtual app or tab lock requires authentication.
+
+<!-- /coderabbit-ai-generated:v1 --> Applications excludes locked profiles from its All list and profile-copy actions until they are authenticated.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

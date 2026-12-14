@@ -58,7 +58,13 @@ and use the gear icon to open the launcher's own settings, then switch the lock 
 
 ## App Lock
 
-The affected virtual app screens wait until their saved lock settings load before displaying content. If those settings cannot be read, the screens remain closed.
+The affected virtual app screens wait until their saved lock settings load before displaying content. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:87644cf02b9ff486b4e442e324a3d85951c2058e3d2fbc69540a5ed1909b9f04 -->
+
+If those settings cannot be read, the screens remain closed. Turning off a virtual app or tab lock requires authentication.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
