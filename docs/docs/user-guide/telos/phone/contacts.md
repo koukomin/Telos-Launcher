@@ -77,13 +77,47 @@ Open it by tapping a contact, a recent's photo, or **Details** in the long-press
 
 ### Top bar
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d04a29885d218025e640938342ee7f2cec744057f9add8c84e2874a610118440 -->
+
 | Button | Effect |
 | --- | --- |
 | Star | Adds or removes the contact from favorites (writes to the Android contact) |
 | Share | Shares the contact as vCard text to any app |
 | Trash | Clears the call history with this contact, after a confirmation. Enabled only when there is history |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83e383db4c84bc6348b7a0bfc786bafbc19a95e34bf8a9cb25d0a7805484ba64 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:10e5ca9af869bcf48a13d500ba47d39abfe8dc32975067266acfa0619275cf1f -->
+
+Contact-specific history deletion scans the full Android call log for the contact’s numbers. It requires call-log read and write permissions and reports a failure if the provider cannot complete deletion. Other numbers are left alone. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:595753bd8f644124323dbf5a3784b8df6f202aab0b2d5763b6f7cb1ecba28d52 -->
+
+If a number could match only by a suffix or an uncertain international format, deletion stops without removing any calls and explains how to review the number formats or delete those entries individually.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bab48358b4b358f59d83dcbd363c2cd3bc0909a72be360c00dfb97695f5f9963 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### Header and action cards
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Large photo, name, company, job title and birthday when the contact has them.
 - **Message** starts a text message to the default number. It is an `smsto:` link, so Android opens the messaging

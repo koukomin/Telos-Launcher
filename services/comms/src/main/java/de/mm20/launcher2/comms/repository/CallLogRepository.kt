@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 /** A confirmed rolling time range in the Android call log. */
 enum class CallHistoryWindow { Hour, Day, Week, Month, All }
 
+class AmbiguousCallHistoryNumberException : IllegalStateException()
+
 /**
  * The device's call log, for the Recents tab.
  *

@@ -127,4 +127,5 @@
 <string name="keyboard_scale_title">Taille du clavier</string>
 <string name="keyboard_key_height_title">Hauteur des touches</string>
 <string name="keyboard_key_font_title">Taille du texte</string>
+    <string name="call_history_ambiguous_numbers">Impossible de faire correspondre les numéros de téléphone en toute sécurité. Vérifiez leur format ou supprimez les appels individuellement.</string>
 </resources>

@@ -127,4 +127,5 @@
 <string name="keyboard_scale_title">Dimensione tastiera</string>
 <string name="keyboard_key_height_title">Altezza tasti</string>
 <string name="keyboard_key_font_title">Dimensione testo</string>
+    <string name="call_history_ambiguous_numbers">Impossibile abbinare in modo sicuro i numeri di telefono. Controlla il loro formato o elimina le chiamate individualmente.</string>
 </resources>

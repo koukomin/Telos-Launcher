@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.comms
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import de.mm20.launcher2.comms.repository.AmbiguousCallHistoryNumberException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
@@ -18,6 +19,11 @@ class ClearCallHistoryResultTest {
     @Test
     fun `permission failures are not reported as success`() = runBlocking {
         assertEquals(ClearCallHistoryState.Failed, clearCallHistoryResult { throw SecurityException() })
+    }
+
+    @Test
+    fun `ambiguous numbers get a distinct result`() = runBlocking {
+        assertEquals(ClearCallHistoryState.Ambiguous, clearCallHistoryResult { throw AmbiguousCallHistoryNumberException() })
     }
 
     @Test

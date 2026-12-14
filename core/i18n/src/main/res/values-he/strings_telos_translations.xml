@@ -6953,4 +6953,5 @@
     <string name="media_pause_screen_off_youtube_summary">Off by default. YouTube Music is never paused for screen off.</string>
     <string name="privacy_watchdog_title">ניטור פרטיות</string>
     <string name="privacy_watchdog_no_events">עדיין לא נרשמו אירועי פרטיות</string>
+    <string name="call_history_ambiguous_numbers">לא ניתן להתאים בבטחה מספרי טלפון. בדוק את הפורמט שלהם או מחק שיחות בנפרד.</string>
 </resources>

@@ -119,4 +119,5 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="call_history_ambiguous_numbers">Kan inte säkert matcha telefonnummer. Kontrollera deras format eller radera samtal individuellt.</string>
 </resources>

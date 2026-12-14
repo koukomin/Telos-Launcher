@@ -64,4 +64,5 @@
     <string name="au_tv_sort_favorites_usage_summary">Alphabetical list, with recently watched favorites first. On by default. Continue watching and recents shelves stay off the home tab.</string>
     <string name="au_media_pip_on_leave">Mini screen when leaving</string>
     <string name="au_media_pip_on_leave_summary">Keep this app playing in a system mini window when you leave. On by default. Each of Video, TV, YouTube and Stremio has its own switch.</string>
+    <string name="call_history_ambiguous_numbers">Cannot safely match phone numbers. Check their format or delete calls individually.</string>
 </resources>

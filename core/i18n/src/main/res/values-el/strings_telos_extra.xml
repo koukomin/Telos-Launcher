@@ -142,4 +142,5 @@
 <string name="keyboard_scale_title">Μέγεθος πληκτρολογίου</string>
 <string name="keyboard_key_height_title">Ύψος πλήκτρων</string>
 <string name="keyboard_key_font_title">Μέγεθος γραμμάτων</string>
+    <string name="call_history_ambiguous_numbers">Δεν είναι δυνατή η ασφαλής αντιστοίχιση αριθμών τηλεφώνου. Ελέγξτε τη μορφή τους ή διαγράψτε τις κλήσεις μεμονωμένα.</string>
 </resources>

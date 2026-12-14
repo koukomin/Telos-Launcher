@@ -2378,7 +2378,19 @@ Phone call screens now use a large, fitted contact photo with an initials fallba
 
 <!-- coderabbit-ai-generated-section:v1:f305fb88ede2d87ff84208b8d94d7386dd6068f72bff46923379f6e9e44d1eae -->
 
-The contact toolbar has one Clear history action; Delete contact is labelled in the overflow menu. The Phone drawer clears the selected range from Android call history, including hidden calls, after confirmation; later calls are kept.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ef963e6ed831314ced7c9866a65bdbacbd2ba7bb230ca358d86475ea867b764 -->
+
+The contact toolbar has one Clear history action; Delete contact is labelled in the overflow menu. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ca6af6e265500d7cddf82629e23696ac6120bd972538e0e677a7604f9517a488 -->
+
+Clearing one contact’s history checks the full device call log and stops if number matching is ambiguous, so some international formats may need manual cleanup.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 --> The Phone drawer clears the selected range from Android call history, including hidden calls, after confirmation; later calls are kept.
 
 <!-- /coderabbit-ai-generated:v1 --> Optional online caller lookup exposes its source and opt-in on unknown-number details and retains bounded in-memory results for Recents.
 

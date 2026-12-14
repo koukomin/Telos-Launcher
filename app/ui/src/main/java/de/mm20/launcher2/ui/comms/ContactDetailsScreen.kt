@@ -4,7 +4,9 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.produceState
@@ -36,6 +38,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +57,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.PhoneNumbers
 import de.mm20.launcher2.comms.intent.MessengerIntentUtils
@@ -102,6 +106,8 @@ class ContactDetailsViewModel : ViewModel(), KoinComponent {
     private val callLog: CallLogRepository by inject()
     private val spam: SpamRepository by inject()
     private val commsSettings: CommsSettings by inject()
+    private val mutableClearHistoryState = MutableStateFlow(ClearCallHistoryState.Idle)
+    val clearHistoryState: StateFlow<ClearCallHistoryState> = mutableClearHistoryState
 
     val sim1Color = commsSettings.sim1Color.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "green")
     val sim2Color = commsSettings.sim2Color.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "blue")
@@ -286,7 +292,17 @@ class ContactDetailsViewModel : ViewModel(), KoinComponent {
     }
 
     fun deleteHistory(numbers: List<String>) {
-        viewModelScope.launch { callLog.deleteForNumbers(numbers) }
+        if (mutableClearHistoryState.value == ClearCallHistoryState.Running) return
+        mutableClearHistoryState.value = ClearCallHistoryState.Running
+        viewModelScope.launch {
+            mutableClearHistoryState.value = clearCallHistoryResult { callLog.deleteForNumbers(numbers) }
+        }
+    }
+
+    fun consumeClearHistoryState() {
+        if (mutableClearHistoryState.value != ClearCallHistoryState.Running) {
+            mutableClearHistoryState.value = ClearCallHistoryState.Idle
+        }
     }
 
     fun setBlocked(context: Context, number: String, blocked: Boolean) {
@@ -310,6 +326,33 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     val ui by viewModel.observeDetails(contactId, phoneNumber).collectAsStateWithLifecycle()
     val context = LocalContext.current
     val backStack = LocalBackStack.current
+    val clearHistoryState by viewModel.clearHistoryState.collectAsStateWithLifecycle()
+    var pendingHistoryNumbers by remember { mutableStateOf<List<String>?>(null) }
+    val callLogPermissions = arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)
+    val requestCallLogPermissions = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        val numbers = pendingHistoryNumbers
+        pendingHistoryNumbers = null
+        if (numbers != null && callLogPermissions.all { permission ->
+                ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+            }) {
+            viewModel.deleteHistory(numbers)
+        } else if (numbers != null) {
+            android.widget.Toast.makeText(context, I18nR.string.au_phonea_grant_calllog, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+    LaunchedEffect(clearHistoryState) {
+        val message = when (clearHistoryState) {
+            ClearCallHistoryState.Done -> I18nR.string.hc_done
+            ClearCallHistoryState.Failed -> I18nR.string.hc_failed_try_again
+            else -> null
+        }
+        if (message != null) {
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+            viewModel.consumeClearHistoryState()
+        }
+    }
     val notes by viewModel.callerNotes.collectAsStateWithLifecycle()
     val numberSims by viewModel.numberDefaultSim.collectAsStateWithLifecycle()
     val defaultNumbers by viewModel.contactDefaultNumbers.collectAsStateWithLifecycle()
@@ -1075,15 +1118,35 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
         )
     }
 
+    if (clearHistoryState == ClearCallHistoryState.Ambiguous) {
+        AlertDialog(
+            onDismissRequest = viewModel::consumeClearHistoryState,
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_phone_number)) } },
+            text = { Text(stringResource(I18nR.string.call_history_ambiguous_numbers)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::consumeClearHistoryState) { Text(stringResource(I18nR.string.hc_done)) }
+            },
+        )
+    }
+
     if (confirmDelete && contact != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.comms_clear_history))  } },
+            text = { Text(stringResource(I18nR.string.telos_trash_permanent_warning)) },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.deleteHistory(contact.phoneNumbers)
                     confirmDelete = false
-                }) { Text(stringResource(I18nR.string.comms_clear_history_confirm)) }
+                    val numbers = contact.phoneNumbers.toList()
+                    if (callLogPermissions.all { permission ->
+                            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+                        }) {
+                        viewModel.deleteHistory(numbers)
+                    } else {
+                        pendingHistoryNumbers = numbers
+                        requestCallLogPermissions.launch(callLogPermissions)
+                    }
+                }, enabled = clearHistoryState != ClearCallHistoryState.Running) { Text(stringResource(I18nR.string.comms_clear_history_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {

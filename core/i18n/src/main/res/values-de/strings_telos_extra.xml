@@ -127,4 +127,5 @@
 <string name="keyboard_scale_title">Tastaturgröße</string>
 <string name="keyboard_key_height_title">Tastenhöhe</string>
 <string name="keyboard_key_font_title">Schriftgröße der Tasten</string>
+    <string name="call_history_ambiguous_numbers">Telefonnummern können nicht sicher zugeordnet werden. Überprüfen Sie deren Format oder löschen Sie Anrufe einzeln.</string>
 </resources>

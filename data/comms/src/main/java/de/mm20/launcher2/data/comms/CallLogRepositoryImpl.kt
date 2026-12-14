@@ -10,6 +10,7 @@ import de.mm20.launcher2.comms.model.CallLogEntry
 import de.mm20.launcher2.comms.model.CallType
 import de.mm20.launcher2.comms.repository.CallLogRepository
 import de.mm20.launcher2.comms.repository.CallHistoryWindow
+import de.mm20.launcher2.comms.repository.AmbiguousCallHistoryNumberException
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import kotlinx.coroutines.Dispatchers
@@ -146,21 +147,31 @@ internal class CallLogRepositoryImpl(
 
     override suspend fun deleteForNumbers(numbers: List<String>) = withContext(Dispatchers.IO) {
         if (numbers.isEmpty()) return@withContext
-        try {
-            // the whole log, not only the newest entries shown in the recents
-            val recents = queryCallLog(limit = 5000)
-            val ids = recents
-                .filter { entry -> numbers.any { PhoneNumbers.match(it, entry.phoneNumber) } }
-                .map { it.id }
-            for (id in ids) {
-                context.contentResolver.delete(
-                    CallLog.Calls.CONTENT_URI,
-                    "${CallLog.Calls._ID}=?",
-                    arrayOf(id.toString()),
-                )
+        val ids = (context.contentResolver.query(
+            CallLog.Calls.CONTENT_URI,
+            arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER),
+            null, null, null,
+        ) ?: error("Call log provider returned no cursor")).use { cursor ->
+            val idColumn = cursor.getColumnIndexOrThrow(CallLog.Calls._ID)
+            val numberColumn = cursor.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
+            buildList {
+                while (cursor.moveToNext()) {
+                    val number = cursor.getString(numberColumn).orEmpty()
+                    when (contactHistoryMatch(numbers, number)) {
+                        ContactHistoryMatch.Exact -> {
+                            check(!cursor.isNull(idColumn)) { "Call log entry has no ID" }
+                            add(cursor.getLong(idColumn))
+                        }
+                        ContactHistoryMatch.Ambiguous -> throw AmbiguousCallHistoryNumberException()
+                        ContactHistoryMatch.None -> Unit
+                    }
+                }
             }
-        } catch (_: SecurityException) {
         }
+        // One provider operation avoids partially deleting a large matching history.
+        val selection = contactCallHistorySelection(ids) ?: return@withContext
+        checkedCallLogDeleteCount(context.contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, null))
+        Unit
     }
 
     override suspend fun deleteById(id: Long) {

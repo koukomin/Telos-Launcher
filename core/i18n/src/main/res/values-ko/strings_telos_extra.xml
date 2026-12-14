@@ -127,4 +127,5 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="call_history_ambiguous_numbers">전화번호를 안전하게 일치시킬 수 없습니다. 형식을 확인하거나 통화를 개별적으로 삭제하세요.</string>
 </resources>

@@ -1,4 +1,4 @@
-- Fix call-history deletion for the chosen date range.
+- Fix call-history deletion for selected ranges and contacts.
 - Protect Phone and Messages when restoring screens.
 - Secure Viewer, Media and profile locks.
 - Fix Calculator, Telos Fit and other app issues.

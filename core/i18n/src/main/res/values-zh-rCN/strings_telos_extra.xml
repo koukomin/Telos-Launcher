@@ -127,4 +127,5 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="call_history_ambiguous_numbers">无法安全匹配电话号码。请检查号码格式或逐个删除通话记录。</string>
 </resources>
