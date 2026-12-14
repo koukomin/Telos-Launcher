@@ -929,7 +929,13 @@ Enabling a separate PIN requires device authentication; replacing it requires th
 
 <!-- coderabbit-ai-generated-section:v1:959f4a414434669ae0becc4941b15a8c4e95fd95ac2ff8f6af80c8c47b60b51b -->
 
-Protected screens stay locked if PIN verification fails. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d4ab7981ee9300bb078be8f1f4448690eadddf4fdfb96f71cd4f505974f2b0b -->
+
+Protected screens stay locked if PIN verification fails. A PIN match is rejected when protection settings change during verification.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:f30744b242ea08c5d6d3a692decffbf40359dbfa56231629bc46a35d6624f85b -->
 

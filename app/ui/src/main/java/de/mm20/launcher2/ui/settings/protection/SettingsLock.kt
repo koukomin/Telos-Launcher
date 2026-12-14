@@ -83,13 +83,13 @@ class SettingsLockVM : ViewModel(), KoinComponent {
 
     /** Read the persisted choice before selecting an authentication method. */
     suspend fun customLockConfigured(): Boolean =
-        protectionSettings.useCustomLock.first() && !protectionSettings.customLockHashed.first().isNullOrBlank()
+        protectionSettings.customPinState.first().let { it.usesCustomPin && !it.pinHash.isNullOrBlank() }
 
     suspend fun verifyCustomLock(pin: String): Boolean {
-        val stored = protectionSettings.customLockHashed.first() ?: return false
-        val salt = stored.substringBefore(':', "")
-        if (salt.isEmpty()) return false
-        return constantTimeEquals(stored, hashPin(pin, salt))
+        return verifyCurrentCustomPin({ protectionSettings.customPinState.first() }) { stored ->
+            val salt = stored.substringBefore(':', "")
+            salt.isNotEmpty() && constantTimeEquals(stored, hashPin(pin, salt))
+        }
     }
 }
 

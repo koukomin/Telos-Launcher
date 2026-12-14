@@ -59,7 +59,13 @@ Changing an existing PIN requires the current PIN. If the saved PIN is missing, 
 
 <!-- coderabbit-ai-generated-section:v1:baa8914c64c6af05fb06d0e4d88fc885d78d9be1b82dd53a7c04cb5f44d50080 -->
 
-A wrong custom PIN shows "Wrong PIN" after a delay of 1 second. If the PIN cannot be checked, protected screens stay locked and show a retry message.
+A wrong custom PIN shows "Wrong PIN" after a delay of 1 second. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d754c3df67aec4344453301faa96dd671f680b287aadec0e0789527646f69ef2 -->
+
+If the PIN cannot be checked, protected screens stay locked and show a retry message. A PIN match is rejected if protection settings change during verification.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
