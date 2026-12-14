@@ -86,12 +86,9 @@ fun AkouScreen() {
     var showPlayer by remember { mutableStateOf(false) }
     var showHistory by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val entryState: AkouEntryViewModel = viewModel()
-    var selectedSong by entryState::selectedSong
-    var selectedUrl by entryState::selectedUrl
-    var searching by remember { mutableStateOf(false) }
-    var searchError by remember { mutableStateOf<Int?>(null) }
-    var searchJob by remember { mutableStateOf<Job?>(null) }
-    var searchGeneration by remember { mutableIntStateOf(0) }
+    val songSearch = entryState.search
+    val selectedSong = songSearch.selectedSong
+    val selectedUrl = songSearch.selectedUrl
     BackHandler(enabled = showHistory) { showHistory = false }
     val history = remember { AkouHistory(context.applicationContext) }
     var entries by remember { mutableStateOf<List<RecognizedSong>>(emptyList()) }
@@ -144,26 +141,10 @@ fun AkouScreen() {
     var job by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
     fun playSong(song: RecognizedSong) {
-        val generation = ++searchGeneration
-        searchJob?.cancel()
         showHistory = false
-        selectedSong = song
-        selectedUrl = null
-        searchError = null
-        searching = true
-        searchJob = scope.launch {
-            try {
-                val hits = youtubeRepository.search("${song.artist} ${song.title}".trim(), true)
-                if (generation != searchGeneration) return@launch
-                val match = hits.firstOrNull()
-                if (match == null) searchError = I18nR.string.od_no_results
-                else {
-                    selectedUrl = match.url
-                    youtubePlayer.play(context, match, true, hits)
-                }
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { if (generation == searchGeneration) searchError = I18nR.string.telos_youtube_search_failed }
-            finally { if (generation == searchGeneration) searching = false }
+        val applicationContext = context.applicationContext
+        songSearch.play(song, { query -> youtubeRepository.search(query, true) }) { match, hits ->
+            youtubePlayer.play(applicationContext, match, true, hits)
         }
     }
     fun start() {
@@ -252,7 +233,12 @@ fun AkouScreen() {
         },
         onPermissionDenied = { status = I18nR.string.akou_microphone_denied },
     )
-    DisposableEffect(Unit) { onDispose { job?.cancel(); searchJob?.cancel() } }
+    DisposableEffect(Unit) {
+        onDispose {
+            job?.cancel()
+            if (context.akouActivity()?.isChangingConfigurations != true) songSearch.cancel()
+        }
+    }
     val songRow: @Composable (RecognizedSong) -> Unit = { song ->
                 Box {
                     Surface(
@@ -439,8 +425,8 @@ fun AkouScreen() {
             selectedSong?.let { song ->
                 item {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (searching || resolving) Text(stringResource(I18nR.string.telos_youtube_searching))
-                        searchError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                        if (songSearch.searching || resolving) Text(stringResource(I18nR.string.telos_youtube_searching))
+                        songSearch.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
                         playerMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         if (selectedUrl != null && playerNow?.mediaId == selectedUrl) {
                             de.mm20.launcher2.ui.media.youtube.YouTubeMiniPlayer(youtubePlayer, true) { showPlayer = true }

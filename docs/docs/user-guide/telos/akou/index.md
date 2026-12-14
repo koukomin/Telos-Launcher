@@ -21,7 +21,13 @@ Open Άκου’s settings menu and enable **Listen automatically when opened** 
 
 <!-- coderabbit-ai-generated-section:v1:d4a776690fb9e89c7f81c7aac59975b3f6a87f9ec6c645f21ea99b2d452516d9 -->
 
-A successful match shows cover art, title, artist, album and release year when available. The history button opens the full list; tap an entry to search for a matching YouTube Music result and play it in Akou. The in-app player identifies the result and provides playback controls. Search results can differ from the recognized recording. Background artwork updates preserve new, deleted and cleared history entries.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bb70be88a96590d602fbf9cfecac5d201767fb8e79d4d4bac05fcc57b191181e -->
+
+A successful match shows cover art, title, artist, album and release year when available. The history button opens the full list; tap an entry to search for a matching YouTube Music result and play it in Akou. The in-app player identifies the result and provides playback controls. Search results can differ from the recognized recording. Background artwork updates preserve new, deleted and cleared history entries. A song search continues through screen rotation and cancels when you leave Akou.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
