@@ -1184,7 +1184,9 @@ private fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack
                         val track = current
                         val uri = track.uri
                         if (uri != null) scope.launch {
-                            editing = EditingMusicTags(uri, viewModel.readTags(context, uri) ?: TagEditor.Tags(title = track.title, artist = track.artist))
+                            val tags = viewModel.readTags(context, uri)
+                            if (tags == null) viewModel.reportTagReadFailure(context)
+                            else editing = EditingMusicTags(uri, tags)
                         }
                     }
                 }

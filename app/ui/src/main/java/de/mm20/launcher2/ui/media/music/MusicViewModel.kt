@@ -91,6 +91,10 @@ class MusicViewModel : ViewModel() {
         _message.value = context.getString(message)
     }
 
+    internal fun reportTagReadFailure(context: Context) {
+        _message.value = context.getString(I18nR.string.hc_could_not_read_file)
+    }
+
     suspend fun readTags(context: Context, uri: Uri): TagEditor.Tags? =
         withContext(Dispatchers.IO) { TagEditor.read(context, uri) }
 

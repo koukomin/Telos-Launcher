@@ -30,7 +30,13 @@ parts of Telos Music that write files or use the network. The library and the pl
 
 <!-- coderabbit-ai-generated-section:v1:e34f47b4568d28ff195eecc93ace1abfde5e6a1e375f77497f4f053086102499 -->
 
-Tag and cover edits remain attached to the song you opened in the editor, even if playback advances while the picker or permission prompt is open.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4e18c258ae981cd3599a71fe8159ac824995446dec9d95450f56874f390e9616 -->
+
+Tag and cover edits remain attached to the song you opened in the editor, even if playback advances while the picker or permission prompt is open. If Music cannot read the file’s tags, it reports the error and does not open a partial editor.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
