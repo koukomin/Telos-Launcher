@@ -1,5 +1,5 @@
+- Exclude subfolders from intruder-photo cleanup.
 - Release intruder-photo camera resources after timeouts.
 - Confirm the displayed intruder photos before deleting all.
-- Preserve folder access if saving a location fails.
 - Prevent outdated authentication from changing protection settings.
 - Fix call-history deletion and grouped calls.

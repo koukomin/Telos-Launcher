@@ -13,6 +13,13 @@ class IntruderPhotoDeleteTest {
     @get:Rule val temporary = TemporaryFolder()
 
     @Test
+    fun `document directories are excluded from the photo list`() {
+        assertFalse(isIntruderPhotoDocument("vnd.android.document/directory"))
+        assertTrue(isIntruderPhotoDocument("image/jpeg"))
+        assertTrue(isIntruderPhotoDocument(null))
+    }
+
+    @Test
     fun `only private directory children can be deleted`() {
         val root = temporary.newFolder("private")
         val photo = File(root, "photo.jpg").apply { writeText("photo") }

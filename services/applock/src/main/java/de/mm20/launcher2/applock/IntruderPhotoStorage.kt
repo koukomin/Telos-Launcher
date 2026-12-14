@@ -189,6 +189,7 @@ internal class IntruderPhotoStorage(
                     DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                     DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                     DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+                    DocumentsContract.Document.COLUMN_MIME_TYPE,
                 ),
                 null, null, null,
             )?.use { cursor ->
@@ -196,6 +197,7 @@ internal class IntruderPhotoStorage(
                     val docId = cursor.getString(0)
                     val name = cursor.getString(1) ?: continue
                     val modified = cursor.getLong(2)
+                    if (!isIntruderPhotoDocument(cursor.getString(3))) continue
                     val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
                     results.add(IntruderPhoto(docUri, name, modified))
                 }

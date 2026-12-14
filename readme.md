@@ -949,7 +949,13 @@ Folder changes retain the old permission until the new selection is saved. <!-- 
 
 <!-- coderabbit-ai-generated-section:v1:af6930cf8a6f3a8c4afc4a54dc1821b9021b08d8b46bc95aeb7cc3935bad1568 -->
 
-Deleting all intruder photos requires the displayed list to remain current. Camera resources are closed after intruder-photo capture timeouts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4e0136c9e0c5a8cb2641bcd357e248f1a953c1f85f8c852571cc8693586a40a1 -->
+
+Deleting all intruder photos requires the displayed list to remain current. Subfolders are excluded, but use a dedicated folder: unrelated files may still be included in cleanup.
+
+<!-- /coderabbit-ai-generated:v1 --> Camera resources are closed after intruder-photo capture timeouts.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

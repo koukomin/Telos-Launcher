@@ -209,7 +209,13 @@ If the chosen folder cannot grant persistent access, Telos keeps the current fol
 
 Failed photo writes are not treated as saved and Telos attempts to remove incomplete files. If capture times out, its camera resources are closed, including resources delivered after the timeout.
 
-<!-- /coderabbit-ai-generated:v1 --> Before deleting all photos, Telos checks that the displayed list is still current; if it has changed, refresh and confirm again.
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6dc76295652202660a005d737d5983404a43ff84ddd03441283e81099edfb2e0 -->
+
+Before deleting all photos, Telos checks that the displayed list is still current; if it has changed, refresh and confirm again. Subfolders are excluded, but unrelated files in the selected folder can still appear and be deleted. Use a dedicated folder for intruder photos.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

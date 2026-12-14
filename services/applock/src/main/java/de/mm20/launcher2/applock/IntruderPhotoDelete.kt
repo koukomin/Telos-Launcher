@@ -2,6 +2,10 @@ package de.mm20.launcher2.applock
 
 import java.io.File
 
+/** A document-provider directory is never an intruder-photo file. */
+internal fun isIntruderPhotoDocument(mimeType: String?): Boolean =
+    mimeType != android.provider.DocumentsContract.Document.MIME_TYPE_DIR
+
 /** Delete only a direct child of the launcher's private photo directory. */
 internal fun deleteInternalIntruderPhoto(directory: File, path: String?): Boolean = try {
     if (path == null) false else {
