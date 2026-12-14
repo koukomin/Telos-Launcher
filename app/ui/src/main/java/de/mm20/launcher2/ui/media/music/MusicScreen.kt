@@ -87,6 +87,7 @@ import androidx.media3.common.Player
 import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.media.MusicTrack
+import de.mm20.launcher2.comms.media.MusicTagRecovery
 import de.mm20.launcher2.comms.search.GreekText
 import de.mm20.launcher2.ui.R
 import kotlinx.serialization.Serializable
@@ -136,6 +137,42 @@ fun MusicScreen(
 
     LaunchedEffect(Unit) {
         viewModel.connect(context)
+        viewModel.refreshTagRecoveries(context)
+    }
+
+    val tagRecoveries by viewModel.tagRecoveries.collectAsStateWithLifecycle()
+    val exportingRecovery by viewModel.exportingTagRecovery.collectAsStateWithLifecycle()
+    var dismissedRecoveries by remember { mutableStateOf(emptySet<String>()) }
+    var pendingRecovery by rememberSaveable { mutableStateOf<String?>(null) }
+    val recoveryExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/*")) { destination ->
+        val name = pendingRecovery
+        pendingRecovery = null
+        if (destination != null && name != null) viewModel.exportTagRecovery(context, name, destination)
+    }
+    val recovery = tagRecoveries.firstOrNull { it !in dismissedRecoveries }
+    if (recovery != null) {
+        AlertDialog(
+            onDismissRequest = { dismissedRecoveries = dismissedRecoveries + recovery },
+            title = { Text(stringResource(I18nR.string.hc_backup_saved)) },
+            text = {
+                Column {
+                    Text(stringResource(I18nR.string.au_music_tags_failed))
+                    Text(MusicTagRecovery.suggestedName(recovery))
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !exportingRecovery, onClick = {
+                    pendingRecovery = recovery
+                    runCatching { recoveryExporter.launch(MusicTagRecovery.suggestedName(recovery)) }.onFailure {
+                        pendingRecovery = null
+                        viewModel.reportTagRecoveryExportFailure(context)
+                    }
+                }) { Text(stringResource(I18nR.string.hc_export_backup)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { dismissedRecoveries = dismissedRecoveries + recovery }) { Text(stringResource(I18nR.string.hc_close)) }
+            },
+        )
     }
 
     val history by viewModel.history.collectAsStateWithLifecycle()

@@ -18,6 +18,7 @@ import de.mm20.launcher2.comms.media.MusicPlayerService
 import de.mm20.launcher2.comms.media.MusicSleepTimer
 import de.mm20.launcher2.comms.media.MusicTrack
 import de.mm20.launcher2.comms.media.MusicHistory
+import de.mm20.launcher2.comms.media.MusicTagRecovery
 import de.mm20.launcher2.comms.media.TagEditor
 import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.Dispatchers
@@ -75,6 +76,12 @@ class MusicViewModel : ViewModel() {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
 
+    private val _tagRecoveries = MutableStateFlow<List<String>>(emptyList())
+    val tagRecoveries: StateFlow<List<String>> = _tagRecoveries
+    private val _exportingTagRecovery = MutableStateFlow(false)
+    val exportingTagRecovery: StateFlow<Boolean> = _exportingTagRecovery
+    private var recoveryRefresh: Job? = null
+
     val sleepEndsAt: StateFlow<Long> = MusicSleepTimer.endsAt
 
     fun setSleepTimer(minutes: Int) = MusicSleepTimer.start(minutes)
@@ -95,6 +102,33 @@ class MusicViewModel : ViewModel() {
         _message.value = context.getString(I18nR.string.hc_could_not_read_file)
     }
 
+    internal fun reportTagRecoveryExportFailure(context: Context) {
+        _message.value = context.getString(I18nR.string.hc_export_failed)
+    }
+
+    fun refreshTagRecoveries(context: Context) {
+        val app = context.applicationContext
+        recoveryRefresh?.cancel()
+        recoveryRefresh = viewModelScope.launch {
+            _tagRecoveries.value = withContext(Dispatchers.IO) { MusicTagRecovery.list(app) }
+        }
+    }
+
+    fun exportTagRecovery(context: Context, name: String, destination: Uri) {
+        if (_exportingTagRecovery.value) return
+        val app = context.applicationContext
+        _exportingTagRecovery.value = true
+        viewModelScope.launch {
+            try {
+                val ok = withContext(Dispatchers.IO) { MusicTagRecovery.export(app, name, destination) }
+                if (!ok) _message.value = app.getString(I18nR.string.hc_export_failed)
+                refreshTagRecoveries(app)
+            } finally {
+                _exportingTagRecovery.value = false
+            }
+        }
+    }
+
     suspend fun readTags(context: Context, uri: Uri): TagEditor.Tags? =
         withContext(Dispatchers.IO) { TagEditor.read(context, uri) }
 
@@ -103,6 +137,7 @@ class MusicViewModel : ViewModel() {
             val ok = withContext(Dispatchers.IO) { TagEditor.write(context, uri, tags) }
             _message.value = if (ok) context.getString(I18nR.string.au_music_tags_saved) else context.getString(I18nR.string.au_music_tags_failed)
             if (ok) loadLibrary(context)
+            else refreshTagRecoveries(context)
         }
     }
 
@@ -113,6 +148,7 @@ class MusicViewModel : ViewModel() {
             }
             _message.value = if (ok) context.getString(I18nR.string.au_music_cover_saved) else context.getString(I18nR.string.au_music_cover_failed)
             if (ok) loadLibrary(context)
+            else refreshTagRecoveries(context)
         }
     }
 

@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import com.kyant.taglib.Picture
 import com.kyant.taglib.TagLib
-import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Reads and writes the tags of audio files (MP3, FLAC, M4A, OGG, ...) with TagLib. */
@@ -42,40 +41,34 @@ object TagEditor {
 
     /**
      * Runs [edit] on the file behind [uri] without ever leaving a half-written file behind: the original
-     * is copied to the cache first, and if the edit fails or the result can no longer be read, the
+     * is copied to private storage first, and if the edit fails or the result can no longer be read, the
      * original bytes are written back. Needs write access to the file (on Android 11 and later the
      * user grants it per file); a read-only file or provider simply returns false.
      */
     @Synchronized
-    private fun safeEdit(context: Context, uri: Uri, edit: (fd: () -> Int) -> Boolean): Boolean {
+    internal fun safeEdit(context: Context, uri: Uri, edit: (fd: () -> Int) -> Boolean): Boolean = synchronized(MusicTagRecovery.lock) {
         val resolver = context.contentResolver
-        val backup = runCatching { File.createTempFile("tagbackup", ".bin", context.cacheDir) }.getOrNull()
+        val backup = MusicTagRecovery.create(context, uri)
             ?: return false
-        try {
-            val copied = runCatching {
-                resolver.openInputStream(uri)?.use { input ->
-                    backup.outputStream().use { out -> input.copyTo(out) }
-                    true
-                } ?: false
-            }.getOrDefault(false)
-            if (!copied) return false
+        val ok = runCatching {
+            resolver.openFileDescriptor(uri, "rw")?.use { pfd -> edit { pfd.dup().detachFd() } } ?: false
+        }.getOrDefault(false)
+        // the edited file must still be readable, otherwise it is considered damaged
+        if (ok && read(context, uri) != null) {
+            backup.delete()
+            return true
+        }
 
-            val ok = runCatching {
-                resolver.openFileDescriptor(uri, "rw")?.use { pfd -> edit { pfd.dup().detachFd() } } ?: false
-            }.getOrDefault(false)
-            // the edited file must still be readable, otherwise it is considered damaged
-            if (ok && read(context, uri) != null) return true
-
-            // restore the original content
-            runCatching {
-                resolver.openOutputStream(uri, "wt")?.use { out ->
-                    backup.inputStream().use { it.copyTo(out) }
-                }
+        // A provider can reject or interrupt a restore. Keep the original copy until verified.
+        runCatching {
+            resolver.openOutputStream(uri, "wt")?.use { out ->
+                backup.inputStream().use { it.copyTo(out) }
             }
-            return false
-        } finally {
+        }
+        if (MusicTagRecovery.matches(context, uri, backup)) {
             backup.delete()
         }
+        false
     }
 
     fun write(context: Context, uri: Uri, tags: Tags): Boolean = safeEdit(context, uri) { fd ->
