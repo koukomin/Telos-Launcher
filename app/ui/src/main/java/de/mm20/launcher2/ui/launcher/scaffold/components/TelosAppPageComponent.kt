@@ -270,6 +270,7 @@ internal class TelosAppPageComponent private constructor(
                 ) {
                     if (!isEmpty) {
                         val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
+                        de.mm20.launcher2.ui.comms.CommsTaskGate {
                         NavDisplay(
                             backStack = backStack,
                             onBack = { backStack.removeLastOrNull() },
@@ -278,6 +279,7 @@ internal class TelosAppPageComponent private constructor(
                             popTransitionSpec = { de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects) },
                             predictivePopTransitionSpec = { de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects) },
                         )
+                        }
                     }
                 }
             }

@@ -806,6 +806,7 @@ open class SettingsActivity : BaseActivity() {
                             val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
                             if (backStack.isNotEmpty()) de.mm20.launcher2.ui.contacts.ContactsTaskGate {
                                 de.mm20.launcher2.ui.games.GamesTaskGate {
+                                    de.mm20.launcher2.ui.comms.CommsTaskGate {
                                     NavDisplay(
                                         backStack = backStack,
                                         onBack = { navigation.removeLastOrNull() },
@@ -820,6 +821,7 @@ open class SettingsActivity : BaseActivity() {
                                             de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
                                         },
                                     )
+                                    }
                                 }
                             }
                         }

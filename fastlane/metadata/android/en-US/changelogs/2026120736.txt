@@ -1,0 +1,3 @@
+- Protect Phone and Messages when restoring child screens.
+- Secure Viewer, Media and profile locks.
+- Fix Calculator, Telos Fit and other app issues.

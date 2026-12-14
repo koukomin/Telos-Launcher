@@ -151,18 +151,6 @@ fun CommsDashboardScreen(
     }
 
 
-    val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
-    val lockedApps = appLockVm.lockedVirtualApps.collectAsStateWithLifecycle().value ?: return
-    val isLocked = lockedApps.contains("comms")
-    var authGateUnlocked by remember { mutableStateOf(false) }
-
-    de.mm20.launcher2.ui.component.AuthGate(
-        enabled = isLocked,
-        title = stringResource(I18nR.string.virtual_app_phone),
-        unlocked = authGateUnlocked,
-        onUnlocked = { authGateUnlocked = true },
-        onCancelled = { (context as? android.app.Activity)?.finish() }
-    ) {
     de.mm20.launcher2.ui.component.VirtualAppWindow {
 
     var showFontDialog by remember { mutableStateOf(false) }
@@ -528,7 +516,6 @@ fun CommsDashboardScreen(
                 TextButton(onClick = { showClearHistoryDialog = false }) { Text("Cancel") }
             }
         )
-    }
     }
     }
 }
