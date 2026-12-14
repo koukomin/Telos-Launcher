@@ -295,13 +295,13 @@ private fun NoteCard(n: Note, onClick: () -> Unit, onLong: () -> Unit, trash: Bo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Unit, onClose: () -> Unit, onArchive: () -> Unit, onTrash: () -> Unit) {
+internal fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Unit, onClose: () -> Unit, onArchive: () -> Unit, onTrash: () -> Unit) {
     val bg = noteColor(note.color, MaterialTheme.colorScheme.surface)
     val fg = if (note.color == 0) MaterialTheme.colorScheme.onSurface else Color.Black
     var colors by remember { mutableStateOf(false) }
     var labelDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize().background(bg).imePadding()) {
+    Column(Modifier.fillMaxSize().background(bg).imePadding().verticalScrollCompat()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.notes_back), tint = fg) }
             Spacer(Modifier.weight(1f))
@@ -344,7 +344,8 @@ private fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Uni
         if (note.labels.isNotEmpty()) Text(note.labels.joinToString("  ") { "#$it" }, Modifier.padding(horizontal = 20.dp), color = fg.copy(alpha = 0.7f), style = MaterialTheme.typography.labelLarge)
         BasicTextField(
             note.body, { onChange(note.copy(body = it)) },
-            Modifier.fillMaxWidth().weight(1f).padding(horizontal = 20.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            minLines = 3,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = fg), cursorBrush = SolidColor(fg),
             decorationBox = { inner -> Box { if (note.body.isEmpty()) Text(stringResource(I18nR.string.notes_body_hint), style = MaterialTheme.typography.bodyLarge, color = fg.copy(alpha = 0.4f)); inner() } },
         )
@@ -391,11 +392,11 @@ private fun SyncDialog(vm: NotesViewModel, onDismiss: () -> Unit) {
             Column(Modifier.verticalScrollCompat(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(I18nR.string.notes_sync_folder), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(I18nR.string.notes_sync_folder_desc), style = MaterialTheme.typography.bodySmall)
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { picker.launch(null) }) { Text(stringResource(I18nR.string.notes_sync_choose_folder)) }
                     if (folder != null) TextButton(onClick = { folder = null }) { Text(stringResource(I18nR.string.notes_sync_off)) }
                 }
-                Text(folder?.let { Uri_decode(it) } ?: stringResource(I18nR.string.notes_sync_not_set), style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(folder?.let { Uri_decode(it) } ?: stringResource(I18nR.string.notes_sync_not_set), style = MaterialTheme.typography.labelSmall)
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
                 Text(stringResource(I18nR.string.notes_sync_nextcloud), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(I18nR.string.notes_sync_nextcloud_desc), style = MaterialTheme.typography.bodySmall)

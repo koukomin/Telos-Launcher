@@ -78,7 +78,20 @@
 
 ---
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6d2bd08d18d05748292d3ac8d48b77710c0aa52a83cdff326c09eba697d5d96f -->
+
+#### Notes editor and sync dialog follow-up
+
+The earlier tablet check covered the Notes list. The editor now scrolls as a single page so a long title and labels cannot hide the body in a short window. The folder actions wrap and the selected path can use multiple lines.
+
+- **Device status:** Pending. `"$HOME/runtime/android/sdk/platform-tools/adb" devices -l` returned an empty device list.
+- **To verify:** Open Notes in a short landscape window at 2.0 font scale. Open a note with a long title and several labels; scroll to its body, edit it with the keyboard open, and confirm the edit persists. Open sync settings and verify that both folder actions and the full selected path are reachable. Repeat in narrow portrait and after resizing a tablet or Android desktop window.
+
 ## Agent Protocol Rules for Live ADB Verification
+
+<!-- /coderabbit-ai-generated:v1 -->
 1. **Never repeat a verified setting test** unless explicitly instructed by the user or after modifying code affecting that specific flow.
 2. **Update this file immediately** after testing a setting or applying a code fix so concurrent/future AI agents stay 100% in sync.
 3. **Always log exact steps, ADB commands, observed UI state, and code diffs.**
