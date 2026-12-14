@@ -78,7 +78,13 @@ Tap **Lyrics** in the full player to replace the cover with the lyrics.
 
 <!-- coderabbit-ai-generated-section:v1:50248872c6fcc2df089c486e0b7f1ceb490a38904bc2ef45d90ba83b88002568 -->
 
-Music refreshes lyrics when the recording’s album or duration changes. A lookup that finishes after the queue is cleared cannot put old lyrics back on screen.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f8e2f9f278894793f75b213b4c882ec6a781b40ee220b462f9a74f2bafa2b413 -->
+
+Music refreshes lyrics when the recording’s album or duration changes. A lookup that finishes after the queue is cleared cannot put old lyrics back on screen. Recordings with a vertical bar (`|`) in their artist, title or album use separate cache entries and may need one online lookup after updating.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

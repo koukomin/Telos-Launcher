@@ -1549,7 +1549,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 <!-- coderabbit-ai-generated-section:v1:56ca15a643dcd3c1ccf073d53ea81479e4dc87f3a690681ca2494ee7ff078382 -->
 
-The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor and reports backup or cover read failures. If an interrupted edit cannot be restored, Music offers the original audio for export. Lyrics follow the selected recording, including its album and duration.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:667b08041ae9e7d76456867d71445efc6480ecabfbf6ed70b34153281797bdfd -->
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor and reports backup or cover read failures. If an interrupted edit cannot be restored, Music offers the original audio for export. Lyrics follow the selected recording, including its album and duration; metadata containing a vertical bar uses separate cache entries.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

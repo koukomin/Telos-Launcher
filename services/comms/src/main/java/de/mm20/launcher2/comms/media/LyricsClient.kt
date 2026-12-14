@@ -32,9 +32,7 @@ object LyricsClient {
     ): Lyrics? = withContext(Dispatchers.IO) {
         if (title.isBlank()) return@withContext null
         val dir = File(context.cacheDir, "lyrics").apply { mkdirs() }
-        val key = java.security.MessageDigest.getInstance("MD5")
-            .digest((artist + "|" + title + "|" + album + "|" + durationMs / 1000).toByteArray())
-            .joinToString("") { "%02x".format(it) }
+        val key = LyricsCacheKey.forRecording(artist, title, album, durationMs)
         val cached = File(dir, "$key.json")
         try {
             if (cached.exists()) {
