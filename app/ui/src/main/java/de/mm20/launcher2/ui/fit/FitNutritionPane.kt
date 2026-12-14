@@ -349,7 +349,7 @@ internal fun FitNutritionPane(
             remaining = remaining,
             supplements = false,
             onDismiss = { showFood = false },
-            onSelect = { viewModel.addMeal(it, context); showFood = false },
+            onSelect = { viewModel.addMeal(it.copy(day = viewDay), context); showFood = false },
         )
     }
     if (showSupplement) {
@@ -358,13 +358,13 @@ internal fun FitNutritionPane(
             remaining = remaining,
             supplements = true,
             onDismiss = { showSupplement = false },
-            onSelect = { viewModel.addMeal(it.copy(isSupplement = true, category = "supplement"), context); showSupplement = false },
+            onSelect = { viewModel.addMeal(it.copy(day = viewDay, isSupplement = true, category = "supplement"), context); showSupplement = false },
         )
     }
     if (showExercise) {
         ExerciseDialog(
             onDismiss = { showExercise = false },
-            onSave = { viewModel.addExercise(it, context); showExercise = false },
+            onSave = { viewModel.addExercise(it.copy(day = viewDay), context); showExercise = false },
         )
     }
     if (showGoals) {

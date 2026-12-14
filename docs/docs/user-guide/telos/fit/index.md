@@ -20,7 +20,15 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 - Log walks, runs, cycling, weights, yoga or swimming and see remaining calories (goal − food + exercise)
 - Set calorie and macro goals, save today as a recipe, and keep the diary on the phone
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ab496b795484c16ed810c7f279914f6556513f7e99eb2071902c91b26c0aac72 -->
+
+Food, supplements and exercise are saved to the selected diary date.
+
 The home-screen **Fit** widget shows today’s steps, a calorie sparkline, remaining calories, and one-tap water (+250 ml) and snack logging.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A rolling **TDEE** estimate uses the last week of intake plus scale change (about 7700 kcal per kg). <!-- coderabbit-ai-generated:v1 -->
 
