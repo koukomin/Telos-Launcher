@@ -6,6 +6,18 @@ import org.junit.Test
 
 class CalcEngineTest {
 
+    @Test
+    fun `backspace preserves constants before a bracket but removes a function token`() {
+        assertEquals("π", eraseCalculatorToken("π("))
+        assertEquals("e", eraseCalculatorToken("e("))
+        assertEquals("2", eraseCalculatorToken("2("))
+        assertEquals("2", eraseCalculatorToken("2sin("))
+        assertEquals("", eraseCalculatorToken("asin("))
+        assertEquals("", eraseCalculatorToken("cosh("))
+        assertEquals("", eraseCalculatorToken("log2("))
+        assertEquals("", eraseCalculatorToken("√("))
+    }
+
     private fun calc(expression: String, degrees: Boolean = true) = CalcEngine.evaluate(expression, degrees)
 
     @Test

@@ -34,6 +34,15 @@ class ConverterCategory(val converter: Converter, val units: List<MeasureUnit>)
  * The value is rounded to 2 decimals and returned as a plain string with '.' as decimal separator.
  */
 private val VatAmountNumber = Regex("[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+")
+private val CalculatorFunctions = listOf("sinh", "cosh", "tanh", "asin", "acos", "atan", "sqrt", "cbrt", "log2", "sin", "cos", "tan", "log", "abs", "exp", "ln", "√")
+
+internal fun eraseCalculatorToken(expression: String): String {
+    if (expression.isEmpty()) return expression
+    if (!expression.endsWith('(')) return expression.dropLast(1)
+    val beforeBracket = expression.dropLast(1)
+    val function = CalculatorFunctions.firstOrNull { beforeBracket.endsWith(it, ignoreCase = true) }
+    return if (function == null) beforeBracket else beforeBracket.dropLast(function.length)
+}
 
 fun pickVatAmount(result: Double?, typed: String): String? {
     val value = if (result != null && result.isFinite()) {
@@ -136,18 +145,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     fun backspace() {
         error = false
         justEvaluated = false
-        if (expression.isEmpty()) return
-        // remove "sin(" as one piece
-        if (expression.endsWith("(")) {
-            val without = expression.dropLast(1)
-            expression = when {
-                without.endsWith("log2") -> without.dropLast(4)
-                without.endsWith("√") -> without.dropLast(1)
-                else -> without.dropLast(without.takeLastWhile { it.isLetter() }.length)
-            }
-            return
-        }
-        expression = expression.dropLast(1)
+        expression = eraseCalculatorToken(expression)
     }
 
     fun clear() {

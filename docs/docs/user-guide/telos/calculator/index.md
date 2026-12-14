@@ -37,7 +37,13 @@ the one with `+ − × =` switches back), the **VAT** (a receipt with a percent 
 | Live result | The result is shown under the expression while you type, `=` keeps it as the new expression |
 | History | Swipe down on the display, or open it from the menu. It lists past calculations with date and time, tap one to reuse its result. Up to 100 entries are kept on the device |
 
-With a keyboard attached you can also type functions: `sin(30)`, `sqrt(16)`, `log2(8)`, `abs(-3)`, `exp(2)`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8dfb2bf4b71f326c400edc0fceba1aa3191e1a944c5227fdf108f2fdc987a05c -->
+
+With a keyboard attached you can also type functions: `sin(30)`, `sqrt(16)`, `log2(8)`, `abs(-3)`, `exp(2)`. Backspace removes a function and its opening bracket together; an opening bracket after π or e is removed on its own.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## VAT
 
