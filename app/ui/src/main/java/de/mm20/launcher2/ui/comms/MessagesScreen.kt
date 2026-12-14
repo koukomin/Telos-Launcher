@@ -89,6 +89,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
 import de.mm20.launcher2.comms.sms.ScheduledSmsStore
+import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Date
@@ -718,8 +719,8 @@ fun ThreadView(
                 )
             }
         }
-        val e2eOn by settings.smsE2eEnabled.collectAsStateWithLifecycle(false)
-        val encryptedAtClick = single && e2eOn && de.mm20.launcher2.comms.sms.EncryptedSms.hasPeer(context, addresses[0])
+        val e2eOn by settings.smsE2eEnabled.collectAsStateWithLifecycle(initialValue = null)
+        val encryptedAtClick = single && e2eOn == true && de.mm20.launcher2.comms.sms.EncryptedSms.hasPeer(context, addresses[0])
         var sendVia by remember { mutableStateOf<String?>(null) }
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -816,12 +817,12 @@ fun ThreadView(
                     },
                     confirmButton = {
                         TextButton(
-                            enabled = body.isNotBlank() && single,
+                            enabled = body.isNotBlank() && single && e2eOn != null,
                             onClick = {
                                 val dest = addresses.firstOrNull().orEmpty()
                                 val whenMs = runCatching { fmt.parse(whenText)?.time }.getOrNull() ?: return@TextButton
                                 if (whenMs <= System.currentTimeMillis()) return@TextButton
-                                ScheduledSmsStore.add(context, dest, body, whenMs, if (sims.size >= 2) simId else -1)
+                                ScheduledSmsStore.add(context, dest, body, whenMs, if (sims.size >= 2) simId else -1, requireEncryption = encryptedAtClick)
                                 updateBody("")
                                 scheduleOpen = false
                             },
@@ -830,7 +831,7 @@ fun ThreadView(
                     dismissButton = { TextButton(onClick = { scheduleOpen = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
                 )
             }
-            if (single && e2eOn) {
+            if (single && e2eOn == true) {
                 TextButton(onClick = {
                     sendScope.launch {
                         withContext(Dispatchers.IO) {

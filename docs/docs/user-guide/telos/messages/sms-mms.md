@@ -37,6 +37,10 @@ used.
 In the header of a conversation with a single recipient, **Block number** adds the number to the Telos block list;
 **Unblock** takes it off again. Group conversations have no such button.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3acc521816f7a66be56d6511b99d576c03f0b4ef70527b7a25a2cb5e7e3b611 -->
+
 | Topic | Behavior |
 | --- | --- |
 | Shared list | It is the same block list that [call blocking](../phone/privacy-screening#call-screening) uses: a number blocked here is also blocked for calls, and the other way round |
@@ -124,16 +128,22 @@ The template is set in **Phone settings > Calling > Reject with SMS**. Default t
 | --- | --- |
 | Exact time | With "Alarms & reminders" allowed the message goes out on the chosen minute. The screen has an **Allow** button. Without it the system can delay it by a few minutes |
 | Phone off or restarted | The alarms are set again at boot. A message that was overdue goes out about 5 seconds after boot |
+| Cancel | Removing a scheduled message prevents its alarm from initiating a send. Messages already handed to Android cannot be recalled |
+| Failure | If sending fails (for example the SMS permission is missing), the message stays in the list instead of vanishing |
+| Storage | The list is kept in Telos' private preferences, in plain text |
+| Limits | Text only, one recipient, no recurring messages |
+| Encryption | A message scheduled for an established encrypted SMS session remains protected even if the setting changes. If encryption or SMS permission is unavailable, it stays in the list |
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:159fc95af16108e6e2e6519f50d7b7108e39abb3ddac0cab44e525362ddd086c -->
 
-| Cancel | Removing a scheduled message prevents its alarm from initiating a send. Messages already handed to Android cannot be recalled |
-| Failure | If sending fails (for example the SMS permission is missing), the message stays in the list instead of vanishing |
 
 <!-- /coderabbit-ai-generated:v1 -->
-| Storage | The list is kept in Telos' private preferences, in plain text |
-| Limits | Text only, one recipient, no recurring messages |
+
+After fixing an encryption or permission problem, cancel and schedule the message again to retry it. Older schedules use the encryption setting and session available when the alarm fires.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Notifications
 

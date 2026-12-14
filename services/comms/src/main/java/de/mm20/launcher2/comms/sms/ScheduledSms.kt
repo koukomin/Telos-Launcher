@@ -7,10 +7,17 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.net.Uri
+import de.mm20.launcher2.base.containedScope
+import de.mm20.launcher2.preferences.comms.CommsSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class ScheduledSms(val id: Long, val number: String, val body: String, val atEpochMs: Long, val subId: Int = -1)
+data class ScheduledSms(val id: Long, val number: String, val body: String, val atEpochMs: Long, val subId: Int = -1, val requireEncryption: Boolean = false)
 
 object ScheduledSmsStore {
     private const val PREFS = "telos_scheduled_sms"
@@ -23,7 +30,7 @@ object ScheduledSmsStore {
             val arr = JSONArray(raw)
             (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
-                ScheduledSms(o.getLong("id"), o.getString("number"), o.getString("body"), o.getLong("at"), o.optInt("sub", -1))
+                scheduledSmsFromJson(o)
             }.sortedBy { it.atEpochMs }
         }.getOrDefault(emptyList()) // unreadable data must not crash the list
     }
@@ -36,11 +43,11 @@ object ScheduledSmsStore {
     }
 
     @Synchronized
-    fun add(context: Context, number: String, body: String, atEpochMs: Long, subId: Int = -1): ScheduledSms {
+    fun add(context: Context, number: String, body: String, atEpochMs: Long, subId: Int = -1, requireEncryption: Boolean = false): ScheduledSms {
         val existing = list(context)
         val previousId = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(LAST_ID, 0L)
         val id = nextScheduledSmsId(System.currentTimeMillis(), previousId, existing.map { it.id }.toSet())
-        val item = ScheduledSms(id, number, body, atEpochMs, subId)
+        val item = ScheduledSms(id, number, body, atEpochMs, subId, requireEncryption)
         persist(context, existing + item, lastId = id)
         schedule(context, item)
         return item
@@ -62,7 +69,7 @@ object ScheduledSmsStore {
     private fun persist(context: Context, items: List<ScheduledSms>, lastId: Long? = null) {
         val arr = JSONArray()
         items.forEach {
-            arr.put(JSONObject().put("id", it.id).put("number", it.number).put("body", it.body).put("at", it.atEpochMs).put("sub", it.subId))
+            arr.put(scheduledSmsToJson(it))
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
             putString(KEY, arr.toString())
@@ -115,7 +122,9 @@ object ScheduledSmsStore {
 
 }
 
-class ScheduledSmsReceiver : BroadcastReceiver() {
+class ScheduledSmsReceiver : BroadcastReceiver(), KoinComponent {
+    private val settings: CommsSettings by inject()
+
     override fun onReceive(context: Context, intent: Intent) {
         val alarm = ScheduledSms(
             id = intent.getLongExtra("id", 0L),
@@ -124,14 +133,30 @@ class ScheduledSmsReceiver : BroadcastReceiver() {
             atEpochMs = 0L,
             subId = intent.getIntExtra("sub", -1),
         )
-        ScheduledSmsStore.dispatch(context, alarm) { item ->
-            // The SIM may have been removed since scheduling: use the system default in that case.
-            val sims = SmsSims.active(context)
-            val subId = if (sims.isNotEmpty() && sims.none { it.subId == item.subId }) -1 else item.subId
-            val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS) ==
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (granted) SmsThreads.send(context, item.number, item.body, subId)
-            else QuickSms.send(context, item.number, item.body)
+        val pending = goAsync()
+        containedScope(Dispatchers.IO).launch {
+            try {
+                // If settings cannot be read, leave the item queued rather than risk a plaintext send.
+                val enabled = settings.smsE2eEnabled.first()
+                ScheduledSmsStore.dispatch(context, alarm) { item ->
+                    val sims = SmsSims.active(context)
+                    val subId = if (sims.isNotEmpty() && sims.none { it.subId == item.subId }) -1 else item.subId
+                    val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS) ==
+                        android.content.pm.PackageManager.PERMISSION_GRANTED
+                    val protect = mustEncryptScheduledSms(item, enabled, EncryptedSms.hasPeer(context, item.number))
+                    if (!granted && protect) return@dispatch false
+                    sendWithRequiredEncryption(
+                        requireEncryption = protect,
+                        encrypt = { EncryptedSms.encrypt(context, item.number, item.body) },
+                        send = { wire ->
+                            if (granted) SmsThreads.send(context, item.number, item.body, subId, wire)
+                            else QuickSms.send(context, item.number, item.body)
+                        },
+                    )
+                }
+            } finally {
+                pending.finish()
+            }
         }
     }
 }

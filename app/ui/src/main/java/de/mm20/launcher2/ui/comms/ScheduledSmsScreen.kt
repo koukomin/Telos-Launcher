@@ -33,6 +33,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.sms.ScheduledSmsStore
 import de.mm20.launcher2.comms.sms.SmsSims
+import de.mm20.launcher2.comms.sms.EncryptedSms
+import de.mm20.launcher2.preferences.comms.CommsSettings
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
@@ -46,6 +50,8 @@ data object ScheduledSmsRoute : NavKey
 @Composable
 fun ScheduledSmsScreen() {
     val context = LocalContext.current
+    val settings: CommsSettings = koinInject()
+    val encryptionEnabled by settings.smsE2eEnabled.collectAsStateWithLifecycle(initialValue = null)
     var items by remember { mutableStateOf(ScheduledSmsStore.list(context)) }
     var number by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
@@ -64,7 +70,7 @@ fun ScheduledSmsScreen() {
     androidx.compose.runtime.LaunchedEffect(number, sims) {
         if (sims.size >= 2) simId = SmsSims.preselected(context, number.trim(), sims)?.subId ?: sims.first().subId
     }
-    val canSave = number.isNotBlank() && body.isNotBlank()
+    val canSave = number.isNotBlank() && body.isNotBlank() && encryptionEnabled != null
     PreferenceScreen(title = { Text(stringResource(I18nR.string.hc_scheduled_sms)) }) {
         if (!smsGranted) {
             item {
@@ -144,7 +150,7 @@ fun ScheduledSmsScreen() {
                                 } else if (canSave) {
                                     val sub = if (sims.size >= 2) simId else -1
                                     if (sub >= 0) SmsSims.remember(context, number.trim(), sub)
-                                    ScheduledSmsStore.add(context, number.trim(), body, cal.timeInMillis, sub)
+                                    ScheduledSmsStore.add(context, number.trim(), body, cal.timeInMillis, sub, requireEncryption = encryptionEnabled == true && EncryptedSms.hasPeer(context, number.trim()))
                                     items = ScheduledSmsStore.list(context)
                                     number = ""
                                     body = ""

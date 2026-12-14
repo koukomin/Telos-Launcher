@@ -1054,7 +1054,13 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 
 <!-- coderabbit-ai-generated-section:v1:3b559b1ff374edddc9bc2ff5c131b172cf9b5630b5bbdc09699df9fca1d7da68 -->
 
-- **Scheduled SMS** (Phone settings > Tools): text only, one recipient, on the exact minute once "Alarms & reminders" is allowed, alarms set again after a reboot. Cancelled messages are checked against the saved schedule before sending.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a871dc11c8d2754e3f9430322d0086fe2a00efe1a063a3a32a03a5ea221a4532 -->
+
+- **Scheduled SMS** (Phone settings > Tools): text only, one recipient, on the exact minute once "Alarms & reminders" is allowed, alarms set again after a reboot. Cancelled messages are checked against the saved schedule before sending. Messages scheduled for an established encrypted session stay protected; they remain listed if encryption or SMS permission is unavailable. Cancel and schedule again to retry.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 - Notifications: one per sender while Telos is the default SMS app

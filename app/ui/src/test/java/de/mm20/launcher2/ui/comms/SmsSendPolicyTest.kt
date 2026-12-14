@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.comms
 
 import kotlinx.coroutines.CancellationException
+import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.junit.Assert.*
 import org.junit.Test
 

@@ -22,6 +22,10 @@ has not been tried on many devices and carriers. Sending and receiving pictures 
 
 ### Conversation list
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e16a0d44e1326ed4dd3e05d6087dfc67996cc810b2b17fe44b599ed7925114f5 -->
+
 | Element | What it does |
 | --- | --- |
 | Banner "Make Telos your SMS app ..." with **Set** | Shown while Telos is not the default SMS app. **Set** opens Android's confirmation |
@@ -48,20 +52,25 @@ them here." with an **Allow** button.
 | Pin, archive, delete | On each conversation row. Archived threads have their own list |
 | Rename | Tap the conversation title |
 | Speak | Tap a message bubble to hear it |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:5a64bfb4eaaaf72873f4159dc7c0d9a3a9849e92a422242b16c971d2852d073c -->
-
 | Encrypted SMS | Optional Telos-to-Telos ECDH and AES-GCM over SMS. Enable in Phone settings, then **Start encrypted session**. Safety number plus QR. Optional PIN and encrypted key backup. Both sides need Telos. Not Signal or SMSecure. MMS stays unencrypted |
-
-When an established encrypted SMS session cannot encrypt a message, sending fails and the draft stays available. Text or attachments changed during an earlier send remain in the composer.
-
-<!-- /coderabbit-ai-generated:v1 -->
 | Swipe | Swipe a conversation left to archive. Swipe right to toggle read. Date and time field for scheduled send |
 | **+** | Attach any file (pictures, documents). Only as the default SMS app |
 | Speech and **3s** | Speech-to-text into the field. **3s** waits three seconds before sending so you can cancel by leaving the thread |
 | **Send with** chips | Choose the SIM when two or more SIMs are active and the Phone permission is granted. The last SIM is remembered per conversation |
 | **Block number** / **Unblock** | In the header of a conversation with one recipient. Shares the block list with call blocking, see [SMS and MMS](./sms-mms#blocking-numbers) |
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a64bfb4eaaaf72873f4159dc7c0d9a3a9849e92a422242b16c971d2852d073c -->
+
+
+When an established encrypted SMS session cannot encrypt a message, sending fails and the draft stays available. Text or attachments changed during an earlier send remain in the composer.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Scheduled encrypted messages are sent only if their session and SMS permission are available.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Opening a conversation marks it read.
 

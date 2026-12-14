@@ -53,4 +53,33 @@ class ScheduledSmsIdentityTest {
         dispatchScheduledSms(stale, listOf(wanted), { sent = true; true }, {})
         assertFalse(sent)
     }
+
+    @Test fun olderScheduledMessagesRemainReadable() {
+        val json = org.json.JSONObject("""{"id":5,"number":"123","body":"old","at":9000}""")
+        val old = scheduledSmsFromJson(json)
+        assertEquals(ScheduledSms(5, "123", "old", 9000), old)
+        assertEquals(old, scheduledSmsFromJson(scheduledSmsToJson(old)))
+    }
+
+    @Test fun protectedSchedulesStayProtectedWhenSettingsChange() {
+        val protected = ScheduledSms(5, "123", "text", 9000, requireEncryption = true)
+        assertEquals(protected, scheduledSmsFromJson(scheduledSmsToJson(protected)))
+        assertTrue(mustEncryptScheduledSms(protected, enabled = false, hasPeer = false))
+        assertTrue(mustEncryptScheduledSms(protected.copy(requireEncryption = false), enabled = true, hasPeer = true))
+        assertFalse(mustEncryptScheduledSms(protected.copy(requireEncryption = false), enabled = false, hasPeer = true))
+    }
+
+    @Test fun missingEncryptionKeyDoesNotCallTheScheduledSmsSender() {
+        var called = false
+        val item = ScheduledSms(5, "123", "private", 9000, requireEncryption = true)
+        val pending = mutableListOf(item)
+        dispatchScheduledSms(item, pending, {
+            sendWithRequiredEncryption(mustEncryptScheduledSms(it, false, false), { null }) {
+                called = true
+                true
+            }
+        }, { pending.clear() })
+        assertFalse(called)
+        assertEquals(listOf(item), pending)
+    }
 }
