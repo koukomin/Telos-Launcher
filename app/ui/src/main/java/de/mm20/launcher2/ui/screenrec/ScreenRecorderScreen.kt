@@ -67,7 +67,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -296,7 +295,14 @@ fun ScreenRecorderScreen() {
                             fontSize = 11.sp,
                             color = if (state.status == ScreenRecStatus.Paused) TelosCyber.NeonOrange else TelosCyber.NeonMagenta,
                         )
-                        Text(formatDuration(state.elapsedMs), fontSize = 44.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
+                        Text(
+                            formatDuration(state.elapsedMs),
+                            fontSize = 44.sp,
+                            fontWeight = FontWeight.Light,
+                            modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { ScreenRecorderService.togglePause(context) },
@@ -405,7 +411,7 @@ private fun RecordingRow(
             Checkbox(checked = selected, onCheckedChange = { onToggleSelected() })
         }
         Column(Modifier.weight(1f)) {
-            Text(rec.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(rec.name, style = MaterialTheme.typography.titleMedium)
             val duration = if (rec.durationMs > 0) formatDuration(rec.durationMs) + " · " else ""
             Text(
                 duration + format.format(Date(rec.modified)) + " · " + android.text.format.Formatter.formatShortFileSize(context, rec.size),

@@ -35,7 +35,21 @@ no new production library or replacement design framework is introduced.
 
 <!-- coderabbit-ai-generated-section:v1:623edfad599af442a90c4f777bbbb5ea98f0c69ce4af6761ca5eae5a13f4308d -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b569fefca74c182720fb779537eb6eeb50a70d38b1766d0cb20b7d2b9673b324 -->
+
+### Screen Recorder and Voice Recorder at large text sizes
+
+The live screen-recording timer pans horizontally when the full duration does not fit. Both
+recording lists wrap file names. In Voice Recorder, the seek bar uses the available width and
+the elapsed and total times sit underneath it. On Android, check recordings whose names differ
+only at the end, a long running screen recording, and Voice Recorder seeking in a narrow window
+at font scale 2.0.
+
 ### Calendar event editing at large text sizes
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The event title has its own line. Cancel, Delete and Save can wrap, as can each pair of date and
 time buttons. The All day label and switch now share one accessible toggle. Long event titles,

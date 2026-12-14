@@ -92,7 +92,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -745,7 +744,7 @@ private fun RecordingRow(
                 Checkbox(checked = shareSelected, onCheckedChange = { onToggleShareSelection() })
             }
             Column(Modifier.weight(1f)) {
-                Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(item.title, style = MaterialTheme.typography.titleMedium)
                 val duration = if (item.durationMs > 0) formatDuration(item.durationMs) + " · " else ""
                 Text(
                     duration + format.format(Date(item.modified)),
@@ -773,15 +772,23 @@ private fun RecordingRow(
             }
         }
         if (selected) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(formatDuration(player.positionMs), style = MaterialTheme.typography.labelSmall)
-                Slider(
-                    value = player.positionMs.toFloat(),
-                    onValueChange = { player.seekTo(it.toLong()) },
-                    valueRange = 0f..max(1f, player.durationMs.toFloat()),
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            Slider(
+                value = player.positionMs.toFloat(),
+                onValueChange = { player.seekTo(it.toLong()) },
+                valueRange = 0f..max(1f, player.durationMs.toFloat()),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(formatDuration(player.positionMs), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
+                Text(
+                    formatDuration(player.durationMs),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 )
-                Text(formatDuration(player.durationMs), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
