@@ -157,7 +157,23 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 | Battery | Opt-in screen-off power rules. |
 | Watchdog | Camera, microphone and location event history. |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e7241fa58be9e9bc0110a6d06ad1083b95692510de8e1a83acfe3ef67ceeb06 -->
+
+**Battery → Screen-off power guard** starts a fresh delay on each screen-off cycle. Turning the screen on ends the wake windows and restores settings changed in that cycle. You can turn the guard off after losing Shizuku or root access.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:abf91fcaa9691e9e586f176673bf6e28eb6d88bc3e7947e72ea590837398e7b2 -->
+
+The Watchdog summary and event list scroll together on small windows. The active filter stays selected after rotation.
+
 ### Where to change settings
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

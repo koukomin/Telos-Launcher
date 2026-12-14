@@ -724,7 +724,23 @@ The Backup app opens the snapshot tools for export, scheduling and recovery.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fdaeac3421167f2c8675662bc4cf4c51875f16ba562f8d2c803fd25cf269a7b9 -->
+
+**Telos System → Battery:** the screen-off power guard cancels its scheduled weather and sync windows on wake. You can turn it off even when Shizuku is disconnected.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e0cf350cf1e094cee586e2621315038e69c0eb0c9df74ba5366d824f740c182 -->
+
+**Telos System → Watchdog:** scroll through the summary, filters and events together. The selected filter is kept on rotation.
+
 **Telos Full Snapshot** in **Settings > Advanced settings > Backup and restore** creates a `.telosbak` with selected Launcher, Freeze, Network, Store and Notes data. It supports passphrase-authenticated encryption, direct import and export with SMB, WebDAV or Nextcloud and scheduled rotation in local or remote folders. [Full Snapshot guide](docs/docs/user-guide/telos/launcher/full-snapshot.md)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

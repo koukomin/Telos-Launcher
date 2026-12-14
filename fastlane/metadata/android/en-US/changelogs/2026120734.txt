@@ -1,9 +1,10 @@
 - Downloads Back returns through visited tabs.
-- Media navigation stays visible during long presses and multi-touch.
+- Media keeps its bar visible during gestures.
 - File selection respects list and grid padding.
 - Wallpaper dimming follows the scheduled theme.
-- Turn off now clears unsupported gesture assignments.
+- Gesture recovery clears editable assignments.
 - The Reminders switch preserves other search filters.
 - App search now applies the selected transliteration.
 - Backups handle rotation and short reads.
-- Fixed the Smart Freeze picker and Work Mode loading.
+- Fixed Smart Freeze and Work Mode.
+- Battery Guard cancels wake windows. Watchdog scrolls in landscape.

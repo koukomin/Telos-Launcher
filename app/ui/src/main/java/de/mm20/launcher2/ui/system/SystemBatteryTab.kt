@@ -66,7 +66,7 @@ fun SystemBatteryTab() {
                 summary = stringResource(I18nR.string.battery_master_summary),
                 value = group.batteryGuardEnabled,
                 onValueChanged = { settings.update { g -> g.copy(batteryGuardEnabled = it) } },
-                enabled = privileged,
+                enabled = privileged || group.batteryGuardEnabled,
             )
         }
         item {
