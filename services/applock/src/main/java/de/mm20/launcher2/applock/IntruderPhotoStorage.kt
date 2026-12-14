@@ -8,6 +8,8 @@ import android.util.Log
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
@@ -31,6 +33,7 @@ internal class IntruderPhotoStorage(
     private val context: Context,
     private val appLockSettings: AppLockSettings,
 ) {
+    private val folderChangeMutex = Mutex()
     suspend fun write(bytes: ByteArray): Uri? = withContext(Dispatchers.IO) {
         val treeUri = customTreeUri()
         val name = "${SimpleDateFormat(FILE_NAME_PATTERN, Locale.US).format(Date())}.jpg"
@@ -67,32 +70,32 @@ internal class IntruderPhotoStorage(
     }
 
     /**
-     * Switches the storage location. Releases the persisted permission on the previous custom
-     * folder (if any) and takes a new persistable read/write grant on [treeUri] (the caller is
-     * expected to have already done this via the OpenDocumentTree result, but it's re-taken here
-     * defensively). Existing photos are intentionally left where they are - this only changes
+     * Switches the storage location. The caller must obtain a persistable read/write grant for
+     * [treeUri] first. The previous folder's grant is released after the new location is saved.
+     * Existing photos are intentionally left where they are - this only changes
      * where *future* captures go; silently moving files across storage backends on every settings
      * change would be surprising.
      *
-     * Returns the new display path directly rather than making the caller re-read it back from
-     * [displayPath] immediately afterward - same fire-and-forget-write hazard as
-     * [applyVisibility], see its doc.
+     * Returns the new display path after the preference has been committed.
      */
     suspend fun setCustomFolder(treeUri: Uri?): String = withContext(Dispatchers.IO) {
-        val previous = customTreeUri()
-        if (previous != null && previous != treeUri) {
-            try {
-                context.contentResolver.releasePersistableUriPermission(previous, URI_FLAGS)
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to release uri permission for previous intruder photo folder", e)
+        folderChangeMutex.withLock {
+            val previous = customTreeUri()
+            commitIntruderPhotoFolder(previous, treeUri, { selected ->
+                appLockSettings.setIntruderPhotoStorageUriAndWait(selected?.toString())
+            }) { old ->
+                try {
+                    context.contentResolver.releasePersistableUriPermission(old, URI_FLAGS)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to release uri permission for previous intruder photo folder", e)
+                }
             }
-        }
-        appLockSettings.setIntruderPhotoStorageUri(treeUri?.toString())
-        if (treeUri != null) {
-            applyVisibilityLocked(treeUri, appLockSettings.intruderPhotoVisibleInGallery.first())
-            documentIdDisplayPath(treeUri) ?: treeUri.toString()
-        } else {
-            internalDir().absolutePath
+            if (treeUri != null) {
+                applyVisibilityLocked(treeUri, appLockSettings.intruderPhotoVisibleInGallery.first())
+                documentIdDisplayPath(treeUri) ?: treeUri.toString()
+            } else {
+                internalDir().absolutePath
+            }
         }
     }
 

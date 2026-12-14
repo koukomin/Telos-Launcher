@@ -180,6 +180,10 @@ class AppLockSettings internal constructor(
         dataStore.update { it.copy(appLock = it.appLock.copy(appLockIntruderPhotoStorageUri = uri)) }
     }
 
+    suspend fun setIntruderPhotoStorageUriAndWait(uri: String?) {
+        dataStore.updateAndWait { it.copy(appLock = it.appLock.copy(appLockIntruderPhotoStorageUri = uri)) }
+    }
+
     /** Whether intruder photos should be discoverable by the system gallery - only meaningful
      * together with a non-null [intruderPhotoStorageUri]. */
     val intruderPhotoVisibleInGallery

@@ -34,6 +34,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.flow.collect
 import androidx.appcompat.app.AppCompatActivity
 
 @Serializable
@@ -70,6 +71,11 @@ fun AppLockSettingsScreen() {
     val relockOnlyOnScreenOff by viewModel.relockOnlyOnScreenOff.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { viewModel.refreshIntruderPhotoCount() }
+    LaunchedEffect(viewModel) {
+        viewModel.intruderPhotoFolderErrors.collect {
+            android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
 
     val folderPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()

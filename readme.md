@@ -937,7 +937,13 @@ Enabling a separate PIN requires device authentication; replacing it requires th
 
 <!-- coderabbit-ai-generated-section:v1:b594fbfad4cdb325ac921acd2ebd256bb495bc96dcd556e4723243940d0542c8 -->
 
-Protected screens stay locked if PIN verification fails. Intruder photo saves clean up incomplete files when possible, and a rejected folder grant leaves the existing location selected.
+Protected screens stay locked if PIN verification fails. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8119946d0a361901253b9e1a87e7da55863d06e59d074252cae9162d60c5d99d -->
+
+Intruder photo saves clean up incomplete files when possible, and a rejected folder grant leaves the existing location selected. Folder changes retain the old permission until the new selection is saved.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 

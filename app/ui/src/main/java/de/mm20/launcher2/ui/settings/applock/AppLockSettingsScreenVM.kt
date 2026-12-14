@@ -12,6 +12,7 @@ import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -110,6 +111,8 @@ class AppLockSettingsScreenVM : ViewModel(), KoinComponent {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val intruderPhotoStoragePath = MutableStateFlow("")
+    private val folderErrors = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.BUFFERED)
+    val intruderPhotoFolderErrors = folderErrors.receiveAsFlow()
 
     init {
         refreshIntruderPhotoCount()
@@ -134,7 +137,13 @@ class AppLockSettingsScreenVM : ViewModel(), KoinComponent {
     /** Pass null to reset to the default app-private storage location. */
     fun setCustomStorageFolder(uri: Uri?) {
         viewModelScope.launch {
-            intruderPhotoStoragePath.value = intruderPhotoManager.setCustomFolder(uri)
+            try {
+                intruderPhotoStoragePath.value = intruderPhotoManager.setCustomFolder(uri)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                folderErrors.send(Unit)
+            }
         }
     }
 

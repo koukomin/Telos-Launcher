@@ -193,7 +193,13 @@ starts again whenever the launcher process restarts, if the overlay permission i
 Photos stay on the device and are never uploaded. **Captured photos** shows them. A cleanup job removes
 old ones.
 
-If the chosen folder cannot grant persistent access, Telos keeps the current folder and shows an error. Failed photo writes are not treated as saved and Telos attempts to remove incomplete files.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f2a8e636c3bbdcde21ed081f866bdd0784facbb9450da0c3ba475135e9008b07 -->
+
+If the chosen folder cannot grant persistent access, Telos keeps the current folder and shows an error. The previous folder permission is released only after the new selection is saved.
+
+<!-- /coderabbit-ai-generated:v1 --> Failed photo writes are not treated as saved and Telos attempts to remove incomplete files.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
