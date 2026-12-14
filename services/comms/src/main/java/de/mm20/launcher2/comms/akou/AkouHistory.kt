@@ -1,6 +1,11 @@
 package de.mm20.launcher2.comms.akou
 
 import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -9,7 +14,9 @@ class AkouHistory(context: Context) {
         // The old AudD credential is no longer used by keyless fingerprint recognition.
         it.edit().remove("token").apply()
     }
-    fun read(): List<RecognizedSong> = runCatching {
+    fun read(): List<RecognizedSong> = synchronized(lock) { readLocked() }
+
+    private fun readLocked(): List<RecognizedSong> = runCatching {
         val array = JSONArray(preferences.getString("history", "[]"))
         (0 until array.length()).map { index ->
             val item = array.getJSONObject(index)
@@ -24,24 +31,48 @@ class AkouHistory(context: Context) {
         }
     }.getOrDefault(emptyList())
 
-    fun add(song: RecognizedSong): List<RecognizedSong> {
-        val entries = (listOf(song) + read().filterNot { it.sameAs(song) }).take(100)
+    fun add(song: RecognizedSong): List<RecognizedSong> = synchronized(lock) {
+        val entries = (listOf(song) + readLocked().filterNot { it.sameAs(song) }).take(100)
         write(entries)
-        return entries
+        entries
     }
 
-    fun remove(song: RecognizedSong): List<RecognizedSong> {
-        val entries = read().filterNot { it.sameAs(song) }
+    fun remove(song: RecognizedSong): List<RecognizedSong> = synchronized(lock) {
+        val entries = readLocked().filterNot { it.sameAs(song) }
         write(entries)
-        return entries
+        entries
     }
 
-    fun replaceAll(entries: List<RecognizedSong>): List<RecognizedSong> {
+    fun replaceAll(entries: List<RecognizedSong>): List<RecognizedSong> = synchronized(lock) {
         write(entries.take(100))
-        return entries.take(100)
+        entries.take(100)
     }
 
-    fun clear() { preferences.edit().remove("history").apply() }
+    /** Merge artwork into entries still present; newer additions, removals and metadata win. */
+    fun mergeMetadata(updates: List<RecognizedSong>): List<RecognizedSong> = synchronized(lock) {
+        val current = readLocked()
+        val merged = current.map { entry ->
+            val update = updates.firstOrNull { it.sameAs(entry) }
+            if (update == null) entry else entry.copy(
+                coverUrl = entry.coverUrl.ifBlank { update.coverUrl },
+                year = entry.year.ifBlank { update.year },
+            )
+        }
+        if (merged != current) write(merged)
+        merged
+    }
+
+    fun clear() = synchronized(lock) { preferences.edit().remove("history").apply() }
+
+    /** Emits after registration and whenever history changes, including writes by another screen. */
+    fun changes(): Flow<Unit> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "history" || key == null) trySend(Unit)
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate()
 
     private fun write(entries: List<RecognizedSong>) {
         val array = JSONArray()
@@ -58,6 +89,8 @@ class AkouHistory(context: Context) {
         }
         preferences.edit().putString("history", array.toString()).apply()
     }
+
+    private companion object { val lock = Any() }
 }
 
 internal fun RecognizedSong.sameAs(other: RecognizedSong): Boolean =

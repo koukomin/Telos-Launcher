@@ -61,6 +61,7 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import org.koin.compose.koinInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -95,9 +96,13 @@ fun AkouScreen() {
     val history = remember { AkouHistory(context.applicationContext) }
     var entries by remember { mutableStateOf<List<RecognizedSong>>(emptyList()) }
     LaunchedEffect(history) {
-        entries = withContext(Dispatchers.IO) {
+        history.changes().collectLatest { entries = withContext(Dispatchers.IO) { history.read() } }
+    }
+    LaunchedEffect(history) {
+        withContext(Dispatchers.IO) {
             val current = history.read()
             val filled = current.map { song ->
+                ensureActive()
                 if (song.coverUrl.isNotBlank() && song.year.length == 4) song
                 else {
                     val hit = runCatching { ItunesArtwork.song(song.artist, song.title) }.getOrNull()
@@ -107,7 +112,8 @@ fun AkouScreen() {
                     )
                 }
             }
-            if (filled != current) history.replaceAll(filled) else current
+            ensureActive()
+            if (filled != current) history.mergeMetadata(filled)
         }
     }
     val prefs = remember {
@@ -172,7 +178,7 @@ fun AkouScreen() {
                 val result = AkouRecognition.recognize(recording)
                 if (result == null) status = I18nR.string.akou_no_match
                 else {
-                    entries = withContext(Dispatchers.IO) {
+                    withContext(Dispatchers.IO) {
                         val hit = if (result.coverUrl.isBlank() || result.year.length != 4) {
                             try {
                                 ItunesArtwork.song(result.artist, result.title)
@@ -332,7 +338,7 @@ fun AkouScreen() {
                             onClick = {
                                 menuSong = null
                                 scope.launch {
-                                    entries = withContext(Dispatchers.IO) { history.remove(song) }
+                                    withContext(Dispatchers.IO) { history.remove(song) }
                                 }
                             },
                         )
@@ -374,7 +380,6 @@ fun AkouScreen() {
                                     overflow = false
                                     scope.launch {
                                         withContext(Dispatchers.IO) { history.clear() }
-                                        entries = emptyList()
                                     }
                                 },
                             )

@@ -2056,7 +2056,13 @@ The Clock timer and stopwatch keep time across tab changes and rotation. Opening
 
 ### Implementation audit
 
-Akou can stop listening while waiting for microphone audio, and reports a listening failure if a sample cannot be collected in time.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42382f06512ebf10b5a472e37412d9f175cf48dabd3dbe41fd62015415be2105 -->
+
+Akou can stop listening while waiting for microphone audio, and reports a listening failure if a sample cannot be collected in time. Artwork updates preserve recognition history changes made while the lookup is running.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
