@@ -602,7 +602,7 @@ private fun UnitDetailPage(vm: CalculatorViewModel, cat: UnitCat, onBack: () -> 
             UnitCard(stringResource(I18nR.string.calculator_from)) {
                 OutlinedTextField(
                     value = input,
-                    onValueChange = { input = it.take(40) },
+                    onValueChange = { input = it.take(if (numeral) 67 else 40) },
                     singleLine = true,
                     label = { Text(stringResource(I18nR.string.calculator_value)) },
                     keyboardOptions = KeyboardOptions(keyboardType = if (numeral) KeyboardType.Ascii else KeyboardType.Text),

@@ -35,4 +35,15 @@ class CalcUnitsTest {
         assertNull(CalcUnits.convertRadix("2", 2, 10))
         assertNull(CalcUnits.convertRadix("", 10, 2))
     }
+
+    @Test
+    fun `numeral systems support full signed 64 bit range`() {
+        assertEquals("-8000000000000000", CalcUnits.convertRadix("-9223372036854775808", 10, 16))
+        assertEquals("-9223372036854775808", CalcUnits.convertRadix("-0x8000000000000000", 16, 10))
+        assertEquals("-9223372036854775808", CalcUnits.convertRadix("−0x8000000000000000", 16, 10))
+        assertEquals("-9223372036854775808", CalcUnits.convertRadix("-0b1" + "0".repeat(63), 2, 10))
+        assertEquals("9223372036854775807", CalcUnits.convertRadix("1".repeat(63), 2, 10))
+        assertNull(CalcUnits.convertRadix("-9223372036854775809", 10, 16))
+        assertNull(CalcUnits.convertRadix("9223372036854775808", 10, 16))
+    }
 }

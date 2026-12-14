@@ -85,4 +85,10 @@ launcher has a Calculator tool too, see [Floating launcher](../launcher/desktop-
 
 - There is no floating window or mini-window mode yet.
 - Results have 12 significant digits.
-- The numeral system converter handles whole numbers up to 64 bits, without fractions.
+- <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b6a7f8e308e8658cf883729e05ef7c1b89dde1c54d7b77597fe16afca8b28bdb -->
+
+The numeral system converter handles signed 64-bit whole numbers, including −9223372036854775808, without fractions.
+
+<!-- /coderabbit-ai-generated:v1 -->

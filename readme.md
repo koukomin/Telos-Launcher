@@ -1248,7 +1248,13 @@ A file manager for your phone, network storages and cloud storages. The layout f
 
 <!-- coderabbit-ai-generated-section:v1:a47d320d38534badd3c99baeabae217c22ffa48b4e4f3b7ba6771d19a9fd38af -->
 
-A calculator in the launcher: standard and scientific keypad, VAT, unit and currency conversion and a history. VAT prefilling keeps zero results empty and rounds amounts to cents using half-up decimal rounding.
+A calculator in the launcher: standard and scientific keypad, VAT, unit and currency conversion and a history. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dfa8350a6abbe06b43570a511a6da54472aacd9823597988428be68c06cd219b -->
+
+VAT prefilling keeps zero results empty and rounds amounts to cents using half-up decimal rounding. The numeral converter accepts the full signed 64-bit range.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> The layout is modeled on the OxygenOS calculator, the look follows the Telos theme. No permissions, no account. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/).
 

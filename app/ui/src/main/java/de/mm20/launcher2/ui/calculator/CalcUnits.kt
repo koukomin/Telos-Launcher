@@ -43,12 +43,13 @@ object CalcUnits {
 
     /** Converts [text] written in [fromRadix] to [toRadix], or null if it is not a number in that system */
     fun convertRadix(text: String, fromRadix: Int, toRadix: Int): String? {
-        var clean = text.trim().removePrefix("-")
+        val normalized = text.trim().replace('−', '-').replace('–', '-')
+        var clean = normalized.removePrefix("-")
         if (fromRadix == 16) clean = clean.removePrefix("0x").removePrefix("0X")
         if (fromRadix == 2) clean = clean.removePrefix("0b").removePrefix("0B")
         if (clean.isEmpty()) return null
-        val value = clean.toLongOrNull(fromRadix) ?: return null
-        val signed = if (text.trim().startsWith("-")) -value else value
-        return signed.toString(toRadix).uppercase()
+        val signedText = if (normalized.startsWith("-")) "-$clean" else clean
+        val value = signedText.toLongOrNull(fromRadix) ?: return null
+        return value.toString(toRadix).uppercase()
     }
 }
