@@ -1,12 +1,14 @@
 package de.mm20.launcher2.comms.scrobble
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Follows the music player and reports to the scrobbling services that are switched on: the track
@@ -23,6 +25,13 @@ class ScrobbleTracker(
 
     private val handler = Handler(Looper.getMainLooper())
     private val network = Executors.newSingleThreadExecutor()
+    private val settings = context.getSharedPreferences("scrobble", Context.MODE_PRIVATE)
+    private val settingsGeneration = AtomicLong()
+    private val settingsLock = Any()
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (scrobbleConfigChanged(key)) synchronized(settingsLock) { settingsGeneration.incrementAndGet(); cachedConfig = null }
+    }
+    private val senderSource get() = if (source == Source.YouTube) ScrobbleSource.YouTube else ScrobbleSource.Music
 
     private var trackKey: String? = null
     private var track: ScrobbleTrack? = null
@@ -42,6 +51,7 @@ class ScrobbleTracker(
     }
 
     fun attach() {
+        settings.registerOnSharedPreferenceChangeListener(settingsListener)
         player.addListener(this)
         loadTrack(player.currentMediaItem)
         if (player.isPlaying) handler.postDelayed(tick, 1500)
@@ -50,6 +60,7 @@ class ScrobbleTracker(
     fun release() {
         handler.removeCallbacksAndMessages(null)
         player.removeListener(this)
+        settings.unregisterOnSharedPreferenceChangeListener(settingsListener)
         network.shutdown()
     }
 
@@ -76,13 +87,20 @@ class ScrobbleTracker(
     }
 
     // the saved logins are decrypted with the Keystore: not on every 5 s tick on the main thread
-    private var cachedConfig: ScrobbleConfig? = null
+    @Volatile private var cachedConfig: ScrobbleConfig? = null
     private var cachedAt = 0L
 
     private fun config(): ScrobbleConfig {
         val now = SystemClock.elapsedRealtime()
-        cachedConfig?.let { if (now - cachedAt < 30_000L) return it }
-        return (runCatching { Scrobblers.load(context) }.getOrNull() ?: ScrobbleConfig()).also { cachedConfig = it; cachedAt = now }
+        val generation = synchronized(settingsLock) {
+            cachedConfig?.let { if (now - cachedAt < 30_000L) return it }
+            settingsGeneration.get()
+        }
+        val loaded = runCatching { Scrobblers.load(context) }.getOrNull() ?: ScrobbleConfig()
+        synchronized(settingsLock) {
+            if (generation == settingsGeneration.get()) { cachedConfig = loaded; cachedAt = now }
+        }
+        return loaded
     }
 
     private fun accumulate() {
@@ -105,8 +123,8 @@ class ScrobbleTracker(
             nowPlayingSent = true
             network.execute {
                 de.mm20.launcher2.base.contained("scrobble") {
-                    ScrobbleSender.nowPlaying(context, withDuration)
-                    ScrobbleSender.flush(context) // a good moment to retry the queue
+                    ScrobbleSender.nowPlaying(context, withDuration, senderSource)
+                    ScrobbleSender.flush(context, senderSource) // a good moment to retry the queue
                 }
             }
         }
@@ -114,7 +132,7 @@ class ScrobbleTracker(
         if (!scrobbled && withDuration.durationSeconds >= 30 && playbackClock.playedMs >= threshold) {
             scrobbled = true
             val stamped = withDuration.copy(timestampSeconds = System.currentTimeMillis() / 1000 - playbackClock.playedMs / 1000)
-            network.execute { de.mm20.launcher2.base.contained("scrobble") { ScrobbleSender.submit(context, stamped) } }
+            network.execute { de.mm20.launcher2.base.contained("scrobble") { ScrobbleSender.submit(context, stamped, senderSource) } }
         }
     }
 

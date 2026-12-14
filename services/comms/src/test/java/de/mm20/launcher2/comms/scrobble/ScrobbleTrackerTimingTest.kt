@@ -7,6 +7,8 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -148,5 +150,57 @@ class ScrobbleTrackerTimingTest {
         } finally {
             tracker.release()
         }
+    }
+
+    @Test fun settingsChangesInvalidateBothTrackersButQueueWritesDoNot() {
+        val app = RuntimeEnvironment.getApplication().applicationContext
+        val prefs = app.getSharedPreferences("scrobble", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val music = ScrobbleTracker(app, FakePlayer().player)
+        val radio = RadioScrobbleTracker(app, FakePlayer().player)
+        try {
+            music.attach()
+            radio.attach()
+            val cached = ScrobbleConfig(musicEnabled = true, radioEnabled = true)
+            field(music, "cachedConfig").set(music, cached)
+            field(radio, "cachedConfig").set(radio, cached)
+            prefs.edit().putString("queue", "[]").commit()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertSame(cached, field(music, "cachedConfig").get(music))
+            assertSame(cached, field(radio, "cachedConfig").get(radio))
+            prefs.edit().putBoolean("music_on", false).commit()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertNull(field(music, "cachedConfig").get(music))
+            assertNull(field(radio, "cachedConfig").get(radio))
+        } finally {
+            music.release()
+            radio.release()
+        }
+    }
+
+    @Test fun sourceSwitchesRespectLegacyDefaultsAndExplicitChanges() {
+        val app = RuntimeEnvironment.getApplication().applicationContext
+        val prefs = app.getSharedPreferences("scrobble", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val fallback = ScrobbleConfig(musicEnabled = true, youtubeEnabled = true)
+        assertEquals(true, Scrobblers.sourceEnabled(app, ScrobbleSource.Music, fallback))
+        assertEquals(true, Scrobblers.sourceEnabled(app, ScrobbleSource.YouTube, fallback))
+        prefs.edit().putBoolean("music_on", false).commit()
+        assertFalse(Scrobblers.sourceEnabled(app, ScrobbleSource.Music, fallback))
+        assertFalse(Scrobblers.sourceEnabled(app, ScrobbleSource.YouTube, fallback))
+        prefs.edit().putBoolean("youtube_on", true).putBoolean("radio_on", true).commit()
+        assertEquals(true, Scrobblers.sourceEnabled(app, ScrobbleSource.YouTube, fallback))
+        assertEquals(true, Scrobblers.sourceEnabled(app, ScrobbleSource.Radio, fallback))
+    }
+
+    @Test fun serviceSwitchAndDisconnectedSessionAreCheckedWithoutDecrypting() {
+        val app = RuntimeEnvironment.getApplication().applicationContext
+        val prefs = app.getSharedPreferences("scrobble", Context.MODE_PRIVATE)
+        prefs.edit().clear().putBoolean("lastfm_on", true).putString("lastfm_session", "synthetic-ciphertext").commit()
+        assertEquals(true, Scrobblers.serviceEnabled(app, "lastfm"))
+        prefs.edit().putBoolean("lastfm_on", false).commit()
+        assertFalse(Scrobblers.serviceEnabled(app, "lastfm"))
+        prefs.edit().putBoolean("lastfm_on", true).putString("lastfm_session", "").commit()
+        assertFalse(Scrobblers.serviceEnabled(app, "lastfm"))
     }
 }

@@ -53,6 +53,27 @@ object Scrobblers {
 
     private fun queueStorage(context: Context) = ScrobbleQueueStorage(prefs(context), SecretBox::encrypt, SecretBox::decrypt)
 
+    /** Read source switches without repeatedly decrypting credentials during a queue retry. */
+    internal fun sourceEnabled(context: Context, source: ScrobbleSource, fallback: ScrobbleConfig): Boolean {
+        val p = prefs(context)
+        return when (source) {
+            ScrobbleSource.Music -> if (p.contains("music_on")) p.getBoolean("music_on", false) else fallback.musicEnabled
+            ScrobbleSource.YouTube -> if (p.contains("youtube_on")) p.getBoolean("youtube_on", false)
+                else if (p.contains("music_on")) p.getBoolean("music_on", false) else fallback.youtubeEnabled
+            ScrobbleSource.Radio -> p.getBoolean("radio_on", false)
+        }
+    }
+
+    internal fun serviceEnabled(context: Context, service: String): Boolean {
+        val p = prefs(context)
+        return when (service) {
+            "lastfm" -> p.getBoolean("lastfm_on", false) && !p.getString("lastfm_session", "").isNullOrBlank()
+            "librefm" -> p.getBoolean("librefm_on", false) && !p.getString("librefm_hash", "").isNullOrBlank()
+            "listenbrainz" -> p.getBoolean("lb_on", false) && !p.getString("lb_token", "").isNullOrBlank()
+            else -> false
+        }
+    }
+
     fun load(context: Context): ScrobbleConfig {
         val p = prefs(context)
         fun secret(k: String) = SecretBox.decrypt(p.getString(k, "").orEmpty())

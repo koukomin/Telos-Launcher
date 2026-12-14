@@ -1581,7 +1581,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 <!-- coderabbit-ai-generated-section:v1:36f20e9a088ce593dec829fb79d7e75718c7e84e7a8e670e8294f7ac89e34ccf -->
 
-The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor and reports backup or cover read failures. If an interrupted edit cannot be restored, Music offers the original audio for export. Lyrics follow the selected recording, including its album and duration; metadata containing a vertical bar uses separate cache entries, and concurrent lookups keep cache entries complete. Long plain lyrics can be scrolled, including with large text. Scrobble timing includes playback up to a pause and excludes time paused; queued submissions remain consistent during retries, and unreadable queue data is preserved. Radio finishes eligible scrobbles when a track or station changes, and Music keeps each submission tied to its own track.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2e3eb118dc7f0a1389258b3df16b8bc533ca840f04fa2d09f0aee6817c2a3aaf -->
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor and reports backup or cover read failures. If an interrupted edit cannot be restored, Music offers the original audio for export. Lyrics follow the selected recording, including its album and duration; metadata containing a vertical bar uses separate cache entries, and concurrent lookups keep cache entries complete. Long plain lyrics can be scrolled, including with large text. Scrobble timing includes playback up to a pause and excludes time paused; queued submissions remain consistent during retries, and unreadable queue data is preserved. Source switches stop new scrobble submissions promptly. Radio finishes eligible scrobbles when a track or station changes, and Music keeps each submission tied to its own track.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

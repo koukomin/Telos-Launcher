@@ -1,6 +1,7 @@
 package de.mm20.launcher2.comms.scrobble
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -8,6 +9,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 
 /** Works out artist and title of the track a radio station announces in its stream metadata. */
 object RadioTitle {
@@ -43,6 +45,12 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
 
     private val handler = Handler(Looper.getMainLooper())
     private val network = Executors.newSingleThreadExecutor()
+    private val settings = context.getSharedPreferences("scrobble", Context.MODE_PRIVATE)
+    private val settingsGeneration = AtomicLong()
+    private val settingsLock = Any()
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (scrobbleConfigChanged(key)) synchronized(settingsLock) { settingsGeneration.incrementAndGet(); cachedConfig = null }
+    }
 
     private var key: String? = null
     private var track: ScrobbleTrack? = null
@@ -52,14 +60,21 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
     private var lastScrobbledKey: String? = null
     private var lastScrobbledAt = 0L
 
-    private var cachedConfig: ScrobbleConfig? = null
+    @Volatile private var cachedConfig: ScrobbleConfig? = null
     private var cachedAt = 0L
 
     // decrypting the logins is not done on every tick of the main thread
     private fun config(): ScrobbleConfig {
         val now = SystemClock.elapsedRealtime()
-        cachedConfig?.let { if (now - cachedAt < 30_000L) return it }
-        return Scrobblers.load(context).also { cachedConfig = it; cachedAt = now }
+        val generation = synchronized(settingsLock) {
+            cachedConfig?.let { if (now - cachedAt < 30_000L) return it }
+            settingsGeneration.get()
+        }
+        val loaded = Scrobblers.load(context)
+        synchronized(settingsLock) {
+            if (generation == settingsGeneration.get()) { cachedConfig = loaded; cachedAt = now }
+        }
+        return loaded
     }
 
     private val tick = object : Runnable {
@@ -71,6 +86,7 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
     }
 
     fun attach() {
+        settings.registerOnSharedPreferenceChangeListener(settingsListener)
         player.addListener(this)
         update(player.mediaMetadata)
     }
@@ -78,6 +94,7 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
     fun release() {
         handler.removeCallbacksAndMessages(null)
         player.removeListener(this)
+        settings.unregisterOnSharedPreferenceChangeListener(settingsListener)
         network.shutdown()
     }
 
@@ -114,8 +131,8 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
             nowPlayingSent = true
             network.execute {
                 de.mm20.launcher2.base.contained("scrobble") {
-                    ScrobbleSender.nowPlaying(context, t)
-                    ScrobbleSender.flush(context)
+                    ScrobbleSender.nowPlaying(context, t, ScrobbleSource.Radio)
+                    ScrobbleSender.flush(context, ScrobbleSource.Radio)
                 }
             }
         }
@@ -126,7 +143,7 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
             lastScrobbledKey = key
             lastScrobbledAt = now
             val stamped = t.copy(timestampSeconds = System.currentTimeMillis() / 1000 - playbackClock.playedMs / 1000)
-            network.execute { de.mm20.launcher2.base.contained("scrobble") { ScrobbleSender.submit(context, stamped) } }
+            network.execute { de.mm20.launcher2.base.contained("scrobble") { ScrobbleSender.submit(context, stamped, ScrobbleSource.Radio) } }
         }
     }
 

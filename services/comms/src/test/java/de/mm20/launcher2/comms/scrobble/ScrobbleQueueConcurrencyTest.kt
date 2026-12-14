@@ -120,4 +120,32 @@ class ScrobbleQueueConcurrencyTest {
         assertEquals("new", Scrobblers.queue(context).getJSONObject(0).getString("t"))
         assertTrue(Scrobblers.hasUnavailableQueue(context))
     }
+
+    @Test fun turningTheSourceOffDuringRetryLeavesLaterEntriesQueued() {
+        Scrobblers.enqueue(context, "fake", track("first"))
+        Scrobblers.enqueue(context, "fake", track("second"))
+        var enabled = true
+        val sent = mutableListOf<String>()
+        val service = ScrobbleService("fake", {}, { sent += it.title; enabled = false })
+        ScrobbleSender.flush(context, listOf(service), continueSending = { enabled })
+        assertEquals(listOf("first"), sent)
+        val remaining = Scrobblers.queue(context)
+        assertEquals(1, remaining.length())
+        assertEquals("second", remaining.getJSONObject(0).getString("t"))
+    }
+
+    @Test fun turningAServiceOffDuringRetryLeavesItsLaterEntriesQueued() {
+        Scrobblers.enqueue(context, "first-service", track("first"))
+        Scrobblers.enqueue(context, "first-service", track("second"))
+        Scrobblers.enqueue(context, "other-service", track("third"))
+        var enabled = true
+        val sent = mutableListOf<String>()
+        val first = ScrobbleService("first-service", {}, { sent += it.title; enabled = false })
+        val other = ScrobbleService("other-service", {}, { sent += it.title })
+        ScrobbleSender.flush(context, listOf(first, other), serviceEnabled = { it != "first-service" || enabled })
+        assertEquals(listOf("first", "third"), sent)
+        val remaining = Scrobblers.queue(context)
+        assertEquals(1, remaining.length())
+        assertEquals("second", remaining.getJSONObject(0).getString("t"))
+    }
 }
