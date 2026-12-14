@@ -17,13 +17,14 @@ fun VirtualAppLockPreference(
 ) {
     val lockVm: AppLockSettingsScreenVM = viewModel()
     val lockedApps by lockVm.lockedVirtualApps.collectAsState()
-    val isLocked = lockedApps.contains(appId)
+    val isLocked = lockedApps?.contains(appId) == true
     val backStack = LocalBackStack.current
     val isAppLockEnabled by lockVm.enabled.collectAsState()
 
     SwitchPreference(
         title = title,
         value = isLocked,
+        enabled = lockedApps != null && isAppLockEnabled != null,
         onValueChanged = { on: Boolean ->
             if (on && isAppLockEnabled != true) {
                 // Not configured natively, redirect to AppLock settings
@@ -42,13 +43,14 @@ fun VirtualAppTabLockPreference(
 ) {
     val lockVm: AppLockSettingsScreenVM = viewModel()
     val lockedTabs by lockVm.lockedVirtualAppTabs.collectAsState()
-    val isLocked = lockedTabs.contains(tabId)
+    val isLocked = lockedTabs?.contains(tabId) == true
     val backStack = LocalBackStack.current
     val isAppLockEnabled by lockVm.enabled.collectAsState()
 
     SwitchPreference(
         title = title,
         value = isLocked,
+        enabled = lockedTabs != null && isAppLockEnabled != null,
         onValueChanged = { on: Boolean ->
             if (on && isAppLockEnabled != true) {
                 // Not configured natively, redirect to AppLock settings

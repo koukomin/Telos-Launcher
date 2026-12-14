@@ -154,7 +154,7 @@ fun CalculatorScreen(autoFocusKeyboard: Boolean = true) {
 
 
     val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
-    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value
+    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value ?: return
     val isLocked = lockedApps.contains("calculator")
     var authGateUnlocked by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current

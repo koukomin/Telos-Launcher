@@ -66,7 +66,7 @@ internal fun ContactsTaskGate(content: @Composable () -> Unit) {
         return
     }
     val lockVm: AppLockSettingsScreenVM = viewModel()
-    val locked by lockVm.lockedVirtualApps.collectAsStateWithLifecycle(initialValue = null)
+    val locked by lockVm.lockedVirtualApps.collectAsStateWithLifecycle()
     if (locked == null) return
     var unlocked by remember { mutableStateOf(false) }
     AuthGate(

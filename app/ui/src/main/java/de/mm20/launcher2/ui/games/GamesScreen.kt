@@ -51,9 +51,9 @@ internal fun GamesTaskGate(content: @Composable () -> Unit) {
         return
     }
     val locks: AppLockSettingsScreenVM = viewModel()
-    val locked by locks.lockedVirtualApps.collectAsStateWithLifecycle(initialValue = null)
+    val locked by locks.lockedVirtualApps.collectAsStateWithLifecycle()
     val isLocked = locked?.contains("games") ?: return
-    var unlocked by remember { mutableStateOf(!isLocked) }
+    var unlocked by remember { mutableStateOf(false) }
     AuthGate(
         enabled = isLocked,
         title = stringResource(I18nR.string.telos_games_title),

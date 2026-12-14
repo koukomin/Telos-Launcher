@@ -10,7 +10,13 @@ Applications is a virtual app for installed packages. Open it from the app grid 
 
 <!-- coderabbit-ai-generated-section:v1:70c16496f8913d611a66e9c1585b2fb347287a6c96daa2d9ef0838fc0bae6579 -->
 
-Search and profile filters are inside the Applications tab. Work, private and clone profile locks continue to apply. Open an installed app and choose **Install in work profile** to make its existing version available there. An unlocked work profile and authorized Shizuku or root are required; administrator policy may block installation.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f96e79caaf25e8115d1bcc49eaf491ae9b26badbacf16513b3d7f65c3e99c6a1 -->
+
+Search and profile filters are inside the Applications tab. Work, private and clone profile locks continue to apply. Applications waits for saved app and tab lock settings before showing content; profile authentication is requested again after screen recreation.
+
+<!-- /coderabbit-ai-generated:v1 --> Open an installed app and choose **Install in work profile** to make its existing version available there. An unlocked work profile and authorized Shizuku or root are required; administrator policy may block installation.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

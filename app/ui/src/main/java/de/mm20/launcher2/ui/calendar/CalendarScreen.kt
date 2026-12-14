@@ -207,7 +207,7 @@ fun CalendarScreen() {
 
 
     val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
-    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value
+    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value ?: return
     val isLocked = lockedApps.contains("calendar")
     var authGateUnlocked by remember { mutableStateOf(false) }
 

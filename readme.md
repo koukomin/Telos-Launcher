@@ -879,7 +879,13 @@ Full catalogues: [Dynamic Island, web apps and weather](https://koukomin.github.
 <details>
 <summary><b>App Lock, network privacy, crash guard and backup in detail</b></summary>
 
-- **App Lock:** asks for authentication every time a locked app comes to the foreground. Detection by usage access, by the accessibility service, or both; auto-lock timing from immediately to 30 minutes with per-app override; stay unlocked until screen off; optional lock for the work profile toggle. Detection by polling means a locked app can be visible for a split second.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a60deaea8c3c6d0306e778f0f2ed6a406da47fa24c210a0a2118b3d250b0cf17 -->
+
+- **App Lock:** asks for authentication every time a locked app comes to the foreground. Affected virtual app screens wait for their lock settings before showing content.
+
+<!-- /coderabbit-ai-generated:v1 --> Detection by usage access, by the accessibility service, or both; auto-lock timing from immediately to 30 minutes with per-app override; stay unlocked until screen off; optional lock for the work profile toggle. Detection by polling means a locked app can be visible for a split second.
 - **Intruder photo (opt-in, off by default):** a silent front-camera photo on a failed attempt, auto-delete after 7 days to 2 years (90 days by default), app-private storage or a folder you choose, optional notification on every failed attempt. Photos stay on the device.
 - **Network privacy:** online sources run only with the Online results filter. Calendar, contacts, apps, local files, calculator and unit converter never use the network. Currency rates download a small public file from the European Central Bank. Usage data stays in the launcher's database and the build has no analytics or telemetry library. **Private keyboard** asks the keyboard not to learn from search input.
 - **Crash guard:** counts a crash when an uncaught exception happens while an app's marker is set, finds native crashes and hangs on the next start through Android's exit reasons (Android 11+), and switches an app off after two crashes in 24 hours. Two minutes of crash-free use or installing it again resets it. Background work of the Telos apps runs in a contained scope that logs failures instead of ending the launcher.

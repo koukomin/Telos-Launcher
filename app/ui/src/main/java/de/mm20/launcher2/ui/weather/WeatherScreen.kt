@@ -84,7 +84,7 @@ fun WeatherScreen() {
 
 
     val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
-    val lockedApps by appLockVm.lockedVirtualApps.collectAsStateWithLifecycle()
+    val lockedApps = appLockVm.lockedVirtualApps.collectAsStateWithLifecycle().value ?: return
     val isLocked = lockedApps.contains("weather")
     var authGateUnlocked by remember { mutableStateOf(false) }
 

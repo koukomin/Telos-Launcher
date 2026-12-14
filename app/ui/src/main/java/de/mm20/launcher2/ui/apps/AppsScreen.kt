@@ -68,11 +68,11 @@ fun AppsScreen() {
     var menu by remember { mutableStateOf(false) }
     var hudQuery by rememberSaveable { mutableStateOf("") }
     var profileFilter by rememberSaveable { mutableIntStateOf(-1) }
-    var unlockedProfiles by rememberSaveable { mutableStateOf(setOf(Profile.Type.Personal.name)) }
+    var unlockedProfiles by remember { mutableStateOf(setOf(Profile.Type.Personal.name)) }
 
     val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
-    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value
-    val lockedTabs = appLockVm.lockedVirtualAppTabs.collectAsState().value
+    val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value ?: return
+    val lockedTabs = appLockVm.lockedVirtualAppTabs.collectAsState().value ?: return
     val isLocked = lockedApps.contains("apps")
     var authGateUnlocked by remember { mutableStateOf(false) }
 

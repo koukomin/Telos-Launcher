@@ -52,7 +52,15 @@ The launcher lock cannot be turned off from the locked home screen. Open Android
 and use the gear icon to open the launcher's own settings, then switch the lock off.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:08748fe84cadb870f1bd392634a15d7452a1da33568a78415ccb9908e9e86025 -->
+
 ## App Lock
+
+The affected virtual app screens wait until their saved lock settings load before displaying content. If those settings cannot be read, the screens remain closed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <Badge type="warning" text="experimental" />
 
