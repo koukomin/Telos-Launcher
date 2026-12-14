@@ -7,12 +7,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.component.VirtualAppWindow
@@ -31,7 +33,7 @@ fun SyncScreen() {
 }
 
 @Composable
-private fun DesktopPairingScreen() {
+internal fun DesktopPairingScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pairUri by remember { mutableStateOf("") }
@@ -47,18 +49,22 @@ private fun DesktopPairingScreen() {
             .fillMaxSize()
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(I18nR.string.sync_preview_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(I18nR.string.shortcut_label_unavailable), style = MaterialTheme.typography.bodySmall)
-        TelosCyberSectionLabel(stringResource(I18nR.string.desktop_lan_pair_android_title), accent = TelosCyber.NeonGreen)
         Column(
             modifier = Modifier
+                .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .telosTechSurface(borderColor = TelosCyber.NeonGreen)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text(
+                stringResource(I18nR.string.desktop_lan_pair_android_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
             Text(
                 stringResource(I18nR.string.desktop_lan_pair_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -99,7 +105,7 @@ private fun DesktopPairingScreen() {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     enabled = !pairBusy,
                     onClick = {
@@ -115,7 +121,6 @@ private fun DesktopPairingScreen() {
                             val result = DesktopLanPairClient.pair(context, payload)
                             if (result.isSuccess) {
                                 paired = true
-                                pairMsg = context.getString(I18nR.string.desktop_lan_pair_paired)
                             } else {
                                 pairMsg = context.getString(I18nR.string.desktop_lan_pair_failed)
                             }
@@ -142,7 +147,7 @@ private fun DesktopPairingScreen() {
             if (paired) {
                 Text(
                     stringResource(I18nR.string.desktop_lan_pair_paired),
-                    color = TelosCyber.NeonGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

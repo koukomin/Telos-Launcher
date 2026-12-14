@@ -89,7 +89,19 @@ The earlier tablet check covered the Notes list. The editor now scrolls as a sin
 - **Device status:** Pending. `"$HOME/runtime/android/sdk/platform-tools/adb" devices -l` returned an empty device list.
 - **To verify:** Open Notes in a short landscape window at 2.0 font scale. Open a note with a long title and several labels; scroll to its body, edit it with the keyboard open, and confirm the edit persists. Open sync settings and verify that both folder actions and the full selected path are reachable. Repeat in narrow portrait and after resizing a tablet or Android desktop window.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:298fbc6a0a1325e85bda2d5634550fd8dd214a45264adca2d02b09bacbc992a1 -->
+
+#### Sync pairing layout
+
+Static review found a generic unavailable label above working pairing controls and a horizontal action row that could squeeze long labels. The pairing screen now has a heading, wrapping actions and a bounded form width; protocol and availability rules are unchanged. ADB returned no connected devices.
+
+On Android, open Sync as a standalone app and embedded page. At 2.0 font scale in a short window, scroll to both pairing actions. With a test desktop pairing server, verify that successful pairing shows one status and enables bundle fetch, and that fetch displays its outcome. Verify the unpaired and failure states separately.
+
 ## Agent Protocol Rules for Live ADB Verification
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 1. **Never repeat a verified setting test** unless explicitly instructed by the user or after modifying code affecting that specific flow.

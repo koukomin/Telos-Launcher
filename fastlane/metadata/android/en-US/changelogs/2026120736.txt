@@ -1,2 +1,3 @@
 - Clarify automatic backup controls and keep the saved protection mode selected.
 • Keep the Notes editor and sync controls reachable at large text sizes.
+• Make desktop pairing actions and status readable on small screens.
