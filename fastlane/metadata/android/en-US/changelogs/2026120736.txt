@@ -1,5 +1,5 @@
+- Release intruder-photo camera resources after timeouts.
 - Confirm the displayed intruder photos before deleting all.
 - Preserve folder access if saving a location fails.
-- Protect intruder photo saves and folder selection.
 - Prevent outdated authentication from changing protection settings.
 - Fix call-history deletion and grouped calls.

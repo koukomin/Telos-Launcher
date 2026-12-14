@@ -945,7 +945,13 @@ Intruder photo saves clean up incomplete files when possible, and a rejected fol
 
 <!-- coderabbit-ai-generated-section:v1:f4dab1cb37949bc88c15ed498b2bf0cff08e53d4b36cbcce88f3106a1c195c66 -->
 
-Folder changes retain the old permission until the new selection is saved. Deleting all intruder photos requires the displayed list to remain current.
+Folder changes retain the old permission until the new selection is saved. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af6930cf8a6f3a8c4afc4a54dc1821b9021b08d8b46bc95aeb7cc3935bad1568 -->
+
+Deleting all intruder photos requires the displayed list to remain current. Camera resources are closed after intruder-photo capture timeouts.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

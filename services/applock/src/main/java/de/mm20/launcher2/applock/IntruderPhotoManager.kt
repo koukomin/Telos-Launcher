@@ -112,19 +112,13 @@ class IntruderPhotoManager(
         reader: ImageReader,
         handler: Handler,
     ): ByteArray? = suspendCancellableCoroutine { cont ->
-        var device: CameraDevice? = null
-        var session: CameraCaptureSession? = null
+        val resources = CaptureResources<CameraDevice, CameraCaptureSession>(
+            closeDevice = { it.close() },
+            closeSession = { it.close() },
+        )
 
         fun finish(result: ByteArray?) {
-            try {
-                session?.close()
-            } catch (_: Exception) {
-            }
-            try {
-                device?.close()
-            } catch (_: Exception) {
-            }
-            if (cont.isActive) cont.resumeWith(Result.success(result))
+            if (resources.finish() && cont.isActive) cont.resumeWith(Result.success(result))
         }
 
         reader.setOnImageAvailableListener({ r ->
@@ -134,10 +128,12 @@ class IntruderPhotoManager(
                 null
             }
             if (image != null) {
-                val buffer = image.planes[0].buffer
-                val bytes = ByteArray(buffer.remaining())
-                buffer.get(bytes)
-                image.close()
+                val bytes = try {
+                    image.use {
+                        val buffer = it.planes[0].buffer
+                        ByteArray(buffer.remaining()).also { bytes -> buffer.get(bytes) }
+                    }
+                } catch (_: Exception) { null }
                 finish(bytes)
             }
         }, handler)
@@ -145,13 +141,13 @@ class IntruderPhotoManager(
         try {
             cameraManager.openCamera(cameraId, object : CameraDevice.StateCallback() {
                 override fun onOpened(cameraDevice: CameraDevice) {
-                    device = cameraDevice
+                    if (!resources.attachDevice(cameraDevice)) return
                     try {
                         cameraDevice.createCaptureSession(
                             listOf(reader.surface),
                             object : CameraCaptureSession.StateCallback() {
                                 override fun onConfigured(s: CameraCaptureSession) {
-                                    session = s
+                                    if (!resources.attachSession(s)) return
                                     try {
                                         val request = cameraDevice.createCaptureRequest(
                                             CameraDevice.TEMPLATE_STILL_CAPTURE
@@ -169,6 +165,7 @@ class IntruderPhotoManager(
                                 }
 
                                 override fun onConfigureFailed(s: CameraCaptureSession) {
+                                    if (!resources.attachSession(s)) return
                                     finish(null)
                                 }
                             },
@@ -180,12 +177,12 @@ class IntruderPhotoManager(
                 }
 
                 override fun onDisconnected(cameraDevice: CameraDevice) {
-                    device = cameraDevice
+                    if (!resources.attachDevice(cameraDevice)) return
                     finish(null)
                 }
 
                 override fun onError(cameraDevice: CameraDevice, error: Int) {
-                    device = cameraDevice
+                    if (!resources.attachDevice(cameraDevice)) return
                     finish(null)
                 }
             }, handler)
