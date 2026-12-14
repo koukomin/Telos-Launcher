@@ -70,6 +70,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.downloads.AfterFinish
 import de.mm20.launcher2.downloads.DownloadCategory
 import de.mm20.launcher2.downloads.DownloadEvent
@@ -660,8 +661,8 @@ private fun DeleteDialog(task: DownloadTask, onDismiss: () -> Unit, onConfirm: (
 @Composable
 fun TransferUploadSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var uploadState by remember { mutableStateOf(UploadSelectionState<android.net.Uri>()) }
+    val vm: TransferUploadViewModel = viewModel()
+    val uploadState by vm.controller.state.collectAsState()
     val selectedUri = uploadState.file
     val selectedService = uploadState.service
     val busy = uploadState.busy
@@ -669,7 +670,7 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
     val error = uploadState.error
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) uploadState = uploadState.selectFile(uri)
+        if (uri != null) vm.controller.selectFile(uri)
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -699,7 +700,7 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
                     FilterChip(
                         selected = selectedService == service,
                         enabled = !busy,
-                        onClick = { uploadState = uploadState.selectService(service) },
+                        onClick = { vm.controller.selectService(service) },
                         label = { Text(service.displayName) }
                     )
                 }
@@ -740,21 +741,11 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.dl_cancel)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(if (busy) I18nR.string.hc_close else I18nR.string.dl_cancel)) }
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = {
-                        val selection = uploadState
-                        val uri = selection.file ?: return@Button
-                        if (selection.busy) return@Button
-                        uploadState = selection.start()
-                        scope.launch {
-                            val res = de.mm20.launcher2.downloads.TransferUploader.upload(context, uri, selection.service)
-                            uploadState = res.fold(
-                                onSuccess = { uploadState.succeeded(it) },
-                                onFailure = { uploadState.failed(it.message ?: "Upload failed") },
-                            )
-                        }
+                        vm.controller.start()
                     },
                     enabled = selectedUri != null && !busy
                 ) {
