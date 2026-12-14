@@ -1,12 +1,12 @@
 - Fixed Downloads Back, Media and selection.
 - Fixed theme schedules and gestures.
 - Fixed search filters and transliteration.
-- Fixed backup and restore.
+- Fixed backups and restore.
 - Fixed Smart Freeze, Work Mode and battery tools.
 - Fixed renderer and startup script settings.
 - Fixed Clock counters, alarms and Weather alerts.
 - Fixed Camera lifecycle and errors.
 - Fixed mixed paste and transfers.
-- Fixed Viewer file types and Recents.
+- Fixed Viewer types, Recents and Notes.
 - Fixed photo exports and screenshots.
 - Fixed Voice and Screen Recorder saves.

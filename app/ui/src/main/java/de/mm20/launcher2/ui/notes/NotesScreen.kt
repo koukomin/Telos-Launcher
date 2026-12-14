@@ -78,6 +78,16 @@ fun NotesScreen() {
     val message by vm.message.collectAsState()
     // saved with the instance state, so that a rotation does not throw away the note that is being written
     var editing by rememberSaveable(stateSaver = noteSaver) { mutableStateOf<Note?>(null) }
+    var edited by rememberSaveable { mutableStateOf(false) }
+    fun openEditor(note: Note, changed: Boolean = false) {
+        edited = changed
+        editing = note
+    }
+    fun closeEditor() {
+        noteToSaveOnClose(editing, edited)?.let { vm.save(it) }
+        editing = null
+        edited = false
+    }
     var showSync by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -102,7 +112,7 @@ fun NotesScreen() {
 
     BackHandler(enabled = editing != null || searching || filter != NotesFilter.Notes) {
         when {
-            editing != null -> { editing?.let { vm.save(it) }; editing = null }
+            editing != null -> closeEditor()
             searching -> { searching = false; vm.query.value = "" }
             else -> vm.filter.value = NotesFilter.Notes
         }
@@ -112,14 +122,27 @@ fun NotesScreen() {
     Box(Modifier.fillMaxSize().systemBarsPadding()) {
         val e = editing
         if (e != null) {
-            NoteEditor(e, labels, onChange = { editing = it }, onClose = { vm.save(e); editing = null },
-                onArchive = { vm.save(e.copy(archived = !e.archived)); editing = null },
+            NoteEditor(e, labels, onChange = {
+                if (it != editing) {
+                    editing = it
+                    edited = true
+                }
+            }, onClose = ::closeEditor,
+                onArchive = {
+                    val draft = editing ?: e
+                    if (edited) vm.save(draft.copy(archived = !draft.archived))
+                    else if (!draft.isEmpty) scope.launch {
+                        vm.setArchived(draft.id, draft.archived, !draft.archived)
+                    }
+                    editing = null
+                    edited = false
+                },
                 onTrash = { vm.trash(e); editing = null })
         } else Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snack) },
             floatingActionButton = {
-                if (filter == NotesFilter.Notes) FloatingActionButton(onClick = { editing = Note(labels = listOfNotNull(label)) }) {
+                if (filter == NotesFilter.Notes) FloatingActionButton(onClick = { openEditor(Note(labels = listOfNotNull(label))) }) {
                     Icon(painterResource(BaseR.drawable.add_24px), stringResource(I18nR.string.notes_new))
                 }
             },
@@ -194,7 +217,7 @@ fun NotesScreen() {
                 } else if (notes.isEmpty()) {
                     de.mm20.launcher2.ui.kmp.SharedNotesHost(
                         text = "",
-                        onText = { editing = Note(body = it, labels = listOfNotNull(label)) },
+                        onText = { openEditor(Note(body = it, labels = listOfNotNull(label)), changed = true) },
                         modifier = Modifier.fillMaxSize().padding(16.dp),
                     )
                 } else LazyVerticalStaggeredGrid(
@@ -204,7 +227,7 @@ fun NotesScreen() {
                     items(notes, key = { it.id }) { n ->
                       Box {
                         var cardMenu by remember { mutableStateOf(false) }
-                        NoteCard(n, onClick = { if (filter == NotesFilter.Trash) vm.restore(n) else editing = n },
+                        NoteCard(n, onClick = { if (filter == NotesFilter.Trash) vm.restore(n) else openEditor(n) },
                             onLong = {
                                 // in the trash a long press still deletes for good; otherwise a menu offers archive and share
                                 if (filter == NotesFilter.Trash) vm.delete(n) else cardMenu = true
@@ -215,13 +238,14 @@ fun NotesScreen() {
                                 text = { Text(stringResource(if (n.archived) I18nR.string.au9_share_unarchive else I18nR.string.notes_archive)) },
                                 onClick = {
                                     cardMenu = false
-                                    vm.save(n.copy(archived = !n.archived))
                                     scope.launch {
+                                        val target = !n.archived
+                                        if (!vm.setArchived(n.id, n.archived, target)) return@launch
                                         snack.currentSnackbarData?.dismiss()
                                         val r = snack.showSnackbar(
                                             context.getString(if (n.archived) I18nR.string.au_planner_unarchived else I18nR.string.au_planner_archived),
                                             context.getString(I18nR.string.au_planner_undo), duration = SnackbarDuration.Short)
-                                        if (r == SnackbarResult.ActionPerformed) vm.save(n)
+                                        if (r == SnackbarResult.ActionPerformed) vm.setArchived(n.id, target, n.archived)
                                     }
                                 })
                             NoteImageShareItem(n) { cardMenu = false }

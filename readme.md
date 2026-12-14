@@ -1201,7 +1201,15 @@ Records the screen to a video with MediaProjection. [Docs](https://koukomin.gith
 - Choose light, sound or both; light can use the camera flash, screen, or both. Media volume controls sound. Dot/dash and gaps use 1/3 and 1/3/7 units; Stop, leaving the app or tapping the screen-light view stops output and restores brightness.
 - **Live Real-time Morse Decoder:** Decodes incoming Morse signals in real-time via camera light flashing (with adaptive ambient brightness thresholding) or microphone audio tones, displaying decoded Greek radio Morse with Latin transliteration side-by-side.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ea4359206e8cd5dbe3588bee19c833749abf3662d2ea44b576a0728bf2ac9738 -->
+
 ### Telos Notes
+
+Opening a note without editing it leaves its saved version unchanged. Archive and Undo preserve newer note content.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A notes app with local storage and optional sync. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/notes/).
 
