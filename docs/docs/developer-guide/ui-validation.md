@@ -31,7 +31,21 @@ no new production library or replacement design framework is introduced.
 
 <!-- coderabbit-ai-generated-section:v1:7660b0b90190a4d139f03e9ef981701bf4f40bb7fff6b73e1fd729c9226f27d5 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:623edfad599af442a90c4f777bbbb5ea98f0c69ce4af6761ca5eae5a13f4308d -->
+
+### Calendar event editing at large text sizes
+
+The event title has its own line. Cancel, Delete and Save can wrap, as can each pair of date and
+time buttons. The All day label and switch now share one accessible toggle. Long event titles,
+locations and calendar names wrap without ellipses. On a device, check a narrow portrait and short
+landscape window at 2.0 font scale, opening the keyboard, changing both dates, switching All day
+and saving an existing event. Calendar provider and recurrence behavior are unchanged.
+
 ### Weather and Trash at large text sizes
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Daily forecast rows wrap the weekday, precipitation and temperature range instead of fitting
 them into fixed slots. The decorative gradient conveyed no forecast data and was removed.

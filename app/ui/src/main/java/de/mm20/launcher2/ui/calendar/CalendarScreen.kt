@@ -20,6 +20,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -594,11 +595,11 @@ private fun EventRow(ev: CalEvent, editable: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .clickable(enabled = editable, onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(4.dp).height(40.dp).clip(RoundedCornerShape(2.dp)).background(Color(ev.color)))
-        Column(Modifier.padding(start = 12.dp)) {
-            Text(ev.title.ifBlank { stringResource(I18nR.string.cal_no_title) }, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(ev.title.ifBlank { stringResource(I18nR.string.cal_no_title) }, style = MaterialTheme.typography.titleSmall)
             Text(if (ev.allDay) stringResource(I18nR.string.cal_all_day) else "${Instant.ofEpochMilli(ev.begin).atZone(zone).format(tf)} – ${Instant.ofEpochMilli(ev.end).atZone(zone).format(tf)}",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (ev.location.isNotBlank()) Text(ev.location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (ev.location.isNotBlank()) Text(ev.location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -620,22 +621,31 @@ private fun EventEditor(d: Draft, writable: List<DeviceCalendar>, all: List<Devi
     val cal = all.firstOrNull { it.id == d.calendarId }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(if (d.id == null) I18nR.string.cal_new_event else I18nR.string.cal_edit_event),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             IconButton(onClick = onDismiss) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.cal_cancel)) }
-            Text(stringResource(if (d.id == null) I18nR.string.cal_new_event else I18nR.string.cal_edit_event), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             if (d.id != null) IconButton(onClick = { onDelete(d.id) }) { Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.cal_delete)) }
             Button(onClick = { onSave(d) }) { Text(stringResource(I18nR.string.cal_save)) }
         }
         OutlinedTextField(d.title, { onChange(d.copy(title = it)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(I18nR.string.cal_title)) }, singleLine = true)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(I18nR.string.cal_all_day), Modifier.weight(1f)); Switch(d.allDay, { onChange(d.copy(allDay = it)) })
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { pickDate(d.start, ::setStart) }, Modifier.weight(1f)) { Text(d.start.format(df)) }
+        SwitchPreference(
+            title = stringResource(I18nR.string.cal_all_day),
+            value = d.allDay,
+            onValueChanged = { onChange(d.copy(allDay = it)) },
+        )
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { pickDate(d.start, ::setStart) }) { Text(d.start.format(df)) }
             if (!d.allDay) OutlinedButton(onClick = { pickTime(d.start, ::setStart) }) { Text(d.start.format(tf)) }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { pickDate(d.end) { onChange(d.copy(end = it)) } }, Modifier.weight(1f)) { Text(d.end.format(df)) }
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { pickDate(d.end) { onChange(d.copy(end = it)) } }) { Text(d.end.format(df)) }
             if (!d.allDay) OutlinedButton(onClick = { pickTime(d.end) { onChange(d.copy(end = it)) } }) { Text(d.end.format(tf)) }
         }
         OutlinedTextField(d.location, { onChange(d.copy(location = it)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(I18nR.string.cal_location)) }, singleLine = true)
@@ -675,7 +685,7 @@ private fun CalendarsDialog(vm: CalendarViewModel, calendars: List<DeviceCalenda
                     list.forEach { c ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(12.dp).clip(CircleShape).background(Color(c.color)))
-                            Text(c.name, Modifier.weight(1f).padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(c.name, Modifier.weight(1f).padding(start = 8.dp))
                             if (c.isLocal) IconButton(onClick = { vm.io { vm.repo.deleteLocalCalendar(c.id) } }) { Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.cal_delete)) }
                             Switch(c.visible, { v -> vm.io { vm.repo.setVisible(c.id, v) } })
                         }

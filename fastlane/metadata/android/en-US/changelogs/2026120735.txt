@@ -1,2 +1,3 @@
 - Improve layouts in Phone, Files, Downloads, Ermis, Store and Media.
 - Keep forecast values, file names and Trash actions readable at large text sizes.
+- Keep Calendar event controls and long names readable.
