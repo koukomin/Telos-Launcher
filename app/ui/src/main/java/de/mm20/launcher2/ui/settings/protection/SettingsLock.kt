@@ -81,6 +81,11 @@ class SettingsLockVM : ViewModel(), KoinComponent {
     suspend fun setCustomLockIfUnchanged(pin: String, expected: de.mm20.launcher2.preferences.protection.CustomPinState): Boolean =
         protectionSettings.setCustomPinIfUnchanged(expected, hashPin(pin, newSalt()))
 
+    suspend fun changeProtectionIfUnchanged(
+        expected: de.mm20.launcher2.preferences.protection.CustomPinState,
+        change: de.mm20.launcher2.preferences.protection.AuthenticatedProtectionChange,
+    ): Boolean = protectionSettings.changeProtectionIfUnchanged(expected, change)
+
     /** Read the persisted choice before selecting an authentication method. */
     suspend fun customLockConfigured(): Boolean =
         protectionSettings.customPinState.first().let { it.usesCustomPin && !it.pinHash.isNullOrBlank() }

@@ -57,6 +57,19 @@ class ProtectionSettings internal constructor(
         return changed
     }
 
+    /** Save a privileged change only for the configuration that was authenticated. */
+    suspend fun changeProtectionIfUnchanged(expected: CustomPinState, change: AuthenticatedProtectionChange): Boolean {
+        var changed = false
+        dataStore.updateAndWait { current ->
+            val updated = changeAuthenticatedProtection(current.protection, expected, change)
+            if (updated == null) current else {
+                changed = true
+                current.copy(protection = updated)
+            }
+        }
+        return changed
+    }
+
     fun setCustomLockHashed(hashed: String?) {
         dataStore.update { it.copy(protection = it.protection.copy(protectionCustomLockHashed = hashed)) }
     }

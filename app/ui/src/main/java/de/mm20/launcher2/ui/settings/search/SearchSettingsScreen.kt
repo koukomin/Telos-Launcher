@@ -31,6 +31,7 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.preferences.protection.CustomPinChangeAuth
+import de.mm20.launcher2.preferences.protection.AuthenticatedProtectionChange
 import de.mm20.launcher2.preferences.protection.CustomPinState
 import de.mm20.launcher2.preferences.protection.changeAuthentication
 import de.mm20.launcher2.ui.R
@@ -450,6 +451,27 @@ fun SearchSettingsScreen() {
                 var devicePromptPending by remember { mutableStateOf(false) }
                 var launcherPromptPending by remember { mutableStateOf(false) }
 
+                fun commitProtectionChange(
+                    snapshot: de.mm20.launcher2.preferences.protection.CustomPinState,
+                    change: AuthenticatedProtectionChange,
+                ) {
+                    if (pinBusy) return
+                    pinBusy = true
+                    scope.launch {
+                        try {
+                            if (!lockViewModel.changeProtectionIfUnchanged(snapshot, change) && activity != null) {
+                                android.widget.Toast.makeText(activity, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            if (activity != null) android.widget.Toast.makeText(activity, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                        } finally {
+                            pinBusy = false
+                        }
+                    }
+                }
+
                 fun beginPinChange(snapshot: de.mm20.launcher2.preferences.protection.CustomPinState) {
                     if (!snapshot.settingsLocked || pinBusy || devicePromptPending) return
                     val openEditor = {
@@ -521,16 +543,24 @@ fun SearchSettingsScreen() {
                     summary = stringResource(I18nR.string.preference_lock_sensitive_settings_summary),
                     icon = BaseR.drawable.lock_24px,
                     value = lockSettings == true,
+                    enabled = customPinState != null && !pinBusy && !devicePromptPending,
                     onValueChanged = { newValue ->
                         if (newValue) {
                             lockViewModel.setLockSensitiveSettings(true)
                         } else if (activity != null) {
-                            if (useCustomLock == true) {
-                                onUnlockAction = { lockViewModel.setLockSensitiveSettings(false) }
-                            } else {
-                                val method = lockMethod ?: SettingsLockMethod.DeviceCredential
-                                authenticateSettings(activity, method, promptTitle) { ok ->
-                                    if (ok) lockViewModel.setLockSensitiveSettings(false)
+                            val snapshot = customPinState
+                            if (snapshot?.settingsLocked == true) {
+                                val change = AuthenticatedProtectionChange.DisableSettingsLock
+                                if (snapshot.usesCustomPin) {
+                                    onUnlockAction = { commitProtectionChange(snapshot, change) }
+                                } else {
+                                    devicePromptPending = true
+                                    try {
+                                        authenticateSettings(activity, snapshot.method, promptTitle) { ok ->
+                                            devicePromptPending = false
+                                            if (ok) commitProtectionChange(snapshot, change)
+                                        }
+                                    } catch (_: Exception) { devicePromptPending = false }
                                 }
                             }
                         }
@@ -548,7 +578,9 @@ fun SearchSettingsScreen() {
                                 if (use) {
                                     customPinState?.takeIf { !it.usesCustomPin }?.let(::beginPinChange)
                                 } else if (activity != null) {
-                                    onUnlockAction = { lockViewModel.setUseCustomLock(false) }
+                                    customPinState?.takeIf { it.usesCustomPin }?.let { snapshot ->
+                                        onUnlockAction = { commitProtectionChange(snapshot, AuthenticatedProtectionChange.DisableCustomPin) }
+                                    }
                                 }
                             }
                         )
@@ -567,13 +599,18 @@ fun SearchSettingsScreen() {
                                     ),
                                 ),
                                 value = lockMethod ?: SettingsLockMethod.DeviceCredential,
+                                enabled = customPinState != null && !pinBusy && !devicePromptPending,
                                 onValueChanged = { newMethod ->
-                                    val current = lockMethod ?: return@ListPreference
-                                    if (newMethod == current) return@ListPreference
-                                    if (activity != null) {
-                                        authenticateSettings(activity, current, promptTitle) { ok ->
-                                            if (ok) lockViewModel.setLockMethod(newMethod)
-                                        }
+                                    val snapshot = customPinState ?: return@ListPreference
+                                    if (newMethod == snapshot.method || snapshot.usesCustomPin) return@ListPreference
+                                    if (activity != null && !devicePromptPending) {
+                                        devicePromptPending = true
+                                        try {
+                                            authenticateSettings(activity, snapshot.method, promptTitle) { ok ->
+                                                devicePromptPending = false
+                                                if (ok) commitProtectionChange(snapshot, AuthenticatedProtectionChange.SetMethod(newMethod))
+                                            }
+                                        } catch (_: Exception) { devicePromptPending = false }
                                     }
                                 }
                             )

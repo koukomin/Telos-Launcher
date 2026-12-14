@@ -69,7 +69,13 @@ If the PIN cannot be checked, protected screens stay locked and show a retry mes
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Turning the lock off again needs the same authentication, so a stranger cannot simply disable it. If no
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83ec3faf6fb12c81449335851504ccb1527ed8cf3fb5febfabe6d9cc8af6a3e1 -->
+
+Turning the lock off again needs the same authentication, so a stranger cannot simply disable it. Disabling the settings lock or separate PIN, or changing the system method, is saved only if the authenticated protection settings are still current.
+
+<!-- /coderabbit-ai-generated:v1 --> If no
 screen lock or biometric is set up on the device, the protected pages say so and stay locked until you
 set one up in Android.
 

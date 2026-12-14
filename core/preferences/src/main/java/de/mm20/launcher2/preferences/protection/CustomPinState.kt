@@ -36,3 +36,26 @@ internal fun replaceCustomPin(
     if (!expected.settingsLocked || current.customPinState() != expected || newHash.isBlank()) return null
     return current.copy(protectionCustomLockHashed = newHash, protectionUseCustomLock = true)
 }
+
+internal fun changeAuthenticatedProtection(
+    current: ProtectionGroup,
+    expected: CustomPinState,
+    change: AuthenticatedProtectionChange,
+): ProtectionGroup? {
+    if (!expected.settingsLocked || current.customPinState() != expected) return null
+    return when (change) {
+        AuthenticatedProtectionChange.DisableSettingsLock -> current.copy(protectionLockSensitiveSettings = false)
+        AuthenticatedProtectionChange.DisableCustomPin ->
+            if (expected.usesCustomPin) current.copy(protectionUseCustomLock = false) else null
+        is AuthenticatedProtectionChange.SetMethod ->
+            if (!expected.usesCustomPin && expected.method != change.method) {
+                current.copy(protectionLockMethod = change.method)
+            } else null
+    }
+}
+
+sealed interface AuthenticatedProtectionChange {
+    data object DisableSettingsLock : AuthenticatedProtectionChange
+    data object DisableCustomPin : AuthenticatedProtectionChange
+    data class SetMethod(val method: SettingsLockMethod) : AuthenticatedProtectionChange
+}
