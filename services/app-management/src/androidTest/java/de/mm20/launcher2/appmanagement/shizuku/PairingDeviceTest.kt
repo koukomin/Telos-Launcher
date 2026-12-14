@@ -1,6 +1,7 @@
 package de.mm20.launcher2.appmanagement.shizuku
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
@@ -8,6 +9,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -60,6 +65,42 @@ class PairingDeviceTest {
     @Test fun tlsIdentitySurvivesReopen() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         assertArrayEquals(TelosAdbKey(context).adbPublicKey, TelosAdbKey(context).adbPublicKey)
+    }
+
+    @Suppress("DEPRECATION") // Android still reports our own services to the test process.
+    @Test fun foregroundPromotionPrecedesPublishingPairingSearch() = runBlocking {
+        assumeTrue(android.os.Build.VERSION.SDK_INT >= 26)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val activity = instrumentation.startActivitySync(Intent(context, PairingTestActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        try {
+            instrumentation.runOnMainSync { TelosShizukuHost.cancelPairing() }
+            val promoted = kotlinx.coroutines.CompletableDeferred<Boolean>()
+            val observer = launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
+                TelosShizukuHost.status.first { it.pairing.phase == TelosShizukuHost.PairingPhase.Searching }
+                val services = checkNotNull(context.getSystemService(ActivityManager::class.java))
+                promoted.complete(services.getRunningServices(Int.MAX_VALUE).any {
+                    it.service.className == TelosAdbPairingService::class.java.name && it.foreground
+                })
+            }
+            try {
+                instrumentation.runOnMainSync {
+                    activity.startForegroundService(TelosAdbPairingService.startIntent(activity))
+                }
+                assertTrue("Pairing search was published before foreground promotion", withTimeout(10_000) {
+                    promoted.await()
+                })
+            } finally {
+                observer.cancel()
+            }
+        } finally {
+            instrumentation.runOnMainSync {
+                context.stopService(TelosAdbPairingService.startIntent(context))
+                TelosShizukuHost.cancelPairing()
+                activity.finish()
+            }
+        }
     }
 
     /** Opt-in on a physical device. User supplies the live code through the actual UI. */

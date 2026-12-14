@@ -3,3 +3,4 @@
 • Make desktop pairing actions and status readable on small screens.
 • Respect edited desktop pairing details after pasting a URI.
 • Keep the pairing connection setting for desktop bundle transfers.
+• Prevent wireless pairing from timing out while the foreground service starts.

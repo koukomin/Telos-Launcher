@@ -30,6 +30,7 @@ import kotlinx.coroutines.delay
  */
 class TelosAdbPairingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var observingPairing = false
     private var discovery: TelosAdbPairingDiscovery? = null
     private var foundHost: String? = null
     private var foundPort: Int? = null
@@ -38,6 +39,23 @@ class TelosAdbPairingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        if (Build.VERSION.SDK_INT >= 26) {
+            getSystemService(NotificationManager::class.java)?.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL,
+                    getString(I18nR.string.telos_shizuku_pair_channel),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    setSound(null, null)
+                    setShowBadge(false)
+                },
+            )
+        }
+    }
+
+    private fun observePairing() {
+        if (observingPairing) return
+        observingPairing = true
         scope.launch {
             TelosShizukuHost.status.collect { state ->
                 when (state.pairing.phase) {
@@ -60,18 +78,6 @@ class TelosAdbPairingService : Service() {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
-        if (Build.VERSION.SDK_INT >= 26) {
-            getSystemService(NotificationManager::class.java)?.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL,
-                    getString(I18nR.string.telos_shizuku_pair_channel),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    setSound(null, null)
-                    setShowBadge(false)
-                },
-            )
-        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -84,11 +90,12 @@ class TelosAdbPairingService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_REPLY -> {
+                show(workingNotification())
+                observePairing()
                 val code = RemoteInput.getResultsFromIntent(intent)
                     ?.getCharSequence(KEY_CODE)?.toString().orEmpty()
                 val host = intent.getStringExtra(EXTRA_HOST) ?: foundHost
                 val port = intent.getIntExtra(EXTRA_PORT, foundPort ?: -1).takeIf { it > 0 }
-                show(workingNotification())
                 scope.launch {
                     val r = TelosShizukuHost.submitPairingCode(this@TelosAdbPairingService, code, host, port)
                     show(if (r.isSuccess) doneNotification() else failNotification(r.exceptionOrNull()?.message))
@@ -100,13 +107,15 @@ class TelosAdbPairingService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_START -> {
+                // Fulfill the foreground-start contract before changing host state or calling NSD.
+                show(searchingNotification())
                 discovery?.stop()
                 discovery = null
                 foundHost = null
                 foundPort = null
                 TelosShizukuHost.notifyPairingSearch(intent?.getBooleanExtra(EXTRA_AUTOMATIC, true) ?: true)
+                observePairing()
                 startSearch()
-                show(searchingNotification())
             }
             else -> return START_NOT_STICKY
         }
@@ -226,13 +235,19 @@ class TelosAdbPairingService : Service() {
             NotificationCompat.Action.Builder(
                 0,
                 getString(I18nR.string.telos_shizuku_pair_start),
-                PendingIntent.getService(
-                    this, 3, startIntent(this),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                ),
+                retryPendingIntent(),
             ).build(),
         )
         .build()
+
+    private fun retryPendingIntent(): PendingIntent {
+        val intent = startIntent(this)
+        return if (Build.VERSION.SDK_INT >= 26) {
+            PendingIntent.getForegroundService(this, 3, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        } else {
+            PendingIntent.getService(this, 3, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+    }
 
     private fun stopAction(): NotificationCompat.Action = NotificationCompat.Action.Builder(
         0,
@@ -274,7 +289,6 @@ class TelosAdbPairingService : Service() {
         fun start(context: Context, automatic: Boolean = true) {
             val app = context.applicationContext
             val i = startIntent(app, automatic)
-            TelosShizukuHost.notifyPairingSearch(automatic)
             if (Build.VERSION.SDK_INT >= 26) app.startForegroundService(i) else app.startService(i)
             // Launch while the initiating Activity is visible, before background-start limits apply.
             openWirelessDebugging(context)
