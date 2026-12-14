@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,7 +53,8 @@ fun FitWidget(widget: FitWidget) {
     val foods = meals.filter { it.day == today && !it.isSupplement }
     val kcal = foods.sumOf { it.calories }
     val goals = remember(tick) { FitDiary.loadGoals(context) }
-    var water by remember(tick) { mutableIntStateOf(FitDiary.loadWater(context)) }
+    val water by remember(context) { FitDiary.waterChanges(context.applicationContext) }
+        .collectAsState(initial = FitDiary.loadWater(context))
     var steps by remember { mutableIntStateOf(FitDiary.loadSteps(context)) }
     val week = remember(tick) {
         meals.filter { !it.isSupplement }.groupBy { it.day }
@@ -101,8 +103,7 @@ fun FitWidget(widget: FitWidget) {
         Text("${stringResource(I18nR.string.fit_water)}  $water / ${goals.waterMl} ml", style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = {
-                water += 250
-                FitDiary.saveWater(context, water)
+                FitDiary.adjustWater(context, 250)
                 tick++
             }) { Text(stringResource(I18nR.string.fit_widget_water)) }
             FilledTonalButton(onClick = {

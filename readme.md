@@ -2082,7 +2082,13 @@ Akou can stop listening while waiting for microphone audio, and reports a listen
 
 <!-- coderabbit-ai-generated-section:v1:9cd19a8d41b593749d92ac65da6a106bde2ec9bdf7df1172ec5d71fbda519143 -->
 
-Fit ignores invalid nutrient values returned by USDA search and shows the saved water goal on its dashboard.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa453d1fe5ab1f62e840c1d7cccb1b6031bf0288f1152fc1c8b2faf05e837ea5 -->
+
+Fit ignores invalid nutrient values returned by USDA search, shows the saved water goal, and keeps app and widget water entries in sync.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

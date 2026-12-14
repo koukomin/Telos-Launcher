@@ -6,6 +6,19 @@ import org.junit.Test
 
 class FitViewModelTest {
     @Test
+    fun undoOnlyRemovesLatestWaterAdditionAndResetClearsUndo() {
+        val vm = FitViewModel()
+        vm.addWater(250)
+        vm.addWater(500)
+        vm.undoWater()
+        assertEquals(250, vm.waterIntake.value)
+        vm.addWater(500)
+        vm.resetWater()
+        vm.undoWater()
+        assertEquals(0, vm.waterIntake.value)
+    }
+
+    @Test
     fun startsWithSampleMealsOrActivity() {
         val vm = FitViewModel()
         assertEquals(0, vm.steps.value)

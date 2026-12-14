@@ -96,24 +96,37 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private var initialSensorSteps = -1f
 
     private var lastWaterDelta = 0
+    private var lastWaterDay: String? = null
 
     fun addWater(amount: Int = 250, context: Context? = null) {
+        val day = FitDiary.today()
         lastWaterDelta = amount
-        _waterIntake.value = (_waterIntake.value + amount).coerceAtLeast(0)
-        context?.let { FitDiary.saveWater(it, _waterIntake.value) }
+        lastWaterDay = day
+        _waterIntake.value = context?.let { FitDiary.adjustWater(it, amount, day) }
+            ?: (_waterIntake.value + amount).coerceAtLeast(0)
     }
 
     fun undoWater(context: Context? = null) {
         if (lastWaterDelta == 0) return
-        _waterIntake.value = (_waterIntake.value - lastWaterDelta).coerceAtLeast(0)
+        val day = FitDiary.today()
+        if (lastWaterDay == day) {
+            _waterIntake.value = context?.let { FitDiary.adjustWater(it, -lastWaterDelta, day) }
+                ?: (_waterIntake.value - lastWaterDelta).coerceAtLeast(0)
+        } else {
+            context?.let { _waterIntake.value = FitDiary.loadWater(it, day) }
+        }
         lastWaterDelta = 0
-        context?.let { FitDiary.saveWater(it, _waterIntake.value) }
+        lastWaterDay = null
     }
 
     fun resetWater(context: Context? = null) {
         _waterIntake.value = 0
+        lastWaterDelta = 0
+        lastWaterDay = null
         context?.let { FitDiary.saveWater(it, 0) }
     }
+
+    internal fun updateWaterFromStorage(ml: Int) { _waterIntake.value = ml }
 
     fun toggleMedication(id: String) {
         _medications.value = _medications.value.map {

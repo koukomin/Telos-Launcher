@@ -1,6 +1,11 @@
 package de.mm20.launcher2.ui.fit
 
 import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -273,8 +278,23 @@ object FitDiary {
         prefs(context).getInt("water_$day", 0)
 
     fun saveWater(context: Context, ml: Int, day: String = today()) {
-        prefs(context).edit().putInt("water_$day", ml.coerceAtLeast(0)).apply()
+        FitWaterCounter.set(ml) { prefs(context).edit().putInt("water_$day", it).apply() }
     }
+
+    fun adjustWater(context: Context, delta: Int, day: String = today()): Int =
+        FitWaterCounter.adjust(delta, { loadWater(context, day) }) {
+            prefs(context).edit().putInt("water_$day", it).apply()
+        }
+
+    fun waterChanges(context: Context): Flow<Int> = callbackFlow {
+        val preferences = prefs(context)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "water_${today()}" || key == null) trySend(loadWater(context))
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(loadWater(context))
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate()
 
     fun loadSteps(context: Context, day: String = today()): Int =
         prefs(context).getInt("steps_$day", 0)

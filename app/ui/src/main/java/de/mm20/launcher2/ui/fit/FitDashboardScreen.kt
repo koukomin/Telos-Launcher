@@ -50,6 +50,10 @@ fun FitDashboardScreen(barcode: String = "") {
         viewModel.loadHealthConnectData(context)
     }
 
+    LaunchedEffect(context, viewModel) {
+        FitDiary.waterChanges(context.applicationContext).collect(viewModel::updateWaterFromStorage)
+    }
+
     val selectedTab by viewModel.selectedTab
     val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { viewModel.selectedTab.value = it }
     val steps by viewModel.steps.collectAsStateWithLifecycle()
