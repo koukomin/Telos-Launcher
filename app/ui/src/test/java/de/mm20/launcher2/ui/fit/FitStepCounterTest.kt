@@ -10,6 +10,12 @@ import java.util.concurrent.TimeUnit
 
 class FitStepCounterTest {
     @Test
+    fun widgetIgnoresAnObservedTotalFromThePreviousDay() {
+        assertEquals(3, fitWidgetSteps("2026-12-15", FitDailySteps("2026-12-14", 900), 3))
+        assertEquals(12, fitWidgetSteps("2026-12-15", FitDailySteps("2026-12-15", 12), 3))
+    }
+
+    @Test
     fun startsANewDailyCountWithoutCarryingYesterday() {
         val counter = FitStepCounter()
         assertEquals(100, counter.count("2026-12-14", 1000f, 100))

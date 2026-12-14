@@ -76,7 +76,13 @@ Fit and its widget preserve the device-only count across launcher restarts separ
 
 <!-- coderabbit-ai-generated-section:v1:c032314b8af316da3d95829a831e18ddc3166610ddbab6bbec2eb4051a22081e -->
 
-Shared sensor samples are counted once, including delayed samples. A diary restored on another installation starts a fresh sensor baseline. Device-only steps are recorded while Fit or its widget is tracking.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e4cc0ae7e2bff2cc5a0828624048f88979f985997e741a95e58a80d158abc778 -->
+
+Shared sensor samples are counted once, including delayed samples. The widget can track steps using a device step counter or step detector.
+
+<!-- /coderabbit-ai-generated:v1 --> A diary restored on another installation starts a fresh sensor baseline. Device-only steps are recorded while Fit or its widget is tracking.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

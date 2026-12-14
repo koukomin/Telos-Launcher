@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +38,9 @@ import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.fit.FitDiary
+import de.mm20.launcher2.ui.fit.FitDailySteps
 import de.mm20.launcher2.ui.fit.FitStepCounter
+import de.mm20.launcher2.ui.fit.fitWidgetSteps
 import de.mm20.launcher2.ui.fit.LoggedMeal
 import de.mm20.launcher2.widgets.FitWidget
 import android.hardware.Sensor
@@ -58,7 +61,12 @@ fun FitWidget(widget: FitWidget) {
     val goals = remember(tick) { FitDiary.loadGoals(context) }
     val water by remember(context) { FitDiary.waterChanges(context.applicationContext) }
         .collectAsState(initial = FitDiary.loadWater(context))
-    var steps by remember(today) { mutableIntStateOf(FitDiary.loadSteps(context, today)) }
+    val initialSteps = remember(context, today) { FitDiary.loadSteps(context, today) }
+    var localSteps by remember(today) { mutableIntStateOf(initialSteps) }
+    val observedSteps by remember(context) { FitDiary.stepChanges(context.applicationContext) }
+        .collectAsState(initial = FitDailySteps(today, initialSteps))
+    val steps = fitWidgetSteps(today, observedSteps, localSteps)
+    val currentSteps by rememberUpdatedState(steps)
     val week = remember(tick) {
         meals.filter { !it.isSupplement }.groupBy { it.day }
             .mapValues { e -> e.value.sumOf { it.calories }.toFloat() }
@@ -71,19 +79,32 @@ fun FitWidget(widget: FitWidget) {
     val tdee = remember(tick) { FitDiary.adaptiveExpenditure(intake, weights) }
 
     DisposableEffect(context, today) {
-        val sm = context.getSystemService(SensorManager::class.java)
-        val sensor = sm?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        val sm = runCatching { context.getSystemService(SensorManager::class.java) }.getOrNull()
+        val sensor = runCatching {
+            sm?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) ?: sm?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+        }.getOrNull()
         val sensorDay = today
         val counter = FitStepCounter()
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent?) {
-                val total = event?.values?.firstOrNull() ?: return
+                val ev = event ?: return
                 if (FitDiary.today() != sensorDay) return
-                val fallback = counter.count(sensorDay, total, steps)
-                val recorded = runCatching {
-                    FitDiary.recordStepCounter(context, total, event.timestamp, sensorDay)
-                }.getOrDefault(fallback)
-                steps = maxOf(steps, recorded)
+                val latestSteps = maxOf(currentSteps, localSteps)
+                val recorded = when (ev.sensor.type) {
+                    Sensor.TYPE_STEP_COUNTER -> {
+                        val total = ev.values.firstOrNull() ?: return
+                        val fallback = counter.count(sensorDay, total, latestSteps)
+                        runCatching { FitDiary.recordStepCounter(context, total, ev.timestamp, sensorDay) }
+                            .getOrDefault(fallback)
+                    }
+                    Sensor.TYPE_STEP_DETECTOR -> {
+                        val fallback = (latestSteps.toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                        runCatching { FitDiary.recordStepDetector(context, ev.timestamp, sensorDay) }
+                            .getOrDefault(fallback)
+                    }
+                    else -> return
+                }
+                localSteps = maxOf(latestSteps, recorded)
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }

@@ -35,6 +35,11 @@ internal data class FitStepSample(
     val activeSessionId: String = "",
 )
 
+internal data class FitDailySteps(val day: String, val steps: Int)
+
+internal fun fitWidgetSteps(today: String, observed: FitDailySteps, local: Int): Int =
+    maxOf(0, local, if (observed.day == today) observed.steps else 0)
+
 /** Serialize sensor samples from Fit and the widget, including their sensor timestamps. */
 internal object FitStepTotals {
     private const val COUNTER = 1

@@ -354,6 +354,20 @@ object FitDiary {
     fun loadSteps(context: Context, day: String = today()): Int =
         prefs(context).getInt("steps_$day", 0)
 
+    internal fun stepChanges(context: Context): Flow<FitDailySteps> {
+        val changes = callbackFlow {
+            val preferences = prefs(context)
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == null || key == "steps_${today()}") trySend(Unit)
+            }
+            preferences.registerOnSharedPreferenceChangeListener(listener)
+            trySend(Unit)
+            awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.conflate()
+        return combine(dayChanges(context), changes) { day, _ -> FitDailySteps(day, loadSteps(context, day)) }
+            .distinctUntilChanged()
+    }
+
     fun saveSteps(context: Context, steps: Int, day: String = today()) {
         FitStepTotals.replace(steps) {
             prefs(context).edit().putInt("steps_$day", it)
