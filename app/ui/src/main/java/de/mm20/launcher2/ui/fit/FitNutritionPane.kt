@@ -545,7 +545,7 @@ private fun CatalogSearchDialog(
             }
         },
         text = {
-            Column(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -580,6 +580,7 @@ private fun CatalogSearchDialog(
                         CircularProgressIndicator(Modifier.size(32.dp))
                     }
                 } else {
+                    // INVARIANT: the inner results list stays height-bounded inside the scrolling form.
                     LazyColumn(Modifier.fillMaxWidth().height(200.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(results, key = { it.code ?: it.displayName() }) { product ->
                             val name = product.displayName().ifBlank { stringResource(I18nR.string.fit_unknown_food) }
