@@ -161,8 +161,16 @@ internal fun LauncherScaffold(
     val bounceDampingRatio = if (reduceAnimations) Spring.DampingRatioNoBouncy else storedBounceDampingRatio
 
     val density = LocalDensity.current
+    val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val cutoutLeftPx = WindowInsets.displayCutout.getLeft(density, layoutDirection)
+    val cutoutRightPx = WindowInsets.displayCutout.getRight(density, layoutDirection)
+    val hingeClearance = WindowInsets(
+        left = if (cutoutLeftPx > 0) de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.MinimumTouchTarget.dp else 0.dp,
+        right = if (cutoutRightPx > 0) de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.MinimumTouchTarget.dp else 0.dp,
+    )
     val systemBarInsets = WindowInsets.displayCutout
         .union(WindowInsets.waterfall)
+        .union(hingeClearance)
         .let { if (config.showStatusBar) it.union(WindowInsets.statusBars) else it }
         .let { if (config.showNavBar) it.union(WindowInsets.navigationBars) else it }
 

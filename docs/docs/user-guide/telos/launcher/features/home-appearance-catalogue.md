@@ -123,7 +123,7 @@ Home screen > Dock.
 | Page indicator | Dock | On | Dots when there is more than one dock. Own color option |
 | Shutters | Dock > Shutters | On | Swipe up on an icon to launch the app assigned to it (a second app, activity or shortcut) |
 
-Dock icons are always drawn as circles, whatever the icon shape setting says. A dock without custom
+Telos virtual apps on the home grid, drawer and search use the white glyph plus a color plate so they follow **Grid and icons > Icon shape** (circle, squircle, hexagon, and the other listed shapes). The candy-disc `_full` artwork is the Store catalog tile. Dock icons are drawn as circles, whatever the icon shape setting says. A dock without custom
 pages shows your most used favorites in pages instead (this "automatic" dock is also what layout
 presets switch on).
 

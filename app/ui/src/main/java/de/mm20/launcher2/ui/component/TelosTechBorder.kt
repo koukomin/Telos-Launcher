@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -189,9 +190,10 @@ fun TelosTechPill(
                 text = text,
                 modifier = if (compact) Modifier.weight(1f) else Modifier,
                 textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Center else null,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = textCol
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = textCol,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

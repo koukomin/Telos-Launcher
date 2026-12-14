@@ -145,6 +145,7 @@ Check `docs/docs/developer-guide/` before structural changes. Do not describe an
 3. **Mandatory Crash Protection & Error Isolation:** Every Telos application and module (Telos Media, Radio, TV, YouTube, Stremio, Weather, Akou, Files, Network, etc.) MUST implement defensive crash protection. Wrap all external IPC, network calls, media player initialization, stream extraction, and database reads in `runCatching { ... }` or `try-catch` blocks with safe fallback states. Never allow a stream failure, missing artwork, corrupted cache, or OEM audio/media exception to crash the launcher or SystemUI.
 4. **Preserve Working Features & Prevent Regressions (Mandatory):** All AI coding agents must be extremely careful to preserve existing working features and behaviors in Telos Launcher. Never break, regress, or accidentally delete features or settings that worked in previous versions unless the user explicitly requested their removal. Always verify that edits maintain compatibility with all existing flows.
 5. **Mandatory High-Contrast Text on Selected Pills/Chips:** When rendering selectable pills, chips, or tab buttons (`TelosTechPill`, `FilterChip`, `Surface`), text color MUST ALWAYS have high contrast against the pill container background color. Never render white text on a light/bright neon pill background (e.g. AMOLED theme white-on-white bug). If the selected container color is light or bright neon (`NeonCyan`, `NeonGreen`, `NeonYellow`, `White`), the text color MUST be dark (`Color.Black` or dark `onPrimary`).
+6. **Launcher tiles follow `IconShape`:** Virtual apps load `TelosAppIcons.foreground` plus a color plate via `VirtualAppIcon.disc`/`tile`. Do not put `_full` candy discs on the home/drawer/search grid. `_full` is the Store/catalog brand tile. Labels wrap or ellipsize; do not rotate text 90° to fit. Home remains a search-focused stack. Foldables use measured width/height plus `AdaptiveLayoutPolicy.hingeHorizontalPadding` / extra cutout clearance — not a Pixel cell grid or `:core:devicepose`.
 
 Read `docs/docs/developer-guide/virtual-app-surfaces.md` before changing launcher,
 widget or Telos app chrome. Preserve the shared static/video wallpaper blur and
@@ -332,11 +333,12 @@ Weather.
 - Ship three vectors in `core/base/src/main/res/drawable/`:
   `ic_app_<slug>_full.xml` (48 dp tile), `ic_app_<slug>_fg.xml` (108 dp white
   glyph), `ic_glyph_<slug>.xml` (24 dp). Same `pathData` on the glyph.
-- Register `TelosAppIcons`, `VirtualAppAppearance.glyph` (fg, never `_full` as
+- Register `TelosAppIcons` (`forDomain` and `foreground`), `VirtualAppAppearance.glyph` (fg, never `_full` as
   a notification small icon), labels, deep link, manifest `android:icon`, Store
   catalog, user-guide and this catalog, in the same change.
 - No gloss, gradients, brand logos, baked squircles, or Material Icons
   Extended. Honor a user-selected icon pack on launcher surfaces.
+  `ShapedLauncherIcon` applies the user `IconShape` to the `_fg` + plate layers.
 
 ## Mandatory Feature Reuse & Built-in Capabilities Catalog (All Coding Agents)
 
