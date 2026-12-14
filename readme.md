@@ -1252,7 +1252,13 @@ A calculator in the launcher: standard and scientific keypad, VAT, unit and curr
 
 <!-- coderabbit-ai-generated-section:v1:dfa8350a6abbe06b43570a511a6da54472aacd9823597988428be68c06cd219b -->
 
-VAT prefilling keeps zero results empty and rounds amounts to cents using half-up decimal rounding. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d08ca65609e6daf730738df39d1e0f36c0ec620e5ca4e9bd341982ad00897c34 -->
+
+VAT prefilling keeps zero results empty, retains the sign of a negative last number and rounds amounts to cents using half-up decimal rounding.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:641713a15275650c6ba60514896eeb3951c18bb7e399c7fd4c86c97adf53d082 -->
 

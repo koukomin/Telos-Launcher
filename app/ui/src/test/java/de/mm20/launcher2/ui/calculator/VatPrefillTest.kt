@@ -21,6 +21,11 @@ class VatPrefillTest {
     @Test
     fun incompleteExpressionStillUsesLastTypedNumber() {
         assertEquals("25", pickVatAmount(null, "100−25+"))
+        assertEquals("-25", pickVatAmount(null, "−25+"))
+        assertEquals("-25", pickVatAmount(null, "100×−25+"))
+        assertEquals("0.03", pickVatAmount(null, "3E-2+"))
+        assertEquals("0.01", pickVatAmount(null, "1E−2+"))
+        assertEquals("-30", pickVatAmount(null, "−3E1+"))
         assertNull(pickVatAmount(null, "0+"))
     }
 }

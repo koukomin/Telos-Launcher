@@ -33,7 +33,7 @@ class ConverterCategory(val converter: Converter, val units: List<MeasureUnit>)
  * in the [typed] expression. An evaluated zero leaves the VAT page empty, as does an unusable typed value.
  * The value is rounded to 2 decimals and returned as a plain string with '.' as decimal separator.
  */
-private val VatAmountNumber = Regex("[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+")
+private val VatAmountNumber = Regex("(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)(?:E[+−–-]?[0-9]+)?")
 private val CalculatorFunctions = listOf("sinh", "cosh", "tanh", "asin", "acos", "atan", "sqrt", "cbrt", "log2", "sin", "cos", "tan", "log", "abs", "exp", "ln", "√")
 
 internal fun eraseCalculatorToken(expression: String): String {
@@ -48,9 +48,14 @@ fun pickVatAmount(result: Double?, typed: String): String? {
     val value = if (result != null && result.isFinite()) {
         result.takeIf { it != 0.0 } ?: return null
     } else {
-        VatAmountNumber.findAll(typed).lastOrNull()?.value
-            ?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it.isFinite() && it != 0.0 }
-            ?: return null
+        val number = VatAmountNumber.findAll(typed).lastOrNull() ?: return null
+        val magnitude = number.value.replace(',', '.').replace('−', '-').replace('–', '-').toDoubleOrNull()
+            ?.takeIf { it.isFinite() && it != 0.0 } ?: return null
+        val prefix = typed.substring(0, number.range.first).trimEnd()
+        val beforeSign = prefix.dropLast(1).trimEnd()
+        val unaryMinus = prefix.lastOrNull() in listOf('-', '−', '–') &&
+            (beforeSign.isEmpty() || beforeSign.last() in "(+-−–×÷*/^")
+        if (unaryMinus) -magnitude else magnitude
     }
     return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 }

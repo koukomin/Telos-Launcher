@@ -53,7 +53,13 @@ Tapping the VAT icon while the calculator shows something opens the page with th
 
 <!-- coderabbit-ai-generated-section:v1:dd88d3f821b5b7dabdda9b289fe9cb8aa70826cb57047cecc0100b6ada76c3ae -->
 
-With an empty or zero result the page starts empty. Prefilled amounts round to cents using half-up decimal rounding. You can edit the amount freely.
+With an empty or zero result the page starts empty. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54141357b609f9003bea086de8b60f96497036e26fb7ee51777faab9524d72f1 -->
+
+Prefilled amounts round to cents using half-up decimal rounding. When an expression is incomplete, its last number retains a unary minus and scientific exponent.
+
+<!-- /coderabbit-ai-generated:v1 --> You can edit the amount freely.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
