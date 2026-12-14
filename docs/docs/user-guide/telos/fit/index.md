@@ -42,7 +42,13 @@ A rolling **TDEE** estimate uses the last week of intake plus scale change (abou
 
 <!-- coderabbit-ai-generated-section:v1:5117dbc44c795c9f2558a12c258e010da16ded91e7db08f4c35e7298677e105f -->
 
-USDA food searches skip invalid nutrient values and use another valid value when available. The water tracker shows the goal saved in Nutrition settings. Water logged in Fit and its widget updates the same daily total. Water and food views advance with the date; a selected past day remains open.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d698d3396994aaa07e60c21ce914cc9f15bce922aabf556be1cf89c9b9d9c225 -->
+
+USDA food searches skip invalid nutrient values and use another valid value when available. The water tracker shows the goal saved in Nutrition settings. Water logged in Fit and its widget updates the same daily total. Water and food views advance with the date; a selected past day remains open. Health Connect daily totals start at local midnight, including daylight-saving changes.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

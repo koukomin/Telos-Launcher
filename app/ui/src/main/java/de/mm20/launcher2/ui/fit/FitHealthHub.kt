@@ -13,6 +13,7 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import de.mm20.launcher2.permissions.HealthConnectAccess
 import java.time.Instant
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 enum class FitHealthSourceId { HealthConnect, GoogleFit, Garmin, Samsung, Huawei }
@@ -66,8 +67,8 @@ object FitHealthHub {
 
     suspend fun readToday(context: Context): FitDaySnapshot {
         val client = HealthConnectAccess.clientOrNull(context) ?: return FitDaySnapshot()
-        val start = Instant.now().truncatedTo(ChronoUnit.DAYS)
         val end = Instant.now()
+        val start = fitLocalDayStart(end, ZoneId.systemDefault())
         val range = TimeRangeFilter.between(start, end)
         val agg = runCatching {
             client.aggregate(
