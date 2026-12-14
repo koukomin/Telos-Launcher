@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import de.mm20.launcher2.base.containedScope
 import kotlinx.coroutines.*
@@ -23,6 +24,21 @@ data class ClockAlarm(
     val soundUri: String = "",
     val soundName: String = "",
 )
+
+internal data class ClockScheduleChanges(val cancelIds: List<Int>, val schedule: List<ClockAlarm>)
+
+// INVARIANT: Viewing an alarm or editing another entry must not move an already scheduled alarm.
+internal fun clockScheduleChanges(previous: List<ClockAlarm>, current: List<ClockAlarm>): ClockScheduleChanges {
+    val before = previous.associateBy { it.id }
+    val after = current.associateBy { it.id }
+    return ClockScheduleChanges(
+        cancelIds = previous.filter { it.enabled && after[it.id]?.enabled != true }.map { it.id },
+        schedule = current.filter { alarm ->
+            val old = before[alarm.id]
+            alarm.enabled && (old == null || !old.enabled || old.hour != alarm.hour || old.minute != alarm.minute)
+        },
+    )
+}
 
 object ClockAlarms {
     private fun prefs(context: Context) = context.getSharedPreferences("telos_clock_alarms", Context.MODE_PRIVATE)
@@ -46,9 +62,21 @@ object ClockAlarms {
             put("enabled", alarm.enabled); put("label", alarm.label); put("uri", alarm.soundUri); put("sound", alarm.soundName)
         }) } }
         check(prefs(context).edit().putString("alarms", array.toString()).commit()) { "Alarm persistence failed" }
+        val changes = clockScheduleChanges(previous, alarms)
         val manager = context.getSystemService(AlarmManager::class.java)
-        previous.forEach { manager.cancel(pending(context, it.id)) }
-        if (canSchedule(context)) alarms.filter { it.enabled }.forEach { alarm ->
+        changes.cancelIds.forEach { manager.cancel(pending(context, it)) }
+        schedule(context, changes.schedule)
+    }
+
+    @Synchronized
+    fun restoreSchedule(context: Context) {
+        schedule(context, load(context).filter { it.enabled })
+    }
+
+    private fun schedule(context: Context, alarms: List<ClockAlarm>) {
+        if (alarms.isEmpty() || !canSchedule(context)) return
+        val manager = context.getSystemService(AlarmManager::class.java)
+        alarms.forEach { alarm ->
             val now = ZonedDateTime.now()
             manager.setAlarmClock(AlarmManager.AlarmClockInfo(nextOccurrence(now, alarm.hour, alarm.minute), PendingIntent.getActivity(context, 7141, context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent(), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)), pending(context, alarm.id))
         }
@@ -63,8 +91,18 @@ object ClockAlarms {
     }
 
     fun nextOccurrence(now: ZonedDateTime, hour: Int, minute: Int): Long {
-        val candidate = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
-        return (if (candidate.isAfter(now)) candidate else candidate.plusDays(1)).toInstant().toEpochMilli()
+        val time = LocalTime.of(hour, minute)
+        val today = now.toLocalDate()
+        val local = today.atTime(time)
+        val zone = now.zone
+        val nowInstant = now.toInstant()
+        // A repeated wall time can still occur at its second offset. Resolve tomorrow independently
+        // so today's spring-forward adjustment does not shift tomorrow's alarm by an hour.
+        val offsets = zone.rules.getValidOffsets(local)
+        val candidates = if (offsets.isEmpty()) listOf(local.atZone(zone).toInstant())
+            else offsets.map(local::toInstant).sorted()
+        return (candidates.firstOrNull { it.isAfter(nowInstant) }
+            ?: today.plusDays(1).atTime(time).atZone(zone).toInstant()).toEpochMilli()
     }
 
     private fun pending(context: Context, id: Int) = PendingIntent.getBroadcast(context, id,
@@ -83,7 +121,7 @@ class ClockAlarmReceiver : BroadcastReceiver() {
                 withTimeout(9_000) {
                     runInterruptible {
                         if (action != "telos.clock.FIRE") {
-                            ClockAlarms.update(appContext) { it }
+                            ClockAlarms.restoreSchedule(appContext)
                         } else {
                             val alarm = ClockAlarms.load(appContext).firstOrNull { it.id == id && it.enabled }
                             if (alarm != null) {

@@ -30,6 +30,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.clock.ClockAlarm
@@ -71,6 +74,16 @@ import java.util.Locale
 @Serializable
 data object ClockRoute : NavKey
 
+private val countdownSaver = listSaver<ClockCountdown, Long>(
+    save = { listOf(it.pausedMillis, it.deadline ?: -1L) },
+    restore = { ClockCountdown(it[0], it[1].takeIf { stamp -> stamp >= 0L }) },
+)
+
+private val stopwatchSaver = listSaver<ClockStopwatch, Long>(
+    save = { listOf(it.pausedMillis, it.startedAt ?: -1L) },
+    restore = { ClockStopwatch(it[0], it[1].takeIf { stamp -> stamp >= 0L }) },
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClockScreen() {
@@ -80,6 +93,10 @@ fun ClockScreen() {
     var selectedTab by de.mm20.launcher2.ui.component.rememberPersistentUiState("clock.tab", 0)
     val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { selectedTab = it }
+    var timerMinutes by rememberSaveable { mutableStateOf("5") }
+    var countdown by rememberSaveable(stateSaver = countdownSaver) { mutableStateOf(ClockCountdown(300_000L)) }
+    var stopwatch by rememberSaveable(stateSaver = stopwatchSaver) { mutableStateOf(ClockStopwatch()) }
+    var laps by rememberSaveable { mutableStateOf(longArrayOf()) }
     var night by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler(enabled = night) { night = false }
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
@@ -150,8 +167,23 @@ fun ClockScreen() {
                     when (selectedTab) {
                         0 -> WorldClockTab()
                         1 -> AlarmTab()
-                        2 -> TimerTab()
-                        else -> StopwatchTab()
+                        2 -> TimerTab(
+                            timerMinutes,
+                            countdown,
+                            onMinutesChange = {
+                                timerMinutes = it
+                                countdown = ClockCountdown(countdownDuration(it))
+                            },
+                            onCountdownChange = { countdown = it },
+                        )
+                        else -> StopwatchTab(stopwatch, laps, onToggle = {
+                            stopwatch = stopwatch.toggle(SystemClock.elapsedRealtime())
+                        }, onLap = {
+                            laps = longArrayOf(stopwatch.elapsedAt(SystemClock.elapsedRealtime())) + laps
+                        }, onReset = {
+                            stopwatch = ClockStopwatch()
+                            laps = longArrayOf()
+                        })
                     }
                 }
             }
@@ -305,6 +337,7 @@ private fun ClockDigits(text: String, color: Color = MaterialTheme.colorScheme.p
         val calc = maxHeight.value * 0.35f
         val maxSp = if (calc < 24f) 24f else if (calc > 52f) 52f else calc
         Text(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
             text = text,
             fontSize = maxSp.sp,
             fontFamily = FontFamily.Monospace,
@@ -312,7 +345,6 @@ private fun ClockDigits(text: String, color: Color = MaterialTheme.colorScheme.p
             color = color,
             maxLines = 1,
             softWrap = false,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }
@@ -398,7 +430,7 @@ private fun AlarmTab() {
             try {
                 val result = withContext(Dispatchers.IO) {
                     val allowed = ClockAlarms.canSchedule(appContext)
-                    val loaded = if (allowed) ClockAlarms.update(appContext) { it } else ClockAlarms.load(appContext)
+                    val loaded = ClockAlarms.load(appContext)
                     loaded to allowed
                 }
                 alarms = result.first; exact = result.second; failed = false
@@ -517,166 +549,126 @@ private fun AlarmEditor(initial: ClockAlarm, onDismiss: () -> Unit, onSave: (Clo
     }
 }
 @Composable
-private fun TimerTab() {
-    var minutesInput by remember { mutableStateOf("5") }
-    var totalSeconds by remember { mutableIntStateOf(300) }
-    var remainingMs by remember { mutableLongStateOf(300000L) }
-    var isRunning by remember { mutableStateOf(false) }
-
-    LaunchedEffect(isRunning) {
-        while (isRunning) {
-            if (remainingMs <= 0L) {
-                isRunning = false
-                remainingMs = 0L
-                break
-            }
-            delay(100L)
-            remainingMs = (remainingMs - 100L).coerceAtLeast(0L)
-            if (remainingMs == 0L) {
-                isRunning = false
-                break
+private fun TimerTab(
+    minutesInput: String,
+    countdown: ClockCountdown,
+    onMinutesChange: (String) -> Unit,
+    onCountdownChange: (ClockCountdown) -> Unit,
+) {
+    var now by remember(countdown) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(countdown.deadline, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            now = SystemClock.elapsedRealtime()
+            while (countdown.deadline?.let { it > now } == true) {
+                delay(100L)
+                now = SystemClock.elapsedRealtime()
             }
         }
     }
+    val remainingMs = countdown.remainingAt(now)
+    val running = countdown.deadline != null && remainingMs > 0L
+    val duration = countdownDuration(minutesInput)
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxHeight < 380.dp
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = if (compact) Arrangement.Top else Arrangement.Center,
-        ) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
         val totalSec = remainingMs / 1000
-        val mins = totalSec / 60
-        val secs = totalSec % 60
-        val tenths = (remainingMs % 1000) / 100
-
-        ClockDigits("%02d:%02d.%d".format(mins, secs, tenths))
+        ClockDigits("%02d:%02d.%d".format(totalSec / 60, totalSec % 60, (remainingMs % 1000) / 100))
 
         Spacer(Modifier.height(24.dp))
-
-        if (!isRunning) {
+        if (!running) {
             OutlinedTextField(
                 value = minutesInput,
-                onValueChange = {
-                    minutesInput = it
-                    val m = it.toIntOrNull() ?: 0
-                    totalSeconds = m * 60
-                    remainingMs = totalSeconds * 1000L
-                },
+                onValueChange = { onMinutesChange(it.filter(Char::isDigit).take(10)) },
                 label = { Text(stringResource(I18nR.string.clock_minutes)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
-                modifier = Modifier.width(200.dp)
+                modifier = Modifier.widthIn(max = 200.dp).fillMaxWidth(),
             )
             Spacer(Modifier.height(16.dp))
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Button(
-                onClick = {
-                    if (isRunning) {
-                        isRunning = false
-                    } else {
-                        if (remainingMs <= 0L) remainingMs = totalSeconds * 1000L
-                        isRunning = true
-                    }
-                },
+                onClick = { onCountdownChange(countdown.toggle(SystemClock.elapsedRealtime(), duration)) },
+                enabled = running || remainingMs > 0L || duration > 0L,
                 modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Text(if (isRunning) stringResource(I18nR.string.au_music_pause) else stringResource(I18nR.string.clock_start))
+                Text(if (running) stringResource(I18nR.string.au_music_pause) else stringResource(I18nR.string.clock_start))
             }
-
             Button(
-                onClick = {
-                    isRunning = false
-                    remainingMs = totalSeconds * 1000L
-                },
+                onClick = { onCountdownChange(ClockCountdown(duration)) },
                 modifier = Modifier.heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 Text(stringResource(I18nR.string.clock_reset), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
         }
     }
 }
 
 @Composable
-private fun StopwatchTab() {
-    var elapsedMs by remember { mutableLongStateOf(0L) }
-    var isRunning by remember { mutableStateOf(false) }
-    val laps = remember { mutableStateListOf<Long>() }
-
-    LaunchedEffect(isRunning) {
-        val startTime = SystemClock.elapsedRealtime() - elapsedMs
-        while (isRunning) {
-            elapsedMs = SystemClock.elapsedRealtime() - startTime
-            delay(10L)
+private fun StopwatchTab(
+    stopwatch: ClockStopwatch,
+    laps: LongArray,
+    onToggle: () -> Unit,
+    onLap: () -> Unit,
+    onReset: () -> Unit,
+) {
+    var now by remember(stopwatch) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    val running = stopwatch.startedAt != null
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(stopwatch.startedAt, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (running) {
+                now = SystemClock.elapsedRealtime()
+                delay(10L)
+            }
         }
     }
+    val elapsedMs = stopwatch.elapsedAt(now)
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxHeight < 400.dp
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-        if (!compact) Spacer(Modifier.height(16.dp))
-
-        val minutes = (elapsedMs / 1000) / 60
-        val seconds = (elapsedMs / 1000) % 60
-        val millis = (elapsedMs % 1000) / 10
-
-        ClockDigits("%02d:%02d.%02d".format(minutes, seconds, millis))
-
-        Spacer(Modifier.height(24.dp))
-
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { isRunning = !isRunning }, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(if (isRunning) stringResource(I18nR.string.au_music_pause) else stringResource(I18nR.string.clock_start))
-            }
-
-            Button(onClick = { if (isRunning) laps.add(0, elapsedMs) }, enabled = isRunning, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(I18nR.string.clock_lap))
-            }
-
-            Button(
-                onClick = {
-                    isRunning = false
-                    elapsedMs = 0L
-                    laps.clear()
-                },
-                modifier = Modifier.heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Text(stringResource(I18nR.string.clock_reset), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            ClockDigits("%02d:%02d.%02d".format(elapsedMs / 60_000, (elapsedMs / 1000) % 60, (elapsedMs % 1000) / 10))
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().weight(1f)
-        ) {
-            items(laps) { lapMs ->
-                val m = (lapMs / 1000) / 60
-                val s = (lapMs / 1000) % 60
-                val ms = (lapMs % 1000) / 10
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .telosTechCard(borderColor = Color(0xFF00F0FF), alpha = 0.35f)
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+        item {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = onToggle, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(if (running) stringResource(I18nR.string.au_music_pause) else stringResource(I18nR.string.clock_start))
+                }
+                Button(onClick = onLap, enabled = running, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(I18nR.string.clock_lap))
+                }
+                Button(
+                    onClick = onReset,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 ) {
-                    Text(stringResource(I18nR.string.clock_lap), fontWeight = FontWeight.Bold)
-                    Text("%02d:%02d.%02d".format(m, s, ms), fontFamily = FontFamily.Monospace)
+                    Text(stringResource(I18nR.string.clock_reset), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+        items(laps.size) { index ->
+            val lapMs = laps[index]
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .telosTechCard(borderColor = Color(0xFF00F0FF), alpha = 0.35f)
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(stringResource(I18nR.string.clock_lap), fontWeight = FontWeight.Bold)
+                Text("%02d:%02d.%02d".format(lapMs / 60_000, (lapMs / 1000) % 60, (lapMs % 1000) / 10), fontFamily = FontFamily.Monospace)
+            }
         }
     }
 }

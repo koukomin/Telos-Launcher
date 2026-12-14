@@ -6,3 +6,4 @@
 - Fixed Smart Freeze and Work Mode.
 - Battery Guard cancels wake timers; Watchdog scrolls in landscape.
 - Graphics API saves verified changes; startup switches reject stale edits.
+- Clock keeps timer and laps across tabs and fixes alarm timing.
