@@ -1,0 +1,109 @@
+package de.mm20.launcher2.comms.scrobble
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], manifest = Config.NONE)
+class ScrobbleQueueConcurrencyTest {
+    private val context: Context get() = RuntimeEnvironment.getApplication().applicationContext
+    private fun track(title: String) = ScrobbleTrack("Artist", title, "Album", 180, 100)
+
+    @Before fun clear() {
+        context.getSharedPreferences("scrobble", Context.MODE_PRIVATE).edit().clear().commit()
+    }
+
+    @Test fun enqueueDuringFlushIsPreserved() {
+        Scrobblers.enqueue(context, "fake", track("old"))
+        val entered = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val service = ScrobbleService("fake", {}, { entered.countDown(); check(resume.await(5, TimeUnit.SECONDS)) })
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            val result = executor.submit<Set<String>> { ScrobbleSender.flush(context, listOf(service)) }
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            Scrobblers.enqueue(context, "fake", track("new"))
+            resume.countDown()
+            assertTrue(result.get(5, TimeUnit.SECONDS).isEmpty())
+            val remaining = Scrobblers.queue(context)
+            assertEquals(1, remaining.length())
+            assertEquals("new", remaining.getJSONObject(0).getString("t"))
+        } finally {
+            resume.countDown()
+            executor.shutdownNow()
+        }
+    }
+
+    @Test fun clearDuringFlushDoesNotRestoreOrSendTheRemainingOldEntries() {
+        Scrobblers.enqueue(context, "fake", track("first"))
+        Scrobblers.enqueue(context, "fake", track("second"))
+        val entered = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val sent = mutableListOf<String>()
+        val service = ScrobbleService("fake", {}, {
+            sent += it.title
+            entered.countDown()
+            check(resume.await(5, TimeUnit.SECONDS))
+        })
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            val result = executor.submit<Set<String>> { ScrobbleSender.flush(context, listOf(service)) }
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            Scrobblers.clearQueue(context)
+            Scrobblers.enqueue(context, "fake", track("new"))
+            resume.countDown()
+            assertTrue(result.get(5, TimeUnit.SECONDS).isEmpty())
+            assertEquals(listOf("first"), sent)
+            val remaining = Scrobblers.queue(context)
+            assertEquals(1, remaining.length())
+            assertEquals("new", remaining.getJSONObject(0).getString("t"))
+        } finally {
+            resume.countDown()
+            executor.shutdownNow()
+        }
+    }
+
+    @Test fun legacyEntriesAreIdentifiedAndRemainQueuedOnFailure() {
+        val legacy = JSONArray().put(JSONObject().put("s", "fake").put("a", "Artist").put("t", "old").put("b", "Album").put("l", 180).put("ts", 100))
+        Scrobblers.setQueue(context, legacy)
+        val failing = ScrobbleService("fake", {}, { error("offline") })
+        assertEquals(setOf("fake"), ScrobbleSender.flush(context, listOf(failing)))
+        val saved = Scrobblers.queue(context)
+        assertEquals(1, saved.length())
+        assertEquals("old", saved.getJSONObject(0).getString("t"))
+        assertTrue(saved.getJSONObject(0).getString("id").isNotBlank())
+    }
+
+    @Test fun simultaneousFlushesDoNotSendTheSameEntryTwice() {
+        Scrobblers.enqueue(context, "fake", track("old"))
+        val entered = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        var sent = 0
+        val service = ScrobbleService("fake", {}, { sent++; entered.countDown(); check(resume.await(5, TimeUnit.SECONDS)) })
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+            val first = executor.submit<Set<String>> { ScrobbleSender.flush(context, listOf(service)) }
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            val second = executor.submit<Set<String>> { ScrobbleSender.flush(context, listOf(service)) }
+            resume.countDown()
+            first.get(5, TimeUnit.SECONDS)
+            second.get(5, TimeUnit.SECONDS)
+            assertEquals(1, sent)
+            assertEquals(0, Scrobblers.queue(context).length())
+        } finally {
+            resume.countDown()
+            executor.shutdownNow()
+        }
+    }
+}

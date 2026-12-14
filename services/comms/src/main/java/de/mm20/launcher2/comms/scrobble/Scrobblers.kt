@@ -8,6 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
+import java.util.UUID
 
 data class ScrobbleTrack(
     val artist: String,
@@ -97,7 +98,7 @@ object Scrobblers {
     @Synchronized
     fun enqueue(context: Context, service: String, t: ScrobbleTrack) {
         val q = queue(context)
-        q.put(JSONObject().put("s", service).put("a", t.artist).put("t", t.title).put("b", t.album).put("l", t.durationSeconds).put("ts", t.timestampSeconds))
+        q.put(JSONObject().put("id", UUID.randomUUID().toString()).put("s", service).put("a", t.artist).put("t", t.title).put("b", t.album).put("l", t.durationSeconds).put("ts", t.timestampSeconds))
         while (q.length() > 500) q.remove(0)
         setQueue(context, q)
     }
@@ -112,7 +113,47 @@ object Scrobblers {
         }.getOrDefault(JSONArray())
 
     @Synchronized
-    fun clearQueue(context: Context) = setQueue(context, JSONArray())
+    fun clearQueue(context: Context) {
+        setQueue(context, JSONArray())
+        val p = prefs(context)
+        p.edit().putLong("queue_generation", p.getLong("queue_generation", 0L) + 1L).apply()
+    }
+
+    internal data class QueueSnapshot(val entries: JSONArray, val generation: Long)
+
+    /** Older queue entries gain stable identities before network work starts. */
+    @Synchronized
+    internal fun snapshotForFlush(context: Context): QueueSnapshot {
+        val entries = queue(context)
+        var changed = false
+        for (i in 0 until entries.length()) {
+            val entry = entries.optJSONObject(i) ?: continue
+            if (entry.optString("id").isBlank()) {
+                entry.put("id", UUID.randomUUID().toString())
+                changed = true
+            }
+        }
+        if (changed) setQueue(context, entries)
+        return QueueSnapshot(entries, prefs(context).getLong("queue_generation", 0L))
+    }
+
+    @Synchronized
+    internal fun isQueueGeneration(context: Context, generation: Long): Boolean =
+        prefs(context).getLong("queue_generation", 0L) == generation
+
+    /** Remove only delivered identities from the current queue, preserving concurrent changes. */
+    @Synchronized
+    internal fun acknowledge(context: Context, delivered: Set<String>) {
+        if (delivered.isEmpty()) return
+        val current = queue(context)
+        val remaining = JSONArray()
+        for (i in 0 until current.length()) {
+            val item = current.opt(i)
+            val id = (item as? JSONObject)?.optString("id")
+            if (id !in delivered) remaining.put(item)
+        }
+        setQueue(context, remaining)
+    }
 
     @Synchronized
     fun setQueue(context: Context, q: JSONArray) {
