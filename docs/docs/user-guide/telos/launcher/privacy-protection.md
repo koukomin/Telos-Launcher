@@ -66,7 +66,13 @@ The affected virtual app screens wait until their saved lock settings load befor
 
 <!-- coderabbit-ai-generated-section:v1:f24e5e43ffe8b943e88943fe0cf4f04b2b1f0c24dc49b69b307b0d8b21b078dd -->
 
-If those settings cannot be read, the screens remain closed. Turning off a virtual app or tab lock requires authentication. Viewer also applies its app, Photos and Documents locks when opening its interface. These locks do not encrypt files or prevent other apps from opening them.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:da01ea32be64e90bac49180d48971a4848ea924eff4f0eb8a5cff10cf430c802 -->
+
+If those settings cannot be read, the screens remain closed. Turning off a virtual app or tab lock requires authentication. Viewer applies its app, Photos and Documents locks, and Media applies its app and selected source locks when opening their interfaces. These locks do not encrypt files or prevent other apps from opening them; Android playback notifications may remain visible.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

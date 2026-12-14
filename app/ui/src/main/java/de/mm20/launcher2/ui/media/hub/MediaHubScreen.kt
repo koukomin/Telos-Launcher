@@ -240,6 +240,12 @@ fun MediaHubScreen(
     }
     val current = available.firstOrNull { it.id == space }
         ?: if (MediaSpace.entries.none { it.id == space }) null else available.getOrNull(0)
+    val lockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
+    val lockedApps = lockVm.lockedVirtualApps.collectAsState().value ?: return
+    val lockedTabs = lockVm.lockedVirtualAppTabs.collectAsState().value ?: return
+    val selectedSpace = current ?: return
+    var unlocks by remember(lockedApps, lockedTabs) { mutableStateOf(MediaUnlocks()) }
+    val needsUnlock = mediaNeedsUnlock(lockedApps, lockedTabs, selectedSpace.id, unlocks)
     LaunchedEffect(current) { current?.let { settings.setMediaHubSpace(it.id) } }
 
     var listenSelection by rememberSaveable { mutableStateOf(MediaSpace.Music.id) }
@@ -256,16 +262,18 @@ fun MediaHubScreen(
         available.filter { it.group == "listen" } + available.filter { it.group == "watch" }
     }
     val youtubeVm: de.mm20.launcher2.ui.media.youtube.YouTubeViewModel = viewModel()
-    LaunchedEffect(current) { if (current == MediaSpace.YouTube || current == MediaSpace.YouTubeMusic) youtubeVm.reconnect(context) }
+    LaunchedEffect(current, needsUnlock) { if (!needsUnlock && (current == MediaSpace.YouTube || current == MediaSpace.YouTubeMusic)) youtubeVm.reconnect(context) }
     val musicVm: MusicViewModel = viewModel()
     val radioVm: RadioViewModel = viewModel()
     val tvVm: TvViewModel = viewModel()
     // the mini player follows the players also while their space is not open; pre-fetch feeds quietly in background
-    LaunchedEffect(Unit) {
-        runCatching { musicVm.connect(context) }
-        runCatching { radioVm.initialize(context) }
-        runCatching { youtubeVm.loadHome(context, music = true, refresh = false) }
-        runCatching { youtubeVm.loadHome(context, music = false, refresh = false) }
+    LaunchedEffect(needsUnlock) {
+        if (!needsUnlock) {
+            runCatching { musicVm.connect(context) }
+            runCatching { radioVm.initialize(context) }
+            runCatching { youtubeVm.loadHome(context, music = true, refresh = false) }
+            runCatching { youtubeVm.loadHome(context, music = false, refresh = false) }
+        }
     }
 
     var openMusicPlayer by remember { mutableStateOf(false) }
@@ -296,7 +304,21 @@ fun MediaHubScreen(
     val hazeState = de.mm20.launcher2.ui.component.rememberVirtualAppBlur()
     var userShowBar by rememberSaveable { mutableStateOf(true) }
 
-    Surface(
+    if (needsUnlock) {
+        androidx.compose.runtime.key(lockedApps, lockedTabs, selectedSpace.id) {
+            de.mm20.launcher2.ui.component.AuthGate(
+                enabled = true,
+                title = stringResource(selectedSpace.label),
+                unlocked = false,
+                onUnlocked = { unlocks = unlocks.authorize(selectedSpace.id) },
+                onCancelled = {
+                    if (("media" in lockedApps && !unlocks.app) || !tabHistory.back()) {
+                        backStack.removeLastOrNull()
+                    }
+                },
+            ) {}
+        }
+    } else Surface(
         color = Color.Transparent,
         contentColor = scheme.onSurface,
         modifier = Modifier.fillMaxSize(),

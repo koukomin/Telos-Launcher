@@ -180,13 +180,13 @@ internal object TelosPages {
             de.mm20.launcher2.ui.media.hub.MediaHubScreen(it.space)
         }
         entry<de.mm20.launcher2.ui.media.video.VideoRoute> {
-            de.mm20.launcher2.ui.media.video.VideoScreen()
+            de.mm20.launcher2.ui.media.hub.MediaRouteGuard("video") { de.mm20.launcher2.ui.media.video.VideoScreen() }
         }
         entry<de.mm20.launcher2.ui.media.music.MusicRoute> {
-            de.mm20.launcher2.ui.media.music.MusicScreen()
+            de.mm20.launcher2.ui.media.hub.MediaRouteGuard("music") { de.mm20.launcher2.ui.media.music.MusicScreen() }
         }
         entry<de.mm20.launcher2.ui.comms.radio.RadioDashboardRoute> {
-            de.mm20.launcher2.ui.comms.radio.RadioDashboardScreen()
+            de.mm20.launcher2.ui.media.hub.MediaRouteGuard("radio") { de.mm20.launcher2.ui.comms.radio.RadioDashboardScreen() }
         }
         entry<de.mm20.launcher2.ui.files.FilesRoute> { de.mm20.launcher2.ui.files.FilesScreen() }
     }

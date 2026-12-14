@@ -895,7 +895,13 @@ Full catalogues: [Dynamic Island, web apps and weather](https://koukomin.github.
 
 <!-- coderabbit-ai-generated-section:v1:9cca5659222964c7a92ed165c69cffd0f2beacc712bbfc55c39747f02d619970 -->
 
-Affected virtual app screens wait for their lock settings before showing content, and disabling a virtual app or tab lock requires authentication. Viewer applies its app and Photos or Documents tab locks to its interface; files remain accessible to other authorized apps.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:778ab26313f0b446eb8f0cebc167b35f68a570ab456f798a7e549b4af25cb4dd -->
+
+Affected virtual app screens wait for their lock settings before showing content, and disabling a virtual app or tab lock requires authentication. Viewer and Media apply their app and selected tab locks to their interfaces; files remain accessible to other authorized apps and playback notifications may remain visible.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
