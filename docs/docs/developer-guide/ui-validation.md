@@ -23,7 +23,21 @@ no new production library or replacement design framework is introduced.
 
 <!-- coderabbit-ai-generated-section:v1:cf6ae00bcaedc7289432191fe6f2ccf61d510093770168f1c183f0f1abfba543 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b9ff99371f165610c7f22c04aa5d88058bb83bbac4dd33524385bd33d8a2ef0a -->
+
+### Files and Stremio status controls
+
+Files shows the reason import is unavailable as readable text, while the actual Import action
+stays disabled until the workspace is ready. The Stremio add-on directory keeps the app name,
+description and advisory legible by placing the Install action on its own line. Installed entries
+show a status label in place of an inactive button. Verify these states at 2.0 font scale and a
+narrow window on a device.
+
 ### Ermis and Store: readable controls and status
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The Ermis mailbox header separates search from the navigation, font and account controls.
 Search uses the full row and grows with the font; the header respects the shared maximum reading

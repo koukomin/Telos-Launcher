@@ -6,10 +6,13 @@ import de.mm20.launcher2.i18n.R as I18nR
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import de.mm20.launcher2.ui.layout.UiSpacing
 import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -62,7 +65,14 @@ internal fun FilesSettingsTransferButton(workspace: FilesWorkspaceViewModel) {
         onClick = { menu = true },
     )
     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-        if (!importAllowed) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_busy)) }, enabled = false, onClick = {})
+        if (!importAllowed) {
+            Text(
+                stringResource(I18nR.string.telos_files_settings_busy),
+                modifier = Modifier.padding(horizontal = UiSpacing.Content, vertical = UiSpacing.Small),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_export)) }, onClick = { menu = false; export.launch("telos-files-settings.json") })
         DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_import)) }, enabled = importAllowed, onClick = { menu = false; import.launch(arrayOf("application/json", "text/plain")) })
     }

@@ -1030,14 +1030,21 @@ private fun DirectorySheet(vm: StremioViewModel, onDismiss: () -> Unit) {
                     items(list, key = { it.baseUrl }) { d ->
                         val isInstalled = installed.any { it.baseUrl == d.baseUrl || it.manifest.id == d.manifest.id }
                         Card(Modifier.fillMaxWidth()) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("${d.manifest.name} ${d.manifest.version}".trim(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                    if (d.manifest.description.isNotBlank()) Text(d.manifest.description, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                                    if (d.manifest.p2p) Text(stringResource(I18nR.string.au22_stremio_p2p_warning), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("${d.manifest.name} ${d.manifest.version}".trim(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                if (d.manifest.description.isNotBlank()) Text(d.manifest.description, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                if (d.manifest.p2p) Text(stringResource(I18nR.string.au22_stremio_p2p_warning), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                if (isInstalled) {
+                                    Text(
+                                        stringResource(I18nR.string.hf_store_installed),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                } else {
+                                    Button(onClick = { vm.installDirectory(d) }, modifier = Modifier.align(Alignment.End)) {
+                                        Text(stringResource(I18nR.string.hc_install))
+                                    }
                                 }
-                                if (isInstalled) OutlinedButton(onClick = {}, enabled = false) { Text(stringResource(I18nR.string.hf_store_installed)) }
-                                else Button(onClick = { vm.installDirectory(d) }) { Text(stringResource(I18nR.string.hc_install)) }
                             }
                         }
                     }
