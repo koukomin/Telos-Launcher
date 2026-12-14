@@ -31,4 +31,23 @@ class ErmisDraftPolicyTest {
         ErmisDraftPolicy.validate(draft.copy(attachmentUris = listOf(uri)))
         assertThrows(IllegalArgumentException::class.java) { ErmisDraftPolicy.validate(draft.copy(attachmentUris = listOf(uri, uri))) }
     }
+
+    @Test fun removingSourceAccountKeepsOtherAccountsForwardDraftIntact() {
+        val otherAccountDraft = draft.copy(id = "other", accountId = "account-2",
+            body = "Unfinished message", forwardSource = ErmisForwardSource("account-1", "INBOX", 4, 7))
+        val independentDraft = draft.copy(id = "independent", accountId = "account-2")
+        assertEquals(listOf(otherAccountDraft, independentDraft),
+            ErmisDraftPolicy.afterAccountRemoval(listOf(draft, otherAccountDraft, independentDraft), "account-1"))
+        assertEquals(listOf(draft),
+            ErmisDraftPolicy.afterAccountRemoval(listOf(draft, otherAccountDraft, independentDraft), "account-2"))
+        val source = otherAccountDraft.forwardSource!!
+        ErmisDraftPolicy.requireForwardSourceForSave(source, otherAccountDraft.id, listOf(otherAccountDraft), setOf("account-2"))
+        ErmisDraftPolicy.requireForwardSourceForSave(source, "new-draft", emptyList(), setOf("account-1", "account-2"))
+        assertThrows(IllegalArgumentException::class.java) {
+            ErmisDraftPolicy.requireForwardSourceForSave(source, "new-draft", listOf(otherAccountDraft), setOf("account-2"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            ErmisDraftPolicy.requireForwardSourceForSave(source.copy(uid = 5), otherAccountDraft.id, listOf(otherAccountDraft), setOf("account-2"))
+        }
+    }
 }

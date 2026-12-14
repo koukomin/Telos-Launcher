@@ -4,3 +4,4 @@
 - Fix Network, Store, Music, Video, TV, Radio, Akou and Stremio.
 - Improve search, settings, gestures and performance.
 - Remove Aether/Amethyst and inaccurate Store labels.
+- Improve Ermis drafts and cloud uploads.

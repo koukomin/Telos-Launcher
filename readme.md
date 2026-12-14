@@ -136,6 +136,26 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 | **Telos Store** | Install and update apps from GitHub, F-Droid and more, manages the Telos apps, and lists Play Store apps when Play is installed. App details show the installer recorded by Android. If an individual update has a different signing certificate, Store opens the recorded installer when available. Opening Store with Play installed goes to Play updates, scans, and **Unfreeze and update in Play Store** thaws frozen apps, can block their network, and opens Play on the updates list | [Store](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/) |
 | **Smart Freeze** | Freeze or hide apps through Shizuku, root, device owner or Island, with a Freeze Now Quick Settings tile (`Freeze Now`) showing thawed app count and on-demand freeze (a launcher feature in Settings, not a Telos app) | [Smart Freeze](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/freeze/) |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be818216113054f573c3abc1243998bf465668d106d27a57e31014785e5ec8eb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2304564c63d5872f3e743167970749162f0c27d1cb696e65fa00652835114f1a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fead6f8ff06185187bd4f61db17a11e23778a4dc965c8a9f42848817215f134f -->
+
+Ermis protects the current composition during save or send and keeps other accounts’ drafts when a forwarded message’s source account is removed.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -1318,6 +1338,14 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 **Status and limitations:** month and agenda only (no week or day grid), no guests or tasks, repeating events are edited as a whole series, Telos does not log in to Google or CalDAV itself.
 
 ### Telos Downloads
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d7a2241db0f09a546ffde3601caa5fc97424b7117b540badf014a0d0a68ecc1 -->
+
+Uploads use bounded memory and a temporary private cache copy. They need free cache space for the file.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/).
 

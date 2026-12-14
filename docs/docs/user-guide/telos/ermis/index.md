@@ -42,6 +42,32 @@ Open a message to read its text, reply, save a note or save an attachment using 
 
 **Compose** selects the sending account and accepts To, Cc and Bcc recipients, a subject, message and file attachments. Bcc recipients are included in the SMTP envelope without disclosing their addresses in the transmitted message headers. The file picker can access document providers, including compatible cloud storage providers. Telos Files private connections are not automatically document providers. For large files, upload separately and paste the sharing link; Ermis does not silently upload attachments to a third party. A send action is explicit and reports server failures; a failed request is never automatically resent. Each outgoing message is limited to 20 MB of attachments in total and 15 MB per file. An error closing an SMTP connection after server acceptance does not turn a successful send into a failure. SMTP success is reported separately from a failed Sent-folder copy, so the user is not told to resend an already sent message.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9c8c7ffc0fc2f2e5357255956ed615e950b27e1212eb540bda3da02d77ba837 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:360345b503df44b4290a09ebb1bf0d56b41d27f121a8260dd9e54c9429d6877c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ebb36f3cb96bceb9396807b2f8515f35a8e31a19cb08613942f7601a8846841 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f2eb382349f2e489ff1267a9658e4fe3858800ac68e6a85567538ce914fee2c1 -->
+
+While saving or sending, Ermis holds the current composition and temporarily disables edits; a failed operation restores editing. Sending and saving also wait for a selected contact or requested link upload to finish. Removing an account keeps drafts owned by other accounts, including their forwarded-message references. If the original account is unavailable, you can still edit and save the draft; remove the original attachment before sending. The optional Upload & Attach Link action sends your chosen file to file.io and needs enough private cache space for a temporary copy.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Layout and device contacts
 
 Ermis keeps a lightly translucent background with its own contrasting mail surfaces, so wallpaper cannot make text fields or message cards disappear. Search stays at the top; the floating Compose button opens a full-screen editor. Reading also uses a full-screen page. Both pages scroll with large fonts and keep navigation/actions outside the scrolling message, with keyboard and system-bar insets.
