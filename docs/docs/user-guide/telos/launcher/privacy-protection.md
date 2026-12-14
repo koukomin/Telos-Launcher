@@ -74,7 +74,13 @@ set one up in Android.
 
 <!-- coderabbit-ai-generated-section:v1:fe7a28062f9a6572b0aeec12b9f6a051df14972c1fd94a1be8ea085afe29fd53 -->
 
-credential only, not the separate PIN. Turning Launcher Lock off also requires the configured system authentication method.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee286bdc7f60a50774278561bd73314e085d6ed65fa2aac08c437cb9911368fd -->
+
+credential only, not the separate PIN. Turning Launcher Lock off also requires the configured system authentication method. Launcher and sensitive-settings unlocks are discarded when the screen observes a change to their authentication settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

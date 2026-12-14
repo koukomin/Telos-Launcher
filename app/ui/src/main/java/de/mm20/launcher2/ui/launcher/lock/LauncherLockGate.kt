@@ -82,12 +82,13 @@ fun LauncherLockGate(
     val lockLauncher by viewModel.lockLauncher.collectAsStateWithLifecycle()
     val lockMethod by viewModel.lockMethod.collectAsStateWithLifecycle()
 
-    var unlocked by remember { mutableStateOf(false) }
+    val unlockState = de.mm20.launcher2.ui.component.rememberProtectionUnlocked(lockLauncher, lockMethod)
+    var unlocked by unlockState
     val activity = LocalContext.current as? FragmentActivity
     val promptTitle = stringResource(I18nR.string.launcher_lock_prompt_title)
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, unlockState) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
                 unlocked = false

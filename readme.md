@@ -919,7 +919,13 @@ Affected virtual app screens wait for their lock settings before showing content
 
 <!-- coderabbit-ai-generated-section:v1:46ad3b3c6c38705e8075c200857f97a8c3434a61618e75f5fedfda80f4ff512d -->
 
-Enabling a separate PIN requires device authentication; replacing it requires the existing PIN. Turning off Launcher Lock requires system authentication even when a separate PIN is configured. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ad3f30905064496fcce57f4e90d82e755ccc586cee58f439676a2a4dada0a13 -->
+
+Enabling a separate PIN requires device authentication; replacing it requires the existing PIN. Turning off Launcher Lock requires system authentication even when a separate PIN is configured. Launcher and sensitive-settings unlocks reset when their observed authentication settings change.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:959f4a414434669ae0becc4941b15a8c4e95fd95ac2ff8f6af80c8c47b60b51b -->
 

@@ -222,12 +222,13 @@ fun ProtectedSettingsScreen(
     content: @Composable () -> Unit,
 ) {
     val viewModel: SettingsLockVM = viewModel()
-    val locked by viewModel.lockSensitiveSettings.collectAsStateWithLifecycle()
-    val method by viewModel.lockMethod.collectAsStateWithLifecycle()
-    val useCustomLock by viewModel.useCustomLock.collectAsStateWithLifecycle()
+    val pinState by viewModel.customPinState.collectAsStateWithLifecycle()
+    val locked = pinState?.settingsLocked
+    val method = pinState?.method
+    val useCustomLock = pinState?.usesCustomPin
 
-    var unlocked by remember { mutableStateOf(false) }
-    var showPinDialog by remember { mutableStateOf(false) }
+    var unlocked by de.mm20.launcher2.ui.component.rememberProtectionUnlocked(pinState)
+    var showPinDialog by remember(pinState) { mutableStateOf(false) }
     val activity = LocalContext.current as? FragmentActivity
     val promptTitle = stringResource(I18nR.string.settings_lock_prompt_title)
     if (showPinDialog) {

@@ -1,4 +1,4 @@
-- Refresh virtual app authorization when protection changes.
+- Refresh authorization when protection settings change.
 - Keep protected screens locked if PIN verification fails.
 - Require system authentication to disable Launcher Lock.
 - Fix call-history deletion and grouped calls.
