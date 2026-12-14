@@ -16,6 +16,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.lang.reflect.Proxy
 import java.time.Duration
+import java.util.concurrent.AbstractExecutorService
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE)
@@ -24,11 +27,13 @@ class ScrobbleTrackerTimingTest {
     private class FakePlayer {
         var playing = false
         var playingReads = 0
+        var durationMs = 0L
         val player = Proxy.newProxyInstance(Player::class.java.classLoader, arrayOf(Player::class.java)) { _, method, _ ->
             when (method.name) {
                 "isPlaying" -> { playingReads++; playing }
                 "getCurrentMediaItem" -> null
                 "getMediaMetadata" -> MediaMetadata.EMPTY
+                "getDuration" -> durationMs
                 else -> when (method.returnType) {
                     java.lang.Boolean.TYPE -> false
                     java.lang.Integer.TYPE -> 0
@@ -43,6 +48,17 @@ class ScrobbleTrackerTimingTest {
         .getDeclaredField("playbackClock").apply { isAccessible = true }.get(tracker) as ScrobblePlaybackClock
 
     private fun field(tracker: Any, name: String) = tracker.javaClass.getDeclaredField(name).apply { isAccessible = true }
+
+    private class RecordingExecutor : AbstractExecutorService() {
+        val tasks = mutableListOf<Runnable>()
+        private var stopped = false
+        override fun execute(command: Runnable) { tasks += command }
+        override fun shutdown() { stopped = true }
+        override fun shutdownNow(): MutableList<Runnable> { stopped = true; return mutableListOf() }
+        override fun isShutdown() = stopped
+        override fun isTerminated() = stopped
+        override fun awaitTermination(timeout: Long, unit: TimeUnit) = stopped
+    }
 
     @Test fun musicAndRadioCountPlaybackBetweenTheLastTickAndPause() {
         val app = RuntimeEnvironment.getApplication().applicationContext
@@ -105,6 +121,32 @@ class ScrobbleTrackerTimingTest {
             } finally {
                 tracker.release()
             }
+        }
+    }
+
+    @Test fun musicTransitionDoesNotUseTheNewTracksDurationOrSendOldNowPlaying() {
+        val app = RuntimeEnvironment.getApplication().applicationContext
+        val fake = FakePlayer().apply { playing = true; durationMs = 120_000L }
+        val tracker = ScrobbleTracker(app, fake.player)
+        val executor = RecordingExecutor()
+        try {
+            (field(tracker, "network").get(tracker) as ExecutorService).shutdownNow()
+            field(tracker, "network").set(tracker, executor)
+            tracker.attach()
+            field(tracker, "cachedConfig").set(tracker, ScrobbleConfig(lastfmEnabled = true, lastfmSession = "synthetic", musicEnabled = true))
+            field(tracker, "cachedAt").setLong(tracker, SystemClock.elapsedRealtime())
+            field(tracker, "track").set(tracker, ScrobbleTrack("Artist", "Old", "", 0))
+            clock(tracker).reset(SystemClock.elapsedRealtime() - 60_000L, true)
+            tracker.onMediaItemTransition(null, 0)
+            assertEquals(0, executor.tasks.size)
+
+            field(tracker, "track").set(tracker, ScrobbleTrack("Artist", "Old", "", 120))
+            field(tracker, "nowPlayingSent").setBoolean(tracker, false)
+            clock(tracker).reset(SystemClock.elapsedRealtime() - 60_000L, true)
+            tracker.onMediaItemTransition(null, 0)
+            assertEquals(1, executor.tasks.size)
+        } finally {
+            tracker.release()
         }
     }
 }

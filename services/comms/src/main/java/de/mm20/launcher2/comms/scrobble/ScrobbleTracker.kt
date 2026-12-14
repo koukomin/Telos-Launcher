@@ -89,7 +89,7 @@ class ScrobbleTracker(
         playbackClock.update(SystemClock.elapsedRealtime(), player.isPlaying)
     }
 
-    private fun check() {
+    private fun check(allowNowPlaying: Boolean = true, allowCurrentDuration: Boolean = true) {
         val t = track ?: return
         val cfg = config()
         val sourceOn = when (source) {
@@ -98,9 +98,10 @@ class ScrobbleTracker(
         }
         if (!sourceOn || !cfg.any) return
         // the duration is known once playback started
-        val durationSeconds = if (t.durationSeconds > 0) t.durationSeconds else (player.duration.takeIf { it > 0 } ?: 0L).div(1000).toInt()
+        val durationSeconds = if (t.durationSeconds > 0) t.durationSeconds
+            else if (allowCurrentDuration) (player.duration.takeIf { it > 0 } ?: 0L).div(1000).toInt() else 0
         val withDuration = if (durationSeconds != t.durationSeconds) t.copy(durationSeconds = durationSeconds).also { track = it } else t
-        if (!nowPlayingSent && player.isPlaying) {
+        if (allowNowPlaying && !nowPlayingSent && player.isPlaying) {
             nowPlayingSent = true
             network.execute {
                 de.mm20.launcher2.base.contained("scrobble") {
@@ -129,7 +130,8 @@ class ScrobbleTracker(
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         playbackClock.update(SystemClock.elapsedRealtime(), false)
-        runCatching { check() }
+        // The player already points at the new item; its duration and status belong to that item.
+        runCatching { check(allowNowPlaying = false, allowCurrentDuration = false) }
         loadTrack(mediaItem)
         handler.removeCallbacks(tick)
         if (player.isPlaying) {
