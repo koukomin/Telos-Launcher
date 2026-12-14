@@ -161,14 +161,16 @@ class FitViewModel : ViewModel(), SensorEventListener {
     fun todaysExercises(): List<LoggedExercise> = _exercises.value.filter { it.day == FitDiary.today() }
 
     fun addMeal(meal: LoggedMeal, context: Context? = null) {
-        _loggedMeals.value = _loggedMeals.value + meal
-        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+        _loggedMeals.value = context?.let { FitDiary.updateMeals(it) { meals -> meals + meal } }
+            ?: (_loggedMeals.value + meal)
     }
 
     fun removeMeal(id: String, context: Context? = null) {
-        _loggedMeals.value = _loggedMeals.value.filterNot { it.id == id }
-        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+        _loggedMeals.value = context?.let { FitDiary.updateMeals(it) { meals -> meals.filterNot { meal -> meal.id == id } } }
+            ?: _loggedMeals.value.filterNot { it.id == id }
     }
+
+    internal fun updateMealsFromStorage(meals: List<LoggedMeal>) { _loggedMeals.value = meals }
 
     fun bumpDozen(id: String, delta: Int, context: Context? = null) {
         _dozen.value = FitDozen.bump(_dozen.value, id, delta)
@@ -194,7 +196,9 @@ class FitViewModel : ViewModel(), SensorEventListener {
     }
 
     fun saveRecipe(name: String, context: Context? = null) {
-        val items = todaysMeals()
+        val items = context?.let { ctx ->
+            FitDiary.loadMeals(ctx).filter { it.day == FitDiary.today() && !it.isSupplement }
+        } ?: todaysMeals()
         if (items.isEmpty() || name.isBlank()) return
         _recipes.value = _recipes.value + SavedRecipe(name = name.trim(), items = items.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = FitDiary.today()) })
         context?.let { FitDiary.saveRecipes(it, _recipes.value) }
@@ -202,8 +206,9 @@ class FitViewModel : ViewModel(), SensorEventListener {
 
     fun applyRecipe(recipe: SavedRecipe, context: Context? = null) {
         val day = FitDiary.today()
-        _loggedMeals.value = _loggedMeals.value + recipe.items.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = day) }
-        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+        val additions = recipe.items.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = day) }
+        _loggedMeals.value = context?.let { FitDiary.updateMeals(it) { meals -> meals + additions } }
+            ?: (_loggedMeals.value + additions)
     }
 
     fun setGoals(goals: FitGoals, context: Context? = null) {
@@ -231,10 +236,11 @@ class FitViewModel : ViewModel(), SensorEventListener {
         cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
         val yesterday = FitDiary.today(cal.timeInMillis)
         val today = FitDiary.today()
-        val copies = _loggedMeals.value.filter { it.day == yesterday }.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = today) }
-        if (copies.isEmpty()) return
-        _loggedMeals.value = _loggedMeals.value + copies
-        context?.let { FitDiary.saveMeals(it, _loggedMeals.value) }
+        fun copyMeals(meals: List<LoggedMeal>): List<LoggedMeal> {
+            val copies = meals.filter { it.day == yesterday }.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = today) }
+            return if (copies.isEmpty()) meals else meals + copies
+        }
+        _loggedMeals.value = context?.let { FitDiary.updateMeals(it, ::copyMeals) } ?: copyMeals(_loggedMeals.value)
     }
 
     fun exportDiary(asCsv: Boolean): String =

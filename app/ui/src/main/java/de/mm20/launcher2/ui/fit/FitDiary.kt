@@ -6,12 +6,16 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -86,8 +90,28 @@ object FitDiary {
     }
 
     fun saveMeals(context: Context, meals: List<LoggedMeal>) {
-        prefs(context).edit().putString("meals", encodeMeals(meals)).apply()
+        FitMealTransactions.replace(meals) {
+            prefs(context).edit().putString("meals", encodeMeals(it)).apply()
+        }
     }
+
+    fun updateMeals(context: Context, change: (List<LoggedMeal>) -> List<LoggedMeal>): List<LoggedMeal> =
+        FitMealTransactions.update(
+            read = { loadMeals(context) },
+            write = { prefs(context).edit().putString("meals", encodeMeals(it)).apply() },
+            change = change,
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun mealChanges(context: Context): Flow<List<LoggedMeal>> = callbackFlow {
+        val preferences = prefs(context)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "meals" || key == null) trySend(Unit)
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate().mapLatest { withContext(Dispatchers.IO) { loadMeals(context) } }
 
     fun loadExercises(context: Context): List<LoggedExercise> {
         val array = runCatching { JSONArray(prefs(context).getString("exercises", "[]")) }.getOrDefault(JSONArray())

@@ -2098,7 +2098,13 @@ Akou can stop listening while waiting for microphone audio, and reports a listen
 
 <!-- coderabbit-ai-generated-section:v1:36f0721862abf8a69bbac42db5ab199353f9458f32716dc5a8dc7fec3f3dd3b7 -->
 
-Fit ignores invalid nutrient values returned by USDA search, shows the saved water goal, and keeps app and widget water entries in sync. Its water and food views follow date changes while preserving an explicitly selected past day. Health Connect daily totals use the phone’s local day. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6b8bf8df56e79740a66a5a645e835950e483e186e25c875539b2c62ee6fbfee7 -->
+
+Fit ignores invalid nutrient values returned by USDA search, shows the saved water goal, and keeps app and widget water and food entries in sync.
+
+<!-- /coderabbit-ai-generated:v1 --> Its water and food views follow date changes while preserving an explicitly selected past day. Health Connect daily totals use the phone’s local day. <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:1a87c205c91f96505da2276e6b787b3691a51e426e46ae38a547835a283fa19b -->
 

@@ -55,6 +55,9 @@ fun FitDashboardScreen(barcode: String = "") {
     LaunchedEffect(context, viewModel) {
         FitDiary.waterChanges(context.applicationContext).collect(viewModel::updateWaterFromStorage)
     }
+    LaunchedEffect(context, viewModel) {
+        FitDiary.mealChanges(context.applicationContext).collect(viewModel::updateMealsFromStorage)
+    }
 
     val selectedTab by viewModel.selectedTab
     val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { viewModel.selectedTab.value = it }

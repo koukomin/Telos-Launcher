@@ -51,7 +51,8 @@ fun FitWidget(widget: FitWidget) {
     var tick by remember { mutableIntStateOf(0) }
     val today by remember(context) { FitDiary.dayChanges(context.applicationContext) }
         .collectAsState(initial = FitDiary.today())
-    val meals = remember(tick) { FitDiary.loadMeals(context) }
+    val meals by remember(context) { FitDiary.mealChanges(context.applicationContext) }
+        .collectAsState(initial = remember(context) { FitDiary.loadMeals(context) })
     val foods = meals.filter { it.day == today && !it.isSupplement }
     val kcal = foods.sumOf { it.calories }
     val goals = remember(tick) { FitDiary.loadGoals(context) }
@@ -113,7 +114,7 @@ fun FitWidget(widget: FitWidget) {
             }) { Text(stringResource(I18nR.string.fit_widget_water)) }
             FilledTonalButton(onClick = {
                 val snack = LoggedMeal(name = context.getString(I18nR.string.fit_quick_snack), calories = 100, protein = 2f, carbs = 12f, fat = 4f, category = "snack")
-                FitDiary.saveMeals(context, FitDiary.loadMeals(context) + snack)
+                FitDiary.updateMeals(context) { it + snack }
                 tick++
             }) { Text(stringResource(I18nR.string.fit_widget_food)) }
             TextButton(onClick = {
