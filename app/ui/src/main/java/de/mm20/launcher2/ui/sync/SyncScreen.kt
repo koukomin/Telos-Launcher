@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import android.content.Context
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,7 +34,10 @@ fun SyncScreen() {
 }
 
 @Composable
-internal fun DesktopPairingScreen() {
+internal fun DesktopPairingScreen(
+    pair: suspend (Context, DesktopLanPairClient.PairPayload) -> Result<DesktopLanPairClient.PairResult> =
+        { context, payload -> DesktopLanPairClient.pair(context, payload) },
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pairUri by remember { mutableStateOf("") }
@@ -112,13 +116,8 @@ internal fun DesktopPairingScreen() {
                         scope.launch {
                             pairBusy = true
                             pairMsg = null
-                            val payload = DesktopLanPairClient.parseUri(pairUri)
-                                ?: DesktopLanPairClient.PairPayload(
-                                    code = DesktopLanPairClient.normalizeCode(pairCode),
-                                    host = pairHost.trim(),
-                                    port = pairPort.toIntOrNull() ?: DesktopLanPairClient.DEFAULT_PORT,
-                                )
-                            val result = DesktopLanPairClient.pair(context, payload)
+                            val payload = pairingPayload(pairUri, pairHost, pairPort, pairCode)
+                            val result = pair(context, payload)
                             if (result.isSuccess) {
                                 paired = true
                             } else {
@@ -157,3 +156,13 @@ internal fun DesktopPairingScreen() {
         }
     }
 }
+
+
+/** The editable fields are the submitted values; retain TLS from a valid pasted URI. */
+internal fun pairingPayload(uri: String, host: String, port: String, code: String) =
+    DesktopLanPairClient.PairPayload(
+        code = DesktopLanPairClient.normalizeCode(code),
+        host = host.trim(),
+        port = port.toIntOrNull() ?: DesktopLanPairClient.DEFAULT_PORT,
+        tls = DesktopLanPairClient.parseUri(uri)?.tls ?: false,
+    )
