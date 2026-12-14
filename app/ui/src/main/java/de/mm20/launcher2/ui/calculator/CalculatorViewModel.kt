@@ -30,17 +30,20 @@ class ConverterCategory(val converter: Converter, val units: List<MeasureUnit>)
 
 /**
  * Which amount the VAT page starts with: the evaluated [result] of the expression first, else the last number
- * in the [typed] expression. Null (leave the VAT page as it is) when neither is a usable non-zero number.
+ * in the [typed] expression. An evaluated zero leaves the VAT page empty, as does an unusable typed value.
  * The value is rounded to 2 decimals and returned as a plain string with '.' as decimal separator.
  */
 private val VatAmountNumber = Regex("[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+")
 
 fun pickVatAmount(result: Double?, typed: String): String? {
-    val value = result?.takeIf { it.isFinite() && it != 0.0 }
-        ?: VatAmountNumber.findAll(typed).lastOrNull()?.value
+    val value = if (result != null && result.isFinite()) {
+        result.takeIf { it != 0.0 } ?: return null
+    } else {
+        VatAmountNumber.findAll(typed).lastOrNull()?.value
             ?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it.isFinite() && it != 0.0 }
-        ?: return null
-    return BigDecimal(value).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+            ?: return null
+    }
+    return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 }
 
 class CalculatorViewModel(application: Application) : AndroidViewModel(application), KoinComponent {

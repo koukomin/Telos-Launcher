@@ -43,7 +43,13 @@ With a keyboard attached you can also type functions: `sin(30)`, `sqrt(16)`, `lo
 
 Open **VAT** with the receipt icon in the top row, next to the scientific toggle and the unit converter, or use the two chips under the display of the calculator.
 
-Tapping the VAT icon while the calculator shows something opens the page with the amount already filled: the result of the calculation if there is one (for example `12+8` gives 20), otherwise the number you typed. With an empty or zero display the page starts empty. You can edit the amount freely.
+Tapping the VAT icon while the calculator shows something opens the page with the amount already filled: the result of the calculation if there is one (for example `12+8` gives 20), otherwise the number you typed. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd88d3f821b5b7dabdda9b289fe9cb8aa70826cb57047cecc0100b6ada76c3ae -->
+
+With an empty or zero result the page starts empty. Prefilled amounts round to cents using half-up decimal rounding. You can edit the amount freely.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 1. Type the **VAT rate** (24 by default, with chips for 24, 13, 6 and 0). The rate is remembered.
 2. Choose **Add VAT** (the amount you type is without VAT) or **Remove VAT** (the amount you type already includes VAT).
