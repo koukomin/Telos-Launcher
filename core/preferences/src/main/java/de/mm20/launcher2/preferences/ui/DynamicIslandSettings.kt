@@ -25,4 +25,49 @@ class DynamicIslandSettings internal constructor(
     fun setShowCalls(showCalls: Boolean) {
         dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowCalls = showCalls)) }
     }
+
+    val showTimer get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowTimer }.distinctUntilChanged()
+    fun setShowTimer(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowTimer = value)) }
+    }
+
+    val showMedia get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowMedia }.distinctUntilChanged()
+    fun setShowMedia(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowMedia = value)) }
+    }
+
+    val showCharging get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowCharging }.distinctUntilChanged()
+    fun setShowCharging(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowCharging = value)) }
+    }
+
+    val showFlashlight get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowFlashlight }.distinctUntilChanged()
+    fun setShowFlashlight(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowFlashlight = value)) }
+    }
+
+    val showAlarm get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowAlarm }.distinctUntilChanged()
+    fun setShowAlarm(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowAlarm = value)) }
+    }
+
+    val showSound get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowSound }.distinctUntilChanged()
+    fun setShowSound(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowSound = value)) }
+    }
+
+    val showNotifications get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowNotifications }.distinctUntilChanged()
+    fun setShowNotifications(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowNotifications = value)) }
+    }
+
+    val showCalendar get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowCalendar }.distinctUntilChanged()
+    fun setShowCalendar(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowCalendar = value)) }
+    }
+
+    val showNetwork get() = dataStore.data.map { it.dynamicIsland.dynamicIslandShowNetwork }.distinctUntilChanged()
+    fun setShowNetwork(value: Boolean) {
+        dataStore.update { it.copy(dynamicIsland = it.dynamicIsland.copy(dynamicIslandShowNetwork = value)) }
+    }
 }

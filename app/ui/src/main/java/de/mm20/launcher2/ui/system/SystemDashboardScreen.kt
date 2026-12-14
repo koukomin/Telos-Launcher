@@ -315,6 +315,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                         TelosHubFeature("network", stringResource(I18nR.string.net_hub_title), stringResource(I18nR.string.telos_network_help_desc), "vpn dns firewall", BaseR.drawable.wifi_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.network.NetworkRoute) },
                         TelosHubFeature("flashlight", stringResource(I18nR.string.telos_flashlight_app_label), stringResource(I18nR.string.command_palette_flashlight_sub), "torch light", BaseR.drawable.light_mode_24px, TelosCyber.NeonOrange) { backStack.add(de.mm20.launcher2.ui.tools.FlashlightRoute) },
                         TelosHubFeature("keyboard", stringResource(I18nR.string.settings_keyboard), stringResource(I18nR.string.keyboard_enable_summary), "ime haptic", BaseR.drawable.settings_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute) },
+                        TelosHubFeature("island", stringResource(I18nR.string.preference_screen_dynamic_island), stringResource(I18nR.string.preference_screen_dynamic_island_summary), "island overlay call timer media", BaseR.drawable.notifications_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute) },
                     )
                     TelosFeatureSection(stringResource(I18nR.string.system_hub_tools), tools, hubQuery, TelosCyber.NeonCyan)
                 }

@@ -843,7 +843,7 @@ Telos can draw things in other places than the home screen. Much of this is mark
 | --- | --- | --- |
 | Freeform windows | Whole device, via Shizuku | Snap left, snap right, maximize and close from the taskbar menu. Changes windowing for every app while on |
 | Floating launcher (Smart Sidebar) | Over every app | A thin handle on the left or right edge that opens a card of your tools, apps and widgets, modeled on the Smart Sidebar of OxygenOS: File Dock on top, one or two columns, an All list of tools, an Edit tile that opens an editor with search (tools, widgets, apps, drag to reorder). Tools: screenshot, partial screenshot, scrolling screenshot, screen recorder, voice recorder, recent files, flashlight, quick settings, notifications, lock screen, power menu. Widgets of the launcher can be put in it. No AI Summary, AI Speak or Private Tab. Off by default, no search field in the card by design |
-| Dynamic Island | Top of the screen | A pill showing the most relevant live item by priority: call, timer, media, charging |
+| Dynamic Island | Top of the screen | A pill showing the most relevant live item by priority: call, timer, notification, flashlight, media, alarm, calendar, charging, silent/vibrate, VPN |
 | Web apps | Home screen and a panel | Websites as app-like shortcuts in an embedded browser (ad and tracker blocking, tracking parameter stripping, custom CSS) or a Custom Tabs browser, with a Web Apps Panel |
 | Assistant mode | The system assistant gesture | Opens Telos in a separate assistant window once Telos is set as the digital assistant |
 | Context profiles | Behind the scenes | Named bundles of overrides |
@@ -853,7 +853,7 @@ Telos can draw things in other places than the home screen. Much of this is mark
 
 - **Context profile triggers:** manual, time of day, WiFi network name, Bluetooth device, Battery Saver, charging. Triggers are checked only while the launcher is open (on resume, then about once a minute), so a profile can lag behind the real situation.
 - **A profile can change:** gestures, the freeze profile, which home widget page opens, Do Not Disturb, brightness, and launch an app once. Profile icons: Home, Work, Car, Gaming, Battery saver, Sleep, Custom.
-- **Dynamic Island:** also shows active calls (needs the phone state permission). The timer slot exists, but nothing in this build starts it.
+- **Dynamic Island:** calls, notification timers, Telos Music/Radio sessions, charging, flashlight, next alarm, calendar, silent/vibrate, VPN, and badgeable notifications. Each source has a switch. Phone state, notification access and calendar are requested only for those sources.
 - **Web app browsing settings:** block ads and trackers (a built-in host blocklist plus optional downloadable block lists, domain rules only, not a full filter list engine), pinch to zoom, strip tracking parameters, top bar position, swipe to switch web apps, user agent (default, desktop or custom), cookie control (accept cookies, third-party cookies off by default, clear cookies and site data), also per web app (use global, accept or block) with isolated cookie and site storage per web app (WebView profiles), several web apps with the same URL for multiple accounts, a Duplicate button, and a choice of web app as the cookie source for downloads. The ad blocker can also be set per web app (global, on or off, embedded browser only). **Block lists:** optional lists (StevenBlack, AdGuard DNS, Peter Lowe, OISD small, EasyList domain rules, URLhaus) that are downloaded only after you switch them on, directly from the list's own server, with your own lists by https address or file, and automatic updates (off, daily or weekly, Wi-Fi only by default). Suggested category folders (Social, Email, Messaging, Video & Music, Productivity & Work) can be added with one tap; they are normal web apps and folders that can be edited or deleted, and nothing is added automatically. Web apps can be locked with App Lock and customized per item.
 - **Overlay services** (floating launcher, Dynamic Island, App Lock) are foreground services that only run while switched on and need the display-over-other-apps permission.
 
@@ -1763,7 +1763,7 @@ Some features are new and not tested on every device. This is what the project's
 | **Not supported** | iCloud, Mega, gocryptfs, EncFS, VeraCrypt |
 | **Limited by design** | Office documents are shown as extracted text only (no layout, formulas or images; old `.doc`, `.xls`, `.ppt` not opened) |
 | **Debug and nightly builds only** | Feed and the Smartspacer integration |
-| **Disabled or hidden in this build** | Extra home screens, the Favorites widget in the picker, fallback icon pack setting, Dynamic Island timer (no source) |
+| **Disabled or hidden in this build** | Extra home screens, the Favorites widget in the picker, fallback icon pack setting |
 
 ## Planned
 

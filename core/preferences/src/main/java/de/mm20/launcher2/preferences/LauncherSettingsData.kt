@@ -794,6 +794,15 @@ data class DynamicIslandGroup(
     val dynamicIslandEnabled: Boolean = false,
     /** Optional - the pill only shows a call while active if this is granted. */
     val dynamicIslandShowCalls: Boolean = true,
+    val dynamicIslandShowTimer: Boolean = true,
+    val dynamicIslandShowMedia: Boolean = true,
+    val dynamicIslandShowCharging: Boolean = true,
+    val dynamicIslandShowFlashlight: Boolean = true,
+    val dynamicIslandShowAlarm: Boolean = true,
+    val dynamicIslandShowSound: Boolean = true,
+    val dynamicIslandShowNotifications: Boolean = true,
+    val dynamicIslandShowCalendar: Boolean = true,
+    val dynamicIslandShowNetwork: Boolean = true,
 )
 
 @Serializable

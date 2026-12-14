@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dynamic_island_alarm">Alarm soon</string>
+    <string name="dynamic_island_silent">Silent</string>
+    <string name="dynamic_island_vibrate">Vibrate</string>
+    <string name="preference_dynamic_island_timer">Timers</string>
+    <string name="preference_dynamic_island_timer_summary">Telos countdown and clock-app timers from notifications</string>
+    <string name="preference_dynamic_island_media">Media</string>
+    <string name="preference_dynamic_island_media_summary">Playing or paused Telos Music, Radio, TV and other sessions</string>
+    <string name="preference_dynamic_island_charging">Charging</string>
+    <string name="preference_dynamic_island_charging_summary">Show battery percent while charging</string>
+    <string name="preference_dynamic_island_flashlight">Flashlight</string>
+    <string name="preference_dynamic_island_flashlight_summary">Show while the torch is on; tap the pill to turn it off</string>
+    <string name="preference_dynamic_island_alarm">Next alarm</string>
+    <string name="preference_dynamic_island_alarm_summary">Show when an alarm is due within an hour</string>
+    <string name="preference_dynamic_island_sound">Silent and vibrate</string>
+    <string name="preference_dynamic_island_sound_summary">Show when the ringer is silent or vibrate only</string>
+    <string name="preference_dynamic_island_notifications">Notifications</string>
+    <string name="preference_dynamic_island_notifications_summary">Latest badgeable notification. Needs notification access</string>
+    <string name="missing_permission_dynamic_island_notifications">Notification access is required to show notifications on the island</string>
+    <string name="preference_dynamic_island_calendar">Calendar</string>
+    <string name="preference_dynamic_island_calendar_summary">Next event in the next six hours</string>
+    <string name="missing_permission_dynamic_island_calendar">Calendar permission is required to show upcoming events</string>
+    <string name="preference_dynamic_island_network">VPN</string>
+    <string name="preference_dynamic_island_network_summary">Show while a VPN is connected, including Telos Network</string>
+</resources>
