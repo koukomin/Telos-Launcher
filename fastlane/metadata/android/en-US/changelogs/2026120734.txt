@@ -5,3 +5,4 @@
 - Improve search, settings, gestures and performance.
 - Remove Aether/Amethyst and inaccurate Store labels.
 - Improve Ermis drafts and cloud uploads.
+- Improve readability in Phone and Downloads.

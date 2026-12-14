@@ -13,7 +13,32 @@ no new production library or replacement design framework is introduced.
 
 <!-- coderabbit-ai-generated-section:v1:385556a2c57315c5aee08049f8e8e2879de806d81e5292d9e7b09c484be86b2f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f5ebd90bd46b5a045be319297dd50f64905966061acd5956d37e4501a3a08dc -->
+
 ## Execution evidence
+
+### Downloads, Phone and shared navigation readability
+
+The cloud upload sheet scrolls in short windows. Provider chips and footer actions wrap, and the
+selected file name and sharing result can wrap at larger text sizes. Torrent details use scrollable
+tabs and wrap long titles, peer names and tracker addresses. Shared navigation items expose their
+selected state to accessibility services even when long press opens shortcuts.
+
+The Phone dialpad keeps Android text scaling on digits and letter hints, scrolls the keypad in
+short windows, and uses the available width to decide whether to place results beside the keys.
+The localized Paste action applies the same number filtering as the previous long press on the display.
+
+Device checks still needed: open Downloads and Phone standalone and from the launcher. Exercise
+selection, busy, error and result states in cloud upload, all torrent detail tabs, and the Phone
+keypad, clipboard and results. Check compact portrait, short landscape, tablet and Android desktop
+windows with the font and theme matrix in the adaptive UI contract. Verify that the footer is
+reachable, rotations preserve active uploads, and TalkBack announces the selected tab while its
+long-press action remains available.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Shizuku authorization action (2026-12-13)
 

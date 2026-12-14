@@ -224,7 +224,8 @@ class PreferenceAdaptiveTest {
                         AdaptiveNavigationBar(Modifier.testTag("bar")) {
                             listOf("Recent calls", "All contacts", "Text messages").forEachIndexed { index, label ->
                                 AdaptiveNavigationItem(selected.value == index, { selected.value = index },
-                                    icon = { Text("•") }, label = { Text(label, Modifier.testTag("label$index")) })
+                                    icon = { Text("•") }, label = { Text(label, Modifier.testTag("label$index")) },
+                                    onLongClick = if (index == 1) ({ selected.value = index }) else null)
                             }
                         }
                     }
@@ -243,6 +244,27 @@ class PreferenceAdaptiveTest {
             saveScreenshot("adaptive-navigation-$isDark-$s.png")
         }
         compose.onNodeWithText("All contacts").performClick().assertIsSelected()
+    }
+
+    @Test fun dialpadDigitsAndLettersGrowWithSystemFontScale() {
+        val scale = mutableFloatStateOf(1f)
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale.floatValue)) {
+                MaterialTheme {
+                    de.mm20.launcher2.ui.comms.DialpadKey(72.dp, "7", "PQRS", {}, {})
+                }
+            }
+        }
+
+        fun labelHeight(label: String) = compose.onNodeWithText(label, useUnmergedTree = true)
+            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot.height
+
+        val digitHeight = labelHeight("7")
+        val lettersHeight = labelHeight("PQRS")
+        compose.runOnIdle { scale.floatValue = 2f }
+        assertTrue(labelHeight("7") > digitHeight)
+        assertTrue(labelHeight("PQRS") > lettersHeight)
     }
 
     private fun saveScreenshot(name: String) {
