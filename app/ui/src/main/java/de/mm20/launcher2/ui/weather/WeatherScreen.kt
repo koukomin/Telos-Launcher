@@ -18,13 +18,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -528,8 +527,7 @@ private fun MetricTile(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -654,61 +652,28 @@ private fun DailyForecastCard(
                 val maxC = day.maxTemp - 273.15
                 val precip = day.hourlyForecasts.mapNotNull { it.precipProbability }.maxOrNull() ?: 0
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
+                    WeatherArtwork(icon = dayToUIWeatherIcon(day.icon), night = false, modifier = Modifier.size(32.dp))
                     Text(
                         text = dayLabel,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.width(100.dp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
                     )
-                    WeatherArtwork(icon = dayToUIWeatherIcon(day.icon), night = false, modifier = Modifier.size(32.dp))
-                    Spacer(Modifier.width(6.dp))
                     if (precip > 0) {
                         Text(
                             text = "$precip%",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TelosCyber.NeonCyan,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(36.dp)
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    } else {
-                        Spacer(Modifier.width(36.dp))
                     }
-                    Spacer(Modifier.width(6.dp))
                     Text(
-                        text = formatTemp(minC, isImperial),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    // Gradient Temperature Bar
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(6.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(
-                                        Color(0xFF3B82F6),
-                                        Color(0xFFEF4444)
-                                    )
-                                )
-                            )
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = formatTemp(maxC, isImperial),
+                        text = "${formatTemp(minC, isImperial)} – ${formatTemp(maxC, isImperial)}",
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold
                     )
                 }
             }

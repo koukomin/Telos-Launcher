@@ -27,7 +27,21 @@ no new production library or replacement design framework is introduced.
 
 <!-- coderabbit-ai-generated-section:v1:b9ff99371f165610c7f22c04aa5d88058bb83bbac4dd33524385bd33d8a2ef0a -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7660b0b90190a4d139f03e9ef981701bf4f40bb7fff6b73e1fd729c9226f27d5 -->
+
+### Weather and Trash at large text sizes
+
+Daily forecast rows wrap the weekday, precipitation and temperature range instead of fitting
+them into fixed slots. The decorative gradient conveyed no forecast data and was removed.
+Trash shows the full file name and original path, and Restore and Delete permanently wrap
+onto separate lines when necessary. Check long translations, 2.0 font scale, and both narrow
+portrait and short landscape, including two files whose names differ only at the end.
+
 ### Files and Stremio status controls
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Files shows the reason import is unavailable as readable text, while the actual Import action
 stays disabled until the workspace is ready. The Stremio add-on directory keeps the app name,
