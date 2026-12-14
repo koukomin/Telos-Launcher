@@ -76,7 +76,13 @@ does all of it. Telos only reads the system database when you open the tab.
 
 ### Size limits for MMS
 
-Carriers only accept small messages, so Telos shrinks pictures before sending.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e9d995589985d0292cd75c2e5d6f3ee3177cb1117b74c7cdfa6c5d2fe546fbdf -->
+
+Carriers only accept small messages, so Telos shrinks pictures before sending. Large non-image files are checked without loading the entire file into memory.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Item | Behavior |
 | --- | --- |

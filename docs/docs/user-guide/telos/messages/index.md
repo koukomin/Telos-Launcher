@@ -82,7 +82,13 @@ Scheduled encrypted messages are sent only if their session and SMS permission a
 
 <!-- coderabbit-ai-generated-section:v1:85d345183b508a0dcdd3720f6b185ffd56d5a5a2408b43072888ec13852534a9 -->
 
-Opening a conversation marks it read. Notifications and their actions are kept separate for each sender.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:64c8552eec9a96b83ec018b4edd81534a58113e9e952fc3d5e3068c95d414c64 -->
+
+Opening a conversation marks it read. Notifications and their actions are kept separate for each sender. The MMS size check limits memory use for oversized non-image files.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

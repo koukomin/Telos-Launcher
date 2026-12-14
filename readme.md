@@ -1092,7 +1092,13 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 
 <!-- coderabbit-ai-generated-section:v1:dd896a95b7707f742f21d0256c3f2f2fdf0b254a8e350736bf78799d2d31ea30 -->
 
-A send that requires encryption fails if its session is unavailable. Notification, popup, and call-decline replies use the established encrypted session when enabled. Notification actions are kept separate for each sender. Edits made while an earlier message is sending stay in the composer.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ad3ce230dd83c2d8b5f88cd16b066b50f4238c0e59dc6efc96a1224b1540b74e -->
+
+A send that requires encryption fails if its session is unavailable. Notification, popup, and call-decline replies use the established encrypted session when enabled. Notification actions are kept separate for each sender. Edits made while an earlier message is sending stay in the composer. Oversized MMS files are checked without loading the whole file into memory.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
