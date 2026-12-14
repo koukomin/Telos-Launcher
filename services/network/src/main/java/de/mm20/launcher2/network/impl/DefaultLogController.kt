@@ -26,6 +26,34 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
 
+private const val PER_USER = 100000
+
+/** Keeps the filtering rules shared by the live log and CSV export. */
+internal class LogMatcher(private val filter: LogFilter, private val labelFor: (Int) -> String) {
+    private val query = filter.query?.trim().orEmpty().lowercase()
+
+    fun matches(entry: ConnectionLogEntry): Boolean = matches(
+        entry.timeMs, entry.uid, entry.verdict == Verdict.Block, entry.domain,
+    ) { entry.destIp }
+
+    fun matches(entry: DnsLogEntry): Boolean = matches(
+        entry.timeMs, entry.uid, entry.blocked, entry.domain,
+    ) { entry.answers.joinToString(",") }
+
+    private inline fun matches(timeMs: Long, uid: Int, blocked: Boolean, domain: String?, address: () -> String): Boolean {
+        if (filter.sinceMs != null && timeMs < filter.sinceMs) return false
+        if (filter.blocked != null && filter.blocked != blocked) return false
+        if (filter.appId != null && (uid < 0 || uid % PER_USER != filter.appId)) return false
+        if (query.isNotEmpty()) {
+            // INVARIANT: DNS answers are joined with commas, so queries can span answer boundaries.
+            return (domain?.lowercase()?.contains(query) == true) ||
+                address().lowercase().contains(query) ||
+                labelFor(uid).lowercase().contains(query)
+        }
+        return true
+    }
+}
+
 /**
  * Ring buffers bounded by the settings (`logMaxEntries`, `logRetentionDays`), saved as JSON files in
  * `filesDir/network/log/` every [SAVE_INTERVAL_MS] while something changed and read back at start,
@@ -171,6 +199,7 @@ internal class DefaultLogController(
 
     override suspend fun exportCsv(dns: Boolean, filter: LogFilter): String = withContext(Dispatchers.Default) {
         val sb = StringBuilder()
+        val matcher = LogMatcher(filter, apps::labelFor)
         fun csv(v: String?): String {
             val t = v.orEmpty()
             return if (t.any { it == ',' || it == '"' || it == '\n' }) "\"" + t.replace("\"", "\"\"") + "\"" else t
@@ -178,7 +207,7 @@ internal class DefaultLogController(
         if (dns) {
             sb.append("time,app,domain,type,rcode,answers,server,blocked,blocklists,error\n")
             val rows = synchronized(lock) { dnsBuffer.toList() }
-            rows.filter { matches(filter, it.timeMs, it.uid, it.blocked, it.domain, it.answers.joinToString(",")) }
+            rows.filter { matcher.matches(it) }
                 .take(filter.limit).forEach {
                     sb.append(listOf(
                         java.time.Instant.ofEpochMilli(it.timeMs).toString(), apps.labelFor(it.uid), it.domain, it.type.toString(),
@@ -189,7 +218,7 @@ internal class DefaultLogController(
         } else {
             sb.append("time,app,protocol,destination,port,domain,verdict,reason,network,blocklists,bytes_in,bytes_out\n")
             val rows = synchronized(lock) { connectionBuffer.toList() }
-            rows.filter { matches(filter, it.timeMs, it.uid, it.verdict == Verdict.Block, it.domain, it.destIp) }
+            rows.filter { matcher.matches(it) }
                 .take(filter.limit).forEach {
                     sb.append(listOf(
                         java.time.Instant.ofEpochMilli(it.timeMs).toString(), apps.labelFor(it.uid), it.protocol.name, it.destIp,
@@ -284,33 +313,22 @@ internal class DefaultLogController(
         }
     }
 
-    override fun connections(filter: LogFilter): Flow<List<ConnectionLogEntry>> =
-        version.map {
+    override fun connections(filter: LogFilter): Flow<List<ConnectionLogEntry>> {
+        val matcher = LogMatcher(filter, apps::labelFor)
+        return version.map {
             val snapshot = synchronized(lock) { connectionBuffer.toList() }
-            snapshot.asSequence().filter { matches(filter, it.timeMs, it.uid, it.verdict == Verdict.Block, it.domain, it.destIp) }
+            snapshot.asSequence().filter { matcher.matches(it) }
                 .take(filter.limit).toList()
         }.flowOn(Dispatchers.Default)
+    }
 
-    override fun dns(filter: LogFilter): Flow<List<DnsLogEntry>> =
-        version.map {
+    override fun dns(filter: LogFilter): Flow<List<DnsLogEntry>> {
+        val matcher = LogMatcher(filter, apps::labelFor)
+        return version.map {
             val snapshot = synchronized(lock) { dnsBuffer.toList() }
-            snapshot.asSequence().filter { matches(filter, it.timeMs, it.uid, it.blocked, it.domain, it.answers.joinToString(",")) }
+            snapshot.asSequence().filter { matcher.matches(it) }
                 .take(filter.limit).toList()
         }.flowOn(Dispatchers.Default)
-
-    private fun matches(filter: LogFilter, timeMs: Long, uid: Int, blocked: Boolean, domain: String?, address: String): Boolean {
-        if (filter.sinceMs != null && timeMs < filter.sinceMs) return false
-        if (filter.blocked != null && filter.blocked != blocked) return false
-        if (filter.appId != null && (uid < 0 || uid % PER_USER != filter.appId)) return false
-        val query = filter.query?.trim().orEmpty()
-        if (query.isNotEmpty()) {
-            val q = query.lowercase()
-            val hit = (domain?.lowercase()?.contains(q) == true) ||
-                address.lowercase().contains(q) ||
-                apps.labelFor(uid).lowercase().contains(q)
-            if (!hit) return false
-        }
-        return true
     }
 
     override suspend fun clearConnections() {
@@ -344,6 +362,5 @@ internal class DefaultLogController(
         const val SAVE_INTERVAL_MS = 20_000L
         const val UI_LIMIT = 500
         const val DAY_MS = 24L * 60 * 60 * 1000
-        const val PER_USER = 100000
     }
 }

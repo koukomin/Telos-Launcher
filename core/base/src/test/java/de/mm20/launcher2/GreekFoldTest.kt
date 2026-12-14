@@ -36,6 +36,11 @@ class GreekFoldTest {
         assertEquals("cafe", GreekFold.stripAccents("Café"))
         assertEquals("ι", GreekFold.stripAccents("ΐ"))
     }
+    @Test fun nonGreekAndMixedScriptsKeepTheirFoldedResults() {
+        assertEquals("kave 😀 тест", GreekFold.fold("CAFÉ 😀 ТЕСТ"))
+        assertEquals("a😀k", GreekFold.fold("Α😀c"))
+        assertEquals("ϣ", GreekFold.prepare("Ϣ"))
+    }
     @Test fun matchesHelper() {
         val q = GreekFold.fold("kalim")
         assertTrue(GreekFold.matches("Καλημέρα", q))

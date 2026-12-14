@@ -46,10 +46,13 @@ data class StaticLauncherIcon(
         if (cachedRenderSettings == settings && cachedBmp != null) return cachedBmp
         val bmp = withContext(Dispatchers.Default) {
             renderSemaphore.withPermit {
+                // Another caller may have rendered these settings while this one waited.
+                val latestBitmap = cachedBitmap?.get()
+                if (cachedRenderSettings == settings && latestBitmap != null) return@withPermit latestBitmap
                 val bmp =
-                    if (cachedBmp == null || cachedBmp.width != settings.size || cachedBmp.height != settings.size) {
+                    if (latestBitmap == null || latestBitmap.width != settings.size || latestBitmap.height != settings.size) {
                         Bitmap.createBitmap(settings.size, settings.size, Bitmap.Config.ARGB_8888)!!
-                    } else cachedBmp
+                    } else latestBitmap
                 val canvas = Canvas(bmp)
                 canvas.drawRect(
                     Rect(0, 0, canvas.width, canvas.height), Paint().apply {

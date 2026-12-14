@@ -19,10 +19,16 @@ data class AppTrafficTotals(val appId: Int, val received: Long, val sent: Long, 
 private fun saturatingBytes(a: Long, b: Long): Long = if (Long.MAX_VALUE - a < b) Long.MAX_VALUE else a + b
 
 object NetworkTrafficStats {
+    private class MutableAppTotals {
+        var received = 0L
+        var sent = 0L
+        var connections = 0
+    }
+
     fun aggregate(entries: List<ConnectionLogEntry>, sinceMs: Long, untilMs: Long): NetworkTrafficTotals {
         var received = 0L; var sent = 0L; var metered = 0L; var unmetered = 0L; var unknown = 0L
         var connections = 0; var blocked = 0
-        val apps = androidx.collection.SparseArrayCompat<AppTrafficTotals>()
+        val apps = androidx.collection.SparseArrayCompat<MutableAppTotals>()
         for (entry in entries) {
             if (entry.timeMs !in sinceMs..untilMs) continue
             val rx = entry.bytesReceived.coerceAtLeast(0)
@@ -37,11 +43,17 @@ object NetworkTrafficStats {
             connections++
             if (entry.verdict == Verdict.Block) blocked++
             val appId = if (entry.uid < 0) -1 else entry.uid % 100000
-            val previous = apps.get(appId) ?: AppTrafficTotals(appId, 0, 0, 0)
-            apps.put(appId, previous.copy(received = saturatingBytes(previous.received, rx), sent = saturatingBytes(previous.sent, tx), connections = previous.connections + 1))
+            // INVARIANT: keep one accumulator per app; snapshots exposed to callers stay immutable.
+            val app = apps.get(appId) ?: MutableAppTotals().also { apps.put(appId, it) }
+            app.received = saturatingBytes(app.received, rx)
+            app.sent = saturatingBytes(app.sent, tx)
+            app.connections++
         }
         val appList = ArrayList<AppTrafficTotals>(apps.size())
-        for (i in 0 until apps.size()) appList.add(apps.valueAt(i))
+        for (i in 0 until apps.size()) {
+            val app = apps.valueAt(i)
+            appList.add(AppTrafficTotals(apps.keyAt(i), app.received, app.sent, app.connections))
+        }
         appList.sortByDescending { it.bytes }
         return NetworkTrafficTotals(received, sent, metered, unmetered, unknown, connections, blocked, appList)
     }
