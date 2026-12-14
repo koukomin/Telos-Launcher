@@ -7,6 +7,17 @@ import org.junit.Test
 class CalcEngineTest {
 
     @Test
+    fun `operator input supports negative operands and replacing an operator`() {
+        for ((operator, expected) in listOf("×" to -6.0, "÷" to -2.0 / 3.0, "^" to 0.125)) {
+            val expression = appendCalculatorOperator(appendCalculatorOperator("2", operator), "−") + "3"
+            assertEquals(expected, CalcEngine.evaluate(expression, true), 1e-9)
+        }
+        assertEquals("2+", appendCalculatorOperator("2×−", "+"))
+        assertEquals("2×−", appendCalculatorOperator("2×−", "−"))
+        assertEquals("−", appendCalculatorOperator("−", "×"))
+    }
+
+    @Test
     fun `backspace preserves constants before a bracket but removes a function token`() {
         assertEquals("π", eraseCalculatorToken("π("))
         assertEquals("e", eraseCalculatorToken("e("))

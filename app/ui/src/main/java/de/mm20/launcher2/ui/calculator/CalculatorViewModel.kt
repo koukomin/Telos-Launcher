@@ -35,6 +35,23 @@ class ConverterCategory(val converter: Converter, val units: List<MeasureUnit>)
  */
 private val VatAmountNumber = Regex("(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)(?:E[+−–-]?[0-9]+)?")
 private val CalculatorFunctions = listOf("sinh", "cosh", "tanh", "asin", "acos", "atan", "sqrt", "cbrt", "log2", "sin", "cos", "tan", "log", "abs", "exp", "ln", "√")
+private val CalculatorOperators = setOf("+", "−", "×", "÷", "^")
+
+internal fun appendCalculatorOperator(expression: String, token: String): String {
+    if (expression.isEmpty()) return if (token == "−") token else expression
+    val last = expression.last()
+    if (last.toString() !in CalculatorOperators) {
+        return if (last != '(' || token == "−") expression + token else expression
+    }
+    if (expression == "−") return expression
+    val followsUnaryMinus = last == '−' && expression.length >= 2 && expression[expression.lastIndex - 1] in "×÷^"
+    return when {
+        followsUnaryMinus && token == "−" -> expression
+        followsUnaryMinus -> expression.dropLast(2) + token
+        token == "−" && last in "×÷^" -> expression + token
+        else -> expression.dropLast(1) + token
+    }
+}
 
 internal fun eraseCalculatorToken(expression: String): String {
     if (expression.isEmpty()) return expression
@@ -100,23 +117,12 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
 
     fun input(token: String) {
         error = false
-        val isOperator = token in OPERATORS
+        val isOperator = token in CalculatorOperators
         val isPostfix = token == "%" || token == "!"
         if (justEvaluated && !isOperator && !isPostfix && token != ")") expression = ""
         justEvaluated = false
         when {
-            isOperator -> {
-                if (expression.isEmpty()) {
-                    if (token == "−") expression = "−"
-                    return
-                }
-                val last = expression.last()
-                if (last.toString() in OPERATORS) {
-                    expression = expression.dropLast(1) + token
-                } else if (last != '(' || token == "−") {
-                    expression += token
-                }
-            }
+            isOperator -> expression = appendCalculatorOperator(expression, token)
             isPostfix -> {
                 val last = expression.lastOrNull() ?: return
                 if (last.isDigit() || last == ')' || last == '%' || last == 'π' || last == 'e') expression += token
@@ -279,6 +285,5 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
 
     companion object {
         private const val MAX_HISTORY = 100
-        private val OPERATORS = setOf("+", "−", "×", "÷", "^")
     }
 }

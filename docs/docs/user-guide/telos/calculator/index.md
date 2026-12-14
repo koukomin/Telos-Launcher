@@ -51,7 +51,13 @@ With a hardware keyboard attached you can type expressions and functions such as
 
 <!-- coderabbit-ai-generated-section:v1:fa2ff37eb48e53bb5aca982200bfedfca22eeaf65997297bfe366c37c3f30f54 -->
 
-Backspace removes a function and its opening bracket together; an opening bracket after π or e is removed on its own. On small windows or with large text, the keypad can scroll horizontally and vertically to keep its labels and keys usable.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae5c2a4b89b683e2139781c9016f9e0d32a3bfa1272b3c0027daf34be669f9f8 -->
+
+Backspace removes a function and its opening bracket together; an opening bracket after π or e is removed on its own. A minus after ×, ÷ or ^ starts a negative operand.
+
+<!-- /coderabbit-ai-generated:v1 --> On small windows or with large text, the keypad can scroll horizontally and vertically to keep its labels and keys usable.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
