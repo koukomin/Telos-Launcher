@@ -66,6 +66,37 @@ class RunSelectionTest(unittest.TestCase):
         opened = {"number": 2, "state": "open", "head": {"sha": "old"}}
         self.assertIsNone(self.reason(event="dynamic", branch="pr", pulls=[closed, opened]))
 
+    def test_default_branch_run_without_replacement_is_preserved(self):
+        run = {
+            "id": 10, "workflow_id": 42, "event": "push", "head_branch": "main",
+            "head_sha": "old", "pull_requests": [], "path": ".github/workflows/codeql-security-scan.yml",
+        }
+        is_ancestor = lambda old, new: old == "old" and new == "current"
+        # Auto Release Bump advances main without triggering CodeQL on "current".
+        branch_runs = [run]
+        self.assertIsNone(module.cancellation_reason(
+            run, "main", "current", [], is_ancestor,
+            lambda r: module.has_newer_default_branch_run(r, branch_runs, is_ancestor),
+        ))
+        # Cancelled/skipped runs on "current" also do not count as a replacement.
+        cancelled_newer = dict(run, id=11, head_sha="current", conclusion="cancelled")
+        self.assertIsNone(module.cancellation_reason(
+            run, "main", "current", [], is_ancestor,
+            lambda r: module.has_newer_default_branch_run(r, [run, cancelled_newer], is_ancestor),
+        ))
+        # Pull request runs (e.g. from a fork branch named "main") do not replace default-branch runs.
+        fork_pr_newer = dict(run, id=13, event="pull_request", head_sha="current", conclusion=None)
+        self.assertIsNone(module.cancellation_reason(
+            run, "main", "current", [], is_ancestor,
+            lambda r: module.has_newer_default_branch_run(r, [run, fork_pr_newer], is_ancestor),
+        ))
+        # A real active or completed run on "current" supersedes the older run.
+        active_newer = dict(run, id=12, head_sha="current", conclusion=None)
+        self.assertIsNotNone(module.cancellation_reason(
+            run, "main", "current", [], is_ancestor,
+            lambda r: module.has_newer_default_branch_run(r, [run, active_newer], is_ancestor),
+        ))
+
 
 class CancellationRequestTest(unittest.TestCase):
     def setUp(self):

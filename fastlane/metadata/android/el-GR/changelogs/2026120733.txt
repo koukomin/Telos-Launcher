@@ -1,6 +1,2 @@
-- Βελτίωση Shizuku μεταξύ χρηστών και προφίλ εργασίας.
-- Εγκατάσταση εφαρμογών στο προφίλ εργασίας και επιλογή αρχείων.
-- Ανανέωση Κάμερας, Άκου, Δικτύου, Καιρού και Πολυμέσων.
-- Διορθώσεις σε Μηνύματα, προστασία, πλοήγηση και αντίθεση θεμάτων.
-- Προσαρμοζόμενα εικονίδια Telos και αφαίρεση Aether και Amethyst.
-- Επαναφορά υπολογισμών αναζήτησης με άδεια BSD.
+- fix(ci): replace blocked pull_request_target triggers and preserve unreplaced main CI runs (#175)
+- chore(deps): bump the gradle group with 7 updates (#174)

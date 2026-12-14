@@ -1,12 +1,8 @@
-- Fixed Downloads Back, Media and selection.
-- Fixed theme schedules and gestures.
-- Fixed search filters and transliteration.
-- Fixed backups and restore.
-- Fixed Smart Freeze, Work Mode and battery tools.
-- Fixed graphics and startup.
-- Fixed Calendar, Clock and Reminders.
-- Fixed Camera, Network and Store.
-- Fixed Files, Music, Video, TV, Akou and Stremio.
-- Fixed Contacts, Viewer, Notes, Ermis, SMS/MMS.
-- Fixed photo exports and screenshots.
-- Fixed Voice, Screen and Radio recording saves.
+- Improved Shizuku, work profiles and app installation.
+- Updated Camera, Akou, Network, Weather and Media.
+- Removed Aether/Amethyst; restored BSD calculator; adaptive icons.
+- Fixed Downloads, gestures, search, themes and navigation.
+- Fixed backup, Work Mode, Freeze, battery, graphics and startup.
+- Fixed Calendar, Clock, Reminders, Files, photos and recordings.
+- Fixed Music, Video, TV, Stremio, Contacts, Viewer and Notes.
+- Fixed Ermis, encrypted SMS, MMS and Store downloads.

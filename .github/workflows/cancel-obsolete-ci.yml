@@ -3,17 +3,13 @@ name: Cancel superseded CI
 on:
   push:
     branches: [main]
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [closed, synchronize, opened, reopened]
   workflow_run:
     workflows: ['Automatic Dependency Submission (Gradle)']
     types: [requested, in_progress]
   workflow_dispatch:
-
-concurrency:
-  group: obsolete-ci-maintenance
-  cancel-in-progress: true
 
 permissions:
   actions: write
@@ -22,10 +18,17 @@ permissions:
 
 jobs:
   cleanup:
+    # Avoid pull_request_target (blocked by GitHub's default public-repo policy)
+    # and skip fork/Dependabot PR runs whose tokens lack actions:write.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    # Job-level concurrency ensures skipped fork/Dependabot PR runs never cancel active cleanup runs.
+    concurrency:
+      group: obsolete-ci-maintenance
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Always use trusted default-branch code, including for closed fork PRs.
+      # Always use trusted default-branch code.
       # Never check out a PR head or consume its artifacts with this write token.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
