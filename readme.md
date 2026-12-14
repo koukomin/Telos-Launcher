@@ -1176,7 +1176,14 @@ Records the screen to a video with MediaProjection. [Docs](https://koukomin.gith
 
 - Resolution (screen, 1080p, 720p, 480p), 30 or 60 fps, three qualities, the microphone as an option
 - Countdown (none, 3 or 5 s), show touches (needs the permission to change system settings, the old value is restored), stop when the screen turns off
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:118e4080ac703c4a9a7bf37040a9a004897d327c2ae4691addcbaa98a36e51f5 -->
+
 - Pause, resume and stop from the notification and from the app, recordings in `Movies/Telos` listed in the app (play, share, delete)
+- If saving fails, Screen Recorder discards the incomplete video and reports the failure when you stop the recording.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Starts from the app or from the floating launcher
 
 **Status and limitations:** Android asks for the capture permission every time, no system sound (only the microphone), protected content is black, no Live Alert or Dynamic Island entry, no editing.

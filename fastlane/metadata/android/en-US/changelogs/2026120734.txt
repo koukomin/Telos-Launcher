@@ -9,4 +9,4 @@
 - Fixed mixed paste and transfer cleanup.
 - Fixed Viewer file types and Recents.
 - Fixed failed photo exports.
-- Fixed Voice Recorder saves and pause.
+- Fixed Voice and Screen Recorder saves.
