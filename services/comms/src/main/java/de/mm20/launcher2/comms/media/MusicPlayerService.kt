@@ -111,10 +111,12 @@ class MusicPlayerService : MediaSessionService() {
                 prefs.edit().clear().apply()
                 return
             }
+            val selected = MusicQueueSnapshotPlan.select(count, player.currentMediaItemIndex, MAX_SAVED_ITEMS) { i ->
+                player.getMediaItemAt(i).takeIf { it.localConfiguration?.uri != null }
+            } ?: return
             val items = JSONArray()
-            for (i in 0 until minOf(count, MAX_SAVED_ITEMS)) {
-                val item = player.getMediaItemAt(i)
-                val uri = item.localConfiguration?.uri ?: continue
+            for (item in selected.items) {
+                val uri = item.localConfiguration?.uri ?: error("Missing saved music URI")
                 items.put(
                     JSONObject()
                         .put("id", item.mediaId)
@@ -127,7 +129,7 @@ class MusicPlayerService : MediaSessionService() {
             }
             prefs.edit()
                 .putString("items", items.toString())
-                .putInt("index", player.currentMediaItemIndex)
+                .putInt("index", selected.currentIndex)
                 .putLong("position", player.currentPosition.coerceAtLeast(0L))
                 .putBoolean("shuffle", player.shuffleModeEnabled)
                 .putInt("repeat", player.repeatMode)

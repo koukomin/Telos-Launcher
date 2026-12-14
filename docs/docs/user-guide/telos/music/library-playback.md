@@ -81,7 +81,13 @@ or cancel another service’s media notification.
 
 <!-- coderabbit-ai-generated-section:v1:e16eee0497ef69dc9de60c04e5f327317d273d5f2a79144e45d90b0c73006440 -->
 
-The **Up next** list follows the player’s actual shuffle order. Repeat all wraps around once in the list; repeat one keeps repeating the current track.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a3698bef2ed4c210883452d673db4a717cfd98eef9393a4fb4b2e37c97d852b -->
+
+The **Up next** list follows the player’s actual shuffle order. Repeat all wraps around once in the list; repeat one keeps repeating the current track. Restoring queues over 1,000 tracks is incomplete: Telos keeps the first 1,000 and the current track, but other tracks are not restored.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

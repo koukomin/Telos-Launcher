@@ -1517,7 +1517,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 <!-- coderabbit-ai-generated-section:v1:041492946e401cc6c4bd28af392a96f1884e4001676c77e29819efd27b9cb76f -->
 
-The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b27d1851db5f0b62a160608d6b0829cd3e11efae4be5024c78d8c15b8ed5550b -->
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full restoration of queues over 1,000 tracks remains incomplete.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
