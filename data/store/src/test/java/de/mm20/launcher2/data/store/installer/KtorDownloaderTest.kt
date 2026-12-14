@@ -177,4 +177,75 @@ class KtorDownloaderTest {
             assertEquals(f.size, result.file.length())
         }
     }
+
+    private suspend fun assertUnsafePartialRestarts(contentRange: String, etag: String) {
+        val dir = Files.createTempDirectory("telos-apk-range").toFile()
+        val url = "https://example.test/changing.apk"
+        val hash = MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+        File(dir, "$hash.part").writeBytes(ByteArray(128) { 1 })
+        File(dir, "$hash.json").writeText(JSONObject().put("validator", "\"v1\"").toString())
+        val requests = mutableListOf<String?>()
+        val client = HttpClient(MockEngine { request ->
+            val range = request.headers["Range"]
+            requests += range
+            if (range != null) {
+                respond(io.ktor.utils.io.ByteReadChannel(ByteArray(1920) { 2 }), HttpStatusCode.PartialContent,
+                    headersOf("Content-Range" to listOf(contentRange), "ETag" to listOf(etag)))
+            } else {
+                respond(io.ktor.utils.io.ByteReadChannel(ByteArray(2048) { 2 }), HttpStatusCode.OK,
+                    headersOf("Content-Length" to listOf("2048"), "ETag" to listOf("\"v2\"")))
+            }
+        })
+        try {
+            val result = withTimeout(10_000) { KtorDownloader(dir, client).download(url, "app.apk", "item") } as DownloadResult.Success
+            assertEquals(listOf("bytes=128-", null), requests)
+            assertEquals(2048L, result.file.length())
+            assertTrue(result.file.readBytes().all { it == 2.toByte() })
+        } finally {
+            client.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun changedValidatorRestartsBeforeAppending() = runBlocking {
+        assertUnsafePartialRestarts("bytes 128-2047/2048", "\"v2\"")
+    }
+
+    @Test fun incorrectRangeRestartsBeforeAppending() = runBlocking {
+        assertUnsafePartialRestarts("bytes 0-1919/2048", "\"v1\"")
+    }
+
+    @Test fun unknownRangeTotalRestartsBeforeAppending() = runBlocking {
+        assertUnsafePartialRestarts("bytes 128-2047/*", "\"v1\"")
+    }
+
+    @Test fun overlongRangeBodyDoesNotCompleteAConflictingFile() = runBlocking {
+        assertUnsafePartialRestarts("bytes 128-1023/2048", "\"v1\"")
+    }
+
+    @Test fun overlongInitialPartialFailsWithoutRetryingForever() = runBlocking {
+        val dir = Files.createTempDirectory("telos-apk-overlong").toFile()
+        var requests = 0
+        val client = HttpClient(MockEngine {
+            requests++
+            respond(io.ktor.utils.io.ByteReadChannel(ByteArray(8) { 2 }), HttpStatusCode.PartialContent,
+                headersOf("Content-Range" to listOf("bytes 0-3/8"), "ETag" to listOf("\"v1\"")))
+        })
+        try {
+            val result = withTimeout(10_000) { KtorDownloader(dir, client).download("https://example.test/app.apk", "app.apk", "item") }
+            assertTrue(result is DownloadResult.Failed)
+            assertEquals(1, requests)
+            assertFalse(dir.listFiles().orEmpty().any { it.name.endsWith(".part") })
+        } finally { client.close(); dir.deleteRecursively() }
+    }
+
+    @Test fun fullResponseTruncatesOldBytesBeforeWritingMetadata() {
+        val dir = Files.createTempDirectory("telos-apk-output").toFile()
+        try {
+            val partial = File(dir, "download.part").apply { writeBytes(ByteArray(128) { 1 }) }
+            val invalidMetadata = File(dir, "metadata-directory").apply { mkdir() }
+            assertThrows(IOException::class.java) { openDownloadOutput(partial, invalidMetadata, false, "\"v2\"") }
+            assertEquals(0L, partial.length())
+        } finally { dir.deleteRecursively() }
+    }
 }

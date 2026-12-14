@@ -26,13 +26,28 @@ interface Downloader {
 
 /** Append only a validated partial response that starts at the byte requested. */
 object StoreDownloadRange {
+    private data class Range(val start: Long, val end: Long, val total: Long)
+    private val pattern = Regex("bytes (\\d+)-(\\d+)/(\\d+|\\*)")
+
+    private fun parse(contentRange: String?): Range? {
+        val match = pattern.matchEntire(contentRange.orEmpty()) ?: return null
+        val start = match.groupValues[1].toLongOrNull() ?: return null
+        val end = match.groupValues[2].toLongOrNull() ?: return null
+        val total = match.groupValues[3].toLongOrNull() ?: return null
+        return Range(start, end, total).takeIf { end >= start && end < total }
+    }
+
     fun appendOffset(code: Int, contentRange: String?, offset: Long): Long? {
         if (code == 200) return 0
         if (code != 206) return null
-        val match = Regex("bytes (\\d+)-(\\d+)/(\\d+|\\*)").matchEntire(contentRange.orEmpty()) ?: return null
-        val start = match.groupValues[1].toLongOrNull() ?: return null
-        val end = match.groupValues[2].toLongOrNull() ?: return null
-        val total = match.groupValues[3].toLongOrNull()
-        return start.takeIf { it == offset && end >= start && (total == null || end < total) }
+        return parse(contentRange)?.start?.takeIf { it == offset }
+    }
+
+    fun expectedBytes(contentRange: String?): Long? = parse(contentRange)?.let { it.end - it.start + 1 }
+
+    /** A server may omit validators on a partial response, but must not contradict one it sends. */
+    fun validatorMatches(previous: String, etag: String?, lastModified: String?): Boolean {
+        val observed = if (previous.startsWith('"')) etag else lastModified
+        return observed.isNullOrBlank() || observed == previous
     }
 }

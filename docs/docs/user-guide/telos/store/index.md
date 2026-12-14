@@ -198,7 +198,13 @@ but Telos cannot judge whether the source itself is trustworthy.
 
 <!-- coderabbit-ai-generated-section:v1:ebd3af36e37e78dd993ba6ebeeb1ec2dad4c3fb6da11cb36b0289fc29b001e24 -->
 
-Completed APK downloads are cleaned up after validation and installation, including failures.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d6a85c727c923a2c81ca4d14b8f468b37b455c2d717b6f470adeacf2c88a53de -->
+
+Completed APK downloads are cleaned up after validation and installation, including failures. If a server reports an inconsistent resume range or changed validator, the APK downloads again from the beginning.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Limitations
 

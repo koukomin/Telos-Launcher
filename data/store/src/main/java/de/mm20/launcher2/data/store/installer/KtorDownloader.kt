@@ -72,7 +72,10 @@ class KtorDownloader internal constructor(
                         val meta = runCatching { JSONObject(metadata.readText()) }.getOrDefault(JSONObject())
                         val validator = meta.optString("validator")
                         // An unvalidated object may have changed since the interrupted request.
-                        if (partial.length() > 0 && validator.isEmpty()) partial.delete()
+                        if (partial.length() > 0 && validator.isEmpty() && !partial.delete()) {
+                            publish(key, StoreDownloadProgress(partial.length(), total, status = StoreDownloadStatus.Failed))
+                            return@withContext DownloadResult.Failed(failureMessage())
+                        }
                         var offset = partial.length()
                         publish(key, StoreDownloadProgress(offset, total))
                         try {
@@ -85,23 +88,31 @@ class KtorDownloader internal constructor(
                             }.execute { response ->
                                 val code = response.status.value
                                 if (code == 416) {
-                                    partial.delete(); metadata.delete()
-                                    throw IOException("The remote file changed")
+                                    if (offset == 0L || (partial.exists() && !partial.delete())) return@execute DownloadResult.Failed(failureMessage())
+                                    metadata.delete()
+                                    throw RestartTransfer()
                                 }
                                 if (code == 408 || code == 429 || code >= 500) throw IOException("Server temporarily unavailable")
                                 val append = StoreDownloadRange.appendOffset(code, response.headers["Content-Range"], offset)
-                                    ?: return@execute DownloadResult.Failed(failureMessage())
+                                if (append == null || (append > 0 && !StoreDownloadRange.validatorMatches(validator, response.headers["ETag"], response.headers["Last-Modified"]))) {
+                                    if (offset > 0 && code == 206 && (!partial.exists() || partial.delete())) {
+                                        metadata.delete()
+                                        throw RestartTransfer()
+                                    }
+                                    return@execute DownloadResult.Failed(failureMessage())
+                                }
                                 offset = append
+                                val expectedBytes = if (code == 206) StoreDownloadRange.expectedBytes(response.headers["Content-Range"]) else null
                                 total = response.headers["Content-Range"]?.substringAfterLast('/')?.toLongOrNull()
                                     ?: response.headers["Content-Length"]?.toLongOrNull()?.let { offset + it }
                                 val etag = response.headers["ETag"]?.takeUnless { it.startsWith("W/") }
-                                metadata.writeText(JSONObject().put("validator", etag ?: response.headers["Last-Modified"].orEmpty()).toString())
+                                val nextValidator = if (offset > 0) validator else etag ?: response.headers["Last-Modified"].orEmpty()
                                 var bytes = offset
                                 var sampledBytes = bytes
                                 var sampledAt = (System.nanoTime() / 1_000_000)
                                 val channel = response.bodyAsChannel()
                                 try {
-                                    FileOutputStream(partial, offset > 0).use { out ->
+                                    openDownloadOutput(partial, metadata, offset > 0, nextValidator).use { out ->
                                         val buffer = ByteArray(64 * 1024)
                                         while (true) {
                                             currentCoroutineContext().ensureActive()
@@ -109,6 +120,9 @@ class KtorDownloader internal constructor(
                                             val read = withTimeout(30_000) { channel.readAvailable(buffer, 0, buffer.size) }
                                             if (read < 0) break
                                             if (read == 0) continue
+                                            if (expectedBytes != null && read.toLong() > expectedBytes - (bytes - offset)) {
+                                                throw OverlongTransfer(offset > 0)
+                                            }
                                             out.write(buffer, 0, read)
                                             bytes += read
                                             val now = (System.nanoTime() / 1_000_000)
@@ -119,6 +133,7 @@ class KtorDownloader internal constructor(
                                         }
                                     }
                                 } finally { channel.cancel(null) }
+                                if (expectedBytes != null && bytes - offset < expectedBytes) throw IOException("Download interrupted")
                                 if (total != null && bytes != total) throw IOException("Download interrupted")
                                 if (bytes == 0L) return@execute DownloadResult.Failed(failureMessage())
                                 if (!partial.renameTo(destination)) throw IOException("Could not save the APK")
@@ -130,6 +145,16 @@ class KtorDownloader internal constructor(
                             return@withContext result
                         } catch (_: PauseTransfer) {
                             // Close the network request while paused; next request resumes from disk.
+                        } catch (_: RestartTransfer) {
+                            retry = 0
+                        } catch (e: OverlongTransfer) {
+                            val discarded = !partial.exists() || partial.delete()
+                            metadata.delete()
+                            if (!discarded || !e.canRestart) {
+                                publish(key, StoreDownloadProgress(status = StoreDownloadStatus.Failed))
+                                return@withContext DownloadResult.Failed(failureMessage())
+                            }
+                            retry = 0
                         } catch (e: TimeoutCancellationException) {
                             currentCoroutineContext().ensureActive()
                             publish(key, StoreDownloadProgress(partial.length(), total, status = StoreDownloadStatus.WaitingForNetwork))
@@ -209,4 +234,6 @@ class KtorDownloader internal constructor(
         MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
 
     private class PauseTransfer : IOException()
+    private class RestartTransfer : IOException()
+    private class OverlongTransfer(val canRestart: Boolean) : IOException()
 }
