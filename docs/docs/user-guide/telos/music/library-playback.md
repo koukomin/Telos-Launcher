@@ -77,6 +77,14 @@ or cancel another service’s media notification.
 | Edit | Opens the [tag editor](./tags-lyrics-scrobbling#tag-editor) for the current song |
 | Close | Returns to the library |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e16eee0497ef69dc9de60c04e5f327317d273d5f2a79144e45d90b0c73006440 -->
+
+The **Up next** list follows the player’s actual shuffle order. Repeat all wraps around once in the list; repeat one keeps repeating the current track.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### Sleep timer
 
 Tap **Sleep** and choose "Stop in 15, 30, 45, 60 or 90 minutes", or **Turn timer off**. When the time is up, playback

@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
@@ -213,12 +214,15 @@ class MusicViewModel : ViewModel() {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = refresh()
                 override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = refresh()
                 override fun onPlaybackStateChanged(playbackState: Int) = refresh()
+                override fun onTimelineChanged(timeline: Timeline, reason: Int) = refresh()
                 override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
                     _shuffle.value = shuffleModeEnabled
+                    refresh()
                 }
 
                 override fun onRepeatModeChanged(repeatMode: Int) {
                     _repeatMode.value = repeatMode
+                    refresh()
                 }
             })
             _isPlaying.value = c.isPlaying
@@ -268,7 +272,11 @@ class MusicViewModel : ViewModel() {
             durationMs = c.duration.takeIf { it > 0 } ?: 0L,
         )
         _nowPlaying.value = playing
-        _upNext.value = (c.currentMediaItemIndex + 1 until c.mediaItemCount).take(100).map { i ->
+        val timeline = c.currentTimeline
+        val repeat = if (c.repeatMode == Player.REPEAT_MODE_ALL) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
+        _upNext.value = MusicQueueOrder.after(c.currentMediaItemIndex, timeline.windowCount) { index ->
+            timeline.getNextWindowIndex(index, repeat, c.shuffleModeEnabled)
+        }.map { i ->
             val m = c.getMediaItemAt(i)
             QueueItem(i, m.mediaId, m.mediaMetadata.title?.toString().orEmpty(), m.mediaMetadata.artist?.toString().orEmpty())
         }

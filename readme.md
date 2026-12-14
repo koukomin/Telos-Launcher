@@ -1513,7 +1513,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 ### Telos Music
 
-The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:041492946e401cc6c4bd28af392a96f1884e4001676c77e29819efd27b9cb76f -->
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
