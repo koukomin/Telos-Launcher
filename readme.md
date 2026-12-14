@@ -1594,7 +1594,13 @@ Internet radio with your own station collection. Behavior and logic follow [Tran
 
 <!-- coderabbit-ai-generated-section:v1:2c45553c193428c5b516941badda70dfbe501caff12a33a31a51747f9da1d7d0 -->
 
-An app installer and updater that works like [Obtainium](https://github.com/ImranR98/Obtainium) (the behavior is re-implemented, no code was copied). There is no central Telos catalog and no account. It also manages the Telos apps. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd1231d6fa2ab29283231c96df5f64bc995ce74f32fe55e4aad3df2396f52902 -->
+
+An app installer and updater that works like [Obtainium](https://github.com/ImranR98/Obtainium) (the behavior is re-implemented, no code was copied). There is no central Telos catalog and no account. It also manages the Telos apps. Parallel entries download independently, and older partial APK downloads can resume. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 In **Recommended → Emulators**, add supported projects such as RetroArch, PPSSPP, Lemuroid or DOSBox to your tracked apps. The Store links to the upstream release source; the selection does not bundle emulators or games.
 

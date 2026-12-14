@@ -186,7 +186,13 @@ but Telos cannot judge whether the source itself is trustworthy.
 - The Store contacts only the sources you track, and GitHub with your token if you added one.
 - No analytics, no account, no list of your apps leaves the phone. **Add installed apps** looks up package names at
   F-Droid and IzzyOnDroid.
-- APKs are downloaded to the app's cache (`store_downloads`) and installed from there.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d7655fdf2f78acf9d086f643adb5debdb83f909740913b5b7aee5d2e32834f2 -->
+
+- APKs are downloaded to private app storage and installed from there. Parallel downloads for separate entries remain independent even when their URL is the same.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Limitations
 

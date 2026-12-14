@@ -11,9 +11,11 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Test
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
 
 class KtorDownloaderTest {
@@ -103,6 +105,76 @@ class KtorDownloaderTest {
             assertEquals(f.size, result.file.length())
             assertTrue("Expected a Range request; requests=${f.requests}", f.requests.any { it > 0 })
             assertTrue("Unexpected bytes in resumed APK", result.file.readBytes().all { it == 42.toByte() })
+        }
+    }
+
+    @Test fun simultaneousItemsWithTheSameUrlKeepIndependentFiles() = runBlocking {
+        Fixture(512L * 1024, slow = true).use { f ->
+            val url = "https://example.test/shared.apk"
+            val first = async { f.downloader.download(url, "same.apk", "item-a") }
+            withTimeout(10_000) { f.downloader.progress.first { (it["item-a"]?.bytes ?: 0) > 0 } }
+            val second = async { f.downloader.download(url, "same.apk", "item-b") }
+            val results = withTimeout(15_000) { awaitAll(first, second) }.map { it as DownloadResult.Success }
+            assertNotEquals(results[0].file, results[1].file)
+            assertEquals(listOf(0L, 0L), f.requests.take(2))
+            results.forEach { result ->
+                assertEquals(f.size, result.file.length())
+                assertTrue(result.file.readBytes().all { it == 42.toByte() })
+            }
+        }
+    }
+
+    @Test fun repeatedTransfersDoNotReplaceAnApkStillInUse() = runBlocking {
+        Fixture(128L * 1024).use { f ->
+            val url = "https://example.test/shared.apk"
+            val first = f.downloader.download(url, "same.apk", "same-item") as DownloadResult.Success
+            val second = f.downloader.download(url, "same.apk", "same-item") as DownloadResult.Success
+            assertNotEquals(first.file, second.file)
+            assertEquals(f.size, first.file.length())
+            assertEquals(f.size, second.file.length())
+        }
+    }
+
+    @Test fun legacyPartialResumesAfterAnInterruptedMetadataMigration() = runBlocking {
+        Fixture(256L * 1024).use { f ->
+            val url = "https://example.test/legacy.apk"
+            val key = "item"
+            fun hash(value: String) = MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
+            val urlHash = hash(url)
+            val prefix = ByteArray(32 * 1024) { 42 }
+            File(f.dir, "$urlHash.part").writeBytes(prefix)
+            val legacyMetadata = JSONObject().put("validator", "\"test-v1\"").toString()
+            File(f.dir, "$urlHash.json").writeText(legacyMetadata)
+            // A previous migration may have copied metadata before the process stopped.
+            File(f.dir, "$urlHash-${hash(key)}.json").writeText(legacyMetadata)
+            val result = f.downloader.download(url, "legacy.apk", key) as DownloadResult.Success
+            assertEquals(prefix.size.toLong(), f.requests.first())
+            assertEquals(f.size, result.file.length())
+            assertTrue(result.file.readBytes().all { it == 42.toByte() })
+            assertFalse(File(f.dir, "$urlHash.part").exists())
+        }
+    }
+
+    @Test fun readdedEntryCanResumeAnInactivePartialFromTheSameUrl() = runBlocking {
+        Fixture(1024L * 1024, slow = true).use { f ->
+            val url = "https://example.test/shared.apk"
+            val original = async { f.downloader.download(url, "same.apk", "old-item") }
+            withTimeout(10_000) { f.downloader.progress.first { (it["old-item"]?.bytes ?: 0) > 0 } }
+            original.cancelAndJoin()
+            val requestsBeforeRetry = f.requests.size
+            val result = withTimeout(15_000) { f.downloader.download(url, "same.apk", "new-item") } as DownloadResult.Success
+            assertTrue(f.requests.drop(requestsBeforeRetry).first() > 0L)
+            assertEquals(f.size, result.file.length())
+            assertTrue(result.file.readBytes().all { it == 42.toByte() })
+            assertTrue(f.dir.listFiles().orEmpty().any { it.name.endsWith(".part") })
+        }
+    }
+
+    @Test fun longUnicodeSuggestionsStillProduceAUsableApkFile() = runBlocking {
+        Fixture(1024).use { f ->
+            val result = f.downloader.download("https://example.test/app.apk", "α".repeat(400) + ".apk", "item") as DownloadResult.Success
+            assertTrue(result.file.name.endsWith(".apk"))
+            assertEquals(f.size, result.file.length())
         }
     }
 }
