@@ -941,7 +941,13 @@ Protected screens stay locked if PIN verification fails. <!-- coderabbit-ai-gene
 
 <!-- coderabbit-ai-generated-section:v1:8119946d0a361901253b9e1a87e7da55863d06e59d074252cae9162d60c5d99d -->
 
-Intruder photo saves clean up incomplete files when possible, and a rejected folder grant leaves the existing location selected. Folder changes retain the old permission until the new selection is saved.
+Intruder photo saves clean up incomplete files when possible, and a rejected folder grant leaves the existing location selected. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f4dab1cb37949bc88c15ed498b2bf0cff08e53d4b36cbcce88f3106a1c195c66 -->
+
+Folder changes retain the old permission until the new selection is saved. Deleting all intruder photos requires the displayed list to remain current.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

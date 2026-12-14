@@ -1,6 +1,7 @@
 package de.mm20.launcher2.applock
 
 import android.content.Context
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -47,16 +48,22 @@ internal class IntruderPhotoStorage(
     }
 
     suspend fun delete(photo: IntruderPhoto) = withContext(Dispatchers.IO) {
-        if (customTreeUri() != null) {
-            try {
+        when (photo.uri.scheme) {
+            ContentResolver.SCHEME_CONTENT -> try {
                 DocumentsContract.deleteDocument(context.contentResolver, photo.uri)
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to delete intruder photo", e)
             }
-        } else {
-            photo.uri.path?.let { File(it).delete() }
+            ContentResolver.SCHEME_FILE -> deleteInternalIntruderPhoto(internalDir(), photo.uri.path)
         }
         Unit
+    }
+
+    /** Refuse a confirmation for a different or changed list, while blocking folder changes. */
+    suspend fun deleteAllIfUnchanged(expected: List<IntruderPhoto>): Boolean = withContext(Dispatchers.IO) {
+        folderChangeMutex.withLock {
+            deleteIntruderPhotosIfUnchanged(expected, { list() }, { it.uri }) { delete(it) }
+        }
     }
 
     /** Human-readable current storage location, for display in settings. */

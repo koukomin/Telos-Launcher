@@ -199,7 +199,13 @@ old ones.
 
 If the chosen folder cannot grant persistent access, Telos keeps the current folder and shows an error. The previous folder permission is released only after the new selection is saved.
 
-<!-- /coderabbit-ai-generated:v1 --> Failed photo writes are not treated as saved and Telos attempts to remove incomplete files.
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:976343a5b82e35874ac8accbab4e6d79a97add10d1484b71823c9a330e55356e -->
+
+Failed photo writes are not treated as saved and Telos attempts to remove incomplete files. Before deleting all photos, Telos checks that the displayed list is still current; if it has changed, refresh and confirm again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

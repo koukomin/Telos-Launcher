@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +44,7 @@ import de.mm20.launcher2.applock.IntruderPhoto
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.flow.collect
 import java.text.DateFormat
 import java.util.Date
 
@@ -53,26 +55,33 @@ data object IntruderPhotosRoute : NavKey
  * [de.mm20.launcher2.applock.IntruderPhotoManager]) - view, delete individually, or clear all. */
 @Composable
 fun IntruderPhotosScreen() {
+    val context = LocalContext.current
     val viewModel: IntruderPhotosScreenVM = viewModel()
     val photos by viewModel.photos.collectAsStateWithLifecycle()
 
     var viewing by remember { mutableStateOf<IntruderPhoto?>(null) }
-    var confirmDeleteAll by remember { mutableStateOf(false) }
+    var pendingDeleteAll by remember { mutableStateOf<List<IntruderPhoto>?>(null) }
 
-    if (confirmDeleteAll) {
+    androidx.compose.runtime.LaunchedEffect(viewModel) {
+        viewModel.deletionErrors.collect {
+            android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    pendingDeleteAll?.let { expected ->
         AlertDialog(
-            onDismissRequest = { confirmDeleteAll = false },
+            onDismissRequest = { pendingDeleteAll = null },
             text = { Text(stringResource(I18nR.string.confirmation_delete_all_intruder_photos)) },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.deleteAll()
-                    confirmDeleteAll = false
+                    viewModel.deleteAll(expected)
+                    pendingDeleteAll = null
                 }) {
                     Text(stringResource(android.R.string.ok))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDeleteAll = false }) {
+                TextButton(onClick = { pendingDeleteAll = null }) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },
@@ -94,7 +103,7 @@ fun IntruderPhotosScreen() {
         title = stringResource(I18nR.string.preference_intruder_photos_gallery),
         topBarActions = {
             if (photos.isNotEmpty()) {
-                IconButton(onClick = { confirmDeleteAll = true }) {
+                IconButton(onClick = { pendingDeleteAll = photos.toList() }) {
                     Icon(
                         painter = painterResource(BaseR.drawable.delete_24px),
                         contentDescription = stringResource(I18nR.string.intruder_photos_delete_all),

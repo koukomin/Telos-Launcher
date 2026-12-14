@@ -60,6 +60,9 @@ class IntruderPhotoManager(
         storage.list().forEach { storage.delete(it) }
     }
 
+    suspend fun deleteAllIfUnchanged(expected: List<IntruderPhoto>): Boolean =
+        storage.deleteAllIfUnchanged(expected)
+
     /** Deletes any photo older than the configured retention period. */
     suspend fun deleteExpired() {
         // a restored or hand edited value of 0 or less must not mean "delete everything now"

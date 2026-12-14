@@ -1,5 +1,5 @@
-- Preserve intruder photo folder access if saving a change fails.
+- Confirm the displayed intruder photos before deleting all.
+- Preserve folder access if saving a location fails.
 - Protect intruder photo saves and folder selection.
 - Prevent outdated authentication from changing protection settings.
-- Require system authentication to disable Launcher Lock.
 - Fix call-history deletion and grouped calls.
