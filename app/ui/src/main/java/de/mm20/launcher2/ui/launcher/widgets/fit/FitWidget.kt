@@ -51,14 +51,14 @@ import android.hardware.SensorManager
 @Composable
 fun FitWidget(widget: FitWidget) {
     val context = LocalContext.current
-    var tick by remember { mutableIntStateOf(0) }
     val today by remember(context) { FitDiary.dayChanges(context.applicationContext) }
         .collectAsState(initial = FitDiary.today())
     val meals by remember(context) { FitDiary.mealChanges(context.applicationContext) }
         .collectAsState(initial = remember(context) { FitDiary.loadMeals(context) })
     val foods = meals.filter { it.day == today && !it.isSupplement }
     val kcal = foods.sumOf { it.calories }
-    val goals = remember(tick) { FitDiary.loadGoals(context) }
+    val goals by remember(context) { FitDiary.widgetGoalChanges(context.applicationContext) }
+        .collectAsState(initial = remember(context) { FitDiary.loadGoals(context) })
     val water by remember(context) { FitDiary.waterChanges(context.applicationContext) }
         .collectAsState(initial = FitDiary.loadWater(context))
     val initialSteps = remember(context, today) { FitDiary.loadSteps(context, today) }
@@ -67,16 +67,17 @@ fun FitWidget(widget: FitWidget) {
         .collectAsState(initial = FitDailySteps(today, initialSteps))
     val steps = fitWidgetSteps(today, observedSteps, localSteps)
     val currentSteps by rememberUpdatedState(steps)
-    val week = remember(tick) {
+    val week = remember(meals) {
         meals.filter { !it.isSupplement }.groupBy { it.day }
             .mapValues { e -> e.value.sumOf { it.calories }.toFloat() }
             .toList().sortedBy { it.first }.takeLast(7)
     }
-    val weights = remember(tick) { FitDiary.loadWeightLog(context) }
-    val intake = remember(tick) {
+    val weights by remember(context) { FitDiary.weightChanges(context.applicationContext) }
+        .collectAsState(initial = remember(context) { FitDiary.loadWeightLog(context) })
+    val intake = remember(meals) {
         meals.filter { !it.isSupplement }.groupBy { it.day }.mapValues { e -> e.value.sumOf { it.calories } }
     }
-    val tdee = remember(tick) { FitDiary.adaptiveExpenditure(intake, weights) }
+    val tdee = remember(intake, weights) { FitDiary.adaptiveExpenditure(intake, weights) }
 
     DisposableEffect(context, today) {
         val sm = runCatching { context.getSystemService(SensorManager::class.java) }.getOrNull()
@@ -133,12 +134,10 @@ fun FitWidget(widget: FitWidget) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = {
                 FitDiary.adjustWater(context, 250)
-                tick++
             }) { Text(stringResource(I18nR.string.fit_widget_water)) }
             FilledTonalButton(onClick = {
                 val snack = LoggedMeal(name = context.getString(I18nR.string.fit_quick_snack), calories = 100, protein = 2f, carbs = 12f, fat = 4f, category = "snack")
                 FitDiary.updateMeals(context) { it + snack }
-                tick++
             }) { Text(stringResource(I18nR.string.fit_widget_food)) }
             TextButton(onClick = {
                 val intent = SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_FIT)

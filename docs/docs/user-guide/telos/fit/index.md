@@ -54,7 +54,13 @@ USDA food searches skip invalid nutrient values and use another valid value when
 
 <!-- coderabbit-ai-generated-section:v1:49a3166afc862307cdaed9007c92edff3cd8be4e4085dcf12fbc89c28bfd8571 -->
 
-Water and food logged in Fit and its widget update the same diary and daily totals.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd60b24ae673021455a9421978e7465890c77fcfde1ba07f4eb9a75102d3d7f2 -->
+
+Water and food logged in Fit and its widget update the same diary and daily totals. The widget refreshes its goals, food graph and expenditure estimate when the corresponding saved data changes.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Water and food views advance with the date; a selected past day remains open. Health Connect daily totals start at local midnight, including daylight-saving changes. <!-- coderabbit-ai-generated:v1 -->
 

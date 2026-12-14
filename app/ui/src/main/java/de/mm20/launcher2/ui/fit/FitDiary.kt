@@ -117,6 +117,27 @@ object FitDiary {
         awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate().mapLatest { withContext(Dispatchers.IO) { loadMeals(context) } }
 
+    private fun preferenceChanges(context: Context, keys: Set<String>): Flow<Unit> = callbackFlow {
+        val preferences = prefs(context)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key in keys) trySend(Unit)
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate()
+
+    /** The widget displays the calorie and water goals. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal fun widgetGoalChanges(context: Context): Flow<FitGoals> =
+        preferenceChanges(context, setOf("calorie_goal", "water_goal"))
+            .mapLatest { withContext(Dispatchers.IO) { loadGoals(context) } }.distinctUntilChanged()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal fun weightChanges(context: Context): Flow<List<Pair<String, Float>>> =
+        preferenceChanges(context, setOf("weights"))
+            .mapLatest { withContext(Dispatchers.IO) { loadWeightLog(context) } }.distinctUntilChanged()
+
     fun loadExercises(context: Context): List<LoggedExercise> {
         val array = runCatching { JSONArray(prefs(context).getString("exercises", "[]")) }.getOrDefault(JSONArray())
         return (0 until array.length()).mapNotNull { i ->
