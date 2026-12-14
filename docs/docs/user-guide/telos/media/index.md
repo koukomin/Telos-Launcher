@@ -82,7 +82,13 @@ The TV space plays live channels from the open [iptv-org](https://github.com/ipt
 
 - **Favorites first:** once you have favorites, the TV home shows them (a large **Continue watching** card, the favorites grid, then recently watched and your own channels). **Browse** has everything else (search, categories, countries, extra sources); the last view you used is remembered. Category names are shown in the app language.
 - **Keep playing in the background:** in the TV overflow menu, **Playback** has the switch (off by default). Turning the screen off keeps the live stream playing (the video track stays selected so HLS/DASH is not torn down). Leaving the app while the screen is on pauses the channel unless this switch is on; with it on, playback continues after leaving the app, with a notification (logo, name, "Live TV", play/pause, stop), lock-screen and Bluetooth controls, and the video switched off while the app is in the background with the screen still on to save data; it stops after 5 minutes without playback. Android 13 and newer asks for the notification permission. The switch is part of the TV backup.
-- **Reconnecting:** when the connection to a stream is lost, Telos Radio, web videos and TV keep trying until it is back (offline they just wait, online they retry after 1, 2, 4, 8 and then every 15 seconds), unless you press stop or pause. For TV, nothing is marked as broken and the offline static is not shown while the device is offline; the failover to other streams applies only while online.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99a1f8b693870488b821057db2aa615cba445b278b03b18ca755cb18b8d79730 -->
+
+- **Reconnecting:** Radio and web video wait while offline and retry with increasing delays when online. TV also waits while offline. Once online, it retries a previously playing stream up to three times before trying other streams. A stable recovery restores the retry budget. Pause and Stop cancel pending playback and retries. While offline, TV does not mark streams as broken or show the offline static.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Telos Media destinations
 

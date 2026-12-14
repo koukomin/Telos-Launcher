@@ -99,7 +99,13 @@ storage. Other actions: new note, share, save, dismiss with undo. See also the e
 
 The calendar widget uses the same calendars as search. Pinned events appear in it rather than in the
 favorites. Pick which calendars it shows in the widget settings. The reminders widget reads the Tasks app
-and shows "No reminders" when empty. Tasks setup is in
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:de3ba8720a8c1ba55bbd95a67019ea2e1c023540cda8a6336e1c4993077837ef -->
+
+and shows "No reminders" when empty. Tasks outside the requested date range are hidden. The Calendar widget’s all-day setting applies to tasks as well as events. Tasks setup is in
+
+<!-- /coderabbit-ai-generated:v1 -->
 [Plugins and integrations](./plugins-integrations#tasks).
 
 ### Media widget

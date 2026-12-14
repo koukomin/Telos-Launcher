@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.media.MediaRecorder
 import android.os.Build
+import android.os.SystemClock
 import de.mm20.launcher2.comms.recording.RecordingQuality
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +14,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
@@ -97,13 +97,14 @@ data class VoiceRecording(
 )
 
 enum class VoiceStatus { Idle, Recording, Paused }
+enum class VoiceRecordingError { Start, Save, PauseResume }
 
 data class VoiceRecorderState(
     val status: VoiceStatus = VoiceStatus.Idle,
     val elapsedMs: Long = 0,
     /** The last amplitudes, 0..32767, newest last, for the waveform */
     val amplitudes: List<Int> = emptyList(),
-    val error: Boolean = false,
+    val error: VoiceRecordingError? = null,
 )
 
 /**
@@ -116,7 +117,7 @@ object VoiceRecorderEngine {
     val state: StateFlow<VoiceRecorderState> = _state.asStateFlow()
 
     private var recorder: MediaRecorder? = null
-    private var file: File? = null
+    @Volatile private var file: File? = null
     private var segmentStart = 0L
     private var accumulated = 0L
     private var timer: Job? = null
@@ -134,7 +135,16 @@ object VoiceRecorderEngine {
         val format = settings.format
         val quality = settings.quality
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val out = File(directory(context), "Recording_$stamp.${format.extension}")
+        val out = try {
+            reserveVoiceRecording(directory(context), stamp, format.extension)
+        } catch (_: java.io.IOException) {
+            reportStartFailure()
+            return false
+        } catch (_: SecurityException) {
+            reportStartFailure()
+            return false
+        }
+        file = out
         // MIC is tried after the chosen source, so that a device that refuses one still records
         val sources = listOf(settings.mode.source, MediaRecorder.AudioSource.MIC, MediaRecorder.AudioSource.DEFAULT).distinct()
         var created: MediaRecorder? = null
@@ -167,13 +177,13 @@ object VoiceRecorderEngine {
         }
         if (created == null) {
             out.delete()
-            _state.value = VoiceRecorderState(error = true)
+            file = null
+            reportStartFailure()
             return false
         }
         recorder = created
-        file = out
         accumulated = 0
-        segmentStart = System.currentTimeMillis()
+        segmentStart = SystemClock.elapsedRealtime()
         _state.value = VoiceRecorderState(VoiceStatus.Recording)
         timer = scope.launch {
             while (isActive) {
@@ -184,33 +194,45 @@ object VoiceRecorderEngine {
         return true
     }
 
+    @Synchronized
     private fun tick() {
-        if (_state.value.status != VoiceStatus.Recording) return
+        val current = _state.value
+        if (current.status != VoiceStatus.Recording) return
         val amplitude = runCatching { recorder?.maxAmplitude ?: 0 }.getOrDefault(0)
-        // atomic: a stop() on another thread must not be overwritten with a stale "recording" state
-        _state.update { current ->
-            if (current.status != VoiceStatus.Recording) current
-            else current.copy(
-                elapsedMs = accumulated + (System.currentTimeMillis() - segmentStart),
-                amplitudes = (current.amplitudes + amplitude).takeLast(MAX_AMPLITUDES),
-            )
-        }
+        _state.value = current.copy(
+            elapsedMs = accumulated + (SystemClock.elapsedRealtime() - segmentStart),
+            amplitudes = (current.amplitudes + amplitude).takeLast(MAX_AMPLITUDES),
+        )
     }
 
     @Synchronized
     fun pause() {
-        if (_state.value.status != VoiceStatus.Recording) return
-        runCatching { recorder?.pause() }
-        accumulated += System.currentTimeMillis() - segmentStart
-        _state.value = _state.value.copy(status = VoiceStatus.Paused, elapsedMs = accumulated)
+        val current = _state.value
+        if (current.status != VoiceStatus.Recording) return
+        val active = recorder ?: return
+        try {
+            active.pause()
+        } catch (_: RuntimeException) {
+            _state.value = current.copy(error = VoiceRecordingError.PauseResume)
+            return
+        }
+        accumulated += SystemClock.elapsedRealtime() - segmentStart
+        _state.value = current.copy(status = VoiceStatus.Paused, elapsedMs = accumulated, error = null)
     }
 
     @Synchronized
     fun resume() {
-        if (_state.value.status != VoiceStatus.Paused) return
-        runCatching { recorder?.resume() }
-        segmentStart = System.currentTimeMillis()
-        _state.value = _state.value.copy(status = VoiceStatus.Recording)
+        val current = _state.value
+        if (current.status != VoiceStatus.Paused) return
+        val active = recorder ?: return
+        try {
+            active.resume()
+        } catch (_: RuntimeException) {
+            _state.value = current.copy(error = VoiceRecordingError.PauseResume)
+            return
+        }
+        segmentStart = SystemClock.elapsedRealtime()
+        _state.value = current.copy(status = VoiceStatus.Recording, error = null)
     }
 
     /** Stops and keeps the recording. Returns null if nothing usable was recorded. */
@@ -227,24 +249,27 @@ object VoiceRecorderEngine {
         if (_state.value.status == VoiceStatus.Idle) return null
         timer?.cancel()
         timer = null
-        val rec = recorder
-        val out = file
-        runCatching { rec?.stop() }
-        runCatching { rec?.reset() }
-        runCatching { rec?.release() }
+        val active = recorder
+        val stopped = active != null && runCatching { active.stop() }.isSuccess
+        runCatching { active?.release() }
+        val saved = finishVoiceRecording(file, keep, stopped)
         recorder = null
         file = null
-        _state.value = VoiceRecorderState()
-        if (out == null) return null
-        if (!keep || !out.exists() || out.length() <= 128L) {
-            out.delete()
-            return null
-        }
-        return out
+        _state.value = VoiceRecorderState(error = VoiceRecordingError.Save.takeIf { keep && saved == null })
+        return saved
     }
 
-    fun clearError() {
-        if (_state.value.error) _state.value = VoiceRecorderState()
+    @Synchronized
+    fun reportStartFailure() {
+        if (_state.value.status == VoiceStatus.Idle) {
+            _state.value = VoiceRecorderState(error = VoiceRecordingError.Start)
+        }
+    }
+
+    @Synchronized
+    fun clearError(error: VoiceRecordingError) {
+        val current = _state.value
+        if (current.error == error) _state.value = current.copy(error = null)
     }
 
     fun list(context: Context): List<VoiceRecording> {

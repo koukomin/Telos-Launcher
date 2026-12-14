@@ -32,16 +32,46 @@ class CreateBackupSheetVM : ViewModel(), KoinComponent {
         state.value = CreateBackupState.Ready
     }
 
+    // INVARIANT: File selection may outlive the screen. Only the original in-memory draft can write.
+    private data class BackupDraft(val groups: Set<BackupGroup>, val password: String?)
+    private var pendingDraft: BackupDraft? = null
+
     fun reset() {
+        if (state.value == CreateBackupState.BackingUp) return
+        pendingDraft = null
         state.value = CreateBackupState.Ready
         selectAll()
     }
 
-    fun createBackup(uri: Uri, password: String? = null) {
+    fun beginFileSelection(password: String): Boolean {
+        if (state.value != CreateBackupState.Ready || selected.value.isEmpty()) return false
+        pendingDraft = BackupDraft(selected.value, password.takeIf { it.isNotBlank() })
+        state.value = CreateBackupState.ChoosingFile
+        return true
+    }
+
+    fun cancelFileSelection() {
+        pendingDraft = null
+        if (state.value == CreateBackupState.ChoosingFile) state.value = CreateBackupState.Ready
+    }
+
+    fun failFileSelection() {
+        pendingDraft = null
+        state.value = CreateBackupState.Failed
+    }
+
+    fun createBackup(uri: Uri) {
+        if (state.value == CreateBackupState.BackingUp) return
+        val draft = pendingDraft
+        if (draft == null) {
+            failFileSelection()
+            return
+        }
+        pendingDraft = null
+        state.value = CreateBackupState.BackingUp
         viewModelScope.launch {
-            state.value = CreateBackupState.BackingUp
             try {
-                backupManager.backup(uri, selected.value, password)
+                backupManager.backup(uri, draft.groups, draft.password)
                 state.value = CreateBackupState.BackedUp
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -54,6 +84,7 @@ class CreateBackupSheetVM : ViewModel(), KoinComponent {
 
 enum class CreateBackupState {
     Ready,
+    ChoosingFile,
     BackingUp,
     BackedUp,
     Failed,

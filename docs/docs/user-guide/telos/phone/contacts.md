@@ -32,7 +32,29 @@ The account chip selects **All accounts** or individual account names/types, inc
 
 Long-press a contact or open its details to **Edit** in the installed Android contacts editor or **Delete** after explicit confirmation. Deleting an aggregate removes its linked raw contacts across accounts; read-only provider failures are reported. Duplicate-contact groups show each contact’s account memberships; nothing is automatically merged.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8303cf9a7558f0be6d02881bc1baa7a3d7e0f7ea7b0a735586a1a575469e785a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e3968478c65cf2a9219fd583f4499af08f90aaf08835d37a77097668cb2069fa -->
+
 Recent calls resolve current names/photos from the contact directory, rather than relying only on the call log’s cached photo.
+
+When editing labels in Telos Contacts, a membership change that conflicts with a concurrent update or a read-only record is rejected; refresh the list before retrying.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:68ebc2d30fdadc5404fe80e0469558449e3b48c5bff16bd9ea8977b50d5cc624 -->
+
+A move to an existing writable contacts account is supported for a single writable contact with standard fields. Photos, labels, linked records, provider-specific fields, and read-only data prevent the move so the original remains in place. Use the account provider’s contacts app for those contacts.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: info The list screen also has a starred filter
 The list screen can show a star filter and a strip of favorites at the top. In Phone these are hidden because
@@ -102,7 +124,15 @@ app has synced its entry into your contact.
 | Speed dial | Choose a slot from 1 to 9. Then long-press that digit on the keypad |
 | Ringtone | Opens Android's ringtone picker and stores it as the contact's ringtone in the Android contact |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dfa582ec0931f9bd6305bc4da925661c77966d1524c3c75001d64cfe10b2022f -->
+
+Choosing Silent in the Android ringtone picker silences that contact; choosing Default uses the device ringtone.
+
 ::: warning Notes, hidden numbers and defaults are not contact data
+
+<!-- /coderabbit-ai-generated:v1 -->
 Notes, per-number SIM, default numbers, hidden numbers, speed dials and block entries live in Telos settings, not
 in your Android contact. They are not synced to your Google account and are lost when you clear Telos data. Use
 the [encrypted backup](./privacy-screening#encrypted-backup) to keep them.
@@ -122,9 +152,15 @@ Under **Phone settings > Tools**.
 
 ### Duplicate contacts
 
-The finder groups contacts by shared number. For each group you can **Open** a contact, choose **Keep first,
-delete extras**, or use **Keep first in every group, delete extras** at the bottom. Both ask you to confirm and say
-how many contacts will be deleted.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ac7f9189e04671e8353a782840365285892f9dd1f4da443e9c3801976e05c0c -->
+
+The finder groups contacts by shared number. **Merge** links their Android contact records, preserving their fields and accounts. If the contacts have changed since the list was loaded, refresh and review them again.
+
+You can also **Open** a contact, choose **Keep first, delete extras**, or use **Keep first in every group, delete extras** at the bottom. Both delete actions ask you to confirm and say how many contacts will be deleted.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: danger Deleting is permanent
 Both buttons **delete the other Android contacts** with all their data. They are not merged field by field. Telos

@@ -1,6 +1,9 @@
 package de.mm20.launcher2.comms.graphics
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -8,6 +11,41 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HwuiOverrideTest {
+    @Test
+    fun navigationCancellationDoesNotDiscardAnInFlightVerifiedChange() = runBlocking {
+        withTimeout(5_000) {
+            val propertyWritten = CompletableDeferred<Unit>()
+            val verify = CompletableDeferred<Unit>()
+            var saved = false
+            val request = launch {
+                applyVerifiedHwuiChange(
+                    apply = {
+                        propertyWritten.complete(Unit)
+                        verify.await()
+                        HwuiRenderer.Result.Applied
+                    },
+                    save = { saved = true },
+                )
+            }
+            try {
+                propertyWritten.await()
+                request.cancel()
+            } finally {
+                verify.complete(Unit)
+            }
+            request.join()
+            assertTrue(saved)
+        }
+    }
+
+    @Test
+    fun anUnverifiedChangeIsNeverSaved() = runBlocking {
+        assertEquals(
+            HwuiRenderer.Result.Unverified,
+            applyVerifiedHwuiChange({ HwuiRenderer.Result.Unverified }, { error("save after failed read") }),
+        )
+    }
+
     @Test
     fun platformVulkanDefaultIsPositiveEvidenceEvenIfAndroidFeatureListIsIncomplete() {
         assertTrue(HwuiOverride.supportsVulkan(false, "true\n"))

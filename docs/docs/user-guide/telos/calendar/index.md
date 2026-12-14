@@ -34,7 +34,13 @@ The first time it asks for the **calendar** permission (read and write).
 | Menu > **Import** and **Export** | Read an `.ics` file into a calendar, or write the visible calendars to one |
 
 Repeats are every day, week, month or year. Editing or deleting a repeating event changes the whole series. A reminder is a
-notification of the calendar storage (minutes before the start).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:da42731d0664061a64b695abcf357737f5d33a6bc2a49d19b7b3787fa25e32f2 -->
+
+notification of the calendar storage (minutes before the start). Calendar keeps the original time zone of timed recurring events when editing, importing or exporting them, so they follow that zone’s daylight-saving rules.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Local and remote calendars
 

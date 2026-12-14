@@ -14,6 +14,11 @@ internal data class LabelAccount(val name: String?, val type: String?, val dataS
 
 internal data class ContactLabel(val id: Long, val account: LabelAccount, val editable: Boolean)
 
+internal data class LabelMembership(val id: Long, val rawId: Long, val readOnly: Boolean)
+
+internal fun canRemoveMemberships(memberships: List<LabelMembership>, writableRawIds: Set<Long>): Boolean =
+    memberships.size <= 50 && memberships.all { !it.readOnly && it.rawId in writableRawIds }
+
 private const val WRITABLE_LABEL =
     "${Groups.DELETED}=0 AND (${Groups.GROUP_IS_READ_ONLY}=0 OR ${Groups.GROUP_IS_READ_ONLY} IS NULL) AND " +
         "(${Groups.AUTO_ADD}=0 OR ${Groups.AUTO_ADD} IS NULL) AND (${Groups.FAVORITES}=0 OR ${Groups.FAVORITES} IS NULL)"
@@ -87,33 +92,34 @@ internal class ContactLabels(private val resolver: ContentResolver) {
         )
         val membershipArgs = arrayOf(GroupMembership.CONTENT_ITEM_TYPE, label.id.toString(), contactId.toString())
         val membershipWhere = "$MEMBERSHIP AND ${Data.CONTACT_ID}=?"
-        val existing = mutableListOf<Pair<Long, Long>>()
-        resolver.query(Data.CONTENT_URI, arrayOf(Data._ID, Data.RAW_CONTACT_ID), membershipWhere, membershipArgs, null)
-            ?.use { while (it.moveToNext()) existing += it.getLong(0) to it.getLong(1) }
+        val existing = mutableListOf<LabelMembership>()
+        resolver.query(Data.CONTENT_URI, arrayOf(Data._ID, Data.RAW_CONTACT_ID, Data.IS_READ_ONLY), membershipWhere, membershipArgs, null)
+            ?.use { while (it.moveToNext()) existing += LabelMembership(it.getLong(0), it.getLong(1), it.getInt(2) != 0) }
             ?: return false
+        // A concurrent membership change must not result in a partial removal or false success.
+        ops += ContentProviderOperation.newAssertQuery(Data.CONTENT_URI).withSelection(membershipWhere, membershipArgs)
+            .withExpectedCount(existing.size).build()
         if (add) {
-            if (existing.isNotEmpty()) return true
-            val rawId = rawIds.first()
-            ops += ContentProviderOperation.newAssertQuery(RawContacts.CONTENT_URI)
-                .withSelection("${RawContacts._ID}=? AND $rawSelection", arrayOf(rawId.toString(), *rawArgs))
-                .withExpectedCount(1).build()
-            ops += ContentProviderOperation.newAssertQuery(Data.CONTENT_URI).withSelection(membershipWhere, membershipArgs)
-                .withExpectedCount(0).build()
-            ops += ContentProviderOperation.newInsert(Data.CONTENT_URI)
-                .withValue(Data.RAW_CONTACT_ID, rawId)
-                .withValue(Data.MIMETYPE, GroupMembership.CONTENT_ITEM_TYPE)
-                .withValue(GroupMembership.GROUP_ROW_ID, label.id)
-                .build()
+            if (existing.isEmpty()) {
+                val rawId = rawIds.first()
+                ops += ContentProviderOperation.newAssertQuery(RawContacts.CONTENT_URI)
+                    .withSelection("${RawContacts._ID}=? AND $rawSelection", arrayOf(rawId.toString(), *rawArgs))
+                    .withExpectedCount(1).build()
+                ops += ContentProviderOperation.newInsert(Data.CONTENT_URI)
+                    .withValue(Data.RAW_CONTACT_ID, rawId)
+                    .withValue(Data.MIMETYPE, GroupMembership.CONTENT_ITEM_TYPE)
+                    .withValue(GroupMembership.GROUP_ROW_ID, label.id)
+                    .build()
+            }
         } else {
             // Refuse to remove only half of a linked contact's membership if any row is read-only.
-            if (existing.any { it.second !in rawIds } || existing.size > 50) return false
-            if (existing.isEmpty()) return true
+            if (!canRemoveMemberships(existing, rawIds)) return false
             for ((rowId, rawId) in existing) {
                 ops += ContentProviderOperation.newAssertQuery(RawContacts.CONTENT_URI)
                     .withSelection("${RawContacts._ID}=? AND $rawSelection", arrayOf(rawId.toString(), *rawArgs))
                     .withExpectedCount(1).build()
                 ops += ContentProviderOperation.newDelete(Data.CONTENT_URI)
-                    .withSelection("${Data._ID}=? AND ${Data.RAW_CONTACT_ID}=? AND $membershipWhere",
+                    .withSelection("${Data._ID}=? AND ${Data.RAW_CONTACT_ID}=? AND $membershipWhere AND (${Data.IS_READ_ONLY}=0 OR ${Data.IS_READ_ONLY} IS NULL)",
                         arrayOf(rowId.toString(), rawId.toString(), *membershipArgs))
                     .withExpectedCount(1).build()
             }

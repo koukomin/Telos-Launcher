@@ -30,7 +30,15 @@ The panorama option assembles 2–8 manually aligned left-to-right captures with
 
 Discreet preview blacks out the viewfinder while retaining explicit capture controls. Android's privacy indicators remain visible. Camera use stops with the screen's lifecycle; Telos does not silently record in the background.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4f1ea4d768c79867062b7d19c5adb74107e60ecce365741cf16e26f940d4353e -->
+
+Camera releases its preview and stops recording or sharing as soon as its screen leaves the foreground. Return to Camera to reconnect the preview. If the shutter cannot start, the app shows an error so you can try again.
+
 Start IP webcam explicitly in settings to obtain a token-bearing local-network URL. Anyone on that local network with the URL can view its MJPEG feed. Stop it with the matching control. Sharing also stops when Camera leaves the foreground. This is a bounded-resolution LAN feed, not an Internet relay or USB gadget implementation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Optional geotagging adds an available recent location fix to JPEG EXIF only (up to 10 minutes old, accuracy within 500 m). It requests location permission when selected. PNG/WebP and EXIF stripping remove location metadata.
 

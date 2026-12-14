@@ -28,6 +28,14 @@ Use the Android folder picker for a local or supported document provider folder.
 
 Enter and confirm a passphrase to enable AES-256-GCM authentication and encryption. Keep the passphrase separately. Without one, the archive carries SHA-256 integrity checks and its contents are readable. Account passwords, device-bound keys and connection credentials are excluded in both modes. Notes, app lists and URLs can still contain private information.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3b25f652bd1174c763aece5f59589367168eab6409dd254505e99a10c164f9da -->
+
+If Android recreates the screen while you choose a destination folder, the selections are kept. For a protected snapshot, enter the passphrase again before confirming. For a regular launcher backup, restart the export if Android killed Telos while the file picker was open.
+
 Restore validates the archive header, authentication tags when encrypted, all entry hashes and the selected component data before it updates live state. Room uses a transaction and requires the same database schema. DataStore and Notes replace validated data through their local atomic write mechanisms. If an adapter fails during restore, Telos attempts to roll back the components already touched. The operations span separate stores, so a process kill at that point can interrupt the restore.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 For recurring backups, use **Schedule automatic backups**, choose a folder through Android or a saved Telos Files connection and set the interval and the number of copies to keep. WorkManager waits for a sufficient battery level and for a network connection when the destination is remote. Telos retains the most recent snapshots created by that schedule in the folder. If you enter an encryption passphrase, Telos wraps it with the Android Keystore so the scheduled job can run unattended.

@@ -8,7 +8,6 @@ import de.mm20.launcher2.preferences.ui.WallpaperSettings
 import android.app.WallpaperManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import android.os.Bundle
@@ -136,8 +135,6 @@ abstract class SharedLauncherActivity(
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        viewModel.setSystemInDarkMode(resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
-
         val bottomSheetManager = LauncherBottomSheetManager(this)
 
         setContent {
@@ -161,35 +158,37 @@ abstract class SharedLauncherActivity(
                 }
                 return@setContent
             }
-            val snackbarHostState = remember { SnackbarHostState() }
-            val wallpaperColors by wallpaperColorsAsState()
-            val dimBackground by viewModel.dimBackground.collectAsState()
-            val readabilitySettings = org.koin.compose.koinInject<WallpaperSettings>()
-            val textMode by remember { readabilitySettings.textColors }.collectAsState(de.mm20.launcher2.preferences.SystemBarColors.Auto)
-            val blurForReadability by viewModel.wallpaperBlur.collectAsState()
-            val samples by wallpaperSamplesAsState(
-                wallpaperColors, !dimBackground && blurForReadability == false
-            )
-            val globalContrast = remember(samples, windowSize, textMode) {
-                val forced = when (textMode) {
-                    SystemBarColors.Dark -> true
-                    SystemBarColors.Light -> false
-                    else -> null
+            LauncherTheme(wallpaperGlass = safeMode != true) {
+                val snackbarHostState = remember { SnackbarHostState() }
+                val wallpaperColors by wallpaperColorsAsState()
+                val dimWallpaper by viewModel.dimWallpaper.collectAsState()
+                // INVARIANT: Dimming and its contrast checks follow the same live theme as the UI.
+                val dimBackground = dimWallpaper && LocalDarkTheme.current
+                val readabilitySettings = org.koin.compose.koinInject<WallpaperSettings>()
+                val textMode by remember { readabilitySettings.textColors }.collectAsState(de.mm20.launcher2.preferences.SystemBarColors.Auto)
+                val blurForReadability by viewModel.wallpaperBlur.collectAsState()
+                val samples by wallpaperSamplesAsState(
+                    wallpaperColors, !dimBackground && blurForReadability == false
+                )
+                val globalContrast = remember(samples, windowSize, textMode) {
+                    val forced = when (textMode) {
+                        SystemBarColors.Dark -> true
+                        SystemBarColors.Light -> false
+                        else -> null
+                    }
+                    samples?.choice(windowSize.width, windowSize.height, forced)
+                        ?: chooseContrast(forcedDark = forced)
                 }
-                samples?.choice(windowSize.width, windowSize.height, forced)
-                    ?: chooseContrast(forcedDark = forced)
-            }
-            CompositionLocalProvider(
-                LocalEnterHomeTransitionManager provides enterHomeTransitionManager,
-                LocalWindowSize provides windowSize,
-                LocalSnackbarHostState provides snackbarHostState,
-                LocalWallpaperColors provides wallpaperColors,
-                LocalPreferDarkContentOverWallpaper provides globalContrast.darkText,
-                LocalWallpaperSamples provides samples,
-                LocalWallpaperTextMode provides textMode,
-                LocalBottomSheetManager provides bottomSheetManager,
-            ) {
-                LauncherTheme(wallpaperGlass = safeMode != true) {
+                CompositionLocalProvider(
+                    LocalEnterHomeTransitionManager provides enterHomeTransitionManager,
+                    LocalWindowSize provides windowSize,
+                    LocalSnackbarHostState provides snackbarHostState,
+                    LocalWallpaperColors provides wallpaperColors,
+                    LocalPreferDarkContentOverWallpaper provides globalContrast.darkText,
+                    LocalWallpaperSamples provides samples,
+                    LocalWallpaperTextMode provides textMode,
+                    LocalBottomSheetManager provides bottomSheetManager,
+                ) {
                     ProvideCompositionLocals {
                         val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
                         LaunchedEffect(lifecycle) {
@@ -250,28 +249,11 @@ abstract class SharedLauncherActivity(
                             }
                         }
 
-                        val darkTheme = LocalDarkTheme.current
                         val darkSearchBar = LocalPreferDarkContentOverWallpaper.current
                                 && searchBarColor == SearchBarColors.Auto || searchBarColor == SearchBarColors.Dark
                         val darkSearchBarDrawer = searchBarColorDrawer?.let {
                             LocalPreferDarkContentOverWallpaper.current && it == SearchBarColors.Auto || it == SearchBarColors.Dark
                         }
-
-                        /*LaunchedEffect(dimBackground && darkTheme) {
-                            if (dimBackground && darkTheme) {
-                                val windowAttributes = window.attributes
-                                windowAttributes.flags =
-                                    windowAttributes.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
-                                window.attributes = windowAttributes
-                                window.setDimAmount(0.3f)
-                            } else {
-                                val windowAttributes = window.attributes
-                                windowAttributes.flags =
-                                    windowAttributes.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND.inv()
-                                window.attributes = windowAttributes
-                                window.setDimAmount(0f)
-                            }
-                        }*/
 
                         val enterTransitionProgress = remember { mutableStateOf(100f) }
                         var enterTransition by remember {
@@ -302,7 +284,7 @@ abstract class SharedLauncherActivity(
                         OverlayHost(
                             modifier = Modifier
                                 .background(
-                                    if (dimBackground && darkTheme) Color(0f, 0f, 0f, 0.3f)
+                                    if (dimBackground) Color(0f, 0f, 0f, 0.3f)
                                     else Color.Transparent
                                 )
                                 .fillMaxSize(),

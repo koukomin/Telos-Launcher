@@ -46,6 +46,9 @@ class NotesViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun save(n: Note) = viewModelScope.launch(Dispatchers.IO) { if (n.isEmpty) store.deleteForever(n.id) else store.saveEdited(n) }
+    suspend fun setArchived(id: String, expectedArchived: Boolean, archived: Boolean): Boolean =
+        withContext(Dispatchers.IO) { store.setArchived(id, expectedArchived, archived) }
+
     fun trash(n: Note) = viewModelScope.launch(Dispatchers.IO) { store.saveEdited(n.copy(trashed = true, pinned = false)) }
     fun restore(n: Note) = viewModelScope.launch(Dispatchers.IO) { store.saveEdited(n.copy(trashed = false)) }
     fun delete(n: Note) = viewModelScope.launch(Dispatchers.IO) { store.deleteForever(n.id) }

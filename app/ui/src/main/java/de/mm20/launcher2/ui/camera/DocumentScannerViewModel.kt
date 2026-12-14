@@ -141,9 +141,13 @@ internal class DocumentScannerViewModel(application: Application, state: SavedSt
         }
     }
 
-    fun failedCapture(file: File) {
+    fun discardCapture(file: File) {
         _busy.value = false
         viewModelScope.launch(Dispatchers.IO) { file.delete() }
+    }
+
+    fun failedCapture(file: File) {
+        discardCapture(file)
         _error.value = true
     }
 

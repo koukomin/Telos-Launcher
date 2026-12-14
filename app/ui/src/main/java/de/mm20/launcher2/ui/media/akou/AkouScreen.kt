@@ -60,6 +60,7 @@ import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import org.koin.compose.koinInject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -172,9 +173,16 @@ fun AkouScreen() {
                 if (result == null) status = I18nR.string.akou_no_match
                 else {
                     entries = withContext(Dispatchers.IO) {
-                        val hit = if (result.coverUrl.isBlank() || result.year.length != 4)
-                            runCatching { ItunesArtwork.song(result.artist, result.title) }.getOrNull()
-                        else null
+                        val hit = if (result.coverUrl.isBlank() || result.year.length != 4) {
+                            try {
+                                ItunesArtwork.song(result.artist, result.title)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            }
+                        } else null
+                        ensureActive()
                         history.add(
                             result.copy(
                                 coverUrl = result.coverUrl.ifBlank { hit?.artworkUrl.orEmpty() },

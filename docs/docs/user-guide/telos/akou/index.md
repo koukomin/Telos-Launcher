@@ -3,7 +3,13 @@
 ![Telos Akou](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-20-akou.webp)
 
 
-Tap the large microphone and grant microphone permission. While Akou is listening, the disc pulses and the screen says it is listening. It records for ten seconds only while this screen is open, computes a Shazam-compatible audio fingerprint on the phone, then asks Shazam to match that fingerprint. No account or API key is needed. The original microphone audio is never uploaded and is cleared from memory after the attempt. Leaving the screen cancels listening or the pending request.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af7244d5f03afe4483162623f8a287ebdbd5ffc8a2b42574db6c6da61831687c -->
+
+Tap the large microphone and grant microphone permission. While Akou is listening, the disc pulses and the screen says it is listening. It records for ten seconds only while this screen is open, computes a Shazam-compatible audio fingerprint on the phone, then asks Shazam to match that fingerprint. No account or API key is needed. The original microphone audio is never uploaded and is cleared from memory after the attempt. Leaving the screen cancels listening or the pending request. Tap the listening control again to cancel. If the microphone stops delivering audio, Akou stops waiting and reports a failure.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Open Άκου’s settings menu and enable **Listen automatically when opened** to request one sample each time the screen is entered. It is off by default. Grant microphone access once using **Record and recognize**; automatic entry does not repeatedly prompt after a denial. The setting applies on the next entry. Rotation and ordinary redraws do not request a second sample, and leaving still cancels the current work.
 

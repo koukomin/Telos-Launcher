@@ -412,11 +412,8 @@ internal class AppRepositoryImpl(
     }
 
     override fun search(query: String, allowNetwork: Boolean): Flow<ImmutableList<Application>> {
-        val normalizedQuery = stringNormalizer.normalize(query)
-
         return kotlinx.coroutines.flow.combine(installedApps, commsSettings.disabledVirtualApps) { apps, disabled -> apps to disabled }.map { (apps, disabled) ->
             withContext(Dispatchers.Default) {
-                val normalizerId = stringNormalizer.id
                 val appResults = mutableListOf<Application>()
                 
                 val virtualApps = virtualAppProviders.flatMap { it.getVirtualApps() }.filter { it.key !in disabled }
@@ -426,8 +423,10 @@ internal class AppRepositoryImpl(
                     appResults.addAll(virtualApps)
                 } else {
                     // INVARIANT: both installed and virtual apps use the same folded raw query.
+                    val normalizerId = stringNormalizer.id
+                    val normalizedQuery = stringNormalizer.normalize(query)
                     val foldedQuery = de.mm20.launcher2.search.GreekFold.fold(query)
-                    val appQuery = ResultScore.prepare(query)
+                    val appQuery = AppSearchScorer(query, normalizedQuery)
                     val virtualQuery = ResultScore.prepare(normalizedQuery)
                     apps.mapNotNullTo(appResults) { app ->
                         val cachedLabel = app.cachedNormalizerResult
@@ -441,8 +440,8 @@ internal class AppRepositoryImpl(
                         val keywords = (app.keywords + de.mm20.launcher2.search.TelosAppKeywords.forKey(app.key)).map { stringNormalizer.normalize(it) }
                         val aliases = app.searchAliases.map { stringNormalizer.normalize(it) }
                         val score = appQuery.score(
-                            primaryFields = listOf(labelStr) + aliases,
-                            secondaryFields = keywords
+                            primary = listOf(labelStr) + aliases,
+                            secondary = keywords
                         )
                         if (score.score < ResultScore.MATCH_THRESHOLD &&
                             !(foldedQuery.length >= 2 && (

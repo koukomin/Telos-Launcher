@@ -32,7 +32,13 @@ unchanged. See [THIRD_PARTY_NOTICES.md](https://github.com/koukomin/Telos-Launch
 | --- | --- |
 | START / STOP | Shows the VPN state, including while it connects. Tap Stop to cancel a connection in progress. |
 | Quick actions | Open DNS, Firewall, Logs or Speed test directly from the status panel. |
-| Device traffic | Live device traffic graph and logged connection and DNS totals, with blocked counts and a shortcut to Statistics. |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9debc037e48751b7d213221747d034ec609480e72d6f9b21d7a96aca19c9f959 -->
+
+| Device traffic | The graph samples while the dashboard is visible and plots about 50 seconds of readings, including idle periods. Connection and DNS totals come from the logs. |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Routing and tools | Choose Direct, WireGuard or Tor and open [NextDNS](dns.md#nextdns-account-editor), [Android Private DNS](dns.md#android-system-private-dns), [Tailscale](#tailscale), [blocklists](blocklists-bypass.md), the network scanner and settings. |
 
 <!-- /coderabbit-ai-generated:v1 -->

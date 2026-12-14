@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.RestoreBackupSheet
@@ -27,7 +28,8 @@ fun BackupSettingsScreen(header: @Composable () -> Unit = {}) {
 
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
 
-    var showBackupSheet by remember { mutableStateOf(false) }
+    var showBackupSheet by rememberSaveable { mutableStateOf(false) }
+    val createBackupViewModel: CreateBackupSheetVM = viewModel()
     var snapshotMode by rememberSaveable { mutableStateOf<SnapshotMode?>(null) }
 
     val restoreLauncher = rememberLauncherForActivityResult(
@@ -63,6 +65,7 @@ fun BackupSettingsScreen(header: @Composable () -> Unit = {}) {
                     title = stringResource(id = I18nR.string.preference_backup),
                     summary = stringResource(id = I18nR.string.preference_backup_summary),
                     onClick = {
+                        createBackupViewModel.reset()
                         showBackupSheet = true
                     })
                 Preference(
@@ -83,7 +86,9 @@ fun BackupSettingsScreen(header: @Composable () -> Unit = {}) {
 
     CreateBackupSheet(
         expanded = showBackupSheet,
+        viewModel = createBackupViewModel,
         onDismissRequest = {
+            createBackupViewModel.cancelFileSelection()
             showBackupSheet = false
         })
 }

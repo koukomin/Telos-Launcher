@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,6 +82,8 @@ import de.mm20.launcher2.ui.network.firewall.NetworkFirewallRoute
 import de.mm20.launcher2.ui.network.logs.NetworkLogsRoute
 import de.mm20.launcher2.ui.network.tailscale.NetworkTailscaleRoute
 import de.mm20.launcher2.ui.network.wireguard.NetworkWireguardRoute
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 
@@ -279,13 +282,18 @@ fun NetworkHomeScreen() {
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         TelosCyberSectionLabel(stringResource(I18nR.string.network_widget_device_traffic), accent = MaterialTheme.colorScheme.primary)
-                        val speed by de.mm20.launcher2.network.impl.TelosNetworkSpeedometer.speedState.collectAsStateWithLifecycle()
+                        val displayRates = remember {
+                            de.mm20.launcher2.network.impl.TelosNetworkSpeedometer.speedState
+                                .map { it.copy(sampledAtMs = 0L) }.distinctUntilChanged()
+                        }
+                        val speed by displayRates.collectAsStateWithLifecycle(
+                            de.mm20.launcher2.network.impl.TelosNetworkSpeedometer.SpeedState()
+                        )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("${stringResource(I18nR.string.nsp_download)}  ${speed.formattedDownload}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                             Text("${stringResource(I18nR.string.nsp_upload)}  ${speed.formattedUpload}", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelLarge)
                         }
                         LiveTrafficGraph(
-                            speedState = speed,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(112.dp)

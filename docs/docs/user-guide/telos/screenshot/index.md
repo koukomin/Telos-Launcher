@@ -36,8 +36,14 @@ behind it. You can also use the tools of the [floating launcher](../launcher/des
 | Scrolling screenshot (experimental) | Takes a picture, swipes up, takes the next one and joins them, up to 12 screens. It stops at the end of the content | Android 11 or newer |
 
 The scrolling screenshot finds where two pictures overlap by comparing rows. It can fail where a page has a fixed
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4a9df570858bfb088a3a1e97bd9324f2ce1ce7f64ca8bc10fda278659711522c -->
+
 header, a video or an animation, and then puts the pictures one below the other. Do not touch the screen while it
-works.
+works. If the display changes size, Telos stops taking frames and saves the portion captured so far. The stitched image keeps the first frame’s top bar and the final frame’s bottom bar.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## The notification and the editor
 
@@ -52,7 +58,13 @@ screenshot in the app) opens the editor:
 | Draw | Draw with your finger, six colors and a pen width |
 | Undo | Goes back up to 8 steps |
 
-**Save** writes a new picture and keeps the original, **Share** saves it and opens the share menu.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:02d2e6edeb5848b9786dd906dde07392bce0c8799557a9d2d5178678f76ad74e -->
+
+**Save** writes a new picture and keeps the original, **Share** saves it and opens the share menu. Each partial capture opens its own image. Closing the editor removes its temporary source. If saving fails, Telos reports the error and removes the incomplete copy.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Settings
 

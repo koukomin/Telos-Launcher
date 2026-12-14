@@ -37,6 +37,10 @@ used.
 In the header of a conversation with a single recipient, **Block number** adds the number to the Telos block list;
 **Unblock** takes it off again. Group conversations have no such button.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3acc521816f7a66be56d6511b99d576c03f0b4ef70527b7a25a2cb5e7e3b611 -->
+
 | Topic | Behavior |
 | --- | --- |
 | Shared list | It is the same block list that [call blocking](../phone/privacy-screening#call-screening) uses: a number blocked here is also blocked for calls, and the other way round |
@@ -72,7 +76,13 @@ does all of it. Telos only reads the system database when you open the tab.
 
 ### Size limits for MMS
 
-Carriers only accept small messages, so Telos shrinks pictures before sending.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e9d995589985d0292cd75c2e5d6f3ee3177cb1117b74c7cdfa6c5d2fe546fbdf -->
+
+Carriers only accept small messages, so Telos shrinks pictures before sending. Large non-image files are checked without loading the entire file into memory.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Item | Behavior |
 | --- | --- |
@@ -124,18 +134,53 @@ The template is set in **Phone settings > Calling > Reject with SMS**. Default t
 | --- | --- |
 | Exact time | With "Alarms & reminders" allowed the message goes out on the chosen minute. The screen has an **Allow** button. Without it the system can delay it by a few minutes |
 | Phone off or restarted | The alarms are set again at boot. A message that was overdue goes out about 5 seconds after boot |
+| Cancel | Removing a scheduled message prevents its alarm from initiating a send. Messages already handed to Android cannot be recalled |
 | Failure | If sending fails (for example the SMS permission is missing), the message stays in the list instead of vanishing |
 | Storage | The list is kept in Telos' private preferences, in plain text |
 | Limits | Text only, one recipient, no recurring messages |
+| Encryption | A message scheduled for an established encrypted SMS session remains protected even if the setting changes. If encryption or SMS permission is unavailable, it stays in the list |
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:159fc95af16108e6e2e6519f50d7b7108e39abb3ddac0cab44e525362ddd086c -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+After fixing an encryption or permission problem, cancel and schedule the message again to retry it. Older schedules use the encryption setting and session available when the alarm fires.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Notifications
 
 As the default SMS app Telos posts a notification on the *Messages* channel (high importance) for each received
 message. There is one notification per sender; a new text from the same sender replaces the previous one. Tapping
 it opens the Messages tab, not the single conversation. The notification permission is needed on Android 13 and
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c51761cd9eca8dc46253ef27a3029ee01e71ebbacf507cef20f3c9699d43ac28 -->
+
 later. When Telos is not the default app it posts none.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d2676ba7d89a8355202efe1b4358197ff5db78c92c684cd6f311bffd7d8a9fb -->
+
+Notifications and their reply, read, and speak actions stay with the correct conversation.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e59ec115c4661135e6d9317e350c8a020ee1d623015ca69567d9bfd0f3b57eb -->
+
 A message from a **hidden contact** is announced as "New message" without the sender and without the text.
+
+Notification and call-decline replies use the established encrypted SMS session when encryption is enabled. If sending fails, Telos reports the error and attempts to mark the reply as not sent in the conversation. Popup replies remain in the popup after a failure.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Privacy
 

@@ -122,6 +122,14 @@ class NotesStore(private val context: Context) : Backupable {
         save(f(cur), touch = false)
     }
 
+    fun setArchived(id: String, expectedArchived: Boolean, archived: Boolean): Boolean = synchronized(lock) {
+        loadLocked()
+        val current = _notes.value.firstOrNull { it.id == id } ?: return@synchronized false
+        val updated = archiveChange(current, expectedArchived, archived) ?: return@synchronized false
+        save(updated)
+        true
+    }
+
     private val tombFile get() = File(context.filesDir, "notes_deleted.json")
 
     private fun tombs(kind: String): MutableSet<String> = try {

@@ -57,7 +57,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -90,7 +89,6 @@ import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.SearchEmptyState
-import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 private enum class Filter { All, Active, Queued, Completed, Failed, Torrents, Media }
@@ -117,6 +115,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
     val blocked by manager.blockReason.collectAsState()
 
     var filter by rememberSaveable { mutableStateOf(Filter.All) }
+    val filterHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(filter) { filter = it }
     var query by rememberSaveable { mutableStateOf("") }
 
     val initialIsTorrent = initialUrls.isNotEmpty() && initialUrls.any { TorrentSources.containsTorrent(it) || it.startsWith("file:") }
@@ -303,7 +302,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                             selected = filter == f,
                             badge = count.takeIf { it > 0 }?.toString(),
                             accent = TelosCyber.accentFor(idx),
-                            onClick = { filter = f },
+                            onClick = { filterHistory.select(f) },
                         )
                     },
                 )

@@ -129,7 +129,7 @@ class TvPlayerController(
     private var catalogChecked = false
     private var currentUrl = ""
     private var everReady = false
-    private var reconnects = 0
+    private var wantsPlayback = false
     private var liveWindowRetried = false
     private var coordinatorActive = false
 
@@ -267,21 +267,29 @@ class TvPlayerController(
 
     /** Pauses; the picture stays. */
     fun pause() {
-        if (_reconnecting.value) {
-            cancelReconnect()
-            _buffering.value = false
-        }
+        suspendPlaybackRetries()
         exo?.pause()
+    }
+
+    private fun suspendPlaybackRetries() {
+        wantsPlayback = false
+        // Invalidate catalog recovery and preferred-stream lookups that are already suspended.
+        generation++
+        handler.removeCallbacks(timeout)
+        cancelReconnect()
+        _buffering.value = false
+        _recovering.value = false
     }
 
     /** Continues after [pause]; reconnects to the live edge. After an error it restarts the channel. */
     fun resume() {
         val channel = _channel.value ?: return
         val p = exo
-        if (_error.value != null || p == null) {
+        if (_error.value != null || p == null || currentStream == null) {
             startChannel(channel)
             return
         }
+        wantsPlayback = true
         activateCoordinator()
         if (p.playbackState == Player.STATE_IDLE || p.playbackState == Player.STATE_ENDED) {
             p.seekToDefaultPosition()
@@ -289,10 +297,15 @@ class TvPlayerController(
         }
         startServiceIfEnabled()
         p.play()
+        if (p.playbackState == Player.STATE_BUFFERING) {
+            handler.removeCallbacks(timeout)
+            handler.postDelayed(timeout, TvFailover.READY_TIMEOUT_MS)
+        }
     }
 
     /** Stops, releases the player and the audio focus, and clears the state. */
     fun stop() {
+        wantsPlayback = false
         generation++
         handler.removeCallbacks(timeout)
         cancelReconnect()
@@ -332,7 +345,7 @@ class TvPlayerController(
         val id = ++generation
         tried.clear()
         catalogChecked = channel.isCustom
-        reconnects = 0
+        wantsPlayback = true
         ordered = emptyList()
         preferredUrl = null
         currentUrl = ""
@@ -350,8 +363,9 @@ class TvPlayerController(
         startServiceIfEnabled()
         _buffering.value = true
         scope.launch {
-            preferredUrl = runCatching { repository.preferredStream(channel.id) }.getOrNull()
-            if (generation != id) return@launch
+            val preferred = runCatching { repository.preferredStream(channel.id) }.getOrNull()
+            if (generation != id || !wantsPlayback) return@launch
+            preferredUrl = preferred
             // the optional extra sources may have been merged into the index after this channel object was made
             val latest = if (channel.isCustom) channel else catalog.index.value?.channel(channel.id) ?: channel
             if (latest.streams.size != channel.streams.size) _channel.value = latest
@@ -364,7 +378,7 @@ class TvPlayerController(
     }
 
     private fun tryNext(id: Int) {
-        if (generation != id) return
+        if (generation != id || !wantsPlayback) return
         when (val d = TvFailover.next(ordered, tried, catalogChecked)) {
             is TvFailover.Decision.TryStream -> startStream(d.stream)
             TvFailover.Decision.CheckCatalog -> {
@@ -377,7 +391,7 @@ class TvPlayerController(
                 _buffering.value = true
                 scope.launch {
                     val result = runCatching { catalog.refreshStreams() }.getOrDefault(TvRefreshResult.FAILED)
-                    if (generation != id) return@launch
+                    if (generation != id || !wantsPlayback) return@launch
                     catalogChecked = true
                     if (result == TvRefreshResult.UPDATED) {
                         val fresh = _channel.value?.let { catalog.index.value?.channel(it.id) }
@@ -406,7 +420,6 @@ class TvPlayerController(
         currentStream = stream
         if (!retry) {
             everReady = false
-            reconnects = 0
             droppedWhileOffline = false
             reconnectPolicy.reset()
         }
@@ -448,14 +461,11 @@ class TvPlayerController(
         val url = currentUrl
         if (url.isEmpty()) return
         // already waiting for the network: late errors of the dead connection change nothing
-        if (_waiting.value) return
-        when (TvReconnectDecision.decide(queryOnline(), everReady || droppedWhileOffline, reconnects, MAX_RECONNECTS)) {
+        if (!wantsPlayback || _waiting.value) return
+        when (TvReconnectDecision.afterFailure(reconnectPolicy, queryOnline(), everReady || droppedWhileOffline, MAX_RECONNECTS)) {
             TvReconnectDecision.Action.WAIT_FOR_NETWORK -> enterWait()
             TvReconnectDecision.Action.RETRY_SAME -> {
                 // it played before (or was cut by going offline): reconnect to the same stream with backoff
-                reconnectPolicy.onError(ReconnectPolicy.Kind.NETWORK)
-                if (reconnectPolicy.attempts <= 1) reconnects = 0
-                reconnects++
                 startReconnecting()
                 _waiting.value = false
                 handler.removeCallbacks(retryRunnable)
@@ -592,9 +602,9 @@ class TvPlayerController(
                     }
                 }
                 Player.STATE_BUFFERING -> {
-                    _buffering.value = true
+                    _buffering.value = wantsPlayback
                     // a picture that played and then stalls for too long counts as a lost connection
-                    if (everReady && !_reconnecting.value) {
+                    if (wantsPlayback && everReady && !_reconnecting.value) {
                         handler.removeCallbacks(timeout)
                         handler.postDelayed(timeout, STALL_TIMEOUT_MS)
                     }
@@ -610,6 +620,7 @@ class TvPlayerController(
 
         override fun onPlayerError(error: PlaybackException) {
             val p = exo
+            if (!wantsPlayback) return
             if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW && p != null && !liveWindowRetried) {
                 liveWindowRetried = true
                 p.seekToDefaultPosition()
@@ -627,7 +638,7 @@ class TvPlayerController(
             }
             if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
                 // something else plays now (radio, music, a video): do not fight for the focus
-                handler.removeCallbacks(timeout)
+                suspendPlaybackRetries()
                 if (coordinatorActive) {
                     coordinatorActive = false
                     PlaybackCoordinator.onVideoSuperseded(app)

@@ -9,7 +9,15 @@ Integrations > Weather.
 The service that provides the weather data. Weather data might differ in quality depending on your
 location so pick whatever is working best for you.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f77ed755661fc6b25f1d45906c8eef1f40687898a1abf34caa539bf0f07adcbb -->
+
+**Refresh** requests a new forecast without clearing the one already shown. While offline or waiting for the provider, the forecast keeps its original location label. Breezy Weather sends updates to Telos; refresh it from Breezy. Weather alert notifications open Telos Weather.
+
 ## Location
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 You can either use your current location automatically (you need to grant location permission for
 this) or set a fixed location manually.

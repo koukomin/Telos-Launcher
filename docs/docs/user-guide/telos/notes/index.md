@@ -35,7 +35,15 @@ To use your Google account’s notes, open **More → Google Keep**. This opens 
 | Archive or restore from the archive | Long-press a note in the list |
 | Trash | Menu > **Trash**. Tap a note to restore it, long-press to delete it for good, menu > **Empty the trash** |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:03638e6ac1d7a6dadbd73ceffd5ec1cf4e5dc6e74e6e15293cc1b06e9ab5aad7 -->
+
 Checklists are plain Markdown lines: `- [ ] item` and `- [x] done`. An empty note is not saved.
+
+Back saves your edits. If you only read a note, closing it does not change its modification time. Undo after archiving restores the previous archive status and keeps any newer content.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Search
 

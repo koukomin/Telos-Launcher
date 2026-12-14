@@ -57,20 +57,19 @@ class StoreActionHandler(
             }
         }
 
-        // The APK says which app it is: remember it for apps added from a web address, and refuse a
-        // file that is for another app than the one tracked here
-        val archive = context.packageManager.getPackageArchiveInfo(apkFile.path, 0)
-        val detected = archive?.packageName
-        val known = item.packageName != UNKNOWN_PACKAGE
-        if (detected != null && known && detected != item.packageName) {
-            apkFile.delete()
-            return StoreAction.Failed("This file is for $detected, not for ${item.packageName}")
-        }
-        if (detected != null && !known) repository.updatePackageName(item.id, detected)
-        val packageName = detected ?: item.packageName
+        return withDownloadedApk(apkFile) {
+            // The APK says which app it is: remember it for apps added from a web address, and refuse a
+            // file that is for another app than the one tracked here.
+            val archive = context.packageManager.getPackageArchiveInfo(apkFile.path, 0)
+            val detected = archive?.packageName
+            val known = item.packageName != UNKNOWN_PACKAGE
+            if (detected != null && known && detected != item.packageName) {
+                return@withDownloadedApk StoreAction.Failed("This file is for $detected, not for ${item.packageName}")
+            }
+            if (detected != null && !known) repository.updatePackageName(item.id, detected)
+            val packageName = detected ?: item.packageName
 
-        onInstalling()
-        return try {
+            onInstalling()
             when (val result = installer.install(apkFile, packageName)) {
                 is InstallResult.Success -> StoreAction.Installed
                 is InstallResult.Pending -> StoreAction.Installing
@@ -79,8 +78,6 @@ class StoreActionHandler(
                     StoreAction.Failed(result.reason, result.cause, result.signatureMismatch)
                 }
             }
-        } finally {
-            runCatching { if (apkFile.exists()) apkFile.delete() }
         }
     }
 

@@ -3,6 +3,7 @@ package de.mm20.launcher2.ui.component
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
@@ -11,6 +12,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -28,17 +31,30 @@ internal fun selectionRange(keys: List<String>, from: String, to: String): List<
 @Composable
 internal fun Modifier.dragSelectList(state: LazyListState, keys: List<String>, onSelect: (List<String>) -> Unit): Modifier =
     dragSelect(keys, state, { p ->
-        val coordinate = if (state.layoutInfo.orientation == Orientation.Horizontal) p.x else p.y
-        state.layoutInfo.visibleItemsInfo.firstOrNull { coordinate >= it.offset && coordinate < it.offset + it.size }?.key as? String
+        val layout = state.layoutInfo
+        // Lazy item offsets use the content origin, which excludes leading content padding.
+        val coordinate = (if (layout.orientation == Orientation.Horizontal) p.x else p.y) + layout.viewportStartOffset
+        layout.visibleItemsInfo.firstOrNull { coordinate >= it.offset && coordinate < it.offset + it.size }?.key as? String
     }, { p -> if (state.layoutInfo.orientation == Orientation.Horizontal) p.x else p.y },
         { if (state.layoutInfo.orientation == Orientation.Horizontal) state.layoutInfo.viewportSize.width else state.layoutInfo.viewportSize.height },
         { state.scrollBy(it) }, onSelect)
 
 @Composable
-internal fun Modifier.dragSelectGrid(state: LazyGridState, keys: List<String>, onSelect: (List<String>) -> Unit): Modifier =
-    dragSelect(keys, state, { p -> state.layoutInfo.visibleItemsInfo.firstOrNull {
-        p.x >= it.offset.x && p.x < it.offset.x + it.size.width && p.y >= it.offset.y && p.y < it.offset.y + it.size.height
-    }?.key as? String }, { it.y }, { state.layoutInfo.viewportSize.height }, { state.scrollBy(it) }, onSelect)
+internal fun Modifier.dragSelectGrid(
+    state: LazyGridState, keys: List<String>, contentPadding: PaddingValues = PaddingValues(),
+    onSelect: (List<String>) -> Unit,
+): Modifier {
+    val layoutDirection = LocalLayoutDirection.current
+    val leftPadding = with(LocalDensity.current) { contentPadding.calculateLeftPadding(layoutDirection).roundToPx() }
+    return dragSelect(keys, state, { p ->
+        val layout = state.layoutInfo
+        val x = p.x - leftPadding
+        val y = p.y + layout.viewportStartOffset
+        layout.visibleItemsInfo.firstOrNull {
+            x >= it.offset.x && x < it.offset.x + it.size.width && y >= it.offset.y && y < it.offset.y + it.size.height
+        }?.key as? String
+    }, { it.y }, { state.layoutInfo.viewportSize.height }, { state.scrollBy(it) }, onSelect)
+}
 
 @Composable
 private fun Modifier.dragSelect(

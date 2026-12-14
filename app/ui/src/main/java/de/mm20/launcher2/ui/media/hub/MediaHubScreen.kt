@@ -93,7 +93,6 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -327,14 +326,18 @@ fun MediaHubScreen(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     var moved = false
+                    var multiplePointers = false
                     var pressed = true
                     while (pressed) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        multiplePointers = multiplePointers || event.changes.any { it.id != down.id && it.pressed }
                         if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
                         pressed = change.pressed
+                        if (!wide && !moved && !multiplePointers && !pressed &&
+                            change.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
+                        ) userShowBar = false
                     }
-                    if (!wide && !moved && !pressed) userShowBar = false
                 }
             }) {
                 AnimatedContent(

@@ -35,11 +35,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.base.BaseActivity
+import de.mm20.launcher2.ui.common.completeImageExport
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.theme.LauncherTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 
 /** Non destructive photo editor: the result is always saved as a new file. */
 class PhotoEditorActivity : BaseActivity() {
@@ -150,15 +154,16 @@ private fun decode(context: android.content.Context, uri: Uri, maxSide: Int): Bi
  * Renders the full size result. A photo of 50+ megapixels needs several bitmaps of its size at once, so on
  * OutOfMemoryError it is tried again from a smaller decode instead of ending the app.
  */
-private fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust): Uri? {
+private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust): Uri? {
     for (maxSide in intArrayOf(6000, 4096, 2560)) {
         try {
             val full = decode(context, uri, maxSide) ?: return null
-            val result = render(full, a)
-            full.recycle()
-            val saved = save(context, result)
-            result.recycle()
-            return saved
+            val result = try { render(full, a) } finally { full.recycle() }
+            try {
+                return save(context, result)
+            } finally {
+                result.recycle()
+            }
         } catch (e: OutOfMemoryError) {
             System.gc()
         }
@@ -166,20 +171,32 @@ private fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust)
     return null
 }
 
-private fun save(context: android.content.Context, bitmap: Bitmap): Uri? {
+private suspend fun save(context: android.content.Context, bitmap: Bitmap): Uri? {
     val values = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.jpg")
         put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
         if (Build.VERSION.SDK_INT >= 29) {
             put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Telos")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
         }
     }
     val resolver = context.contentResolver
+    val jobContext = coroutineContext
+    jobContext.ensureActive()
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
-    return runCatching {
-        resolver.openOutputStream(uri)!!.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-        uri
-    }.getOrElse { resolver.delete(uri, null, null); null }
+    val saved = completeImageExport(
+        encode = {
+            resolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) } == true
+        },
+        publish = {
+            jobContext.ensureActive()
+            Build.VERSION.SDK_INT < 29 || resolver.update(uri, ContentValues().apply {
+                put(MediaStore.Images.Media.IS_PENDING, 0)
+            }, null, null) > 0
+        },
+        discard = { resolver.delete(uri, null, null) },
+    )
+    return uri.takeIf { saved }
 }
 
 @Composable
@@ -187,7 +204,11 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var source by remember { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(uri) { source = withContext(Dispatchers.IO) { decode(context, uri, 2048) } }
+    var loadFailed by remember(uri) { mutableStateOf(false) }
+    LaunchedEffect(uri) {
+        source = withContext(Dispatchers.IO) { runCatching { decode(context, uri, 2048) }.getOrNull() }
+        loadFailed = source == null
+    }
 
     var rotation by rememberSaveable { mutableIntStateOf(0) }
     var flipH by rememberSaveable { mutableStateOf(false) }
@@ -209,7 +230,15 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 saving = true
                 val a = adjust()
                 scope.launch {
-                    val saved = withContext(Dispatchers.IO) { runCatching { renderAndSave(context, uri, a) }.getOrNull() }
+                    val saved = withContext(Dispatchers.IO) {
+                        try {
+                            renderAndSave(context, uri, a)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
                     saving = false
                     Toast.makeText(context, context.getString(if (saved != null) I18nR.string.au_viewer_saved_to_telos else I18nR.string.au_viewer_save_failed), Toast.LENGTH_SHORT).show()
                     if (saved != null) onClose()
@@ -229,6 +258,8 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                     colorFilter = ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
                     modifier = Modifier.fillMaxSize().graphicsLayer(),
                 )
+            } else if (loadFailed) {
+                Text(stringResource(I18nR.string.au_files_cannot_open_picture), Modifier.padding(16.dp))
             } else CircularProgressIndicator()
         }
         Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {

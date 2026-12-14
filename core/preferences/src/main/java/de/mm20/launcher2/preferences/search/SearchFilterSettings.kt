@@ -17,6 +17,14 @@ class SearchFilterSettings internal constructor(
         }
     }
 
+    // INVARIANT: The Reminders switch updates the persisted filter inside the same transaction.
+    fun setRemindersEnabled(enabled: Boolean) {
+        launcherDataStore.update { current ->
+            val filters = current.searchFilterGroup
+            current.copy(searchFilterGroup = filters.copy(searchFilter = filters.searchFilter.copy(reminders = enabled)))
+        }
+    }
+
     val filterBar
         get() = launcherDataStore.data.map { it.searchFilterGroup.searchFilterBar }
 

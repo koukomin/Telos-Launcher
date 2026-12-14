@@ -4,7 +4,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -164,13 +163,12 @@ class WeatherAlertManager(
         val system = settings.measurementSystem.first()
         val title = context.getString(titleRes(alert.type))
         val text = buildText(alert, now, system)
-        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        }
+        val notificationId = NOTIFICATION_BASE + alert.type.ordinal + if (test) 100 else 0
+        val open = weatherNotificationIntent(context, notificationId)
         manager.notify(
-            NOTIFICATION_BASE + alert.type.ordinal + if (test) 100 else 0,
+            notificationId,
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(de.mm20.launcher2.base.R.drawable.ic_app_weather_fg)
+                .setSmallIcon(de.mm20.launcher2.base.R.drawable.ic_glyph_weather)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))

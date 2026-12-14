@@ -59,6 +59,7 @@ fun WeatherScreen() {
     val backStack = LocalBackStack.current
     val location by vm.location.collectAsStateWithLifecycle()
     val savedLocations by vm.savedLocations.collectAsStateWithLifecycle()
+    val canRefresh by vm.canRefresh.collectAsStateWithLifecycle()
     val forecasts by vm.forecasts.collectAsStateWithLifecycle()
     val dailyForecasts by vm.dailyForecasts.collectAsStateWithLifecycle()
     val unitSystem by vm.measurementSystem.collectAsStateWithLifecycle()
@@ -97,7 +98,7 @@ fun WeatherScreen() {
         VirtualAppWindow {
 
         val currentForecast = forecasts.firstOrNull()
-        val locationName = location?.name ?: currentForecast?.location
+        val locationName = currentForecast?.location?.takeIf(String::isNotBlank) ?: location?.name
         val title = locationName ?: stringResource(I18nR.string.widget_name_weather)
 
         Box(Modifier.fillMaxSize()) {
@@ -135,7 +136,7 @@ fun WeatherScreen() {
                         IconButton(onClick = { showLocationSearch = true }) {
                             Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.hc_search))
                         }
-                        IconButton(onClick = { vm.refresh(context) }) {
+                        IconButton(onClick = vm::refresh, enabled = canRefresh) {
                             Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
                         }
                         IconButton(onClick = { showFontDialog = true }) {

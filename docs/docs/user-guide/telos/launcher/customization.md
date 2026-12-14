@@ -184,7 +184,15 @@ Settings > Language and region.
 | Currency | The order of currencies in the unit converter |
 | Calendar system | A primary and an optional secondary calendar |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6cef3643a70e99fcc9bac0b9a49f918bdd4752cf051e827ccd9de419ab7f8102 -->
+
+On Android 10 and later, app search uses the selected transliteration for both app names and what you type.
+
 ## Limitations
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Fallback icon packs, as described above, have no UI.
 - A layout preset overwrites settings, there is no one-tap undo.

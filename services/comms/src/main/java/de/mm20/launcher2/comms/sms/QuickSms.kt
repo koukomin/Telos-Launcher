@@ -24,7 +24,11 @@ object QuickSms {
                 else sms.sendTextMessage(number, null, body, null, null)
             }.isSuccess
         }
-        context.tryStartActivity(MessengerIntentUtils.sms(number, body))
+        openDraft(context, number, body)
         return false
     }
+
+    /** Open a draft in another messaging app; no message has been sent yet. */
+    internal fun openDraft(context: Context, number: String, body: String): Boolean =
+        number.isNotBlank() && body.isNotBlank() && context.tryStartActivity(MessengerIntentUtils.sms(number, body))
 }

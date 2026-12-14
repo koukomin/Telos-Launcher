@@ -30,7 +30,15 @@ recording indicator. Nothing is uploaded.
    the selected videos together. Shared videos are staged through the launcher's private share cache with temporary
    read access for the receiving app.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ea263e6b84e0e3d9aaf8fe3dbb89fb3995e5bd6b96731efde4d3c56a8b16cc41 -->
+
 Starting the recording from the floating launcher while a recording runs stops it.
+
+You can stop recording through Android’s capture controls as well. Telos keeps the video after the recorder finishes writing it and Android makes it available. If that fails, Telos discards the incomplete file. Canceling during the countdown creates no video.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Settings
 

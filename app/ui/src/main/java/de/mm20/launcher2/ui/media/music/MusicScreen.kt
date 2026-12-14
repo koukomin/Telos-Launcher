@@ -79,6 +79,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
@@ -115,9 +117,11 @@ fun MusicScreen(
     var hasPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
     }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasPermission = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+    }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
-        if (granted) viewModel.loadLibrary(context)
     }
 
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -130,7 +134,6 @@ fun MusicScreen(
 
     LaunchedEffect(Unit) {
         viewModel.connect(context)
-        if (hasPermission) viewModel.loadLibrary(context)
     }
 
     val history by viewModel.history.collectAsStateWithLifecycle()
@@ -217,16 +220,21 @@ fun MusicScreen(
         }
     }) {
     val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
-    val musicFolder by commsSettings.mediaMusicFolder.collectAsState("")
-    val includeHidden by commsSettings.mediaIncludeHiddenAndNomedia.collectAsState(false)
+    val settings by commsSettings.snapshot.collectAsStateWithLifecycle(initialValue = null)
+    val musicFolder = settings?.mediaMusicFolder.orEmpty()
+    val includeHidden = settings?.mediaIncludeHiddenAndNomedia ?: false
+    val settingsReady = settings != null
+    LaunchedEffect(hasPermission, settingsReady, musicFolder, includeHidden) {
+        if (!hasPermission) viewModel.clearLibrary()
+        else if (settingsReady) viewModel.loadLibrary(context)
+    }
+
     var showFolderChooser by remember { mutableStateOf(false) }
     var showFirstTimeDialog by remember { mutableStateOf(false) }
 
-    val firstTimeAsked by commsSettings.mediaMusicFirstTimeAsked.collectAsState(false)
+    val firstTimeAsked = settings?.mediaMusicFirstTimeAsked
     LaunchedEffect(hasPermission, firstTimeAsked) {
-        if (hasPermission && !firstTimeAsked) {
-            showFirstTimeDialog = true
-        }
+        if (hasPermission && firstTimeAsked == false) showFirstTimeDialog = true
     }
 
     if (showFirstTimeDialog) {
@@ -255,7 +263,6 @@ fun MusicScreen(
                             commsSettings.setMediaMusicFolder("")
                             commsSettings.setMediaMusicFirstTimeAsked(true)
                             showFirstTimeDialog = false
-                            viewModel.loadLibrary(context)
                         },
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -303,7 +310,6 @@ fun MusicScreen(
                             checked = includeHidden,
                             onCheckedChange = {
                                 commsSettings.setMediaIncludeHiddenAndNomedia(it)
-                                viewModel.loadLibrary(context)
                             },
                         )
                         Spacer(Modifier.width(12.dp))
@@ -318,7 +324,6 @@ fun MusicScreen(
                 TextButton(onClick = {
                     commsSettings.setMediaMusicFirstTimeAsked(true)
                     showFirstTimeDialog = false
-                    viewModel.loadLibrary(context)
                 }) { Text(stringResource(android.R.string.ok)) }
             },
         )
@@ -375,7 +380,6 @@ fun MusicScreen(
                             checked = includeHidden,
                             onCheckedChange = {
                                 commsSettings.setMediaIncludeHiddenAndNomedia(it)
-                                viewModel.loadLibrary(context)
                             },
                         )
                         Spacer(Modifier.width(12.dp))
@@ -390,7 +394,6 @@ fun MusicScreen(
                 TextButton(onClick = {
                     commsSettings.setMediaMusicFolder(customInput.trim())
                     showFolderChooser = false
-                    viewModel.loadLibrary(context)
                 }) { Text(stringResource(I18nR.string.hc_save)) }
             },
             dismissButton = {

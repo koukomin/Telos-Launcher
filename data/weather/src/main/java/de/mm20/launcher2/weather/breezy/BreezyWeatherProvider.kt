@@ -5,10 +5,17 @@ import android.content.Context
 import android.content.pm.PackageManager
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.preferences.weather.WeatherLocation
+import de.mm20.launcher2.preferences.weather.WeatherSettings
 import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.weather.WeatherIcon
+import de.mm20.launcher2.weather.WeatherAlertManager
+import de.mm20.launcher2.weather.WeatherOngoingNotifier
+import de.mm20.launcher2.weather.WeatherUpdateWorker
+import de.mm20.launcher2.weather.notifyWeatherForecast
 import de.mm20.launcher2.weather.WeatherProvider
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -19,6 +26,9 @@ class BreezyWeatherProvider(
     private val context: Context,
 ) : WeatherProvider, KoinComponent {
     private val database: AppDatabase by inject()
+    private val settings: WeatherSettings by inject()
+    private val alertManager: WeatherAlertManager by inject()
+    private val ongoingNotifier: WeatherOngoingNotifier by inject()
 
     override suspend fun getWeatherData(location: WeatherLocation): List<Forecast>? {
         // Noop implementation, because Breezy weather is handled in a special way
@@ -93,9 +103,14 @@ class BreezyWeatherProvider(
         }
 
         withContext(Dispatchers.IO) {
-            val in7Days = System.currentTimeMillis() + Duration.ofDays(7).toMillis()
-            database.weatherDao()
-                .replaceAll(result.takeWhile { it.timestamp < in7Days  }.map { it.toDatabaseEntity() })
+            WeatherUpdateWorker.updates.withLock {
+                if (settings.providerId.first() != Id) return@withLock
+                val in7Days = System.currentTimeMillis() + Duration.ofDays(7).toMillis()
+                val forecast = result.filter { it.timestamp < in7Days }.sortedBy { it.timestamp }
+                if (forecast.isEmpty()) return@withLock
+                database.weatherDao().replaceAll(forecast.map { it.toDatabaseEntity() })
+                notifyWeatherForecast(alertManager, ongoingNotifier)
+            }
         }
     }
 
