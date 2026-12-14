@@ -6,7 +6,7 @@
 - Fixed renderer and startup scripts.
 - Fixed Calendar, Clock, Weather, Reminders.
 - Fixed Camera errors.
-- Fixed Files, Music, Video, Akou and Stremio.
+- Fixed Files, Music, Video, TV, Akou and Stremio.
 - Fixed Viewer types, Recents and Notes.
 - Fixed photo exports and screenshots.
 - Fixed Voice, Screen and Radio recording saves.

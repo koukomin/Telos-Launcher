@@ -1853,7 +1853,13 @@ loss, alongside the existing Files workspace, alarm and Network recovery.
 Virtual-app task cleanup removes temporary Settings redirect cards and explicitly finished app tasks from Recents, while retaining recovery for unfinished tasks.
 
 
-TV/video controls and system bars respond to taps across portrait letterbox areas. TV upgrades legacy pause-on-leave defaults to background playback, with subsequent opt-outs preserved. Normal and isolated video have separate notification IDs alongside existing Music, Radio, TV and YouTube media notifications.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9ee391e5555bbf79e740b46729986d564a45f5496977777bf9d052c99372f42 -->
+
+TV/video controls and system bars respond to taps across portrait letterbox areas. TV cancels pending stream starts when paused, and restores its retry budget after stable playback.
+
+<!-- /coderabbit-ai-generated:v1 --> TV upgrades legacy pause-on-leave defaults to background playback, with subsequent opt-outs preserved. Normal and isolated video have separate notification IDs alongside existing Music, Radio, TV and YouTube media notifications.
 
 
 Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. Temporary torrent staging is separate from that HTTP cache budget. Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes.

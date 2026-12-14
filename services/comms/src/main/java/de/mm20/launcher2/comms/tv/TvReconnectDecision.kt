@@ -1,5 +1,7 @@
 package de.mm20.launcher2.comms.tv
 
+import de.mm20.launcher2.comms.media.ReconnectPolicy
+
 /** Pure rules of how [TvPlayerController] reacts when a stream fails or stalls (offline-aware reconnecting) */
 object TvReconnectDecision {
     enum class Action {
@@ -26,6 +28,15 @@ object TvReconnectDecision {
         !online -> Action.WAIT_FOR_NETWORK
         hadSignal && retries < maxRetries -> Action.RETRY_SAME
         else -> Action.FAIL_OVER
+    }
+
+    /** Register the failure first so stable playback can reset the retry budget before it is checked. */
+    internal fun afterFailure(
+        policy: ReconnectPolicy, online: Boolean, hadSignal: Boolean, maxRetries: Int,
+    ): Action {
+        if (!online || !hadSignal) return decide(online, hadSignal, retries = 0, maxRetries = maxRetries)
+        policy.onError(ReconnectPolicy.Kind.NETWORK)
+        return decide(online, hadSignal, retries = policy.attempts - 1, maxRetries = maxRetries)
     }
 
     /** All streams failing is only an error while online; offline the controller keeps waiting */
