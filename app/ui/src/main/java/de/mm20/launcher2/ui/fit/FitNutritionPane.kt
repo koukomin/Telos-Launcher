@@ -1,9 +1,12 @@
 package de.mm20.launcher2.ui.fit
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -130,7 +133,7 @@ internal fun FitNutritionPane(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(12.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         MacroBadge(stringResource(I18nR.string.fit_protein), "${foods.sumOf { it.protein.toDouble() }.toInt()} / ${goals.protein}g", neonGreen)
                         MacroBadge(stringResource(I18nR.string.fit_carbs), "${foods.sumOf { it.carbs.toDouble() }.toInt()} / ${goals.carbs}g", neonCyan)
                         MacroBadge(stringResource(I18nR.string.fit_fat), "${foods.sumOf { it.fat.toDouble() }.toInt()} / ${goals.fat}g", neonOrange)
@@ -164,7 +167,7 @@ internal fun FitNutritionPane(
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = { viewModel.copyYesterday(context) }) { Text(stringResource(I18nR.string.fit_copy_yesterday)) }
                 FilledTonalButton(onClick = { showQuick = true }) { Text(stringResource(I18nR.string.fit_quick_add)) }
                 FilledTonalButton(onClick = { showDescribe = true }) { Text(stringResource(I18nR.string.fit_describe_meal)) }
@@ -309,27 +312,29 @@ internal fun FitNutritionPane(
         }
         item {
             Text(stringResource(I18nR.string.fit_recipes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = recipeName,
                     onValueChange = { recipeName = it },
                     label = { Text(stringResource(I18nR.string.fit_recipe_name)) },
                     singleLine = true,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                FilledTonalButton(onClick = {
-                    viewModel.saveRecipe(recipeName, context)
-                    recipeName = ""
-                }) { Text(stringResource(I18nR.string.fit_save_recipe)) }
-                FilledTonalButton(onClick = {
-                    val text = viewModel.exportDiary(asCsv = true)
-                    context.startActivity(
-                        android.content.Intent.createChooser(
-                            android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/csv").putExtra(android.content.Intent.EXTRA_TEXT, text),
-                            context.getString(I18nR.string.fit_export),
-                        ),
-                    )
-                }) { Text(stringResource(I18nR.string.fit_export)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(onClick = {
+                        viewModel.saveRecipe(recipeName, context)
+                        recipeName = ""
+                    }) { Text(stringResource(I18nR.string.fit_save_recipe)) }
+                    FilledTonalButton(onClick = {
+                        val text = viewModel.exportDiary(asCsv = true)
+                        context.startActivity(
+                            android.content.Intent.createChooser(
+                                android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/csv").putExtra(android.content.Intent.EXTRA_TEXT, text),
+                                context.getString(I18nR.string.fit_export),
+                            ),
+                        )
+                    }) { Text(stringResource(I18nR.string.fit_export)) }
+                }
             }
         }
         items(recipes, key = { it.id }) { recipe ->
@@ -418,7 +423,7 @@ internal fun FitNutritionPane(
 
 @Composable
 private fun DiaryHeader(title: String, action: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         FilledTonalButton(onClick = onClick) { Text(action) }
     }
@@ -657,7 +662,7 @@ private fun ExerciseDialog(onDismiss: () -> Unit, onSave: (LoggedExercise) -> Un
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_add_exercise)) } },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(listOf("walk", "run", "cycle", "weights", "yoga", "swim"), key = { it }) { id ->
                         TelosTechPill(
@@ -713,7 +718,7 @@ private fun GoalsDialog(goals: FitGoals, weightKg: Float?, heightCm: Float?, onD
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_goals)) } },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(cal, { cal = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_calories)) }, singleLine = true)
                 OutlinedTextField(p, { p = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_protein)) }, singleLine = true)
                 OutlinedTextField(c, { c = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_goal_carbs)) }, singleLine = true)
@@ -770,7 +775,7 @@ private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEnt
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_biometrics)) } },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(glucose, { glucose = it }, label = { Text(stringResource(I18nR.string.fit_glucose)) }, singleLine = true)
                 OutlinedTextField(sys, { sys = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_sys)) }, singleLine = true)
                 OutlinedTextField(dia, { dia = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_dia)) }, singleLine = true)
@@ -807,7 +812,7 @@ private fun QuickAddDialog(useKj: Boolean, onDismiss: () -> Unit, onSave: (Logge
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_quick_add)) } },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(I18nR.string.fit_food_search_hint)) }, singleLine = true)
                 OutlinedTextField(
                     kcalText,
@@ -839,7 +844,7 @@ private fun DescribeMealDialog(remaining: Int, onDismiss: () -> Unit, onSave: (L
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_describe_meal)) } },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(text, { text = it }, label = { Text(stringResource(I18nR.string.fit_describe_hint)) }, minLines = 2)
                 TextButton(
                     enabled = text.isNotBlank() && !busy,

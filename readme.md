@@ -2118,7 +2118,13 @@ Fit ignores invalid nutrient values returned by USDA search, shows the saved wat
 
 <!-- coderabbit-ai-generated-section:v1:deb824deb1a648810a5c1694da7aa6eedccacbce8a7fd26f934a49b2b2db7ff0 -->
 
-Food, supplements, exercise and applied recipes use the selected diary date.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:08a4d0e7bfdbbe8fa9b1c7be753f9f9981d19059ac3ff0ada6bdf7d1f9e6aa2c -->
+
+Food, supplements, exercise and applied recipes use the selected diary date. Fit Nutrition actions wrap and entry dialogs scroll to remain reachable on smaller screens.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

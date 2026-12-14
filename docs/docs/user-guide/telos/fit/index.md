@@ -28,7 +28,13 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 
 <!-- coderabbit-ai-generated-section:v1:71371a3424b2fbc1f6eb50ec6c55ec0b062fcb960c68871b3daf7d7d8be5dc7c -->
 
-Food, supplements, exercise and applied recipes are saved to the selected diary date.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a17de186dfbe5f994c9409fcc2c6fa1adea12ad716d286a1d98c1fe1152c0957 -->
+
+Food, supplements, exercise and applied recipes are saved to the selected diary date. Nutrition actions wrap to fit the screen, and the goals, biometrics, exercise and quick-entry dialogs scroll when needed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
