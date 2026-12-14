@@ -48,7 +48,15 @@ them here." with an **Allow** button.
 | Pin, archive, delete | On each conversation row. Archived threads have their own list |
 | Rename | Tap the conversation title |
 | Speak | Tap a message bubble to hear it |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a64bfb4eaaaf72873f4159dc7c0d9a3a9849e92a422242b16c971d2852d073c -->
+
 | Encrypted SMS | Optional Telos-to-Telos ECDH and AES-GCM over SMS. Enable in Phone settings, then **Start encrypted session**. Safety number plus QR. Optional PIN and encrypted key backup. Both sides need Telos. Not Signal or SMSecure. MMS stays unencrypted |
+
+When an established encrypted SMS session cannot encrypt a message, sending fails and the draft stays available. Text or attachments changed during an earlier send remain in the composer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Swipe | Swipe a conversation left to archive. Swipe right to toggle read. Date and time field for scheduled send |
 | **+** | Attach any file (pictures, documents). Only as the default SMS app |
 | Speech and **3s** | Speech-to-text into the field. **3s** waits three seconds before sending so you can cancel by leaving the thread |

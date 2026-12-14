@@ -58,6 +58,10 @@ object EncryptedSms {
         ed.apply()
     }
 
+    /** A stored peer still requires encryption even when the session is locked or its key is unreadable. */
+    fun hasPeer(context: Context, address: String): Boolean =
+        prefs(context).contains("peer_${digits(address)}")
+
     fun hasSession(context: Context, address: String): Boolean =
         !isLocked(context) && peerPublic(context, digits(address)) != null
 
