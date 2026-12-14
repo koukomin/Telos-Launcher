@@ -4,13 +4,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.AudioAttributes
 import android.os.Handler
 import android.os.Looper
-import android.net.Uri
 import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import org.json.JSONArray
-import org.json.JSONObject
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -22,13 +18,48 @@ class MusicPlayerService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
     private var scrobbler: de.mm20.launcher2.comms.scrobble.ScrobbleTracker? = null
     private val handler = Handler(Looper.getMainLooper())
+    private val restoreGate = MusicQueueRestoreGate()
+    private var destroyed = false
+    private var applyingRestore = false
+    private var snapshotRevision = 0L
+    private var stoppingAfterSave = false
 
     // Nothing keeps the service (and the decoder) alive after music has been paused for a while
     private val idleStop: Runnable = Runnable {
         val p = mediaSession?.player
         if (PlaybackCoordinator.isWaiting(this, PlaybackCoordinator.KIND_MUSIC)) {
             handler.postDelayed(idleStop, IDLE_STOP_MS) // a video paused the music, it may continue
-        } else if (p?.isPlaying != true && p?.playWhenReady != true) pauseAllPlayersAndStopSelf()
+        } else if (p?.isPlaying != true && p?.playWhenReady != true && !stoppingAfterSave) {
+            val savedRevision = p?.let(::saveState)
+            if (savedRevision == null || p == null) {
+                pauseAllPlayersAndStopSelf()
+            } else {
+                val savedCount = p.mediaItemCount
+                val savedIndex = p.currentMediaItemIndex
+                val savedPosition = p.currentPosition
+                val savedTimeline = p.currentTimeline
+                val savedShuffle = p.shuffleModeEnabled
+                val savedRepeat = p.repeatMode
+                stoppingAfterSave = true
+                MusicQueueStore.afterWrites {
+                    stoppingAfterSave = false
+                    if (!destroyed) {
+                        val current = mediaSession?.player
+                        val waiting = PlaybackCoordinator.isWaiting(this, PlaybackCoordinator.KIND_MUSIC)
+                        val unchanged = current != null && current.currentTimeline === savedTimeline && current.mediaItemCount == savedCount &&
+                            current.currentMediaItemIndex == savedIndex && current.currentPosition == savedPosition &&
+                            current.shuffleModeEnabled == savedShuffle && current.repeatMode == savedRepeat
+                        if (current != null && MusicQueueStopPolicy.mayStop(savedRevision, snapshotRevision,
+                                current.isPlaying, current.playWhenReady, waiting, unchanged)) {
+                            pauseAllPlayersAndStopSelf()
+                        } else if (current?.isPlaying != true) {
+                            handler.removeCallbacks(idleStop)
+                            handler.postDelayed(idleStop, IDLE_STOP_MS)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onCreate() {
@@ -68,6 +99,14 @@ class MusicPlayerService : MediaSessionService() {
                 }
             }
 
+            override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                restoreGate.onTimeline(timeline.windowCount)
+            }
+
+            override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+                if (!player.isPlaying) saveState(player)
+            }
+
             override fun onEvents(player: Player, events: Player.Events) {
                 if (events.containsAny(
                         Player.EVENT_TIMELINE_CHANGED,
@@ -103,71 +142,41 @@ class MusicPlayerService : MediaSessionService() {
 
     // ---- queue, shuffle and repeat survive the service being stopped ----
 
-    private fun saveState(player: Player) {
-        runCatching {
-            val prefs = getSharedPreferences(STATE_PREFS, MODE_PRIVATE)
+    private fun saveState(player: Player): Long? {
+        if (applyingRestore) return null
+        return runCatching {
             val count = player.mediaItemCount
-            if (count == 0) {
-                prefs.edit().clear().apply()
-                return
-            }
-            val selected = MusicQueueSnapshotPlan.select(count, player.currentMediaItemIndex, MAX_SAVED_ITEMS) { i ->
-                player.getMediaItemAt(i).takeIf { it.localConfiguration?.uri != null }
-            } ?: return
-            val items = JSONArray()
-            for (item in selected.items) {
-                val uri = item.localConfiguration?.uri ?: error("Missing saved music URI")
-                items.put(
-                    JSONObject()
-                        .put("id", item.mediaId)
-                        .put("uri", uri.toString())
-                        .put("title", item.mediaMetadata.title?.toString().orEmpty())
-                        .put("artist", item.mediaMetadata.artist?.toString().orEmpty())
-                        .put("album", item.mediaMetadata.albumTitle?.toString().orEmpty())
-                        .put("art", item.mediaMetadata.artworkUri?.toString().orEmpty())
-                )
-            }
-            prefs.edit()
-                .putString("items", items.toString())
-                .putInt("index", selected.currentIndex)
-                .putLong("position", player.currentPosition.coerceAtLeast(0L))
-                .putBoolean("shuffle", player.shuffleModeEnabled)
-                .putInt("repeat", player.repeatMode)
-                .apply()
-        }
+            if (!restoreGate.maySave(count)) return null
+            // MediaItem is immutable. Only copy references on the player thread; serialization and disk I/O run elsewhere.
+            val items = List(count) { player.getMediaItemAt(it) }
+            MusicQueueStore.save(applicationContext, CapturedMusicQueue(items, player.currentMediaItemIndex,
+                player.currentPosition.coerceAtLeast(0L), player.shuffleModeEnabled, player.repeatMode))
+            ++snapshotRevision
+        }.getOrNull()
     }
 
     private fun restoreState(player: Player) {
-        runCatching {
-            val prefs = getSharedPreferences(STATE_PREFS, MODE_PRIVATE)
-            val array = JSONArray(prefs.getString("items", null) ?: return)
-            val items = (0 until array.length()).mapNotNull { i ->
-                val o = array.optJSONObject(i) ?: return@mapNotNull null
-                val uri = o.optString("uri").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                MediaItem.Builder()
-                    .setUri(Uri.parse(uri))
-                    .setMediaId(o.optString("id"))
-                    .setMediaMetadata(
-                        MediaMetadata.Builder()
-                            .setTitle(o.optString("title"))
-                            .setArtist(o.optString("artist"))
-                            .setAlbumTitle(o.optString("album"))
-                            .setArtworkUri(o.optString("art").takeIf { it.isNotBlank() }?.let { Uri.parse(it) })
-                            .build()
-                    )
-                    .build()
+        MusicQueueStore.load(applicationContext) { saved ->
+            if (destroyed || !restoreGate.mayRestore(player.mediaItemCount)) return@load
+            if (saved == null || saved.items.isEmpty()) return@load
+            runCatching {
+                val requestedPlay = player.playWhenReady
+                applyingRestore = true
+                try {
+                    player.shuffleModeEnabled = saved.shuffle
+                    player.repeatMode = saved.repeat
+                    player.setMediaItems(saved.items, saved.currentIndex, saved.position)
+                    player.prepare()
+                    // Startup remains paused unless the user explicitly requested playback while loading.
+                    player.playWhenReady = requestedPlay
+                } finally { applyingRestore = false }
+                saveState(player) // Promote an older fallback after successful restoration.
             }
-            if (items.isEmpty()) return
-            player.shuffleModeEnabled = prefs.getBoolean("shuffle", false)
-            player.repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
-            val index = prefs.getInt("index", 0).coerceIn(0, items.size - 1)
-            // paused: the person decides when the music starts again
-            player.setMediaItems(items, index, prefs.getLong("position", 0L))
-            player.prepare()
         }
     }
 
     override fun onDestroy() {
+        destroyed = true
         mediaSession?.let(de.mm20.launcher2.comms.media.HeadsetPlayback::unregister)
         PlaybackCoordinator.unregister(PlaybackCoordinator.KIND_MUSIC)
         mediaSession?.player?.let { saveState(it) }
@@ -186,7 +195,5 @@ class MusicPlayerService : MediaSessionService() {
 
     private companion object {
         const val IDLE_STOP_MS = 5 * 60 * 1000L
-        const val STATE_PREFS = "music_player_state"
-        const val MAX_SAVED_ITEMS = 1000
     }
 }

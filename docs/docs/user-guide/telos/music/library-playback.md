@@ -85,7 +85,13 @@ or cancel another service’s media notification.
 
 <!-- coderabbit-ai-generated-section:v1:6a3698bef2ed4c210883452d673db4a717cfd98eef9393a4fb4b2e37c97d852b -->
 
-The **Up next** list follows the player’s actual shuffle order. Repeat all wraps around once in the list; repeat one keeps repeating the current track. Restoring queues over 1,000 tracks is incomplete: Telos keeps the first 1,000 and the current track, but other tracks are not restored.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f38e585d88b51cfbdb3504d9e8f0d9bcfe3f777feb4cc9be3ab258160bbe597b -->
+
+The **Up next** list follows the player’s actual shuffle order. Repeat all wraps around once in the list; repeat one keeps repeating the current track. Full queue snapshots are written off the playback thread. If writing the full snapshot fails but its fallback succeeds, restoration keeps the first 1,000 tracks and the current track.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -131,7 +137,6 @@ Android 13 and later ask for the notification permission when Music opens.
 - No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
-- There is no saved queue: it exists only while the player service is running.
 - Playback uses Media3 / ExoPlayer with official NextLib FFmpeg software decoders when the phone has no decoder.
 
 ## Troubleshooting

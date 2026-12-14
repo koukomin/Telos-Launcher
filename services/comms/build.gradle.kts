@@ -91,6 +91,7 @@ dependencies {
     implementation(libs.androidx.work)
     testImplementation(libs.commons.net)
     testImplementation(libs.bundles.tests)
+    testImplementation(libs.robolectric)
 
     implementation(project(":core:ktx"))
     implementation(project(":core:i18n"))
