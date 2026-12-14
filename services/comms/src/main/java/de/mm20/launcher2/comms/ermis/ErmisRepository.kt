@@ -228,7 +228,7 @@ class ErmisRepository private constructor(private val context: Context) {
     suspend fun removeAccount(id: String) = operation {
         passwords = passwords - id
         uidValidity = uidValidity.filterKeys { it != id && !it.startsWith("$id|") }
-        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == id }, messages = it.messages.filterNot { m -> m.accountId == id }, drafts = it.drafts.filterNot { d -> d.accountId == id || d.forwardSource?.accountId == id }, folders = it.folders.filterNot { f -> f.accountId == id }) }
+        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == id }, messages = it.messages.filterNot { m -> m.accountId == id }, drafts = ErmisDraftPolicy.afterAccountRemoval(it.drafts, id), folders = it.folders.filterNot { f -> f.accountId == id }) }
         persist()
         if (state.value.accounts.isEmpty()) ErmisWorker.cancel(context)
     }
@@ -346,7 +346,7 @@ class ErmisRepository private constructor(private val context: Context) {
     }
     suspend fun saveDraft(id: String, draft: ErmisDraft): ErmisSavedDraft = operation {
         account(draft.accountId)
-        draft.forwardSource?.let { ErmisForwardPolicy.validate(it); account(it.accountId) }
+        draft.forwardSource?.let { ErmisDraftPolicy.requireForwardSourceForSave(it, id, state.value.drafts, state.value.accounts.map { a -> a.id }.toSet()) }
         val saved = ErmisSavedDraft(id, draft.accountId, draft.to, draft.subject, draft.body,
             draft.attachments.map { it.toString() }, draft.inReplyTo, draft.references, draft.cc, draft.bcc,
             System.currentTimeMillis(), draft.forwardSource)

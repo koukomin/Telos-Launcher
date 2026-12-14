@@ -23,6 +23,17 @@ internal object ErmisDraftPolicy {
         draft.attachmentUris.sumOf { it.toByteArray(Charsets.UTF_8).size } +
         draft.references.sumOf { it.toByteArray(Charsets.UTF_8).size } +
         (draft.forwardSource?.let { it.accountId.toByteArray(Charsets.UTF_8).size + it.folder.toByteArray(Charsets.UTF_8).size + 32 } ?: 0)
+    // INVARIANT: Removing an account must not delete another account's unfinished message.
+    fun afterAccountRemoval(drafts: List<ErmisSavedDraft>, accountId: String): List<ErmisSavedDraft> =
+        drafts.filterNot { it.accountId == accountId }
+
+    fun requireForwardSourceForSave(source: ErmisForwardSource, draftId: String,
+        drafts: List<ErmisSavedDraft>, accountIds: Set<String>) {
+        ErmisForwardPolicy.validate(source)
+        // Keep a previously saved, now inaccessible source without silently removing it.
+        require(source.accountId in accountIds || drafts.any { it.id == draftId && it.forwardSource == source })
+    }
+
     fun upsert(existing: List<ErmisSavedDraft>, draft: ErmisSavedDraft): List<ErmisSavedDraft> {
         validate(draft)
         val next = (existing.filterNot { it.id == draft.id } + draft).sortedByDescending { it.updatedAt }

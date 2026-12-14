@@ -144,7 +144,13 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 
 <!-- coderabbit-ai-generated-section:v1:2304564c63d5872f3e743167970749162f0c27d1cb696e65fa00652835114f1a -->
 
-Ermis protects the current composition from edits while saving or sending.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fead6f8ff06185187bd4f61db17a11e23778a4dc965c8a9f42848817215f134f -->
+
+Ermis protects the current composition during save or send and keeps other accounts’ drafts when a forwarded message’s source account is removed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

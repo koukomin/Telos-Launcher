@@ -50,7 +50,13 @@ Open a message to read its text, reply, save a note or save an attachment using 
 
 <!-- coderabbit-ai-generated-section:v1:360345b503df44b4290a09ebb1bf0d56b41d27f121a8260dd9e54c9429d6877c -->
 
-While saving or sending, Ermis holds the current composition and temporarily disables edits; a failed operation restores editing. Sending and saving also wait for a selected contact or requested link upload to finish.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ebb36f3cb96bceb9396807b2f8515f35a8e31a19cb08613942f7601a8846841 -->
+
+While saving or sending, Ermis holds the current composition and temporarily disables edits; a failed operation restores editing. Sending and saving also wait for a selected contact or requested link upload to finish. Removing an account keeps drafts owned by other accounts, including their forwarded-message references. If the original account is unavailable, you can still edit and save the draft; remove the original attachment before sending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
