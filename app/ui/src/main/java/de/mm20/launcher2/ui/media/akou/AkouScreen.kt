@@ -277,7 +277,7 @@ fun AkouScreen() {
                                     Icon(
                                         painter = painterResource(BaseR.drawable.headphones_24px),
                                         contentDescription = null,
-                                        tint = TelosCyber.NeonCyan,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(28.dp)
                                     )
                                 }
@@ -416,7 +416,7 @@ fun AkouScreen() {
                         stringResource(status),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
-                        color = TelosCyber.NeonCyan,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         textAlign = TextAlign.Center
                     )
@@ -606,7 +606,7 @@ private fun ShazamListeningOrb(
                     contentDescription = stringResource(
                         if (listening) I18nR.string.akou_listening_now else I18nR.string.akou_tap_listen
                     ),
-                    tint = if (listening) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = if (listening) Color.Black else MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(72.dp)
                 )
             }
@@ -621,7 +621,7 @@ private fun ShazamListeningOrb(
             ),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = if (listening) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
