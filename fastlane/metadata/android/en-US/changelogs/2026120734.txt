@@ -5,3 +5,4 @@
 - Make Telos icons adaptive; remove Aether and Amethyst.
 - Restore the BSD-licensed search calculator.
 - Remove inaccurate APK scan and ABI labels from Store.
+- Reduce traffic polling and duplicate locale resources.

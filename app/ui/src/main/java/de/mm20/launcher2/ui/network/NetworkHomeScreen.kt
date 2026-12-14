@@ -47,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -278,12 +279,13 @@ fun NetworkHomeScreen() {
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         TelosCyberSectionLabel(stringResource(I18nR.string.network_widget_device_traffic), accent = MaterialTheme.colorScheme.primary)
-                        val speed by de.mm20.launcher2.network.impl.TelosNetworkSpeedometer.speedState.collectAsState()
+                        val speed by de.mm20.launcher2.network.impl.TelosNetworkSpeedometer.speedState.collectAsStateWithLifecycle()
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("${stringResource(I18nR.string.network_live_download)}  ${speed.formattedDownload}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                            Text("${stringResource(I18nR.string.network_live_upload)}  ${speed.formattedUpload}", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelLarge)
+                            Text("${stringResource(I18nR.string.nsp_download)}  ${speed.formattedDownload}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            Text("${stringResource(I18nR.string.nsp_upload)}  ${speed.formattedUpload}", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.labelLarge)
                         }
                         LiveTrafficGraph(
+                            speedState = speed,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(112.dp)
