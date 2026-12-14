@@ -661,14 +661,15 @@ private fun DeleteDialog(task: DownloadTask, onDismiss: () -> Unit, onConfirm: (
 fun TransferUploadSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var selectedUri by remember { mutableStateOf<android.net.Uri?>(null) }
-    var selectedService by remember { mutableStateOf(de.mm20.launcher2.downloads.UploadService.FileIo) }
-    var busy by remember { mutableStateOf(false) }
-    var uploadResult by remember { mutableStateOf<de.mm20.launcher2.downloads.UploadResult?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var uploadState by remember { mutableStateOf(UploadSelectionState<android.net.Uri>()) }
+    val selectedUri = uploadState.file
+    val selectedService = uploadState.service
+    val busy = uploadState.busy
+    val uploadResult = uploadState.result
+    val error = uploadState.error
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) selectedUri = uri
+        if (uri != null) uploadState = uploadState.selectFile(uri)
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -697,7 +698,8 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
                 de.mm20.launcher2.downloads.UploadService.entries.forEach { service ->
                     FilterChip(
                         selected = selectedService == service,
-                        onClick = { selectedService = service },
+                        enabled = !busy,
+                        onClick = { uploadState = uploadState.selectService(service) },
                         label = { Text(service.displayName) }
                     )
                 }
@@ -742,17 +744,16 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = {
-                        val uri = selectedUri ?: return@Button
-                        busy = true
-                        error = null
+                        val selection = uploadState
+                        val uri = selection.file ?: return@Button
+                        if (selection.busy) return@Button
+                        uploadState = selection.start()
                         scope.launch {
-                            val res = de.mm20.launcher2.downloads.TransferUploader.upload(context, uri, selectedService)
-                            busy = false
-                            res.onSuccess {
-                                uploadResult = it
-                            }.onFailure {
-                                error = it.message ?: "Upload failed"
-                            }
+                            val res = de.mm20.launcher2.downloads.TransferUploader.upload(context, uri, selection.service)
+                            uploadState = res.fold(
+                                onSuccess = { uploadState.succeeded(it) },
+                                onFailure = { uploadState.failed(it.message ?: "Upload failed") },
+                            )
                         }
                     },
                     enabled = selectedUri != null && !busy
