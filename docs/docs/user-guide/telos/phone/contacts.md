@@ -130,9 +130,15 @@ Under **Phone settings > Tools**.
 
 ### Duplicate contacts
 
-The finder groups contacts by shared number. For each group you can **Open** a contact, choose **Keep first,
-delete extras**, or use **Keep first in every group, delete extras** at the bottom. Both ask you to confirm and say
-how many contacts will be deleted.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ac7f9189e04671e8353a782840365285892f9dd1f4da443e9c3801976e05c0c -->
+
+The finder groups contacts by shared number. **Merge** links their Android contact records, preserving their fields and accounts. If the contacts have changed since the list was loaded, refresh and review them again.
+
+You can also **Open** a contact, choose **Keep first, delete extras**, or use **Keep first in every group, delete extras** at the bottom. Both delete actions ask you to confirm and say how many contacts will be deleted.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: danger Deleting is permanent
 Both buttons **delete the other Android contacts** with all their data. They are not merged field by field. Telos

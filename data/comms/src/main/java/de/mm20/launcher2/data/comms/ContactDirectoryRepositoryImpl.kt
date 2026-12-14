@@ -192,69 +192,35 @@ internal class ContactDirectoryRepositoryImpl(
     }
 
     override suspend fun mergeContactGroup(group: List<DialerContact>): Boolean = withContext(Dispatchers.IO) {
-        if (group.size < 2) return@withContext true
-        val primary = group.first()
-        val extras = group.drop(1)
-        val allPhones = group.flatMap { it.phoneNumbers }.distinct()
-        val allEmails = group.flatMap { it.emails }.distinct()
-
+        val ids = group.map { it.id }.distinct()
+        if (ids.size < 2) return@withContext true
         try {
-            val primaryRawContactIds = mutableListOf<Long>()
-            context.contentResolver.query(
-                ContactsContract.RawContacts.CONTENT_URI,
-                arrayOf(ContactsContract.RawContacts._ID),
-                "${ContactsContract.RawContacts.CONTACT_ID}=?",
-                arrayOf(primary.id.toString()),
-                null,
-            )?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    primaryRawContactIds.add(cursor.getLong(0))
-                }
+            // A stale duplicate list must not join contacts that no longer share a number.
+            val stillDuplicate = findDuplicateGroups().any { current -> current.map { it.id }.containsAll(ids) }
+            if (!stillDuplicate) return@withContext false
+            val rawIdsByContact = ids.map { id ->
+                val rawIds = mutableListOf<Long>()
+                val cursor = context.contentResolver.query(
+                    ContactsContract.RawContacts.CONTENT_URI,
+                    arrayOf(ContactsContract.RawContacts._ID),
+                    "${ContactsContract.RawContacts.CONTACT_ID}=? AND ${ContactsContract.RawContacts.DELETED}=0",
+                    arrayOf(id.toString()), null,
+                ) ?: return@withContext false
+                cursor.use { while (it.moveToNext()) rawIds.add(it.getLong(0)) }
+                rawIds
             }
-            val primaryRawId = primaryRawContactIds.firstOrNull() ?: return@withContext false
-
-            val ops = ArrayList<ContentProviderOperation>()
-            for (phone in allPhones) {
-                if (phone !in primary.phoneNumbers) {
-                    ops += ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                        .withValue(ContactsContract.Data.RAW_CONTACT_ID, primaryRawId)
-                        .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
-                        .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, phone)
-                        .build()
-                }
-            }
-            for (email in allEmails) {
-                if (email !in primary.emails) {
-                    ops += ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                        .withValue(ContactsContract.Data.RAW_CONTACT_ID, primaryRawId)
-                        .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE)
-                        .withValue(ContactsContract.CommonDataKinds.Email.ADDRESS, email)
-                        .build()
-                }
-            }
-
-            for (extra in extras) {
-                ops += ContentProviderOperation.newDelete(ContactsContract.RawContacts.CONTENT_URI)
-                    .withSelection("${ContactsContract.RawContacts.CONTACT_ID}=?", arrayOf(extra.id.toString()))
-                    .build()
-            }
-
-            if (ops.isNotEmpty()) {
-                context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
-            }
+            val ops = contactAggregationBatch(ids, rawIdsByContact) ?: return@withContext false
+            context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
             true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             false
         }
     }
 
     override suspend fun mergeAllDuplicateGroups(): Int = withContext(Dispatchers.IO) {
-        val groups = findDuplicateGroups()
-        var count = 0
-        for (group in groups) {
-            if (mergeContactGroup(group)) count++
-        }
-        count
+        mergeRefreshedGroups(::findDuplicateGroups, { it.id }, ::mergeContactGroup)
     }
 
     override fun canRestoreVcf(content: String): Boolean =

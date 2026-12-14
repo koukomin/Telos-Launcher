@@ -972,7 +972,13 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 
 <summary><b>Recents, contacts and the contact page</b></summary>
 
-Contact ringtones support Silent, Default, and individual ringtones.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb6d80e99ac3e959f0799f83a0f3cd30f8e846f1d84118b57f67615e208fd1bc -->
+
+Contact ringtones support Silent, Default, and individual ringtones. Merging duplicates links their Android records and retains their fields and accounts; the separate delete-extras action permanently deletes records.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
