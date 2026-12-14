@@ -351,8 +351,13 @@ object FitDiary {
         prefs(context).getInt("steps_$day", 0)
 
     fun saveSteps(context: Context, steps: Int, day: String = today()) {
-        prefs(context).edit().putInt("steps_$day", steps.coerceAtLeast(0)).apply()
+        FitStepTotals.replace(steps) { prefs(context).edit().putInt("steps_$day", it).apply() }
     }
+
+    fun recordSteps(context: Context, steps: Int, day: String = today()): Int =
+        FitStepTotals.record(steps, { loadSteps(context, day) }) {
+            prefs(context).edit().putInt("steps_$day", it).apply()
+        }
 
     fun loadWeightLog(context: Context): List<Pair<String, Float>> {
         val array = runCatching { JSONArray(prefs(context).getString("weights", "[]")) }.getOrDefault(JSONArray())

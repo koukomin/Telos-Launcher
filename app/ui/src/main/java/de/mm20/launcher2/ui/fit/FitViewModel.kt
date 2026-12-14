@@ -97,6 +97,8 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private var sensorManager: SensorManager? = null
     private var sensorContext: Context? = null
     private var sensorDay: String? = null
+    private var deviceSteps = 0
+    private val deviceStepCounter = FitStepCounter()
     private val stepCounter = FitStepCounter()
     private var healthRequest: Job? = null
     private val healthRequestGate = FitHealthRequestGate()
@@ -291,7 +293,8 @@ class FitViewModel : ViewModel(), SensorEventListener {
     private fun ensureStepDay(day: String) {
         if (sensorDay == day) return
         sensorDay = day
-        _steps.value = sensorContext?.let { FitDiary.loadSteps(it, day) } ?: 0
+        deviceSteps = sensorContext?.let { FitDiary.loadSteps(it, day) } ?: 0
+        _steps.value = deviceSteps
         _heartRate.value = null
         _sleepHours.value = null
         _calories.value = null
@@ -305,12 +308,24 @@ class FitViewModel : ViewModel(), SensorEventListener {
         ensureStepDay(today)
         if (ev.sensor.type == Sensor.TYPE_STEP_COUNTER) {
             val totalSteps = ev.values.firstOrNull() ?: return
+            val deviceCount = deviceStepCounter.count(today, totalSteps, deviceSteps)
+            deviceSteps = sensorContext?.let { ctx ->
+                runCatching { FitDiary.recordSteps(ctx, deviceCount, today) }.getOrDefault(deviceCount)
+            } ?: deviceCount
+            if (deviceSteps > deviceCount) deviceStepCounter.syncKnown(today, deviceSteps)
             val currentDailySteps = stepCounter.count(today, totalSteps, _steps.value)
-            if (currentDailySteps > _steps.value) {
-                _steps.value = currentDailySteps
+            if (deviceSteps > currentDailySteps) stepCounter.syncKnown(today, deviceSteps)
+            val latest = maxOf(deviceSteps, currentDailySteps)
+            if (latest > _steps.value) {
+                _steps.value = latest
             }
         } else if (ev.sensor.type == Sensor.TYPE_STEP_DETECTOR) {
-            _steps.value += 1
+            val nextDevice = (deviceSteps.toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            deviceSteps = sensorContext?.let { ctx ->
+                runCatching { FitDiary.recordSteps(ctx, nextDevice, today) }.getOrDefault(nextDevice)
+            } ?: nextDevice
+            val nextVisible = (_steps.value.toLong() + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            _steps.value = maxOf(deviceSteps, nextVisible)
         }
     }
 

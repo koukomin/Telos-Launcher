@@ -44,6 +44,37 @@ class FitStepCounterTest {
     }
 
     @Test
+    fun deviceStepsSurviveRestartWithoutTheWidget() {
+        var stored = 0
+        fun record(candidate: Int) = FitStepTotals.record(candidate, { stored }) { stored = it }
+        val first = FitStepCounter()
+        record(first.count("2026-12-15", 1000f, stored))
+        assertEquals(5, record(first.count("2026-12-15", 1005f, stored)))
+        val restarted = FitStepCounter()
+        assertEquals(5, record(restarted.count("2026-12-15", 1005f, stored)))
+        assertEquals(7, record(restarted.count("2026-12-15", 1007f, stored)))
+    }
+
+    @Test
+    fun sharedDeviceTotalDoesNotGoBackWhenAnOlderSampleArrives() {
+        var stored = 20
+        assertEquals(20, FitStepTotals.record(15, { stored }) { stored = it })
+        assertEquals(25, FitStepTotals.record(25, { stored }) { stored = it })
+        assertEquals(25, stored)
+    }
+
+    @Test
+    fun healthConnectTotalDoesNotBecomeTheStoredDeviceCount() {
+        val device = FitStepCounter()
+        val display = FitStepCounter()
+        device.count("2026-12-15", 1000f, 0)
+        display.count("2026-12-15", 1000f, 0)
+        display.syncKnown("2026-12-15", 500)
+        assertEquals(5, device.count("2026-12-15", 1005f, 0))
+        assertEquals(505, display.count("2026-12-15", 1005f, 500))
+    }
+
+    @Test
     fun oldHealthRefreshCannotReplaceTheNewerRefresh() {
         val gate = FitHealthRequestGate()
         val old = gate.begin("2026-12-14")

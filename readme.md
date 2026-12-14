@@ -2108,7 +2108,13 @@ Fit ignores invalid nutrient values returned by USDA search, shows the saved wat
 
 <!-- coderabbit-ai-generated-section:v1:1a87c205c91f96505da2276e6b787b3691a51e426e46ae38a547835a283fa19b -->
 
-Device step counts start fresh on a new day and continue from the latest Health Connect total.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d3c913dda9919e7c73568f938174b68c4cf529e412c368090cf030b1a84b48be -->
+
+Device step counts survive a launcher restart, start fresh on a new day, and continue from the latest Health Connect total.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

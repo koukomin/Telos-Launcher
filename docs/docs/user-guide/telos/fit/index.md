@@ -60,7 +60,19 @@ Water and food logged in Fit and its widget update the same diary and daily tota
 
 <!-- coderabbit-ai-generated-section:v1:32db67e0a8eb9df8ee21ad03d00779a171e163309233a1040efb4d52bd427a90 -->
 
-The device step counter starts a new daily count from its first available sample; connected Health Connect data can supply earlier recorded steps, and later sensor steps continue from that total.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9786d8ea41434f0fe83eca817dde2833a368161820b796b1a4af82c778053269 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a7485b34787260ce6484e76e25720bc691fc4ddce44725f2cc647a0495b83069 -->
+
+The device step counter starts a new daily count from its first available sample; connected Health Connect data can supply earlier recorded steps, and later sensor steps continue from that total. Fit and its widget preserve the device-only count across launcher restarts separately from Health Connect totals. Device-only steps are recorded while Fit or its widget is tracking.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -25,6 +25,20 @@ internal class FitStepCounter {
     }
 }
 
+/** Device-only counts from the app and widget never overwrite a newer value. */
+internal object FitStepTotals {
+    fun record(candidate: Int, read: () -> Int, write: (Int) -> Unit): Int = synchronized(this) {
+        val previous = read().coerceAtLeast(0)
+        val next = maxOf(previous, candidate.coerceAtLeast(0))
+        if (next != previous) write(next)
+        next
+    }
+
+    fun replace(value: Int, write: (Int) -> Unit) = synchronized(this) {
+        write(value.coerceAtLeast(0))
+    }
+}
+
 /** Reject a response from an older refresh or from a different local day. */
 internal class FitHealthRequestGate {
     data class Request(val generation: Long, val day: String)
