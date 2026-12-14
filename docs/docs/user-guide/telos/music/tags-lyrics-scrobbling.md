@@ -164,7 +164,13 @@ ListenBrainz server must use https (http only for a server in your own network).
 
 <!-- coderabbit-ai-generated-section:v1:981277739f8c42c8838dd694ac7f8abfe80265f21261ea82ffb303c530fec65c -->
 
-Music, YouTube Music and Radio count playback up to the moment it pauses, and use elapsed time so changes to the clock do not change the listening duration. Radio finishes a qualifying scrobble before replacing a track announcement or changing stations. Music and YouTube Music do not use the next track’s duration to qualify the previous track. Turning off a source stops new submissions from that source; an in-progress request may still finish. Existing queued entries can still retry when another enabled source plays. Clearing the offline queue during a retry prevents later queued entries from being sent; a request already in progress may still complete. New entries added during a retry stay in the queue. If stored queue data cannot be read, it is preserved and new scrobbles wait until it becomes readable. Clearing the queue deletes both the unreadable data and newer entries.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c35b63c7874240ad5d992037af61654cd2cbeccb902ec41c629989790d014337 -->
+
+Music, YouTube Music and Radio count playback up to the moment it pauses, and use elapsed time so changes to the clock do not change the listening duration. Radio finishes a qualifying scrobble before replacing a track announcement or changing stations. Music and YouTube Music do not use the next track’s duration to qualify the previous track. Turning off a source stops new submissions from that source; an in-progress request may still finish. Existing queued entries can still retry when another enabled source plays. New offline entries retain their original player name on retry; older entries without that information keep the previous Music default. Clearing the offline queue during a retry prevents later queued entries from being sent; a request already in progress may still complete. New entries added during a retry stay in the queue. If stored queue data cannot be read, it is preserved and new scrobbles wait until it becomes readable. Clearing the queue deletes both the unreadable data and newer entries.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

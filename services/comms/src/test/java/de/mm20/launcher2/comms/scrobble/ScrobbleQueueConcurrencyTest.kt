@@ -148,4 +148,16 @@ class ScrobbleQueueConcurrencyTest {
         assertEquals(1, remaining.length())
         assertEquals("second", remaining.getJSONObject(0).getString("t"))
     }
+
+    @Test fun retriesKeepTheirPlayerAndLegacyEntriesKeepTheMusicDefault() {
+        val legacy = JSONArray().put(JSONObject().put("s", "fake").put("a", "Artist").put("t", "old").put("b", "Album").put("l", 180).put("ts", 100))
+        Scrobblers.setQueue(context, legacy)
+        Scrobblers.enqueue(context, "fake", track("radio").copy(player = "Telos Radio"))
+        Scrobblers.enqueue(context, "fake", track("youtube").copy(player = "Telos YouTube Music"))
+        val received = mutableListOf<ScrobbleTrack>()
+        val service = ScrobbleService("fake", {}, { received += it })
+        assertTrue(ScrobbleSender.flush(context, listOf(service)).isEmpty())
+        assertEquals(listOf("Telos Music", "Telos Radio", "Telos YouTube Music"), received.map { it.player })
+        assertEquals(0, Scrobblers.queue(context).length())
+    }
 }

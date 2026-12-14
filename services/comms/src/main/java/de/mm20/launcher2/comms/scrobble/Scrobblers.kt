@@ -121,7 +121,7 @@ object Scrobblers {
     @Synchronized
     fun enqueue(context: Context, service: String, t: ScrobbleTrack) {
         val q = queue(context)
-        q.put(JSONObject().put("id", UUID.randomUUID().toString()).put("s", service).put("a", t.artist).put("t", t.title).put("b", t.album).put("l", t.durationSeconds).put("ts", t.timestampSeconds))
+        q.put(JSONObject().put("id", UUID.randomUUID().toString()).put("s", service).put("a", t.artist).put("t", t.title).put("b", t.album).put("l", t.durationSeconds).put("ts", t.timestampSeconds).put("p", t.player))
         while (q.length() > 500) q.remove(0)
         setQueue(context, q)
     }

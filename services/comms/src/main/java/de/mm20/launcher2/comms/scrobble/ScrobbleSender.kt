@@ -60,7 +60,8 @@ internal object ScrobbleSender {
             val o = old.optJSONObject(i) ?: continue
             val s = list.firstOrNull { it.name == o.optString("s") }
             if (s == null || s.name in failed || !serviceEnabled(s.name)) continue // retain switched-off or offline services
-            val past = ScrobbleTrack(o.optString("a"), o.optString("t"), o.optString("b"), o.optInt("l"), o.optLong("ts"))
+            // Older queue entries did not record the player and retain their previous Music default.
+            val past = ScrobbleTrack(o.optString("a"), o.optString("t"), o.optString("b"), o.optInt("l"), o.optLong("ts"), o.optString("p").ifBlank { "Telos Music" })
             if (runCatching { s.scrobble(past) }.isFailure) failed += s.name else delivered += o.optString("id")
         }
         Scrobblers.acknowledge(context, delivered)
