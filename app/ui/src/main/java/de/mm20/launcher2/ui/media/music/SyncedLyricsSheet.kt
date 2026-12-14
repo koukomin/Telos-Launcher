@@ -1,6 +1,8 @@
 package de.mm20.launcher2.ui.media.music
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,11 +23,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.comms.media.Lyrics
+import de.mm20.launcher2.i18n.R as I18nR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +49,7 @@ fun SyncedLyricsSheet(
         }
     }
 
-    LaunchedEffect(activeIndex) {
+    LaunchedEffect(activeIndex, lyrics) {
         if (lyrics != null && lyrics.synced.isNotEmpty()) {
             listState.animateScrollToItem((activeIndex - 2).coerceAtLeast(0))
         }
@@ -63,21 +67,14 @@ fun SyncedLyricsSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Synced Lyrics (SimpMusic Engine)",
+                text = stringResource(I18nR.string.au_music_show_lyrics),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
             if (lyrics == null || lyrics.synced.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = lyrics?.plain?.ifBlank { null } ?: "No synchronized lyrics available",
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                PlainLyrics(lyrics?.plain?.ifBlank { null } ?: stringResource(I18nR.string.hc_no_lyrics_found))
             } else {
                 LazyColumn(
                     state = listState,
@@ -91,7 +88,7 @@ fun SyncedLyricsSheet(
                             text = line.text,
                             fontSize = if (isActive) 22.sp else 16.sp,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -102,5 +99,17 @@ fun SyncedLyricsSheet(
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun PlainLyrics(text: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

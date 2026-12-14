@@ -1325,7 +1325,7 @@ private fun LyricsView(
     }
     val currentIndex = lyrics.synced.indexOfLast { it.timeMs <= positionMs }.coerceAtLeast(0)
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    LaunchedEffect(currentIndex) {
+    LaunchedEffect(currentIndex, lyrics) {
         listState.animateScrollToItem((currentIndex - 2).coerceAtLeast(0))
     }
     LazyColumn(modifier, state = listState) {
