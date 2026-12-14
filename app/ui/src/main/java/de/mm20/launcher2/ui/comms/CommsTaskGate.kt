@@ -26,7 +26,7 @@ internal fun CommsTaskGate(content: @Composable () -> Unit) {
     val vm: AppLockSettingsScreenVM = viewModel()
     val locked = vm.lockedVirtualApps.collectAsStateWithLifecycle().value ?: return
     val protected = "comms" in locked
-    var unlocked by remember(protected) { mutableStateOf(false) }
+    var unlocked by de.mm20.launcher2.ui.component.rememberVirtualAppUnlocked(protected)
     AuthGate(
         enabled = protected,
         title = stringResource(I18nR.string.virtual_app_phone),

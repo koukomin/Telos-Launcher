@@ -919,7 +919,19 @@ Affected virtual app screens wait for their lock settings before showing content
 
 <!-- coderabbit-ai-generated-section:v1:46ad3b3c6c38705e8075c200857f97a8c3434a61618e75f5fedfda80f4ff512d -->
 
-Enabling a separate PIN requires device authentication; replacing it requires the existing PIN. Turning off Launcher Lock requires system authentication even when a separate PIN is configured. Protected screens stay locked if PIN verification fails.
+Enabling a separate PIN requires device authentication; replacing it requires the existing PIN. Turning off Launcher Lock requires system authentication even when a separate PIN is configured. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:959f4a414434669ae0becc4941b15a8c4e95fd95ac2ff8f6af80c8c47b60b51b -->
+
+Protected screens stay locked if PIN verification fails. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f30744b242ea08c5d6d3a692decffbf40359dbfa56231629bc46a35d6624f85b -->
+
+Open Apps, Calendar, Calculator, Contacts, Games and Weather screens discard their previous authorization when they observe a change to their protection setting.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

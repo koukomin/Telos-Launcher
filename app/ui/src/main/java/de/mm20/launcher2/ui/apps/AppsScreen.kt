@@ -73,7 +73,7 @@ fun AppsScreen() {
     val lockedTabs = appLockVm.lockedVirtualAppTabs.collectAsState().value ?: return
     var unlockedProfiles by remember(lockedTabs) { mutableStateOf(setOf(Profile.Type.Personal.name)) }
     val isLocked = lockedApps.contains("apps")
-    var authGateUnlocked by remember { mutableStateOf(false) }
+    var authGateUnlocked by de.mm20.launcher2.ui.component.rememberVirtualAppUnlocked(isLocked)
 
     val selectedProfile = Profile.Type.entries.getOrNull(profileFilter)
     val profileTabId = appsProfileLockId(selectedProfile)

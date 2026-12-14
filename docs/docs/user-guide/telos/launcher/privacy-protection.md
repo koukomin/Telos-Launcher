@@ -101,7 +101,13 @@ The affected virtual app screens wait until their saved lock settings load befor
 
 <!-- coderabbit-ai-generated-section:v1:da01ea32be64e90bac49180d48971a4848ea924eff4f0eb8a5cff10cf430c802 -->
 
-If those settings cannot be read, the screens remain closed. Turning off a virtual app or tab lock requires authentication. Viewer applies its app, Photos and Documents locks, and Media applies its app and selected source locks when opening their interfaces. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a4cc77a0820af8ac13f7d0d97d8a9170b84e8a5757886f33748385d3495671a5 -->
+
+If those settings cannot be read, the screens remain closed. Turning off a virtual app or tab lock requires authentication. Viewer applies its app, Photos and Documents locks, and Media applies its app and selected source locks when opening their interfaces. Open Apps, Calendar, Calculator, Contacts, Games and Weather screens discard their previous authorization when they observe their protection setting change.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:85e79a2d6dd3bcf8d21b78885afea7caa4f67d950f55cd22405ef1e937aad514 -->
 

@@ -1,5 +1,5 @@
+- Refresh virtual app authorization when protection changes.
 - Keep protected screens locked if PIN verification fails.
 - Require system authentication to disable Launcher Lock.
-- Secure custom PIN changes and search-filter access.
 - Fix call-history deletion and grouped calls.
-- Improve virtual app locks and other Telos apps.
+- Improve security and other Telos apps.

@@ -68,9 +68,10 @@ internal fun ContactsTaskGate(content: @Composable () -> Unit) {
     val lockVm: AppLockSettingsScreenVM = viewModel()
     val locked by lockVm.lockedVirtualApps.collectAsStateWithLifecycle()
     if (locked == null) return
-    var unlocked by remember { mutableStateOf(false) }
+    val isLocked = locked?.contains("contacts") == true
+    var unlocked by de.mm20.launcher2.ui.component.rememberVirtualAppUnlocked(isLocked)
     AuthGate(
-        enabled = locked?.contains("contacts") == true,
+        enabled = isLocked,
         title = stringResource(I18nR.string.preference_search_contacts),
         unlocked = unlocked,
         onUnlocked = { unlocked = true },

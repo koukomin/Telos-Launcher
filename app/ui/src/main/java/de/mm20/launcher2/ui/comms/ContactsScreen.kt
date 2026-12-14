@@ -122,10 +122,11 @@ fun ContactsScreen(
     val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
     val lockedApps = appLockVm.lockedVirtualApps.collectAsStateWithLifecycle().value ?: return
     val isLocked = lockedApps.contains("contacts")
-    var authGateUnlocked by remember { mutableStateOf(false) }
+    val protected = isLocked && !standalone
+    var authGateUnlocked by de.mm20.launcher2.ui.component.rememberVirtualAppUnlocked(protected)
 
     de.mm20.launcher2.ui.component.AuthGate(
-        enabled = isLocked && !standalone,
+        enabled = protected,
         title = stringResource(I18nR.string.contact_details_title),
         unlocked = authGateUnlocked,
         onUnlocked = { authGateUnlocked = true },
