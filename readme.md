@@ -966,7 +966,15 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 - Missed-call popup, optional popup after every call, Dynamic Island call state, secure call screen (no screenshots)
 
 <details>
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a1c0a48a76c51c2a00e9800ec721a594184735a180290cbf7eda6afc0bf890c9 -->
+
 <summary><b>Recents, contacts and the contact page</b></summary>
+
+Contact ringtones support Silent, Default, and individual ringtones.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Recents:** the newest 100 calls from the system call log (older entries are not listed). Day headers, grouping of repeated calls, SIM badges, swipe right to send a text, swipe left to delete an entry (no undo), long-press sheet. Filters: all, today, missed, incoming, outgoing, rejected, talk time. Call history export as plain text.
 - **Contacts and favorites:** A-Z index, search by name or number, swipe right to text and left to call, long-press sheet (call, message, details, share, block). Only contacts with a phone number are listed. Telos reads and writes the Android contacts and has no contact database of its own.

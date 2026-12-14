@@ -102,7 +102,15 @@ app has synced its entry into your contact.
 | Speed dial | Choose a slot from 1 to 9. Then long-press that digit on the keypad |
 | Ringtone | Opens Android's ringtone picker and stores it as the contact's ringtone in the Android contact |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dfa582ec0931f9bd6305bc4da925661c77966d1524c3c75001d64cfe10b2022f -->
+
+Choosing Silent in the Android ringtone picker silences that contact; choosing Default uses the device ringtone.
+
 ::: warning Notes, hidden numbers and defaults are not contact data
+
+<!-- /coderabbit-ai-generated:v1 -->
 Notes, per-number SIM, default numbers, hidden numbers, speed dials and block entries live in Telos settings, not
 in your Android contact. They are not synced to your Google account and are lost when you clear Telos data. Use
 the [encrypted backup](./privacy-screening#encrypted-backup) to keep them.

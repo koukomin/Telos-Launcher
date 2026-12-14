@@ -37,7 +37,15 @@ Use **More → Google / microG sign-in** to open Android’s account setup. Enab
 | Recover a deleted contact | Open **More → Trash** for eligible device contacts or the Google Contacts Trash link. |
 | Password protection | Go to **More → Settings → Password Protection**. The lock is shared with the Contacts tab in Phone. |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e9ddc8f8e58e93327b966af90278102662dea29df23955345894590ff1df39f -->
+
+The contact ringtone picker supports Silent, Default, and individual ringtones.
+
 ### vCard and recovery
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 vCard import creates device contacts. It handles names, typed phone numbers and email addresses, postal addresses, work details, notes, birthdays, anniversaries, nicknames, websites, and bounded embedded photos. It does not download images referenced by a vCard URL. Source account IDs, label memberships, and arbitrary app-specific fields do not round-trip. Export uses the fields the Android provider supplies.
 
