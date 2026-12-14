@@ -33,7 +33,13 @@ costs no memory or CPU.
 | Internet | Lyrics and scrobbling only | Never used for playing local files |
 | Write access to a file | Tag editor | Asked per file on Android 11 and later, see [Tags](./tags-lyrics-scrobbling#tag-editor) |
 
-Open **Telos Music**, tap **Allow**, and the library is built from your device.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c4ab50426a8415647e580f8682dee0a39495ddc64ebc66e7b8318af269df150f -->
+
+Open **Telos Music**, tap **Allow**, and the library is built from your device. Music checks permission again when you return from Android Settings. Changing the folder or hidden-file filter starts a new scan with the saved settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: warning Only indexed music is listed
 The library comes from the system media library and includes only files that Android marks as music and that have a

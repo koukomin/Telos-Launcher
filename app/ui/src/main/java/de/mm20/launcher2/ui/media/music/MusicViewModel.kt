@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.first
 import org.koin.core.component.KoinComponent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -297,21 +299,32 @@ class MusicViewModel : ViewModel() {
         }
     }
 
+    private var libraryJob: Job? = null
+
+    fun clearLibrary() {
+        libraryJob?.cancel()
+        _tracks.value = emptyList()
+        _loading.value = false
+    }
+
     fun loadLibrary(context: Context) {
-        viewModelScope.launch {
+        libraryJob?.cancel()
+        val app = context.applicationContext
+        libraryJob = viewModelScope.launch {
             _loading.value = true
             try {
-                val commsSettings = org.koin.mp.KoinPlatform.getKoin().get<de.mm20.launcher2.preferences.comms.CommsSettings>()
-                val folder = commsSettings.mediaMusicFolder.first()
-                val includeHidden = commsSettings.mediaIncludeHiddenAndNomedia.first()
-                _tracks.value = MusicLibrary.load(context, folder, includeHidden)
+                val settings = org.koin.mp.KoinPlatform.getKoin()
+                    .get<de.mm20.launcher2.preferences.comms.CommsSettings>().snapshot.first()
+                val tracks = MusicLibrary.load(app, settings.mediaMusicFolder, settings.mediaIncludeHiddenAndNomedia)
+                ensureActive()
+                _tracks.value = tracks
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // e.g. the audio permission was revoked: show an empty library instead of crashing
-                _tracks.value = emptyList()
+                if (isActive) _tracks.value = emptyList()
             } finally {
-                _loading.value = false
+                if (isActive) _loading.value = false
             }
         }
     }

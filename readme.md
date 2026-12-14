@@ -1389,7 +1389,15 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 **Status and limitations:** Fonts, page layout and slide design are not reproduced; macros, comments, charts and tracked changes are kept in the file but not shown. Encrypted Office files cannot be opened, and old binary Office files cannot be saved (only converted). Docs: [Office editing and PDF search](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/office-editing), [PDF tools](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/pdf-tools).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:471e2f3f32d2415d523cf4dc208680403f9fd60e1436845e50964230d54889e1 -->
+
 ### Telos Music
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A music player for the songs stored on your phone. It plays local files only: there is no streaming service and no account of its own. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/).
 
