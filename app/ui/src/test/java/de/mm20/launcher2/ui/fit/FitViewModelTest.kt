@@ -6,6 +6,22 @@ import org.junit.Test
 
 class FitViewModelTest {
     @Test
+    fun applyingRecipePreservesSeparateEntriesOnSelectedDays() {
+        val vm = FitViewModel()
+        val meal = LoggedMeal(name = "Rice", calories = 130, protein = 2f, carbs = 28f, fat = 0f, category = "lunch")
+        val recipe = SavedRecipe(name = "Lunch", items = listOf(meal))
+
+        vm.applyRecipe(recipe, day = "2026-12-01")
+        vm.applyRecipe(recipe, day = "2026-12-02")
+
+        val entries = vm.loggedMeals.value
+        assertEquals(listOf("2026-12-01", "2026-12-02"), entries.map { it.day })
+        assertEquals(listOf(130, 130), entries.map { it.calories })
+        assertEquals(2, entries.map { it.id }.toSet().size)
+        assertTrue(entries.none { it.id == meal.id })
+    }
+
+    @Test
     fun undoOnlyRemovesLatestWaterAdditionAndResetClearsUndo() {
         val vm = FitViewModel()
         vm.addWater(250)

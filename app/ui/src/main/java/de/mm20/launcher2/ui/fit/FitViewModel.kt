@@ -206,8 +206,7 @@ class FitViewModel : ViewModel(), SensorEventListener {
         context?.let { FitDiary.saveRecipes(it, _recipes.value) }
     }
 
-    fun applyRecipe(recipe: SavedRecipe, context: Context? = null) {
-        val day = FitDiary.today()
+    fun applyRecipe(recipe: SavedRecipe, context: Context? = null, day: String = FitDiary.today()) {
         val additions = recipe.items.map { it.copy(id = java.util.UUID.randomUUID().toString(), day = day) }
         _loggedMeals.value = context?.let { FitDiary.updateMeals(it) { meals -> meals + additions } }
             ?: (_loggedMeals.value + additions)

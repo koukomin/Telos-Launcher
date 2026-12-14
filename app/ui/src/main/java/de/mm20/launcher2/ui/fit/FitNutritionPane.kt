@@ -335,7 +335,7 @@ internal fun FitNutritionPane(
         items(recipes, key = { it.id }) { recipe ->
             Surface(
                 modifier = Modifier.fillMaxWidth().telosTechCard(borderColor = MaterialTheme.colorScheme.outlineVariant)
-                    .clickable { viewModel.applyRecipe(recipe, context) },
+                    .clickable { viewModel.applyRecipe(recipe, context, day = viewDay) },
                 shape = RoundedCornerShape(14.dp),
             ) {
                 Text(recipe.name, modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold)

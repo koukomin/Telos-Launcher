@@ -24,7 +24,13 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 
 <!-- coderabbit-ai-generated-section:v1:ab496b795484c16ed810c7f279914f6556513f7e99eb2071902c91b26c0aac72 -->
 
-Food, supplements and exercise are saved to the selected diary date.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:71371a3424b2fbc1f6eb50ec6c55ec0b062fcb960c68871b3daf7d7d8be5dc7c -->
+
+Food, supplements, exercise and applied recipes are saved to the selected diary date.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The home-screen **Fit** widget shows today’s steps, a calorie sparkline, remaining calories, and one-tap water (+250 ml) and snack logging.
 
