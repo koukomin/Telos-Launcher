@@ -34,6 +34,8 @@ class RecentsViewModel : ViewModel(), KoinComponent {
     private val callLogRepository: CallLogRepository by inject()
     private val mutableClearHistoryState = MutableStateFlow(ClearCallHistoryState.Idle)
     val clearHistoryState: StateFlow<ClearCallHistoryState> = mutableClearHistoryState
+    private val mutableDeleteFailed = MutableStateFlow(false)
+    val deleteFailed: StateFlow<Boolean> = mutableDeleteFailed
 
     fun clearHistory(window: CallHistoryWindow, confirmedAtMillis: Long) {
         if (mutableClearHistoryState.value == ClearCallHistoryState.Running) return
@@ -115,8 +117,17 @@ class RecentsViewModel : ViewModel(), KoinComponent {
         viewModelScope.launch { CallGuard.place(context, phoneNumber) }
     }
 
-    fun delete(call: CallLogEntry) {
-        viewModelScope.launch { callLogRepository.deleteById(call.id) }
+    fun deleteCalls(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            if (clearCallHistoryResult { callLogRepository.deleteByIds(ids) } != ClearCallHistoryState.Done) {
+                mutableDeleteFailed.value = true
+            }
+        }
+    }
+
+    fun consumeDeleteFailure() {
+        mutableDeleteFailed.value = false
     }
 
     fun export(context: Context, calls: List<CallLogEntry>) {

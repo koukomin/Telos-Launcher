@@ -115,6 +115,13 @@ fun CommsDashboardScreen(
     val context = LocalContext.current
     val recentsVm: RecentsViewModel = viewModel()
     val clearHistoryState by recentsVm.clearHistoryState.collectAsStateWithLifecycle()
+    val deleteFailed by recentsVm.deleteFailed.collectAsStateWithLifecycle()
+    LaunchedEffect(deleteFailed) {
+        if (deleteFailed) {
+            Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_SHORT).show()
+            recentsVm.consumeDeleteFailure()
+        }
+    }
     var pendingClear by remember { mutableStateOf<Pair<CallHistoryWindow, Long>?>(null) }
     val writeCallLogPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val request = pendingClear

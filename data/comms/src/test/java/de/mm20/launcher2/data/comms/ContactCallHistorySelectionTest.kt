@@ -21,12 +21,12 @@ class ContactCallHistorySelectionTest {
 
     @Test
     fun `empty matches never create an unrestricted deletion`() {
-        assertNull(contactCallHistorySelection(emptyList()))
+        assertNull(callLogIdsSelection(emptyList()))
     }
 
     @Test
     fun `a large history includes every distinct matched id`() {
-        val selection = contactCallHistorySelection((1L..6000L).toList() + 6000L)!!
+        val selection = callLogIdsSelection((1L..6000L).toList() + 6000L)!!
         assertTrue(selection.startsWith("_id IN (1,2,3,"))
         assertTrue(selection.endsWith(",5999,6000)"))
         assertEquals(6000, selection.removePrefix("_id IN (").removeSuffix(")").split(',').size)
@@ -35,7 +35,7 @@ class ContactCallHistorySelectionTest {
     @Test
     fun `invalid provider ids fail before deletion`() {
         try {
-            contactCallHistorySelection(listOf(1, -1))
+            callLogIdsSelection(listOf(1, -1))
             fail("Invalid IDs must fail")
         } catch (_: IllegalArgumentException) {
             // Expected.

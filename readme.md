@@ -2390,7 +2390,13 @@ Clearing one contact’s history checks the full device call log and stops if nu
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-<!-- /coderabbit-ai-generated:v1 --> The Phone drawer clears the selected range from Android call history, including hidden calls, after confirmation; later calls are kept.
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:925534ff1cda9f36491a5b455e55cf3ff511b101fa4d8a55d1d844f59fca4cde -->
+
+The Phone drawer clears the selected range from Android call history, including hidden calls, after confirmation; later calls are kept. Swipe deletion keeps a row visible until the provider confirms it and reports errors; grouped calls are deleted together.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Optional online caller lookup exposes its source and opt-in on unknown-number details and retains bounded in-memory results for Recents.
 

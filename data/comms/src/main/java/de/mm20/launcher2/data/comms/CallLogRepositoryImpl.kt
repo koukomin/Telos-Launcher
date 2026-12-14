@@ -169,22 +169,15 @@ internal class CallLogRepositoryImpl(
             }
         }
         // One provider operation avoids partially deleting a large matching history.
-        val selection = contactCallHistorySelection(ids) ?: return@withContext
+        val selection = callLogIdsSelection(ids) ?: return@withContext
         checkedCallLogDeleteCount(context.contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, null))
         Unit
     }
 
-    override suspend fun deleteById(id: Long) {
-        withContext(Dispatchers.IO) {
-            try {
-                context.contentResolver.delete(
-                    CallLog.Calls.CONTENT_URI,
-                    "${CallLog.Calls._ID}=?",
-                    arrayOf(id.toString()),
-                )
-            } catch (_: SecurityException) {
-            }
-        }
+    override suspend fun deleteByIds(ids: List<Long>) = withContext(Dispatchers.IO) {
+        val selection = callLogIdsSelection(ids) ?: return@withContext
+        checkedCallLogDeleteCount(context.contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, null))
+        Unit
     }
 
     override suspend fun deleteHistory(window: CallHistoryWindow, confirmedAtMillis: Long): Int =

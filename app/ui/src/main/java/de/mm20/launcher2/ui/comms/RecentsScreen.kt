@@ -80,6 +80,7 @@ private enum class RecentsFilter {
 @Composable
 fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
     val viewModel: RecentsViewModel = viewModel()
+    val deleteCalls = rememberCallLogDeletion(viewModel)
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val hasCallLogPermission by viewModel.hasCallLogPermission.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -259,7 +260,7 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
                             }
                         },
                         onSms = { context.tryStartActivity(MessengerIntentUtils.sms(group.call.phoneNumber)) },
-                        onDelete = { group.calls.forEach { viewModel.delete(it) } },
+                        onDelete = { deleteCalls(group.calls.map { it.id }) },
                         onDetails = {
                             backStack.add(ContactDetailsRoute(phoneNumber = group.call.phoneNumber))
                         },
@@ -326,7 +327,7 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
                         )
                     },
                     CommsCabAction(BaseR.drawable.delete_24px, stringResource(I18nR.string.comms_clear_history_confirm), destructive = true) {
-                        selectedGroup.calls.forEach { viewModel.delete(it) }
+                        deleteCalls(selectedGroup.calls.map { it.id })
                     },
                 ),
                 onDismiss = { cabCall = null },
@@ -357,14 +358,13 @@ internal fun RecentCallRow(
         else -> BaseR.drawable.rd_ic_call_received_vector
     }
     
-    val dismissState = // the row leaves the list when the call log changes; if deleting is not
-        // allowed it springs back instead of staying dismissed
+    val dismissState = // Reset the gesture; the row leaves only after the provider reports the change.
         rememberSwipeToDismissBoxState(
             confirmValueChange = { value ->
                 when (value) {
                     SwipeToDismissBoxValue.EndToStart -> {
                         onDelete()
-                        true
+                        false
                     }
                     SwipeToDismissBoxValue.StartToEnd -> {
                         onSms()

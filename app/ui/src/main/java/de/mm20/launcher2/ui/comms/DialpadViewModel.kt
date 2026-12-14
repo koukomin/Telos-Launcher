@@ -214,7 +214,4 @@ class DialpadViewModel : ViewModel(), KoinComponent {
         }
     }
 
-    fun deleteRecent(call: CallLogEntry) {
-        viewModelScope.launch { callLogRepository.deleteById(call.id) }
-    }
 }

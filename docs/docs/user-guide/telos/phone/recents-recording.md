@@ -22,7 +22,15 @@ Recents loads the 100 newest calls. Older entries stay in Android's call log but
 exported by Telos.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7d88d10a4a466fae8373647b0cb097ec20d3f690d1f57672d54fe482d6d6f6b9 -->
+
 ### The list
+
+Swiping left requests call-log write permission when needed. The row stays visible until Android confirms the deletion, and failures are reported. When a row groups several calls, Telos deletes the selected group together.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Element | What it does |
 | --- | --- |

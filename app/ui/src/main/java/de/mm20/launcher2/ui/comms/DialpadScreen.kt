@@ -90,6 +90,8 @@ private val DIALPAD_KEYS = listOf(
 @Composable
 fun DialpadScreen(initialNumber: String = "") {
     val viewModel: DialpadViewModel = viewModel()
+    val historyViewModel: RecentsViewModel = viewModel()
+    val deleteCalls = rememberCallLogDeletion(historyViewModel)
     val context = LocalContext.current
     LaunchedEffect(initialNumber) { viewModel.seedInput(initialNumber) }
     val haptic = LocalHapticFeedback.current
@@ -199,7 +201,7 @@ fun DialpadScreen(initialNumber: String = "") {
                                     call = call,
                                     onCall = { viewModel.dial(context, call.phoneNumber) },
                                     onSms = { context.tryStartActivity(MessengerIntentUtils.sms(call.phoneNumber)) },
-                                    onDelete = { viewModel.deleteRecent(call) },
+                                    onDelete = { deleteCalls(listOf(call.id)) },
                                     onDetails = {
                                         backStack.add(ContactDetailsRoute(phoneNumber = call.phoneNumber))
                                     },

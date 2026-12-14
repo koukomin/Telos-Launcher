@@ -23,7 +23,7 @@ internal fun contactHistoryMatch(
 }
 
 /** Only numeric IDs read from the provider are used; an empty set never means delete all. */
-internal fun contactCallHistorySelection(ids: List<Long>): String? {
+internal fun callLogIdsSelection(ids: List<Long>): String? {
     if (ids.isEmpty()) return null
     require(ids.all { it >= 0 })
     return "_id IN (${ids.distinct().joinToString(",")})"

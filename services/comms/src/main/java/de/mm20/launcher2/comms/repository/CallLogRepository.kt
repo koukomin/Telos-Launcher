@@ -20,7 +20,7 @@ interface CallLogRepository {
     fun observeRecents(): Flow<List<CallLogEntry>>
     fun observeForNumbers(numbers: List<String>): Flow<List<CallLogEntry>>
     suspend fun deleteForNumbers(numbers: List<String>)
-    suspend fun deleteById(id: Long)
+    suspend fun deleteByIds(ids: List<Long>)
     /** Delete the selected device-wide call log entries; errors must reach the caller. */
     suspend fun deleteHistory(window: CallHistoryWindow, confirmedAtMillis: Long): Int
 }
