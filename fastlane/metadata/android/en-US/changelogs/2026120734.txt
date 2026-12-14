@@ -4,7 +4,8 @@
 - Fixed backup and restore.
 - Fixed Smart Freeze, Work Mode, Battery Guard and Watchdog.
 - Fixed renderer saving and startup script toggles.
-- Fixed Clock counters and alarms, Weather refresh and alerts.
+- Fixed Clock counters and alarms, Weather and alerts.
 - Fixed Camera lifecycle and errors.
 - Fixed mixed paste and transfer cleanup.
-- Fixed extensionless documents and Viewer Recents.
+- Fixed Viewer file types and Recents.
+- Fixed failed photo exports.

@@ -486,17 +486,30 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
         }
     }
 
+    var sharingClean by remember { mutableStateOf(false) }
     if (showInfo) {
         ExifDialog(
             uri = current,
             onDismiss = { showInfo = false },
             withWriteAccess = ::withWriteAccess,
+            sharingClean = sharingClean,
             onShareClean = {
-                val file = PhotoExif.cleanCopy(context, current)
-                if (file == null) {
-                    Toast.makeText(context, context.getString(I18nR.string.hc_could_not_create_a_copy), Toast.LENGTH_SHORT).show()
-                } else {
-                    share(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file))
+                val selectedUri = current
+                sharingClean = true
+                wallpaperScope.launch {
+                    try {
+                        val cleanUri = withContext(Dispatchers.IO) {
+                            PhotoExif.cleanCopy(context, selectedUri)?.let { file ->
+                                runCatching {
+                                    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                                }.getOrElse { file.delete(); null }
+                            }
+                        }
+                        if (cleanUri != null) share(cleanUri)
+                        else Toast.makeText(context, I18nR.string.hc_could_not_create_a_copy, Toast.LENGTH_SHORT).show()
+                    } finally {
+                        sharingClean = false
+                    }
                 }
             },
         )
@@ -522,6 +535,7 @@ private fun ExifDialog(
     uri: Uri,
     onDismiss: () -> Unit,
     withWriteAccess: (() -> Unit) -> Unit,
+    sharingClean: Boolean,
     onShareClean: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -582,6 +596,7 @@ private fun ExifDialog(
                         }
                         AssistChip(
                             onClick = onShareClean,
+                            enabled = !sharingClean,
                             label = { Text(stringResource(I18nR.string.hc_share_without_metadata)) },
                             modifier = Modifier.padding(top = 4.dp),
                         )

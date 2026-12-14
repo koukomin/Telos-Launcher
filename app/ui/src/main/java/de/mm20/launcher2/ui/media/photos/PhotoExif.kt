@@ -9,7 +9,6 @@ import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import de.mm20.launcher2.ui.R
 import java.io.File
-import java.io.FileOutputStream
 
 /** Reading, editing and removing EXIF metadata of images. */
 object PhotoExif {
@@ -123,13 +122,26 @@ object PhotoExif {
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
         val bitmap = context.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, options) }
             ?: return null
-        val rotated = applyOrientation(context, uri, bitmap)
-        val dir = File(context.cacheDir, "photos").apply { mkdirs() }
-        // earlier copies were handed to another app long ago
-        dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 60 * 60_000 }?.forEach { it.delete() }
-        val file = File(dir, "clean_${System.currentTimeMillis()}.jpg")
-        FileOutputStream(file).use { rotated.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-        file
+        val rotated = try {
+            applyOrientation(context, uri, bitmap)
+        } catch (failure: Throwable) {
+            bitmap.recycle()
+            throw failure
+        }
+        if (rotated !== bitmap) bitmap.recycle()
+        try {
+            val dir = File(context.cacheDir, "photos").apply { mkdirs() }
+            // earlier copies were handed to another app long ago
+            dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 60 * 60_000 }?.forEach { it.delete() }
+            val file = File.createTempFile("clean_", ".jpg", dir)
+            val saved = completePhotoExport(
+                writeJpeg = { file.outputStream().use { rotated.compress(Bitmap.CompressFormat.JPEG, 95, it) } },
+                discard = { file.delete() },
+            )
+            file.takeIf { saved }
+        } finally {
+            rotated.recycle()
+        }
     }.getOrNull()
 
     /** Bakes the EXIF orientation into the pixels so the clean copy is not rotated wrongly. */
