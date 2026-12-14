@@ -44,9 +44,7 @@ object LyricsClient {
             val lyrics = parse(json) ?: return@withContext null
             // write to a temporary file first so an interrupted write never leaves a broken entry
             runCatching {
-                val tmp = File(dir, "$key.tmp")
-                tmp.writeText(json)
-                if (!tmp.renameTo(cached)) tmp.delete()
+                LyricsCacheWriter.writeAtomically(cached) { it.writeText(json) }
             }
             lyrics
         } catch (e: kotlinx.coroutines.CancellationException) {
