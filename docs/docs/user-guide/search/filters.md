@@ -23,7 +23,15 @@ Filters are reset when the search bar is cleared.
 
 ## Customization
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b48b6c92a1021c3a6b0318185b1be4466b312a0890c32883d8d5b98b36509766 -->
+
 You can customize which filters are pre-selected by default in Settings > Search > Default filter.
+
+The Reminders switch in Search settings changes only the reminders filter.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 You can customize the items and order of the filters in the filter bar in Settings > Search >
 Customize filter bar.

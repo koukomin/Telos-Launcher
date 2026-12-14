@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.launcher.sheets
 import de.mm20.launcher2.i18n.R as I18nR
 
+import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -16,10 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.GestureAction
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.MissingPermissionBanner
 import de.mm20.launcher2.ui.component.RestrictedSettingsBanner
@@ -65,7 +64,7 @@ fun FailedGestureSheet(
             Gesture.PinchOut -> I18nR.string.preference_gesture_pinch_out
             Gesture.TwoFingerSwipeUp -> I18nR.string.preference_gesture_two_finger_swipe_up
             Gesture.TwoFingerSwipeDown -> I18nR.string.preference_gesture_two_finger_swipe_down
-            else -> throw IllegalArgumentException("Unknown gesture: ${it.gesture}")
+            Gesture.TapSearchBar -> return@DismissableBottomSheet
         })
 
         Column(
@@ -78,7 +77,7 @@ fun FailedGestureSheet(
                 stringResource(I18nR.string.gesture_failed_message, gestureName, actionName),
                 style = MaterialTheme.typography.bodySmall
             )
-            val context = LocalLifecycleOwner.current
+            val activity = LocalActivity.current as? AppCompatActivity
             MissingPermissionBanner(
                 modifier = Modifier.padding(vertical = 16.dp),
                 text = stringResource(id = I18nR.string.missing_permission_accessibility_gesture_failed),
@@ -91,7 +90,7 @@ fun FailedGestureSheet(
                     }
                 },
                 onClick = {
-                    viewModel.requestPermission(context as AppCompatActivity)
+                    activity?.let(viewModel::requestPermission)
                     onDismiss()
                 })
             if (hasAttemptedPermissionRequest) {

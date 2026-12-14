@@ -509,11 +509,12 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                             Crossfade(targetState = gridMode, animationSpec = if (reduceAnimations) snap() else tween(200), label = "filesView") { isGrid ->
                                 if (isGrid) {
                                     val large = vm.viewMode == 2
+                                    val contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp)
                                     LazyVerticalGrid(
-                                        modifier = Modifier.dragSelectGrid(gridState, unique.map { it.path }, vm::addToSelection),
+                                        modifier = Modifier.dragSelectGrid(gridState, unique.map { it.path }, contentPadding, vm::addToSelection),
                                         state = gridState,
                                         columns = GridCells.Adaptive(if (large) 156.dp else 104.dp),
-                                        contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
+                                        contentPadding = contentPadding,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         verticalArrangement = Arrangement.spacedBy(if (large) 16.dp else 12.dp),
                                     ) {

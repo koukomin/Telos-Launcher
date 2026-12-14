@@ -1,0 +1,7 @@
+- Downloads Back returns through visited tabs.
+- Media navigation stays visible during long presses and multi-touch.
+- File selection respects list and grid padding.
+- Wallpaper dimming follows the scheduled theme.
+- Turn off now clears unsupported gesture assignments.
+- The Reminders switch preserves other search filters.
+- App search now applies the selected transliteration.

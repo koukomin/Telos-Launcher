@@ -155,13 +155,14 @@ fun ScreenshotScreen() {
 
     de.mm20.launcher2.ui.component.VirtualAppWindow {
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
+        val contentPadding = PaddingValues(12.dp)
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Adaptive(120.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
-            contentPadding = PaddingValues(12.dp),
+            contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.weight(1f).dragSelectGrid(gridState, shownShots.map { it.uri.toString() }) { keys ->
+            modifier = Modifier.weight(1f).dragSelectGrid(gridState, shownShots.map { it.uri.toString() }, contentPadding) { keys ->
                 selectedShots = selectedShots + keys.map(Uri::parse)
             },
         ) {

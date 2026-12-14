@@ -327,14 +327,18 @@ fun MediaHubScreen(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     var moved = false
+                    var multiplePointers = false
                     var pressed = true
                     while (pressed) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        multiplePointers = multiplePointers || event.changes.any { it.id != down.id && it.pressed }
                         if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
                         pressed = change.pressed
+                        if (!wide && !moved && !multiplePointers && !pressed &&
+                            change.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
+                        ) userShowBar = false
                     }
-                    if (!wide && !moved && !pressed) userShowBar = false
                 }
             }) {
                 AnimatedContent(

@@ -412,11 +412,8 @@ internal class AppRepositoryImpl(
     }
 
     override fun search(query: String, allowNetwork: Boolean): Flow<ImmutableList<Application>> {
-        val normalizedQuery = stringNormalizer.normalize(query)
-
         return kotlinx.coroutines.flow.combine(installedApps, commsSettings.disabledVirtualApps) { apps, disabled -> apps to disabled }.map { (apps, disabled) ->
             withContext(Dispatchers.Default) {
-                val normalizerId = stringNormalizer.id
                 val appResults = mutableListOf<Application>()
                 
                 val virtualApps = virtualAppProviders.flatMap { it.getVirtualApps() }.filter { it.key !in disabled }
@@ -425,6 +422,8 @@ internal class AppRepositoryImpl(
                     appResults.addAll(apps)
                     appResults.addAll(virtualApps)
                 } else {
+                    val normalizerId = stringNormalizer.id
+                    val normalizedQuery = stringNormalizer.normalize(query)
                     apps.mapNotNullTo(appResults) { app ->
                         val cachedLabel = app.cachedNormalizerResult
                         val labelStr = if (cachedLabel?.first == normalizerId) {
@@ -437,7 +436,7 @@ internal class AppRepositoryImpl(
                         val keywords = (app.keywords + de.mm20.launcher2.search.TelosAppKeywords.forKey(app.key)).map { stringNormalizer.normalize(it) }
                         val aliases = app.searchAliases.map { stringNormalizer.normalize(it) }
                         val score = ResultScore.from(
-                            query = query,
+                            query = normalizedQuery,
                             primaryFields = listOf(labelStr) + aliases,
                             secondaryFields = keywords
                         )

@@ -117,6 +117,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
     val blocked by manager.blockReason.collectAsState()
 
     var filter by rememberSaveable { mutableStateOf(Filter.All) }
+    val filterHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(filter) { filter = it }
     var query by rememberSaveable { mutableStateOf("") }
 
     val initialIsTorrent = initialUrls.isNotEmpty() && initialUrls.any { TorrentSources.containsTorrent(it) || it.startsWith("file:") }
@@ -303,7 +304,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                             selected = filter == f,
                             badge = count.takeIf { it > 0 }?.toString(),
                             accent = TelosCyber.accentFor(idx),
-                            onClick = { filter = f },
+                            onClick = { filterHistory.select(f) },
                         )
                     },
                 )

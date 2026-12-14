@@ -8,7 +8,6 @@ import de.mm20.launcher2.applications.AppRepository
 import de.mm20.launcher2.contextprofiles.ContextProfileEffectsApplier
 import de.mm20.launcher2.contextprofiles.ContextProfileManager
 import de.mm20.launcher2.searchable.SavableSearchableRepository
-import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
@@ -18,7 +17,6 @@ import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.preferences.ui.WallpaperSettings
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.ui.common.resolveDefaultSystemApps
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -63,28 +61,8 @@ class LauncherScaffoldVM : ViewModel(), KoinComponent {
         }
     }
 
-    private var isSystemInDarkMode = MutableStateFlow(false)
-
-    private val dimBackgroundState = combine(
-        wallpaperSettings.dimWallpaper,
-        uiSettings.colorScheme,
-        isSystemInDarkMode,
-        uiSettings.colorSchemeNightStart,
-        uiSettings.colorSchemeDayStart,
-    ) { dim, theme, systemDarkMode, nightStart, dayStart ->
-        val isDark = when (theme) {
-            ColorScheme.Dark -> true
-            ColorScheme.Light -> false
-            ColorScheme.System -> systemDarkMode
-            ColorScheme.Time -> {
-                val hour = java.time.LocalTime.now().hour
-                nightStart != dayStart &&
-                    ((hour - nightStart) + 24) % 24 < ((dayStart - nightStart) + 24) % 24
-            }
-        }
-        dim && isDark
-    }
-    val dimBackground = dimBackgroundState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val dimWallpaper = wallpaperSettings.dimWallpaper
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val statusBarColor = uiSettings.statusBarColor
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -103,10 +81,6 @@ class LauncherScaffoldVM : ViewModel(), KoinComponent {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun refreshContextProfiles() = contextProfileManager.refresh()
-
-    fun setSystemInDarkMode(darkMode: Boolean) {
-        isSystemInDarkMode.value = darkMode
-    }
 
     val bottomSearchBar = uiSettings.bottomSearchBar
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)

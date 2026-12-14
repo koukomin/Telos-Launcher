@@ -519,7 +519,15 @@ Full catalogue: [Search: complete feature catalogue](https://koukomin.github.io/
 
 ### Home screen
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:12cb80c2db177e10b129e30ea5813e598f8e48d10e86326f5328e936ec89eecf -->
+
 A clock, a search bar, an optional dock and, if you want them, widgets. Settings are in **Settings > Home screen**, **Appearance**, **Gestures** and **Grid and icons**.
+
+When enabled, wallpaper dimming follows the active dark theme, including scheduled changes while Home is open.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Piece | What it is | Default |
 | --- | --- | --- |

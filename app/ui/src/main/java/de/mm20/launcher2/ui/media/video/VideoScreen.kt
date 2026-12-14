@@ -721,12 +721,13 @@ internal fun VideoList(list: List<VideoItem>, onPlay: (Int) -> Unit) {
     }
     val selection = LocalVideoSelection.current
     val gridState = rememberLazyGridState()
+    val contentPadding = PaddingValues(16.dp)
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
         state = gridState,
         columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(320.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
-        contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxSize()
-            .dragSelectGrid(gridState, list.map { it.uri.toString() }) { keys -> selection?.let { it.keys = it.keys + keys } }) {
+            .dragSelectGrid(gridState, list.map { it.uri.toString() }, contentPadding) { keys -> selection?.let { it.keys = it.keys + keys } }) {
         items(list.size, key = { list[it].uri.toString() }) { index -> VideoRow(list[index], tile = true) { onPlay(index) } }
     }
 }
