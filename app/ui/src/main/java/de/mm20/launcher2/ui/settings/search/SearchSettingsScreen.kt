@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,12 +22,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.preferences.protection.CustomPinChangeAuth
+import de.mm20.launcher2.preferences.protection.CustomPinState
 import de.mm20.launcher2.preferences.protection.changeAuthentication
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
@@ -70,6 +75,7 @@ fun SearchSettingsScreen() {
     val lockViewModel: SettingsLockVM = viewModel()
     val context = LocalContext.current
     val activity = LocalContext.current as? FragmentActivity
+    val lifecycleOwner = LocalLifecycleOwner.current
     val promptTitle = stringResource(I18nR.string.settings_lock_prompt_title)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
@@ -77,12 +83,20 @@ fun SearchSettingsScreen() {
 
     var showFilterEditor by remember { mutableStateOf(false) }
     var onUnlockAction by remember { mutableStateOf<(() -> Unit)?>(null) }
-    var showSetPinDialog by remember { mutableStateOf(false) }
-
-    val lockSettings by lockViewModel.lockSensitiveSettings.collectAsStateWithLifecycle()
-    val lockMethod by lockViewModel.lockMethod.collectAsStateWithLifecycle()
-    val useCustomLock by lockViewModel.useCustomLock.collectAsStateWithLifecycle()
-    val customLockHashed by lockViewModel.customLockHashed.collectAsStateWithLifecycle()
+    var filterPromptPending by remember { mutableStateOf(false) }
+    var filterAuthorizedState by remember { mutableStateOf<CustomPinState?>(null) }
+    val filterPinState by lockViewModel.customPinState.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        showFilterEditor = false
+        filterAuthorizedState = null
+        onUnlockAction = null
+    }
+    LaunchedEffect(filterPinState) {
+        if (showFilterEditor && filterAuthorizedState != filterPinState) {
+            showFilterEditor = false
+            filterAuthorizedState = null
+        }
+    }
 
     val plugins by viewModel.plugins.collectAsStateWithLifecycle(null)
     val hasCalendarPlugins by remember { derivedStateOf { plugins?.any { it.plugin.type == PluginType.Calendar } } }
@@ -461,41 +475,10 @@ fun SearchSettingsScreen() {
                     }
                 }
 
-                if (onUnlockAction != null) {
-                    de.mm20.launcher2.ui.settings.protection.CustomLockDialog(
-                        title = stringResource(I18nR.string.custom_lock_dialog_title),
-                        onConfirm = { pin ->
-                            val action = onUnlockAction
-                            if (action != null && !pinBusy) {
-                                pinBusy = true
-                                scope.launch {
-                                    try {
-                                        val ok = lockViewModel.verifyCustomLock(pin)
-                                        if (onUnlockAction === action) {
-                                            if (ok) {
-                                                onUnlockAction = null
-                                                pinError = null
-                                                action()
-                                            } else {
-                                                kotlinx.coroutines.delay(800)
-                                                if (onUnlockAction === action) pinError = I18nR.string.au3_secplug_wrong_pin
-                                            }
-                                        }
-                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                        throw cancelled
-                                    } catch (_: Exception) {
-                                        if (onUnlockAction === action) pinError = I18nR.string.hc_failed_try_again
-                                    } finally {
-                                        pinBusy = false
-                                    }
-                                }
-                            }
-                        },
-                        onDismiss = { onUnlockAction = null; pinError = null },
-                        errorMessage = pinError?.let { stringResource(it) },
-                        onPinChanged = { pinError = null },
-                        busy = pinBusy,
-                    )
+                onUnlockAction?.let { action ->
+                    CustomPinActionDialog(action, isCurrent = { onUnlockAction === action }) {
+                        if (onUnlockAction === action) { onUnlockAction = null; pinError = null }
+                    }
                 }
 
                 if (showSetPinDialog) {
@@ -637,17 +620,62 @@ fun SearchSettingsScreen() {
                     title = stringResource(I18nR.string.preference_default_filter),
                     summary = stringResource(I18nR.string.preference_default_filter_summary),
                     icon = BaseR.drawable.filter_alt_24px,
+                    enabled = filterPinState != null && !filterPromptPending,
                     onClick = {
-                        if (lockSettings == true && activity != null) {
-                            if (useCustomLock == true) {
-                                onUnlockAction = { showFilterEditor = true }
-                            } else {
-                                authenticateSettings(activity, lockMethod ?: SettingsLockMethod.DeviceCredential, promptTitle) { ok ->
-                                    if (ok) showFilterEditor = true
+                        if (!filterPromptPending && onUnlockAction == null) {
+                            filterPromptPending = true
+                            scope.launch {
+                                val snapshot = try {
+                                    lockViewModel.readCustomPinState()
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    filterPromptPending = false
+                                    return@launch
+                                }
+                                if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || lockViewModel.customPinState.value != snapshot) {
+                                    filterPromptPending = false
+                                    return@launch
+                                }
+                                val openIfCurrent = {
+                                    filterPromptPending = true
+                                    scope.launch {
+                                        try {
+                                            if (lockViewModel.readCustomPinState() == snapshot &&
+                                                lockViewModel.customPinState.value == snapshot &&
+                                                lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                                            ) {
+                                                filterAuthorizedState = snapshot
+                                                showFilterEditor = true
+                                            }
+                                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                            throw cancelled
+                                        } catch (_: Exception) {
+                                            // Remain closed if lock settings cannot be read.
+                                        } finally {
+                                            filterPromptPending = false
+                                        }
+                                    }
+                                    Unit
+                                }
+                                when (searchFilterAccess(snapshot, activity != null)) {
+                                    SearchFilterAccess.Open -> openIfCurrent()
+                                    SearchFilterAccess.Pin -> {
+                                        onUnlockAction = openIfCurrent
+                                        filterPromptPending = false
+                                    }
+                                    SearchFilterAccess.System -> if (activity != null) {
+                                        try {
+                                            authenticateSettings(activity, snapshot.method, promptTitle) { ok ->
+                                                if (ok) openIfCurrent() else filterPromptPending = false
+                                            }
+                                        } catch (_: Exception) {
+                                            filterPromptPending = false
+                                        }
+                                    } else filterPromptPending = false
+                                    SearchFilterAccess.Pending, SearchFilterAccess.Unavailable -> filterPromptPending = false
                                 }
                             }
-                        } else {
-                            showFilterEditor = true
                         }
                     },
                 )
@@ -721,9 +749,13 @@ fun SearchSettingsScreen() {
         }
     }
 
+    onUnlockAction?.let { action ->
+        CustomPinActionDialog(action, isCurrent = { onUnlockAction === action }) { if (onUnlockAction === action) onUnlockAction = null }
+    }
+
     DismissableBottomSheet(
-        expanded = showFilterEditor,
-        onDismissRequest = { showFilterEditor = false }) {
+        expanded = showFilterEditor && filterAuthorizedState != null && filterAuthorizedState == filterPinState,
+        onDismissRequest = { showFilterEditor = false; filterAuthorizedState = null }) {
         val filters by viewModel.searchFilters.collectAsStateWithLifecycle()
         Column(
             modifier = Modifier

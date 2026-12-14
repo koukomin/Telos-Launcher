@@ -907,7 +907,13 @@ Full catalogues: [Dynamic Island, web apps and weather](https://koukomin.github.
 
 <!-- coderabbit-ai-generated-section:v1:e0f8be3ab024653ad03e8662b4ed819a78fe170ff561e41d39623e5343e772a7 -->
 
-Affected virtual app screens wait for their lock settings before showing content, and disabling a virtual app or tab lock requires authentication. Enabling a separate PIN requires device authentication; replacing it requires the existing PIN.
+Affected virtual app screens wait for their lock settings before showing content, and disabling a virtual app or tab lock requires authentication. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ef82cdb48f0e4b5462acbfb4369eeb7d1c85a11a34cdf7f6f570d1cd37ce25ee -->
+
+Enabling a separate PIN requires device authentication; replacing it requires the existing PIN. The default search filter waits for lock settings and accepts the configured authentication method.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Phone and Messages also check their app lock on restored child screens. Viewer and Media apply their app and selected tab locks to their interfaces; files remain accessible to other authorized apps and playback notifications may remain visible.
 

@@ -1,4 +1,4 @@
-- Require authentication to enable or change a custom PIN.
+- Secure custom PIN changes and search-filter access.
 - Fix call-history deletion and grouped calls.
 - Protect Phone, Messages, Viewer, Media and profile locks.
 - Fix Calculator, Telos Fit and other app issues.

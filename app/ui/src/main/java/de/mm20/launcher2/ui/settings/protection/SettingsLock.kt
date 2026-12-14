@@ -70,8 +70,10 @@ class SettingsLockVM : ViewModel(), KoinComponent {
 
     fun setUseCustomLock(use: Boolean) = protectionSettings.setUseCustomLock(use)
 
-    val customPinState = protectionSettings.customPinState
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val customPinState = customPinLockState(protectionSettings.customPinState, viewModelScope)
+
+    suspend fun readCustomPinState(): de.mm20.launcher2.preferences.protection.CustomPinState =
+        protectionSettings.customPinState.first()
 
     suspend fun setCustomLockIfUnchanged(pin: String, expected: de.mm20.launcher2.preferences.protection.CustomPinState): Boolean =
         protectionSettings.setCustomPinIfUnchanged(expected, hashPin(pin, newSalt()))

@@ -40,8 +40,13 @@ Changing an existing PIN requires the current PIN. If the saved PIN is missing, 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-**Lock sensitive settings** asks for authentication before the pages **Excluded search results** and
-**Excluded folders** open. Without it, anyone who opens the settings can see what you hid.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c17296f595e9707bf733c8ef048110c4bd987b139a8796acf8ad8d8bb4ee6b9c -->
+
+**Lock sensitive settings** asks for authentication before **Excluded search results**, **Excluded folders** and the default search filter editor open. Without it, anyone who opens the settings can see what you hid.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Setting | Default | What it does |
 | --- | --- | --- |
