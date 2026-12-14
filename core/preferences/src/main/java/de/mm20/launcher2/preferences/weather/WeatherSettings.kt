@@ -322,6 +322,24 @@ class WeatherSettings internal constructor(
         }
     }
 
+    val dailyNotificationMinute = launcherDataStore.data.map {
+        it.weather.weatherDailyNotificationMinute?.takeIf { minute -> minute in 0..1439 }
+    }.distinctUntilChanged()
+
+    suspend fun setDailyNotificationMinute(minute: Int?) {
+        launcherDataStore.updateAndWait {
+            it.copy(weather = it.weather.copy(weatherDailyNotificationMinute = minute?.coerceIn(0, 1439)))
+        }
+    }
+
+    val dailyNotificationLastDay = launcherDataStore.data.map { it.weather.weatherDailyNotificationLastDay }
+
+    suspend fun recordDailyNotification(day: Long) {
+        launcherDataStore.updateAndWait {
+            it.copy(weather = it.weather.copy(weatherDailyNotificationLastDay = day))
+        }
+    }
+
     val savedLocations = launcherDataStore.data.map {
         it.weather.weatherSavedLocations
     }.distinctUntilChanged()

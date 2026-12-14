@@ -41,4 +41,24 @@ it only provides weather data for locations in Germany.
     Android Geocoder API is used to lookup locations (in fixed location mode) and location names (in
     auto location mode). While most devices ship a Geocoder as part of the Google Play service, some
     might not have a Geocoder installed. In these cases, this provider might not work properly (no
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd38a6752efb38cc5e1a4c6ba011f3c07f71e348b1b3f4badb3e6109ad04f046 -->
+
     support for fixed locations and lat/lon values will be displayed instead of location names).
+
+## Weather dashboard sources
+
+The worker and database continue to own the cached forecast for all providers. Telos Weather requests additional current readings, 15-minute precipitation amounts and solar times from [Open-Meteo Forecast](https://open-meteo.com/en/docs) and air quality and pollen from [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api) only when the app is visible and the current Open-Meteo forecast has a confirmed location. The two requests fail independently and do not replace the shared forecast. Pollen availability varies by coverage and season. Moon events are calculated using the existing commons-suncalc dependency, in the forecast location’s time zone.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3b97091eacf30b5088668d3b64ad73d8fc63a0f07bd8e808d50792a48b6a3979 -->
+
+The radar panel uses the official [Windy web map](https://www.windy.com/) on demand. It sends rounded coordinates, preserves provider attribution, and uses a dedicated Android WebView without a JavaScript bridge or local file access.
+
+National Weather Service forecasts query [api.weather.gov](https://www.weather.gov/documentation/services-web-api) for the local grid identifier and then request its hourly forecasts. The official advisory panel queries active advisories only on request. Provider failures leave the previously cached forecast in place. Open-Meteo model entries pass a specific model ID while keeping attribution and missing values. The daily summary uses WorkManager and the cached forecast; it does not request a new location or use an exact alarm.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->

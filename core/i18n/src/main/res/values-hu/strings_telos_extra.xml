@@ -119,4 +119,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Napi előrejelzés</string>
+    <string name="weather_dashboard_dew">Harmatpont</string>
+    <string name="weather_dashboard_probability">Csapadék valószínűsége</string>
+    <string name="weather_dashboard_radar">Időjárási radar</string>
+    <string name="weather_dashboard_radar_open">Megnyitás a Windyben</string>
+    <string name="weather_dashboard_pollen">Pollen</string>
+    <string name="weather_dashboard_pollen_value">%1$s szem/m³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% megvilágítva</string>
+    <string name="weather_dashboard_moonrise">Holdkelte</string>
+    <string name="weather_dashboard_moonset">Holdnyugta</string>
+    <string name="weather_dashboard_full_moon">Következő telihold</string>
+    <string name="weather_dashboard_new_moon">Következő újhold</string>
+    <string name="weather_dashboard_wind_from">%1$d° felől</string>
+    <string name="weather_dashboard_gusts">Széllökések</string>
+    <string name="weather_sound_crickets">Tücskök</string>
+    <string name="weather_dashboard_no_advisories">Nincs aktív figyelmeztetés</string>
 </resources>

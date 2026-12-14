@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import de.mm20.launcher2.ui.component.weather.WeatherIcon
 import kotlin.math.PI
 import kotlin.math.cos
@@ -18,8 +20,13 @@ import kotlin.math.sin
 
 /** Original scalable artwork; the provider's condition and day/night flag choose the glyph. */
 @Composable
-internal fun WeatherArtwork(icon: WeatherIcon, night: Boolean, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
+internal fun WeatherArtwork(
+    icon: WeatherIcon,
+    night: Boolean,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+) {
+    Canvas(if (description == null) modifier else modifier.semantics { contentDescription = description }) {
         val factor = size.minDimension / 100f
         scale(factor, pivot = Offset.Zero) {
             val sun = icon in setOf(WeatherIcon.Clear, WeatherIcon.PartlyCloudy, WeatherIcon.Haze, WeatherIcon.ExtremeHeat)

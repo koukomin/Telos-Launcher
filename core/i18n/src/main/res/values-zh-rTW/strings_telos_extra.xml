@@ -127,4 +127,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">每日預報</string>
+    <string name="weather_dashboard_dew">露點</string>
+    <string name="weather_dashboard_probability">降水機率</string>
+    <string name="weather_dashboard_radar">氣象雷達</string>
+    <string name="weather_dashboard_radar_open">在 Windy 中開啟</string>
+    <string name="weather_dashboard_pollen">花粉</string>
+    <string name="weather_dashboard_pollen_value">%1$s 粒/立方公尺</string>
+    <string name="weather_dashboard_moon_light">照亮 %1$d%%</string>
+    <string name="weather_dashboard_moonrise">月出</string>
+    <string name="weather_dashboard_moonset">月沒</string>
+    <string name="weather_dashboard_full_moon">下次滿月</string>
+    <string name="weather_dashboard_new_moon">下次新月</string>
+    <string name="weather_dashboard_wind_from">來自 %1$d°</string>
+    <string name="weather_dashboard_gusts">陣風</string>
+    <string name="weather_sound_crickets">蟋蟀</string>
+    <string name="weather_dashboard_no_advisories">沒有生效中的警報</string>
 </resources>

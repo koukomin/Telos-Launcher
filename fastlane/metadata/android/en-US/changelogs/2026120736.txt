@@ -1,0 +1,1 @@
+Weather: redesigned forecast, radar, more forecast providers, official US advisories, a local photo background, a daily summary, and an optional widget chart.

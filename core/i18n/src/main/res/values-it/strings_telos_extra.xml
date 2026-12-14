@@ -127,4 +127,20 @@
 <string name="keyboard_scale_title">Dimensione tastiera</string>
 <string name="keyboard_key_height_title">Altezza tasti</string>
 <string name="keyboard_key_font_title">Dimensione testo</string>
+    <string name="weather_dashboard_daily">Previsioni giornaliere</string>
+    <string name="weather_dashboard_dew">Punto di rugiada</string>
+    <string name="weather_dashboard_probability">Probabilità di precipitazioni</string>
+    <string name="weather_dashboard_radar">Radar meteo</string>
+    <string name="weather_dashboard_radar_open">Apri in Windy</string>
+    <string name="weather_dashboard_pollen">Polline</string>
+    <string name="weather_dashboard_pollen_value">%1$s granuli/m³</string>
+    <string name="weather_dashboard_moon_light">Illuminazione %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Sorgere della Luna</string>
+    <string name="weather_dashboard_moonset">Tramonto della Luna</string>
+    <string name="weather_dashboard_full_moon">Prossima luna piena</string>
+    <string name="weather_dashboard_new_moon">Prossima luna nuova</string>
+    <string name="weather_dashboard_wind_from">Da %1$d°</string>
+    <string name="weather_dashboard_gusts">Raffiche</string>
+    <string name="weather_sound_crickets">Grilli</string>
+    <string name="weather_dashboard_no_advisories">Nessuna allerta attiva</string>
 </resources>

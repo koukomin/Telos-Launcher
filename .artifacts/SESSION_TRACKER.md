@@ -1,6 +1,22 @@
 # Telos Launcher — Active Session & Prompt Tracker
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df25bccb69bd990da41099560b38b79e8822259c66b29a3ba62f6b4964b72f06 -->
+
 > **Purpose**: Active state tracking for AI agents. Historical completed tasks are archived in [.artifacts/SESSION_ARCHIVE.md](SESSION_ARCHIVE.md).
+
+## Weather dashboard follow-up
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:369481de2ec37037cc616f028da1c426f2fce0a833654bef418388cf875eeed6 -->
+
+Verify Weather, photo import and sharing, radar gestures, and daily notification delivery on Android. Shared Chromium covered the reference and provider map, and the sandbox has no Android device. The dashboard supports a local photo, a configurable daily summary, official US advisories, NOAA hurricane map links, and a widget chart. A community photo service, in-app storm paths and warning overlays from additional agencies, dedicated radar widgets, commercial forecast providers, and Wear OS and Android TV clients still need separate work.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 

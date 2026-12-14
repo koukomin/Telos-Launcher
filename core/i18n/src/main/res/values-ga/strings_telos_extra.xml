@@ -119,4 +119,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Réamhaisnéis laethúil</string>
+    <string name="weather_dashboard_dew">Drúchtphointe</string>
+    <string name="weather_dashboard_probability">Seans frasaíochta</string>
+    <string name="weather_dashboard_radar">Radar aimsire</string>
+    <string name="weather_dashboard_radar_open">Oscail in Windy</string>
+    <string name="weather_dashboard_pollen">Pailin</string>
+    <string name="weather_dashboard_pollen_value">%1$s grán/m³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% soilsithe</string>
+    <string name="weather_dashboard_moonrise">Éirí na gealaí</string>
+    <string name="weather_dashboard_moonset">Luí na gealaí</string>
+    <string name="weather_dashboard_full_moon">An chéad ghealach lán eile</string>
+    <string name="weather_dashboard_new_moon">An chéad ghealach nua eile</string>
+    <string name="weather_dashboard_wind_from">Ó %1$d°</string>
+    <string name="weather_dashboard_gusts">Séideáin</string>
+    <string name="weather_sound_crickets">Criogair</string>
+    <string name="weather_dashboard_no_advisories">Níl aon rabhadh i bhfeidhm</string>
 </resources>

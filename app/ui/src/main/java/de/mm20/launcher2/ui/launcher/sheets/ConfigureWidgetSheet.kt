@@ -192,6 +192,16 @@ fun ColumnScope.ConfigureWeatherWidget(
                     onWidgetUpdated(widget.copy(config = widget.config.copy(showForecast = !it)))
                 }
             )
+            if (widget.config.showForecast) {
+                SwitchPreference(
+                    title = stringResource(I18nR.string.weather_dashboard_probability),
+                    iconPadding = false,
+                    value = widget.config.showPrecipitationChart,
+                    onValueChanged = {
+                        onWidgetUpdated(widget.copy(config = widget.config.copy(showPrecipitationChart = it)))
+                    },
+                )
+            }
         }
     }
     TextButton(

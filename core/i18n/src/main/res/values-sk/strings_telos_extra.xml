@@ -119,4 +119,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Denná predpoveď</string>
+    <string name="weather_dashboard_dew">Rosný bod</string>
+    <string name="weather_dashboard_probability">Pravdepodobnosť zrážok</string>
+    <string name="weather_dashboard_radar">Meteorologický radar</string>
+    <string name="weather_dashboard_radar_open">Otvoriť vo Windy</string>
+    <string name="weather_dashboard_pollen">Peľ</string>
+    <string name="weather_dashboard_pollen_value">%1$s zŕn/m³</string>
+    <string name="weather_dashboard_moon_light">Osvetlenie %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Východ Mesiaca</string>
+    <string name="weather_dashboard_moonset">Západ Mesiaca</string>
+    <string name="weather_dashboard_full_moon">Nasledujúci spln</string>
+    <string name="weather_dashboard_new_moon">Nasledujúci nov</string>
+    <string name="weather_dashboard_wind_from">Zo smeru %1$d°</string>
+    <string name="weather_dashboard_gusts">Nárazy</string>
+    <string name="weather_sound_crickets">Cvrčky</string>
+    <string name="weather_dashboard_no_advisories">Žiadne platné výstrahy</string>
 </resources>

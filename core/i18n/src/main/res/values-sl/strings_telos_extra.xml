@@ -119,4 +119,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Dnevna napoved</string>
+    <string name="weather_dashboard_dew">Rosišče</string>
+    <string name="weather_dashboard_probability">Verjetnost padavin</string>
+    <string name="weather_dashboard_radar">Vremenski radar</string>
+    <string name="weather_dashboard_radar_open">Odpri v Windy</string>
+    <string name="weather_dashboard_pollen">Cvetni prah</string>
+    <string name="weather_dashboard_pollen_value">%1$s zrn/m³</string>
+    <string name="weather_dashboard_moon_light">Osvetljenost %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Lunin vzhod</string>
+    <string name="weather_dashboard_moonset">Lunin zahod</string>
+    <string name="weather_dashboard_full_moon">Naslednja polna luna</string>
+    <string name="weather_dashboard_new_moon">Naslednji mlaj</string>
+    <string name="weather_dashboard_wind_from">Iz smeri %1$d°</string>
+    <string name="weather_dashboard_gusts">Sunki</string>
+    <string name="weather_sound_crickets">Črički</string>
+    <string name="weather_dashboard_no_advisories">Ni veljavnih opozoril</string>
 </resources>

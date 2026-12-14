@@ -119,4 +119,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Дневна прогноза</string>
+    <string name="weather_dashboard_dew">Точка на оросяване</string>
+    <string name="weather_dashboard_probability">Вероятност за валежи</string>
+    <string name="weather_dashboard_radar">Метеорологичен радар</string>
+    <string name="weather_dashboard_radar_open">Отваряне в Windy</string>
+    <string name="weather_dashboard_pollen">Полени</string>
+    <string name="weather_dashboard_pollen_value">%1$s зърна/м³</string>
+    <string name="weather_dashboard_moon_light">Осветеност %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Изгрев на Луната</string>
+    <string name="weather_dashboard_moonset">Залез на Луната</string>
+    <string name="weather_dashboard_full_moon">Следващо пълнолуние</string>
+    <string name="weather_dashboard_new_moon">Следващо новолуние</string>
+    <string name="weather_dashboard_wind_from">От %1$d°</string>
+    <string name="weather_dashboard_gusts">Пориви</string>
+    <string name="weather_sound_crickets">Щурци</string>
+    <string name="weather_dashboard_no_advisories">Няма действащи предупреждения</string>
 </resources>

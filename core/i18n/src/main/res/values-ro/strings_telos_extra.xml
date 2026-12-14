@@ -119,4 +119,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Prognoză zilnică</string>
+    <string name="weather_dashboard_dew">Punct de rouă</string>
+    <string name="weather_dashboard_probability">Probabilitate de precipitații</string>
+    <string name="weather_dashboard_radar">Radar meteo</string>
+    <string name="weather_dashboard_radar_open">Deschide în Windy</string>
+    <string name="weather_dashboard_pollen">Polen</string>
+    <string name="weather_dashboard_pollen_value">%1$s granule/m³</string>
+    <string name="weather_dashboard_moon_light">Iluminare %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Răsăritul Lunii</string>
+    <string name="weather_dashboard_moonset">Apusul Lunii</string>
+    <string name="weather_dashboard_full_moon">Următoarea lună plină</string>
+    <string name="weather_dashboard_new_moon">Următoarea lună nouă</string>
+    <string name="weather_dashboard_wind_from">Din direcția %1$d°</string>
+    <string name="weather_dashboard_gusts">Rafale</string>
+    <string name="weather_sound_crickets">Greieri</string>
+    <string name="weather_dashboard_no_advisories">Nicio atenționare activă</string>
 </resources>

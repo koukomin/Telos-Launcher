@@ -119,4 +119,20 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Päevaprognoos</string>
+    <string name="weather_dashboard_dew">Kastepunkt</string>
+    <string name="weather_dashboard_probability">Sademete tõenäosus</string>
+    <string name="weather_dashboard_radar">Ilmaradar</string>
+    <string name="weather_dashboard_radar_open">Ava Windys</string>
+    <string name="weather_dashboard_pollen">Õietolm</string>
+    <string name="weather_dashboard_pollen_value">%1$s tera/m³</string>
+    <string name="weather_dashboard_moon_light">Valgustatud %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Kuu tõus</string>
+    <string name="weather_dashboard_moonset">Kuu loojang</string>
+    <string name="weather_dashboard_full_moon">Järgmine täiskuu</string>
+    <string name="weather_dashboard_new_moon">Järgmine noorkuu</string>
+    <string name="weather_dashboard_wind_from">Suunast %1$d°</string>
+    <string name="weather_dashboard_gusts">Puhangud</string>
+    <string name="weather_sound_crickets">Ritsikad</string>
+    <string name="weather_dashboard_no_advisories">Kehtivaid hoiatusi pole</string>
 </resources>

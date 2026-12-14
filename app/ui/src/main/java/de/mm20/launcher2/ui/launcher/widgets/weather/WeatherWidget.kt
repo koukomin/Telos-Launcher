@@ -98,6 +98,7 @@ import de.mm20.launcher2.ui.utils.formatPercent
 import de.mm20.launcher2.ui.utils.formatPrecipitation
 import de.mm20.launcher2.ui.utils.formatSpeed
 import de.mm20.launcher2.ui.utils.formatTemperature
+import de.mm20.launcher2.ui.weather.PrecipitationChart
 import de.mm20.launcher2.weather.DailyForecast
 import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.widgets.WeatherWidget
@@ -243,6 +244,11 @@ fun WeatherWidget(widget: WeatherWidget) {
                             },
                             measurementSystem = measurementSystem,
                         )
+                    }
+                    if (widget.config.showPrecipitationChart) {
+                        Box(Modifier.padding(horizontal = 8.dp)) {
+                            PrecipitationChart(currentDayForecasts)
+                        }
                     }
                 }
             }
