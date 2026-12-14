@@ -68,21 +68,16 @@ fun AppsScreen() {
     var menu by remember { mutableStateOf(false) }
     var hudQuery by rememberSaveable { mutableStateOf("") }
     var profileFilter by rememberSaveable { mutableIntStateOf(-1) }
-    var unlockedProfiles by remember { mutableStateOf(setOf(Profile.Type.Personal.name)) }
-
     val appLockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
     val lockedApps = appLockVm.lockedVirtualApps.collectAsState().value ?: return
     val lockedTabs = appLockVm.lockedVirtualAppTabs.collectAsState().value ?: return
+    var unlockedProfiles by remember(lockedTabs) { mutableStateOf(setOf(Profile.Type.Personal.name)) }
     val isLocked = lockedApps.contains("apps")
     var authGateUnlocked by remember { mutableStateOf(false) }
 
     val selectedProfile = Profile.Type.entries.getOrNull(profileFilter)
-    val profileTabId = when (selectedProfile) {
-        Profile.Type.Work -> "apps:work"
-        Profile.Type.Private -> "apps:private"
-        Profile.Type.Clone -> "apps:clone"
-        else -> null
-    }
+    val profileTabId = appsProfileLockId(selectedProfile)
+    val blockedProfiles = blockedAppsProfiles(lockedTabs, unlockedProfiles)
     val profileLocked = profileTabId != null &&
         profileTabId in lockedTabs &&
         selectedProfile?.name !in unlockedProfiles
@@ -204,6 +199,7 @@ fun AppsScreen() {
                             onOpenDetails = { pkg -> backStack.add(SystemAppDetailsRoute(pkg)) },
                             selectedProfile = profileFilter,
                             onSelectedProfile = { profileFilter = it },
+                            blockedProfiles = blockedProfiles,
                             hudQuery = hudQuery,
                             onHudQuery = { hudQuery = it },
                         )

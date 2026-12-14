@@ -104,6 +104,12 @@ internal data class InstalledSystemRow(
     val rowKey: String get() = "$userId:$pkg"
 }
 
+internal fun accessibleSystemApps(apps: List<InstalledSystemRow>, blockedProfiles: Set<Profile.Type>): List<InstalledSystemRow> =
+    apps.filterNot { it.profile in blockedProfiles }
+
+internal fun selectableAppProfiles(apps: List<InstalledSystemRow>, presentProfiles: List<Profile.Type>): List<Profile.Type> =
+    (apps.map { it.profile } + presentProfiles).distinct()
+
 /** Applications hub: Freeze Desk (search, filter pills, one-tap freeze). */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -111,6 +117,7 @@ fun SystemAppsTab(
     onOpenDetails: (String) -> Unit,
     selectedProfile: Int? = null,
     onSelectedProfile: ((Int) -> Unit)? = null,
+    blockedProfiles: Set<Profile.Type> = emptySet(),
     hudQuery: String? = null,
     onHudQuery: ((String) -> Unit)? = null,
 ) {
@@ -217,13 +224,14 @@ fun SystemAppsTab(
         loading = false
     }
 
-    val frozenCount = remember(apps) { apps.count { it.frozen } }
-    val profileTypes = remember(apps) { apps.map { it.profile }.distinct() }
+    val accessibleApps = remember(apps, blockedProfiles) { accessibleSystemApps(apps, blockedProfiles) }
+    val frozenCount = remember(accessibleApps) { accessibleApps.count { it.frozen } }
+    val profileTypes = remember(apps, profiles) { selectableAppProfiles(apps, profiles.map { it.type }) }
     val visible =
-        remember(apps, query, filter, profileFilter) {
+        remember(accessibleApps, query, filter, profileFilter) {
             val term = query.trim()
             val selectedProfile = Profile.Type.entries.getOrNull(profileFilter)
-            apps.filter { row ->
+            accessibleApps.filter { row ->
                 val matchesProfile = selectedProfile == null || row.profile == selectedProfile
                 val matchesFilter =
                     when (filter) {
@@ -362,16 +370,16 @@ fun SystemAppsTab(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         AppOpsNextButton()
-                        if (profileTypes.any { it != Profile.Type.Personal } &&
-                            apps.any { it.profile == Profile.Type.Personal && it.frozen }
+                        if (accessibleApps.any { it.profile != Profile.Type.Personal } &&
+                            accessibleApps.any { it.profile == Profile.Type.Personal && it.frozen }
                         ) {
                             FilledTonalButton(
                                 onClick = {
                                     scope.launch {
-                                        val personalFrozen = apps.filter {
+                                        val personalFrozen = accessibleApps.filter {
                                             it.profile == Profile.Type.Personal && it.frozen
                                         }.map { it.pkg }.toSet()
-                                        val dests = apps.filter { it.profile != Profile.Type.Personal }
+                                        val dests = accessibleApps.filter { it.profile != Profile.Type.Personal }
                                             .groupBy { it.userId }
                                         var freezeCount = 0
                                         var opsCount = 0
@@ -432,7 +440,7 @@ fun SystemAppsTab(
         },
     )
     val selectedApp =
-        remember(apps, selectedPackage) { apps.firstOrNull { it.rowKey == selectedPackage } }
+        remember(accessibleApps, selectedPackage) { accessibleApps.firstOrNull { it.rowKey == selectedPackage } }
     selectedApp?.let { app ->
         ModalBottomSheet(
             onDismissRequest = { selectedPackage = null },
@@ -524,7 +532,7 @@ fun SystemAppsTab(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         profiles.filter { profile ->
-                            profile.type == Profile.Type.Work && profile.userHandle.hashCode() != app.userId &&
+                            profile.type == Profile.Type.Work && profile.type !in blockedProfiles && profile.userHandle.hashCode() != app.userId &&
                                 apps.none { it.pkg == app.pkg && it.userId == profile.userHandle.hashCode() }
                         }.forEach { profile ->
                             OutlinedButton(
