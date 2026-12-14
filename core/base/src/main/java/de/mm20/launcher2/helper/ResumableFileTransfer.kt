@@ -59,7 +59,7 @@ object ResumableFileTransfer {
             if (move && canonical.parentFile == root) continue
             var name = source.name
             var suffix = 1
-            while (File(root, name).exists() || name in reserved) {
+            while (Files.exists(File(root, name).toPath(), NOFOLLOW_LINKS) || name in reserved) {
                 val extension = source.extension.takeIf { !source.isDirectory && it.isNotEmpty() }
                 val stem = if (extension != null) source.nameWithoutExtension else source.name
                 name = "$stem (${suffix++})" + (extension?.let { ".$it" } ?: "")
@@ -228,10 +228,22 @@ object ResumableFileTransfer {
         if (!plan.id.matches(Regex("[0-9a-f-]{36}"))) return
         val root = File(plan.destinationRoot).canonicalFile.toPath()
         plan.entries.forEachIndexed { index, entry ->
-            val parent = File(entry.destination).parentFile ?: return@forEachIndexed
+            val target = File(entry.destination).absoluteFile
+            val normalized = target.toPath().normalize()
+            if (normalized == root || !normalized.startsWith(root)) return@forEachIndexed
+            val parent = target.parentFile ?: return@forEachIndexed
             if (parent.absoluteFile.toPath().normalize().startsWith(root)) runCatching {
                 checkPlain(parent)
-                Files.deleteIfExists(File(parent, ".telos-transfer-${plan.id}-$index.part").toPath())
+                if (entry.directory) {
+                    val directory = target
+                    checkPlain(directory)
+                    val marker = File(directory, ".telos-transfer-${plan.id}-$index.owner")
+                    if (Files.isRegularFile(marker.toPath(), NOFOLLOW_LINKS) && marker.length() == 0L) {
+                        Files.deleteIfExists(marker.toPath())
+                    }
+                } else {
+                    Files.deleteIfExists(File(parent, ".telos-transfer-${plan.id}-$index.part").toPath())
+                }
             }
         }
     }

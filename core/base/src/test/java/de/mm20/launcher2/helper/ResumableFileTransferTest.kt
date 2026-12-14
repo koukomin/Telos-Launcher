@@ -5,6 +5,35 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ResumableFileTransferTest {
+    @Test fun danglingLinkStillReservesTheDestinationName() = fixture { src, dst ->
+        val source = src.resolve("photo.jpg").apply { writeText("image") }
+        val link = dst.resolve("photo.jpg").toPath()
+        Files.createSymbolicLink(link, dst.resolve("missing").toPath())
+
+        val plan = ResumableFileTransfer.plan(listOf(source), dst, false)
+        ResumableFileTransfer.execute(plan, {}, {}, { _, _ -> })
+
+        assertTrue(Files.isSymbolicLink(link))
+        assertEquals("image", dst.resolve("photo (1).jpg").readText())
+    }
+
+    @Test fun cancellationRemovesOwnedDirectoryMarkersAndKeepsCompletedFiles() = fixture { src, dst ->
+        val selected = src.resolve("folder").apply { mkdir() }
+        selected.resolve("photo").writeText("image")
+        val plan = ResumableFileTransfer.plan(listOf(selected), dst, false)
+        val folder = dst.resolve("folder").apply { mkdir() }
+        val marker = folder.resolve(".telos-transfer-${plan.id}-0.owner").apply { createNewFile() }
+        val partial = folder.resolve(".telos-transfer-${plan.id}-1.part").apply { writeText("ima") }
+        val copied = folder.resolve("photo").apply { writeText("image") }
+
+        ResumableFileTransfer.discardPartials(plan)
+
+        assertFalse(marker.exists())
+        assertFalse(partial.exists())
+        assertEquals("image", copied.readText())
+        assertEquals("image", selected.resolve("photo").readText())
+    }
+
     @Test fun mixedSizeFilesRemainDistinctAcrossOneMove() = fixture { src, dst ->
         val contents = listOf(ByteArray(0), ByteArray(7) { 29 }, ByteArray(300_007) { (it % 251).toByte() })
         val sources = contents.mapIndexed { index, bytes -> src.resolve("$index.bin").apply { writeBytes(bytes) } }

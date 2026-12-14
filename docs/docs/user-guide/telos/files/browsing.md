@@ -124,7 +124,15 @@ With exactly one entry it adds **Rename**, **Properties** and, for a folder, **A
 | Clipboard | One clipboard for the whole app. Cutting clears it after a successful move. **Cancel** in the bar clears it |
 | Result | "Done", or "N could not be copied or moved" |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5efde74569894df09494e630252fe200bc18707b73d93d82f257a75ea4c75839 -->
+
+The local transfer queue keeps a cancelled transfer’s record until it has removed its own staging files, including after an app restart. Cleanup leaves completed destination files alone and does not delete originals. If a selection spans several connections, Telos reads each entry from its own storage.
+
 ::: tip Cloud to cloud
+
+<!-- /coderabbit-ai-generated:v1 -->
 Copy from one provider's connection and paste in another's to move data between providers without a computer.
 :::
 

@@ -673,10 +673,14 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
     private fun paste(clip: ClipboardState, clearCopiedClipboard: Boolean = true, destination: String? = path) {
         val dir = destination ?: return
         val dstFs = fsFor(dir)
-        val first = clip.paths.first()
-        val srcFs = if (RemotePath.isRemote(first) || ArchivePath.isArchive(first) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(first)) fsFor(first) else if (clip.rootMode) (if (clip.shizukuMode) shizukuRoot else suRoot) else local
-        val bothLocal = dstFs is LocalFs && srcFs is LocalFs
-        if (bothLocal) {
+        fun virtualSource(p: String): Boolean = RemotePath.isRemote(p) || ArchivePath.isArchive(p) ||
+            de.mm20.launcher2.ui.files.vault.VaultPath.isVault(p)
+        fun sourceFs(p: String): Fs = when {
+            virtualSource(p) -> fsFor(p)
+            clip.rootMode -> if (clip.shizukuMode) shizukuRoot else suRoot
+            else -> local
+        }
+        if (dstFs is LocalFs && !clip.rootMode && clip.paths.none(::virtualSource)) {
             runCatching { transferQueue.enqueue(clip.paths, dir, clip.cut) }
                 .onSuccess {
                     selection = emptySet()
@@ -692,20 +696,40 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
             for (src in clip.paths) {
                 if (cancel.cancelled) throw java.io.IOException("Cancelled")
                 if (dir == src || dir.startsWith(src.trimEnd('/') + "/")) { failed++; continue } // not into itself
-                if (bothLocal && File(dir).canonicalFile.toPath().startsWith(File(src).canonicalFile.toPath())) { failed++; continue }
-                if (clip.cut && parentOf(src)?.trimEnd('/') == dir.trimEnd('/')) continue // moved into its own folder: nothing to do
-                val name = dstFs.freeName(dir, nameOf(src))
-                val ok = when {
-                    // the same machine can copy or move by itself
-                    srcFs === dstFs || (srcFs.isRoot && dstFs.isRoot) || (srcFs.isRemote && dstFs.isRemote && RemotePath.idOf(src) == RemotePath.idOf(dir)) -> {
-                        val native = if (clip.cut) dstFs.move(src, dir, name) else dstFs.copy(src, dir, name)
-                        native || runCatching { across(srcFs, src, infoByPath[src]?.isDir, dstFs, joinPath(dir, name), cancel, progress, clip.cut) }.getOrDefault(false)
+                if (clip.cut && parentOf(src)?.trimEnd('/') == dir.trimEnd('/')) continue // already here
+                val ok = try {
+                    val srcFs = sourceFs(src)
+                    if (srcFs is LocalFs && dstFs is LocalFs) {
+                        // A local entry in a mixed selection keeps the queue's no-overwrite semantics.
+                        fun checkpoint() { if (cancel.cancelled) throw java.io.IOException("Cancelled") }
+                        val transfer = de.mm20.launcher2.helper.ResumableFileTransfer
+                        val plan = transfer.plan(listOf(File(src)), File(dir), clip.cut, ::checkpoint)
+                        try {
+                            var reported = 0L
+                            transfer.execute(plan, ::checkpoint, {}) { done, _ ->
+                                progress(done - reported)
+                                reported = done
+                            }
+                            true
+                        } finally {
+                            transfer.discardPartials(plan)
+                        }
+                    } else {
+                        val name = dstFs.freeName(dir, nameOf(src))
+                        val sameBackend = srcFs === dstFs || (srcFs.isRoot && dstFs.isRoot) ||
+                            (srcFs.isRemote && dstFs.isRemote && RemotePath.idOf(src) == RemotePath.idOf(dir))
+                        val native = sameBackend && (if (clip.cut) dstFs.move(src, dir, name) else dstFs.copy(src, dir, name))
+                        native || across(srcFs, src, infoByPath[src]?.isDir, dstFs, joinPath(dir, name), cancel, progress, clip.cut)
                     }
-                    else -> runCatching { across(srcFs, src, infoByPath[src]?.isDir, dstFs, joinPath(dir, name), cancel, progress, clip.cut) }.getOrDefault(false)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (cancel.cancelled) throw java.io.IOException("Cancelled")
+                    false
                 }
                 if (!ok) failed++
             }
-            if (clip.cut && clearCopiedClipboard && failed == 0) clipboard = null
+            if (clip.cut && clearCopiedClipboard && failed == 0 && clipboard === clip) clipboard = null
             if (failed == 0) s(I18nR.string.au_files_done) else if (clip.cut) s(I18nR.string.au_files_move_failed, failed) else s(I18nR.string.au_files_copy_failed, failed)
         }
     }
