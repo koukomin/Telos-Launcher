@@ -1,5 +1,5 @@
+- Protect intruder photo saves and folder selection.
 - Prevent outdated authentication from changing protection settings.
-- Verify PINs against current protection settings.
 - Keep protected screens locked if PIN verification fails.
 - Require system authentication to disable Launcher Lock.
 - Fix call-history deletion and grouped calls.

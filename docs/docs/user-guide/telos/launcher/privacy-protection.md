@@ -186,8 +186,16 @@ starts again whenever the launcher process restarts, if the overlay permission i
 | Show in gallery | Off | Only meaningful for a folder outside app storage. Internal storage is never visible to the gallery |
 | Notify on failed unlock | Off | A notification on every failed attempt, even without a photo, that opens the photo list |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:de05f864f319e06062c66e8f376c4b1bcd5a60b641c88d44d3accc79d5f5086e -->
+
 Photos stay on the device and are never uploaded. **Captured photos** shows them. A cleanup job removes
 old ones.
+
+If the chosen folder cannot grant persistent access, Telos keeps the current folder and shows an error. Failed photo writes are not treated as saved and Telos attempts to remove incomplete files.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Hidden items
 

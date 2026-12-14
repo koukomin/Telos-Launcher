@@ -56,4 +56,5 @@ dependencies {
     implementation(project(":core:i18n"))
     implementation(project(":services:freeze"))
     implementation(project(":services:global-actions"))
+    testImplementation(libs.junit)
 }

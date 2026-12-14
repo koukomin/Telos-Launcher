@@ -138,16 +138,18 @@ internal class IntruderPhotoStorage(
     private fun internalDir() = File(context.filesDir, "intruder_photos")
 
     private fun writeToInternal(name: String, bytes: ByteArray): Uri? {
-        return try {
-            val dir = internalDir()
-            dir.mkdirs()
-            val file = File(dir, name)
-            file.writeBytes(bytes)
-            Uri.fromFile(file)
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to write intruder photo to internal storage", e)
-            null
-        }
+        val file = writeIntruderPhoto(
+            create = {
+                val dir = internalDir()
+                dir.mkdirs()
+                File.createTempFile(name.removeSuffix(".jpg") + "-", ".jpg", dir)
+            },
+            open = { it.outputStream() },
+            discard = { it.delete() },
+            bytes = bytes,
+            onFailure = { Log.w(TAG, "Failed to write intruder photo to internal storage", it) },
+        ) ?: return null
+        return Uri.fromFile(file)
     }
 
     private fun listInternal(): List<IntruderPhoto> =
@@ -158,14 +160,13 @@ internal class IntruderPhotoStorage(
             ?: emptyList()
 
     private fun writeToTree(treeUri: Uri, name: String, bytes: ByteArray): Uri? {
-        val uri = createDocument(treeUri, name, "image/jpeg") ?: return null
-        return try {
-            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-            uri
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to write intruder photo to custom folder", e)
-            null
-        }
+        return writeIntruderPhoto(
+            create = { createDocument(treeUri, name, "image/jpeg") },
+            open = { context.contentResolver.openOutputStream(it) },
+            discard = { DocumentsContract.deleteDocument(context.contentResolver, it) },
+            bytes = bytes,
+            onFailure = { Log.w(TAG, "Failed to write intruder photo to custom folder", it) },
+        )
     }
 
     private fun listTree(treeUri: Uri): List<IntruderPhoto> {
