@@ -1230,7 +1230,13 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 - Month view with an agenda of the chosen day, create, edit and delete events (all day, location, description, repeat daily to yearly, one reminder)
 - A local calendar that needs no account, plus every calendar the system has: Google, CalDAV through DAVx5, Exchange. Telos asks the system to sync, the account does the sync
 - A list of the next 30 days next to the month view
-- Show or hide calendars, import and export `.ics`
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be0e753e46a8804a95143f32f4755ca1b42b2523f58851cf88bec6468d16c433 -->
+
+- Show or hide calendars, import and export `.ics` with the original time zone for recurring events
+
+<!-- /coderabbit-ai-generated:v1 -->
 - The local calendars are the **Calendar** part of the Telos backup, with all reminders and deleted occurrences of repeating events (changed single occurrences are not backed up)
 
 **Status and limitations:** month and agenda only (no week or day grid), no guests or tasks, repeating events are edited as a whole series, Telos does not log in to Google or CalDAV itself.
