@@ -1343,7 +1343,19 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 <!-- coderabbit-ai-generated-section:v1:5d7a2241db0f09a546ffde3601caa5fc97424b7117b540badf014a0d0a68ecc1 -->
 
-Uploads use bounded memory and a temporary private cache copy. They need free cache space for the file.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa39c69889f79eb8ed0e11068c693f59086fe92bb6fc7ea43a3c9f103ee7880d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4f02663c68429cce4afd7375460772b0a490187c17b787febd33fe293c46a5cf -->
+
+Uploads use bounded memory and a temporary private cache copy. They need free cache space for the file. Changing the file or hosting service clears the previous sharing link; closing the sheet or rotating keeps an active transfer while Downloads remains open.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -108,7 +108,19 @@ headers, and the default folder (its permission does not exist on another phone)
 
 ## Upload a file
 
-In Downloads, open the menu and choose the cloud upload option. Select a file and a hosting service to receive a sharing link. The upload uses a temporary private cache copy, so it needs free space equal to the file size. Telos removes the copy after the transfer completes or fails; an abrupt process termination can leave it until Android clears the cache.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fb6c9f5975e5eece6e2f9d4f8b501058013d19572df171e0171976a25cae1514 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a99ef7ea2aa46e7bb362a798f1694200600c87dbd4e828a8f8c8ae40df418675 -->
+
+In Downloads, open the menu and choose the cloud upload option. Select a file and a hosting service to receive a sharing link. Changing either selection or starting another upload clears the previous link. While Downloads remains open, you can close the sheet or rotate the phone and reopen it to see the active transfer and its result. The upload uses a temporary private cache copy, so it needs free space equal to the file size. Telos removes the copy after the transfer completes or fails; an abrupt process termination can leave it until Android clears the cache.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
