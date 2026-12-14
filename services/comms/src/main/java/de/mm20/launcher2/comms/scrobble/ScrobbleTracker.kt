@@ -3,6 +3,7 @@ package de.mm20.launcher2.comms.scrobble
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import java.util.concurrent.Executors
@@ -25,8 +26,7 @@ class ScrobbleTracker(
 
     private var trackKey: String? = null
     private var track: ScrobbleTrack? = null
-    private var playedMs = 0L
-    private var lastTick = 0L
+    private val playbackClock = ScrobblePlaybackClock()
     private var nowPlayingSent = false
     private var scrobbled = false
 
@@ -44,6 +44,7 @@ class ScrobbleTracker(
     fun attach() {
         player.addListener(this)
         loadTrack(player.currentMediaItem)
+        if (player.isPlaying) handler.postDelayed(tick, 1500)
     }
 
     fun release() {
@@ -69,8 +70,7 @@ class ScrobbleTracker(
                 player = if (source == Source.YouTube) "Telos YouTube Music" else "Telos Music",
             )
         } else null
-        playedMs = 0
-        lastTick = 0
+        playbackClock.reset(SystemClock.elapsedRealtime(), player.isPlaying)
         nowPlayingSent = false
         scrobbled = false
     }
@@ -80,15 +80,13 @@ class ScrobbleTracker(
     private var cachedAt = 0L
 
     private fun config(): ScrobbleConfig {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         cachedConfig?.let { if (now - cachedAt < 30_000L) return it }
         return (runCatching { Scrobblers.load(context) }.getOrNull() ?: ScrobbleConfig()).also { cachedConfig = it; cachedAt = now }
     }
 
     private fun accumulate() {
-        val now = System.currentTimeMillis()
-        if (lastTick != 0L && player.isPlaying) playedMs += now - lastTick
-        lastTick = if (player.isPlaying) now else 0L
+        playbackClock.update(SystemClock.elapsedRealtime(), player.isPlaying)
     }
 
     private fun check() {
@@ -112,30 +110,29 @@ class ScrobbleTracker(
             }
         }
         val threshold = minOf(240_000L, withDuration.durationSeconds * 500L)
-        if (!scrobbled && withDuration.durationSeconds >= 30 && playedMs >= threshold) {
+        if (!scrobbled && withDuration.durationSeconds >= 30 && playbackClock.playedMs >= threshold) {
             scrobbled = true
-            val stamped = withDuration.copy(timestampSeconds = System.currentTimeMillis() / 1000 - playedMs / 1000)
+            val stamped = withDuration.copy(timestampSeconds = System.currentTimeMillis() / 1000 - playbackClock.playedMs / 1000)
             network.execute { de.mm20.launcher2.base.contained("scrobble") { ScrobbleSender.submit(context, stamped) } }
         }
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
-        accumulate()
+        playbackClock.update(SystemClock.elapsedRealtime(), isPlaying)
         // the threshold may have been reached since the last tick
         if (!isPlaying) runCatching { check() }
         handler.removeCallbacks(tick)
         if (isPlaying) {
-            lastTick = System.currentTimeMillis()
             handler.postDelayed(tick, 1500)
         }
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-        accumulate()
+        playbackClock.update(SystemClock.elapsedRealtime(), false)
         runCatching { check() }
         loadTrack(mediaItem)
+        handler.removeCallbacks(tick)
         if (player.isPlaying) {
-            lastTick = System.currentTimeMillis()
             handler.postDelayed(tick, 1500)
         }
     }

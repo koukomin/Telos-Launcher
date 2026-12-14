@@ -1561,7 +1561,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 <!-- coderabbit-ai-generated-section:v1:e01edac50a1427ef6da80685aa64f226a4f8f7d6d7fb5d2530dfe2a168e56eda -->
 
-The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor and reports backup or cover read failures. If an interrupted edit cannot be restored, Music offers the original audio for export. Lyrics follow the selected recording, including its album and duration; metadata containing a vertical bar uses separate cache entries, and concurrent lookups keep cache entries complete. Long plain lyrics can be scrolled, including with large text.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7a93641b9794c15e018a4b1c7d5508529bdd360246cf567f7a7a0169043198a -->
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app. Up next follows the player’s shuffle order and wraps once when repeat all is enabled. Full queues are saved off the playback thread, with a bounded fallback if the full save fails. Play history records actual playback, including while Music is in the background. Tag and cover edits stay with the selected song when playback advances. Music reports unreadable tags without opening a partial editor and reports backup or cover read failures. If an interrupted edit cannot be restored, Music offers the original audio for export. Lyrics follow the selected recording, including its album and duration; metadata containing a vertical bar uses separate cache entries, and concurrent lookups keep cache entries complete. Long plain lyrics can be scrolled, including with large text. Scrobble timing includes playback up to a pause and excludes time paused.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

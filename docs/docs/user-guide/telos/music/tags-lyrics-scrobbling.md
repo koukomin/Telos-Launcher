@@ -140,6 +140,14 @@ ListenBrainz server must use https (http only for a server in your own network).
 
 ### What is sent and when
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6b4c1bd096a2750219894249dc2b948bf56a032922031d37b68b846259298c62 -->
+
+Music, YouTube Music and Radio count playback up to the moment it pauses, and use elapsed time so changes to the clock do not change the listening duration.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 | Event | Action |
 | --- | --- |
 | A song starts playing | A "now playing" message is sent once per song |

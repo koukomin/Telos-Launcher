@@ -3,6 +3,7 @@ package de.mm20.launcher2.comms.scrobble
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -45,8 +46,7 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
 
     private var key: String? = null
     private var track: ScrobbleTrack? = null
-    private var playedMs = 0L
-    private var lastTick = 0L
+    private val playbackClock = ScrobblePlaybackClock()
     private var nowPlayingSent = false
     private var scrobbled = false
     private var lastScrobbledKey: String? = null
@@ -57,7 +57,7 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
 
     // decrypting the logins is not done on every tick of the main thread
     private fun config(): ScrobbleConfig {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         cachedConfig?.let { if (now - cachedAt < 30_000L) return it }
         return Scrobblers.load(context).also { cachedConfig = it; cachedAt = now }
     }
@@ -82,9 +82,7 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
     }
 
     private fun accumulate() {
-        val now = System.currentTimeMillis()
-        if (lastTick != 0L && player.isPlaying) playedMs += now - lastTick
-        lastTick = if (player.isPlaying) now else 0L
+        playbackClock.update(SystemClock.elapsedRealtime(), player.isPlaying)
     }
 
     private fun update(metadata: MediaMetadata) {
@@ -99,8 +97,7 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
         if (newKey == key) return // the station repeats its announcement
         key = newKey
         track = ScrobbleTrack(parsed.first, parsed.second, "", 0, player = "Telos Radio")
-        playedMs = 0
-        lastTick = if (player.isPlaying) System.currentTimeMillis() else 0L
+        playbackClock.reset(SystemClock.elapsedRealtime(), player.isPlaying)
         nowPlayingSent = false
         scrobbled = false
         if (player.isPlaying) {
@@ -122,13 +119,13 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
                 }
             }
         }
-        if (!scrobbled && playedMs >= MIN_PLAYED_MS) {
+        if (!scrobbled && playbackClock.playedMs >= MIN_PLAYED_MS) {
             scrobbled = true
-            val now = System.currentTimeMillis()
+            val now = SystemClock.elapsedRealtime()
             if (key == lastScrobbledKey && now - lastScrobbledAt < REPEAT_WINDOW_MS) return
             lastScrobbledKey = key
             lastScrobbledAt = now
-            val stamped = t.copy(timestampSeconds = now / 1000 - playedMs / 1000)
+            val stamped = t.copy(timestampSeconds = System.currentTimeMillis() / 1000 - playbackClock.playedMs / 1000)
             network.execute { de.mm20.launcher2.base.contained("scrobble") { ScrobbleSender.submit(context, stamped) } }
         }
     }
@@ -146,11 +143,10 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
-        accumulate()
+        playbackClock.update(SystemClock.elapsedRealtime(), isPlaying)
         if (!isPlaying) check()
         handler.removeCallbacks(tick)
         if (isPlaying) {
-            lastTick = System.currentTimeMillis()
             handler.postDelayed(tick, 1500)
         }
     }
