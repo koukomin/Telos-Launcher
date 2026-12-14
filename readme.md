@@ -1794,7 +1794,15 @@ The Clock timer and stopwatch keep time across tab changes and rotation. Opening
 <!-- /coderabbit-ai-generated:v1 -->
 - Virtual apps share wallpaper-aware glass surfaces. Scrollable controls, wrapping labels, source-specific mini players and bounded image/video/PDF previews improve large-font and narrow-screen layouts. Unsupported preview formats retain a file-type fallback.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:221424ad14c5f467207578843de8b172ecac0ecdf75d513cdd4f1b73cb1bd7af -->
+
 ### Implementation audit
+
+Akou can stop listening while waiting for microphone audio, and reports a listening failure if a sample cannot be collected in time.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Akou now records ten seconds of foreground microphone audio and computes a real Audile/SongRec-compatible fingerprint locally using InterTune’s GPL-3.0 Kotlin port. Only the fingerprint is sent to Shazam for matching; no API key or raw-audio upload is required. Fit nutrition searches Open Food Facts in the device language, logs breakfast/lunch/dinner/snack with serving grams, and stores the diary on the phone.
 Fit nutrition searches Open Food Facts in the device language, logs breakfast/lunch/dinner/snack with serving grams, and stores the diary on the phone. Matches are kept in local history with cover art, title, artist and year. A tap opens YouTube Music with the search already filled; long-press a card to share or delete it. Clear history from the overflow menu. The unofficial matching service requires connectivity and may rate-limit requests. System per-process memory now shows an unknown value rather than a hardcoded zero. See the [source audit](docs/dev-notes/virtual-app-implementation-audit.md) for the distinction between missing engines, external companions, inactive legacy repositories and real service implementations. Native Ermis and Camera are implemented and await the same build/test checks as the other changes.
