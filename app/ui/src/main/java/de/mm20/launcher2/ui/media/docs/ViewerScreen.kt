@@ -367,8 +367,26 @@ fun ViewerScreen() {
         runCatching { context.getSharedPreferences("telos_viewer", Context.MODE_PRIVATE).edit().putInt("tab", t).apply() }
     }
     val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab, ::select)
+    val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
+    val lockVm: de.mm20.launcher2.ui.settings.applock.AppLockSettingsScreenVM = viewModel()
+    val lockedApps = lockVm.lockedVirtualApps.collectAsState().value ?: return
+    val lockedTabs = lockVm.lockedVirtualAppTabs.collectAsState().value ?: return
+    val tabId = if (tab == 0) "view_photos" else "view_documents"
+    var unlocks by remember(lockedApps, lockedTabs) { mutableStateOf(ViewerUnlocks()) }
     val blur = de.mm20.launcher2.ui.component.rememberVirtualAppBlur()
     val bar = de.mm20.launcher2.ui.component.virtualAppElevated()
+    key(lockedApps, lockedTabs, tabId) {
+    de.mm20.launcher2.ui.component.AuthGate(
+        enabled = viewerNeedsUnlock(lockedApps, lockedTabs, tabId, unlocks),
+        title = stringResource(I18nR.string.au20_viewer_title),
+        unlocked = false,
+        onUnlocked = { unlocks = unlocks.authorize(tabId) },
+        onCancelled = {
+            if ("view" in lockedApps && !unlocks.app || !tabHistory.back()) {
+                backStack.removeLastOrNull()
+            }
+        },
+    ) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface.copy(alpha = MaterialTheme.transparency.background)).statusBarsPadding()) {
         Column(Modifier.fillMaxWidth().virtualAppGlass(blur, bar).padding(horizontal = 12.dp, vertical = 4.dp)) {
             TelosCyberAppBarTitle(
@@ -400,6 +418,8 @@ fun ViewerScreen() {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (tab == 0) de.mm20.launcher2.ui.media.photos.PhotosScreen(embedded = true) else DocumentsScreen(embedded = true)
         }
+    }
+    }
     }
 }
 
