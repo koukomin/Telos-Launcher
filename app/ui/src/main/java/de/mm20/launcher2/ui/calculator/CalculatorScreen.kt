@@ -52,6 +52,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -85,10 +86,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -243,8 +247,6 @@ private fun RoundKey(
             .padding(2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val maxSp = (maxHeight.value * 0.40f).coerceIn(10f, 32f)
-        val calculatedSp = if (fontSize.toFloat() < maxSp) fontSize.toFloat() else maxSp
         val iconDp = (maxHeight.value * 0.48f).coerceIn(16f, 28f).dp
         if (iconRes != null) {
             Icon(
@@ -257,11 +259,8 @@ private fun RoundKey(
             Text(
                 text = label,
                 color = fg,
-                fontSize = calculatedSp.sp,
+                fontSize = fontSize.sp,
                 fontWeight = if (kind == KeyKind.Clear || selected) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                softWrap = false,
             )
         }
     }
@@ -397,25 +396,54 @@ private fun Display(vm: CalculatorViewModel, modifier: Modifier, onHistory: () -
 }
 
 @Composable
+private fun CalculatorKeyGrid(
+    modifier: Modifier,
+    columns: Int,
+    rows: Int,
+    labels: List<Pair<String, Int>>,
+    content: @Composable ColumnScope.(Dp) -> Unit,
+) {
+    val measurer = rememberTextMeasurer(cacheSize = 48)
+    val density = LocalDensity.current
+    val baseStyle = LocalTextStyle.current
+    val measurements = labels.map { (label, size) ->
+        measurer.measure(label, style = baseStyle.merge(TextStyle(fontSize = size.sp, fontWeight = FontWeight.SemiBold)), maxLines = 1, softWrap = false)
+    }
+    val widest = with(density) { (measurements.maxOfOrNull { it.size.width } ?: 0).toDp().value }
+    val tallest = with(density) { (measurements.maxOfOrNull { it.size.height } ?: 0).toDp().value }
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val grid = calculatorKeyGridSize(maxWidth.value, maxHeight.value, columns, rows, widest, tallest)
+        Column(
+            Modifier.fillMaxSize()
+                .horizontalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState())
+                .width(grid.widthDp.dp),
+        ) { content(grid.rowHeightDp.dp) }
+    }
+}
+
+@Composable
 private fun StandardKeys(vm: CalculatorViewModel, modifier: Modifier) {
     @Composable
-    fun ColumnScope.KeyRow(vararg keys: @Composable (Modifier) -> Unit) {
-        Row(Modifier.fillMaxWidth().weight(1f)) { keys.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
+    fun ColumnScope.KeyRow(rowHeight: Dp, vararg keys: @Composable (Modifier) -> Unit) {
+        Row(Modifier.fillMaxWidth().height(rowHeight)) { keys.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
     }
     fun num(label: String, token: String = label): @Composable (Modifier) -> Unit = { m -> RoundKey(label, KeyKind.Number, m, fontSize = 26) { vm.input(token) } }
     fun op(label: String): @Composable (Modifier) -> Unit = { m -> RoundKey(label, KeyKind.Operator, m, fontSize = 28) { vm.input(label) } }
 
-    Column(modifier.fillMaxSize()) {
-        KeyRow(
+    val labels = listOf("AC" to 28, "%" to 28, "÷" to 28, "×" to 28, "−" to 28, "+" to 28, "=" to 34, "00" to 26, decimalSeparator.toString() to 26) +
+        ('0'..'9').map { it.toString() to 26 }
+    CalculatorKeyGrid(modifier, columns = 4, rows = 5, labels = labels) { rowHeight ->
+        KeyRow(rowHeight,
             { m -> RoundKey("AC", KeyKind.Clear, m) { vm.clear() } },
             { m -> RoundKey("%", KeyKind.Clear, m) { vm.input("%") } },
             { m -> RoundKey("⌫", KeyKind.Clear, m, iconRes = BaseR.drawable.rd_ic_backspace) { vm.backspace() } },
             op("÷"),
         )
-        KeyRow(num("7"), num("8"), num("9"), op("×"))
-        KeyRow(num("4"), num("5"), num("6"), op("−"))
-        KeyRow(num("1"), num("2"), num("3"), op("+"))
-        KeyRow(
+        KeyRow(rowHeight, num("7"), num("8"), num("9"), op("×"))
+        KeyRow(rowHeight, num("4"), num("5"), num("6"), op("−"))
+        KeyRow(rowHeight, num("1"), num("2"), num("3"), op("+"))
+        KeyRow(rowHeight,
             num("00"), num("0"), num(decimalSeparator.toString(), "."),
             { m -> RoundKey("=", KeyKind.Equals, m, fontSize = 34) { vm.equals() } },
         )
@@ -425,40 +453,47 @@ private fun StandardKeys(vm: CalculatorViewModel, modifier: Modifier) {
 @Composable
 private fun ScientificKeys(vm: CalculatorViewModel, inverse: Boolean, onInverse: () -> Unit, modifier: Modifier) {
     @Composable
-    fun ColumnScope.KeyRow(vararg keys: @Composable (Modifier) -> Unit) {
-        Row(Modifier.fillMaxWidth().weight(1f)) { keys.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
+    fun ColumnScope.KeyRow(rowHeight: Dp, vararg keys: @Composable (Modifier) -> Unit) {
+        Row(Modifier.fillMaxWidth().height(rowHeight)) { keys.forEach { it(Modifier.weight(1f).fillMaxHeight()) } }
     }
     fun fn(label: String, token: String = label, selected: Boolean = false, onClick: (() -> Unit)? = null): @Composable (Modifier) -> Unit =
         { m -> RoundKey(label, KeyKind.Function, m, fontSize = 16, selected = selected) { if (onClick != null) onClick() else vm.input(token) } }
     fun num(label: String, token: String = label): @Composable (Modifier) -> Unit = { m -> RoundKey(label, KeyKind.Number, m, fontSize = 22) { vm.input(token) } }
     fun op(label: String): @Composable (Modifier) -> Unit = { m -> RoundKey(label, KeyKind.Operator, m, fontSize = 24) { vm.input(label) } }
     val degrees = vm.degrees
+    val radiansLabel = stringResource(I18nR.string.calculator_radians)
+    val degreesLabel = stringResource(I18nR.string.calculator_degrees)
+    val labels = listOf("sin⁻¹" to 16, "cos⁻¹" to 16, "tan⁻¹" to 16, "10ˣ" to 16, "eˣ" to 16,
+        "log" to 16, "ln" to 16, "inv" to 16, "√" to 16, "π" to 16, "e" to 16,
+        radiansLabel to 16, degreesLabel to 16, "AC" to 22, "%" to 24, "÷" to 24,
+        "×" to 24, "−" to 24, "+" to 24, "=" to 30, "00" to 22, decimalSeparator.toString() to 22) +
+        ('0'..'9').map { it.toString() to 22 }
 
-    Column(modifier.fillMaxSize()) {
-        KeyRow(
+    CalculatorKeyGrid(modifier, columns = 5, rows = 7, labels = labels) { rowHeight ->
+        KeyRow(rowHeight,
             if (inverse) fn("sin⁻¹", "asin(") else fn("sin", "sin("),
             if (inverse) fn("cos⁻¹", "acos(") else fn("cos", "cos("),
             if (inverse) fn("tan⁻¹", "atan(") else fn("tan", "tan("),
-            fn(stringResource(I18nR.string.calculator_radians), selected = !degrees, onClick = { vm.chooseDegrees(false) }),
-            fn(stringResource(I18nR.string.calculator_degrees), selected = degrees, onClick = { vm.chooseDegrees(true) }),
+            fn(radiansLabel, selected = !degrees, onClick = { vm.chooseDegrees(false) }),
+            fn(degreesLabel, selected = degrees, onClick = { vm.chooseDegrees(true) }),
         )
-        KeyRow(
+        KeyRow(rowHeight,
             if (inverse) fn("10ˣ", "10^") else fn("log", "log("),
             if (inverse) fn("eˣ", "exp(") else fn("ln", "ln("),
             fn("(", "("), fn(")", ")"),
             fn("inv", selected = inverse, onClick = onInverse),
         )
-        KeyRow(
+        KeyRow(rowHeight,
             fn("!", "!"),
             { m -> RoundKey("AC", KeyKind.Clear, m, fontSize = 22) { vm.clear() } },
             { m -> RoundKey("%", KeyKind.Clear, m, fontSize = 24) { vm.input("%") } },
             { m -> RoundKey("⌫", KeyKind.Clear, m, iconRes = BaseR.drawable.rd_ic_backspace) { vm.backspace() } },
             op("÷"),
         )
-        KeyRow(fn("^", "^"), num("7"), num("8"), num("9"), op("×"))
-        KeyRow(fn("√", "√("), num("4"), num("5"), num("6"), op("−"))
-        KeyRow(fn("π", "π"), num("1"), num("2"), num("3"), op("+"))
-        KeyRow(
+        KeyRow(rowHeight, fn("^", "^"), num("7"), num("8"), num("9"), op("×"))
+        KeyRow(rowHeight, fn("√", "√("), num("4"), num("5"), num("6"), op("−"))
+        KeyRow(rowHeight, fn("π", "π"), num("1"), num("2"), num("3"), op("+"))
+        KeyRow(rowHeight,
             fn("e", "e"), num("00"), num("0"), num(decimalSeparator.toString(), "."),
             { m -> RoundKey("=", KeyKind.Equals, m, fontSize = 30) { vm.equals() } },
         )

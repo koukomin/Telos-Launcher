@@ -41,7 +41,13 @@ the one with `+ − × =` switches back), the **VAT** (a receipt with a percent 
 
 <!-- coderabbit-ai-generated-section:v1:8dfb2bf4b71f326c400edc0fceba1aa3191e1a944c5227fdf108f2fdc987a05c -->
 
-With a keyboard attached you can also type functions: `sin(30)`, `sqrt(16)`, `log2(8)`, `abs(-3)`, `exp(2)`. Backspace removes a function and its opening bracket together; an opening bracket after π or e is removed on its own.
+With a keyboard attached you can also type functions: `sin(30)`, `sqrt(16)`, `log2(8)`, `abs(-3)`, `exp(2)`. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fa2ff37eb48e53bb5aca982200bfedfca22eeaf65997297bfe366c37c3f30f54 -->
+
+Backspace removes a function and its opening bracket together; an opening bracket after π or e is removed on its own. On small windows or with large text, the keypad can scroll horizontally and vertically to keep its labels and keys usable.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

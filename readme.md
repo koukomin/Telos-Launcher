@@ -1262,7 +1262,13 @@ VAT prefilling keeps zero results empty, retains the sign of a negative last num
 
 <!-- coderabbit-ai-generated-section:v1:641713a15275650c6ba60514896eeb3951c18bb7e399c7fd4c86c97adf53d082 -->
 
-The numeral converter accepts the full signed 64-bit range. Backspace preserves π and e when removing a following opening bracket.
+The numeral converter accepts the full signed 64-bit range. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed1dd42b2cc4e36c573b644c3e9855f6bf53b3ab0ac8580056b1443f7c0704ce -->
+
+Backspace preserves π and e when removing a following opening bracket. Keypads can scroll when large text or a small window needs more space.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
