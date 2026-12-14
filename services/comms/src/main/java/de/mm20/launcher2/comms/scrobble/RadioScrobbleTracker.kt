@@ -106,11 +106,11 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
         }
     }
 
-    private fun check() {
+    private fun check(allowNowPlaying: Boolean = true) {
         val t = track ?: return
         val cfg = config()
         if (!cfg.radioEnabled || !cfg.any) return
-        if (!nowPlayingSent && player.isPlaying) {
+        if (allowNowPlaying && !nowPlayingSent && player.isPlaying) {
             nowPlayingSent = true
             network.execute {
                 de.mm20.launcher2.base.contained("scrobble") {
@@ -132,11 +132,15 @@ class RadioScrobbleTracker(private val context: Context, private val player: Pla
 
     override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
         accumulate()
+        // Finish the previous announcement before replacing its metadata.
+        runCatching { check(allowNowPlaying = false) }
         update(mediaMetadata)
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-        // another station: the old announcement does not count any more
+        playbackClock.update(SystemClock.elapsedRealtime(), false)
+        runCatching { check(allowNowPlaying = false) }
+        // Another station: reset the old announcement before reading the new one.
         key = null
         track = null
         update(player.mediaMetadata)

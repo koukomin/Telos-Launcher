@@ -1,9 +1,12 @@
 package de.mm20.launcher2.comms.scrobble
 
 import android.os.Looper
+import android.os.SystemClock
+import android.content.Context
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -38,6 +41,8 @@ class ScrobbleTrackerTimingTest {
 
     private fun clock(tracker: Any): ScrobblePlaybackClock = tracker.javaClass
         .getDeclaredField("playbackClock").apply { isAccessible = true }.get(tracker) as ScrobblePlaybackClock
+
+    private fun field(tracker: Any, name: String) = tracker.javaClass.getDeclaredField(name).apply { isAccessible = true }
 
     @Test fun musicAndRadioCountPlaybackBetweenTheLastTickAndPause() {
         val app = RuntimeEnvironment.getApplication().applicationContext
@@ -77,6 +82,29 @@ class ScrobbleTrackerTimingTest {
             assertEquals(2, fake.playingReads)
         } finally {
             tracker.release()
+        }
+    }
+
+    @Test fun radioFinalizesAQualifiedAnnouncementAtMetadataOrStationChange() {
+        val app = RuntimeEnvironment.getApplication().applicationContext
+        app.getSharedPreferences("scrobble", Context.MODE_PRIVATE).edit().clear().commit()
+        for (stationChange in listOf(false, true)) {
+            val fake = FakePlayer().apply { playing = true }
+            val tracker = RadioScrobbleTracker(app, fake.player)
+            try {
+                tracker.attach()
+                field(tracker, "key").set(tracker, "station|Artist|Song")
+                field(tracker, "track").set(tracker, ScrobbleTrack("Artist", "Song", "", 0))
+                field(tracker, "cachedConfig").set(tracker, ScrobbleConfig(lastfmEnabled = true, lastfmSession = "synthetic", radioEnabled = true))
+                field(tracker, "cachedAt").setLong(tracker, SystemClock.elapsedRealtime())
+                clock(tracker).reset(SystemClock.elapsedRealtime() - 60_000L, true)
+                if (stationChange) tracker.onMediaItemTransition(null, 0)
+                else tracker.onMediaMetadataChanged(MediaMetadata.EMPTY)
+                assertEquals("station|Artist|Song", field(tracker, "lastScrobbledKey").get(tracker))
+                assertFalse(field(tracker, "nowPlayingSent").getBoolean(tracker))
+            } finally {
+                tracker.release()
+            }
         }
     }
 }
