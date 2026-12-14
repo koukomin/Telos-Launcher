@@ -1,4 +1,12 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:224e7bbb37562ec9b349207817c03bc3e1bdbd3658ef694fd957896e9bd9a0e1 -->
+
 # Recents and call recording
+
+The Phone drawer’s **Clear call history** deletes Android call-log entries in the chosen time range, including calls hidden from Recents. The confirmation warns that deletion cannot be undone. Telos requests call-log write access when needed; a failure is reported. Calls dated after confirmation are left intact.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The call log screen, its filters and gestures, the history export, and the call recorder with its backends,
 quality presets, storage and encryption. Related: [Calls](./calls), [Contacts](./contacts).

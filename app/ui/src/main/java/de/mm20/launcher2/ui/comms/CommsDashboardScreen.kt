@@ -4,11 +4,15 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
@@ -38,8 +42,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.comms.CommsSettings
+import de.mm20.launcher2.comms.repository.CallHistoryWindow
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
@@ -49,6 +55,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import de.mm20.launcher2.ui.settings.comms.CommsSettingsRoute
 import kotlinx.coroutines.flow.first
@@ -106,6 +113,29 @@ fun CommsDashboardScreen(
 
     val commsSettings: CommsSettings = koinInject()
     val context = LocalContext.current
+    val recentsVm: RecentsViewModel = viewModel()
+    val clearHistoryState by recentsVm.clearHistoryState.collectAsStateWithLifecycle()
+    var pendingClear by remember { mutableStateOf<Pair<CallHistoryWindow, Long>?>(null) }
+    val writeCallLogPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val request = pendingClear
+        pendingClear = null
+        if (granted && request != null) {
+            recentsVm.clearHistory(request.first, request.second)
+        } else if (!granted && request != null) {
+            Toast.makeText(context, context.getString(I18nR.string.au_phonea_grant_calllog), Toast.LENGTH_SHORT).show()
+        }
+    }
+    LaunchedEffect(clearHistoryState) {
+        val message = when (clearHistoryState) {
+            ClearCallHistoryState.Done -> I18nR.string.hc_done
+            ClearCallHistoryState.Failed -> I18nR.string.hc_failed_try_again
+            else -> null
+        }
+        if (message != null) {
+            Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+            recentsVm.consumeClearHistoryState()
+        }
+    }
     val disabledVirtualApps by commsSettings.disabledVirtualApps.collectAsStateWithLifecycle(emptySet())
     val messagesEnabled = remember(disabledVirtualApps) {
         disabledVirtualApps.none {
@@ -484,21 +514,28 @@ fun CommsDashboardScreen(
     }
 
     if (showClearHistoryDialog) {
-        var selectedInterval by remember { mutableStateOf("All time") }
+        var selectedInterval by remember { mutableStateOf(CallHistoryWindow.All) }
         AlertDialog(
             onDismissRequest = { showClearHistoryDialog = false },
             containerColor = virtualAppPopup(),
-            title = { TelosCyberHeading {  Text("Clear Call History")  } },
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_clear_history)) } },
             text = {
-                Column {
-                    listOf("Last hour", "Last day", "Last week", "Last month", "All time").forEach { interval ->
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(I18nR.string.telos_trash_permanent_warning))
+                    listOf(
+                        CallHistoryWindow.Hour to "Last hour",
+                        CallHistoryWindow.Day to "Last day",
+                        CallHistoryWindow.Week to "Last week",
+                        CallHistoryWindow.Month to "Last month",
+                        CallHistoryWindow.All to "All time",
+                    ).forEach { (interval, label) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable { selectedInterval = interval }.padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(selected = selectedInterval == interval, onClick = { selectedInterval = interval })
                             Spacer(Modifier.width(8.dp))
-                            Text(interval)
+                            Text(label)
                         }
                     }
                 }
@@ -506,14 +543,20 @@ fun CommsDashboardScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        // Clear history logic based on interval
                         showClearHistoryDialog = false
-                        Toast.makeText(context, "History cleared ($selectedInterval)", Toast.LENGTH_SHORT).show()
-                    }
-                ) { Text("Clear") }
+                        val request = selectedInterval to System.currentTimeMillis()
+                        if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
+                            recentsVm.clearHistory(request.first, request.second)
+                        } else {
+                            pendingClear = request
+                            writeCallLogPermission.launch(Manifest.permission.WRITE_CALL_LOG)
+                        }
+                    },
+                    enabled = clearHistoryState != ClearCallHistoryState.Running,
+                ) { Text(stringResource(I18nR.string.hc_clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearHistoryDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showClearHistoryDialog = false }) { Text(stringResource(I18nR.string.hc_cancel)) }
             }
         )
     }

@@ -9,6 +9,7 @@ import de.mm20.launcher2.comms.PhoneNumbers
 import de.mm20.launcher2.comms.model.CallLogEntry
 import de.mm20.launcher2.comms.model.CallType
 import de.mm20.launcher2.comms.repository.CallLogRepository
+import de.mm20.launcher2.comms.repository.CallHistoryWindow
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import kotlinx.coroutines.Dispatchers
@@ -174,4 +175,12 @@ internal class CallLogRepositoryImpl(
             }
         }
     }
+
+    override suspend fun deleteHistory(window: CallHistoryWindow, confirmedAtMillis: Long): Int =
+        withContext(Dispatchers.IO) {
+            val selection = callHistorySelection(window, confirmedAtMillis)
+            checkedCallLogDeleteCount(
+                context.contentResolver.delete(CallLog.Calls.CONTENT_URI, selection.where, selection.arguments.toTypedArray()),
+            )
+        }
 }

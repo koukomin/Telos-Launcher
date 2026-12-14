@@ -3,6 +3,9 @@ package de.mm20.launcher2.comms.repository
 import de.mm20.launcher2.comms.model.CallLogEntry
 import kotlinx.coroutines.flow.Flow
 
+/** A confirmed rolling time range in the Android call log. */
+enum class CallHistoryWindow { Hour, Day, Week, Month, All }
+
 /**
  * The device's call log, for the Recents tab.
  *
@@ -16,4 +19,6 @@ interface CallLogRepository {
     fun observeForNumbers(numbers: List<String>): Flow<List<CallLogEntry>>
     suspend fun deleteForNumbers(numbers: List<String>)
     suspend fun deleteById(id: Long)
+    /** Delete the selected device-wide call log entries; errors must reach the caller. */
+    suspend fun deleteHistory(window: CallHistoryWindow, confirmedAtMillis: Long): Int
 }

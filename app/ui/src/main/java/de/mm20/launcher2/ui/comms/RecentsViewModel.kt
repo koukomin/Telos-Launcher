@@ -11,12 +11,14 @@ import de.mm20.launcher2.comms.model.CallLogEntry
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.comms.repository.CallLogRepository
+import de.mm20.launcher2.comms.repository.CallHistoryWindow
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.comms.privacy.CallGuard
 import de.mm20.launcher2.comms.privacy.HiddenContacts
 import de.mm20.launcher2.comms.privacy.PrivacySession
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
@@ -25,9 +27,29 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
+enum class ClearCallHistoryState { Idle, Running, Done, Failed }
+
 class RecentsViewModel : ViewModel(), KoinComponent {
 
     private val callLogRepository: CallLogRepository by inject()
+    private val mutableClearHistoryState = MutableStateFlow(ClearCallHistoryState.Idle)
+    val clearHistoryState: StateFlow<ClearCallHistoryState> = mutableClearHistoryState
+
+    fun clearHistory(window: CallHistoryWindow, confirmedAtMillis: Long) {
+        if (mutableClearHistoryState.value == ClearCallHistoryState.Running) return
+        mutableClearHistoryState.value = ClearCallHistoryState.Running
+        viewModelScope.launch {
+            mutableClearHistoryState.value = clearCallHistoryResult {
+                callLogRepository.deleteHistory(window, confirmedAtMillis)
+            }
+        }
+    }
+
+    fun consumeClearHistoryState() {
+        if (mutableClearHistoryState.value != ClearCallHistoryState.Running) {
+            mutableClearHistoryState.value = ClearCallHistoryState.Idle
+        }
+    }
     private val commsSettings: de.mm20.launcher2.preferences.comms.CommsSettings by inject()
     private val permissionsManager: PermissionsManager by inject()
 

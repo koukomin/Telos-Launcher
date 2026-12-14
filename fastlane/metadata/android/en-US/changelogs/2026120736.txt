@@ -1,3 +1,4 @@
-- Protect Phone and Messages when restoring child screens.
+- Fix call-history deletion for the chosen date range.
+- Protect Phone and Messages when restoring screens.
 - Secure Viewer, Media and profile locks.
 - Fix Calculator, Telos Fit and other app issues.

@@ -2374,7 +2374,13 @@ Media is organized into Listen (local music, YouTube Music, radio) and Watch (lo
 
 Stremio detail pages use an opaque theme surface and wrapping actions so catalog text cannot show through. Shared app/settings roots use an opaque theme fallback while blurred wallpaper pixels are unavailable; light and dark palettes are preserved.
 
-Phone call screens now use a large, fitted contact photo with an initials fallback, responsive controls and no duplicate call notification while the full screen is foreground. Hide Contact stores every phone number atomically; older hidden contacts also protect their other numbers in Recents/T9 and the Recents widget, including Greek +30/0030/national aliases. The contact toolbar has one Clear history action; Delete contact is labelled in the overflow menu. Optional online caller lookup exposes its source and opt-in on unknown-number details and retains bounded in-memory results for Recents.
+Phone call screens now use a large, fitted contact photo with an initials fallback, responsive controls and no duplicate call notification while the full screen is foreground. Hide Contact stores every phone number atomically; older hidden contacts also protect their other numbers in Recents/T9 and the Recents widget, including Greek +30/0030/national aliases. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f305fb88ede2d87ff84208b8d94d7386dd6068f72bff46923379f6e9e44d1eae -->
+
+The contact toolbar has one Clear history action; Delete contact is labelled in the overflow menu. The Phone drawer clears the selected range from Android call history, including hidden calls, after confirmation; later calls are kept.
+
+<!-- /coderabbit-ai-generated:v1 --> Optional online caller lookup exposes its source and opt-in on unknown-number details and retains bounded in-memory results for Recents.
 
 Android 16 call notifications use full-screen CallStyle only for the first incoming alert and ordinary actionable notifications while ongoing. Live-session token/phase checks and service cleanup prevent ended call notifications from being reposted.
 
