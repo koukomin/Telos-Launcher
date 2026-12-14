@@ -46,8 +46,10 @@ fun FitDashboardScreen(barcode: String = "") {
     val context = LocalContext.current
     val viewModel: FitViewModel = viewModel()
 
-    LaunchedEffect(Unit) {
-        viewModel.loadHealthConnectData(context)
+    val today by remember(context) { FitDiary.dayChanges(context.applicationContext) }
+        .collectAsState(initial = FitDiary.today())
+    LaunchedEffect(today) {
+        viewModel.loadHealthConnectData(context.applicationContext)
     }
 
     LaunchedEffect(context, viewModel) {

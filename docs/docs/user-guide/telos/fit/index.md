@@ -46,7 +46,19 @@ A rolling **TDEE** estimate uses the last week of intake plus scale change (abou
 
 <!-- coderabbit-ai-generated-section:v1:d698d3396994aaa07e60c21ce914cc9f15bce922aabf556be1cf89c9b9d9c225 -->
 
-USDA food searches skip invalid nutrient values and use another valid value when available. The water tracker shows the goal saved in Nutrition settings. Water logged in Fit and its widget updates the same daily total. Water and food views advance with the date; a selected past day remains open. Health Connect daily totals start at local midnight, including daylight-saving changes.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ebfb557cec0af7fefc546149408546ab9d7d174b745c52850bebd89adb4b6246 -->
+
+USDA food searches skip invalid nutrient values and use another valid value when available. The water tracker shows the goal saved in Nutrition settings. Water logged in Fit and its widget updates the same daily total. Water and food views advance with the date; a selected past day remains open. Health Connect daily totals start at local midnight, including daylight-saving changes. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:32db67e0a8eb9df8ee21ad03d00779a171e163309233a1040efb4d52bd427a90 -->
+
+The device step counter starts a new daily count from its first available sample; connected Health Connect data can supply earlier recorded steps, and later sensor steps continue from that total.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -37,6 +37,7 @@ import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.fit.FitDiary
+import de.mm20.launcher2.ui.fit.FitStepCounter
 import de.mm20.launcher2.ui.fit.LoggedMeal
 import de.mm20.launcher2.widgets.FitWidget
 import android.hardware.Sensor
@@ -56,7 +57,7 @@ fun FitWidget(widget: FitWidget) {
     val goals = remember(tick) { FitDiary.loadGoals(context) }
     val water by remember(context) { FitDiary.waterChanges(context.applicationContext) }
         .collectAsState(initial = FitDiary.loadWater(context))
-    var steps by remember { mutableIntStateOf(FitDiary.loadSteps(context)) }
+    var steps by remember(today) { mutableIntStateOf(FitDiary.loadSteps(context, today)) }
     val week = remember(tick) {
         meals.filter { !it.isSupplement }.groupBy { it.day }
             .mapValues { e -> e.value.sumOf { it.calories }.toFloat() }
@@ -68,22 +69,25 @@ fun FitWidget(widget: FitWidget) {
     }
     val tdee = remember(tick) { FitDiary.adaptiveExpenditure(intake, weights) }
 
-    DisposableEffect(context) {
+    DisposableEffect(context, today) {
         val sm = context.getSystemService(SensorManager::class.java)
         val sensor = sm?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-        var base = -1f
+        val sensorDay = today
+        val counter = FitStepCounter()
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent?) {
                 val total = event?.values?.firstOrNull() ?: return
-                if (base < 0f) base = total - steps
-                val daily = (total - base).toInt().coerceAtLeast(0)
+                if (FitDiary.today() != sensorDay) return
+                val daily = counter.count(sensorDay, total, steps)
                 steps = daily
-                FitDiary.saveSteps(context, daily)
+                FitDiary.saveSteps(context, daily, sensorDay)
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
-        if (sensor != null) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
-        onDispose { sm?.unregisterListener(listener) }
+        val registered = runCatching {
+            sensor != null && sm?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI) == true
+        }.getOrDefault(false)
+        onDispose { if (registered) runCatching { sm?.unregisterListener(listener) } }
     }
 
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

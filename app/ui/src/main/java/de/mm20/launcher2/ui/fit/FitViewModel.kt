@@ -8,7 +8,9 @@ import android.hardware.SensorManager
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -93,7 +95,11 @@ class FitViewModel : ViewModel(), SensorEventListener {
     val needsHealthPermission: StateFlow<Boolean> = _needsHealthPermission.asStateFlow()
 
     private var sensorManager: SensorManager? = null
-    private var initialSensorSteps = -1f
+    private var sensorContext: Context? = null
+    private var sensorDay: String? = null
+    private val stepCounter = FitStepCounter()
+    private var healthRequest: Job? = null
+    private val healthRequestGate = FitHealthRequestGate()
 
     private var lastWaterDelta = 0
     private var lastWaterDay: String? = null
@@ -265,23 +271,35 @@ class FitViewModel : ViewModel(), SensorEventListener {
 
     fun startDeviceSensorStepTracking(context: Context) {
         try {
-            sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-            val stepSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-                ?: sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
-            if (stepSensor != null) {
-                sensorManager?.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI)
+            sensorContext = context.applicationContext
+            if (sensorManager != null) return
+            val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val stepSensor = manager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+                ?: manager?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+            if (manager != null && stepSensor != null && manager.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_UI)) {
+                sensorManager = manager
             }
         } catch (_: Exception) {}
     }
 
+    private fun ensureStepDay(day: String) {
+        if (sensorDay == day) return
+        sensorDay = day
+        _steps.value = sensorContext?.let { FitDiary.loadSteps(it, day) } ?: 0
+        _heartRate.value = null
+        _sleepHours.value = null
+        _calories.value = null
+        _distanceKm.value = null
+        _healthConnectSynced.value = false
+    }
+
     override fun onSensorChanged(event: SensorEvent?) {
         val ev = event ?: return
+        val today = FitDiary.today()
+        ensureStepDay(today)
         if (ev.sensor.type == Sensor.TYPE_STEP_COUNTER) {
-            val totalSteps = ev.values[0]
-            if (initialSensorSteps < 0) {
-                initialSensorSteps = totalSteps - _steps.value
-            }
-            val currentDailySteps = Math.max(0f, totalSteps - initialSensorSteps).toInt()
+            val totalSteps = ev.values.firstOrNull() ?: return
+            val currentDailySteps = stepCounter.count(today, totalSteps, _steps.value)
             if (currentDailySteps > _steps.value) {
                 _steps.value = currentDailySteps
             }
@@ -293,31 +311,59 @@ class FitViewModel : ViewModel(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     fun loadHealthConnectData(context: Context) {
-        startDeviceSensorStepTracking(context)
-        loadDiary(context)
+        val appContext = context.applicationContext
+        sensorContext = appContext
+        val requestDay = FitDiary.today()
+        ensureStepDay(requestDay)
+        startDeviceSensorStepTracking(appContext)
+        loadDiary(appContext)
         _heartRate.value = null
         _sleepHours.value = null
         _calories.value = null
         _distanceKm.value = null
-        viewModelScope.launch(Dispatchers.IO) {
+        val request = healthRequestGate.begin(requestDay)
+        healthRequest?.cancel()
+        healthRequest = viewModelScope.launch(Dispatchers.IO) {
             try {
-                val available = FitHealthHub.sdkAvailable(context)
-                _isHealthConnectAvailable.value = available
+                val available = FitHealthHub.sdkAvailable(appContext)
                 if (!available) {
-                    _healthConnectSynced.value = false
-                    _needsHealthPermission.value = false
+                    withContext(Dispatchers.Main) {
+                        if (healthRequestGate.accepts(request, FitDiary.today())) {
+                            _isHealthConnectAvailable.value = false
+                            _healthConnectSynced.value = false
+                            _needsHealthPermission.value = false
+                        }
+                    }
                     return@launch
                 }
-                val granted = FitHealthHub.grantedPermissions(context)
-                val missing = FitHealthHub.readPermissions.any { it !in granted }
-                _needsHealthPermission.value = missing
-                if (missing) {
-                    _healthConnectSynced.value = false
-                    return@launch
-                }
-                val day = FitHealthHub.readToday(context)
                 withContext(Dispatchers.Main) {
-                    day.steps?.let { if (it.toInt() > _steps.value) _steps.value = it.toInt() }
+                    if (healthRequestGate.accepts(request, FitDiary.today())) {
+                        _isHealthConnectAvailable.value = true
+                    }
+                }
+                val granted = FitHealthHub.grantedPermissions(appContext)
+                val missing = FitHealthHub.readPermissions.any { it !in granted }
+                if (missing) {
+                    withContext(Dispatchers.Main) {
+                        if (healthRequestGate.accepts(request, FitDiary.today())) {
+                            _isHealthConnectAvailable.value = true
+                            _needsHealthPermission.value = true
+                            _healthConnectSynced.value = false
+                        }
+                    }
+                    return@launch
+                }
+                val day = FitHealthHub.readToday(appContext)
+                withContext(Dispatchers.Main) {
+                    if (!healthRequestGate.accepts(request, FitDiary.today())) return@withContext
+                    _isHealthConnectAvailable.value = true
+                    _needsHealthPermission.value = false
+                    day.steps?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()?.let { steps ->
+                        if (steps > _steps.value) {
+                            _steps.value = steps
+                            stepCounter.syncKnown(requestDay, steps)
+                        }
+                    }
                     _heartRate.value = day.heartRateBpm?.toInt()
                     _sleepHours.value = day.sleepHours
                     day.weightKg?.let { _weight.value = it.toFloat() }
@@ -325,14 +371,22 @@ class FitViewModel : ViewModel(), SensorEventListener {
                     _distanceKm.value = day.distanceMeters?.div(1000.0)
                     _healthConnectSynced.value = day.steps != null || day.caloriesKcal != null
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
-                _healthConnectSynced.value = false
+                withContext(Dispatchers.Main) {
+                    if (healthRequestGate.accepts(request, FitDiary.today())) {
+                        _healthConnectSynced.value = false
+                    }
+                }
             }
         }
     }
 
     override fun onCleared() {
         super.onCleared()
-        sensorManager?.unregisterListener(this)
+        healthRequest?.cancel()
+        runCatching { sensorManager?.unregisterListener(this) }
+        sensorContext = null
     }
 }
