@@ -1,10 +1,2 @@
-- fix(ui): shape virtual-app icons and keep glass labels readable
-- Improve Ermis and Store readability and run adaptive cases in CI
-- Improve Phone and Downloads layouts at large text sizes
-- Retain cloud uploads across sheet recreation
-- Keep upload links with their selected file
-- Bound memory used by cloud uploads
-- Preserve drafts when a source account is removed
-- Protect Ermis composition during submission
-- Restart unsafe Store download resumptions
-- Improve launcher search and resource 
+Telos apps follow your icon shape on the home grid, drawer, search and dock. Labels on wallpaper stay readable in light and dark. Large text layouts wrap instead of shrinking. Safer SMS, Store downloads, Ermis compose, music scrobble and cloud uploads. Aether is no longer bundled.
+
