@@ -151,6 +151,7 @@ Check `docs/docs/developer-guide/` before structural changes. Do not describe an
 3. **Mandatory Crash Protection & Error Isolation:** Every Telos application and module (Telos Media, Radio, TV, YouTube, Stremio, Weather, Akou, Files, Network, etc.) MUST implement defensive crash protection. Wrap all external IPC, network calls, media player initialization, stream extraction, and database reads in `runCatching { ... }` or `try-catch` blocks with safe fallback states. Never allow a stream failure, missing artwork, corrupted cache, or OEM audio/media exception to crash the launcher or SystemUI.
 4. **Preserve Working Features & Prevent Regressions (Mandatory):** All AI coding agents must be extremely careful to preserve existing working features and behaviors in Telos Launcher. Never break, regress, or accidentally delete features or settings that worked in previous versions unless the user explicitly requested their removal. Always verify that edits maintain compatibility with all existing flows.
 5. **Mandatory High-Contrast Text on Selected Pills/Chips:** When rendering selectable pills, chips, or tab buttons (`TelosTechPill`, `FilterChip`, `Surface`), text color MUST ALWAYS have high contrast against the pill container background color. Never render white text on a light/bright neon pill background (e.g. AMOLED theme white-on-white bug). If the selected container color is light or bright neon (`NeonCyan`, `NeonGreen`, `NeonYellow`, `White`), the text color MUST be dark (`Color.Black` or dark `onPrimary`).
+6. **Launcher tiles follow `IconShape`:** Virtual apps load `TelosAppIcons.foreground` plus a color plate via `VirtualAppIcon.adaptive`/`tile`. Do not put `_full` candy discs on the home/drawer/search grid. `_full` is the Store/catalog brand tile. Labels wrap or ellipsize; do not rotate text 90° to fit. Home remains a search-focused stack. Foldables use measured width/height plus `AdaptiveLayoutPolicy.hingeHorizontalPadding` / extra cutout clearance — not a Pixel cell grid or `:core:devicepose`.
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -347,17 +348,9 @@ These instructions are binding for any AI coding assistant or contributor workin
 
 ### Adaptive Telos app icons (mandatory)
 
-Follow `docs/ICON_DESIGN.md` for new and changed virtual-app icons. In launcher surfaces, use `VirtualAppIcon.adaptive` with a separate transparent foreground and an opaque background that fills the selected icon shape. Do not put a baked disc, squircle or `_full` image in the foreground. Keep glyphs within the adaptive safe zone, preserve app identity, and test circle, square and rounded-square masks. Register the foreground for notifications and search, the static artwork for Recents and Store, and all labels, routes and resources in the same change. <!-- coderabbit-ai-generated:v1 -->
+Follow `docs/ICON_DESIGN.md` for new and changed virtual-app icons. In launcher surfaces, use `VirtualAppIcon.adaptive` with a separate transparent foreground and an opaque background that fills the selected icon shape. Do not put a baked disc, squircle or `_full` image in the foreground. Keep glyphs within the adaptive safe zone, preserve app identity, and test circle, square and rounded-square masks. Register `TelosAppIcons.foreground` for notifications and search, `forDomain` (`_full`) for Recents and Store, and all labels, routes and resources in the same change. Honor a user-selected icon pack on launcher surfaces. `ShapedLauncherIcon` applies the user `IconShape` to the `_fg` + plate layers.
 
-<!-- coderabbit-ai-generated-section:v1:eaafd714114f7b7208de86471163f1377c905c53976067500ea7e99552ab8b07 -->
-
-Honor a user-selected icon pack on launcher surfaces.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-
-
-<!-- /coderabbit-ai-generated:v1 -->
+Aether/Amethyst is disabled: do not re-register `telos_aether_app`, restore `libs/amethyst`, or add Amethyst as an included build unless the user explicitly re-enables it.
 
 ## Mandatory Feature Reuse & Built-in Capabilities Catalog (All Coding Agents)
 

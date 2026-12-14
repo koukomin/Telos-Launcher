@@ -81,6 +81,30 @@ class AdaptiveLayoutPolicyTest {
     }
 
     @Test
+    fun hingeOnStartEdgePadsStart() {
+        val pad = AdaptiveLayoutPolicy.hingeHorizontalPadding(840f, 0f, 40f)
+        assertEquals(40f + AdaptiveLayoutPolicy.MinimumTouchTarget, pad.first)
+        assertEquals(0f, pad.second)
+    }
+
+    @Test
+    fun hingeOnEndEdgePadsEnd() {
+        val pad = AdaptiveLayoutPolicy.hingeHorizontalPadding(840f, 800f, 840f)
+        assertEquals(0f, pad.first)
+        assertEquals(40f + AdaptiveLayoutPolicy.MinimumTouchTarget, pad.second)
+    }
+
+    @Test
+    fun missingHingeAddsNoPadding() {
+        assertEquals(0f to 0f, AdaptiveLayoutPolicy.hingeHorizontalPadding(840f, 0f, 0f))
+    }
+
+    @Test
+    fun interiorHingeDoesNotShiftTheWholeWindow() {
+        assertEquals(0f to 0f, AdaptiveLayoutPolicy.hingeHorizontalPadding(840f, 400f, 440f))
+    }
+
+    @Test
     fun fiveNetworkTabsScrollOnNarrowWindowsOrWhenLargeTextNeedsMoreRoom() {
         assertTrue(AdaptiveLayoutPolicy.navigationTabsNeedScrolling(320f, 5, 1f, 8f))
         assertFalse(AdaptiveLayoutPolicy.navigationTabsNeedScrolling(600f, 5, 1f, 8f))
