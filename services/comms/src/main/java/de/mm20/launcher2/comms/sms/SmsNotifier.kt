@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.comms.privacy.HiddenContacts
 import de.mm20.launcher2.preferences.comms.CommsSettings
@@ -48,9 +49,12 @@ object SmsNotifier {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (!nm.areNotificationsEnabled()) return
         nm.createNotificationChannel(NotificationChannel(CHANNEL, SmsText.get(context, "hc_messages", "Messages"), NotificationManager.IMPORTANCE_HIGH))
+        val key = smsNotificationKey(address)
+        val conversation = Uri.Builder().scheme("telos-sms-notification").authority("conversation").appendPath(key).build()
         val open = PendingIntent.getActivity(
             context, address.hashCode(),
             Intent().setClassName(context.packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
+                .setData(conversation)
                 .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_COMMS)
                 .putExtra(SettingsDeepLinkContract.EXTRA_COMMS_TAB, "messages")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -62,6 +66,7 @@ object SmsNotifier {
             context, address.hashCode() + 1,
             Intent(context, SmsNotifActionReceiver::class.java)
                 .setAction(SmsNotifActionReceiver.REPLY)
+                .setData(conversation)
                 .putExtra("address", address),
             flags,
         )
@@ -69,6 +74,7 @@ object SmsNotifier {
             context, address.hashCode() + 2,
             Intent(context, SmsNotifActionReceiver::class.java)
                 .setAction(SmsNotifActionReceiver.READ)
+                .setData(conversation)
                 .putExtra("address", address),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -76,13 +82,16 @@ object SmsNotifier {
             context, address.hashCode() + 3,
             Intent(context, SmsNotifActionReceiver::class.java)
                 .setAction(SmsNotifActionReceiver.SPEAK)
+                .setData(conversation)
                 .putExtra("address", address)
                 .putExtra("text", text),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val remote = android.app.RemoteInput.Builder("reply").setLabel(SmsText.get(context, "hc_message", "Message")).build()
+        // Replace this conversation's notification from releases that used untagged hash IDs.
+        dismissLegacy(nm, address)
         nm.notify(
-            address.hashCode(),
+            key, 0,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(
                     de.mm20.launcher2.search.VirtualAppAppearance.glyph("telos_messages_app")
@@ -107,6 +116,20 @@ object SmsNotifier {
                 .addAction(Notification.Action.Builder(null, SmsText.get(context, "comms_speak", "Speak"), speak).build())
                 .build()
         )
+    }
+
+    internal fun dismiss(context: Context, address: String) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        manager.cancel(smsNotificationKey(address), 0)
+        dismissLegacy(manager, address)
+    }
+
+    private fun dismissLegacy(manager: NotificationManager, address: String) {
+        val id = address.hashCode()
+        val isLegacySms = runCatching {
+            manager.activeNotifications.any { it.tag == null && it.id == id && it.notification.channelId == CHANNEL }
+        }.getOrDefault(false)
+        if (isLegacySms) manager.cancel(id)
     }
 
     fun sanitizeUrl(url: String): String {

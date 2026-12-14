@@ -78,7 +78,13 @@ Scheduled encrypted messages are sent only if their session and SMS permission a
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Opening a conversation marks it read.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85d345183b508a0dcdd3720f6b185ffd56d5a5a2408b43072888ec13852534a9 -->
+
+Opening a conversation marks it read. Notifications and their actions are kept separate for each sender.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Permissions
 

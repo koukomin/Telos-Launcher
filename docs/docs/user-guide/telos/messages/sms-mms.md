@@ -150,7 +150,21 @@ After fixing an encryption or permission problem, cancel and schedule the messag
 As the default SMS app Telos posts a notification on the *Messages* channel (high importance) for each received
 message. There is one notification per sender; a new text from the same sender replaces the previous one. Tapping
 it opens the Messages tab, not the single conversation. The notification permission is needed on Android 13 and
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c51761cd9eca8dc46253ef27a3029ee01e71ebbacf507cef20f3c9699d43ac28 -->
+
 later. When Telos is not the default app it posts none.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d2676ba7d89a8355202efe1b4358197ff5db78c92c684cd6f311bffd7d8a9fb -->
+
+Notifications and their reply, read, and speak actions stay with the correct conversation.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

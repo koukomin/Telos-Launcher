@@ -3,7 +3,6 @@ package de.mm20.launcher2.comms.sms
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.app.NotificationManager
 import de.mm20.launcher2.base.containedScope
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +24,7 @@ class SmsNotifActionReceiver : BroadcastReceiver(), KoinComponent {
                         try {
                             val result = sendReplySms(context, settings, address, text)
                             if (result == ReplySendResult.SENT) {
-                                context.getSystemService(NotificationManager::class.java)?.cancel(address.hashCode())
+                                SmsNotifier.dismiss(context, address)
                             } else {
                                 recordUnsentReply(context, address, text, result)
                                 SmsNotifier.show(context, address, SmsText.get(context, "hc_messages", "Messages"), SmsText.get(context, "hc_the_message_could_not_be_sent", "The message could not be sent."))
@@ -44,7 +43,7 @@ class SmsNotifActionReceiver : BroadcastReceiver(), KoinComponent {
                         if (thread != null) SmsStore.markThreadRead(context, thread.threadId)
                     } finally { pending.finish() }
                 }
-                context.getSystemService(NotificationManager::class.java)?.cancel(address.hashCode())
+                SmsNotifier.dismiss(context, address)
             }
             SPEAK -> SmsTts.speak(context, intent.getStringExtra("text").orEmpty())
         }
