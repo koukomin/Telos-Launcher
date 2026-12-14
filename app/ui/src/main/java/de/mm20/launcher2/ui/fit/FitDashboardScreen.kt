@@ -56,6 +56,7 @@ fun FitDashboardScreen(barcode: String = "") {
     val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
     val sleepHours by viewModel.sleepHours.collectAsStateWithLifecycle()
     val waterIntake by viewModel.waterIntake.collectAsStateWithLifecycle()
+    val goals by viewModel.goals.collectAsStateWithLifecycle()
     val weight by viewModel.weight.collectAsStateWithLifecycle()
     val heightCm by viewModel.heightCm.collectAsStateWithLifecycle()
     val medications by viewModel.medications.collectAsStateWithLifecycle()
@@ -213,6 +214,7 @@ fun FitDashboardScreen(barcode: String = "") {
 
                         // Water Intake Card
                         item {
+                            val waterGoal = goals.waterMl.takeIf { it > 0 } ?: FitGoals().waterMl
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -226,11 +228,11 @@ fun FitDashboardScreen(barcode: String = "") {
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(stringResource(I18nR.string.fit_hydration_tracker), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text("$waterIntake / 2500 ml", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF00B0FF))
+                                        Text("$waterIntake / $waterGoal ${stringResource(I18nR.string.unit_milliliter_symbol)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF00B0FF))
                                     }
                                     Spacer(Modifier.height(8.dp))
                                     LinearProgressIndicator(
-                                        progress = (waterIntake / 2500f).coerceIn(0f, 1f),
+                                        progress = (waterIntake.toFloat() / waterGoal).coerceIn(0f, 1f),
                                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
                                         color = Color(0xFF00B0FF),
                                         trackColor = MaterialTheme.colorScheme.surfaceContainerHigh

@@ -30,7 +30,13 @@ A rolling **TDEE** estimate uses the last week of intake plus scale change (abou
 
 <!-- coderabbit-ai-generated-section:v1:3f6fdf64650081df675621208b44c995266682c70919c785b62d661145a83ce7 -->
 
-USDA food searches skip invalid nutrient values and use another valid value when available.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1aecc085a1d30d592af7f84b4e14ac01969de4efa745562047af98d5727bd0de -->
+
+USDA food searches skip invalid nutrient values and use another valid value when available. The water tracker shows the goal saved in Nutrition settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Suggest from profile** uses the public Mifflin–St Jeor formula when weight and height are available. Missing measurements are never replaced with sample readings.
 
