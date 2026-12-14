@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,8 +66,14 @@ internal fun FitNutritionPane(
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
     val recipes by viewModel.recipes.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
-    var viewDay by remember { mutableStateOf(FitDiary.today()) }
-    val today = FitDiary.today()
+    val today by remember(context) { FitDiary.dayChanges(context.applicationContext) }
+        .collectAsState(initial = FitDiary.today())
+    var viewDay by remember { mutableStateOf(today) }
+    var lastToday by remember { mutableStateOf(today) }
+    LaunchedEffect(today) {
+        viewDay = fitDayAfterDateChange(viewDay, lastToday, today)
+        lastToday = today
+    }
     val foods = meals.filter { it.day == viewDay && !it.isSupplement }
     val supplements = meals.filter { it.day == viewDay && it.isSupplement }
     val todayExercise = exercises.filter { it.day == viewDay }

@@ -48,7 +48,8 @@ import android.hardware.SensorManager
 fun FitWidget(widget: FitWidget) {
     val context = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
-    val today = remember { FitDiary.today() }
+    val today by remember(context) { FitDiary.dayChanges(context.applicationContext) }
+        .collectAsState(initial = FitDiary.today())
     val meals = remember(tick) { FitDiary.loadMeals(context) }
     val foods = meals.filter { it.day == today && !it.isSupplement }
     val kcal = foods.sumOf { it.calories }

@@ -1,11 +1,17 @@
 package de.mm20.launcher2.ui.fit
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -286,15 +292,36 @@ object FitDiary {
             prefs(context).edit().putInt("water_$day", it).apply()
         }
 
-    fun waterChanges(context: Context): Flow<Int> = callbackFlow {
-        val preferences = prefs(context)
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "water_${today()}" || key == null) trySend(loadWater(context))
+    fun dayChanges(context: Context): Flow<String> = callbackFlow {
+        val appContext = context.applicationContext
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) { trySend(today()) }
         }
-        preferences.registerOnSharedPreferenceChangeListener(listener)
-        trySend(loadWater(context))
-        awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }.conflate()
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_DATE_CHANGED)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        val registered = runCatching {
+            ContextCompat.registerReceiver(appContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        }.isSuccess
+        trySend(today())
+        awaitClose { if (registered) runCatching { appContext.unregisterReceiver(receiver) } }
+    }.distinctUntilChanged()
+
+    fun waterChanges(context: Context): Flow<Int> {
+        val changes = callbackFlow {
+            val preferences = prefs(context)
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == null || key.startsWith("water_")) trySend(Unit)
+            }
+            preferences.registerOnSharedPreferenceChangeListener(listener)
+            trySend(Unit)
+            awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.conflate()
+        return combine(dayChanges(context), changes) { day, _ -> loadWater(context, day) }
+            .distinctUntilChanged()
+    }
 
     fun loadSteps(context: Context, day: String = today()): Int =
         prefs(context).getInt("steps_$day", 0)
