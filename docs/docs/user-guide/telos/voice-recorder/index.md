@@ -35,7 +35,13 @@ features. Switching it off in [Telos Store](../store/) hides its icon.
 | Chips | **All recordings**, **Voice memos**, or **Call recordings** (the recordings of [Telos Phone](../phone/recents-recording), which stay encrypted) |
 | A recording | Tap to play, tap again to pause. The row opens a seek bar. Long-press to select recordings, tap others to add them, then use **Share** to send the selected files together. The three dots still offer **Rename**, **Share** and **Delete** for one recording |
 
-Recordings are named `Recording_<date>_<time>` and listed newest first with their length and date.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:295e0729d8e696e9bc7cc1d61e81602d664eb7134b04d9973a7cbddec64db835 -->
+
+Recordings are named `Recording_<date>_<time>` and listed newest first with their length and date. If two recordings start in the same second, the later one gets a numbered suffix. If a recording cannot be finalized, Telos shows a save error when the recorder is open and discards the incomplete file.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Settings
 

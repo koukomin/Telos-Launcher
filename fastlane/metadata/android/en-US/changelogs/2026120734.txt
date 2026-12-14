@@ -1,11 +1,12 @@
-- Fixed Downloads Back, Media gestures and file selection.
-- Fixed scheduled themes and gestures.
-- Fixed reminders filters and app transliteration.
+- Fixed Downloads Back, Media and selection.
+- Fixed theme schedules and gestures.
+- Fixed search filters and transliteration.
 - Fixed backup and restore.
-- Fixed Smart Freeze, Work Mode, Battery Guard and Watchdog.
+- Fixed Smart Freeze, Work Mode and battery tools.
 - Fixed renderer saving and startup script toggles.
-- Fixed Clock counters and alarms, Weather and alerts.
+- Fixed Clock counters, alarms and Weather alerts.
 - Fixed Camera lifecycle and errors.
 - Fixed mixed paste and transfer cleanup.
 - Fixed Viewer file types and Recents.
 - Fixed failed photo exports.
+- Fixed Voice Recorder saves and pause.

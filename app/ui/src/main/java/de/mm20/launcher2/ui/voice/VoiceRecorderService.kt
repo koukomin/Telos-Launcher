@@ -22,6 +22,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -48,8 +50,8 @@ class VoiceRecorderService : Service() {
                 else VoiceRecorderEngine.pause()
             }
             else -> {
-                startInForeground()
-                if (!VoiceRecorderEngine.start(applicationContext)) {
+                val needsStart = VoiceRecorderEngine.state.value.status == VoiceStatus.Idle
+                if (needsStart && (!tryStartInForeground() || !VoiceRecorderEngine.start(applicationContext))) {
                     stopSelf()
                     return START_NOT_STICKY
                 }
@@ -57,11 +59,11 @@ class VoiceRecorderService : Service() {
         }
         if (observer == null) {
             observer = scope.launch {
-                VoiceRecorderEngine.state.collect { state ->
-                    if (state.status == VoiceStatus.Idle) {
+                VoiceRecorderEngine.state.map { it.status }.distinctUntilChanged().collect { status ->
+                    if (status == VoiceStatus.Idle) {
                         stopSelf()
                     } else {
-                        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(state.status == VoiceStatus.Paused))
+                        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(status == VoiceStatus.Paused))
                     }
                 }
             }
@@ -69,13 +71,20 @@ class VoiceRecorderService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun startInForeground() {
+    private fun tryStartInForeground(): Boolean = try {
         val notification = buildNotification(paused = false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        true
+    } catch (_: SecurityException) {
+        VoiceRecorderEngine.reportStartFailure()
+        false
+    } catch (_: IllegalStateException) {
+        VoiceRecorderEngine.reportStartFailure()
+        false
     }
 
     private fun buildNotification(paused: Boolean): Notification {
@@ -121,7 +130,13 @@ class VoiceRecorderService : Service() {
 
         /** Starts recording: the service starts the foreground notification and then the engine */
         fun startRecording(context: Context) {
-            ContextCompat.startForegroundService(context, Intent(context, VoiceRecorderService::class.java))
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, VoiceRecorderService::class.java))
+            } catch (_: SecurityException) {
+                VoiceRecorderEngine.reportStartFailure()
+            } catch (_: IllegalStateException) {
+                VoiceRecorderEngine.reportStartFailure()
+            }
         }
 
         fun stopRecording(context: Context) {

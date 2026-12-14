@@ -1283,7 +1283,14 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 A voice recorder with a list, search and a service that keeps recording with the screen off. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/).
 
 - Big red record button, pause and resume, a waveform, a notification with pause and stop
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e6ff4eae25f6652be8b83da4f7153ba2700cc4fdc5d0680432f6949f25e7dce -->
+
 - AAC (.m4a) or Opus (.ogg, Android 10+), standard or voice mode, three qualities
+- Recordings started in the same second keep separate files. If a recording fails to save, the recorder reports the failure and removes the incomplete file.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - List newest first with duration and date, search, rename, share, delete, playback with a seek bar through the speaker or the earpiece
 - The call recordings of Telos Phone in the same list (they stay encrypted). Opening them asks for the system lock or the launcher PIN unless you turn **Lock call recordings** off
 - Optional `.nomedia` for voice memos and for call recordings (both off by default) so galleries and Telos Media skip those folders

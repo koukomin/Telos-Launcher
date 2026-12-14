@@ -331,10 +331,14 @@ fun VoiceRecorderScreen() {
         }
     }
     LaunchedEffect(recorder.error) {
-        if (recorder.error) {
-            Toast.makeText(context, I18nR.string.voice_start_failed, Toast.LENGTH_LONG).show()
-            VoiceRecorderEngine.clearError()
+        val error = recorder.error ?: return@LaunchedEffect
+        val message = when (error) {
+            VoiceRecordingError.Start -> I18nR.string.voice_start_failed
+            VoiceRecordingError.Save -> I18nR.string.au2_radio2_save_failed
+            VoiceRecordingError.PauseResume -> I18nR.string.startup_action_failed
         }
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        VoiceRecorderEngine.clearError(error)
     }
 
     de.mm20.launcher2.ui.component.VirtualAppWindow {
