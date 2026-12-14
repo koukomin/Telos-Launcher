@@ -105,7 +105,13 @@ connections to listed IP address ranges (IPv4). Nothing is downloaded until you 
 
 ## Subtitles
 
-Tap **Subtitles...** in the player's top bar:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc86b85052317effc5bd567a10c0cc431a1334da1cf0df200ec6f3b1a1e9e6a9 -->
+
+Open **Subtitles...** from the player's controls, or press **S** on a hardware keyboard while the player is focused and unlocked. The options and tracks scroll together, so file and online actions remain reachable in short windows:
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Choice | Behavior |
 | --- | --- |
