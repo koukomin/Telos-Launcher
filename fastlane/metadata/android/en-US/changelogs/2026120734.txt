@@ -4,9 +4,9 @@
 - Fixed backups and restore.
 - Fixed Smart Freeze, Work Mode and battery tools.
 - Fixed graphics and startup.
-- Fixed Calendar, Clock, Weather, Reminders.
+- Fixed Calendar, Clock and Reminders.
 - Fixed Camera and Network.
 - Fixed Files, Music, Video, TV, Akou and Stremio.
-- Fixed Viewer types, Recents and Notes.
+- Fixed Viewer, Notes and scheduled SMS.
 - Fixed photo exports and screenshots.
 - Fixed Voice, Screen and Radio recording saves.

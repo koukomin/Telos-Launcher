@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.net.Uri
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -14,6 +15,7 @@ data class ScheduledSms(val id: Long, val number: String, val body: String, val 
 object ScheduledSmsStore {
     private const val PREFS = "telos_scheduled_sms"
     private const val KEY = "items"
+    private const val LAST_ID = "last_id"
 
     fun list(context: Context): List<ScheduledSms> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "[]") ?: "[]"
@@ -27,6 +29,7 @@ object ScheduledSmsStore {
     }
 
     /** Alarms are gone after a restart: set them again. A message that is overdue goes out shortly. */
+    @Synchronized
     fun rescheduleAll(context: Context) {
         val now = System.currentTimeMillis()
         list(context).forEach { schedule(context, it.copy(atEpochMs = maxOf(it.atEpochMs, now + 5_000))) }
@@ -34,28 +37,37 @@ object ScheduledSmsStore {
 
     @Synchronized
     fun add(context: Context, number: String, body: String, atEpochMs: Long, subId: Int = -1): ScheduledSms {
-        val item = ScheduledSms(System.currentTimeMillis(), number, body, atEpochMs, subId)
-        val next = list(context) + item
-        persist(context, next)
+        val existing = list(context)
+        val previousId = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(LAST_ID, 0L)
+        val id = nextScheduledSmsId(System.currentTimeMillis(), previousId, existing.map { it.id }.toSet())
+        val item = ScheduledSms(id, number, body, atEpochMs, subId)
+        persist(context, existing + item, lastId = id)
         schedule(context, item)
         return item
     }
 
     @Synchronized
     fun remove(context: Context, id: Long) {
-        // a removed message must not go out when its alarm fires
-        list(context).firstOrNull { it.id == id }?.let { item ->
-            context.getSystemService(AlarmManager::class.java)?.cancel(pending(context, item))
-        }
-        persist(context, list(context).filter { it.id != id })
+        val items = list(context)
+        items.firstOrNull { it.id == id }?.let { item -> cancelAlarms(context, item) }
+        persist(context, items.filter { it.id != id })
     }
 
-    private fun persist(context: Context, items: List<ScheduledSms>) {
+    /** Serializes cancellation with the send request and rejects stale or duplicate alarm deliveries. */
+    @Synchronized
+    internal fun dispatch(context: Context, alarm: ScheduledSms, send: (ScheduledSms) -> Boolean) {
+        dispatchScheduledSms(alarm, list(context), send) { remove(context, it) }
+    }
+
+    private fun persist(context: Context, items: List<ScheduledSms>, lastId: Long? = null) {
         val arr = JSONArray()
         items.forEach {
             arr.put(JSONObject().put("id", it.id).put("number", it.number).put("body", it.body).put("at", it.atEpochMs).put("sub", it.subId))
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, arr.toString()).apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+            putString(KEY, arr.toString())
+            if (lastId != null) putLong(LAST_ID, lastId)
+        }.apply()
     }
 
     /** On Android 12 and later the user has to allow exact alarms (Settings, Alarms & reminders) */
@@ -77,36 +89,50 @@ object ScheduledSmsStore {
         }
     }
 
-    private fun pending(context: Context, item: ScheduledSms): PendingIntent {
-        val intent = Intent(context, ScheduledSmsReceiver::class.java)
-            .putExtra("id", item.id)
-            .putExtra("number", item.number)
-            .putExtra("body", item.body)
-            .putExtra("sub", item.subId)
-        return PendingIntent.getBroadcast(
-            context,
-            (item.id xor (item.id ushr 32)).toInt(),
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+    private fun alarmIntent(context: Context, item: ScheduledSms): Intent =
+        Intent(context, ScheduledSmsReceiver::class.java).apply {
+            data = Uri.Builder().scheme("telos-scheduled-sms").authority("alarm")
+                .appendPath(item.id.toString()).build()
+            putExtra("id", item.id)
+            putExtra("number", item.number)
+            putExtra("body", item.body)
+            putExtra("sub", item.subId)
+        }
+
+    private fun requestCode(id: Long): Int = (id xor (id ushr 32)).toInt()
+
+    private fun pending(context: Context, item: ScheduledSms): PendingIntent =
+        PendingIntent.getBroadcast(context, requestCode(item.id), alarmIntent(context, item), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    private fun cancelAlarms(context: Context, item: ScheduledSms) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        // Pre-upgrade alarms can collide. Ignore a canceled one when it fires rather than
+        // cancelling a different legacy message that happens to share its request code.
+        val intent = PendingIntent.getBroadcast(context, requestCode(item.id), alarmIntent(context, item), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE) ?: return
+        alarms.cancel(intent)
+        intent.cancel()
     }
+
 }
 
 class ScheduledSmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val number = intent.getStringExtra("number").orEmpty()
-        val body = intent.getStringExtra("body").orEmpty()
-        val id = intent.getLongExtra("id", 0L)
-        // the SIM may have been removed since: then the system default sends it
-        val chosen = intent.getIntExtra("sub", -1)
-        val sims = SmsSims.active(context)
-        val subId = if (sims.isNotEmpty() && sims.none { it.subId == chosen }) -1 else chosen
-        // when it could not be sent (no permission) it stays in the list instead of vanishing
-        val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS) ==
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        // SmsThreads keeps the sent message in the conversation (system store or Telos' own copy), QuickSms only sends
-        val sent = if (granted) SmsThreads.send(context, number, body, subId) else QuickSms.send(context, number, body)
-        if (sent) ScheduledSmsStore.remove(context, id)
+        val alarm = ScheduledSms(
+            id = intent.getLongExtra("id", 0L),
+            number = intent.getStringExtra("number").orEmpty(),
+            body = intent.getStringExtra("body").orEmpty(),
+            atEpochMs = 0L,
+            subId = intent.getIntExtra("sub", -1),
+        )
+        ScheduledSmsStore.dispatch(context, alarm) { item ->
+            // The SIM may have been removed since scheduling: use the system default in that case.
+            val sims = SmsSims.active(context)
+            val subId = if (sims.isNotEmpty() && sims.none { it.subId == item.subId }) -1 else item.subId
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.SEND_SMS) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted) SmsThreads.send(context, item.number, item.body, subId)
+            else QuickSms.send(context, item.number, item.body)
+        }
     }
 }
 

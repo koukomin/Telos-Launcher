@@ -1050,7 +1050,13 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 - A **+** button attaches pictures (default SMS app only); pictures are shrunk to about 1600 pixels and 600 KB before sending
 - Telos appears in other apps' share menu ("Telos Messages") for a text, picture or video, and opens `sms:`, `smsto:`, `mms:` and `mmsto:` links with a prefilled text (nothing is sent until you tap Send)
 - **Quick replies:** Reject + SMS on the call screen and in the missed-call popup, with a template of up to 160 characters
-- **Scheduled SMS** (Phone settings > Tools): text only, one recipient, on the exact minute once "Alarms & reminders" is allowed, alarms set again after a reboot
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3b559b1ff374edddc9bc2ff5c131b172cf9b5630b5bbdc09699df9fca1d7da68 -->
+
+- **Scheduled SMS** (Phone settings > Tools): text only, one recipient, on the exact minute once "Alarms & reminders" is allowed, alarms set again after a reboot. Cancelled messages are checked against the saved schedule before sending.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Notifications: one per sender while Telos is the default SMS app
 
 **Dual SIM and blocking**

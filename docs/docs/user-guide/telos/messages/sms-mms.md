@@ -124,7 +124,14 @@ The template is set in **Phone settings > Calling > Reject with SMS**. Default t
 | --- | --- |
 | Exact time | With "Alarms & reminders" allowed the message goes out on the chosen minute. The screen has an **Allow** button. Without it the system can delay it by a few minutes |
 | Phone off or restarted | The alarms are set again at boot. A message that was overdue goes out about 5 seconds after boot |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:159fc95af16108e6e2e6519f50d7b7108e39abb3ddac0cab44e525362ddd086c -->
+
+| Cancel | Removing a scheduled message prevents its alarm from initiating a send. Messages already handed to Android cannot be recalled |
 | Failure | If sending fails (for example the SMS permission is missing), the message stays in the list instead of vanishing |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Storage | The list is kept in Telos' private preferences, in plain text |
 | Limits | Text only, one recipient, no recurring messages |
 
