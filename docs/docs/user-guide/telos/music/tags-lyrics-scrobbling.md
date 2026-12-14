@@ -74,6 +74,14 @@ Tap **Lyrics** in the full player to replace the cover with the lyrics.
 
 ### How lookup works
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:50248872c6fcc2df089c486e0b7f1ceb490a38904bc2ef45d90ba83b88002568 -->
+
+Music refreshes lyrics when the recording’s album or duration changes. A lookup that finishes after the queue is cleared cannot put old lyrics back on screen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 - Lyrics are looked up as soon as a song starts, not only when you tap **Lyrics**.
 - The request uses title, artist, album and duration (in whole seconds) of the track, so correct tags give better
   results. A song without a title is skipped.

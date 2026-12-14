@@ -70,8 +70,13 @@ class MusicViewModel : ViewModel() {
 
     private var controller: MediaController? = null
     private var appContext: Context? = null
-    private var lyricsJob: Job? = null
-    private var lyricsKey = ""
+    private val lyricsLoader = MusicLyricsLoader(viewModelScope) { request ->
+        val context = appContext
+        if (context == null) null else LyricsClient.fetch(
+            context, request.artist, request.title, request.album,
+            request.durationSeconds.coerceAtMost(Long.MAX_VALUE / 1000L) * 1000L,
+        )
+    }
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
@@ -152,8 +157,7 @@ class MusicViewModel : ViewModel() {
         }
     }
 
-    private val _lyrics = MutableStateFlow<Lyrics?>(null)
-    val lyrics: StateFlow<Lyrics?> = _lyrics
+    val lyrics: StateFlow<Lyrics?> = lyricsLoader.lyrics
 
     private val _tracks = MutableStateFlow<List<MusicTrack>>(emptyList())
     val tracks: StateFlow<List<MusicTrack>> = _tracks
@@ -310,8 +314,7 @@ class MusicViewModel : ViewModel() {
         if (item == null) {
             _upNext.value = emptyList()
             _nowPlaying.value = null
-            _lyrics.value = null
-            lyricsKey = ""
+            lyricsLoader.select(null)
             return
         }
         val md = c.mediaMetadata
@@ -333,25 +336,7 @@ class MusicViewModel : ViewModel() {
             val m = c.getMediaItemAt(i)
             QueueItem(i, m.mediaId, m.mediaMetadata.title?.toString().orEmpty(), m.mediaMetadata.artist?.toString().orEmpty())
         }
-        loadLyrics(playing, md.albumTitle?.toString().orEmpty())
-    }
-
-    private fun loadLyrics(playing: NowPlaying, album: String) {
-        val context = appContext ?: return
-        val key = playing.artist + "|" + playing.title
-        if (key == lyricsKey) return
-        lyricsKey = key
-        lyricsJob?.cancel()
-        _lyrics.value = null
-        lyricsJob = viewModelScope.launch {
-            _lyrics.value = try {
-                LyricsClient.fetch(context, playing.artist, playing.title, album, playing.durationMs)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null // lyrics are optional: a failed lookup must not crash the player
-            }
-        }
+        lyricsLoader.select(MusicLyricsRequest(playing.artist, playing.title, md.albumTitle?.toString().orEmpty(), playing.durationMs / 1000L))
     }
 
     private var libraryJob: Job? = null
