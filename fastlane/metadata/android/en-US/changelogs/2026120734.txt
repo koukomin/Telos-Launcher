@@ -6,7 +6,7 @@
 - Fixed renderer and startup script settings.
 - Fixed Calendar, Clock, Weather and Reminders.
 - Fixed Camera lifecycle and errors.
-- Fixed mixed paste and transfers.
+- Fixed Files transfers.
 - Fixed Viewer types, Recents and Notes.
 - Fixed photo exports and screenshots.
-- Fixed Voice and Screen Recorder saves.
+- Fixed Voice, Screen and Radio recording saves.

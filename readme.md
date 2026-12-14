@@ -1458,7 +1458,15 @@ A video library and player. It plays the videos on your phone, web streams, and 
 
 **Status and limitations:** Decoding depends on the phone, and some codecs may not play. TMDB needs your own key for ratings, and the free subtitle sources have daily limits (the old OpenSubtitles API may be switched off by its owner; Podnapisi is untested on a device). Title detection relies on file names. Torrent streaming needs healthy peers and has no catalog. No Chromecast, DLNA, offline downloads, equalizer, audio delay or Android TV interface. The subtitle delay works only for loaded subtitle files, not for tracks inside the video. Videos on network storages seek by reading through the data. The separate process is experimental. Video is guarded by the crash guard.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b52d7f26ecd866cad67140d6e831e94d3815a464f2dcf162ca62019502aba997 -->
+
 ### Telos Radio
+
+Radio keeps the original capture if publishing a recording fails, and discards incomplete copies from the Music folder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Internet radio with your own station collection. Behavior and logic follow [Transistor](https://codeberg.org/y20k/transistor) (compared with 4.3.9). [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/radio/).
 
