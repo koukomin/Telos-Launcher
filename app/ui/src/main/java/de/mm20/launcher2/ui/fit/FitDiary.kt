@@ -302,34 +302,52 @@ object FitDiary {
         }
     }
 
-    fun loadBios(context: Context): List<BioEntry> {
-        val array = runCatching { JSONArray(prefs(context).getString("bios", "[]")) }.getOrDefault(JSONArray())
+    fun loadBios(context: Context): List<BioEntry> = decodeBios(prefs(context).getString("bios", "[]"))
+
+    internal fun decodeBios(raw: String?): List<BioEntry> {
+        val array = runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
         return (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
+            // INVARIANT: legacy zero meant missing; format 2 stores missing values as JSON null.
+            val hasNullableValues = o.optInt("format") >= 2
+            fun decimal(key: String): Float? {
+                if (hasNullableValues && (!o.has(key) || o.isNull(key))) return null
+                val value = o.optDouble(key)
+                return value.takeIf { if (hasNullableValues) it >= 0 else it > 0 }?.toFloat()
+            }
+            fun integer(key: String): Int? {
+                if (hasNullableValues && (!o.has(key) || o.isNull(key))) return null
+                val value = o.optInt(key)
+                return value.takeIf { if (hasNullableValues) it >= 0 else it > 0 }
+            }
             BioEntry(
                 day = o.optString("day").ifBlank { today() },
-                glucose = o.optDouble("glucose").takeIf { it > 0 }?.toFloat(),
-                systolic = o.optInt("sys").takeIf { it > 0 },
-                diastolic = o.optInt("dia").takeIf { it > 0 },
-                ketones = o.optDouble("ket").takeIf { it > 0 }?.toFloat(),
-                bodyFat = o.optDouble("bf").takeIf { it > 0 }?.toFloat(),
+                glucose = decimal("glucose"),
+                systolic = integer("sys"),
+                diastolic = integer("dia"),
+                ketones = decimal("ket"),
+                bodyFat = decimal("bf"),
                 note = o.optString("note"),
             )
         }
     }
 
     fun saveBios(context: Context, items: List<BioEntry>) {
+        prefs(context).edit().putString("bios", encodeBios(items)).apply()
+    }
+
+    internal fun encodeBios(items: List<BioEntry>): String {
         val array = JSONArray()
         items.forEach { b ->
             array.put(
-                JSONObject().put("day", b.day)
-                    .put("glucose", b.glucose?.toDouble() ?: 0.0)
-                    .put("sys", b.systolic ?: 0).put("dia", b.diastolic ?: 0)
-                    .put("ket", b.ketones?.toDouble() ?: 0.0)
-                    .put("bf", b.bodyFat?.toDouble() ?: 0.0).put("note", b.note),
+                JSONObject().put("day", b.day).put("format", 2)
+                    .put("glucose", b.glucose?.toDouble() ?: JSONObject.NULL)
+                    .put("sys", b.systolic ?: JSONObject.NULL).put("dia", b.diastolic ?: JSONObject.NULL)
+                    .put("ket", b.ketones?.toDouble() ?: JSONObject.NULL)
+                    .put("bf", b.bodyFat?.toDouble() ?: JSONObject.NULL).put("note", b.note),
             )
         }
-        prefs(context).edit().putString("bios", array.toString()).apply()
+        return array.toString()
     }
 
     fun fastingStart(context: Context): Long = prefs(context).getLong("fasting_start", 0L)

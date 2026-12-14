@@ -138,3 +138,9 @@ data class BioEntry(
     val bodyFat: Float? = null,
     val note: String = "",
 )
+
+internal fun fitMeasurement(input: String): Float? =
+    input.trim().replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f }
+
+internal fun fitWholeMeasurement(input: String): Int? =
+    input.trim().toIntOrNull()?.takeIf { it >= 0 }

@@ -168,4 +168,10 @@ An entry that is both a favorite and recent appears once in the shortcut list. F
 
 <!-- /coderabbit-ai-generated:v1 --> Search shows remaining calories if you add that item (what-if). Fud AI photo/voice BYOK coach, Bluetooth scales, and the 877-exercise library are not in Telos.
 
-Micronutrient bars compare today’s foods and supplements to public adult RDAs (vitamins A–K, B vitamins, calcium, iron, magnesium, potassium, zinc, phosphorus, sodium, cholesterol). You can start a fasting timer, log glucose / blood pressure / ketones, copy yesterday’s diary, and see the last seven calorie days. Telos does not use Cronometer’s cloud, AI photo logging, or Pro clinic tools. Data stays on the phone. Open Food Facts only fills nutrients the product actually lists.
+Micronutrient bars compare today’s foods and supplements to public adult RDAs (vitamins A–K, B vitamins, calcium, iron, magnesium, potassium, zinc, phosphorus, sodium, cholesterol). <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:377370e335ba3270d4984184c443fb60c20a361db6fd9f2fc34c64cc3c31572f -->
+
+You can start a fasting timer, log glucose / blood pressure / ketones, copy yesterday’s diary, and see the last seven calorie days. Fit checks measurement input before saving and distinguishes newly entered zero values from empty fields. Existing legacy zeroes remain interpreted as missing; older Telos versions may not display newly saved zeroes.
+
+<!-- /coderabbit-ai-generated:v1 --> Telos does not use Cronometer’s cloud, AI photo logging, or Pro clinic tools. Data stays on the phone. Open Food Facts only fills nutrients the product actually lists.

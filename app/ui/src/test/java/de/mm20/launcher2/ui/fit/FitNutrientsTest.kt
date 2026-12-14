@@ -1,10 +1,39 @@
 package de.mm20.launcher2.ui.fit
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FitNutrientsTest {
+    @Test
+    fun biometricsPreserveZeroAndMissingValuesAcrossSave() {
+        val entry = BioEntry(day = "2026-12-14", glucose = null, systolic = 120, diastolic = null, ketones = 0f, bodyFat = 21.5f, note = "note")
+        assertEquals(listOf(entry), FitDiary.decodeBios(FitDiary.encodeBios(listOf(entry))))
+    }
+
+    @Test
+    fun legacyZeroMeasurementsRemainMissing() {
+        val stored = """[{"day":"2026-12-13","glucose":85.5,"sys":0,"dia":80,"ket":0,"bf":0,"note":"old"}]"""
+        val entry = FitDiary.decodeBios(stored).single()
+        assertEquals(BioEntry(day = "2026-12-13", glucose = 85.5f, diastolic = 80, note = "old"), entry)
+        assertEquals(listOf(entry), FitDiary.decodeBios(FitDiary.encodeBios(listOf(entry))))
+    }
+
+    @Test
+    fun biometricParsingRejectsInvalidAndNonFiniteInputs() {
+        assertEquals(0f, fitMeasurement("0"))
+        assertEquals(1.5f, fitMeasurement("1,5"))
+        assertNull(fitMeasurement("NaN"))
+        assertNull(fitMeasurement("Infinity"))
+        assertNull(fitMeasurement("1e100"))
+        assertNull(fitMeasurement("-1"))
+        assertNull(fitMeasurement("not a number"))
+        assertNull(fitWholeMeasurement("9999999999999"))
+        assertNull(fitWholeMeasurement("1e9"))
+        assertNull(fitWholeMeasurement("120.5"))
+    }
+
     @Test
     fun favoriteThatIsAlsoRecentHasOnlyOneShortcut() {
         val apple = LoggedMeal(id = "apple", name = "Apple", calories = 50, protein = 0f, carbs = 10f, fat = 0f, category = "snack")

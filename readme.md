@@ -2150,7 +2150,13 @@ A favorite that is also recent has one shortcut, and favorites refresh while Nut
 
 <!-- coderabbit-ai-generated-section:v1:9285c142fa3794374c44363f532bfcdad44c34a16101f185c54c97152e99128a -->
 
-Fit Nutrition actions wrap and entry and catalog dialogs scroll to remain reachable on smaller screens.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5eec2d5b98b0217fce0d3a605556f2b7b7441c681c1cca322ac8874439b217fd -->
+
+Fit Nutrition actions wrap and entry and catalog dialogs scroll to remain reachable on smaller screens. Biometric entries reject invalid numbers and retain newly entered zero readings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

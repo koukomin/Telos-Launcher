@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -766,36 +767,46 @@ private fun nutrientLabel(id: String): String = stringResource(
 
 @Composable
 private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEntry) -> Unit) {
-    var glucose by remember { mutableStateOf(initial?.glucose?.toString().orEmpty()) }
-    var sys by remember { mutableStateOf(initial?.systolic?.toString().orEmpty()) }
-    var dia by remember { mutableStateOf(initial?.diastolic?.toString().orEmpty()) }
-    var ket by remember { mutableStateOf(initial?.ketones?.toString().orEmpty()) }
-    var bf by remember { mutableStateOf(initial?.bodyFat?.toString().orEmpty()) }
-    var note by remember { mutableStateOf(initial?.note.orEmpty()) }
+    var glucose by rememberSaveable { mutableStateOf(initial?.glucose?.toString().orEmpty()) }
+    var sys by rememberSaveable { mutableStateOf(initial?.systolic?.toString().orEmpty()) }
+    var dia by rememberSaveable { mutableStateOf(initial?.diastolic?.toString().orEmpty()) }
+    var ket by rememberSaveable { mutableStateOf(initial?.ketones?.toString().orEmpty()) }
+    var bf by rememberSaveable { mutableStateOf(initial?.bodyFat?.toString().orEmpty()) }
+    var note by rememberSaveable { mutableStateOf(initial?.note.orEmpty()) }
+    val badGlucose = glucose.isNotBlank() && fitMeasurement(glucose) == null
+    val badSys = sys.isNotBlank() && fitWholeMeasurement(sys) == null
+    val badDia = dia.isNotBlank() && fitWholeMeasurement(dia) == null
+    val badKet = ket.isNotBlank() && fitMeasurement(ket) == null
+    val badBf = bf.isNotBlank() && fitMeasurement(bf) == null
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_biometrics)) } },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(glucose, { glucose = it }, label = { Text(stringResource(I18nR.string.fit_glucose)) }, singleLine = true)
-                OutlinedTextField(sys, { sys = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_sys)) }, singleLine = true)
-                OutlinedTextField(dia, { dia = it.filter { ch -> ch.isDigit() } }, label = { Text(stringResource(I18nR.string.fit_bp_dia)) }, singleLine = true)
-                OutlinedTextField(ket, { ket = it }, label = { Text(stringResource(I18nR.string.fit_ketones)) }, singleLine = true)
-                OutlinedTextField(bf, { bf = it }, label = { Text(stringResource(I18nR.string.fit_body_fat)) }, singleLine = true)
+                OutlinedTextField(glucose, { glucose = it }, label = { Text(stringResource(I18nR.string.fit_glucose)) }, singleLine = true,
+                    isError = badGlucose, supportingText = if (badGlucose) ({ Text(stringResource(I18nR.string.nwg_err_invalid_value, glucose)) }) else null)
+                OutlinedTextField(sys, { sys = it }, label = { Text(stringResource(I18nR.string.fit_bp_sys)) }, singleLine = true,
+                    isError = badSys, supportingText = if (badSys) ({ Text(stringResource(I18nR.string.nwg_err_invalid_value, sys)) }) else null)
+                OutlinedTextField(dia, { dia = it }, label = { Text(stringResource(I18nR.string.fit_bp_dia)) }, singleLine = true,
+                    isError = badDia, supportingText = if (badDia) ({ Text(stringResource(I18nR.string.nwg_err_invalid_value, dia)) }) else null)
+                OutlinedTextField(ket, { ket = it }, label = { Text(stringResource(I18nR.string.fit_ketones)) }, singleLine = true,
+                    isError = badKet, supportingText = if (badKet) ({ Text(stringResource(I18nR.string.nwg_err_invalid_value, ket)) }) else null)
+                OutlinedTextField(bf, { bf = it }, label = { Text(stringResource(I18nR.string.fit_body_fat)) }, singleLine = true,
+                    isError = badBf, supportingText = if (badBf) ({ Text(stringResource(I18nR.string.nwg_err_invalid_value, bf)) }) else null)
                 OutlinedTextField(note, { note = it }, label = { Text(stringResource(I18nR.string.fit_bio_note)) })
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            TextButton(enabled = !(badGlucose || badSys || badDia || badKet || badBf), onClick = {
                 onSave(
                     BioEntry(
                         day = FitDiary.today(),
-                        glucose = glucose.replace(',', '.').toFloatOrNull(),
-                        systolic = sys.toIntOrNull(),
-                        diastolic = dia.toIntOrNull(),
-                        ketones = ket.replace(',', '.').toFloatOrNull(),
-                        bodyFat = bf.replace(',', '.').toFloatOrNull(),
+                        glucose = fitMeasurement(glucose),
+                        systolic = fitWholeMeasurement(sys),
+                        diastolic = fitWholeMeasurement(dia),
+                        ketones = fitMeasurement(ket),
+                        bodyFat = fitMeasurement(bf),
                         note = note.trim(),
                     ),
                 )

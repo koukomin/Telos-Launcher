@@ -254,8 +254,9 @@ class FitViewModel : ViewModel(), SensorEventListener {
     }
 
     fun saveBio(entry: BioEntry, context: Context? = null) {
-        _bios.value = _bios.value.filterNot { it.day == entry.day } + entry
-        context?.let { FitDiary.saveBios(it, _bios.value) }
+        val updated = _bios.value.filterNot { it.day == entry.day } + entry
+        context?.let { FitDiary.saveBios(it, updated) }
+        _bios.value = updated
     }
 
     private fun loadDiary(context: Context) {
