@@ -2,3 +2,4 @@
 - Keep forecast values, file names and Trash actions readable at large text sizes.
 - Keep Calendar event controls and long names readable.
 - Keep recording names, timers and playback controls readable.
+- Keep Help lessons and stopwatch laps readable in short windows.

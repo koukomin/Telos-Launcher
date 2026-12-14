@@ -39,7 +39,21 @@ no new production library or replacement design framework is introduced.
 
 <!-- coderabbit-ai-generated-section:v1:b569fefca74c182720fb779537eb6eeb50a70d38b1766d0cb20b7d2b9673b324 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:94aeb2255e9dfcdf96516f99ac9d7a0f5f70e491d5301bcf57c8c0ac81cb686f -->
+
+### Help lessons and Clock laps in constrained windows
+
+Help lesson text and navigation scroll together so the action area cannot squeeze the lesson out
+of a short window. Lesson navigation wraps, and changing steps starts the new step at the top.
+Clock stopwatch lap labels and times can wrap onto separate lines, and very long times can pan
+horizontally. Check both at 2.0 font scale in a short landscape window, including changing lessons
+and reading a long lap time.
+
 ### Screen Recorder and Voice Recorder at large text sizes
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The live screen-recording timer pans horizontally when the full duration does not fit. Both
 recording lists wrap file names. In Voice Recorder, the seek bar uses the available width and

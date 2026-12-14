@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -25,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,12 +57,14 @@ fun HelpLessonScreen(topicId: String) {
     val index = step.coerceIn(0, (steps.size - 1).coerceAtLeast(0))
     val current = steps.getOrNull(index)
 
+    val pageScroll = key(topicId, index) { rememberScrollState() }
     VirtualAppWindow {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surface)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+                .verticalScroll(pageScroll)
         ) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { backStack.removeLastOrNull() }) {
@@ -78,9 +82,7 @@ fun HelpLessonScreen(topicId: String) {
             if (current == null) return@Column
             Column(
                 modifier = Modifier
-                    .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Text(
@@ -114,7 +116,10 @@ fun HelpLessonScreen(topicId: String) {
                         Text(stringResource(I18nR.string.telos_help_try_it))
                     }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
                     TextButton(onClick = { if (index > 0) step = index - 1 else backStack.removeLastOrNull() }) {
                         Text(stringResource(if (index > 0) I18nR.string.hc_back else I18nR.string.widgets_tutorial_skip))
                     }

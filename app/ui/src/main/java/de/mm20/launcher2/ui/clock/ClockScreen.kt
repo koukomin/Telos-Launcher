@@ -659,15 +659,18 @@ private fun StopwatchTab(
         }
         items(laps.size) { index ->
             val lapMs = laps[index]
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .telosTechCard(borderColor = Color(0xFF00F0FF), alpha = 0.35f)
                     .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(stringResource(I18nR.string.clock_lap), fontWeight = FontWeight.Bold)
-                Text("%02d:%02d.%02d".format(lapMs / 60_000, (lapMs / 1000) % 60, (lapMs % 1000) / 10), fontFamily = FontFamily.Monospace)
+                Text("%02d:%02d.%02d".format(lapMs / 60_000, (lapMs / 1000) % 60, (lapMs % 1000) / 10), fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.horizontalScroll(rememberScrollState()), maxLines = 1, softWrap = false,
+                )
             }
         }
     }
