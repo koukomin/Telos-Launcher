@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.settings.backup
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,9 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.LargeMessage
@@ -40,32 +41,35 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun CreateBackupSheet(
     expanded: Boolean,
+    viewModel: CreateBackupSheetVM,
     onDismissRequest: () -> Unit
 ) {
     DismissableBottomSheet(
         expanded = expanded,
         onDismissRequest = onDismissRequest
     ) {
-        val viewModel: CreateBackupSheetVM = viewModel()
         var password by remember { mutableStateOf("") }
 
         val backupLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.CreateDocument("application/vnd.de.mm20.launcher2.backup"),
             onResult = {
-                if (it != null) viewModel.createBackup(it, password.takeIf { p -> p.isNotBlank() })
+                if (it != null) viewModel.createBackup(it)
                 else onDismissRequest()
             }
         )
-        LaunchedEffect(null) {
-            viewModel.reset()
-        }
         fun chooseFile() {
             val fileName = "${
                 ZonedDateTime.now().format(
                     DateTimeFormatter.ISO_INSTANT
                 ).replace(":", "_")
             }.kvaesitso"
-            backupLauncher.launch(fileName)
+            if (viewModel.beginFileSelection(password)) {
+                try {
+                    backupLauncher.launch(fileName)
+                } catch (_: ActivityNotFoundException) {
+                    viewModel.failFileSelection()
+                }
+            }
         }
 
         val state by viewModel.state
@@ -88,7 +92,8 @@ fun CreateBackupSheet(
                         value = password,
                         onValueChange = { password = it },
                         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                        label = { Text("Κωδικός Προστασίας (Προαιρετικό)") },
+                        label = { Text(stringResource(I18nR.string.hc_backup_password)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation()
                     )
@@ -98,7 +103,7 @@ fun CreateBackupSheet(
                         modifier = Modifier.padding(top = 16.dp).navigationBarsPadding(),
                     ) { Text(stringResource(if (viewModel.selected.value.isEmpty()) I18nR.string.backup_nothing_selected else I18nR.string.backup_create)) }
                 }
-            } else if (it == CreateBackupState.BackingUp) {
+            } else if (it == CreateBackupState.BackingUp || it == CreateBackupState.ChoosingFile) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

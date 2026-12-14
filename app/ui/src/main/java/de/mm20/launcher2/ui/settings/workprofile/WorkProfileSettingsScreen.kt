@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
@@ -52,16 +51,20 @@ fun WorkProfileSettingsScreen() {
     val promptTitle = stringResource(I18nR.string.app_lock_work_profile_prompt_title)
 
     fun setPaused(paused: Boolean) {
+        // INVARIANT: An unread lock policy must never be treated as an unlocked profile.
+        if (workProfileState == null) return
+        val requiresAuthentication = lockWorkProfileToggle ?: return
+        if (!requiresAuthentication) {
+            viewModel.setWorkProfilePaused(paused)
+            return
+        }
         val activity = context as? FragmentActivity ?: return
-        val method = lockMethod ?: SettingsLockMethod.DeviceCredential
-        if (lockWorkProfileToggle == true && canAuthenticateSettings(activity, method)) {
+        val method = lockMethod ?: return
+        if (canAuthenticateSettings(activity, method)) {
             authenticateSettings(activity, method, promptTitle) { success ->
                 if (success) viewModel.setWorkProfilePaused(paused)
             }
-        } else if (lockWorkProfileToggle != true) {
-            viewModel.setWorkProfilePaused(paused)
         }
-        // else: locking is on but there's no usable authenticator - fail closed, do nothing.
     }
 
     fun openSystemUserSettings() {
@@ -126,7 +129,10 @@ fun WorkProfileSettingsScreen() {
                         SwitchPreference(
                             title = stringResource(I18nR.string.preference_work_profile_pause),
                             summary = stringResource(I18nR.string.preference_work_profile_pause_summary),
-                            enabled = hasManageProfilesPermission == true && android.os.Build.VERSION.SDK_INT >= 28,
+                            enabled = hasManageProfilesPermission == true &&
+                                android.os.Build.VERSION.SDK_INT >= 28 &&
+                                workProfileState != null && lockWorkProfileToggle != null &&
+                                (lockWorkProfileToggle == false || lockMethod != null),
                             value = workProfileState?.locked != true,
                             onValueChanged = { setPaused(!it) },
                         )

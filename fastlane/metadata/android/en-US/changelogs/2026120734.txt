@@ -5,3 +5,5 @@
 - Turn off now clears unsupported gesture assignments.
 - The Reminders switch preserves other search filters.
 - App search now applies the selected transliteration.
+- Backups handle rotation and short reads.
+- Fixed the Smart Freeze picker and Work Mode loading.

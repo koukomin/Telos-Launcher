@@ -730,7 +730,15 @@ The Backup app opens the snapshot tools for export, scheduling and recovery.
 
 <!-- coderabbit-ai-generated-section:v1:8aa5bc2d325db17ae46142a1a7ed29672cfcc5ca9a35b3a9fd78b04f4ceac431 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:44c3d371469ca84d6d7192385df391f2e525e7087af07531b3638df6b418161e -->
+
+If Android recreates the export screen, Full Snapshot retains your destination and selections. Protected exports ask for the passphrase again before writing.
+
 On first launch, **Auto-Backup & Recovery Setup** lets you select a folder for automatic recovery copies or pick an existing backup with **Restore**. Selecting the folder does not restore its contents. Use the separate [Full Snapshot guide](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/full-snapshot) if you have a Full Snapshot archive.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The legacy ZIP controls remain available for earlier backups. The table below describes the legacy backup format.
 

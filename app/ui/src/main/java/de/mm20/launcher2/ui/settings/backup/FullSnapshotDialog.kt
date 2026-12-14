@@ -26,6 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +65,11 @@ internal enum class SnapshotMode(@StringRes val title: Int) {
     Schedule(I18nR.string.snapshot_schedule),
 }
 
+private val snapshotGroupsSaver = listSaver<Set<FullSnapshotGroup>, String>(
+    save = { groups -> groups.map { it.key } },
+    restore = { keys -> FullSnapshotGroup.entries.filter { it.key in keys }.toSet() },
+)
+
 @Composable
 internal fun FullSnapshotDialog(mode: SnapshotMode, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -72,9 +79,10 @@ internal fun FullSnapshotDialog(mode: SnapshotMode, onDismiss: () -> Unit) {
     val importing = mode == SnapshotMode.Import
     val scheduling = mode == SnapshotMode.Schedule
     val allGroups = remember { FullSnapshotGroup.entries.toSet() }
-    var selected by remember { mutableStateOf(allGroups) }
-    var intervalDays by remember { mutableStateOf("1") }
-    var retention by remember { mutableStateOf("5") }
+    var selected by rememberSaveable(mode, stateSaver = snapshotGroupsSaver) { mutableStateOf(allGroups) }
+    var intervalDays by rememberSaveable(mode) { mutableStateOf("1") }
+    var retention by rememberSaveable(mode) { mutableStateOf("5") }
+    var scheduleDraftLoaded by rememberSaveable(mode) { mutableStateOf(false) }
     var scheduled by remember { mutableStateOf<SnapshotScheduleConfig?>(null) }
     var scheduleLoaded by remember { mutableStateOf(!scheduling) }
     var password by remember { mutableStateOf("") }
@@ -83,19 +91,26 @@ internal fun FullSnapshotDialog(mode: SnapshotMode, onDismiss: () -> Unit) {
     var verified by remember { mutableStateOf<FullSnapshotInfo?>(null) }
     var verifiedSecret by remember { mutableStateOf<SecretString?>(null) }
     var showRemote by remember { mutableStateOf(false) }
-    var pendingFolderRequest by remember { mutableStateOf(false) }
+    var pendingFolderRequest by rememberSaveable(mode) { mutableStateOf(false) }
+    var folderRequestedInThisComposition by remember(mode) { mutableStateOf(false) }
+    var selectedFolder by rememberSaveable(mode) { mutableStateOf<Uri?>(null) }
+    // INVARIANT: Recreation or a failed write must not turn an encrypted draft into plaintext.
+    var requiresPassphrase by rememberSaveable(mode) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    var complete by remember { mutableStateOf<Int?>(null) }
+    var complete by rememberSaveable(mode) { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(scheduling) {
         if (scheduling) {
             try {
                 scheduled = withContext(Dispatchers.IO) { schedule.current() }
-                scheduled?.let {
-                    selected = it.groups
-                    intervalDays = (it.intervalHours / 24).coerceAtLeast(1).toString()
-                    retention = it.retention.toString()
+                if (!scheduleDraftLoaded) {
+                    scheduled?.let {
+                        selected = it.groups
+                        intervalDays = (it.intervalHours / 24).coerceAtLeast(1).toString()
+                        retention = it.retention.toString()
+                    }
+                    scheduleDraftLoaded = true
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -190,23 +205,38 @@ internal fun FullSnapshotDialog(mode: SnapshotMode, onDismiss: () -> Unit) {
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) chooseSource { checkNotNull(context.contentResolver.openInputStream(uri)) }
     }
-    val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
-        if (pendingFolderRequest && folder != null) {
-            if (scheduling) {
-                configureSchedule(folder, persistDocumentGrant = true)
-            } else {
-                export { file -> SnapshotDocumentFolder(context, folder).publish(file, snapshotFilename()) }
-            }
-        }
-        pendingFolderRequest = false
-    }
-    val matchingPassword = importing || password == confirmation
+    val matchingPassword = password == confirmation && (!requiresPassphrase || password.isNotEmpty())
     val validSchedule = !scheduling || (intervalDays.toIntOrNull() in 1..30 && retention.toIntOrNull() in 1..100)
     val canWrite = selected.isNotEmpty() && matchingPassword && validSchedule && scheduleLoaded
+
+    fun writeToFolder(folder: Uri) {
+        requiresPassphrase = password.isNotEmpty()
+        if (scheduling) {
+            configureSchedule(folder, persistDocumentGrant = true)
+        } else {
+            export { file -> SnapshotDocumentFolder(context, folder).publish(file, snapshotFilename()) }
+        }
+    }
+
+    val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        val useFolder = pendingFolderRequest && folder != null
+        val canContinue = folderRequestedInThisComposition && canWrite
+        pendingFolderRequest = false
+        folderRequestedInThisComposition = false
+        if (useFolder && folder != null) {
+            selectedFolder = folder
+            // After recreation, let the user review the restored draft and re-enter any passphrase.
+            if (canContinue) writeToFolder(folder)
+        }
+    }
 
     if (showRemote) {
         SnapshotFilesPicker(pickFolder = !importing, onDismiss = { showRemote = false }) { path ->
             showRemote = false
+            if (!importing) {
+                requiresPassphrase = password.isNotEmpty()
+                selectedFolder = null
+            }
             when {
                 importing -> chooseSource { path.open(context) }
                 scheduling -> configureSchedule(path.toScheduleUri(), persistDocumentGrant = false)
@@ -268,7 +298,7 @@ internal fun FullSnapshotDialog(mode: SnapshotMode, onDismiss: () -> Unit) {
                         if (!importing) {
                             Text(stringResource(I18nR.string.snapshot_privacy), style = MaterialTheme.typography.bodySmall)
                             SnapshotPassphraseField(password, { password = it }, I18nR.string.hc_backup_password)
-                            if (password.isNotEmpty() || confirmation.isNotEmpty()) {
+                            if (requiresPassphrase || password.isNotEmpty() || confirmation.isNotEmpty()) {
                                 SnapshotPassphraseField(confirmation, { confirmation = it }, I18nR.string.snapshot_confirm_passphrase)
                             } else {
                                 Text(stringResource(I18nR.string.snapshot_unencrypted), style = MaterialTheme.typography.bodySmall)
@@ -311,11 +341,18 @@ internal fun FullSnapshotDialog(mode: SnapshotMode, onDismiss: () -> Unit) {
                         },
                     ) { Text(stringResource(I18nR.string.preference_restore)) }
                     !importing -> Column {
-                        TextButton(enabled = canWrite, onClick = {
+                        selectedFolder?.let { folder ->
+                            TextButton(enabled = canWrite && !pendingFolderRequest, onClick = { writeToFolder(folder) }) {
+                                Text(stringResource(mode.title))
+                            }
+                        }
+                        TextButton(enabled = canWrite && !pendingFolderRequest, onClick = {
+                            requiresPassphrase = password.isNotEmpty()
                             pendingFolderRequest = true
+                            folderRequestedInThisComposition = true
                             folderLauncher.launch(null)
                         }) { Text(stringResource(I18nR.string.snapshot_saf_export)) }
-                        TextButton(enabled = canWrite, onClick = { showRemote = true }) {
+                        TextButton(enabled = canWrite && !pendingFolderRequest, onClick = { showRemote = true }) {
                             Text(stringResource(I18nR.string.snapshot_export_remote))
                         }
                     }
