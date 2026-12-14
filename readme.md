@@ -1164,7 +1164,14 @@ A calculator in the launcher: standard and scientific keypad, VAT, unit and curr
 Full, partial and scrolling screenshots, taken through the accessibility service so that Telos can edit them. No cloud, nothing is read from the picture. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/screenshot/).
 
 - **Screenshot** (Android 11+ for Telos' own picture, the system screenshot on Android 9 and 10), **partial screenshot** (rectangle, oval or free shape) and **scrolling screenshot** (experimental: swipes and joins up to 12 screens by matching rows)
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:40bab4b27bfc3de45b2e26f89cc4b143d8c2ab7348a4ea4808b23a00283c088c -->
+
 - **Editor:** crop, pixelate, blur, draw (six colors, pen width), undo (8 steps); saving makes a new picture and keeps the original
+- Each partial capture keeps a separate source until the editor closes. Scrolling capture stops if the display changes size, and failed saves discard incomplete files.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Notification with share, edit and delete, a delay of 3, 5 or 10 seconds, PNG or JPEG, a list of the screenshots Telos made (`Pictures/Screenshots`)
 - Also a tool in the floating launcher
 

@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.common.completeImageExport
 import java.io.File
 
 /** Reading, editing and removing EXIF metadata of images. */
@@ -134,8 +135,8 @@ object PhotoExif {
             // earlier copies were handed to another app long ago
             dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 60 * 60_000 }?.forEach { it.delete() }
             val file = File.createTempFile("clean_", ".jpg", dir)
-            val saved = completePhotoExport(
-                writeJpeg = { file.outputStream().use { rotated.compress(Bitmap.CompressFormat.JPEG, 95, it) } },
+            val saved = completeImageExport(
+                encode = { file.outputStream().use { rotated.compress(Bitmap.CompressFormat.JPEG, 95, it) } },
                 discard = { file.delete() },
             )
             file.takeIf { saved }

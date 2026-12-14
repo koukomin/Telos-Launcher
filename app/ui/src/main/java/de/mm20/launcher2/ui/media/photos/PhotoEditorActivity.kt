@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.base.BaseActivity
+import de.mm20.launcher2.ui.common.completeImageExport
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import kotlinx.coroutines.CancellationException
@@ -183,8 +184,8 @@ private suspend fun save(context: android.content.Context, bitmap: Bitmap): Uri?
     val jobContext = coroutineContext
     jobContext.ensureActive()
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
-    val saved = completePhotoExport(
-        writeJpeg = {
+    val saved = completeImageExport(
+        encode = {
             resolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) } == true
         },
         publish = {

@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import de.mm20.launcher2.ui.common.completeImageExport
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -56,12 +57,15 @@ object ScreenshotStore {
         val name = fileName(format)
         val compress = if (format == ScreenshotFormat.Png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
         // a JPEG has no transparency (the outside of a partial screenshot), it becomes black
-        val toSave = if (format == ScreenshotFormat.Jpeg && bitmap.hasAlpha()) {
-            Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888).also {
-                android.graphics.Canvas(it).apply { drawColor(android.graphics.Color.BLACK); drawBitmap(bitmap, 0f, 0f, null) }
-            }
-        } else bitmap
+        var toSave = bitmap
         return try {
+            if (format == ScreenshotFormat.Jpeg && bitmap.hasAlpha()) {
+                toSave = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(toSave).apply {
+                    drawColor(android.graphics.Color.BLACK)
+                    drawBitmap(bitmap, 0f, 0f, null)
+                }
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, name)
@@ -69,22 +73,37 @@ object ScreenshotStore {
                     put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Screenshots")
                     put(MediaStore.Images.Media.IS_PENDING, 1)
                 }
-                val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
-                val written = context.contentResolver.openOutputStream(uri)?.use { toSave.compress(compress, 95, it) } ?: false
-                if (!written) {
-                    runCatching { context.contentResolver.delete(uri, null, null) }
-                    return null
-                }
-                context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
-                uri
+                val resolver = context.contentResolver
+                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+                val saved = completeImageExport(
+                    encode = { resolver.openOutputStream(uri)?.use { toSave.compress(compress, 95, it) } == true },
+                    publish = {
+                        resolver.update(uri, ContentValues().apply {
+                            put(MediaStore.Images.Media.IS_PENDING, 0)
+                        }, null, null) > 0
+                    },
+                    discard = { resolver.delete(uri, null, null) },
+                )
+                uri.takeIf { saved }
             } else {
-                val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "Screenshots").apply { mkdirs() }
-                val file = File(dir, name)
-                file.outputStream().use { toSave.compress(compress, 95, it) }
-                Uri.fromFile(file)
+                val pictures = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return null
+                val dir = File(pictures, "Screenshots").apply { mkdirs() }
+                val suffix = "_Telos.${format.extension}"
+                val file = File.createTempFile(name.removeSuffix(suffix) + "_", suffix, dir)
+                val saved = completeImageExport(
+                    encode = { file.outputStream().use { toSave.compress(compress, 95, it) } },
+                    discard = { file.delete() },
+                )
+                if (saved) Uri.fromFile(file) else null
             }
-        } catch (e: Exception) {
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
             null
+        } catch (_: OutOfMemoryError) {
+            null
+        } finally {
+            if (toSave !== bitmap) toSave.recycle()
         }
     }
 
@@ -107,7 +126,8 @@ object ScreenshotStore {
                 }
             }
         } else {
-            File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "Screenshots").listFiles()
+            val pictures = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: return result
+            File(pictures, "Screenshots").listFiles()
                 ?.sortedByDescending { it.lastModified() }
                 ?.forEach { result += SavedScreenshot(Uri.fromFile(it), it.name, it.lastModified()) }
         }

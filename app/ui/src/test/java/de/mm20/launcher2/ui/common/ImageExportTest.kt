@@ -1,4 +1,4 @@
-package de.mm20.launcher2.ui.media.photos
+package de.mm20.launcher2.ui.common
 
 import java.io.IOException
 import java.util.concurrent.CancellationException
@@ -8,11 +8,11 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class PhotoExportTest {
+class ImageExportTest {
     @Test fun failedEncodeDiscardsThePartialImageWithoutPublishing() {
         var discarded = false
-        assertFalse(completePhotoExport(
-            writeJpeg = { false },
+        assertFalse(completeImageExport(
+            encode = { false },
             publish = { error("A failed encode must not be published") },
             discard = { discarded = true },
         ))
@@ -21,12 +21,12 @@ class PhotoExportTest {
 
     @Test fun outputCloseFailureAndPublicationFailureBothDiscardTheExport() {
         var discardCount = 0
-        assertFalse(completePhotoExport(
-            writeJpeg = { throw IOException("simulated close failure") },
+        assertFalse(completeImageExport(
+            encode = { throw IOException("simulated close failure") },
             discard = { discardCount++ },
         ))
-        assertFalse(completePhotoExport(
-            writeJpeg = { true },
+        assertFalse(completeImageExport(
+            encode = { true },
             publish = { false },
             discard = { discardCount++ },
         ))
@@ -36,8 +36,8 @@ class PhotoExportTest {
     @Test fun cancellingWhilePendingDiscardsTheExportAndPreservesCancellation() {
         var discarded = false
         assertThrows(CancellationException::class.java) {
-            completePhotoExport(
-                writeJpeg = { true },
+            completeImageExport(
+                encode = { true },
                 publish = { throw CancellationException() },
                 discard = { discarded = true },
             )
@@ -47,8 +47,8 @@ class PhotoExportTest {
 
     @Test fun completedExportKeepsTheCopy() {
         var discarded = false
-        assertTrue(completePhotoExport(
-            writeJpeg = { true },
+        assertTrue(completeImageExport(
+            encode = { true },
             publish = { true },
             discard = { discarded = true },
         ))

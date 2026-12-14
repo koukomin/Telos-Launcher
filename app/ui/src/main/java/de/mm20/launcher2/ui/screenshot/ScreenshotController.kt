@@ -8,11 +8,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
 import android.net.Uri
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import de.mm20.launcher2.globalactions.GlobalActionsService
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.common.completeImageExport
 import de.mm20.launcher2.ui.common.share.ShareActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +51,11 @@ object ScreenshotController {
                 if (!actions().takeScreenshot()) toast(app, I18nR.string.screenshot_needs_accessibility)
                 return@launch
             }
-            saveOffMainThread(app, bitmap)
+            try {
+                saveOffMainThread(app, bitmap)
+            } finally {
+                bitmap.recycle()
+            }
         }
     }
 
@@ -62,15 +69,39 @@ object ScreenshotController {
                 toast(app, I18nR.string.screenshot_needs_android11)
                 return@launch
             }
-            val file = withContext(Dispatchers.IO) {
-                File(app.cacheDir, "screenshot_pending.png").also { f -> f.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            val file = try {
+                withContext(Dispatchers.IO) {
+                    val target = reservePartialScreenshot(app.cacheDir)
+                    val written = completeImageExport(
+                        encode = { target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } },
+                        discard = { target.delete() },
+                    )
+                    target.takeIf { written }
+                }
+            } catch (_: java.io.IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            } catch (_: OutOfMemoryError) {
+                null
+            } finally {
+                bitmap.recycle()
             }
-            app.startActivity(
-                Intent(app, ScreenshotEditorActivity::class.java)
-                    .putExtra(ScreenshotEditorActivity.EXTRA_PATH, file.absolutePath)
-                    .putExtra(ScreenshotEditorActivity.EXTRA_PARTIAL, true)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+            if (file == null) {
+                toast(app, I18nR.string.screenshot_save_failed)
+                return@launch
+            }
+            try {
+                app.startActivity(
+                    Intent(app, ScreenshotEditorActivity::class.java)
+                        .putExtra(ScreenshotEditorActivity.EXTRA_PATH, file.absolutePath)
+                        .putExtra(ScreenshotEditorActivity.EXTRA_PARTIAL, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: RuntimeException) {
+                withContext(Dispatchers.IO) { file.delete() }
+                toast(app, I18nR.string.screenshot_cannot_open)
+            }
         }
     }
 
@@ -83,6 +114,8 @@ object ScreenshotController {
         if (scrolling) return
         scrolling = true
         scope.launch {
+            val frames = mutableListOf<Bitmap>()
+            var stitched: Bitmap? = null
             try {
                 waitBeforeCapture(app, true)
                 val first = grab()
@@ -90,36 +123,39 @@ object ScreenshotController {
                     toast(app, I18nR.string.screenshot_needs_android11)
                     return@launch
                 }
+                frames += first
                 toast(app, I18nR.string.screenshot_scrolling_started)
-                val metrics = app.resources.displayMetrics
                 // the bars at the top and the bottom are the same in every frame, they are kept once
                 val top = statusBarHeight(app)
                 val bottom = navigationBarHeight(app)
-                val frames = mutableListOf(first)
                 var previous: Bitmap = first
                 while (frames.size < MAX_SCREENS) {
                     val swiped = suspendCancellableCoroutine<Boolean> { c -> actions().swipeUp(0.55f) { c.resume(it) } }
                     if (!swiped) break
                     delay(700)
                     val next = grab() ?: break
-                    if (sameContent(previous, next)) break
+                    if (next.width != first.width || next.height != first.height || sameContent(previous, next)) {
+                        next.recycle()
+                        break
+                    }
                     frames += next
                     previous = next
                 }
                 if (frames.size == 1) {
                     saveOffMainThread(app, first)
                 } else {
-                    val stitched = try {
+                    val output = try {
                         withContext(Dispatchers.Default) { stitch(frames, top, bottom) }
                     } catch (e: OutOfMemoryError) {
                         // a very long page: keep at least the first screen instead of crashing the app
                         first
                     }
-                    saveOffMainThread(app, stitched)
-                    if (stitched !== first) stitched.recycle()
-                    frames.forEach { if (it !== stitched && !it.isRecycled) it.recycle() }
+                    stitched = output
+                    saveOffMainThread(app, output)
                 }
             } finally {
+                if (frames.none { it === stitched }) stitched?.recycle()
+                frames.forEach { it.recycle() }
                 scrolling = false
             }
         }
@@ -231,25 +267,35 @@ object ScreenshotController {
         val height = frames[0].height
         val bodyTop = top.coerceIn(0, height / 4)
         val bodyBottom = (height - bottom).coerceIn(height * 3 / 4, height)
-        // the rows of the result, each as a bitmap strip that is added to
+        if (frames.size == 1) return frames[0]
         var result = Bitmap.createBitmap(frames[0], 0, 0, width, bodyBottom)
-        for (index in 1 until frames.size) {
-            val next = frames[index]
-            val overlap = findOverlap(result, next, bodyTop, bodyBottom)
-            val newTop = bodyTop + overlap
-            val addHeight = bodyBottom - newTop
-            if (addHeight <= 0) continue
-            val combined = Bitmap.createBitmap(width, result.height + addHeight, Bitmap.Config.ARGB_8888)
-            val canvas = android.graphics.Canvas(combined)
-            canvas.drawBitmap(result, 0f, 0f, null)
-            val strip = Bitmap.createBitmap(next, 0, newTop, width, addHeight)
-            canvas.drawBitmap(strip, 0f, result.height.toFloat(), null)
-            if (strip !== next) strip.recycle()
-            // the previous result is garbage now (frames are owned by the caller)
-            if (frames.none { it === result }) result.recycle()
-            result = combined
+        fun recycleIntermediate(bitmap: Bitmap) {
+            if (frames.none { it === bitmap }) bitmap.recycle()
         }
-        return result
+        try {
+            for (index in 1 until frames.size) {
+                val next = frames[index]
+                val newTop = bodyTop + findOverlap(result, next, bodyTop, bodyBottom)
+                val end = if (index == frames.lastIndex) height else bodyBottom
+                val added = end - newTop
+                if (added <= 0) continue
+                val combined = Bitmap.createBitmap(width, result.height + added, Bitmap.Config.ARGB_8888)
+                val previous = result
+                result = combined
+                try {
+                    Canvas(combined).apply {
+                        drawBitmap(previous, 0f, 0f, null)
+                        drawBitmap(next, Rect(0, newTop, width, end), Rect(0, previous.height, width, combined.height), null)
+                    }
+                } finally {
+                    recycleIntermediate(previous)
+                }
+            }
+            return result
+        } catch (failure: Throwable) {
+            recycleIntermediate(result)
+            throw failure
+        }
     }
 
     /** How many rows at the top of the body of [next] are already at the bottom of [result] */
