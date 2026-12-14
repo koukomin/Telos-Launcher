@@ -6,7 +6,6 @@ import android.util.Log
 import androidx.work.*
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.devicepose.DevicePoseProvider
-import de.mm20.launcher2.ktx.or
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.plugin.PluginApi
@@ -26,8 +25,8 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.time.Duration
 import java.util.*
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 interface WeatherRepository {
     fun getActiveProvider(): Flow<WeatherProviderInfo?>
@@ -37,6 +36,7 @@ interface WeatherRepository {
     fun getForecasts(limit: Int? = null): Flow<List<Forecast>>
     fun getDailyForecasts(): Flow<List<DailyForecast>>
 
+    fun refreshForecasts()
     fun deleteForecasts()
 }
 
@@ -67,36 +67,39 @@ internal class WeatherRepositoryImpl(
     }
 
     override fun searchLocations(query: String): Flow<List<WeatherLocation>> {
-        return settings.map {
-            val provider = WeatherProvider.getInstance(it.provider)
-            provider.findLocation(query)
+        return settings.providerId.mapLatest { id ->
+            WeatherProvider.getInstance(id).findLocation(query)
         }
     }
 
     init {
-
         scope.launch {
-            hasLocationPermission.collectLatest {
-                if (it) requestUpdate()
+            hasLocationPermission.collectLatest { granted ->
+                if (granted && settings.first().forecastTarget.useDeviceLocation) requestUpdate()
             }
         }
         scope.launch {
-            settings.collectLatest {
-                val provider =  WeatherProvider.getInstance(it.provider)
-                val weatherRequest =
-                    PeriodicWorkRequestBuilder<WeatherUpdateWorker>(Duration.ofMillis(provider.getUpdateInterval()))
-                        .setConstraints(
-                            Constraints.Builder()
+            settings.map { it.provider }.distinctUntilChanged().collectLatest { id ->
+                val manager = WorkManager.getInstance(context)
+                if (id == BreezyWeatherProvider.Id) {
+                    // Breezy sends forecasts to Telos; it has no pull operation.
+                    manager.cancelUniqueWork("weather")
+                } else {
+                    val provider = WeatherProvider.getInstance(id)
+                    val weatherRequest =
+                        PeriodicWorkRequestBuilder<WeatherUpdateWorker>(Duration.ofMillis(provider.getUpdateInterval()))
+                            .setConstraints(Constraints.Builder()
                                 .setRequiredNetworkType(NetworkType.CONNECTED)
                                 .setRequiresBatteryNotLow(true)
-                                .build()
-                        )
-                        .build()
-                WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                    "weather",
-                    ExistingPeriodicWorkPolicy.UPDATE, weatherRequest
-                )
-                requestUpdate()
+                                .build())
+                            .build()
+                    manager.enqueueUniquePeriodicWork("weather", ExistingPeriodicWorkPolicy.UPDATE, weatherRequest)
+                }
+            }
+        }
+        scope.launch {
+            settings.map { it.forecastTarget }.distinctUntilChanged().collectLatest { target ->
+                if (target.provider != BreezyWeatherProvider.Id) requestUpdate()
             }
         }
     }
@@ -142,19 +145,30 @@ internal class WeatherRepositoryImpl(
     }
 
 
-    private fun requestUpdate() {
+    private fun requestUpdate(force: Boolean = false) {
         val weatherRequest = OneTimeWorkRequestBuilder<WeatherUpdateWorker>()
             .addTag("weather")
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setInputData(workDataOf(WeatherUpdateWorker.FORCE_REFRESH to force))
             .build()
-        WorkManager.getInstance(context).enqueue(weatherRequest)
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            if (force) "weather-refresh" else "weather-update",
+            if (force) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
+            weatherRequest,
+        )
+    }
+
+    override fun refreshForecasts() {
+        requestUpdate(force = true)
     }
 
     override fun deleteForecasts() {
-        scope.launch {
-            withContext(Dispatchers.IO) {
+        scope.launch(Dispatchers.IO) {
+            WeatherUpdateWorker.updates.withLock {
                 database.weatherDao().deleteAll()
                 settings.setLastUpdate(0L)
             }
+            requestUpdate(force = true)
         }
     }
 
@@ -226,62 +240,72 @@ class WeatherUpdateWorker(
     private val alertManager: WeatherAlertManager by inject()
     private val ongoingNotifier: WeatherOngoingNotifier by inject()
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = updates.withLock { updateForecast() }
+
+    private suspend fun updateForecast(): Result {
         Log.d("WeatherUpdateWorker", "Requesting weather data")
         val settingsData = settings.first()
-        val provider = WeatherProvider.getInstance(settingsData.provider)
-
-        val updateInterval = provider.getUpdateInterval()
-        val lastUpdate = settingsData.lastUpdate
-
-        if (lastUpdate + updateInterval > System.currentTimeMillis()) {
-            Log.d("WeatherUpdateWorker", "No weather update required")
-            // the forecast in the database is still current, it may hold something to warn about
-            runCatching { alertManager.check() }
-            runCatching { kotlinx.coroutines.runBlocking { ongoingNotifier.update() } }
-            return Result.failure()
+        val target = settingsData.forecastTarget
+        if (target.provider == BreezyWeatherProvider.Id) return Result.success()
+        val provider = WeatherProvider.getInstance(target.provider)
+        val now = System.currentTimeMillis()
+        val force = inputData.getBoolean(FORCE_REFRESH, false)
+        if (!shouldFetchWeather(force, settingsData.lastUpdate, now, provider.getUpdateInterval())) {
+            notifyForecast()
+            return Result.success()
         }
 
-        val weatherData = if (settingsData.autoLocation) {
-            val latLon = getLastKnownLocation() ?: settingsData.lastLocation
-            if (latLon == null) {
-                Log.e("WeatherUpdateWorker", "Could not get location")
-                return Result.failure()
-            }
-            settings.setLastLocation(latLon)
+        var deviceLocation: LatLon? = null
+        val weatherData = if (target.useDeviceLocation) {
+            val latLon = getLastKnownLocation() ?: settingsData.lastLocation ?: return Result.failure()
+            deviceLocation = latLon
             provider.getWeatherData(latLon.lat, latLon.lon)
         } else {
-            val location = settings.location.first()
-            if (location == null) {
-                Log.e("WeatherUpdateWorker", "Location not set")
-                return Result.failure()
-            }
+            val location = target.location ?: return Result.failure()
             provider.getWeatherData(location)
         }
 
-        return if (weatherData == null) {
-            Log.w("WeatherUpdateWorker", "Weather update failed")
-            Result.retry()
-        } else {
-            Log.i("WeatherUpdateWorker", "Weather update succeeded")
-            val in7Days = System.currentTimeMillis() + Duration.ofDays(7).toMillis()
-            appDatabase.weatherDao()
-                .replaceAll(weatherData.takeWhile { it.timestamp < in7Days  }.map { it.toDatabaseEntity() })
-            settings.setLastUpdate(System.currentTimeMillis())
-            runCatching { alertManager.check() }
-            runCatching { kotlinx.coroutines.runBlocking { ongoingNotifier.update() } }
-            Result.success()
-        }
+        val updatedAt = System.currentTimeMillis()
+        val in7Days = updatedAt + Duration.ofDays(7).toMillis()
+        val usefulForecast = weatherData.orEmpty()
+            .filter { it.timestamp < in7Days }
+            .sortedBy { it.timestamp }
+        if (usefulForecast.isEmpty()) return Result.retry()
+        // If the selected source changed during the fetch, retry against the current selection.
+        if (settings.first().forecastTarget != target) return Result.retry()
+
+        appDatabase.weatherDao().replaceAll(usefulForecast.map { it.toDatabaseEntity() })
+        settings.recordForecastUpdate(target, updatedAt, deviceLocation)
+        if (settings.first().forecastTarget == target) notifyForecast()
+        return Result.success()
     }
 
-    @OptIn(FlowPreview::class)
-    private suspend fun getLastKnownLocation(): LatLon? = locationProvider.getLocation(
-        minTimeMs = 15_000,
-        minDistanceM = 100f,
-        skipCache = false,
-    )
-        .timeout(15.seconds)
-        .firstOrNull()
-        .or { locationProvider.lastCachedLocation }
-        ?.let { LatLon(it.latitude, it.longitude) }
+    private suspend fun notifyForecast() = notifyWeatherForecast(alertManager, ongoingNotifier)
+
+    private suspend fun getLastKnownLocation(): LatLon? {
+        val location = withTimeoutOrNull(15_000) {
+            locationProvider.getLocation(minTimeMs = 15_000, minDistanceM = 100f, skipCache = false).firstOrNull()
+        } ?: locationProvider.lastCachedLocation
+        return location?.let { LatLon(it.latitude, it.longitude) }
+    }
+
+    companion object {
+        internal const val FORCE_REFRESH = "force_refresh"
+        internal val updates = Mutex()
+    }
 }
+
+internal suspend fun notifyWeatherForecast(alertManager: WeatherAlertManager, ongoingNotifier: WeatherOngoingNotifier) {
+    for (notify in listOf<suspend () -> Unit>({ alertManager.check() }, { ongoingNotifier.update() })) {
+        try {
+            notify()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            Log.w("WeatherUpdateWorker", "Could not update weather notification", failure)
+        }
+    }
+}
+
+internal fun shouldFetchWeather(force: Boolean, lastUpdate: Long, now: Long, interval: Long): Boolean =
+    force || lastUpdate <= 0L || now < lastUpdate || now - lastUpdate >= interval

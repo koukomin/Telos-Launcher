@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.weather
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.MeasurementSystem
@@ -12,6 +11,7 @@ import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.weather.WeatherRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -27,6 +27,9 @@ class WeatherViewModel : ViewModel(), KoinComponent {
 
     val savedLocations: StateFlow<List<WeatherSavedLocation>> = weatherSettings.savedLocations
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val canRefresh = weatherSettings.providerId.map { it != de.mm20.launcher2.weather.breezy.BreezyWeatherProvider.Id }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val forecasts: StateFlow<List<Forecast>> = weatherRepository.getForecasts(48)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -51,9 +54,7 @@ class WeatherViewModel : ViewModel(), KoinComponent {
         weatherSettings.removeSavedLocation(name)
     }
 
-    fun refresh(context: Context) {
-        viewModelScope.launch {
-            weatherRepository.deleteForecasts()
-        }
+    fun refresh() {
+        weatherRepository.refreshForecasts()
     }
 }
