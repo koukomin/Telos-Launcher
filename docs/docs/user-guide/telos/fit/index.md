@@ -172,6 +172,12 @@ Micronutrient bars compare today’s foods and supplements to public adult RDAs 
 
 <!-- coderabbit-ai-generated-section:v1:377370e335ba3270d4984184c443fb60c20a361db6fd9f2fc34c64cc3c31572f -->
 
-You can start a fasting timer, log glucose / blood pressure / ketones, copy yesterday’s diary, and see the last seven calorie days. Fit checks measurement input before saving and distinguishes newly entered zero values from empty fields. Existing legacy zeroes remain interpreted as missing; older Telos versions may not display newly saved zeroes.
+You can start a fasting timer, log glucose / blood pressure / ketones, copy yesterday’s diary, and see the last seven calorie days. Fit checks measurement input before saving and distinguishes newly entered zero values from empty fields. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f6b8a71f1bc6a8cfbf5c2454e54cf1a8d7309696fadc76178a5561959868995c -->
+
+Existing legacy zeroes remain interpreted as missing; older Telos versions may not display newly saved zeroes and can erase them when saving biometric entries.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Telos does not use Cronometer’s cloud, AI photo logging, or Pro clinic tools. Data stays on the phone. Open Food Facts only fills nutrients the product actually lists.
