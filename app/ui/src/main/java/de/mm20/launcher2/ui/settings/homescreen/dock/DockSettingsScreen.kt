@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.homescreen.dock
 
+import de.mm20.launcher2.ui.component.LocalIconShape
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -15,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -414,7 +414,7 @@ fun DockSlot(
     Box(
         modifier = Modifier
             .size(64.dp)
-            .clip(CircleShape)
+            .clip(LocalIconShape.current)
             .background(if (isDragged) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
             .clickable { onClick() },
         contentAlignment = Alignment.Center

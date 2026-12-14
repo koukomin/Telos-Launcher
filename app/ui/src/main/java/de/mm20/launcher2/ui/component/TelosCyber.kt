@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.mm20.launcher2.ui.theme.LocalOnWallpaper
+import de.mm20.launcher2.ui.theme.rememberWallpaperContentStyle
 
 /**
  * Shared Cyber-Tech accent palette for Telos virtual apps. Neon borders + opaque Material
@@ -73,13 +76,15 @@ fun TelosCyberAppBarTitle(
     statusColor: Color = TelosCyber.NeonCyan,
     modifier: Modifier = Modifier,
 ) {
-    TelosCyberHeading(modifier) {
+    val wallpaper = if (LocalOnWallpaper.current) rememberWallpaperContentStyle(backing = false) else null
+    TelosCyberHeading(modifier.then(wallpaper?.modifier ?: Modifier)) {
         Column {
             Text(
                 title,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                color = wallpaper?.color ?: LocalContentColor.current,
             )
             if (!status.isNullOrBlank()) {
                 TelosDotMatrixText(
