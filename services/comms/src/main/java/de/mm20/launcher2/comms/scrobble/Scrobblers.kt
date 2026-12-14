@@ -51,6 +51,8 @@ object Scrobblers {
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    private fun queueStorage(context: Context) = ScrobbleQueueStorage(prefs(context), SecretBox::encrypt, SecretBox::decrypt)
+
     fun load(context: Context): ScrobbleConfig {
         val p = prefs(context)
         fun secret(k: String) = SecretBox.decrypt(p.getString(k, "").orEmpty())
@@ -104,19 +106,14 @@ object Scrobblers {
     }
 
     @Synchronized
-    fun queue(context: Context): JSONArray =
-        runCatching {
-            val raw = prefs(context).getString("queue", "").orEmpty()
-            // the listening history is stored encrypted; older versions wrote plain JSON
-            val text = if (raw.startsWith("[")) raw else SecretBox.decrypt(raw)
-            JSONArray(text.ifBlank { "[]" })
-        }.getOrDefault(JSONArray())
+    fun queue(context: Context): JSONArray = queueStorage(context).read()
+
+    @Synchronized
+    fun hasUnavailableQueue(context: Context): Boolean = queueStorage(context).hasUnavailableEntries()
 
     @Synchronized
     fun clearQueue(context: Context) {
-        setQueue(context, JSONArray())
-        val p = prefs(context)
-        p.edit().putLong("queue_generation", p.getLong("queue_generation", 0L) + 1L).apply()
+        queueStorage(context).clear()
     }
 
     internal data class QueueSnapshot(val entries: JSONArray, val generation: Long)
@@ -157,9 +154,7 @@ object Scrobblers {
 
     @Synchronized
     fun setQueue(context: Context, q: JSONArray) {
-        val text = q.toString()
-        val stored = runCatching { SecretBox.encrypt(text) }.getOrDefault(text)
-        prefs(context).edit().putString("queue", stored).apply()
+        queueStorage(context).write(q)
     }
 
     // ---- shared helpers ----

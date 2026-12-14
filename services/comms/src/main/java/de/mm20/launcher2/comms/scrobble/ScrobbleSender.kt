@@ -38,6 +38,8 @@ internal object ScrobbleSender {
     @Synchronized
     internal fun flush(context: Context, list: List<ScrobbleService>): Set<String> {
         val snapshot = Scrobblers.snapshotForFlush(context)
+        // An older unreadable queue must not be bypassed by newer submissions.
+        if (Scrobblers.hasUnavailableQueue(context)) return list.mapTo(mutableSetOf()) { it.name }
         val old = snapshot.entries
         if (old.length() == 0) return emptySet()
         val delivered = mutableSetOf<String>()

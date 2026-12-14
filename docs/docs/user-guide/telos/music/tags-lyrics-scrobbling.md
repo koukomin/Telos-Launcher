@@ -148,7 +148,13 @@ ListenBrainz server must use https (http only for a server in your own network).
 
 <!-- coderabbit-ai-generated-section:v1:d63576edc4ea78c5ea44ea3781f10af6da808640510b5d25014ad0804654a238 -->
 
-Music, YouTube Music and Radio count playback up to the moment it pauses, and use elapsed time so changes to the clock do not change the listening duration. Clearing the offline queue during a retry prevents later queued entries from being sent; a request already in progress may still complete. New entries added during a retry stay in the queue.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e21aade27b7d18ab55a6b69ce3492f5f0783c29b025b0bfde807f6628b3dc99 -->
+
+Music, YouTube Music and Radio count playback up to the moment it pauses, and use elapsed time so changes to the clock do not change the listening duration. Clearing the offline queue during a retry prevents later queued entries from being sent; a request already in progress may still complete. New entries added during a retry stay in the queue. If stored queue data cannot be read, it is preserved and new scrobbles wait until it becomes readable. Clearing the queue deletes both the unreadable data and newer entries.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -106,4 +106,18 @@ class ScrobbleQueueConcurrencyTest {
             executor.shutdownNow()
         }
     }
+
+    @Test fun unreadableQueueBlocksNewerSubmissionsAndIsPreserved() {
+        val prefs = context.getSharedPreferences("scrobble", Context.MODE_PRIVATE)
+        val raw = "synthetic-unreadable-ciphertext"
+        prefs.edit().putString("queue", raw).commit()
+        var sent = 0
+        val service = ScrobbleService("fake", {}, { sent++ })
+        assertEquals(setOf("fake"), ScrobbleSender.flush(context, listOf(service)))
+        assertEquals(0, sent)
+        Scrobblers.enqueue(context, "fake", track("new"))
+        assertEquals(raw, prefs.all.filterKeys { it.startsWith("queue_unreadable_") }.values.single())
+        assertEquals("new", Scrobblers.queue(context).getJSONObject(0).getString("t"))
+        assertTrue(Scrobblers.hasUnavailableQueue(context))
+    }
 }

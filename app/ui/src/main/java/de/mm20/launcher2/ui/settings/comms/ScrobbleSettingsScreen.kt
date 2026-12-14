@@ -55,6 +55,7 @@ fun ScrobbleSettingsScreen() {
     val scope = rememberCoroutineScope()
     var config by remember { mutableStateOf(Scrobblers.load(context)) }
     var queueCount by remember { mutableIntStateOf(Scrobblers.queue(context).length()) }
+    var queueUnavailable by remember { mutableStateOf(Scrobblers.hasUnavailableQueue(context)) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
 
@@ -83,7 +84,11 @@ fun ScrobbleSettingsScreen() {
     }
 
     // pick up a sign in that finished in the callback activity
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { config = Scrobblers.load(context) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        config = Scrobblers.load(context)
+        queueCount = Scrobblers.queue(context).length()
+        queueUnavailable = Scrobblers.hasUnavailableQueue(context)
+    }
 
     val lastFmReady = config.lastfmSession.isNotBlank()
     val libreFmReady = config.librefmPasswordHash.isNotBlank()
@@ -282,12 +287,14 @@ fun ScrobbleSettingsScreen() {
             PreferenceCategory(title = stringResource(I18nR.string.au7_scrobble_queue)) {
                 Preference(
                     title = stringResource(I18nR.string.au7_scrobble_queue_clear),
-                    summary = if (queueCount > 0) stringResource(I18nR.string.au7_scrobble_queue_count, queueCount)
+                    summary = if (queueUnavailable) stringResource(I18nR.string.hc_could_not_read_file)
+                    else if (queueCount > 0) stringResource(I18nR.string.au7_scrobble_queue_count, queueCount)
                     else stringResource(I18nR.string.au7_scrobble_queue_empty),
-                    enabled = queueCount > 0,
+                    enabled = queueCount > 0 || queueUnavailable,
                     onClick = {
                         Scrobblers.clearQueue(context)
                         queueCount = 0
+                        queueUnavailable = false
                         message = clearedMsg
                     },
                 )
