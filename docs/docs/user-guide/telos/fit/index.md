@@ -154,6 +154,12 @@ Shared sensor samples are counted once, including delayed samples. The widget ca
 
 <!-- /coderabbit-ai-generated:v1 --> Quick-add logs kcal without search, you can switch kJ, export CSV, pick past days, see a logging streak, undo the last water sip, and fasting starts with an eating-disorder warning. **Daily Dozen** is a serving checklist (beans, greens, grains, and the rest of Dr. Greger’s public list). It is not the NutritionFacts.org app.
 
-**Describe meal** looks the text up in Open Food Facts/USDA. Recents and starred favorites re-log in one tap. Search shows remaining calories if you add that item (what-if). Fud AI photo/voice BYOK coach, Bluetooth scales, and the 877-exercise library are not in Telos.
+**Describe meal** looks the text up in Open Food Facts/USDA. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dcd40404b1fff0f6f315c49b7dff572f544c91e6ced25a79c371356789530ad9 -->
+
+Recents and starred favorites re-log in one tap. An entry that is both a favorite and recent appears once in the shortcut list.
+
+<!-- /coderabbit-ai-generated:v1 --> Search shows remaining calories if you add that item (what-if). Fud AI photo/voice BYOK coach, Bluetooth scales, and the 877-exercise library are not in Telos.
 
 Micronutrient bars compare today’s foods and supplements to public adult RDAs (vitamins A–K, B vitamins, calcium, iron, magnesium, potassium, zinc, phosphorus, sodium, cholesterol). You can start a fasting timer, log glucose / blood pressure / ketones, copy yesterday’s diary, and see the last seven calorie days. Telos does not use Cronometer’s cloud, AI photo logging, or Pro clinic tools. Data stays on the phone. Open Food Facts only fills nutrients the product actually lists.

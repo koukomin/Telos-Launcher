@@ -6,6 +6,17 @@ import org.junit.Test
 
 class FitNutrientsTest {
     @Test
+    fun favoriteThatIsAlsoRecentHasOnlyOneShortcut() {
+        val apple = LoggedMeal(id = "apple", name = "Apple", calories = 50, protein = 0f, carbs = 10f, fat = 0f, category = "snack")
+        val rice = LoggedMeal(id = "rice", name = "Rice", calories = 130, protein = 2f, carbs = 28f, fat = 0f, category = "lunch")
+
+        val shortcuts = FitDiary.savedMealShortcuts(listOf(apple, rice), listOf(apple.copy(favorite = true)))
+
+        assertEquals(listOf("apple", "rice"), shortcuts.map { it.id })
+        assertEquals(2, shortcuts.map { it.id }.toSet().size)
+    }
+
+    @Test
     fun scalesOpenFoodFactsGramsToDisplayUnits() {
         val n = Nutriments(vitaminC100g = 0.09f, calcium100g = 1.2f, vitaminA100g = 0.0009f)
         val amounts = NutrientAmounts.fromOff(n, 50)

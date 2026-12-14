@@ -247,12 +247,11 @@ internal fun FitNutritionPane(
             }
         }
         item {
-            val recents = FitDiary.recents(meals)
-            val favs = FitDiary.favorites(FitDiary.loadLibrary(context))
-            if (recents.isNotEmpty() || favs.isNotEmpty()) {
+            val shortcuts = FitDiary.savedMealShortcuts(meals, FitDiary.loadLibrary(context))
+            if (shortcuts.isNotEmpty()) {
                 Text(stringResource(I18nR.string.fit_saved_meals), fontWeight = FontWeight.Bold)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(favs + recents, key = { it.id }) { meal ->
+                    items(shortcuts, key = { it.id }) { meal ->
                         TelosTechPill(
                             text = meal.name.take(18),
                             isSelected = false,

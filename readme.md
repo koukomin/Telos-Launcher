@@ -2134,7 +2134,13 @@ Fit can search USDA for text queries when Open Food Facts is unavailable
 
 <!-- coderabbit-ai-generated-section:v1:08a4d0e7bfdbbe8fa9b1c7be753f9f9981d19059ac3ff0ada6bdf7d1f9e6aa2c -->
 
-Food, supplements, exercise and applied recipes use the selected diary date. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:de68f55c2f5855d9729237cadfd34830b96402d7d89fbc2e9b35e3e64e04c902 -->
+
+Food, supplements, exercise and applied recipes use the selected diary date. A favorite that is also recent has one shortcut.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:9285c142fa3794374c44363f532bfcdad44c34a16101f185c54c97152e99128a -->
 

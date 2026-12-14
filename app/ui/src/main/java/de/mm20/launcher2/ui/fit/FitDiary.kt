@@ -243,6 +243,10 @@ object FitDiary {
 
     fun favorites(library: List<LoggedMeal>): List<LoggedMeal> = library.filter { it.favorite }
 
+    // INVARIANT: shortcuts share one lazy-list key per logged meal, even if it is also a favorite.
+    fun savedMealShortcuts(meals: List<LoggedMeal>, library: List<LoggedMeal>): List<LoggedMeal> =
+        (favorites(library) + recents(meals)).distinctBy { it.id }
+
     fun exportCsv(meals: List<LoggedMeal>): String {
         val sb = StringBuilder("day,name,category,grams,kcal,protein,carbs,fat\n")
         meals.forEach { m ->
