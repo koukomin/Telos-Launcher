@@ -593,7 +593,13 @@ Telos has built-in widgets, hosts any Android app widget and shows small widgets
 | At a Glance | One item: weather, next calendar event or battery state | none |
 | Weather | Forecast of the selected provider | Compact mode |
 | Calendar | Events of the day, previous and next day buttons | Hide completed tasks, per-calendar choice |
-| Reminders | Tasks from the Tasks app | Hide completed tasks |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ff6a2d9a909ad6177dbaaa46237f9608683104906373a1a4e71335ab43e8c1c -->
+
+| Reminders | Tasks from the Tasks app within the widget’s date range | Hide completed tasks |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Media | Playing media with controls | Interactive progress bar |
 | Note | Free text, optionally linked to an existing or new external text file with conflict handling | Link to file |
 | Battery | Charge state | none |

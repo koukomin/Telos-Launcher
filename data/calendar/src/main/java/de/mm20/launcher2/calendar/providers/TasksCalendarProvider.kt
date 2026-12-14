@@ -37,7 +37,9 @@ internal class TasksCalendarProvider(
                 foldQuery = foldQuery,
                 selection = buildList {
                     add("($to >= hideUntil OR hideUntil IS NULL)")
-                    add("($from <= dueDate OR ($startOfDay <= dueDate AND dueDate % 60000 <= 0))")
+                    add("dueDate <= $to")
+                    add("($from <= dueDate OR ($startOfDay <= dueDate AND dueDate % 60000 = 0))")
+                    if (excludeAllDayEvents) add("dueDate % 60000 != 0")
                     if (excludedCalendars.isNotEmpty()) {
                         add("cdl_id NOT IN (${excludedCalendars.joinToString()})")
                     }
