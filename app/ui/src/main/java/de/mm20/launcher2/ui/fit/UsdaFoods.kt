@@ -27,49 +27,56 @@ object UsdaFoods {
             c.setRequestProperty("User-Agent", "TelosLauncher/1.46.44 (https://github.com/koukomin/Telos-Launcher)")
             try {
                 if (c.responseCode !in 200..299) return@withContext emptyList()
-                val root = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-                val foods = root.optJSONArray("foods") ?: return@withContext emptyList()
-                (0 until foods.length()).mapNotNull { i ->
-                    val o = foods.optJSONObject(i) ?: return@mapNotNull null
-                    val name = o.optString("description").ifBlank { return@mapNotNull null }
-                    val brand = o.optString("brandOwner")
-                    val nutrients = o.optJSONArray("foodNutrients")
-                    fun n(id: Int): Float? {
-                        for (j in 0 until (nutrients?.length() ?: 0)) {
-                            val row = nutrients.optJSONObject(j) ?: continue
-                            if (row.optInt("nutrientId") == id || row.optInt("nutrientNumber") == id) {
-                                return row.optDouble("value").toFloat()
-                            }
-                        }
-                        return null
-                    }
-                    // USDA nutrient numbers: 1008 energy kcal, 1003 protein, 1005 carbs, 1004 fat, 1079 fiber
-                    fun byName(part: String): Float? {
-                        for (j in 0 until (nutrients?.length() ?: 0)) {
-                            val row = nutrients.optJSONObject(j) ?: continue
-                            val nm = row.optString("nutrientName").ifBlank { row.optString("name") }
-                            if (nm.contains(part, ignoreCase = true)) return row.optDouble("value").toFloat()
-                        }
-                        return null
-                    }
-                    FoodProduct(
-                        code = o.optString("fdcId").takeIf { it.isNotBlank() }?.let { "usda:$it" },
-                        product_name = name.take(200),
-                        brands = brand.takeIf { it.isNotBlank() },
-                        nutriments = Nutriments(
-                            energyKcal100g = n(1008) ?: byName("Energy"),
-                            proteins100g = n(1003) ?: byName("Protein"),
-                            carbohydrates100g = n(1005) ?: byName("Carbohydrate"),
-                            fat100g = n(1004) ?: byName("Total lipid"),
-                            fiber100g = n(1079) ?: byName("Fiber"),
-                            sugars100g = byName("Sugars"),
-                            sodium100g = (byName("Sodium") ?: 0f) / 1000f,
-                        ),
-                    )
-                }
+                parseResults(c.inputStream.bufferedReader().use { it.readText() })
             } finally {
                 c.disconnect()
             }
         }.getOrDefault(emptyList())
+    }
+
+    internal fun parseResults(response: String): List<FoodProduct> {
+        val foods = JSONObject(response).optJSONArray("foods") ?: return emptyList()
+        return (0 until foods.length()).mapNotNull { i ->
+            val o = foods.optJSONObject(i) ?: return@mapNotNull null
+            val name = o.optString("description").ifBlank { return@mapNotNull null }
+            val brand = o.optString("brandOwner")
+            val nutrients = o.optJSONArray("foodNutrients")
+            fun n(id: Int): Float? {
+                for (j in 0 until (nutrients?.length() ?: 0)) {
+                    val row = nutrients?.optJSONObject(j) ?: continue
+                    if (row.optInt("nutrientId") == id || row.optInt("nutrientNumber") == id) {
+                        val value = row.optDouble("value").toFloat()
+                        if (value.isFinite()) return value
+                    }
+                }
+                return null
+            }
+            // USDA nutrient numbers: 1008 energy kcal, 1003 protein, 1005 carbs, 1004 fat, 1079 fiber
+            fun byName(part: String): Float? {
+                for (j in 0 until (nutrients?.length() ?: 0)) {
+                    val row = nutrients?.optJSONObject(j) ?: continue
+                    val nm = row.optString("nutrientName").ifBlank { row.optString("name") }
+                    if (nm.contains(part, ignoreCase = true)) {
+                        val value = row.optDouble("value").toFloat()
+                        if (value.isFinite()) return value
+                    }
+                }
+                return null
+            }
+            FoodProduct(
+                code = o.optString("fdcId").takeIf { it.isNotBlank() }?.let { "usda:$it" },
+                product_name = name.take(200),
+                brands = brand.takeIf { it.isNotBlank() },
+                nutriments = Nutriments(
+                    energyKcal100g = n(1008) ?: byName("Energy"),
+                    proteins100g = n(1003) ?: byName("Protein"),
+                    carbohydrates100g = n(1005) ?: byName("Carbohydrate"),
+                    fat100g = n(1004) ?: byName("Total lipid"),
+                    fiber100g = n(1079) ?: byName("Fiber"),
+                    sugars100g = byName("Sugars"),
+                    sodium100g = (byName("Sodium") ?: 0f) / 1000f,
+                ),
+            )
+        }
     }
 }

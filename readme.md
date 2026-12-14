@@ -2068,7 +2068,13 @@ The Clock timer and stopwatch keep time across tab changes and rotation. Opening
 
 <!-- coderabbit-ai-generated-section:v1:1078a980baa55ddd3266eb50536acc56ef304eb56151f95f09ad12a025658f39 -->
 
-Akou can stop listening while waiting for microphone audio, and reports a listening failure if a sample cannot be collected in time. Artwork updates preserve recognition history changes made while the lookup is running. Song searches continue when the screen rotates and cancel when leaving Akou. Listening labels and icons adapt to light and dark themes.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73c2b8658941f53927e6af8900cc9c300f31ecaed4a5219271dd6aea54816952 -->
+
+Akou can stop listening while waiting for microphone audio, and reports a listening failure if a sample cannot be collected in time. Artwork updates preserve recognition history changes made while the lookup is running. Song searches continue when the screen rotates and cancel when leaving Akou. Listening labels and icons adapt to light and dark themes. Fit ignores invalid nutrient values returned by USDA search.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
