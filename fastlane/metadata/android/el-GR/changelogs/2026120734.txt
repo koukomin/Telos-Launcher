@@ -1,8 +1,10 @@
-- Βελτίωση Shizuku, προφίλ εργασίας, εικονιδίων και αριθμομηχανής.
-- Διορθώσεις σε Αρχεία, Κάμερα, Επαφές, Μηνύματα και εγγραφές.
-- Βελτίωση Ημερολογίου, Ρολογιού, Υπενθυμίσεων, Σημειώσεων και αντιγράφων.
-- Διορθώσεις σε Δίκτυο, Store, Μουσική, Βίντεο, TV, Ράδιο, Άκου και Stremio.
-- Βελτίωση αναζήτησης, ρυθμίσεων, χειρονομιών και επιδόσεων.
-- Αφαίρεση Aether/Amethyst και ανακριβών ενδείξεων Store.
-- Βελτίωση Ermis και αποστολών στο cloud.
-- Ευανάγνωστα Τηλέφωνο, Λήψεις, Ermis και Store.
+- fix(ui): shape virtual-app icons and keep glass labels readable
+- Improve Ermis and Store readability and run adaptive cases in CI
+- Improve Phone and Downloads layouts at large text sizes
+- Retain cloud uploads across sheet recreation
+- Keep upload links with their selected file
+- Bound memory used by cloud uploads
+- Preserve drafts when a source account is removed
+- Protect Ermis composition during submission
+- Restart unsafe Store download resumptions
+- Improve launcher search and resource 
