@@ -25,8 +25,10 @@ class FreezeWidgetVM : ViewModel(), KoinComponent {
     private val _frozenCount = MutableStateFlow(0)
     val frozenCount = _frozenCount.asStateFlow()
 
+    private val counter = FrozenCountRefresher(viewModelScope) { freezeManager.isFrozen(it) }
+
     fun refresh() {
-        _frozenCount.value = candidates.value.count { freezeManager.isFrozen(it) }
+        counter.refresh(candidates.value) { _frozenCount.value = it }
     }
 
     /** Same exclusion checks as the automatic triggers - this does not bypass them. */

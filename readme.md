@@ -1402,7 +1402,13 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 
 <!-- coderabbit-ai-generated-section:v1:9796f08933a73617b4cce41e8bdd0f718fa32649c28743127cd47048886e5cf7 -->
 
-- **Network dashboard:** VPN state and controls, quick access to DNS, Firewall, Logs and Speed test, live device traffic, and logged connection and DNS totals with blocked counts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7b5e37c1129e105ad7881a03008baaeb61d185d1098c7af0850db18b29915aa2 -->
+
+- **Network dashboard:** VPN state and controls, quick access to DNS, Firewall, Logs and Speed test, live device traffic, and logged connection and DNS totals with blocked counts. Traffic sampling stops when the graph is inactive or Telos goes into the background.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->

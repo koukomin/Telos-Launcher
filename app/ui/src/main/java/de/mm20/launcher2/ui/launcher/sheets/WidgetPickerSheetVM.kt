@@ -72,9 +72,9 @@ class WidgetPickerSheetVM(
             if (query.isBlank()) return@combine widgets
             withContext(Dispatchers.IO) {
                 val normalizedQuery = stringNormalizer.normalize(query)
+                val preparedQuery = ResultScore.prepare(normalizedQuery)
                 widgets.filter {
-                    ResultScore.from(
-                        query = normalizedQuery,
+                    preparedQuery.score(
                         primaryFields = listOf(
                             stringNormalizer.normalize(it.label),
                             it.type
@@ -103,29 +103,20 @@ class WidgetPickerSheetVM(
                 if (query.isBlank()) return@combine filtered
                 withContext(Dispatchers.IO) {
                     val normalizedQuery = stringNormalizer.normalize(query)
-                    filtered.filter {
-                        val widgetNormalizedLabel =
-                            stringNormalizer.normalize(it.loadLabel(packageManager))
-                        if (widgetNormalizedLabel.contains(normalizedQuery)) {
-                            return@filter true
-                        }
-                        val pkg = it.provider.packageName
-                        val appInfo = try {
-                            packageManager.getApplicationInfo(pkg, 0)
-                        } catch (e: PackageManager.NameNotFoundException) {
-                            return@filter false
-                        }
-                        val normalizedAppLabel =
-                            stringNormalizer.normalize(appInfo.loadLabel(packageManager).toString())
-
-                        ResultScore.from(
-                            query = normalizedQuery,
-                            primaryFields = listOf(
-                                widgetNormalizedLabel,
-                                normalizedAppLabel,
-                            )
-                        ).score >= 0.8f
-                    }
+                    filterAppWidgets(
+                        widgets = filtered,
+                        normalizedQuery = normalizedQuery,
+                        widgetLabel = { stringNormalizer.normalize(it.loadLabel(packageManager)) },
+                        packageName = { it.provider.packageName },
+                        appLabel = { pkg ->
+                            val appInfo = try {
+                                packageManager.getApplicationInfo(pkg, 0)
+                            } catch (e: PackageManager.NameNotFoundException) {
+                                null
+                            }
+                            appInfo?.let { stringNormalizer.normalize(it.loadLabel(packageManager).toString()) }
+                        },
+                    )
                 }
             }
         }
@@ -138,10 +129,7 @@ class WidgetPickerSheetVM(
     val appWidgetGroups = filteredAppWidgets.map { widgets ->
         val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
         withContext(Dispatchers.Default) {
-            widgets
-                .sortedWith { el1, el2 ->
-                    collator.compare(el1.loadLabel(packageManager), el2.loadLabel(packageManager))
-                }
+            sortByLoadedLabel(widgets, collator) { it.loadLabel(packageManager) }
                 .groupBy {
                     it.provider.packageName
                 }

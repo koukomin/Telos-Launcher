@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.network.tailscale.TailscaleController
@@ -46,6 +47,8 @@ import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.network.pollWhileStarted
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -62,19 +65,23 @@ fun NetworkTailscaleScreen() {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
     val controller: TailscaleController = koinInject()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     var snap by remember { mutableStateOf<TailscaleSnapshot?>(null) }
     var onlineOnly by remember { mutableStateOf(false) }
     var hideMullvad by remember { mutableStateOf(false) }
 
     suspend fun refresh() {
-        snap = runCatching { controller.snapshot() }.getOrNull()
-    }
-    LaunchedEffect(Unit) {
-        while (true) {
-            refresh()
-            delay(4000)
+        snap = try {
+            controller.snapshot()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
         }
+    }
+    LaunchedEffect(lifecycle, controller) {
+        pollWhileStarted(lifecycle, 4_000L) { refresh() }
     }
     val status = snap
     val peers = status?.peers.orEmpty()

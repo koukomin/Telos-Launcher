@@ -112,7 +112,15 @@ Icons: installed apps are shown with their icon as the launcher draws it (your i
 | Settings of this app | Track only, Stay on this version, Exclude from background updates, Category, Note, Rename, file name filter, Include pre-releases, **Apply and check** |
 | Source | The address, with **Open**, **Share link** (an `obtainium://add/` link), **Remove from list** and **Uninstall app** |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3591e9142ce9d88a356481cc127f733f7738200c846e4876e983a1cde4ce9306 -->
+
 The details of these settings are in [Sources and updates](./sources-updates#per-app-settings).
+
+In **Recommended Similar Apps**, **Install** adds the app to Store and starts its normal installation flow. The details page does not certify an APK or its architecture.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Add dialogs
 

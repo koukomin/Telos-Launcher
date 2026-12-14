@@ -44,4 +44,30 @@ object AdaptiveLayoutPolicy {
 
     fun mediaLandscapePosterMinDp(availableWidth: Float): Float =
         mediaPosterMinDp(availableWidth) * 1.6f
+
+    /**
+     * Extra start/end padding in the same dp space as [availableWidth] so a vertical hinge
+     * crease does not sit under dock, search or popup content. Horizontal hinges return zeros;
+     * callers still use measured height for short windows.
+     */
+    fun hingeHorizontalPadding(
+        availableWidth: Float,
+        hingeLeft: Float,
+        hingeRight: Float,
+        minClearance: Float = MinimumTouchTarget,
+    ): Pair<Float, Float> {
+        if (availableWidth <= 0f || hingeRight <= hingeLeft) return 0f to 0f
+        val left = hingeLeft.coerceIn(0f, availableWidth)
+        val right = hingeRight.coerceIn(0f, availableWidth)
+        if (right - left <= 0f) return 0f to 0f
+        val onStartEdge = left <= minClearance
+        val onEndEdge = right >= availableWidth - minClearance
+        if (onStartEdge && !onEndEdge) {
+            return (right + minClearance).coerceAtMost(availableWidth) to 0f
+        }
+        if (onEndEdge && !onStartEdge) {
+            return 0f to (availableWidth - left + minClearance).coerceAtMost(availableWidth)
+        }
+        return 0f to 0f
+    }
 }

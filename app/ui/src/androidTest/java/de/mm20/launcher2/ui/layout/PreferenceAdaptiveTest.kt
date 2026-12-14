@@ -224,7 +224,8 @@ class PreferenceAdaptiveTest {
                         AdaptiveNavigationBar(Modifier.testTag("bar")) {
                             listOf("Recent calls", "All contacts", "Text messages").forEachIndexed { index, label ->
                                 AdaptiveNavigationItem(selected.value == index, { selected.value = index },
-                                    icon = { Text("•") }, label = { Text(label, Modifier.testTag("label$index")) })
+                                    icon = { Text("•") }, label = { Text(label, Modifier.testTag("label$index")) },
+                                    onLongClick = if (index == 1) ({ selected.value = index }) else null)
                             }
                         }
                     }
@@ -243,6 +244,56 @@ class PreferenceAdaptiveTest {
             saveScreenshot("adaptive-navigation-$isDark-$s.png")
         }
         compose.onNodeWithText("All contacts").performClick().assertIsSelected()
+    }
+
+    @Test fun dialpadDigitsAndLettersGrowWithSystemFontScale() {
+        val scale = mutableFloatStateOf(1f)
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale.floatValue)) {
+                MaterialTheme {
+                    de.mm20.launcher2.ui.comms.DialpadKey(72.dp, "7", "PQRS", {}, {})
+                }
+            }
+        }
+
+        fun labelHeight(label: String) = compose.onNodeWithText(label, useUnmergedTree = true)
+            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot.height
+
+        val digitHeight = labelHeight("7")
+        val lettersHeight = labelHeight("PQRS")
+        compose.runOnIdle { scale.floatValue = 2f }
+        assertTrue(labelHeight("7") > digitHeight)
+        assertTrue(labelHeight("PQRS") > lettersHeight)
+    }
+
+    @Test fun ermisSearchAndAccountActionFitCompactLargeText() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val query = mutableStateOf("")
+        var accountClicks = 0
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                MaterialTheme {
+                    Box(Modifier.width(320.dp)) {
+                        de.mm20.launcher2.ui.ermis.ErmisMailboxHeader(
+                            mailbox = "INBOX", query = query.value, onQueryChange = { query.value = it },
+                            onBack = {}, onFontSize = {}, onAccounts = { accountClicks++ },
+                        )
+                    }
+                }
+            }
+        }
+
+        val search = compose.onNode(hasSetTextAction())
+        val account = compose.onNodeWithContentDescription(context.getString(I18nR.string.ermis_accounts))
+        val searchBounds = search.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val accountBounds = account.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue(searchBounds.top >= accountBounds.bottom)
+        search.performTextInput("invoice")
+        search.assertTextContains("invoice")
+        account.performClick()
+        compose.runOnIdle { assertTrue(accountClicks == 1) }
     }
 
     private fun saveScreenshot(name: String) {

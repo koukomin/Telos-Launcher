@@ -1,8 +1,10 @@
-- Improved Shizuku, work profiles and app installation.
-- Updated Camera, Akou, Network, Weather and Media.
-- Removed Aether/Amethyst; restored BSD calculator; adaptive icons.
-- Fixed Downloads, gestures, search, themes and navigation.
-- Fixed backup, Work Mode, Freeze, battery, graphics and startup.
-- Fixed Calendar, Clock, Reminders, Files, photos and recordings.
-- Fixed Music, Video, TV, Stremio, Contacts, Viewer and Notes.
-- Fixed Ermis, SMS/MMS, Store and uploads.
+- fix(ui): shape virtual-app icons and keep glass labels readable
+- Improve Ermis and Store readability and run adaptive cases in CI
+- Improve Phone and Downloads layouts at large text sizes
+- Retain cloud uploads across sheet recreation
+- Keep upload links with their selected file
+- Bound memory used by cloud uploads
+- Preserve drafts when a source account is removed
+- Protect Ermis composition during submission
+- Restart unsafe Store download resumptions
+- Improve launcher search and resource 

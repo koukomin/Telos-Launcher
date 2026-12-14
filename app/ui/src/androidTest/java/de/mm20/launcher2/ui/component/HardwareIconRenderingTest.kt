@@ -2,13 +2,23 @@ package de.mm20.launcher2.ui.component
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.drawable.ColorDrawable
 import de.mm20.launcher2.icons.BitmapLayer
 import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.GridLayer
 import de.mm20.launcher2.icons.LauncherIconRenderSettings
 import de.mm20.launcher2.icons.StaticLauncherIcon
+import de.mm20.launcher2.icons.StaticIconLayer
 import de.mm20.launcher2.icons.TransparentLayer
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -30,6 +40,37 @@ class HardwareIconRenderingTest {
         val resized = preview.render(settings(96))
         assertEquals(96, resized.width)
         assertFalse(source.isRecycled)
+    }
+
+    @Test
+    fun simultaneousRequestsShareOneCompletedRender() = runBlocking {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val draws = AtomicInteger()
+        val drawable = object : ColorDrawable(Color.RED) {
+            override fun draw(canvas: Canvas) {
+                draws.incrementAndGet()
+                entered.countDown()
+                check(release.await(5, TimeUnit.SECONDS))
+                super.draw(canvas)
+            }
+        }
+        val icon = StaticLauncherIcon(StaticIconLayer(drawable, 1f), TransparentLayer)
+        val first = async { icon.render(settings(48)) }
+        try {
+            withContext(Dispatchers.IO) {
+                assertTrue("first render did not start", entered.await(5, TimeUnit.SECONDS))
+            }
+            // Start inline so the second request reads the empty cache before the first completes.
+            val second = async(start = CoroutineStart.UNDISPATCHED) { icon.render(settings(48)) }
+            release.countDown()
+            val firstBitmap = first.await()
+            assertSame(firstBitmap, second.await())
+            assertEquals(Color.RED, firstBitmap.getPixel(24, 24))
+            assertEquals(1, draws.get())
+        } finally {
+            release.countDown()
+        }
     }
 
     @Test

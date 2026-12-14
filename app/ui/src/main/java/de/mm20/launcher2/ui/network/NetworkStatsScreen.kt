@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.network.api.*
 import de.mm20.launcher2.ui.R
@@ -20,7 +22,6 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.network.firewall.NetAppIcon
 import de.mm20.launcher2.ui.network.firewall.NetworkPackageFirewallRoute
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -32,16 +33,20 @@ import org.koin.compose.koinInject
 fun NetworkStatsScreen() {
     val logs: LogController = koinInject()
     val directory: AppDirectory = koinInject()
-    val apps by directory.apps.collectAsState()
+    val apps by directory.apps.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
     val backStack = LocalBackStack.current
     var hours by de.mm20.launcher2.ui.component.rememberPersistentUiState("network.stats.hours", 24)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); now = System.currentTimeMillis() } }
+    LaunchedEffect(lifecycle) {
+        pollWhileStarted(lifecycle, 60_000L) { now = System.currentTimeMillis() }
+    }
+    val end = now
     val start = now - hours.toLong() * 60 * 60 * 1000
-    val totals by remember(logs, start) {
-        logs.connections(LogFilter(sinceMs = start, limit = 100_000)).map { NetworkTrafficStats.aggregate(it, start, now) }.flowOn(Dispatchers.Default)
-    }.collectAsState(NetworkTrafficTotals())
+    val totals by remember(logs, start, end) {
+        logs.connections(LogFilter(sinceMs = start, limit = 100_000)).map { NetworkTrafficStats.aggregate(it, start, end) }.flowOn(Dispatchers.Default)
+    }.collectAsStateWithLifecycle(NetworkTrafficTotals())
     val appIndex = remember(apps) { apps.associateBy { it.appId } }
     val format = remember(context) { { bytes: Long -> Formatter.formatShortFileSize(context, bytes) } }
     PreferenceScreen(title = stringResource(I18nR.string.netstats_title), bottomBar = { NetworkNavigationBar(NetworkSection.Stats) }) {

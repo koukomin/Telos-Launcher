@@ -36,14 +36,14 @@ class SettingsSearchRepository(private val context: Context) {
         telosApps: Boolean,
     ): List<SettingsSearchItem> {
         val catalog = catalog()
+        val preparedQuery = ResultScore.prepare(query)
         return catalog.mapNotNull { item ->
             when (item.source) {
                 SettingsSearchSource.Android -> if (!android) return@mapNotNull null
                 SettingsSearchSource.Telos -> if (!telos) return@mapNotNull null
                 SettingsSearchSource.TelosApp -> if (!telosApps) return@mapNotNull null
             }
-            val score = ResultScore.from(
-                query = query,
+            val score = preparedQuery.score(
                 primaryFields = listOf(item.label) + item.keywords,
                 secondaryFields = listOf(item.subtitle),
             )
