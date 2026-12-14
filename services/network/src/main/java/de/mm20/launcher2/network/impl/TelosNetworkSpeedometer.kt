@@ -1,18 +1,20 @@
 package de.mm20.launcher2.network.impl
 
 import android.net.TrafficStats
-import android.util.Log
+import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+
+internal fun trafficBytesPerSecond(previous: Long, current: Long, elapsedMs: Long): Long {
+    if (previous < 0 || current < previous || elapsedMs <= 0L) return 0L
+    return ((current - previous) * 1000.0 / elapsedMs).toLong()
+}
 
 /**
  * Real-Time Network Speedometer & Traffic Monitor for Telos Launcher.
@@ -21,66 +23,36 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 object TelosNetworkSpeedometer {
 
-    private const val TAG = "TelosNetworkSpeedometer"
-
     data class SpeedState(
         val downloadSpeedBytesPerSec: Long = 0L,
         val uploadSpeedBytesPerSec: Long = 0L,
         val formattedDownload: String = "0 KB/s",
-        val formattedUpload: String = "0 KB/s"
+        val formattedUpload: String = "0 KB/s",
+        val sampledAtMs: Long = 0L,
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val isMonitoring = AtomicBoolean(false)
-    private var monitorJob: Job? = null
 
-    private val _speedState = MutableStateFlow(SpeedState())
-    val speedState: StateFlow<SpeedState> = _speedState.asStateFlow()
+    val speedState: StateFlow<SpeedState> = flow {
+        var lastRxBytes = TrafficStats.getTotalRxBytes()
+        var lastTxBytes = TrafficStats.getTotalTxBytes()
+        var lastTimeMs = SystemClock.elapsedRealtime()
 
-    fun startMonitoring() {
-        if (!isMonitoring.compareAndSet(false, true)) return
+        while (true) {
+            delay(1_000L)
+            val nowMs = SystemClock.elapsedRealtime()
+            val currentRxBytes = TrafficStats.getTotalRxBytes()
+            val currentTxBytes = TrafficStats.getTotalTxBytes()
+            val rxRate = trafficBytesPerSecond(lastRxBytes, currentRxBytes, nowMs - lastTimeMs)
+            val txRate = trafficBytesPerSecond(lastTxBytes, currentTxBytes, nowMs - lastTimeMs)
 
-        monitorJob = scope.launch {
-            var lastRxBytes = TrafficStats.getTotalRxBytes()
-            var lastTxBytes = TrafficStats.getTotalTxBytes()
-            var lastTimeMs = System.currentTimeMillis()
+            lastRxBytes = currentRxBytes
+            lastTxBytes = currentTxBytes
+            lastTimeMs = nowMs
 
-            while (isActive) {
-                delay(1_000L)
-                val nowMs = System.currentTimeMillis()
-                val currentRxBytes = TrafficStats.getTotalRxBytes()
-                val currentTxBytes = TrafficStats.getTotalTxBytes()
-
-                val durationSec = ((nowMs - lastTimeMs) / 1000.0).coerceAtLeast(1.0)
-
-                val rxDiff = (currentRxBytes - lastRxBytes).coerceAtLeast(0L)
-                val txDiff = (currentTxBytes - lastTxBytes).coerceAtLeast(0L)
-
-                val rxRate = (rxDiff / durationSec).toLong()
-                val txRate = (txDiff / durationSec).toLong()
-
-                lastRxBytes = currentRxBytes
-                lastTxBytes = currentTxBytes
-                lastTimeMs = nowMs
-
-                _speedState.value = SpeedState(
-                    downloadSpeedBytesPerSec = rxRate,
-                    uploadSpeedBytesPerSec = txRate,
-                    formattedDownload = formatSpeed(rxRate),
-                    formattedUpload = formatSpeed(txRate)
-                )
-            }
+            emit(SpeedState(rxRate, txRate, formatSpeed(rxRate), formatSpeed(txRate), nowMs))
         }
-        Log.i(TAG, "Network Speedometer monitoring started")
-    }
-
-    fun stopMonitoring() {
-        if (!isMonitoring.compareAndSet(true, false)) return
-        monitorJob?.cancel()
-        monitorJob = null
-        _speedState.value = SpeedState()
-        Log.i(TAG, "Network Speedometer monitoring stopped")
-    }
+    }.stateIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), SpeedState())
 
     private fun formatSpeed(bytesPerSec: Long): String {
         return when {

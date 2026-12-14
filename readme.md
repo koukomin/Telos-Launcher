@@ -1272,7 +1272,15 @@ A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/d
 
 <!-- coderabbit-ai-generated-section:v1:11273895144b770584501102b837655f5fcbc428b4041a70a63ca04b5d377fd1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1e07c00d4beb50cdc0b2694b4a5a8115b8a70cc522e7d384ca82b5e5ed08677 -->
+
 ### Telos Network
+
+The live traffic graph uses actual sample times, so steady or idle traffic shows for the time it lasts. Sampling stops when you leave the dashboard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

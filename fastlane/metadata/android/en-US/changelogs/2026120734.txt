@@ -3,9 +3,9 @@
 - Fixed search filters and transliteration.
 - Fixed backups and restore.
 - Fixed Smart Freeze, Work Mode and battery tools.
-- Fixed renderer and startup scripts.
+- Fixed graphics and startup.
 - Fixed Calendar, Clock, Weather, Reminders.
-- Fixed Camera errors.
+- Fixed Camera and Network.
 - Fixed Files, Music, Video, TV, Akou and Stremio.
 - Fixed Viewer types, Recents and Notes.
 - Fixed photo exports and screenshots.

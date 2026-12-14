@@ -3,10 +3,8 @@ package de.mm20.launcher2.ui.network
 import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -16,25 +14,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.network.impl.TelosNetworkSpeedometer
+
+private const val TRAFFIC_WINDOW_MS = 49_000L
 
 @Composable
 fun LiveTrafficGraph(modifier: Modifier = Modifier) {
-    val speedState by TelosNetworkSpeedometer.speedState.collectAsState()
+    val sample by TelosNetworkSpeedometer.speedState.collectAsStateWithLifecycle()
+    val history = remember { mutableStateListOf<TelosNetworkSpeedometer.SpeedState>() }
 
-    LaunchedEffect(Unit) {
-        TelosNetworkSpeedometer.startMonitoring()
-    }
-
-    val maxPoints = 50
-    val rxHistory = remember { mutableStateListOf<Float>() }
-    val txHistory = remember { mutableStateListOf<Float>() }
-
-    LaunchedEffect(speedState) {
-        rxHistory.add(speedState.downloadSpeedBytesPerSec.toFloat())
-        txHistory.add(speedState.uploadSpeedBytesPerSec.toFloat())
-        if (rxHistory.size > maxPoints) rxHistory.removeAt(0)
-        if (txHistory.size > maxPoints) txHistory.removeAt(0)
+    LaunchedEffect(sample) {
+        if (sample.sampledAtMs == 0L) return@LaunchedEffect
+        if (sample.sampledAtMs > (history.lastOrNull()?.sampledAtMs ?: 0L)) history.add(sample)
+        while (history.isNotEmpty() && history.first().sampledAtMs < sample.sampledAtMs - TRAFFIC_WINDOW_MS) {
+            history.removeAt(0)
+        }
     }
 
     val downloadColor = MaterialTheme.colorScheme.primary
@@ -44,29 +39,26 @@ fun LiveTrafficGraph(modifier: Modifier = Modifier) {
         val width = size.width
         val height = size.height
 
+        val latest = history.lastOrNull()?.sampledAtMs ?: 0L
         val maxVal = maxOf(
-            1f,
-            rxHistory.maxOrNull() ?: 1f,
-            txHistory.maxOrNull() ?: 1f
-        )
-
-        val stepX = width / (maxPoints - 1).toFloat()
+            1L,
+            history.maxOfOrNull { it.downloadSpeedBytesPerSec } ?: 0L,
+            history.maxOfOrNull { it.uploadSpeedBytesPerSec } ?: 0L,
+        ).toFloat()
 
         for (i in 1..3) drawLine(gridColor, Offset(0f, height * i / 4f), Offset(width, height * i / 4f), strokeWidth = 1.dp.toPx())
-        fun drawGraph(history: List<Float>, color: Color) {
+        fun drawGraph(color: Color, rate: (TelosNetworkSpeedometer.SpeedState) -> Long) {
             if (history.size < 2) return
             val path = Path()
-            val startX = width - (history.size - 1) * stepX
-            path.moveTo(startX, height - (history[0] / maxVal) * height)
-            for (i in 1 until history.size) {
-                val x = startX + i * stepX
-                val y = height - (history[i] / maxVal) * height
-                path.lineTo(x, y)
+            history.forEachIndexed { index, point ->
+                val x = width * (1f - (latest - point.sampledAtMs).toFloat() / TRAFFIC_WINDOW_MS)
+                val y = height - rate(point) / maxVal * height
+                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             drawPath(path, color = color, style = Stroke(width = 4f))
         }
 
-        drawGraph(rxHistory, downloadColor)
-        drawGraph(txHistory, uploadColor)
+        drawGraph(downloadColor) { it.downloadSpeedBytesPerSec }
+        drawGraph(uploadColor) { it.uploadSpeedBytesPerSec }
     }
 }
