@@ -79,9 +79,11 @@ fun FitWidget(widget: FitWidget) {
             override fun onSensorChanged(event: SensorEvent?) {
                 val total = event?.values?.firstOrNull() ?: return
                 if (FitDiary.today() != sensorDay) return
-                val daily = counter.count(sensorDay, total, steps)
-                steps = runCatching { FitDiary.recordSteps(context, daily, sensorDay) }.getOrDefault(daily)
-                if (steps > daily) counter.syncKnown(sensorDay, steps)
+                val fallback = counter.count(sensorDay, total, steps)
+                val recorded = runCatching {
+                    FitDiary.recordStepCounter(context, total, event.timestamp, sensorDay)
+                }.getOrDefault(fallback)
+                steps = maxOf(steps, recorded)
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }

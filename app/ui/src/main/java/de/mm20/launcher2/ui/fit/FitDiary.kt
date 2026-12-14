@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.AtomicFile
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -351,13 +355,89 @@ object FitDiary {
         prefs(context).getInt("steps_$day", 0)
 
     fun saveSteps(context: Context, steps: Int, day: String = today()) {
-        FitStepTotals.replace(steps) { prefs(context).edit().putInt("steps_$day", it).apply() }
+        FitStepTotals.replace(steps) {
+            prefs(context).edit().putInt("steps_$day", it)
+                .remove("steps_sensor_kind_$day").remove("steps_sensor_total_$day")
+                .remove("steps_sensor_timestamp_$day").remove("steps_sensor_boot_$day")
+                .remove("steps_sensor_install_$day").remove("steps_sensor_session_$day").remove("steps_active_day")
+                .remove("steps_active_timestamp").remove("steps_active_boot").remove("steps_active_install")
+                .remove("steps_active_session").apply()
+        }
     }
 
-    fun recordSteps(context: Context, steps: Int, day: String = today()): Int =
-        FitStepTotals.record(steps, { loadSteps(context, day) }) {
-            prefs(context).edit().putInt("steps_$day", it).apply()
-        }
+    fun recordStepCounter(context: Context, total: Float, timestampNanos: Long, day: String = today()): Int =
+        FitStepTotals.counter(day, total, timestampNanos, SystemClock.elapsedRealtimeNanos(), stepBootCount(context),
+            stepInstallationId(context), stepSessionId,
+            { readStepSample(context, day) }, { writeStepSample(context, day, it) }).steps
+
+    fun recordStepDetector(context: Context, timestampNanos: Long, day: String = today()): Int =
+        FitStepTotals.detector(day, timestampNanos, SystemClock.elapsedRealtimeNanos(), stepBootCount(context),
+            stepInstallationId(context), stepSessionId,
+            { readStepSample(context, day) }, { writeStepSample(context, day, it) }).steps
+
+    private fun readStepSample(context: Context, day: String): FitStepSample {
+        val preferences = prefs(context)
+        val total = preferences.getFloat("steps_sensor_total_$day", Float.NaN).takeIf { it.isFinite() }
+        return FitStepSample(
+            steps = preferences.getInt("steps_$day", 0),
+            kind = preferences.getInt("steps_sensor_kind_$day", 0),
+            sensorTotal = total,
+            timestampNanos = preferences.getLong("steps_sensor_timestamp_$day", 0L),
+            bootCount = preferences.getInt("steps_sensor_boot_$day", -1),
+            installationId = preferences.getString("steps_sensor_install_$day", "").orEmpty(),
+            sessionId = preferences.getString("steps_sensor_session_$day", "").orEmpty(),
+            activeDay = preferences.getString("steps_active_day", "").orEmpty(),
+            activeTimestampNanos = preferences.getLong("steps_active_timestamp", 0L),
+            activeBootCount = preferences.getInt("steps_active_boot", -1),
+            activeInstallationId = preferences.getString("steps_active_install", "").orEmpty(),
+            activeSessionId = preferences.getString("steps_active_session", "").orEmpty(),
+        )
+    }
+
+    private fun writeStepSample(context: Context, day: String, sample: FitStepSample) {
+        val editor = prefs(context).edit()
+            .putInt("steps_$day", sample.steps).putInt("steps_sensor_kind_$day", sample.kind)
+            .putLong("steps_sensor_timestamp_$day", sample.timestampNanos)
+            .putInt("steps_sensor_boot_$day", sample.bootCount)
+            .putString("steps_sensor_install_$day", sample.installationId)
+            .putString("steps_sensor_session_$day", sample.sessionId)
+            .putString("steps_active_day", sample.activeDay).putLong("steps_active_timestamp", sample.activeTimestampNanos)
+            .putInt("steps_active_boot", sample.activeBootCount).putString("steps_active_install", sample.activeInstallationId)
+            .putString("steps_active_session", sample.activeSessionId)
+        if (sample.sensorTotal == null) editor.remove("steps_sensor_total_$day")
+        else editor.putFloat("steps_sensor_total_$day", sample.sensorTotal)
+        editor.apply()
+    }
+
+    private val stepSessionId = UUID.randomUUID().toString()
+    @Volatile private var cachedStepInstallationId: String? = null
+    private fun stepInstallationId(context: Context): String = cachedStepInstallationId ?: synchronized(FitStepTotals) {
+        cachedStepInstallationId ?: runCatching {
+            val atomic = AtomicFile(File(context.noBackupFilesDir, "fit-step-installation-id"))
+            if (!atomic.baseFile.exists()) {
+                val id = UUID.randomUUID().toString()
+                val stream = atomic.startWrite()
+                try {
+                    stream.write(id.toByteArray(Charsets.US_ASCII))
+                    atomic.finishWrite(stream)
+                } catch (error: Exception) {
+                    atomic.failWrite(stream)
+                    throw error
+                }
+            }
+            check(atomic.baseFile.length() == 36L)
+            val id = atomic.openRead().bufferedReader(Charsets.US_ASCII).use { it.readText() }
+            check(UUID.fromString(id).toString() == id)
+            id
+        }.getOrDefault(stepSessionId).also { cachedStepInstallationId = it }
+    }
+
+    @Volatile private var cachedStepBootCount: Int? = null
+    private fun stepBootCount(context: Context): Int = cachedStepBootCount ?: synchronized(FitStepTotals) {
+        cachedStepBootCount ?: runCatching {
+            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+        }.getOrDefault(-1).also { cachedStepBootCount = it }
+    }
 
     fun loadWeightLog(context: Context): List<Pair<String, Float>> {
         val array = runCatching { JSONArray(prefs(context).getString("weights", "[]")) }.getOrDefault(JSONArray())

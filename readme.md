@@ -2112,7 +2112,13 @@ Fit ignores invalid nutrient values returned by USDA search, shows the saved wat
 
 <!-- coderabbit-ai-generated-section:v1:d3c913dda9919e7c73568f938174b68c4cf529e412c368090cf030b1a84b48be -->
 
-Device step counts survive a launcher restart, start fresh on a new day, and continue from the latest Health Connect total.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fd1f5d79021bce51b188fddb42783ed5eb207d50d00425947b910eb5eaf301e4 -->
+
+Device step counts survive a launcher restart, start fresh on a new day, and continue from the latest Health Connect total. Shared app and widget sensor samples are counted once.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
