@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +81,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -137,7 +143,7 @@ private fun String.toDisplay(): String = if (decimalSeparator == '.') this else 
  * follows the Telos theme. VAT is the addition of Telos.
  */
 @Composable
-fun CalculatorScreen() {
+fun CalculatorScreen(autoFocusKeyboard: Boolean = true) {
     val vm: CalculatorViewModel = viewModel()
     var page by rememberSaveable { mutableStateOf(Page.Calculator) }
     var category by rememberSaveable { mutableStateOf(UnitCat.Length) }
@@ -168,7 +174,7 @@ fun CalculatorScreen() {
             .systemBarsPadding(),
     ) {
         when (page) {
-            Page.Calculator -> CalculatorPage(vm, onUnits = { page = Page.Units }, onVat = { page = Page.Vat })
+            Page.Calculator -> CalculatorPage(vm, autoFocusKeyboard, onUnits = { page = Page.Units }, onVat = { page = Page.Vat })
             Page.Units -> UnitsPage(onBack = { page = Page.Calculator }, onPick = { category = it; page = Page.UnitDetail })
             Page.UnitDetail -> UnitDetailPage(vm, category, onBack = { page = Page.Units })
             Page.Vat -> VatPage(vm, onBack = { page = Page.Calculator }, onUseInCalculator = { vm.replaceExpression(it); page = Page.Calculator })
@@ -268,9 +274,31 @@ private fun RoundKey(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CalculatorPage(vm: CalculatorViewModel, onUnits: () -> Unit, onVat: () -> Unit) {
+private fun CalculatorPage(vm: CalculatorViewModel, autoFocusKeyboard: Boolean, onUnits: () -> Unit, onVat: () -> Unit) {
     val context = LocalContext.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val keyboardFocus = remember { FocusRequester() }
+    LaunchedEffect(keyboardFocus, autoFocusKeyboard) { if (autoFocusKeyboard) keyboardFocus.requestFocus() }
+    BoxWithConstraints(
+        Modifier.fillMaxSize().onKeyEvent { event ->
+            val key = event.nativeKeyEvent
+            if (event.type != KeyEventType.KeyDown || key.isCtrlPressed || key.isAltPressed || key.isMetaPressed) {
+                false
+            } else when (key.keyCode) {
+                android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> { vm.equals(); true }
+                android.view.KeyEvent.KEYCODE_DEL -> { vm.backspace(); true }
+                else -> {
+                    val character = key.unicodeChar
+                    if (character == '='.code) {
+                        vm.equals()
+                        true
+                    } else {
+                        val token = calculatorHardwareToken(character)
+                        if (token == null) false else { vm.input(token); true }
+                    }
+                }
+            }
+        }.focusRequester(keyboardFocus).focusable(),
+    ) {
         val scale = LocalDensity.current.fontScale
         val twoPanes = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(maxWidth.value, maxHeight.value, scale)
         var scientificChoice by rememberSaveable { mutableStateOf(false) }
@@ -330,13 +358,13 @@ private fun CalculatorPage(vm: CalculatorViewModel, onUnits: () -> Unit, onVat: 
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     topBar()
-                    Display(vm, Modifier.weight(1f), onHistory = { showHistory = true })
+                    Display(vm, Modifier.weight(1f), onHistory = { showHistory = true }, onKeyboardFocus = { keyboardFocus.requestFocus() })
                 }
                 keys(Modifier.weight(1.5f).fillMaxHeight())
             }
         } else Column(Modifier.fillMaxSize()) {
             topBar()
-            Display(vm, Modifier.weight(0.9f), onHistory = { showHistory = true })
+            Display(vm, Modifier.weight(0.9f), onHistory = { showHistory = true }, onKeyboardFocus = { keyboardFocus.requestFocus() })
             keys(Modifier.weight(1.8f).fillMaxWidth())
         }
 
@@ -349,9 +377,10 @@ private fun CalculatorPage(vm: CalculatorViewModel, onUnits: () -> Unit, onVat: 
 }
 
 @Composable
-private fun Display(vm: CalculatorViewModel, modifier: Modifier, onHistory: () -> Unit) {
+private fun Display(vm: CalculatorViewModel, modifier: Modifier, onHistory: () -> Unit, onKeyboardFocus: () -> Unit) {
     val preview = vm.preview()
     val canVat = vm.currentValue() != null && vm.vatRate.replace(',', '.').toDoubleOrNull() != null
+    val keyboardLabel = stringResource(I18nR.string.settings_keyboard)
     var drag by remember { mutableStateOf(0f) }
     Column(
         modifier
@@ -360,6 +389,7 @@ private fun Display(vm: CalculatorViewModel, modifier: Modifier, onHistory: () -
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(18.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp)
+            .clickable(onClickLabel = keyboardLabel, onClick = onKeyboardFocus)
             .pointerInput(Unit) {
                 // swipe down on the display opens the history, like in the OxygenOS calculator
                 detectVerticalDragGestures(

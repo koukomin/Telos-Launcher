@@ -168,7 +168,7 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.notes.NotesRoute> { de.mm20.launcher2.ui.notes.NotesScreen() }
         entry<de.mm20.launcher2.ui.calendar.CalendarRoute> { de.mm20.launcher2.ui.calendar.CalendarScreen() }
         entry<de.mm20.launcher2.ui.calculator.CalculatorRoute> {
-            de.mm20.launcher2.ui.calculator.CalculatorScreen()
+            de.mm20.launcher2.ui.calculator.CalculatorScreen(autoFocusKeyboard = false)
         }
         entry<de.mm20.launcher2.ui.media.photos.PhotosRoute> {
             de.mm20.launcher2.ui.media.docs.ViewerScreen()

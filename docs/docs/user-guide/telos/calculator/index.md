@@ -41,7 +41,13 @@ the one with `+ − × =` switches back), the **VAT** (a receipt with a percent 
 
 <!-- coderabbit-ai-generated-section:v1:8dfb2bf4b71f326c400edc0fceba1aa3191e1a944c5227fdf108f2fdc987a05c -->
 
-With a keyboard attached you can also type functions: `sin(30)`, `sqrt(16)`, `log2(8)`, `abs(-3)`, `exp(2)`. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cccd937083c2240608aba64a05e4ce5ab872a7e4c4954efdb48ffdbe0fef0d12 -->
+
+With a hardware keyboard attached you can type expressions and functions such as `sin(30)`, `sqrt(16)`, `log2(8)`, `abs(-3)`, and `exp(2)`; Enter or = calculates and Backspace deletes. In an embedded Calculator page, tap the display to give it keyboard focus.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:fa2ff37eb48e53bb5aca982200bfedfca22eeaf65997297bfe366c37c3f30f54 -->
 

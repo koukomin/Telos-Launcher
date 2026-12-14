@@ -1266,7 +1266,13 @@ The numeral converter accepts the full signed 64-bit range. <!-- coderabbit-ai-g
 
 <!-- coderabbit-ai-generated-section:v1:ed1dd42b2cc4e36c573b644c3e9855f6bf53b3ab0ac8580056b1443f7c0704ce -->
 
-Backspace preserves π and e when removing a following opening bracket. Keypads can scroll when large text or a small window needs more space.
+Backspace preserves π and e when removing a following opening bracket. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d4cf0e04bf4aeb347236632853b5a5e1a134eaf912717671081e88b9aff5ea0f -->
+
+Keypads can scroll when large text or a small window needs more space, and a hardware keyboard can enter expressions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
