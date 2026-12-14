@@ -36,6 +36,40 @@ object DocumentTypes {
     fun isText(name: String) = ext(name) in text
     fun isGoogleShortcut(name: String) = GoogleShortcuts.isShortcut(name)
     fun supports(name: String) = isPdf(name) || isOffice(name) || isText(name) || isGoogleShortcut(name) || isComic(name) || isGraphic(name)
+
+    /** Some document providers supply a MIME type but omit the filename extension. */
+    internal fun resolveName(name: String, intentMime: String?, providerMime: String?): String {
+        if (isGoogleShortcut(name)) return name
+        val types = listOf(intentMime, providerMime).mapNotNull { it?.substringBefore(';')?.trim()?.lowercase() }
+        types.firstNotNullOfOrNull(GoogleShortcuts::extFor)?.let { return "$name.$it" }
+        if (supports(name)) return name
+        val extension = types.firstNotNullOfOrNull { mime ->
+            when (mime) {
+                "application/pdf" -> "pdf"
+                "application/msword" -> "doc"
+                "application/vnd.ms-excel" -> "xls"
+                "application/vnd.ms-powerpoint" -> "ppt"
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> "docx"
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" -> "xlsx"
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation" -> "pptx"
+                "application/vnd.oasis.opendocument.text" -> "odt"
+                "application/vnd.oasis.opendocument.spreadsheet" -> "ods"
+                "application/vnd.oasis.opendocument.presentation" -> "odp"
+                "application/rtf", "text/rtf" -> "rtf"
+                "application/epub+zip" -> "epub"
+                "application/vnd.comicbook+zip", "application/x-cbz" -> "cbz"
+                "application/vnd.comicbook-rar", "application/x-cbr" -> "cbr"
+                "application/x-cbt" -> "cbt"
+                "application/x-cb7" -> "cb7"
+                "image/svg+xml" -> "svg"
+                "image/vnd.adobe.photoshop" -> "psd"
+                "application/illustrator", "application/postscript" -> "ai"
+                "application/x-coreldraw", "image/x-coreldraw" -> "cdr"
+                else -> null
+            }
+        } ?: return name
+        return "$name.$extension"
+    }
 }
 
 /** Thrown for password protected documents. */

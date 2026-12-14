@@ -1299,7 +1299,15 @@ A voice recorder with a list, search and a service that keeps recording with the
 
 **Telos Files:** mixed selections use the storage each file came from. Local transfer cancellation cleans up its own temporary files and leaves completed files alone.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1bf3dd5283b57401af55128c1214ca985f49f7f267c2958185bf57f5e475713 -->
+
 **Telos Viewer** is one app with two tabs, **Photos** and **Documents** (the tab you used last is remembered; there is no separate Telos Photos app anymore, and an old Photos icon on the home screen or dock opens the Viewer). **Photos** is the photo gallery, a metadata (EXIF) tool and a simple photo editor. **Documents** is a **documents library**: category chips (All, Documents, PDF, Spreadsheets, Presentations, E-books, Other), search, sort by date, name or size, a Recent shelf (up to 50 files), "Open file…", and a long-press menu (Share, Open with, Info). Both tabs let you select and share multiple files together through Telos' private share cache and temporary read grants. It lists documents through the same all-files access as Telos Files and opens a single file without it; "Open with" from other apps keeps working. Both tabs are described together below. No cloud, no account and no network features of its own. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/).
+
+Viewer uses the file type supplied by Android to open supported documents without filename extensions, including PDFs and Office documents.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

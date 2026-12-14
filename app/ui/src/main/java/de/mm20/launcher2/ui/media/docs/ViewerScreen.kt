@@ -74,6 +74,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.json.JSONArray
@@ -187,29 +189,28 @@ internal class ViewerViewModel : ViewModel() {
 
     private var scanning = false
 
-    fun loadRecents(context: Context) {
-        val app = context.applicationContext
-        viewModelScope.launch { _recents.value = withContext(Dispatchers.IO) { ViewerRecents.load(app) } }
-    }
+    private val recentsMutex = Mutex()
 
-    fun addRecent(context: Context, uri: Uri, name: String, size: Long) {
+    fun loadRecents(context: Context) = updateRecents(context) {}
+
+    fun addRecent(context: Context, uri: Uri, name: String, size: Long) =
+        updateRecents(context) { ViewerRecents.add(it, uri, name, size) }
+
+    fun removeRecent(context: Context, uri: String) =
+        updateRecents(context) { ViewerRecents.remove(it, uri) }
+
+    fun clearRecents(context: Context) = updateRecents(context, ViewerRecents::clear)
+
+    private fun updateRecents(context: Context, change: (Context) -> Unit) {
         val app = context.applicationContext
         viewModelScope.launch {
-            _recents.value = withContext(Dispatchers.IO) { ViewerRecents.add(app, uri, name, size); ViewerRecents.load(app) }
-        }
-    }
-
-    fun removeRecent(context: Context, uri: String) {
-        val app = context.applicationContext
-        viewModelScope.launch {
-            _recents.value = withContext(Dispatchers.IO) { ViewerRecents.remove(app, uri); ViewerRecents.load(app) }
-        }
-    }
-
-    fun clearRecents(context: Context) {
-        val app = context.applicationContext
-        viewModelScope.launch {
-            _recents.value = withContext(Dispatchers.IO) { ViewerRecents.clear(app); emptyList() }
+            // Keep each user action, its I/O and the resulting UI update in order.
+            recentsMutex.withLock {
+                _recents.value = withContext(Dispatchers.IO) {
+                    change(app)
+                    ViewerRecents.load(app)
+                }
+            }
         }
     }
 
@@ -282,18 +283,18 @@ private fun hasFilesAccess(context: Context): Boolean =
     if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
     else ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
-private fun openDocument(context: Context, uri: Uri, name: String) {
+private fun openDocument(context: Context, uri: Uri, name: String): Boolean {
     val ext = DocumentTypes.ext(name)
     val mediaActivity = when (DocCategory.of(ext)) {
         DocCategory.Images -> de.mm20.launcher2.ui.media.photos.PhotoViewerActivity::class.java
         DocCategory.Videos -> de.mm20.launcher2.ui.media.video.VideoPlayerActivity::class.java
         else -> DocumentViewerActivity::class.java
     }
-    runCatching {
+    return runCatching {
         context.startActivity(
             Intent(context, mediaActivity).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         )
-    }.onFailure { Toast.makeText(context, I18nR.string.au20_viewer_open_failed, Toast.LENGTH_SHORT).show() }
+    }.onFailure { Toast.makeText(context, I18nR.string.au20_viewer_open_failed, Toast.LENGTH_SHORT).show() }.isSuccess
 }
 
 private fun openWith(context: Context, uri: Uri, name: String) {
@@ -427,8 +428,7 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
     }
 
     fun open(uri: Uri, name: String, size: Long) {
-        vm.addRecent(context, uri, name, size)
-        openDocument(context, uri, name)
+        if (openDocument(context, uri, name)) vm.addRecent(context, uri, name, size)
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->

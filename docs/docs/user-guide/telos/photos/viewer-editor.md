@@ -138,4 +138,12 @@ There are no preferences; behavior follows the system permissions.
 
 ## File previews
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a86ce03bd53b6795203c262333398e4024798ec1732518adece1a348383acec9 -->
+
 Viewer uses bounded previews for images, videos and PDF pages, plus available embedded office previews and text snippets. Unsupported or unreadable formats keep a file-type fallback. Reused rows clear the previous file's preview before loading a new URI.
+
+When a file provider supplies a recognized type, Viewer can open documents such as PDFs and spreadsheets even if their names have no extension. If a document provider no longer grants access, Viewer shows an open error. Clearing **Recents** removes the history entries without deleting the underlying files.
+
+<!-- /coderabbit-ai-generated:v1 -->

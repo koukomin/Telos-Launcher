@@ -1,9 +1,10 @@
 - Fixed Downloads Back, Media gestures and file selection.
-- Wallpaper follows scheduled themes; fixed gesture recovery.
+- Fixed scheduled themes and gestures.
 - Fixed reminders filters and app transliteration.
-- Improved backup rotation and restore reads.
+- Fixed backup and restore.
 - Fixed Smart Freeze, Work Mode, Battery Guard and Watchdog.
 - Fixed renderer saving and startup script toggles.
 - Fixed Clock counters and alarms, Weather refresh and alerts.
-- Camera stops on exit and recovers from failures.
-- Fixed mixed paste and cancelled transfer cleanup.
+- Fixed Camera lifecycle and errors.
+- Fixed mixed paste and transfer cleanup.
+- Fixed extensionless documents and Viewer Recents.
