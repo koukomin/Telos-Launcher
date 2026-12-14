@@ -115,77 +115,87 @@ internal class ContactDirectoryRepositoryImpl(
 
     override suspend fun moveContactToAccount(contactId: Long, accountName: String?, accountType: String?): Boolean = withContext(Dispatchers.IO) {
         try {
-            val rawContactIds = mutableListOf<Long>()
-            context.contentResolver.query(
+            if ((accountName == null) != (accountType == null)) return@withContext false
+            val rawCursor = context.contentResolver.query(
                 ContactsContract.RawContacts.CONTENT_URI,
-                arrayOf(ContactsContract.RawContacts._ID),
-                "${ContactsContract.RawContacts.CONTACT_ID}=? AND ${ContactsContract.RawContacts.DELETED}=0",
-                arrayOf(contactId.toString()),
-                null,
-            )?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    rawContactIds.add(cursor.getLong(0))
-                }
-            }
-            if (rawContactIds.isEmpty()) return@withContext false
-
-            val dataRows = mutableListOf<android.content.ContentValues>()
-            val selection = "${ContactsContract.Data.RAW_CONTACT_ID} IN (${rawContactIds.joinToString(",")})"
-            context.contentResolver.query(
-                ContactsContract.Data.CONTENT_URI,
                 arrayOf(
-                    ContactsContract.Data.MIMETYPE,
-                    ContactsContract.Data.DATA1, ContactsContract.Data.DATA2, ContactsContract.Data.DATA3,
-                    ContactsContract.Data.DATA4, ContactsContract.Data.DATA5, ContactsContract.Data.DATA6,
-                    ContactsContract.Data.DATA7, ContactsContract.Data.DATA8, ContactsContract.Data.DATA9,
-                    ContactsContract.Data.DATA10, ContactsContract.Data.DATA11, ContactsContract.Data.DATA12
+                    ContactsContract.RawContacts._ID, ContactsContract.RawContacts.VERSION,
+                    ContactsContract.RawContacts.ACCOUNT_NAME, ContactsContract.RawContacts.ACCOUNT_TYPE,
+                    ContactsContract.RawContacts.DATA_SET, ContactsContract.RawContacts.RAW_CONTACT_IS_READ_ONLY,
+                    ContactsContract.RawContacts.STARRED, ContactsContract.RawContacts.CUSTOM_RINGTONE,
+                    ContactsContract.RawContacts.SEND_TO_VOICEMAIL, ContactsContract.RawContacts.PINNED,
+                    ContactsContract.RawContacts.RAW_CONTACT_IS_USER_PROFILE,
                 ),
-                selection,
-                null,
-                null,
-            )?.use { cursor ->
-                val mimeCol = cursor.getColumnIndex(ContactsContract.Data.MIMETYPE)
+                "${ContactsContract.RawContacts.CONTACT_ID}=? AND ${ContactsContract.RawContacts.DELETED}=0",
+                arrayOf(contactId.toString()), null,
+            ) ?: return@withContext false
+            val raw = rawCursor.use { cursor ->
+                if (cursor.count != 1 || !cursor.moveToFirst() || cursor.isNull(1)) return@withContext false
+                ContactMoveRaw(
+                    id = cursor.getLong(0), version = cursor.getLong(1),
+                    accountName = cursor.getString(2), accountType = cursor.getString(3), dataSet = cursor.getString(4),
+                    readOnly = cursor.getInt(5) != 0, starred = cursor.getInt(6), pinned = cursor.getInt(9),
+                    ringtone = cursor.getString(7), voicemail = cursor.getInt(8), userProfile = cursor.getInt(10) != 0,
+                )
+            }
+            if (raw.accountName == accountName && raw.accountType == accountType) return@withContext true
+            if (raw.readOnly || raw.userProfile || raw.dataSet != null) return@withContext false
+            if (accountName != null && accountType != null) {
+                val accountExists = android.accounts.AccountManager.get(context).getAccountsByType(accountType).any { it.name == accountName }
+                val canUpload = android.content.ContentResolver.getSyncAdapterTypes().any {
+                    it.authority == ContactsContract.AUTHORITY && it.accountType == accountType && it.supportsUploading()
+                }
+                if (!canMoveToContactAccount(accountName, accountType, accountExists, canUpload)) return@withContext false
+            }
+
+            val columns = (1..15).map { "data$it" }
+            val extraColumns = listOf(ContactsContract.Data.RES_PACKAGE) + if (android.os.Build.VERSION.SDK_INT >= 28) listOf(
+                ContactsContract.Data.PREFERRED_PHONE_ACCOUNT_COMPONENT_NAME, ContactsContract.Data.PREFERRED_PHONE_ACCOUNT_ID,
+            ) else emptyList()
+            val projection = arrayOf(
+                ContactsContract.Data._ID, ContactsContract.Data.DATA_VERSION, ContactsContract.Data.MIMETYPE,
+                ContactsContract.Data.IS_READ_ONLY, ContactsContract.Data.IS_PRIMARY, ContactsContract.Data.IS_SUPER_PRIMARY,
+            ) + columns + extraColumns
+            val dataCursor = context.contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                projection, "${ContactsContract.Data.RAW_CONTACT_ID}=?", arrayOf(raw.id.toString()), null,
+            ) ?: return@withContext false
+            val rows = mutableListOf<ContactMoveRow>()
+            dataCursor.use { cursor ->
                 while (cursor.moveToNext()) {
-                    val mime = cursor.getString(mimeCol) ?: continue
-                    val cv = android.content.ContentValues()
-                    cv.put(ContactsContract.Data.MIMETYPE, mime)
-                    for (i in 1..12) {
-                        val colName = "data$i"
-                        val idx = cursor.getColumnIndex(colName)
-                        if (idx >= 0) {
-                            cursor.getString(idx)?.let { cv.put(colName, it) }
+                    if (cursor.isNull(0) || cursor.isNull(1) || cursor.isNull(2)) return@withContext false
+                    val mime = cursor.getString(2)
+                    if (!canMoveContactData(1, raw.readOnly, raw.dataSet, listOf(mime), cursor.getInt(3) != 0, raw.userProfile)) return@withContext false
+                    val values = android.content.ContentValues().apply {
+                        put(ContactsContract.Data.MIMETYPE, mime)
+                        if (!cursor.isNull(4)) put(ContactsContract.Data.IS_PRIMARY, cursor.getInt(4))
+                        if (!cursor.isNull(5)) put(ContactsContract.Data.IS_SUPER_PRIMARY, cursor.getInt(5))
+                        extraColumns.forEachIndexed { index, column ->
+                            val position = 6 + columns.size + index
+                            if (!cursor.isNull(position)) put(column, cursor.getString(position))
                         }
                     }
-                    dataRows.add(cv)
+                    columns.forEachIndexed { index, column ->
+                        val position = index + 6
+                        when (cursor.getType(position)) {
+                            android.database.Cursor.FIELD_TYPE_NULL -> Unit
+                            android.database.Cursor.FIELD_TYPE_INTEGER -> values.put(column, cursor.getLong(position))
+                            android.database.Cursor.FIELD_TYPE_FLOAT -> values.put(column, cursor.getDouble(position))
+                            android.database.Cursor.FIELD_TYPE_STRING -> values.put(column, cursor.getString(position))
+                            android.database.Cursor.FIELD_TYPE_BLOB -> values.put(column, cursor.getBlob(position))
+                            else -> return@withContext false
+                        }
+                    }
+                    rows += ContactMoveRow(cursor.getLong(0), cursor.getLong(1), values)
                 }
             }
+            if (rows.isEmpty()) return@withContext false
 
-            val ops = ArrayList<ContentProviderOperation>()
-            ops += ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
-                .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, accountName)
-                .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, accountType)
-                .build()
-
-            for (cv in dataRows) {
-                val mime = cv.getAsString(ContactsContract.Data.MIMETYPE) ?: continue
-                val builder = ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, mime)
-                for (i in 1..12) {
-                    val colName = "data$i"
-                    cv.getAsString(colName)?.let { builder.withValue(colName, it) }
-                }
-                ops += builder.build()
-            }
-
-            for (oldRawId in rawContactIds) {
-                ops += ContentProviderOperation.newDelete(
-                    android.content.ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, oldRawId)
-                ).build()
-            }
-
-            val results = context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
-            results.isNotEmpty()
+            val ops = contactMoveBatch(contactId, raw, rows, accountName, accountType)
+            context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+            true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             false
         }

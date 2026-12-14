@@ -32,7 +32,21 @@ The account chip selects **All accounts** or individual account names/types, inc
 
 Long-press a contact or open its details to **Edit** in the installed Android contacts editor or **Delete** after explicit confirmation. Deleting an aggregate removes its linked raw contacts across accounts; read-only provider failures are reported. Duplicate-contact groups show each contact’s account memberships; nothing is automatically merged.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8303cf9a7558f0be6d02881bc1baa7a3d7e0f7ea7b0a735586a1a575469e785a -->
+
 Recent calls resolve current names/photos from the contact directory, rather than relying only on the call log’s cached photo.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:68ebc2d30fdadc5404fe80e0469558449e3b48c5bff16bd9ea8977b50d5cc624 -->
+
+A move to an existing writable contacts account is supported for a single writable contact with standard fields. Photos, labels, linked records, provider-specific fields, and read-only data prevent the move so the original remains in place. Use the account provider’s contacts app for those contacts.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: info The list screen also has a starred filter
 The list screen can show a star filter and a strip of favorites at the top. In Phone these are hidden because

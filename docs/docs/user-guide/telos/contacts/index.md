@@ -45,7 +45,21 @@ Use **More → Google / microG sign-in** to open Android’s account setup. Enab
 
 <!-- coderabbit-ai-generated-section:v1:deb589f7bf8b645fc255e1d0b544624937bbb445248027d720eedf142c8a4d49 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b7cb4f14974bb90eeb4b1d8aa64b98ff297d0b82b2483597585108da678e2f8 -->
+
 The contact ringtone picker supports Silent, Default, and individual ringtones. Merging duplicate contacts links their Android records and retains their fields and accounts.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:17a904f9b47f4f7352bd3e4cf930a71f6b3fee69bb53a7caeedd8d29e44721c3 -->
+
+Moving a contact to an existing writable contacts account is available for a single writable contact with standard fields. Contacts with photos, labels, linked records, provider-specific fields, or read-only data are left in place; use the account provider’s contacts app to move them.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
