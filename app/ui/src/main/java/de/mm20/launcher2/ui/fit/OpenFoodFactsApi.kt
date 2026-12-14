@@ -4,6 +4,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
@@ -155,26 +158,48 @@ object OpenFoodFactsApi {
         supplements: Boolean = false,
     ): List<FoodProduct> =
         withContext(Dispatchers.IO) {
-            runCatching {
-                val trimmed = query.trim()
-                if (trimmed.isEmpty()) return@withContext emptyList()
-                val language = languageTag(locale)
-                if (trimmed.length in setOf(8, 12, 13) && trimmed.all { it in '0'..'9' }) {
-                    return@withContext listOfNotNull(fetchBarcode(trimmed))
-                }
-                val localized = fetchSearch(trimmed, language, localizedHost = true, supplements = supplements)
-                val world = if (localized.isEmpty()) {
-                    fetchSearch(trimmed, language, localizedHost = false, supplements = supplements)
-                } else emptyList()
-                val off = localized.ifEmpty { world }.ifEmpty {
-                    val fallback = englishFallback(trimmed) ?: if (supplements) "vitamin" else null
-                    if (fallback != null) fetchSearch(fallback, "en", localizedHost = false, supplements = supplements)
+            val trimmed = query.trim()
+            if (trimmed.isEmpty()) return@withContext emptyList()
+            val language = languageTag(locale)
+            if (trimmed.length in setOf(8, 12, 13) && trimmed.all { it in '0'..'9' }) {
+                return@withContext runCatching { listOfNotNull(fetchBarcode(trimmed)) }.getOrDefault(emptyList())
+            }
+            searchCatalogs(
+                localized = { fetchSearch(trimmed, language, localizedHost = true, supplements = supplements) },
+                world = { fetchSearch(trimmed, language, localizedHost = false, supplements = supplements) },
+                fallback = {
+                    val term = englishFallback(trimmed) ?: if (supplements) "vitamin" else null
+                    if (term != null) fetchSearch(term, "en", localizedHost = false, supplements = supplements)
                     else emptyList()
-                }
-                val usda = if (!supplements) UsdaFoods.search(trimmed) else emptyList()
-                (off + usda).distinctBy { it.displayName().lowercase() }
-            }.getOrDefault(emptyList())
+                },
+                secondary = { if (!supplements) UsdaFoods.search(trimmed) else emptyList() },
+            )
         }
+
+    // INVARIANT: failure of one catalog must not hide results from the other.
+    internal suspend fun searchCatalogs(
+        localized: suspend () -> List<FoodProduct>,
+        world: suspend () -> List<FoodProduct>,
+        fallback: suspend () -> List<FoodProduct>,
+        secondary: suspend () -> List<FoodProduct>,
+    ): List<FoodProduct> {
+        suspend fun attempt(search: suspend () -> List<FoodProduct>): List<FoodProduct> {
+            currentCoroutineContext().ensureActive()
+            val results = try {
+                search()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+            currentCoroutineContext().ensureActive()
+            return results
+        }
+        val localResults = attempt(localized)
+        val worldResults = if (localResults.isEmpty()) attempt(world) else emptyList()
+        val off = localResults.ifEmpty { worldResults }.ifEmpty { attempt(fallback) }
+        return (off + attempt(secondary)).distinctBy { it.displayName().lowercase() }
+    }
 
     private fun fetchBarcode(code: String): FoodProduct? {
         val connection = URL(barcodeUrl(code)).openConnection() as HttpURLConnection

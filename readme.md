@@ -2114,7 +2114,19 @@ Akou can stop listening while waiting for microphone audio, and reports a listen
 
 <!-- coderabbit-ai-generated-section:v1:621d3b8ffe496b93c959e44c600aff7c0085c98e965450f716105520f0aa2dd0 -->
 
-Fit ignores invalid nutrient values returned by USDA search, shows the saved water goal, and keeps its widget’s water, food, goals and expenditure estimate updated. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5c70e2126b2f3d6c1749a2bafbd3abba91981fa92a6654b5f5948b7e15b97c16 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:23a0b68b199bd5212641cd756ede8193b882c2db79184c9b6879b6e5e7c852e6 -->
+
+Fit can search USDA for text queries when Open Food Facts is unavailable
+
+<!-- /coderabbit-ai-generated:v1 --> and ignores invalid nutrient values returned by USDA search,
+
+<!-- /coderabbit-ai-generated:v1 --> shows the saved water goal, and keeps its widget’s water, food, goals and expenditure estimate updated. <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:deb824deb1a648810a5c1694da7aa6eedccacbce8a7fd26f934a49b2b2db7ff0 -->
 

@@ -1,12 +1,74 @@
 package de.mm20.launcher2.ui.fit
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import java.util.Locale
 
 class OpenFoodFactsApiTest {
+    @Test
+    fun unavailableOpenFoodFactsDoesNotHideUsdaResults() = runBlocking {
+        val usda = FoodProduct(code = "usda:1", product_name = "Apple")
+        val results = OpenFoodFactsApi.searchCatalogs(
+            localized = { throw java.io.IOException("unavailable") },
+            world = { throw java.io.IOException("unavailable") },
+            fallback = { throw java.io.IOException("unavailable") },
+            secondary = { listOf(usda) },
+        )
+        assertEquals(listOf(usda), results)
+    }
+
+    @Test
+    fun worldFallbackSurvivesSecondaryFailure() = runBlocking {
+        val worldFood = FoodProduct(code = "123", product_name = "Bread")
+        val results = OpenFoodFactsApi.searchCatalogs(
+            localized = { throw java.io.IOException("unavailable") },
+            world = { listOf(worldFood) },
+            fallback = { fail("A successful world search should not use the fallback"); emptyList() },
+            secondary = { throw java.io.IOException("unavailable") },
+        )
+        assertEquals(listOf(worldFood), results)
+    }
+
+    @Test
+    fun cancellationStopsFurtherCatalogRequests() = runBlocking {
+        var secondaryCalled = false
+        try {
+            OpenFoodFactsApi.searchCatalogs(
+                localized = { throw CancellationException("cancelled") },
+                world = { emptyList() },
+                fallback = { emptyList() },
+                secondary = { secondaryCalled = true; emptyList() },
+            )
+            fail("Cancellation must propagate")
+        } catch (_: CancellationException) {
+            assertFalse(secondaryCalled)
+        }
+    }
+
+    @Test
+    fun cancellationAfterAProviderReturnsStopsFurtherRequests() = runBlocking {
+        var secondaryCalled = false
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            OpenFoodFactsApi.searchCatalogs(
+                localized = { currentCoroutineContext().cancel(); emptyList() },
+                world = { emptyList() },
+                fallback = { emptyList() },
+                secondary = { secondaryCalled = true; emptyList() },
+            )
+        }
+        job.join()
+        assertFalse(secondaryCalled)
+    }
+
     @Test
     fun usesDeviceLanguageHostInsteadOfAlwaysGreek() {
         assertEquals("el.openfoodfacts.org", OpenFoodFactsApi.hostFor("el"))

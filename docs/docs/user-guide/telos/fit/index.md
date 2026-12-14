@@ -76,7 +76,19 @@ A rolling **TDEE** estimate uses the last week of intake plus scale change (abou
 
 <!-- coderabbit-ai-generated-section:v1:ebfb557cec0af7fefc546149408546ab9d7d174b745c52850bebd89adb4b6246 -->
 
-USDA food searches skip invalid nutrient values and use another valid value when available. The water tracker shows the goal saved in Nutrition settings. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7cc10ee0d7434f3b964e80ed7150472477d32e4f487abc3e649755fe7c1c7f99 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:38c4647dca504249feb51d292e212b047eaceaf883d9b21b50e9ba8dc37a2af3 -->
+
+Text searches can show USDA results when Open Food Facts is unavailable, and vice versa. Barcode lookup uses Open Food Facts.
+
+<!-- /coderabbit-ai-generated:v1 --> USDA food searches skip invalid nutrient values and use another valid value when available.
+
+<!-- /coderabbit-ai-generated:v1 --> The water tracker shows the goal saved in Nutrition settings. <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:49a3166afc862307cdaed9007c92edff3cd8be4e4085dcf12fbc89c28bfd8571 -->
 
