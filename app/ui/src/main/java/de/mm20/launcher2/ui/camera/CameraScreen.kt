@@ -56,6 +56,7 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -79,6 +80,8 @@ fun CameraScreen() {
     var front by remember { mutableStateOf(false) }
     var mode by remember { mutableIntStateOf(NativeCamera.MODE_PHOTO) }
     var ready by remember { mutableStateOf(false) }
+    var resumed by remember(owner) { mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    val captures = remember(owner, front, mode) { CameraSessionToken() }
     var supported by remember { mutableStateOf(emptySet<Int>()) }
     var settings by remember { mutableStateOf(false) }
     var grid by remember { mutableStateOf(preferences.getBoolean("grid", false)) }
@@ -126,21 +129,52 @@ fun CameraScreen() {
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> audio = granted }
     fun error(value: String) { busy = false; recording = false; message = context.getString(I18nR.string.camera_native_failed, value) }
     fun saved() { busy = false; recording = false; Toast.makeText(context, I18nR.string.camera_native_saved, Toast.LENGTH_SHORT).show() }
+    fun canFinish(token: Any) =
+        captures.accepts(token) && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+
+    DisposableEffect(camera, captures) {
+        onDispose { captures.invalidate() }
+    }
     DisposableEffect(camera) {
         onDispose { webcam?.close(); webcam = null; camera.close() }
     }
+    val currentCaptures by rememberUpdatedState(captures)
     DisposableEffect(owner, camera) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) {
-            captureJob?.cancel(); countdown = 0; webcam?.close(); webcam = null; webcamUrl = null
-            camera.recording?.stop(); recording = false; busy = false
-        } }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    permission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                    resumed = true
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    resumed = false
+                    currentCaptures.invalidate()
+                    ready = false
+                    captureJob?.cancel()
+                    countdown = 0
+                    webcam?.close()
+                    webcam = null
+                    webcamUrl = null
+                    camera.unbind()
+                    recording = false
+                    busy = false
+                }
+                else -> Unit
+            }
+        }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(permission, front, mode, rebind) {
-        if (!permission) return@LaunchedEffect
+    LaunchedEffect(permission, front, mode, rebind, resumed) {
+        if (!permission || !resumed) return@LaunchedEffect
         ready = false; manual = false; zoom = 1f; exposure = 0f
-        camera.bind(preview, front, mode, onReady = { supported = it; ready = true }, onHistogram = { bins = it }, onError = ::error)
+        camera.bind(preview, front, mode, onReady = {
+            supported = it
+            if (mode != NativeCamera.MODE_PHOTO || !camera.rawAvailable) raw = false
+            if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && mode !in it) {
+                mode = NativeCamera.MODE_PHOTO
+            } else ready = true
+        }, onHistogram = { bins = it }, onError = ::error)
     }
     LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance) { if (ready) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance) }
     fun freshLocation(): android.location.Location? {
@@ -156,18 +190,24 @@ fun CameraScreen() {
         if (Build.VERSION.SDK_INT <= 28 && !hidden && !raw && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             requestPermission(); return
         }
+        val token = captures.snapshot()
         if (scanMode) {
             if (scanBusy) return
             val replacement = retakePage
             scanner.prepareCapture(replacement) { file ->
-                if (!scanMode || mode != NativeCamera.MODE_PHOTO || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                    scanner.failedCapture(file)
+                if (!scanMode || mode != NativeCamera.MODE_PHOTO || !canFinish(token)) {
+                    scanner.discardCapture(file)
                     return@prepareCapture
                 }
                 busy = true
                 camera.captureDocument(file, onDone = {
-                    scanner.acceptCapture(file, replacement); retakePage = null; busy = false; reviewScan = true
-                }, onError = { scanner.failedCapture(file); error(it) })
+                    if (canFinish(token)) {
+                        scanner.acceptCapture(file, replacement); retakePage = null; busy = false; reviewScan = true
+                    } else scanner.discardCapture(file)
+                }, onError = {
+                    if (canFinish(token)) { scanner.failedCapture(file); error(it) }
+                    else scanner.discardCapture(file)
+                })
             }
             return
         }
@@ -177,33 +217,41 @@ fun CameraScreen() {
                 microphone.launch(Manifest.permission.RECORD_AUDIO); return
             }
             busy = true
-            camera.startVideo(audio, flash, onStarted = { busy = false; recording = true }, onDone = { saved() }, onError = ::error)
+            camera.startVideo(
+                audio, flash,
+                onStarted = { if (canFinish(token)) { busy = false; recording = true } },
+                onDone = { if (canFinish(token)) saved() },
+                onError = { if (canFinish(token)) error(it) },
+            )
         } else {
             busy = true
             captureJob = scope.launch {
                 for (second in timer downTo 1) { countdown = second; delay(1000) }
                 countdown = 0
-                if (!owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { busy = false; return@launch }
+                if (!canFinish(token)) return@launch
                 val id = camera.cameraId
                 if (raw && id != null && camera.rawAvailable) {
                     val rotation = camera.camera?.cameraInfo?.getSensorRotationDegrees(preview.display?.rotation ?: 0) ?: 0
                     camera.unbind()
-                    try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation) }; saved() }
+                    try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation) }; if (canFinish(token)) saved() }
+                    catch (timedOut: TimeoutCancellationException) { if (canFinish(token)) error(timedOut.message.orEmpty()) }
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                    catch (failure: Exception) { error(failure.message.orEmpty()) }
-                    finally { rebind++ }
+                    catch (failure: Exception) { if (canFinish(token)) error(failure.message.orEmpty()) }
+                    finally { if (canFinish(token)) rebind++ }
                 } else camera.capture(format, keepExif, flash, hidden, freshLocation(), onDone = { uri ->
-                    if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
-                        if (!hidden && uri != null) lastPhoto = uri.toString()
-                        saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
+                    if (canFinish(token)) {
+                        if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
+                            if (!hidden && uri != null) lastPhoto = uri.toString()
+                            saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
+                        }
                     }
-                }, onError = ::error)
+                }, onError = { if (canFinish(token)) error(it) })
             }
         }
     }
     SideEffect {
-        val permitted = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !busy && !recording && ready && mode == NativeCamera.MODE_PHOTO && !raw && !panorama && !scanMode && !reviewScan
-        camera.onCode = if (permitted && detectedCode == null && !settings) ({ detectedCode = it }) else null
+        val permitted = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !busy && !recording && ready && mode == NativeCamera.MODE_PHOTO && !raw && !panorama && !scanMode && !reviewScan && !settings && detectedCode == null
+        camera.onCode = if (permitted) ({ detectedCode = it }) else null
         camera.onFace = if (faceTrigger && permitted) ({ capture() }) else null
         camera.onMotion = if (motionTrigger && permitted) ({ capture() }) else null
     }
@@ -338,7 +386,16 @@ fun CameraScreen() {
                             }
                         }
                         modes.forEach { (value, label) ->
-                            ModeChip(stringResource(label), mode == value && !scanMode) { message = null; scanMode = false; mode = value }
+                            ModeChip(stringResource(label), mode == value && !scanMode) {
+                                message = null
+                                scanMode = false
+                                if (value != NativeCamera.MODE_PHOTO) {
+                                    raw = false
+                                    panorama = false
+                                    slices.clear()
+                                }
+                                mode = value
+                            }
                         }
                         ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) { scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO }
                     }
@@ -400,13 +457,16 @@ fun CameraScreen() {
                 scope.launch {
                     try {
                         val url = withContext(Dispatchers.IO) { server.start() }
-                        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) webcamUrl = url
-                        else { server.close(); webcam = null }
+                        if (webcam === server && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) webcamUrl = url
+                        else server.close()
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         server.close(); throw cancelled
                     } catch (failure: Exception) {
-                        server.close(); webcam = null
-                        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) error(failure.message.orEmpty())
+                        server.close()
+                        if (webcam === server) {
+                            webcam = null
+                            if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) error(failure.message.orEmpty())
+                        }
                     } finally { webcamStarting = false }
                 }
             }, enabled = ready && !recording && !busy && !webcamStarting) { Text(stringResource(I18nR.string.camera_webcam_start)) }

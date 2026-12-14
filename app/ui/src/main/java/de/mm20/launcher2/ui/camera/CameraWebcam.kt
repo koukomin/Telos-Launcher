@@ -44,13 +44,19 @@ internal class CameraWebcam(private val context: Context, private val frame: () 
         workers.execute {
             while (!closed) {
                 val client = try { socket.accept() } catch (_: java.net.SocketTimeoutException) { continue } catch (_: Exception) { break }
-                if (!permits.tryAcquire()) { client.close(); continue }
-                clients += client
-                workers.execute {
-                    try { serve(client) } catch (_: Exception) {} finally {
-                        clients -= client
+                synchronized(this@CameraWebcam) {
+                    if (closed || !permits.tryAcquire()) {
                         runCatching { client.close() }
-                        permits.release()
+                    } else {
+                        clients += client
+                        // Register before close() takes its snapshot of the active clients.
+                        workers.execute {
+                            try { serve(client) } catch (_: Exception) {} finally {
+                                clients -= client
+                                runCatching { client.close() }
+                                permits.release()
+                            }
+                        }
                     }
                 }
             }
@@ -77,7 +83,7 @@ internal class CameraWebcam(private val context: Context, private val frame: () 
         while (!closed && !socket.isClosed) {
             val pending = CompletableFuture<Bitmap?>()
             val snapshot = Runnable {
-                if (!pending.isDone) {
+                if (!closed && !pending.isDone) {
                     val bitmap = runCatching { frame() }.getOrNull()
                     if (!pending.complete(bitmap)) bitmap?.recycle()
                 }

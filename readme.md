@@ -1835,4 +1835,12 @@ On ColorOS-family devices, Telos leaves launcher scheduling and process importan
 
 Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:667fb2259ca3933222e7de9bf8cc96c7271fc7eaa57d385fc0c1413be096a6e9 -->
+
+Camera releases its viewfinder and stops LAN sharing when you leave the foreground. Capture errors return control to the shutter.
+
 **Telos Camera** supports manual perspective crop and monochrome enhancement for multipage PDF scans. Its local code reader routes Wi-Fi setup, app sources and product barcodes to the corresponding Android or Telos screen. [Camera guide](docs/docs/user-guide/telos/camera/)
+
+<!-- /coderabbit-ai-generated:v1 -->
