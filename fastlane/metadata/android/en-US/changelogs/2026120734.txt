@@ -1,10 +1,8 @@
-- Downloads Back returns through visited tabs.
-- Media keeps its bar visible during gestures.
-- File selection respects list and grid padding.
-- Wallpaper dimming follows the scheduled theme.
-- Gesture recovery clears editable assignments.
-- The Reminders switch preserves other search filters.
-- App search now applies the selected transliteration.
-- Backups handle rotation and short reads.
+- Fixed Downloads Back, Media gestures and file selection.
+- Wallpaper follows scheduled themes.
+- Gesture recovery clears assignments.
+- Reminders preserves other filters; app search uses transliteration.
+- Fixed backup rotation and short reads.
 - Fixed Smart Freeze and Work Mode.
-- Battery Guard cancels wake windows. Watchdog scrolls in landscape.
+- Battery Guard cancels wake timers; Watchdog scrolls in landscape.
+- Graphics API saves verified changes; startup switches reject stale edits.

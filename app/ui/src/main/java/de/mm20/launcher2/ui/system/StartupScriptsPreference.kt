@@ -37,6 +37,7 @@ import de.mm20.launcher2.appmanagement.startup.StartupScripts
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -69,7 +70,13 @@ fun StartupScriptsPreference() {
                         title = stringResource(I18nR.string.startup_script_enable),
                         value = script.enabled,
                         onValueChanged = { enabled -> scope.launch {
-                            failed = runCatching { StartupScripts.save(context, script.copy(enabled = enabled)) }.isFailure
+                            failed = try {
+                                !StartupScripts.setEnabled(context, script, enabled)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                true
+                            }
                         } },
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

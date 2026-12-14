@@ -4,6 +4,7 @@ package de.mm20.launcher2.appmanagement.startup
 import android.content.Context
 import android.util.AtomicFile
 import de.mm20.launcher2.ktx.ShizukuProcesses
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,7 +42,6 @@ object StartupScripts {
 
     private fun read(context: Context): List<StartupScript> {
         val file = file(context)
-        if (!file.baseFile.exists()) return emptyList()
         return runCatching {
             file.openRead().use { input ->
                 val bytes = input.readBytesBounded(1024 * 1024)
@@ -63,6 +63,20 @@ object StartupScripts {
             write(context, next)
         }
     }
+
+    suspend fun setEnabled(context: Context, expected: StartupScript, enabled: Boolean): Boolean =
+        withContext(Dispatchers.IO) {
+            storage.withLock {
+                val current = read(context)
+                val next = updateStartupScriptEnabled(current, expected, enabled)
+                if (next == null) {
+                    mutableScripts.value = current
+                    return@withLock false
+                }
+                if (next != current) write(context, next)
+                true
+            }
+        }
 
     suspend fun remove(context: Context, id: String) = withContext(Dispatchers.IO) {
         storage.withLock { write(context, read(context).filterNot { it.id == id }) }
@@ -115,6 +129,8 @@ object StartupScripts {
                     }
                 }
                 mutableRuns.value = mutableRuns.value + (id to ScriptProcessRunner.collect(id, process))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 // Do not log script text, output or privileges to logcat.
                 mutableRuns.value = mutableRuns.value + (id to ScriptRun(id, -1, error.javaClass.simpleName))

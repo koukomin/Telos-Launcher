@@ -183,7 +183,15 @@ The Watchdog summary and event list scroll together on small windows. The active
 
 Choose **Vulkan**, **OpenGL**, or **System default**. **Apply and check** can retry the selected renderer. The property row shows what Android reports for `debug.hwui.renderer`: `skiavk` for Vulkan, `skiagl` for OpenGL, or System default when the override is empty. An unknown or unchanged value does not confirm the switch. Telos verifies the value before saving it and retries enabled boot restore after Shizuku reconnects.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99525c2d0d461235bb461a3f543b7c299de6dd65503ab76ae2e7ba01c35e6637 -->
+
+An in-progress Graphics API change finishes verification and saves the confirmed choice even if you leave the screen. Reopen Graphics API to see the result.
+
 On OnePlus/ColorOS, start Shizuku and grant Telos access before applying. Vulkan appears when Android advertises Vulkan hardware support or reports that Vulkan is its default HWUI renderer. After the property changes, restart the affected app; already-running processes keep the renderer they started with. If ColorOS refuses the write, try the **Copy ADB command** fallback or select **System default**. Firmware may still restrict system properties.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -213,7 +221,15 @@ Open **Telos System → Shizuku → Startup scripts**, tap **Add**, enter shell 
 **Run when Telos starts** separately if you want it at the next launcher process start. Every
 edit turns that switch off again. Do not enable scripts you do not trust.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48b1a0a5c15bdc6221cb74694f708c9f7620b1e984b68490bd599ec3b042a11b -->
+
+If a script changes while you are viewing it, an older startup switch will not apply. The list refreshes so you can review the current script before enabling it.
+
 Telos runs enabled scripts sequentially in the background once per process when the launcher
+
+<!-- /coderabbit-ai-generated:v1 -->
 opens. Returning Home or rotating does not repeat them; restarting the launcher process does.
 Shizuku scripts require the running authorized service; root scripts require root-manager approval.
 There is no automatic change of identity or retry of a failed script. Inspect the latest exit code

@@ -995,7 +995,15 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 
 <!-- coderabbit-ai-generated-section:v1:58926d81bcd7c10745dd422521c3b3e9a413c03242bdd976540d1916b7903891 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4dfdfb772bdf03b10a2a79f2c96e3b8dbc791dfc3fad1f3ca70899c333542ca4 -->
+
+Graphics API finishes an in-progress verification when you leave its screen. Startup script switches apply only to the version shown in the list.
+
 - **Graphics API:** Change Android's HWUI override in **Telos System → Dashboard → Graphics API**. Telos verifies the property before saving a renderer and can restore it after reboot once Shizuku or root is available. Restart affected apps after changing it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 - **Home screen widgets:** recent calls and direct call (dialpad)

@@ -28,6 +28,13 @@ class StartupScriptsTest {
         assertTrue(bytes.size <= 1024 * 1024)
         assertTrue(runCatching { encodeStartupScripts(scripts + scripts.first()) }.isFailure)
     }
+    @Test fun anOldSwitchCannotRecreateOrArmAnEditedEntry() {
+        val original = StartupScript("id", "Original", "printf original")
+        val edited = original.copy(body = "printf edited")
+        assertNull(updateStartupScriptEnabled(emptyList(), original, true))
+        assertNull(updateStartupScriptEnabled(listOf(edited), original, true))
+        assertEquals(listOf(edited.copy(enabled = true)), updateStartupScriptEnabled(listOf(edited), edited, true))
+    }
     @Test fun preservesExactScriptText() {
         val body = "printf '%s\\n' 'hello'\nexit 7"
         assertEquals(body, StartupScript("id", "Name", body).validated().body)

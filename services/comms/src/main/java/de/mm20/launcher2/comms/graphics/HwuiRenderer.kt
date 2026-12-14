@@ -46,9 +46,10 @@ object HwuiRenderer {
 
     suspend fun applyAndSave(context: Context, settings: CommsSettings, mode: String): Result = withContext(Dispatchers.IO) {
         changes.withLock {
-            val result = applyLocked(context, mode)
-            if (result == Result.Applied) settings.setHwuiRendererAndWait(mode)
-            result
+            applyVerifiedHwuiChange(
+                apply = { applyLocked(context, mode) },
+                save = { settings.setHwuiRendererAndWait(mode) },
+            )
         }
     }
 
