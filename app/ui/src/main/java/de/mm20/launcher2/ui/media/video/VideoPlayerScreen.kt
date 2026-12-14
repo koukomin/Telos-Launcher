@@ -399,9 +399,7 @@ private fun PlayerContent(
         traktScope.launch { runCatching { de.mm20.launcher2.comms.media.video.trakt.Trakt.scrobble(appContext, action, parsed, progress) } }
     }
 
-    // the item that was saved last: when the player moves on by itself, this one has been played to the end
-    var lastSavedId by remember { mutableStateOf<String?>(null) }
-    var lastSavedDuration by remember { mutableStateOf(0L) }
+    var knownResumeDuration by remember(player) { mutableStateOf<VideoResumeDuration?>(null) }
 
     var watchSampleAt by remember(player) { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
     var watchWasPlaying by remember(player) { mutableStateOf(false) }
@@ -416,10 +414,9 @@ private fun PlayerContent(
         watchWasPlaying = player.isPlaying
         val duration = player.duration
         if (duration > 0) {
-            val position = player.currentPosition.coerceIn(0L, duration)
+            val position = if (ended) duration else player.currentPosition.coerceIn(0L, duration)
             ResumeStore.save(context, Uri.parse(item.mediaId), position, duration)
-            lastSavedId = item.mediaId
-            lastSavedDuration = duration
+            knownResumeDuration = VideoResumeDuration(item.mediaId, duration)
             if (stremio && stremioIntent != null) {
                 de.mm20.launcher2.comms.media.video.PlayerBridge.send(context.applicationContext,
                     de.mm20.launcher2.comms.media.video.PlayerBridge.ACTION_STREMIO_PROGRESS) {
@@ -492,6 +489,23 @@ private fun PlayerContent(
                 }
             }
 
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int,
+            ) {
+                if (privateMode) return
+                outgoingVideoResume(
+                    oldPosition.mediaItem?.mediaId,
+                    newPosition.mediaItem?.mediaId,
+                    oldPosition.contentPositionMs,
+                    knownResumeDuration,
+                    finished = reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION,
+                )?.let { progress ->
+                    ResumeStore.save(context, Uri.parse(progress.mediaId), progress.positionMs, progress.durationMs)
+                }
+            }
+
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
                     // Trakt: the episode that ended is done, the next one starts
@@ -500,8 +514,6 @@ private fun PlayerContent(
                         if (prev != null) scrobble("stop", finished = true, forItem = prev)
                     } }
                     scrobble("start")
-                    // player.currentMediaItem is the next one now: the episode that ended counts as watched
-                    lastSavedId?.let { id -> if (id != mediaItem?.mediaId) ResumeStore.save(context, Uri.parse(id), lastSavedDuration, lastSavedDuration) }
                     saveProgress()
                 }
             }

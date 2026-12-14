@@ -1428,7 +1428,13 @@ A video library and player. It plays the videos on your phone, web streams, and 
 
 **Library**
 
-- Tabs Library, Movies, Series and Folders; continue watching (up to 10), resume between 2 and 95 percent watched, progress and watched marks
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a8a84ac653664a6fe7d161968e401904485140fb3bd1e07c05fe2511f605493 -->
+
+- Tabs Library, Movies, Series and Folders; continue watching (up to 10), resume between 2 and 95 percent watched, progress and watched marks. Skipping to another video saves the current position.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Titles recognized from file names (`Show.S01E02.mkv`, `Show 1x02`, `Movie Title 2019`)
 - Movie and series posters with descriptions from [Wikipedia](https://www.wikipedia.org), or from [TMDB](https://www.themoviedb.org) with your own free key (ratings too)
 
