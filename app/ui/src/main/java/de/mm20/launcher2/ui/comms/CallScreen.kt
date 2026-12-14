@@ -443,11 +443,21 @@ internal fun IncomingCallActions(rejectSms: String, answerStyle: String,
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = { remindOpen = true }) { Text(stringResource(I18nR.string.hc_remind_me)) }
-        if (rejectSms.isNotBlank()) TextButton(onClick = {
-            val number = TelosCallSession.ui.value.number
-            TelosCallSession.reject()
-            de.mm20.launcher2.comms.sms.QuickSms.send(context, number, rejectSms)
-        }) { Text(stringResource(I18nR.string.hc_reject_sms)) }
+        if (rejectSms.isNotBlank()) {
+            val settings: CommsSettings = koinInject()
+            TextButton(onClick = {
+                val number = TelosCallSession.ui.value.number
+                TelosCallSession.reject()
+                de.mm20.launcher2.base.containedScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    val result = de.mm20.launcher2.comms.sms.sendReplySms(context, settings, number, rejectSms, quickPlainFallback = true)
+                    if (result == de.mm20.launcher2.comms.sms.ReplySendResult.PREPARATION_FAILED || result == de.mm20.launcher2.comms.sms.ReplySendResult.SEND_FAILED) {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            android.widget.Toast.makeText(context, I18nR.string.hc_the_message_could_not_be_sent, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }) { Text(stringResource(I18nR.string.hc_reject_sms)) }
+        }
     }
     if (remindOpen) AlertDialog(onDismissRequest = { remindOpen = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remind_me_to_call_back))  } },

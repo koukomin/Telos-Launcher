@@ -68,7 +68,13 @@ When an established encrypted SMS session cannot encrypt a message, sending fail
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Scheduled encrypted messages are sent only if their session and SMS permission are available.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:91fea2170bd18cbcf5b20c7ebf207a6817f2859589221d7301e574901a710f6e -->
+
+Scheduled encrypted messages are sent only if their session and SMS permission are available. Notification, popup, and call-decline replies also use an established encrypted session when encryption is enabled. The popup keeps your reply if sending fails.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

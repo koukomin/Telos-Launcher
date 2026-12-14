@@ -152,7 +152,15 @@ message. There is one notification per sender; a new text from the same sender r
 it opens the Messages tab, not the single conversation. The notification permission is needed on Android 13 and
 later. When Telos is not the default app it posts none.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e59ec115c4661135e6d9317e350c8a020ee1d623015ca69567d9bfd0f3b57eb -->
+
 A message from a **hidden contact** is announced as "New message" without the sender and without the text.
+
+Notification and call-decline replies use the established encrypted SMS session when encryption is enabled. If sending fails, Telos reports the error and attempts to mark the reply as not sent in the conversation. Popup replies remain in the popup after a failure.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Privacy
 

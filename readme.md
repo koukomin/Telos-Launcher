@@ -1084,7 +1084,13 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 
 **Encrypted SMS (optional):** Telos-to-Telos ECDH (P-256) and AES-GCM over ordinary SMS. Enable it in Phone settings, then start a session in the conversation. Both sides must use Telos. It is not compatible with Signal or SMSecure. MMS stays unencrypted.
 
-A send that requires encryption fails if its session is unavailable. Edits made while an earlier message is sending stay in the composer.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:67b99139b97ca40497ff9ef4e4f78a784075732a5a57473b2739105da5bae478 -->
+
+A send that requires encryption fails if its session is unavailable. Notification, popup, and call-decline replies use the established encrypted session when enabled. Edits made while an earlier message is sending stay in the composer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

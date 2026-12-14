@@ -14,16 +14,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.comms.sms.SmsThreads
+import de.mm20.launcher2.comms.sms.ReplySendResult
+import de.mm20.launcher2.comms.sms.sendReplySms
+import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.theme.LauncherTheme
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 
 class SmsPopupActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,17 +48,29 @@ class SmsPopupActivity : BaseActivity() {
             ProvideCompositionLocals {
                 LauncherTheme {
                     var reply by remember { mutableStateOf("") }
+                    var sending by remember { mutableStateOf(false) }
+                    var failed by remember { mutableStateOf(false) }
+                    val scope = rememberCoroutineScope()
+                    val settings: CommsSettings = koinInject()
                     Surface(tonalElevation = 6.dp) {
                         Column(Modifier.padding(20.dp).fillMaxWidth()) {
                             Text(title, style = MaterialTheme.typography.titleLarge)
                             if (text.isNotBlank()) Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
-                            OutlinedTextField(reply, { reply = it }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+                            OutlinedTextField(reply, { reply = it }, enabled = !sending, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+                            if (failed) Text(androidx.compose.ui.res.stringResource(I18nR.string.hc_the_message_could_not_be_sent), color = MaterialTheme.colorScheme.error)
                             TextButton(
-                                enabled = reply.isNotBlank(),
+                                enabled = reply.isNotBlank() && !sending,
                                 onClick = {
                                     val body = reply
-                                    CoroutineScope(Dispatchers.IO).launch { SmsThreads.send(this@SmsPopupActivity, address, body) }
-                                    finish()
+                                    sending = true
+                                    failed = false
+                                    scope.launch {
+                                        val result = withContext(Dispatchers.IO) { sendReplySms(this@SmsPopupActivity, settings, address, body) }
+                                        if (result == ReplySendResult.SENT) finish() else {
+                                            failed = true
+                                            sending = false
+                                        }
+                                    }
                                 },
                             ) { Text(androidx.compose.ui.res.stringResource(I18nR.string.hc_send)) }
                         }

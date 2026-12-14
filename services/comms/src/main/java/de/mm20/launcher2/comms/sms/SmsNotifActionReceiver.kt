@@ -5,9 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.app.NotificationManager
 import de.mm20.launcher2.base.containedScope
+import de.mm20.launcher2.preferences.comms.CommsSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-class SmsNotifActionReceiver : BroadcastReceiver() {
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+
+class SmsNotifActionReceiver : BroadcastReceiver(), KoinComponent {
+    private val settings: CommsSettings by inject()
     override fun onReceive(context: Context, intent: Intent) {
         val address = intent.getStringExtra("address").orEmpty()
         when (intent.action) {
@@ -17,9 +22,16 @@ class SmsNotifActionReceiver : BroadcastReceiver() {
                 if (address.isNotBlank() && text.isNotBlank()) {
                     val pending = goAsync()
                     containedScope(Dispatchers.IO).launch {
-                        try { SmsThreads.send(context, address, text) } finally { pending.finish() }
+                        try {
+                            val result = sendReplySms(context, settings, address, text)
+                            if (result == ReplySendResult.SENT) {
+                                context.getSystemService(NotificationManager::class.java)?.cancel(address.hashCode())
+                            } else {
+                                recordUnsentReply(context, address, text, result)
+                                SmsNotifier.show(context, address, SmsText.get(context, "hc_messages", "Messages"), SmsText.get(context, "hc_the_message_could_not_be_sent", "The message could not be sent."))
+                            }
+                        } finally { pending.finish() }
                     }
-                    context.getSystemService(NotificationManager::class.java)?.cancel(address.hashCode())
                 }
             }
             READ -> {
