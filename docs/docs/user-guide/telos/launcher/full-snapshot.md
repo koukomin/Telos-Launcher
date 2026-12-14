@@ -6,7 +6,18 @@ Open **Settings → Advanced settings → Backup and restore** and select **Telo
 
 <!-- coderabbit-ai-generated-section:v1:fd9756912fe6867992701ca17df526bbdf282142961e58b2ba15b6ffa1a5d8d5 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db58f1169a1ab4ca92f6aa791b8e73896c0d443e73aa90211a2d5f881b31134e -->
+
 ## Recover from the first-launch setup
+
+In Backup and restore, open **Auto-Backup & Recovery Setup** to choose a folder or change
+protection. Reopening a password-protected setup keeps password protection selected. If you
+apply the setup again, enter and confirm the password before enabling it.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On first launch, **Auto-Backup & Recovery Setup** lets you choose a folder for recurring recovery copies or select **Restore** to pick an existing backup. Restore checks the file, prompts for its password if needed, and lets you review the components before applying them. Selecting a backup folder grants access for future writes; it never imports the folder's contents.
 

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,49 +53,32 @@ private fun AutoSnapshotCard() {
             .telosTechSurface(borderColor = if (isEnabled) TelosCyber.NeonGreen else TelosCyber.NeonCyan, shape = RoundedCornerShape(12.dp))
             .padding(16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(I18nR.string.preference_backup),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = if (isEnabled) {
-                        if (lastTime > 0) {
-                            val time = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastTime))
-                            "${stringResource(I18nR.string.hc_backup_saved)} · $time"
-                        } else {
-                            stringResource(I18nR.string.net_hub_state_on)
-                        }
-                    } else {
-                        stringResource(I18nR.string.preference_value_disabled)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isEnabled) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Switch(
-                checked = isEnabled,
-                    enabled = ready && !restoring,
-                onCheckedChange = { showSetupSheet = true }
-            )
-        }
-
-        Row(
+        Text(
+            stringResource(I18nR.string.preference_backup),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = when {
+                !isEnabled -> stringResource(I18nR.string.preference_value_disabled)
+                lastTime <= 0 -> stringResource(I18nR.string.net_hub_state_on)
+                else -> {
+                    val time = java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastTime))
+                    "${stringResource(I18nR.string.hc_backup_saved)} · $time"
+                }
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(
                 onClick = { showSetupSheet = true },
                 enabled = ready && !restoring,
-                modifier = Modifier.weight(1f)
             ) {
-                Text(stringResource(I18nR.string.dl_folder_choose))
+                Text(stringResource(I18nR.string.auto_backup_setup_title))
             }
             val scope = rememberCoroutineScope()
             var showPasswordDialog by remember { mutableStateOf(false) }
@@ -129,7 +111,6 @@ private fun AutoSnapshotCard() {
                         }
                     }
                 },
-                modifier = Modifier.weight(1f)
             ) {
                 Text(stringResource(I18nR.string.hc_restore_backup))
             }

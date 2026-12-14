@@ -114,6 +114,9 @@ class AutoSnapshotManager(
     val autoBackupEnabled: Boolean
         get() = prefs.getBoolean(KEY_ENABLED, false)
 
+    val isAutoBackupPasswordProtected: Boolean
+        get() = prefs.getBoolean(KEY_ENCRYPTED, false)
+
     val setupCompleted: Boolean
         get() = prefs.getBoolean(KEY_SETUP_DONE, false)
 

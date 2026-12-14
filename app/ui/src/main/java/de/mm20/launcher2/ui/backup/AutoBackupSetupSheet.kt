@@ -5,6 +5,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -35,7 +38,7 @@ fun AutoBackupSetupSheet(
     val context = LocalContext.current
     var selectedTreeUri by rememberSaveable { mutableStateOf<Uri?>(autoSnapshotManager.treeUri) }
     var restoreUri by rememberSaveable { mutableStateOf<Uri?>(null) }
-    var withPassword by rememberSaveable { mutableStateOf(false) }
+    var withPassword by rememberSaveable { mutableStateOf(autoSnapshotManager.isAutoBackupPasswordProtected) }
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -104,36 +107,22 @@ fun AutoBackupSetupSheet(
                 )
             }
 
-            // Step 2: Protection Mode
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = !withPassword,
-                        onClick = { withPassword = false }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(I18nR.string.snapshot_unencrypted),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = withPassword,
-                        onClick = { withPassword = true }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(I18nR.string.auto_backup_mode_password),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    false to I18nR.string.snapshot_unencrypted,
+                    true to I18nR.string.auto_backup_mode_password,
+                ).forEach { (protected, label) ->
+                    val selected = withPassword == protected
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(selected, role = Role.RadioButton) { withPassword = protected },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = selected, onClick = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
 
@@ -163,16 +152,15 @@ fun AutoBackupSetupSheet(
                 Text(msg, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 OutlinedButton(
                     onClick = {
                         autoSnapshotManager.configureAutoBackup(treeUri = null)
                         onDismiss()
                     },
-                    modifier = Modifier.weight(1f)
                 ) {
                     Text(stringResource(I18nR.string.auto_backup_disable))
                 }
@@ -191,7 +179,6 @@ fun AutoBackupSetupSheet(
                         if (configured) onDismiss()
                         else errorMessage = context.getString(I18nR.string.snapshot_failed)
                     },
-                    modifier = Modifier.weight(1f)
                 ) {
                     Text(stringResource(I18nR.string.auto_backup_enable))
                 }
