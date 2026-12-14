@@ -97,6 +97,8 @@ data object MusicRoute : NavKey
 /** A group of tracks shown on its own page (an album or an artist) */
 internal data class TrackGroup(val title: String, val subtitle: String, val tracks: List<MusicTrack>)
 
+private data class EditingMusicTags(val target: android.net.Uri, val tags: TagEditor.Tags)
+
 @Composable
 fun MusicScreen(
     /** Telos Media: open the full player (asked by its mini player) */
@@ -834,31 +836,32 @@ private fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack
     val current = np ?: return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var editing by remember { mutableStateOf<TagEditor.Tags?>(null) }
-    var pendingTags by remember { mutableStateOf<TagEditor.Tags?>(null) }
-    var pendingCover by remember { mutableStateOf<android.net.Uri?>(null) }
-    val writeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        val uri = current.uri
-        if (result.resultCode == Activity.RESULT_OK && uri != null) {
-            pendingTags?.let { viewModel.saveTags(context, uri, it) }
-            pendingCover?.let { viewModel.saveCover(context, uri, it) }
+    var editing by remember { mutableStateOf<EditingMusicTags?>(null) }
+    val writeSession = viewModel.tagWriteSession
+    fun performWrite(write: MusicTagWrite) {
+        val target = android.net.Uri.parse(write.target)
+        when (write) {
+            is MusicTagWrite.Tags -> viewModel.saveTags(context, target, write.tags)
+            is MusicTagWrite.Cover -> viewModel.saveCover(context, target, android.net.Uri.parse(write.image))
         }
-        pendingTags = null
-        pendingCover = null
     }
-    fun requestWrite(onGranted: () -> Unit) {
-        val uri = current.uri ?: return
+    val writeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        writeSession.finishPermission(result.resultCode == Activity.RESULT_OK)?.let(::performWrite)
+    }
+    fun requestWrite(write: MusicTagWrite) {
         if (Build.VERSION.SDK_INT >= 30) {
-            val request = MediaStore.createWriteRequest(context.contentResolver, listOf(uri))
-            writeLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
-        } else onGranted()
+            writeSession.beginPermission(write)
+            runCatching {
+                val request = MediaStore.createWriteRequest(context.contentResolver, listOf(android.net.Uri.parse(write.target)))
+                writeLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+            }.onFailure {
+                writeSession.finishPermission(false)
+                viewModel.reportTagWriteFailure(write, context)
+            }
+        } else performWrite(write)
     }
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { image ->
-        val uri = current.uri
-        if (image != null && uri != null) {
-            pendingCover = image
-            requestWrite { viewModel.saveCover(context, uri, image) }
-        }
+        writeSession.finishCoverPick(image?.toString())?.let(::requestWrite)
     }
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
     val sleepEndsAt by viewModel.sleepEndsAt.collectAsStateWithLifecycle()
@@ -897,20 +900,21 @@ private fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack
         )
     }
 
-    editing?.let { tags ->
-        TagEditDialog(
-            tags = tags,
-            onSave = { newTags ->
-                val uri = current.uri
-                editing = null
-                if (uri != null) {
-                    pendingTags = newTags
-                    requestWrite { viewModel.saveTags(context, uri, newTags) }
-                }
-            },
-            onPickCover = { coverPicker.launch("image/*") },
-            onDismiss = { editing = null },
-        )
+    editing?.let { edit ->
+        key(edit.target) {
+            TagEditDialog(
+                tags = edit.tags,
+                onSave = { newTags ->
+                    editing = null
+                    requestWrite(MusicTagWrite.Tags(edit.target.toString(), newTags))
+                },
+                onPickCover = {
+                    writeSession.beginCoverPick(edit.target.toString())
+                    coverPicker.launch("image/*")
+                },
+                onDismiss = { editing = null },
+            )
+        }
     }
 
     val upNext by viewModel.upNext.collectAsStateWithLifecycle()
@@ -1177,8 +1181,11 @@ private fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack
                     chip(stringResource(if (showLyrics) I18nR.string.au_music_show_cover else I18nR.string.au_music_show_lyrics), enabled = lyrics != null || showLyrics) { showLyrics = !showLyrics }
                     chip(stringResource(if (sleepEndsAt > 0) I18nR.string.au_music_sleep_active else I18nR.string.au_music_sleep)) { showSleep = true }
                     chip(stringResource(I18nR.string.hc_edit)) {
-                        val uri = current.uri
-                        if (uri != null) scope.launch { editing = viewModel.readTags(context, uri) ?: TagEditor.Tags(title = current.title, artist = current.artist) }
+                        val track = current
+                        val uri = track.uri
+                        if (uri != null) scope.launch {
+                            editing = EditingMusicTags(uri, viewModel.readTags(context, uri) ?: TagEditor.Tags(title = track.title, artist = track.artist))
+                        }
                     }
                 }
                 // YouTube Music style tabs at the bottom: tap or drag up for up next, lyrics and related

@@ -49,6 +49,8 @@ data class QueueItem(val index: Int, val mediaId: String, val title: String, val
 
 class MusicViewModel : ViewModel() {
 
+    internal val tagWriteSession = MusicTagWriteSession()
+
     private val _history = MutableStateFlow<Map<Long, MusicHistory.Entry>>(emptyMap())
     val history: StateFlow<Map<Long, MusicHistory.Entry>> = _history
     private var historyJob: Job? = null
@@ -79,6 +81,14 @@ class MusicViewModel : ViewModel() {
 
     fun consumeMessage() {
         _message.value = null
+    }
+
+    internal fun reportTagWriteFailure(write: MusicTagWrite, context: Context) {
+        val message = when (write) {
+            is MusicTagWrite.Tags -> I18nR.string.au_music_tags_failed
+            is MusicTagWrite.Cover -> I18nR.string.au_music_cover_failed
+        }
+        _message.value = context.getString(message)
     }
 
     suspend fun readTags(context: Context, uri: Uri): TagEditor.Tags? =

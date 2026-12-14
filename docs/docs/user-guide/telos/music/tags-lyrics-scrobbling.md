@@ -26,6 +26,14 @@ parts of Telos Music that write files or use the network. The library and the pl
 3. Tap **Save**. On Android 11 and later the system first asks for permission to change that file.
 4. Optionally use **Change cover...** and choose a picture. It is written to the file at once.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e34f47b4568d28ff195eecc93ace1abfde5e6a1e375f77497f4f053086102499 -->
+
+Tag and cover edits remain attached to the song you opened in the editor, even if playback advances while the picker or permission prompt is open.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ### Details and limits
 
 - The editor writes **to the audio file itself** through the TagLib library. Keep a backup of music you care about.
