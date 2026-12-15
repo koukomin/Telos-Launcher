@@ -1,0 +1,1 @@
+Disable external shell-command broadcasts while keeping Shizuku start and stop automation.

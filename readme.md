@@ -238,6 +238,14 @@ Launcher updates reconnect to the running built-in Shizuku server. The server re
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:0dd7d073db3e3b8338be391e4855cb46b331672e74eeeb2d516938a2c710bde1 -->
+
+Automation broadcasts can start or stop Shizuku. The `SHIZUKU_EXEC_SHELL` broadcast is disabled; existing shell-command automations must be removed.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:e76cbd8b3ba62cab7a7722075dc42137e78528b53ee682f144a24097b89141b0 -->
 
 Telos has removed the Local ADB Proxy. Shizuku keeps its existing root, wireless debugging and USB startup options. The built-in server and wireless pairing include compatibility fixes from Shizuku Next and Shizuku+.

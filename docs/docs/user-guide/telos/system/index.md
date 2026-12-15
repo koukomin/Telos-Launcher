@@ -120,6 +120,14 @@ silently enable this Android setting. See [startup requirements](/docs/developer
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:88fdb08bf7ac17168ca313bd697b67adc02f709114b1eb39e12cc3f6058e5e65 -->
+
+Automation apps may send `de.mm20.launcher2.action.SHIZUKU_START` and `de.mm20.launcher2.action.SHIZUKU_STOP`. The former `de.mm20.launcher2.action.SHIZUKU_EXEC_SHELL` broadcast no longer runs commands, including when sent explicitly.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:5e593c7c3de95c28bbe88bc6622a0ff9fa356109bff2ebc9901414dbb0fd887a -->
 
 <!-- coderabbit-ai-generated:v1 -->

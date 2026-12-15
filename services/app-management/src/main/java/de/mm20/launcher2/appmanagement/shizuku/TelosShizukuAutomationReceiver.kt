@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import de.mm20.launcher2.ktx.TelosShellEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -14,12 +13,13 @@ import kotlinx.coroutines.launch
  * Actions:
  * - `de.mm20.launcher2.action.SHIZUKU_START`
  * - `de.mm20.launcher2.action.SHIZUKU_STOP`
- * - `de.mm20.launcher2.action.SHIZUKU_EXEC_SHELL` (extras: `command`)
  */
 class TelosShizukuAutomationReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
+        // INVARIANT: Explicit broadcasts bypass intent filters, so only start and stop are accepted here.
+        if (action != ACTION_START && action != ACTION_STOP) return
         val app = context.applicationContext
         Log.i(TAG, "Automation broadcast received: $action")
 
@@ -29,12 +29,6 @@ class TelosShizukuAutomationReceiver : BroadcastReceiver() {
                 when (action) {
                     ACTION_START -> TelosShizukuHost.start(app, TelosShizukuHost.StartMethod.Auto)
                     ACTION_STOP -> TelosShizukuHost.stop(app)
-                    ACTION_EXEC_SHELL -> {
-                        val cmd = intent.getStringExtra("command") ?: ""
-                        if (cmd.length > 0) {
-                            TelosShellEngine.execResult(cmd, timeoutMs = 20_000L)
-                        }
-                    }
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Automation action failed: ${e.message}")
@@ -48,6 +42,5 @@ class TelosShizukuAutomationReceiver : BroadcastReceiver() {
         private const val TAG = "TelosShizukuAutomation"
         const val ACTION_START = "de.mm20.launcher2.action.SHIZUKU_START"
         const val ACTION_STOP = "de.mm20.launcher2.action.SHIZUKU_STOP"
-        const val ACTION_EXEC_SHELL = "de.mm20.launcher2.action.SHIZUKU_EXEC_SHELL"
     }
 }
