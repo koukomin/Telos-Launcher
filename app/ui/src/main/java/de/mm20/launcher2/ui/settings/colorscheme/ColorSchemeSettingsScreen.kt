@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -611,62 +612,14 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                     )
                 },
             ) {
-                ElevatedCard(
-                    modifier = Modifier
-                        .padding(end = 16.dp)
-                        .size(64.dp),
-                    elevation = CardDefaults.elevatedCardElevation(
-                        defaultElevation = 0.dp
+                ColorSchemePreviewCard(0.dp)
+                ColorSchemePreviewCard(1.dp)
+                ColorSchemePreviewCard(8.dp) {
+                    Icon(
+                        painterResource(BaseR.drawable.search_24px),
+                        null,
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(I18nR.string.au3_appearance_cs_text),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-                ElevatedCard(
-                    modifier = Modifier
-                        .padding(end = 16.dp)
-                        .size(64.dp),
-                    elevation = CardDefaults.elevatedCardElevation(
-                        defaultElevation = 1.dp
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(I18nR.string.au3_appearance_cs_text),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-                ElevatedCard(
-                    modifier = Modifier
-                        .padding(end = 16.dp)
-                        .size(64.dp),
-                    elevation = CardDefaults.elevatedCardElevation(
-                        defaultElevation = 8.dp
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painterResource(BaseR.drawable.search_24px),
-                            null,
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
                 }
             }
         }
@@ -915,44 +868,8 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                     )
                 },
             ) {
-                ElevatedCard(
-                    modifier = Modifier
-                        .padding(end = 16.dp)
-                        .size(64.dp),
-                    elevation = CardDefaults.elevatedCardElevation(
-                        defaultElevation = 0.dp
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(I18nR.string.au3_appearance_cs_text),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-                ElevatedCard(
-                    modifier = Modifier
-                        .padding(end = 16.dp)
-                        .size(64.dp),
-                    elevation = CardDefaults.elevatedCardElevation(
-                        defaultElevation = 1.dp
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(I18nR.string.au3_appearance_cs_text),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
+                ColorSchemePreviewCard(0.dp)
+                ColorSchemePreviewCard(1.dp)
 
                 IconButton(
                     onClick = { },
@@ -1282,3 +1199,30 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
     }
 }
 
+@Composable
+private fun ColorSchemePreviewCard(
+    elevation: Dp,
+    content: @Composable () -> Unit = {
+        Text(
+            stringResource(I18nR.string.au3_appearance_cs_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    },
+) {
+    ElevatedCard(
+        modifier = Modifier
+            .padding(end = 16.dp)
+            .size(64.dp),
+        elevation = CardDefaults.elevatedCardElevation(
+            defaultElevation = elevation
+        )
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
+        }
+    }
+}
