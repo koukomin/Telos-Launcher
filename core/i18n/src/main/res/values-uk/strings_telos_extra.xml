@@ -127,4 +127,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Прогноз по днях</string>
+    <string name="weather_dashboard_dew">Точка роси</string>
+    <string name="weather_dashboard_probability">Імовірність опадів</string>
+    <string name="weather_dashboard_radar">Метеорадар</string>
+    <string name="weather_dashboard_radar_open">Відкрити у Windy</string>
+    <string name="weather_dashboard_pollen">Пилок</string>
+    <string name="weather_dashboard_pollen_value">%1$s зерен/м³</string>
+    <string name="weather_dashboard_moon_light">Освітлено %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Схід Місяця</string>
+    <string name="weather_dashboard_moonset">Захід Місяця</string>
+    <string name="weather_dashboard_full_moon">Наступна повня</string>
+    <string name="weather_dashboard_new_moon">Наступний молодик</string>
+    <string name="weather_dashboard_wind_from">З напрямку %1$d°</string>
+    <string name="weather_dashboard_gusts">Пориви</string>
+    <string name="weather_sound_crickets">Цвіркуни</string>
+    <string name="weather_dashboard_no_advisories">Немає чинних попереджень</string>
+    <string name="weather_nearby_photos">Фотографії поблизу</string>
+    <string name="weather_storm_tracks">Траєкторії тропічних штормів</string>
+    <string name="weather_no_active_storms">Немає активних тропічних штормів</string>
+    <string name="weather_flat_icons">Пласкі піктограми погоди</string>
 </resources>

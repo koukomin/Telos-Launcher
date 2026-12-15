@@ -1,0 +1,2 @@
+System Your Android hub with search and feature cards. Dynamic Island can show timers, media, charging, flashlight, alarms, silent/vibrate, VPN, and optional notifications and calendar. Search calculator uses EvalEx. Weather: interactive radar, forecast alerts, public providers, photo backgrounds, Wikimedia photos, NOAA storm tracks, daily summaries, and widget radar controls.
+

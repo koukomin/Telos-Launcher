@@ -8,6 +8,8 @@ UI = ROOT / 'app/ui/src/main/java/de/mm20/launcher2/ui'
 DESTINATIONS = (
     'SystemDashboardRoute', 'SystemAppDetailsRoute', 'NetworkPackageFirewallRoute',
     'FreezeSettingsRoute', 'FreezeDashboardRoute', 'DeviceOwnerSetupRoute',
+    'AppearanceSettingsRoute', 'FlashlightRoute', 'TelosKeyboardRoute',
+    'DynamicIslandSettingsRoute',
 )
 for host in ('settings/SettingsActivity.kt', 'launcher/scaffold/components/TelosAppPageComponent.kt'):
     source = (UI / host).read_text()

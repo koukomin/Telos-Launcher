@@ -50,7 +50,7 @@ internal class OpenMeteoApi {
         }
     }
 
-    suspend fun forecast(lat: Double, lon: Double): OpenMeteoResponse {
+    suspend fun forecast(lat: Double, lon: Double, model: String?): OpenMeteoResponse {
         return httpClient.get {
             url {
                 path("v1", "forecast")
@@ -65,6 +65,7 @@ internal class OpenMeteoApi {
                 parameter("wind_speed_unit", "ms")
                 parameter("timezone", "UTC")
                 parameter("forecast_days", 14)
+                if (model != null) parameter("models", model)
             }
         }.body()
     }

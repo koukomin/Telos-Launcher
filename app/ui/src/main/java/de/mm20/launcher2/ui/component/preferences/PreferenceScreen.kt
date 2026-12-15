@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.component.preferences
+import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -203,7 +204,7 @@ private fun PreferenceScreenTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val backStack = LocalBackStack.current
-    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
+    val tabDispatcher = LocalVirtualTabBackDispatcher.current
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
     val activity = LocalActivity.current

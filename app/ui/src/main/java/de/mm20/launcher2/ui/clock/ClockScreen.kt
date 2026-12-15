@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.clock
 
+import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -91,8 +93,8 @@ fun ClockScreen() {
     val activity = context as? Activity
     val backStack = LocalBackStack.current
     var selectedTab by de.mm20.launcher2.ui.component.rememberPersistentUiState("clock.tab", 0)
-    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { selectedTab = it }
+    val tabDispatcher = LocalVirtualTabBackDispatcher.current
+    val tabHistory = rememberVirtualTabHistory(selectedTab) { selectedTab = it }
     var timerMinutes by rememberSaveable { mutableStateOf("5") }
     var countdown by rememberSaveable(stateSaver = countdownSaver) { mutableStateOf(ClockCountdown(300_000L)) }
     var stopwatch by rememberSaveable(stateSaver = stopwatchSaver) { mutableStateOf(ClockStopwatch()) }

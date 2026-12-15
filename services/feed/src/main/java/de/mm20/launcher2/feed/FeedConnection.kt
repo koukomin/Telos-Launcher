@@ -154,10 +154,12 @@ internal class FeedConnectionImpl(
                 sendConfig()
                 ready.value = true
                 retries = MaxRetries
-                Log.d(
-                    "FeedConnection",
-                    "Feed service connected with interface descriptor \"${service.interfaceDescriptor}\""
-                )
+                if (Log.isLoggable("FeedConnection", Log.DEBUG)) {
+                    Log.d(
+                        "FeedConnection",
+                        "Feed service connected with interface descriptor \"${service.interfaceDescriptor}\""
+                    )
+                }
             } else {
                 Log.e(
                     "FeedConnection",
@@ -229,7 +231,7 @@ internal class FeedConnectionImpl(
             }
 
             override fun overlayStatusChanged(status: Int) {
-                Log.d("FeedConnection", "overlayStatusChanged: $status")
+                if (Log.isLoggable("FeedConnection", Log.DEBUG)) Log.d("FeedConnection", "overlayStatusChanged: $status")
                 hasContent.value = try {
                     overlay?.hasOverlayContent() ?: false
                 } catch (e: RemoteException) {

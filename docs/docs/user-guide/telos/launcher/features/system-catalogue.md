@@ -366,12 +366,12 @@ groups.
 
 | Group | Android permission or special access | Why |
 | --- | --- | --- |
-| Calendar | Read calendar (write also declared) | Calendar search and the calendar widget |
+| Calendar | Read calendar (write also declared) | Calendar search, the calendar widget, Dynamic Island next-event pill |
 | Tasks | `org.tasks.permission.READ_TASKS` | Tasks integration |
 | Location | Coarse and fine location | Automatic weather location, places distance, WiFi trigger |
 | Contacts | Read contacts (write also declared) | Contact search |
 | External storage | All files access (`MANAGE_EXTERNAL_STORAGE`) | Local file search |
-| Notifications | Notification listener access | Notification badges and the media widget |
+| Notifications | Notification listener access | Notification badges, the media widget, Dynamic Island timers and notification pills |
 | App shortcuts | Be the default home app (shortcut host) | Search app shortcuts |
 | Manage profiles | Home role (Android 10+) | Pause and resume work profile |
 | Accessibility | Accessibility service access | Lock screen, power menu, recents and foreground detection |

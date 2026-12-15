@@ -19,7 +19,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -114,7 +114,7 @@ internal fun DesktopWorkspace(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(pinnedApps, key = { it.key }) { app ->
+            itemsIndexed(pinnedApps, key = { index, app -> "${app.key}#$index" }) { _, app ->
                 var showAppMenu by remember { mutableStateOf(false) }
 
                 val iconSizePx = 48.dp.toPixels().toInt()

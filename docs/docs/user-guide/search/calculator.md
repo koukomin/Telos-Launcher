@@ -2,7 +2,7 @@
 
 The search field can be used as a calculator. Just type any mathematical expression into the search bar and you'll get the result.
 
-Internally, the calculator is backed by an older version (the last version that is available under a FOSS license) of mXparser. Refer to the [mXparser documentation](https://mathparser.org/mxparser-tutorial/) for a full list of built-in capabilities.
+Internally, the calculator uses [EvalEx](https://ezylang.github.io/EvalEx/) (Apache-2.0). Common scientific input still works: `sqrt`, `sin(pi/2)`, `log(10,100)`, `5!`, `max`. Refer to the [EvalEx function list](https://ezylang.github.io/EvalEx/references/functions.html) for built-in operators.
 
 ## Conversion between DEC, OCT, HEX and BIN
 

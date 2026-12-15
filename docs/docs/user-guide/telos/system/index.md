@@ -4,7 +4,7 @@
 
 <!-- coderabbit-ai-generated-section:v1:3236540bb2f20de86e982df1da680adc6104f778ac26ffe93a7b18ce05871c65 -->
 
-Telos System is a virtual app: CPU, RAM, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. The dashboard shows a dash when the device does not expose CPU or memory readings. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
+Telos System is a virtual app: CPU, RAM, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. The home tab is a searchable **Your Android** hub (device card, RAM/storage, feature cards) that opens Tweaks, Security, Shizuku, Battery, Applications, Network, Flashlight, Keyboard and Dynamic Island. The dashboard shows a dash when the device does not expose CPU or memory readings. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -150,7 +150,7 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 
 | Tab | What it does |
 | --- | --- |
-| Dashboard | CPU, RAM, uptime, battery, Graphics API and Telos System text size. |
+| Dashboard | Your Android hub (search and feature cards), CPU, RAM, uptime, battery, Graphics API and Telos System text size. |
 | Tweaks | System settings available on this device. Shizuku or root is required to change them. |
 | Privacy Shield | Shizuku clients, privacy controls and clipboard. |
 | Shizuku | Built-in server, autostart, pairing and labs. |

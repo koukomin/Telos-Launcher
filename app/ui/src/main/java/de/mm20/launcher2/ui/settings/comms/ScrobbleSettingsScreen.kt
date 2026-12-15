@@ -101,7 +101,7 @@ fun ScrobbleSettingsScreen() {
 
     PreferenceScreen(title = stringResource(I18nR.string.hc_scrobbling)) {
         item {
-            PreferenceCategory {
+            RdPreferenceCategory {
                 Text(
                     stringResource(I18nR.string.au7_scrobble_note),
                     style = MaterialTheme.typography.bodyMedium,
@@ -116,7 +116,7 @@ fun ScrobbleSettingsScreen() {
             }
         }
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.au7_scrobble_what)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.au7_scrobble_what)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.au7_scrobble_music_title),
                     summary = stringResource(I18nR.string.au7_scrobble_music_summary),
@@ -138,7 +138,7 @@ fun ScrobbleSettingsScreen() {
             }
         }
         item {
-            PreferenceCategory(title = "Last.fm") {
+            RdPreferenceCategory(title = "Last.fm") {
                 SwitchPreference(
                     title = stringResource(I18nR.string.au7_scrobble_switch_on),
                     summary = stringResource(if (lastFmReady) I18nR.string.au_music_connected else I18nR.string.au_music_not_connected),
@@ -201,7 +201,7 @@ fun ScrobbleSettingsScreen() {
             }
         }
         item {
-            PreferenceCategory(title = "ListenBrainz") {
+            RdPreferenceCategory(title = "ListenBrainz") {
                 SwitchPreference(
                     title = stringResource(I18nR.string.au7_scrobble_switch_on),
                     summary = stringResource(if (listenBrainzReady) I18nR.string.au_music_connected else I18nR.string.au_music_not_connected),
@@ -241,7 +241,7 @@ fun ScrobbleSettingsScreen() {
             }
         }
         item {
-            PreferenceCategory(title = "Libre.fm") {
+            RdPreferenceCategory(title = "Libre.fm") {
                 SwitchPreference(
                     title = stringResource(I18nR.string.au7_scrobble_switch_on),
                     summary = stringResource(if (libreFmReady) I18nR.string.au_music_connected else I18nR.string.au_music_not_connected),
@@ -279,7 +279,7 @@ fun ScrobbleSettingsScreen() {
             }
         }
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.au7_scrobble_queue)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.au7_scrobble_queue)) {
                 Preference(
                     title = stringResource(I18nR.string.au7_scrobble_queue_clear),
                     summary = if (queueCount > 0) stringResource(I18nR.string.au7_scrobble_queue_count, queueCount)

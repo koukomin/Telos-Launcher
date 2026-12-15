@@ -26,14 +26,14 @@ class ObtainiumUpdateReceiver : BroadcastReceiver(), KoinComponent {
             ACTION_UPDATE_AVAILABLE -> {
                 val packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME)
                 if (packageName != null) {
-                    Log.d(TAG, "Update available for: $packageName")
+                    if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Update available for: $packageName")
                     repository.addUpdate(packageName)
                 }
             }
             Intent.ACTION_PACKAGE_REPLACED -> {
                 val packageName = intent.data?.schemeSpecificPart
                 if (packageName != null) {
-                    Log.d(TAG, "Package replaced: $packageName, clearing update state")
+                    if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Package replaced: $packageName, clearing update state")
                     repository.removeUpdate(packageName)
                 }
             }

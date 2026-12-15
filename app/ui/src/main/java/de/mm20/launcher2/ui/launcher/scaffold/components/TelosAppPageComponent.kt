@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.scaffold.components
 
+import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -189,6 +190,55 @@ internal object TelosPages {
             de.mm20.launcher2.ui.comms.radio.RadioDashboardScreen()
         }
         entry<de.mm20.launcher2.ui.files.FilesRoute> { de.mm20.launcher2.ui.files.FilesScreen() }
+        entry<de.mm20.launcher2.ui.tools.FlashlightRoute> { de.mm20.launcher2.ui.tools.FlashlightScreen() }
+        entry<de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute> {
+            de.mm20.launcher2.ui.keyboard.TelosKeyboardSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute> {
+            de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute> {
+            de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.appearance.ExportThemeSettingsRoute> {
+            de.mm20.launcher2.ui.settings.appearance.ExportThemeSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsRoute> {
+            de.mm20.launcher2.ui.settings.appearance.ImportThemeSettingsScreen(it.fromUri)
+        }
+        entry<de.mm20.launcher2.ui.settings.appearance.presets.PresetsSettingsRoute> {
+            de.mm20.launcher2.ui.settings.appearance.presets.PresetsSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.homescreen.wallpaper.WallpaperSettingsRoute> {
+            de.mm20.launcher2.ui.settings.homescreen.wallpaper.WallpaperSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.homescreen.wallpaper.WallpaperLibraryRoute> { key ->
+            de.mm20.launcher2.ui.settings.homescreen.wallpaper.WallpaperLibraryScreen(appendVideo = key.appendVideo)
+        }
+        entry<de.mm20.launcher2.ui.settings.colorscheme.ColorSchemesSettingsRoute> {
+            de.mm20.launcher2.ui.settings.colorscheme.ColorSchemesSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.colorscheme.ColorSchemeSettingsRoute> {
+            de.mm20.launcher2.ui.settings.colorscheme.ColorSchemeSettingsScreen(it.id)
+        }
+        entry<de.mm20.launcher2.ui.settings.typography.TypographiesSettingsRoute> {
+            de.mm20.launcher2.ui.settings.typography.TypographiesSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.typography.TypographySettingsRoute> {
+            de.mm20.launcher2.ui.settings.typography.TypographySettingsScreen(it.id)
+        }
+        entry<de.mm20.launcher2.ui.settings.shapes.ShapeSchemesSettingsRoute> {
+            de.mm20.launcher2.ui.settings.shapes.ShapeSchemesSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.shapes.ShapeSchemeSettingsRoute> {
+            de.mm20.launcher2.ui.settings.shapes.ShapeSchemeSettingsScreen(it.id)
+        }
+        entry<de.mm20.launcher2.ui.settings.transparencies.TransparencySchemesSettingsRoute> {
+            de.mm20.launcher2.ui.settings.transparencies.TransparencySchemesSettingsScreen()
+        }
+        entry<de.mm20.launcher2.ui.settings.transparencies.TransparencySchemeSettingsRoute> {
+            de.mm20.launcher2.ui.settings.transparencies.TransparencySchemeSettingsScreen(it.id)
+        }
     }
 }
 
@@ -255,7 +305,7 @@ internal class TelosAppPageComponent private constructor(
         }
 
         val tabDispatcher = remember { de.mm20.launcher2.ui.component.VirtualTabBackDispatcher() }
-        CompositionLocalProvider(LocalBackStack provides backStack, de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher provides tabDispatcher) {
+        CompositionLocalProvider(LocalBackStack provides backStack, LocalVirtualTabBackDispatcher provides tabDispatcher) {
             de.mm20.launcher2.ui.component.ProvidePerAppFontScale(
                 de.mm20.launcher2.ui.component.telosFontKeyFromPageKey(key),
             ) {

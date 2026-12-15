@@ -119,4 +119,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">দৈনিক পূর্বাভাস</string>
+    <string name="weather_dashboard_dew">শিশিরাঙ্ক</string>
+    <string name="weather_dashboard_probability">বৃষ্টিপাতের সম্ভাবনা</string>
+    <string name="weather_dashboard_radar">আবহাওয়া রাডার</string>
+    <string name="weather_dashboard_radar_open">Windy-তে খুলুন</string>
+    <string name="weather_dashboard_pollen">পরাগরেণু</string>
+    <string name="weather_dashboard_pollen_value">%1$s কণা/মি³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% আলোকিত</string>
+    <string name="weather_dashboard_moonrise">চন্দ্রোদয়</string>
+    <string name="weather_dashboard_moonset">চন্দ্রাস্ত</string>
+    <string name="weather_dashboard_full_moon">পরবর্তী পূর্ণিমা</string>
+    <string name="weather_dashboard_new_moon">পরবর্তী অমাবস্যা</string>
+    <string name="weather_dashboard_wind_from">%1$d° থেকে</string>
+    <string name="weather_dashboard_gusts">দমকা হাওয়া</string>
+    <string name="weather_sound_crickets">ঝিঁঝিঁ পোকা</string>
+    <string name="weather_dashboard_no_advisories">কোনো সক্রিয় আবহাওয়া সতর্কতা নেই</string>
+    <string name="weather_nearby_photos">কাছাকাছি এলাকার ছবি</string>
+    <string name="weather_storm_tracks">ক্রান্তীয় ঝড়ের গতিপথ</string>
+    <string name="weather_no_active_storms">সক্রিয় ক্রান্তীয় ঝড় নেই</string>
+    <string name="weather_flat_icons">সমতল আবহাওয়া আইকন</string>
 </resources>

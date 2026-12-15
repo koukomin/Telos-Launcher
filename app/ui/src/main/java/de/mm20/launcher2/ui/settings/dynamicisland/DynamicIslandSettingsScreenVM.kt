@@ -20,6 +20,33 @@ class DynamicIslandSettingsScreenVM(
 
     val showCalls = settings.showCalls
     fun setShowCalls(showCalls: Boolean) = settings.setShowCalls(showCalls)
+    val showTimer = settings.showTimer
+    fun setShowTimer(value: Boolean) = settings.setShowTimer(value)
+    val showMedia = settings.showMedia
+    fun setShowMedia(value: Boolean) = settings.setShowMedia(value)
+    val showCharging = settings.showCharging
+    fun setShowCharging(value: Boolean) = settings.setShowCharging(value)
+    val showFlashlight = settings.showFlashlight
+    fun setShowFlashlight(value: Boolean) = settings.setShowFlashlight(value)
+    val showAlarm = settings.showAlarm
+    fun setShowAlarm(value: Boolean) = settings.setShowAlarm(value)
+    val showSound = settings.showSound
+    fun setShowSound(value: Boolean) = settings.setShowSound(value)
+    val showNotifications = settings.showNotifications
+    fun setShowNotifications(value: Boolean) = settings.setShowNotifications(value)
+    val showCalendar = settings.showCalendar
+    fun setShowCalendar(value: Boolean) = settings.setShowCalendar(value)
+    val showNetwork = settings.showNetwork
+    fun setShowNetwork(value: Boolean) = settings.setShowNetwork(value)
+
+    val hasNotificationPermission = permissionsManager.hasPermission(PermissionGroup.Notifications)
+    fun requestNotificationPermission(context: AppCompatActivity) {
+        permissionsManager.requestPermission(context, PermissionGroup.Notifications)
+    }
+    val hasCalendarPermission = permissionsManager.hasPermission(PermissionGroup.Calendar)
+    fun requestCalendarPermission(context: AppCompatActivity) {
+        permissionsManager.requestPermission(context, PermissionGroup.Calendar)
+    }
 
     val hasOverlayPermission = permissionsManager.hasPermission(PermissionGroup.OverlayWindow)
     fun requestOverlayPermission(context: AppCompatActivity) {

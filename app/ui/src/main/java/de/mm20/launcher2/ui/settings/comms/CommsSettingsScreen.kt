@@ -216,7 +216,7 @@ fun CommsSettingsScreen() {
 
     PreferenceScreen(title = { Text(stringResource(I18nR.string.hc_settings)) }) {
         item {
-            PreferenceCategory {
+            RdPreferenceCategory {
                 VirtualAppLockPreference(appId = "comms")
             }
         }
@@ -226,7 +226,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_incoming_call)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_incoming_call)) {
                 Preference(title = stringResource(I18nR.string.caller_privacy_title), onClick = { backStack.add(CallerPrivacyRoute) })
                 ListPreference(
                     title = stringResource(I18nR.string.hc_answer_style),
@@ -281,7 +281,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_sounds_vibrations)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_sounds_vibrations)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.hc_dialpad_sounds),
                     summary = stringResource(I18nR.string.hc_play_sound_tones_when_using_the_dialpad),
@@ -322,7 +322,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_calling)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_calling)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.hc_tap_to_call),
                     summary = stringResource(I18nR.string.hc_tapping_a_recent_or_contact_places_a_cal),
@@ -429,7 +429,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_privacy)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_privacy)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.hc_lock_phone_app),
                     summary = stringResource(I18nR.string.hc_require_biometrics_or_device_pin_when_op),
@@ -483,7 +483,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_gestures)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_gestures)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.hc_raise_to_answer),
                     summary = stringResource(I18nR.string.hc_answer_incoming_calls_by_lifting_the_pho),
@@ -530,7 +530,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_cellular_network)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_cellular_network)) {
                 ListPreference(
                     title = stringResource(I18nR.string.hc_preferred_mode),
                     items = listOf(
@@ -571,7 +571,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_tools)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_tools)) {
                 Preference(
                     title = stringResource(I18nR.string.hc_fake_call),
                     summary = stringResource(I18nR.string.hc_schedule_a_simulated_incoming_call),
@@ -600,7 +600,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.comms_messages_settings)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.comms_messages_settings)) {
                 val signature by viewModel.smsSignature.collectAsStateWithLifecycle()
                 val unreadTop by viewModel.unreadOnTop.collectAsStateWithLifecycle()
                 val autoDays by viewModel.smsAutoDeleteDays.collectAsStateWithLifecycle()
@@ -707,7 +707,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_call_recording)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_call_recording)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.hc_auto_record_calls),
                     summary = stringResource(I18nR.string.hc_start_recording_when_a_call_becomes_acti),
@@ -774,7 +774,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_encrypted_backup)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_encrypted_backup)) {
                 Preference(
                     title = stringResource(I18nR.string.hc_export_backup),
                     summary = stringResource(I18nR.string.hc_aes_256_gcm_file_of_notes_block_list_and),
@@ -789,7 +789,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_privacy_spam)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_privacy_spam)) {
                 SwitchPreference(
                     title = stringResource(I18nR.string.hc_offline_spam_list),
                     summary = stringResource(I18nR.string.hc_block_numbers_you_have_added_to_the_telo),
@@ -899,7 +899,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.caller_privacy_title)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.caller_privacy_title)) {
                 if (de.mm20.launcher2.comms.telephony.TelosDialer.canRequestCallScreening(context)) {
                     var screeningHeld by remember { mutableStateOf(false) }
                     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
@@ -924,7 +924,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_default_phone_app)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_default_phone_app)) {
                 val context = LocalContext.current
                 var isDefault by remember {
                     mutableStateOf(de.mm20.launcher2.comms.telephony.TelosDialer.isDefaultDialer(context))
@@ -947,7 +947,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_call_options)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_call_options)) {
                 Preference(
                     title = stringResource(I18nR.string.hc_blocked_numbers),
                     summary = stringResource(I18nR.string.hc_manage_numbers_that_are_blocked_from_cal),
@@ -974,7 +974,7 @@ fun CommsSettingsScreen() {
         }
 
         item {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_speed_dial_setup_long_press_1_9)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_speed_dial_setup_long_press_1_9)) {
                 for (digit in 1..9) {
                     val number = speedDials[digit]
                     Preference(

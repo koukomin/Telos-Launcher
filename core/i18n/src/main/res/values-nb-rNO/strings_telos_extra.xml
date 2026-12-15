@@ -119,4 +119,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Dagsvarsel</string>
+    <string name="weather_dashboard_dew">Duggpunkt</string>
+    <string name="weather_dashboard_probability">Sannsynlighet for nedbør</string>
+    <string name="weather_dashboard_radar">Værradar</string>
+    <string name="weather_dashboard_radar_open">Åpne i Windy</string>
+    <string name="weather_dashboard_pollen">Pollen</string>
+    <string name="weather_dashboard_pollen_value">%1$s korn/m³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% belyst</string>
+    <string name="weather_dashboard_moonrise">Måneoppgang</string>
+    <string name="weather_dashboard_moonset">Månenedgang</string>
+    <string name="weather_dashboard_full_moon">Neste fullmåne</string>
+    <string name="weather_dashboard_new_moon">Neste nymåne</string>
+    <string name="weather_dashboard_wind_from">Fra %1$d°</string>
+    <string name="weather_dashboard_gusts">Vindkast</string>
+    <string name="weather_sound_crickets">Sirisser</string>
+    <string name="weather_dashboard_no_advisories">Ingen aktive varsler</string>
+    <string name="weather_nearby_photos">Bilder fra nærområdet</string>
+    <string name="weather_storm_tracks">Baner for tropiske stormer</string>
+    <string name="weather_no_active_storms">Ingen aktive tropiske stormer</string>
+    <string name="weather_flat_icons">Flate værikoner</string>
 </resources>

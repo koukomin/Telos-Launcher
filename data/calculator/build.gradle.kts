@@ -48,7 +48,7 @@ dependencies {
 
     implementation(libs.bundles.androidx.lifecycle)
 
-    implementation(libs.mathparser)
+    implementation(libs.evalex)
 
     implementation(libs.koin.android)
 

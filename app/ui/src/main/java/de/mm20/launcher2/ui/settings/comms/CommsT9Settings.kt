@@ -51,7 +51,7 @@ import kotlinx.serialization.Serializable
 
 @Composable
 internal fun T9AlphabetSettings(t9Alphabet: String, onT9AlphabetChange: (String) -> Unit) {
-            PreferenceCategory(title = stringResource(I18nR.string.hc_t9_search_settings)) {
+            RdPreferenceCategory(title = stringResource(I18nR.string.hc_t9_search_settings)) {
                 ListPreference(
                     title = stringResource(I18nR.string.hc_t9_language_alphabet),
                     items = listOf(

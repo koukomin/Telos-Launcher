@@ -127,4 +127,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Denní předpověď</string>
+    <string name="weather_dashboard_dew">Rosný bod</string>
+    <string name="weather_dashboard_probability">Pravděpodobnost srážek</string>
+    <string name="weather_dashboard_radar">Meteorologický radar</string>
+    <string name="weather_dashboard_radar_open">Otevřít ve Windy</string>
+    <string name="weather_dashboard_pollen">Pyl</string>
+    <string name="weather_dashboard_pollen_value">%1$s zrn/m³</string>
+    <string name="weather_dashboard_moon_light">Osvětleno %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Východ Měsíce</string>
+    <string name="weather_dashboard_moonset">Západ Měsíce</string>
+    <string name="weather_dashboard_full_moon">Příští úplněk</string>
+    <string name="weather_dashboard_new_moon">Příští novoluní</string>
+    <string name="weather_dashboard_wind_from">Ze směru %1$d°</string>
+    <string name="weather_dashboard_gusts">Nárazy</string>
+    <string name="weather_sound_crickets">Cvrčci</string>
+    <string name="weather_dashboard_no_advisories">Žádná platná upozornění</string>
+    <string name="weather_nearby_photos">Fotky z okolí</string>
+    <string name="weather_storm_tracks">Dráhy tropických bouří</string>
+    <string name="weather_no_active_storms">Žádné aktivní tropické bouře</string>
+    <string name="weather_flat_icons">Ploché ikony počasí</string>
 </resources>

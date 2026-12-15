@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.photos
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -209,7 +210,7 @@ fun PhotosScreen(
     LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("photos.tab", 0)
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var kind by de.mm20.launcher2.ui.component.rememberPersistentUiState(
         "photos.kind",
         MediaKind.All,

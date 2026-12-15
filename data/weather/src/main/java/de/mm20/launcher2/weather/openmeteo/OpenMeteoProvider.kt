@@ -17,6 +17,7 @@ import de.mm20.launcher2.weather.GeocoderWeatherProvider
  */
 internal class OpenMeteoProvider(
     private val context: Context,
+    private val model: OpenMeteoModel? = null,
 ) : GeocoderWeatherProvider(context) {
     private val api = OpenMeteoApi()
 
@@ -41,7 +42,7 @@ internal class OpenMeteoProvider(
         locationName: String,
     ): List<Forecast>? {
         val result = runCatching {
-            api.forecast(lat, lon)
+            api.forecast(lat, lon, model?.apiId)
         }.getOrElse {
             CrashReporter.logException(Exception(it))
             return null
@@ -71,7 +72,7 @@ internal class OpenMeteoProvider(
                     uvIndex = hourly.uvIndex.getOrNull(i),
                     night = hourly.isDay.getOrNull(i) == 0,
                     location = locationName,
-                    provider = "Open-Meteo",
+                    provider = model?.label ?: "Open-Meteo",
                     providerUrl = "https://open-meteo.com/",
                     updateTime = updateTime,
                 )
@@ -118,4 +119,14 @@ internal class OpenMeteoProvider(
     companion object {
         internal const val Id = "openmeteo"
     }
+}
+
+internal enum class OpenMeteoModel(val id: String, val apiId: String, val label: String) {
+    Ecmwf("openmeteo_ecmwf", "ecmwf_ifs", "Open-Meteo · ECMWF IFS"),
+    MetOffice("openmeteo_ukmo", "ukmo_seamless", "Open-Meteo · UK Met Office"),
+    MeteoFrance("openmeteo_meteofrance", "meteofrance_seamless", "Open-Meteo · Météo-France"),
+    Gfs("openmeteo_gfs", "gfs_seamless", "Open-Meteo · NOAA GFS"),
+    Icon("openmeteo_icon", "icon_seamless", "Open-Meteo · DWD ICON"),
+    Jma("openmeteo_jma", "jma_seamless", "Open-Meteo · JMA"),
+    Gem("openmeteo_gem", "gem_seamless", "Open-Meteo · ECCC GEM"),
 }
