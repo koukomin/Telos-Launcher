@@ -349,10 +349,22 @@ recognizable across apps. Keep content, editing, camera and playback layouts sui
 to their tasks. Preserve existing features, user settings, Back priority, app locks
 and drafts; adapt to measured space without shrinking text or touch targets.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ec1c084c3dfa1ed7ad028b97f94273438b18089874e1139777ed70118ada2180 -->
+
+Keep the shared HUD Help list and its labeled actions discoverable. For recoverable
+search-empty and error states, offer the appropriate clear, retry or permission action
+without resetting unrelated state. Retain progress and existing alternatives.
+
 Validate affected screens and states in light, dark and custom themes, with varied
-wallpaper, larger text and compact, short landscape and expanded windows. Record
-device evidence and remaining gaps; a prototype, compilation or policy test does
-not establish visual or functional completion.
+wallpaper, larger text and compact, short landscape and expanded windows. Use the
+[frame measurement protocol](docs/dev-notes/runtime-performance.md#virtual-app-frame-measurements)
+for glass and animation comparisons on physical hardware. Record device evidence and
+remaining gaps; a prototype, compilation or policy test does not establish visual,
+functional or battery completion.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

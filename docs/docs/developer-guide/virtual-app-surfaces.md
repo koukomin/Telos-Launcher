@@ -63,21 +63,43 @@ their standalone and embedded hosts. External app and web content keep their own
   and icons at 3:1 against their actual composited backgrounds, including selected,
   disabled, overlay and custom-theme states. Use a readable foreground when a neon
   accent lacks contrast. Keep status and selection understandable without color alone.
-- **Common controls:** Reuse `TelosCyberAppBarTitle`, `TelosCommandHud`,
-  `TelosTechPill`, shared navigation, preference and search components where their
-  semantics fit. Keep the existing command HUD behavior: search expands from its
-  icon, actions have accessible labels and tooltips, and overflowing actions remain
-  reachable by scrolling. Expose selected state and show relevant loading, empty,
-  error, permission and disabled states with an appropriate next action.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:141a4353b5647ae113317ee3b5f851dfd1c92f58ced284756951302e41468ac8 -->
+
+- **Common controls and discovery:** Reuse `TelosCyberAppBarTitle`,
+  `TelosCommandHud`, `TelosTechPill`, shared navigation, preference and search
+  components where their semantics fit. Keep search expandable from its icon, with
+  accessible labels and tooltips for actions and scrolling when needed. Keep the
+  HUD's visible Help control: its labeled list invokes the same actions, indicates
+  selection and remains usable with large text and TalkBack.
+- **Recovery:** Distinguish loading, empty, search-empty, error, permission and
+  disabled states. When the caller can reset a nonblank query, supply `onClear` to
+  `SearchEmptyState` without resetting unrelated filters. Offer a relevant retry or
+  permission action when available; retain existing alternatives and disable repeated
+  retry while an operation is running. Keep errors and progress understandable in text.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Adapt to the task:** Base one or two panes on available width and height after
   insets and at the active font scale using `AdaptiveLayoutPolicy`. Let text wrap,
   use 48dp minimum touch targets and scroll when needed. Keep critical actions
   reachable, and apply system-bar, cutout and keyboard insets once. Preserve the
   specialized interaction of the keypad, file workspace, editor, camera and player.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:24e22cfa20329cdeecaffcf6941ee6f75b56af334d04efa38217e7cbe40c34cf -->
+
 - **Preserve behavior and state:** Keep existing navigation, tab Back history,
   app and tab locks, search, actions, selection, scroll position and unsaved drafts
   through layout changes. Use existing state holders and `rememberVirtualTabHistory`
   where applicable. Respect reduced motion and the selected border effect.
+- **Measure glass and motion:** Compare the same app interaction with relevant
+  wallpaper and animation settings on physical hardware, after warm-up and repeated
+  runs. Follow the [frame measurement protocol](../../dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+  Report timing and battery observations separately; compilation, emulators and
+  frame duration alone do not establish physical-device smoothness or power use.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Verify:** Test the changed entry points and states on Android in compact,
   short landscape and expanded windows with large text, light/dark/custom themes,
   wallpaper and keyboard conditions. Exercise screen reader labels, selection,
