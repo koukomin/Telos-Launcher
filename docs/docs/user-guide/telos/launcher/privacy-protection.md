@@ -213,7 +213,19 @@ Failed photo writes are not treated as saved and Telos attempts to remove incomp
 
 <!-- coderabbit-ai-generated-section:v1:6dc76295652202660a005d737d5983404a43ff84ddd03441283e81099edfb2e0 -->
 
-Before deleting all photos, Telos checks that the displayed list is still current; if it has changed, refresh and confirm again. Subfolders are excluded, but unrelated files in the selected folder can still appear and be deleted. Use a dedicated folder for intruder photos.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f79e22804797b2e7145d345adb488aa1526fe7f00f5ec437770739b36dcffe2f -->
+
+New captures in a chosen folder go into a dedicated Telos subfolder. Telos records their identity and content privately and only automatically removes matching recorded captures after the chosen retention period. Older unverified files remain where they are and are not automatically deleted: review older private photos in Captured photos, or older files in the selected folder with your file manager. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:055f9ab64e28e28a5368f3e3360c26f19a4240997785167dd99223f5c2b18010 -->
+
+If ownership records are lost, affected files remain for manual review. The folder provider must support listing and creating documents with their requested names and types; if it cannot be verified, Telos leaves the previous location unchanged or skips the capture.
+
+<!-- /coderabbit-ai-generated:v1 --> A .nomedia file already in the parent folder may still hide the subfolder from the system gallery. Before deleting all photos, Telos checks that the displayed list is still current; if it has changed, refresh and confirm again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

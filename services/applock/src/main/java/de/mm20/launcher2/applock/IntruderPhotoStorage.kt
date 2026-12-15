@@ -16,11 +16,13 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
 data class IntruderPhoto(
     val uri: Uri,
     val displayName: String,
     val lastModified: Long,
+    val managed: Boolean = false,
 )
 
 /**
@@ -35,34 +37,84 @@ internal class IntruderPhotoStorage(
     private val appLockSettings: AppLockSettings,
 ) {
     private val folderChangeMutex = Mutex()
+    private val ownership = IntruderPhotoOwnership(File(context.noBackupFilesDir, "intruder_photo_ownership"))
     suspend fun write(bytes: ByteArray): Uri? = withContext(Dispatchers.IO) {
-        val treeUri = customTreeUri()
-        val name = "${SimpleDateFormat(FILE_NAME_PATTERN, Locale.US).format(Date())}.jpg"
-        if (treeUri != null) writeToTree(treeUri, name, bytes) else writeToInternal(name, bytes)
+        if (bytes.isEmpty()) return@withContext null
+        folderChangeMutex.withLock {
+            val treeUri = customTreeUri()
+            val name = "telos-intruder-${SimpleDateFormat(FILE_NAME_PATTERN, Locale.US).format(Date())}-${UUID.randomUUID()}.jpg"
+            val managed = treeUri?.let { ensureManagedFolder(it) }
+            if (managed != null) applyVisibilityLocked(managed, appLockSettings.intruderPhotoVisibleInGallery.first())
+            val folder = managed?.toString() ?: internalDir().absolutePath
+            val uri = if (treeUri == null) writeToInternal(name, bytes) else writeToTree(Uri.parse(folder), name, bytes)
+            if (uri == null) null else try {
+                ownership.recordCapture(IntruderPhotoOwnership.Capture(treeUri?.toString() ?: PRIVATE_ROOT, folder, uri.toString(), System.currentTimeMillis(), bytes.size.toLong(), intruderPhotoDigest(bytes)))
+                uri
+            } catch (e: Exception) {
+                // An unregistered photo is left in place for manual review, never auto-deleted.
+                Log.w(TAG, "Failed to record intruder photo ownership", e)
+                null
+            }
+        }
     }
 
     suspend fun list(): List<IntruderPhoto> = withContext(Dispatchers.IO) {
+        folderChangeMutex.withLock { listUnlocked() }
+    }
+
+    private suspend fun listUnlocked(): List<IntruderPhoto> {
         val treeUri = customTreeUri()
-        val photos = if (treeUri != null) listTree(treeUri) else listInternal()
-        photos.filter { it.displayName != NOMEDIA_NAME }
+        if (treeUri == null) return listInternal()
+        val folder = managedFolder(treeUri) ?: return emptyList()
+        if (!isManagedFolderAvailable(treeUri, folder)) return emptyList()
+        return listTree(folder).mapNotNull { photo ->
+            val record = verifiedIntruderPhoto(ownership, treeUri.toString(), folder.toString(), photo.uri.toString()) {
+                matchesCapture(photo.uri, it)
+            }
+            if (record != null) {
+                photo.copy(lastModified = record.capturedAt, managed = true)
+            } else null
+        }
     }
 
     suspend fun delete(photo: IntruderPhoto) = withContext(Dispatchers.IO) {
+        folderChangeMutex.withLock { deleteUnlocked(photo) }
+    }
+
+    private fun deleteUnlocked(photo: IntruderPhoto) {
+        var deleted = false
         when (photo.uri.scheme) {
             ContentResolver.SCHEME_CONTENT -> try {
-                DocumentsContract.deleteDocument(context.contentResolver, photo.uri)
+                val record = ownership.capture(photo.uri.toString())
+                val root = record?.root?.let(Uri::parse)
+                val folder = root?.let(::managedFolder)
+                if (record != null && root != null && folder != null && folder.toString() == record.folder &&
+                    isManagedFolderAvailable(root, folder) && matchesCapture(photo.uri, record)) {
+                    deleted = DocumentsContract.deleteDocument(context.contentResolver, photo.uri)
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to delete intruder photo", e)
             }
-            ContentResolver.SCHEME_FILE -> deleteInternalIntruderPhoto(internalDir(), photo.uri.path)
+            ContentResolver.SCHEME_FILE -> {
+                val record = ownership.capture(photo.uri.toString())
+                if (!photo.managed || (record != null && matchesCapture(photo.uri, record))) {
+                    deleted = deleteInternalIntruderPhoto(internalDir(), photo.uri.path)
+                }
+            }
         }
-        Unit
+        if (deleted) ownership.removeCapture(photo.uri.toString())
     }
 
     /** Refuse a confirmation for a different or changed list, while blocking folder changes. */
     suspend fun deleteAllIfUnchanged(expected: List<IntruderPhoto>): Boolean = withContext(Dispatchers.IO) {
         folderChangeMutex.withLock {
-            deleteIntruderPhotosIfUnchanged(expected, { list() }, { it.uri }) { delete(it) }
+            deleteIntruderPhotosIfUnchanged(expected, { listUnlocked() }, { it }) { deleteUnlocked(it) }
+        }
+    }
+
+    suspend fun deleteExpired(cutoff: Long) = withContext(Dispatchers.IO) {
+        folderChangeMutex.withLock {
+            listUnlocked().filter { isExpiredManagedIntruderPhoto(it.managed, it.lastModified, cutoff) }.forEach(::deleteUnlocked)
         }
     }
 
@@ -70,7 +122,11 @@ internal class IntruderPhotoStorage(
     suspend fun displayPath(): String = withContext(Dispatchers.IO) {
         val treeUri = customTreeUri()
         if (treeUri != null) {
-            documentIdDisplayPath(treeUri) ?: treeUri.toString()
+            try {
+                val folder = managedFolder(treeUri)
+                if (folder != null) documentIdDisplayPath(folder) ?: folder.toString()
+                else documentIdDisplayPath(DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))) ?: treeUri.toString()
+            } catch (_: Exception) { treeUri.toString() }
         } else {
             internalDir().absolutePath
         }
@@ -88,6 +144,7 @@ internal class IntruderPhotoStorage(
     suspend fun setCustomFolder(treeUri: Uri?): String = withContext(Dispatchers.IO) {
         folderChangeMutex.withLock {
             val previous = customTreeUri()
+            val folder = treeUri?.let { ensureManagedFolder(it) }
             commitIntruderPhotoFolder(previous, treeUri, { selected ->
                 appLockSettings.setIntruderPhotoStorageUriAndWait(selected?.toString())
             }) { old ->
@@ -97,9 +154,9 @@ internal class IntruderPhotoStorage(
                     Log.w(TAG, "Failed to release uri permission for previous intruder photo folder", e)
                 }
             }
-            if (treeUri != null) {
-                applyVisibilityLocked(treeUri, appLockSettings.intruderPhotoVisibleInGallery.first())
-                documentIdDisplayPath(treeUri) ?: treeUri.toString()
+            if (folder != null) {
+                applyVisibilityLocked(folder, appLockSettings.intruderPhotoVisibleInGallery.first())
+                documentIdDisplayPath(folder) ?: folder.toString()
             } else {
                 internalDir().absolutePath
             }
@@ -117,22 +174,28 @@ internal class IntruderPhotoStorage(
      * still observe the stale one.
      */
     suspend fun applyVisibility(visible: Boolean) = withContext(Dispatchers.IO) {
-        val treeUri = customTreeUri() ?: return@withContext
-        applyVisibilityLocked(treeUri, visible)
+        folderChangeMutex.withLock {
+            val treeUri = customTreeUri() ?: return@withLock
+            val folder = managedFolder(treeUri) ?: return@withLock
+            if (!isManagedFolderAvailable(treeUri, folder)) return@withLock
+            applyVisibilityLocked(folder, visible)
+        }
     }
 
     private fun applyVisibilityLocked(treeUri: Uri, visible: Boolean) {
         val existing = findChild(treeUri, NOMEDIA_NAME)
         if (visible) {
-            if (existing != null) {
+            if (existing != null && ownership.marker(treeUri.toString()) == existing.toString()) {
                 try {
-                    DocumentsContract.deleteDocument(context.contentResolver, existing)
+                    if (DocumentsContract.deleteDocument(context.contentResolver, existing)) ownership.removeMarker(treeUri.toString())
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to remove .nomedia marker", e)
                 }
             }
         } else if (existing == null) {
-            createDocument(treeUri, NOMEDIA_NAME, "application/octet-stream")
+            safeCreateDocument(treeUri, NOMEDIA_NAME, "application/octet-stream")?.let {
+                ownership.recordMarker(treeUri.toString(), it.toString())
+            }
         }
     }
 
@@ -164,19 +227,36 @@ internal class IntruderPhotoStorage(
 
     private fun listInternal(): List<IntruderPhoto> =
         internalDir().listFiles()
-            ?.filter { it.isFile }
-            ?.map { IntruderPhoto(Uri.fromFile(it), it.name, it.lastModified()) }
+            ?.filter { it.isFile && it.name != NOMEDIA_NAME }
+            ?.map {
+                val uri = Uri.fromFile(it)
+                val record = verifiedIntruderPhoto(ownership, PRIVATE_ROOT, internalDir().absolutePath, uri.toString()) {
+                    record -> matchesCapture(uri, record)
+                }
+                IntruderPhoto(uri, it.name, record?.capturedAt ?: it.lastModified(), record != null)
+            }
             ?.sortedByDescending { it.lastModified }
             ?: emptyList()
 
     private fun writeToTree(treeUri: Uri, name: String, bytes: ByteArray): Uri? {
         return writeIntruderPhoto(
-            create = { createDocument(treeUri, name, "image/jpeg") },
+            create = { safeCreateDocument(treeUri, name, "image/jpeg") },
             open = { context.contentResolver.openOutputStream(it) },
             discard = { DocumentsContract.deleteDocument(context.contentResolver, it) },
             bytes = bytes,
             onFailure = { Log.w(TAG, "Failed to write intruder photo to custom folder", it) },
         )
+    }
+
+    private fun matchesCapture(uri: Uri, record: IntruderPhotoOwnership.Capture): Boolean {
+        return try {
+            val stream = if (uri.scheme == ContentResolver.SCHEME_FILE) {
+                val file = File(uri.path ?: return false).canonicalFile
+                if (file.parentFile != internalDir().canonicalFile || !file.isFile) return false
+                file.inputStream()
+            } else context.contentResolver.openInputStream(uri)
+            matchesIntruderPhoto(stream, record)
+        } catch (_: Exception) { false }
     }
 
     private fun listTree(treeUri: Uri): List<IntruderPhoto> {
@@ -233,30 +313,75 @@ internal class IntruderPhotoStorage(
         }
     }
 
-    private fun createDocument(treeUri: Uri, name: String, mimeType: String): Uri? {
-        val parentUri = DocumentsContract.buildDocumentUriUsingTree(
-            treeUri,
-            DocumentsContract.getTreeDocumentId(treeUri),
-        )
+    private fun managedFolder(treeUri: Uri): Uri? {
         return try {
-            DocumentsContract.createDocument(context.contentResolver, parentUri, mimeType, name)
+            val value = ownership.folder(treeUri.toString()) ?: return null
+            val folder = Uri.parse(value)
+            if (folder.authority != treeUri.authority ||
+                DocumentsContract.getTreeDocumentId(folder) != DocumentsContract.getTreeDocumentId(treeUri) ||
+                DocumentsContract.getDocumentId(folder) == DocumentsContract.getTreeDocumentId(treeUri)) null else folder
+        } catch (_: Exception) { null }
+    }
+
+    private fun ensureManagedFolder(treeUri: Uri): Uri {
+        managedFolder(treeUri)?.let {
+            if (!isManagedFolderAvailable(treeUri, it)) throw java.io.IOException("Managed photo folder is unavailable")
+            return it
+        }
+        val root = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
+        val name = "Telos Intruder Photos-${UUID.randomUUID()}"
+        val created = safeCreateDocument(root, name, DocumentsContract.Document.MIME_TYPE_DIR)
+            ?: throw java.io.IOException("Unable to create intruder photo folder")
+        ownership.recordFolder(treeUri.toString(), created.toString(), name)
+        return created
+    }
+
+    private fun isManagedFolderAvailable(treeUri: Uri, folder: Uri): Boolean {
+        return try {
+            val name = ownership.folderName(treeUri.toString()) ?: return false
+            val root = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
+            childDocuments(root)?.get(DocumentsContract.getDocumentId(folder)) ==
+                IntruderDocumentInfo(name, DocumentsContract.Document.MIME_TYPE_DIR)
+        } catch (_: Exception) { false }
+    }
+
+    /** Never open or remove a provider result that existed before this create request. */
+    private fun safeCreateDocument(parent: Uri, name: String, mimeType: String): Uri? {
+        return try {
+            val before = childDocuments(parent) ?: return null
+            val created = DocumentsContract.createDocument(context.contentResolver, parent, mimeType, name) ?: return null
+            if (created.authority != parent.authority) return null
+            val id = DocumentsContract.getDocumentId(created)
+            val after = childDocuments(parent) ?: return null
+            if (!isNewIntruderDocument(before, after, DocumentsContract.getDocumentId(parent), id, name, mimeType)) return null
+            DocumentsContract.buildDocumentUriUsingTree(parent, id)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to create document in custom intruder photo folder", e)
             null
         }
     }
 
+    private fun childDocuments(parent: Uri): Map<String, IntruderDocumentInfo>? = try {
+        context.contentResolver.query(childDocumentsUri(parent), arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE), null, null, null)?.use { cursor ->
+            buildMap { while (cursor.moveToNext()) cursor.getString(0)?.let { put(it, IntruderDocumentInfo(cursor.getString(1), cursor.getString(2))) } }
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed to inspect intruder photo folder", e)
+        null
+    }
+
     private fun childDocumentsUri(treeUri: Uri) =
         DocumentsContract.buildChildDocumentsUriUsingTree(
             treeUri,
-            DocumentsContract.getTreeDocumentId(treeUri),
+            DocumentsContract.getDocumentId(treeUri),
         )
 
     /** Best-effort human-readable rendering of a tree document id, typically shaped like
      * "primary:Pictures/MyFolder" (internal storage) or "1234-5678:MyFolder" (removable media). */
     private fun documentIdDisplayPath(treeUri: Uri): String? {
         return try {
-            val docId = DocumentsContract.getTreeDocumentId(treeUri)
+            val docId = DocumentsContract.getDocumentId(treeUri)
             val storage = docId.substringBefore(':', "")
             val path = docId.substringAfter(':', docId)
             val storageLabel = if (storage.isEmpty() || storage == "primary") {
@@ -273,6 +398,7 @@ internal class IntruderPhotoStorage(
     private companion object {
         private const val TAG = "IntruderPhotoStorage"
         private const val NOMEDIA_NAME = ".nomedia"
+        private const val PRIVATE_ROOT = "app-private"
         private const val URI_FLAGS =
             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         // SimpleDateFormat is not thread safe, so each write builds its own

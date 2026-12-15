@@ -69,7 +69,7 @@ class IntruderPhotoManager(
         val retentionDays = appLockSettings.intruderPhotoRetentionDays.first()
             .coerceIn(1, de.mm20.launcher2.preferences.applock.INTRUDER_PHOTO_MAX_RETENTION_DAYS)
         val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(retentionDays.toLong())
-        storage.list().forEach { if (it.lastModified < cutoff) storage.delete(it) }
+        storage.deleteExpired(cutoff)
     }
 
     /** Human-readable current storage location, for display in settings. */

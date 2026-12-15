@@ -6,6 +6,17 @@ import java.io.File
 internal fun isIntruderPhotoDocument(mimeType: String?): Boolean =
     mimeType != android.provider.DocumentsContract.Document.MIME_TYPE_DIR
 
+internal data class IntruderDocumentInfo(val name: String?, val mimeType: String?)
+
+internal fun isNewIntruderDocument(
+    before: Map<String, IntruderDocumentInfo>?, after: Map<String, IntruderDocumentInfo>?,
+    parentId: String, id: String, expectedName: String, expectedMime: String,
+): Boolean = before != null && after != null && id != parentId && id !in before &&
+    after[id] == IntruderDocumentInfo(expectedName, expectedMime)
+
+internal fun isExpiredManagedIntruderPhoto(managed: Boolean, capturedAt: Long, cutoff: Long): Boolean =
+    managed && capturedAt > 0 && capturedAt < cutoff
+
 /** Delete only a direct child of the launcher's private photo directory. */
 internal fun deleteInternalIntruderPhoto(directory: File, path: String?): Boolean = try {
     if (path == null) false else {

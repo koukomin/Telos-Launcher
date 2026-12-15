@@ -2472,5 +2472,7 @@
     <string name="preference_password_protection">Password Protection</string>
     <string name="preference_password_protection_summary">Require authentication to open this app</string>
 
+    <string name="intruder_photos_legacy_note">Older photos are not deleted automatically. Review them and delete them manually.</string>
+    <string name="intruder_photo_legacy_label">Older</string>
 </resources>
 

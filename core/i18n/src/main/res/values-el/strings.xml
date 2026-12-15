@@ -2225,5 +2225,7 @@
     <string name="fit_nutrition_hud">Ημερήσια διατροφή</string>
     <string name="fit_predicted_period">Επόμενη περίοδος: σε %1$d ημέρες</string>
     <string name="fit_phase">Φάση: %1$s</string>
+    <string name="intruder_photos_legacy_note">Οι παλαιότερες φωτογραφίες δεν διαγράφονται αυτόματα. Ελέγξτε και διαγράψτε τις χειροκίνητα.</string>
+    <string name="intruder_photo_legacy_label">Παλαιότερη</string>
 </resources>
 

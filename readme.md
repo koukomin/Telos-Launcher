@@ -953,7 +953,13 @@ Folder changes retain the old permission until the new selection is saved. <!-- 
 
 <!-- coderabbit-ai-generated-section:v1:4e0136c9e0c5a8cb2641bcd357e248f1a953c1f85f8c852571cc8693586a40a1 -->
 
-Deleting all intruder photos requires the displayed list to remain current. Subfolders are excluded, but use a dedicated folder: unrelated files may still be included in cleanup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54672a7056b218a4ce3e031a116cf2422a526100bb8f6eb5ed05a6fdc9770dc9 -->
+
+New intruder photos use a dedicated subfolder and private ownership records. Automatic cleanup only targets recorded, matching captures; older unverified files remain for manual review. Deleting all visible photos requires the displayed list to remain current.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Camera resources are closed after intruder-photo capture timeouts.
 

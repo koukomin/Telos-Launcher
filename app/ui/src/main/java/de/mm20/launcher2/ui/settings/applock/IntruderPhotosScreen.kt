@@ -112,6 +112,13 @@ fun IntruderPhotosScreen() {
             }
         },
     ) {
+        if (photos.any { !it.managed }) {
+            item {
+                Text(stringResource(I18nR.string.intruder_photos_legacy_note),
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         if (photos.isEmpty()) {
             item {
                 Text(
@@ -130,17 +137,19 @@ fun IntruderPhotosScreen() {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     for (photo in row) {
-                        AsyncImage(
-                            model = photo.uri,
-                            contentDescription = DateFormat.getDateTimeInstance()
-                                .format(Date(photo.lastModified)),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { viewing = photo },
-                        )
+                        Column(Modifier.weight(1f)) {
+                            AsyncImage(
+                                model = photo.uri,
+                                contentDescription = DateFormat.getDateTimeInstance().format(Date(photo.lastModified)),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth().aspectRatio(1f)
+                                    .clip(RoundedCornerShape(12.dp)).clickable { viewing = photo },
+                            )
+                            if (!photo.managed) {
+                                Text(stringResource(I18nR.string.intruder_photo_legacy_label),
+                                    style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                     }
                     repeat(3 - row.size) {
                         Box(modifier = Modifier.weight(1f))
