@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.transparencies
+import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.foundation.background
@@ -14,11 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LocalAbsoluteTonalElevation
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,26 +74,11 @@ fun TransparencySchemeSettingsScreen(themeId: UUID) {
     var editName by remember { mutableStateOf(false) }
 
     if (editName) {
-        var name by remember(theme) { mutableStateOf(theme?.name ?: "") }
-        AlertDialog(
-            onDismissRequest = { editName = false },
-            text = {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.updateTransparencies(theme!!.copy(name = name))
-                        editName = false
-                    }
-                ) {
-                    Text(stringResource(I18nR.string.save))
-                }
-            }
+        ThemeNameDialog(
+            themeKey = theme,
+            initialName = theme?.name ?: "",
+            onDismiss = { editName = false },
+            onSave = { name -> viewModel.updateTransparencies(theme!!.copy(name = name)) },
         )
     }
 

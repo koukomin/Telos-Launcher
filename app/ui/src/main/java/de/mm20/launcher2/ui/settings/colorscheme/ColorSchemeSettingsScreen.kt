@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.colorscheme
+import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -104,26 +104,11 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
     var editName by remember { mutableStateOf(false) }
 
     if (editName) {
-        var name by remember(theme) { mutableStateOf(theme?.name ?: "") }
-        AlertDialog(
-            onDismissRequest = { editName = false },
-            text = {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.updateTheme(theme!!.copy(name = name))
-                        editName = false
-                    }
-                ) {
-                    Text(stringResource(I18nR.string.save))
-                }
-            }
+        ThemeNameDialog(
+            themeKey = theme,
+            initialName = theme?.name ?: "",
+            onDismiss = { editName = false },
+            onSave = { name -> viewModel.updateTheme(theme!!.copy(name = name)) },
         )
     }
 
