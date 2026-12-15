@@ -369,6 +369,7 @@ fun VideoScreen(
     }
 
     var showLibraryActions by remember { mutableStateOf(false) }
+    var showPinnedActions by rememberSaveable { mutableStateOf(false) }
     de.mm20.launcher2.ui.media.MediaFrame(stringResource(I18nR.string.au_video_title), guardKey = "telos_video_app://video", actions = {
         if (hasPermission && group == null) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
             if (searchExpanded) query = ""
@@ -379,6 +380,8 @@ fun VideoScreen(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
             }
             DropdownMenu(expanded = showLibraryActions, onDismissRequest = { showLibraryActions = false }) {
+                DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") },
+                    onClick = { showLibraryActions = false; showPinnedActions = true })
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_play_from_the_web)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.link_24px), null) },
                     onClick = { showLibraryActions = false; showOpen = true })
@@ -395,6 +398,16 @@ fun VideoScreen(
     if (showServices) VideoServicesDialog { showServices = false; servicesVersion++; viewModel.load(context) }
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoActions provides videoActions, LocalVideoSelection provides selection) {
     Column(Modifier.fillMaxSize()) {
+    de.mm20.launcher2.ui.component.TelosPinnedActions(
+        key = "video.shortcuts",
+        editing = showPinnedActions,
+        onDismiss = { showPinnedActions = false },
+        actions = listOf(
+            de.mm20.launcher2.ui.component.TelosHudAction("web", BaseR.drawable.link_24px, stringResource(I18nR.string.hc_play_from_the_web)) { showOpen = true },
+            de.mm20.launcher2.ui.component.TelosHudAction("folders", BaseR.drawable.folder_24px, stringResource(I18nR.string.au7_vidfolders_action)) { showOrganize = true },
+            de.mm20.launcher2.ui.component.TelosHudAction("services", BaseR.drawable.settings_24px, stringResource(I18nR.string.hc_video_services)) { showServices = true },
+        ),
+    )
     Box(Modifier.weight(1f)) {
     Column(Modifier.fillMaxSize()) content@{
         if (!hasPermission) {

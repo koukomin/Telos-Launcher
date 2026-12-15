@@ -390,7 +390,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:bd0535faa8b1a36031c21b9fde1df4ed42e60693b84fa8d3260263ae99a7665d -->
 
-Notes can pin common actions beneath its header; Ermis can pin mailbox actions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0fb70db798915312107bf0291e3eabbda3752146d74af99530423411c6ada81 -->
+
+Notes can pin common actions beneath its header; Ermis can pin mailbox actions, and Video can pin library actions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

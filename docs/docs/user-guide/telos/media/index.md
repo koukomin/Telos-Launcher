@@ -51,7 +51,13 @@ Local video permission is still required to open the Video library. The Music an
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b47211d25a3b97cde51f2362a5feedeabc2095dab3034e4b5b16fbf2188b998f -->
+
+Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply. In the local Video library, choose More → Pin · More actions to pin web playback, folder organization or services beneath the header.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Shared mini player
 
