@@ -32,8 +32,7 @@ class TelosShizukuAutomationReceiver : BroadcastReceiver() {
                     ACTION_EXEC_SHELL -> {
                         val cmd = intent.getStringExtra("command") ?: ""
                         if (cmd.length > 0) {
-                            val res = TelosShellEngine.execResult(cmd, timeoutMs = 20_000L)
-                            Log.i(TAG, "Exec output: ${res.stdout}")
+                            TelosShellEngine.execResult(cmd, timeoutMs = 20_000L)
                         }
                     }
                 }
