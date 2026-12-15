@@ -18,6 +18,38 @@ import org.junit.Test
 class HudDiscoveryTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun overflowShortcutsPersistAndKeepTheirAction() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val key = "shortcut_test_" + java.util.UUID.randomUUID()
+        val prefs = context.getSharedPreferences("telos_hud_pins", android.content.Context.MODE_PRIVATE)
+        val editing = mutableStateOf(true)
+        val visible = mutableStateOf(true)
+        val currentKey = mutableStateOf(key)
+        var calls = 0
+        try {
+            compose.setContent {
+                MaterialTheme {
+                    if (visible.value) TelosPinnedActions(
+                        key = currentKey.value,
+                        actions = listOf(TelosHudAction("action", R.drawable.search_24px, "Shortcut") { calls++ }),
+                        editing = editing.value,
+                        onDismiss = { editing.value = false },
+                    )
+                }
+            }
+            compose.onNodeWithContentDescription(context.getString(I18nR.string.notes_pin) + ": Shortcut").performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
+            compose.onNodeWithContentDescription("Shortcut").performClick()
+            compose.runOnIdle { assertEquals(1, calls); visible.value = false }
+            compose.runOnIdle { visible.value = true }
+            compose.onNodeWithContentDescription("Shortcut").assertIsDisplayed()
+            compose.runOnIdle { currentKey.value = key + "_other" }
+            compose.onNodeWithContentDescription("Shortcut").assertDoesNotExist()
+        } finally {
+            prefs.edit().remove(key).remove(key + "_other").commit()
+        }
+    }
+
     @Test fun helpListsTheCurrentActionsAndRunsTheChosenAction() {
         var selected = ""
         val context = InstrumentationRegistry.getInstrumentation().targetContext

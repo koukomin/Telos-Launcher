@@ -98,6 +98,7 @@ fun NotesScreen() {
         edited = false
     }
     var showSync by rememberSaveable { mutableStateOf(false) }
+    var showPinnedActions by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     val snack = remember { SnackbarHostState() }
@@ -195,6 +196,7 @@ fun NotesScreen() {
                     if (syncing) CircularProgressIndicator(Modifier.size(24.dp)) else Box {
                         IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.notes_title)) }
                         DropdownMenu(menu, { menu = false }, containerColor = de.mm20.launcher2.ui.component.virtualAppPopup()) {
+                            DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") }, onClick = { menu = false; showPinnedActions = true })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_sync_now)) }, onClick = { menu = false; vm.syncNow() })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_sync_settings)) }, onClick = { menu = false; showSync = true })
                             DropdownMenuItem(
@@ -222,6 +224,20 @@ fun NotesScreen() {
                             if (filter == NotesFilter.Trash) DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_empty_trash)) }, onClick = { menu = false; vm.emptyTrash() })
                         }
                     }
+                }
+                if (!syncing) {
+                    de.mm20.launcher2.ui.component.TelosPinnedActions(
+                        key = "notes.shortcuts",
+                        editing = showPinnedActions,
+                        onDismiss = { showPinnedActions = false },
+                        actions = listOf(
+                            de.mm20.launcher2.ui.component.TelosHudAction("sync", BaseR.drawable.autorenew_24px, stringResource(I18nR.string.notes_sync_now)) { vm.syncNow() },
+                            de.mm20.launcher2.ui.component.TelosHudAction("sync_settings", BaseR.drawable.settings_24px, stringResource(I18nR.string.notes_sync_settings)) { showSync = true },
+                            de.mm20.launcher2.ui.component.TelosHudAction("import", BaseR.drawable.download_24px, stringResource(I18nR.string.notes_import)) { importer.launch(arrayOf("*/*")) },
+                            de.mm20.launcher2.ui.component.TelosHudAction("archive", BaseR.drawable.archive_24px, stringResource(I18nR.string.notes_archive)) { closeEditor(); vm.filter.value = NotesFilter.Archive },
+                            de.mm20.launcher2.ui.component.TelosHudAction("trash", BaseR.drawable.delete_24px, stringResource(I18nR.string.notes_trash)) { closeEditor(); vm.filter.value = NotesFilter.Trash },
+                        ),
+                    )
                 }
                 if (labels.isNotEmpty()) LazyRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(labels) { l ->

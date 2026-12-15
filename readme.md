@@ -376,7 +376,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:97a8492d0c129be5afdb5ae35b161b57c60d97a113f7ffcea88e15ffb46540aa -->
 
-- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area. Music, Video and Photos offer Android app settings on their permission screens.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6c9d26415bbd646530584459838c87f6139c6dbef16a8c6ab158bf7d6c801dd2 -->
+
+- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area. Music, Video and Photos offer Android app settings on their permission screens. Notes can pin common actions beneath its header.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

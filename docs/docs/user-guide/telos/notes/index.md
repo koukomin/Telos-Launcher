@@ -28,7 +28,13 @@ To use your Google account’s notes, open **More → Google Keep**. This opens 
 
 ## Writing notes
 
-When enough width and height are available, Notes keeps the list beside the editor. Selecting a different note saves the current draft the same way Back does. The editor and list fit into one pane in a smaller window.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26a017c708dcb05f69ed0dc12931df890e942b093aa9f58c8d2bf7d5baf58cce -->
+
+When enough width and height are available, Notes keeps the list beside the editor. Selecting a different note saves the current draft the same way Back does. The editor and list fit into one pane in a smaller window. In More, choose Pin · More actions and tap stars to add or remove shortcuts beneath the header.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
