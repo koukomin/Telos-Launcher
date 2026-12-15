@@ -75,14 +75,24 @@ public class UserService {
                 Field mPackageInfo = context.getClass().getDeclaredField("mPackageInfo");
                 mPackageInfo.setAccessible(true);
                 Object loadedApk = mPackageInfo.get(context);
-                Method makeApplication = loadedApk.getClass().getDeclaredMethod("makeApplication", boolean.class, Instrumentation.class);
+                if (loadedApk == null) {
+                    throw new NullPointerException("LoadedApk is null");
+                }
+                Method makeApplication;
+                try {
+                    makeApplication = loadedApk.getClass().getDeclaredMethod(
+                            "makeApplicationInner", boolean.class, Instrumentation.class);
+                } catch (NoSuchMethodException ignored) {
+                    makeApplication = loadedApk.getClass().getDeclaredMethod(
+                            "makeApplication", boolean.class, Instrumentation.class);
+                }
                 application = (Application) makeApplication.invoke(loadedApk, true, null);
                 Field mInitialApplication = activityThread.getClass().getDeclaredField("mInitialApplication");
                 mInitialApplication.setAccessible(true);
                 mInitialApplication.set(activityThread, application);
             } catch (Throwable e) {
-                // Catch any errors initializing the application, and use the old Context method as a fallback instead
-                // Especially relevant for MediaTek devices, see GitHub issue 1171
+                // Android 16/17 LoadedApk.makeApplicationInner NPE (RikkaApps/Shizuku#2561, #2800).
+                // MediaTek and other OEMs: fall back to the package Context (issue 1171).
                 Log.w(TAG, "Failed to initialize Application, using Context as fallback", e);
                 application = null;
             }

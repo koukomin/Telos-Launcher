@@ -56,3 +56,8 @@ On Android 9+, disable the ART JDWP provider explicitly for the built-in starter
 - **Rerun Failed Jobs:** Use `gh run rerun <run_id> --failed` to rerun ONLY the failed jobs in a workflow run without re-running passed jobs and without clearing green checkmarks.
 - **Path-Filtered Workflows:** If a path-filtered workflow (e.g. `validate-contact-db.yml`) was canceled by concurrency control on an earlier commit, trigger it individually using `gh workflow run <workflow_file> --ref <branch>` or dispatch its rerun directly rather than creating dummy commits.
 
+## Search grids (Kvaesitso #1902)
+Lazy search/app grids must not use a Searchable `key` alone when work-profile and personal copies can collide. Row keys include index plus each cell's `key` (`GridResults`).
+
+## Shizuku user services (RikkaApps/Shizuku#2561, #2800)
+`UserService.create` must tolerate Android 16+ `LoadedApk.makeApplicationInner` and a null LoadedApk; fall back to package Context.
