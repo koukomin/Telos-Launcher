@@ -11,7 +11,7 @@
     "vue": "^3.5.47"
   },
   "dependencies": {
-    "material-symbols": "^0.50.0"
+    "material-symbols": "^0.51.0"
   },
   "overrides": {
     "vite": "6.4.5",
