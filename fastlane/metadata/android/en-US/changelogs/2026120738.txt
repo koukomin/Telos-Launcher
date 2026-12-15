@@ -1,8 +1,6 @@
-- Clear empty search results and return to the current filtered list.
-- Find command strip actions by name with the Help button.
-- Retry opening a folder from the Files error screen.
-- See the time of the last Notes sync run.
-- See when each Ermis mailbox last synced.
-- Pin frequently used command-strip actions in supported screens.
-- Recover denied Camera, Contacts, Messages and Recorder permissions from app settings.
-- Choose compact or comfortable list spacing in Files and Ermis.
+- Clear empty searches without changing filters.
+- Find and pin command actions from Help.
+- Retry opening folders in Files.
+- See the last Notes sync run and Ermis mailbox sync.
+- Open app settings for Camera, Contacts, Messages and Recorder permissions.
+- Choose compact or comfortable lists in Files and Ermis.
