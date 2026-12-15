@@ -1887,4 +1887,5 @@
     <string name="privacy_watchdog_filter_screen_off">화면 꺼짐만</string>
     <string name="privacy_watchdog_action_appops">AppOps / 앱 정보 관리</string>
     <string name="privacy_watchdog_action_firewall">네트워크 차단</string>
+    <string name="notes_sync_resolution_info">가장 최근 변경 사항이 유지되며 편집 내용은 병합되지 않습니다.</string>
 </resources>

@@ -55,7 +55,13 @@ Checklists are plain Markdown lines: `- [ ] item` and `- [x] done`. An empty not
 
 Back saves your edits. If you only read a note, closing it does not change its modification time. Undo after archiving restores the previous archive status and keeps any newer content.
 
-The header shows when sync is running and the time of its last run. A run may have failed or skipped work; check the result message for details.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9357f79a1ed591f384e4d2d32784bae9f235c93350c999812888db8b4b0bae7 -->
+
+The header shows when sync is running and the time of its last run. A run may have failed or skipped work; check the result message for details. Sync settings explain that the latest change is kept and edits are not merged.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

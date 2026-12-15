@@ -28,6 +28,16 @@ class StremioClient {
             StremioProtocol.parseCatalog(get(StremioProtocol.resourceUrl(addon.baseUrl, "catalog", catalog.type, catalog.id, extra)))
         }.getOrDefault(emptyList())
 
+    /** Like catalog, but preserves provider failures so a user can retry a search. */
+    suspend fun catalogResult(addon: Addon, catalog: AddonCatalog, extra: Map<String, String> = emptyMap()): Result<List<MetaPreview>> =
+        try {
+            Result.success(StremioProtocol.parseCatalog(get(StremioProtocol.resourceUrl(addon.baseUrl, "catalog", catalog.type, catalog.id, extra))))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
+
     suspend fun meta(addon: Addon, type: String, id: String): Meta? =
         runCatching { StremioProtocol.parseMeta(get(StremioProtocol.resourceUrl(addon.baseUrl, "meta", type, id))) }.getOrNull()
 

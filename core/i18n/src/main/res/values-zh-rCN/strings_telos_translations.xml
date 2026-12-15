@@ -1565,4 +1565,5 @@
     <string name="privacy_watchdog_filter_screen_off">仅息屏</string>
     <string name="privacy_watchdog_action_appops">管理 AppOps / 应用信息</string>
     <string name="privacy_watchdog_action_firewall">拦截网络</string>
+    <string name="notes_sync_resolution_info">保留最近的更改；不会合并编辑内容。</string>
 </resources>

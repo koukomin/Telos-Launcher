@@ -29,7 +29,13 @@ The shared empty search state offers a clear action when its caller can reset th
 
 <!-- coderabbit-ai-generated-section:v1:a443c70bfe6df7b636f98dc0d9c47e14ce0d51e79684ddfeb2f85b85ff938fea -->
 
-Enabled command strips persist pinned action IDs per screen; the Help dialog can pin and unpin them without changing their callbacks. The pin-order instrumentation test is selected by the emulator suite; compilation is not device execution. Camera, Contacts and Messages offer app settings from their permission gates; Voice Recorder explains microphone access before requesting it. The permission-guide instrumentation test is selected for device execution. Files and Ermis persist list spacing separately; the selected density regression covers preference isolation and a compact Files row at enlarged text size. Actual Android execution is still required.
+Enabled command strips persist pinned action IDs per screen; the Help dialog can pin and unpin them without changing their callbacks. The pin-order instrumentation test is selected by the emulator suite; compilation is not device execution. Camera, Contacts and Messages offer app settings from their permission gates; Voice Recorder explains microphone access before requesting it. The permission-guide instrumentation test is selected for device execution. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b79cee4b7ce8dd7a37b2ff7a62647679efafc26fbff1330b3ee9f35e1980a80 -->
+
+Files and Ermis persist list spacing separately; the selected density regression covers preference isolation and a compact Files row at enlarged text size. Actual Android execution is still required. Notes sync settings explain the existing latest-change rule; no synchronization conflict behavior is changed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -284,7 +290,15 @@ Audio policy follow-up: System details now include translated focus/playback App
 
 <!-- coderabbit-ai-generated-section:v1:a99499b957e0b5ef5f537966b2262f9a0148d17ec4ae29e76139d68545fe1e20 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2fa5c07d6ace9dc98ec14be74a745ff61d954281336d4e74831d1866563ebce8 -->
+
 ## Media redesign follow-up
+
+Media shared search checks loaded lock settings before revealing source results and only sends searches to online providers after a user action. The Video shelf reads the active Stremio profile only when its notice is accepted and the source is unlocked; private playback hides Stremio history. Native playback, source permissions, account changes and offline recovery still require device verification.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The Telos Mint and Telos Mint AMOLED presets use the same mint accent with teal or black dark surfaces and matching light palettes. Preset parsing, palette contrast, selection and actual appearance across wallpaper, transparency and dark/light mode still require device validation.
 

@@ -1442,4 +1442,5 @@
     <string name="privacy_watchdog_filter_screen_off">Solo schermo spento</string>
     <string name="privacy_watchdog_action_appops">Gestisci AppOps / info app</string>
     <string name="privacy_watchdog_action_firewall">Blocca rete</string>
+    <string name="notes_sync_resolution_info">Viene mantenuta la modifica più recente; le modifiche non vengono unite.</string>
 </resources>

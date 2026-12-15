@@ -358,7 +358,15 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:4bf5374b60c27b386fb436d57ad206f66eb64e485d801ebe62f09b3575ba0104 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e110eba16bf6defe14195edd6a8b124f08445ae967237621453009436887e4f0 -->
+
 ### Recent Media and Store improvements
+
+- Media offers a shared Video and Stremio Continue Watching shelf, a source picker search for local media and opt-in online providers, and retry actions for failed YouTube searches and video playback. Locked sources are excluded from shared results.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Telos Mint** and **Telos Mint AMOLED** are built-in color themes inspired by the Media and Viewer preview. The AMOLED theme uses black surfaces in dark mode.
 
@@ -1890,7 +1898,13 @@ To compare virtual-app frame timing on an Android device, see the
 
 <!-- coderabbit-ai-generated-section:v1:b6b21043bcc993a4aaaf35643735562dd0ccdee3fcb8e072272d0212a3a9bbbe -->
 
-Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. Files and Ermis offer separate Compact and Comfort list spacing choices.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af7dc09be4327da4b092306059a0542c2cfb795f416fb9fcd24401f6f8e49222 -->
+
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. Files and Ermis offer separate Compact and Comfort list spacing choices. Notes sync settings also explain the latest-change conflict rule.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -2397,4 +2397,5 @@
     <string name="telos_apps_tab_appops">AppOps</string>
     <string name="weather_radar_title">[ATMOSPHERIC_RADAR]</string>
     <string name="weather_radar_sweep">[SWEEP: LIVE]</string>
+    <string name="notes_sync_resolution_info">नवीनतम बदलाव रखा जाता है; संपादनों को मिलाया नहीं जाता।</string>
 </resources>

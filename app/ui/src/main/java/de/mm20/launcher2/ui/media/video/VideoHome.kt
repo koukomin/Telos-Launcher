@@ -120,6 +120,8 @@ internal fun VideoHome(
     folders: List<VideoGroup>,
     metas: Map<String, VideoMeta?>,
     showContinue: Boolean,
+    stremioWatching: List<de.mm20.launcher2.comms.stremio.WatchProgress> = emptyList(),
+    onContinueStremio: ((de.mm20.launcher2.comms.stremio.WatchProgress) -> Unit)? = null,
     onOpenGroup: (VideoGroup) -> Unit,
 ) {
     val context = LocalContext.current
@@ -196,7 +198,49 @@ internal fun VideoHome(
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    if (showContinue && continueWatching.isNotEmpty()) {
+                    if (showContinue && stremioWatching.isNotEmpty() && onContinueStremio != null) {
+                        item(key = "shared-continue") {
+                            Column {
+                                ShelfTitle(stringResource(I18nR.string.hc_continue_watching))
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 20.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    items(continueWatching, key = { "video:" + it.uri.toString() }) { video ->
+                                        WideCard(video) { openPlayer(context, continueWatching, continueWatching.indexOf(video)) }
+                                    }
+                                    items(stremioWatching, key = { "stremio:" + it.type + ":" + it.id }) { progress ->
+                                        Card(
+                                            onClick = { onContinueStremio(progress) },
+                                            modifier = Modifier.width(200.dp),
+                                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        ) {
+                                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Text(stringResource(I18nR.string.au22_stremio_label), style = MaterialTheme.typography.labelMedium)
+                                                Text(progress.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                if (progress.videoTitle.isNotBlank()) {
+                                                    Text(progress.videoTitle, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                }
+                                                de.mm20.launcher2.comms.stremio.StremioProgressState.resumeUi(
+                                                    progress.positionMs, progress.durationMs, progress.resumePercent,
+                                                )?.let { resume ->
+                                                    val minutes = resume.remainingMs?.let { ((it + 59_999L) / 60_000L).toInt().coerceAtLeast(1) }
+                                                    Text(
+                                                        if (minutes != null) stringResource(I18nR.string.au22_stremio_remaining_min, minutes)
+                                                        else stringResource(I18nR.string.au22_stremio_percent, resume.percent),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                    )
+                                                    LinearProgressIndicator(progress = { resume.fraction }, modifier = Modifier.fillMaxWidth())
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (showContinue && continueWatching.isNotEmpty() &&
+                        (stremioWatching.isEmpty() || onContinueStremio == null)) {
                         item(key = "hero") {
                             HeroCard(continueWatching.first()) { openPlayer(context, continueWatching, 0) }
                         }
