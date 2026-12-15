@@ -25,7 +25,8 @@ class NotesViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     val filter = MutableStateFlow(NotesFilter.Notes)
     val label = MutableStateFlow<String?>(null)
     val syncing = MutableStateFlow(false)
-    val lastSyncRun = MutableStateFlow(sync.settings.lastSync)
+    val lastSuccessfulSync = MutableStateFlow(sync.settings.lastSuccessfulSync)
+    val syncHadIssues = MutableStateFlow(sync.settings.lastSyncHadIssues)
     val message = MutableStateFlow<String?>(null)
 
     init { viewModelScope.launch(Dispatchers.IO) { store.load() } }
@@ -69,7 +70,8 @@ class NotesViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         if (syncing.value) return@launch
         syncing.value = true
         val r = try { sync.syncAll() } finally { syncing.value = false }
-        lastSyncRun.value = sync.settings.lastSync
-        message.value = if (r.error != null) "error:${r.error}" else "sync:${r.uploaded}:${r.downloaded}:${r.skippedDeletes}"
+        lastSuccessfulSync.value = sync.settings.lastSuccessfulSync
+        syncHadIssues.value = sync.settings.lastSyncHadIssues
+        message.value = if (r.error != null) "error:${r.error}" else if (r.incomplete) "sync_incomplete" else "sync:${r.uploaded}:${r.downloaded}:${r.skippedDeletes}"
     }
 }

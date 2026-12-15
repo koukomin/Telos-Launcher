@@ -79,7 +79,8 @@ fun NotesScreen() {
     val filter by vm.filter.collectAsState()
     val label by vm.label.collectAsState()
     val syncing by vm.syncing.collectAsState()
-    val lastSyncRun by vm.lastSyncRun.collectAsState()
+    val lastSuccessfulSync by vm.lastSuccessfulSync.collectAsState()
+    val syncHadIssues by vm.syncHadIssues.collectAsState()
     val message by vm.message.collectAsState()
     // saved with the instance state, so that a rotation does not throw away the note that is being written
     var editing by rememberSaveable(stateSaver = noteSaver) { mutableStateOf<Note?>(null) }
@@ -112,6 +113,7 @@ fun NotesScreen() {
         when (p[0]) {
             "import" -> if (p.getOrNull(2)?.toIntOrNull().let { it != null && it > 0 }) stringResource(I18nR.string.notes_imported_skipped, p[1].toInt(), p[2].toInt())
                 else stringResource(I18nR.string.notes_imported, p[1].toInt())
+            "sync_incomplete" -> stringResource(I18nR.string.hc_failed_try_again)
             "sync" -> if (p.getOrNull(3)?.toIntOrNull().let { it != null && it > 0 }) stringResource(I18nR.string.notes_synced_skipped, p[1].toInt(), p[2].toInt(), p[3].toInt())
                 else stringResource(I18nR.string.notes_synced, p[1].toInt(), p[2].toInt())
             else -> stringResource(I18nR.string.notes_sync_failed, it.substringAfter(':'))
@@ -164,10 +166,12 @@ fun NotesScreen() {
                             }),
                             status = when {
                                 syncing -> stringResource(I18nR.string.au3_commsfreeze_syncing)
-                                lastSyncRun > 0 -> listOf(
-                                    stringResource(I18nR.string.notes_sync_settings),
-                                    stringResource(I18nR.string.hf_freeze_last_execution),
-                                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(lastSyncRun)),
+                                lastSuccessfulSync > 0 || syncHadIssues -> listOfNotNull(
+                                    lastSuccessfulSync.takeIf { it > 0 }?.let {
+                                        stringResource(I18nR.string.au3_commsfreeze_last_sync,
+                                            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)))
+                                    },
+                                    if (syncHadIssues) stringResource(I18nR.string.hc_failed_try_again) else null,
                                 ).joinToString(" · ")
                                 else -> stringResource(I18nR.string.notes_title)
                             },

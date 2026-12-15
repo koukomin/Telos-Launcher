@@ -65,7 +65,13 @@ Back saves your edits. If you only read a note, closing it does not change its m
 
 <!-- coderabbit-ai-generated-section:v1:c9357f79a1ed591f384e4d2d32784bae9f235c93350c999812888db8b4b0bae7 -->
 
-The header shows when sync is running and the time of its last run. A run may have failed or skipped work; check the result message for details. Sync settings explain that the latest change is kept and edits are not merged.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1be0c69d668dfb12150ef542518472f95aef977f26856dfaf194a3231cb16f24 -->
+
+The header shows when sync is running, the last successful sync, and a separate retry message when the latest attempt failed or skipped work. Older run timestamps are not treated as successes. Sync settings explain that the latest change is kept and edits are not merged.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
