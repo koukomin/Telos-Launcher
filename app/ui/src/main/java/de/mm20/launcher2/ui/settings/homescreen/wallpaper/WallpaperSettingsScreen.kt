@@ -377,7 +377,7 @@ fun WallpaperSettingsScreen() {
                             stringResource(I18nR.string.preference_wallpaper_scaling_mode_stretch) to de.mm20.launcher2.preferences.VideoWallpaperScalingMode.Stretch,
                         ),
                         value = transforms.scalingMode,
-                        onValueChanged = { if (it != null) viewModel.setVideoScalingMode(it) }
+                        onValueChanged = viewModel::setVideoScalingMode
                     )
                     SliderPreference(
                         title = stringResource(I18nR.string.preference_wallpaper_brightness),
@@ -422,7 +422,7 @@ fun WallpaperSettingsScreen() {
                             stringResource(I18nR.string.preference_wallpaper_start_behavior_random) to de.mm20.launcher2.preferences.VideoWallpaperStartBehavior.Random,
                         ),
                         value = videoStartBehavior ?: de.mm20.launcher2.preferences.VideoWallpaperStartBehavior.Resume,
-                        onValueChanged = { if (it != null) viewModel.setVideoStartBehavior(it) }
+                        onValueChanged = viewModel::setVideoStartBehavior
                     )
                     SwitchPreference(
                         title = stringResource(I18nR.string.preference_wallpaper_parallax),
