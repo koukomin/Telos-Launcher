@@ -9,7 +9,9 @@ import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ktx.sendWithBackgroundPermission
 import de.mm20.launcher2.plugin.PluginState
+import de.mm20.launcher2.plugins.PluginWithState
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
+import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 
 @Composable
 internal fun SearchPluginSetupPreference(
@@ -32,4 +34,29 @@ internal fun SearchPluginSetupPreference(
         unlockLabel = stringResource(id = I18nR.string.plugin_action_setup),
         preference = preference,
     )
+}
+
+@Composable
+internal fun SearchPluginSwitches(
+    plugins: Iterable<PluginWithState>,
+    enabledPlugins: Set<String>?,
+    context: Context,
+    onPluginEnabled: (String, Boolean) -> Unit,
+) {
+    for (plugin in plugins) {
+        val state = plugin.state
+        SearchPluginSetupPreference(state, context) {
+            SwitchPreference(
+                title = plugin.plugin.label,
+                enabled = enabledPlugins != null && state is PluginState.Ready,
+                summary = (state as? PluginState.Ready)?.text
+                    ?: (state as? PluginState.SetupRequired)?.message
+                    ?: plugin.plugin.description,
+                value = enabledPlugins?.contains(plugin.plugin.authority) == true && state is PluginState.Ready,
+                onValueChanged = {
+                    onPluginEnabled(plugin.plugin.authority, it)
+                },
+            )
+        }
+    }
 }

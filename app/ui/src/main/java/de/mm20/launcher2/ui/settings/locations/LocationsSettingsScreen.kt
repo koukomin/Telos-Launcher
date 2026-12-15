@@ -16,8 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.plugin.PluginState
-import de.mm20.launcher2.ui.settings.plugins.SearchPluginSetupPreference
+import de.mm20.launcher2.ui.settings.plugins.SearchPluginSwitches
 import de.mm20.launcher2.preferences.search.LocationSearchSettings
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -70,22 +69,12 @@ fun LocationsSettingsScreen() {
                         backStack.add(OsmSettingsRoute)
                     }
                 )
-                for (plugin in plugins) {
-                    val state = plugin.state
-                    SearchPluginSetupPreference(state, context) {
-                        SwitchPreference(
-                            title = plugin.plugin.label,
-                            enabled = enabledPlugins != null && state is PluginState.Ready,
-                            summary = (state as? PluginState.Ready)?.text
-                                ?: (state as? PluginState.SetupRequired)?.message
-                                ?: plugin.plugin.description,
-                            value = enabledPlugins?.contains(plugin.plugin.authority) == true && state is PluginState.Ready,
-                            onValueChanged = {
-                                viewModel.setPluginEnabled(plugin.plugin.authority, it)
-                            },
-                        )
-                    }
-                }
+                SearchPluginSwitches(
+                    plugins = plugins,
+                    enabledPlugins = enabledPlugins,
+                    context = context,
+                    onPluginEnabled = viewModel::setPluginEnabled,
+                )
             }
         }
         item {
