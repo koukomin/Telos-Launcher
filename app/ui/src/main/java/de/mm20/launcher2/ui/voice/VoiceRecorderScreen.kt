@@ -481,69 +481,7 @@ fun VoiceRecorderScreen() {
                 }
             }
 
-            if (sideBySide) {
-                Column(Modifier.fillMaxSize()) {
-                    if (showFontDialog) {
-                        de.mm20.launcher2.ui.component.PerAppFontScaleDialog(
-                            appKey = "voice",
-                            appName = stringResource(I18nR.string.voice_title),
-                            onDismiss = { showFontDialog = false },
-                        )
-                    }
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (searching) {
-                            TelosSearchTopBar(
-                                value = query,
-                                onValueChange = { query = it },
-                                placeholder = stringResource(I18nR.string.tsp_search_recordings),
-                                modifier = Modifier.weight(1f).padding(start = 8.dp),
-                                autoFocus = true,
-                            )
-                            IconButton(onClick = { searching = false; query = "" }) {
-                                Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.close))
-                            }
-                        } else {
-                            Spacer(Modifier.weight(1f))
-                            IconButton(onClick = { searching = true }) {
-                                Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.voice_search))
-                            }
-                            IconButton(onClick = { showFontDialog = true }) {
-                                Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
-                            }
-                            Box {
-                                IconButton(onClick = { menu = true }) {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.voice_more))
-                                }
-                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = virtualAppPopup()) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(if (speaker) I18nR.string.voice_receiver_mode else I18nR.string.voice_speaker_mode)) },
-                                        onClick = {
-                                            menu = false
-                                            speaker = !speaker
-                                            settings.speaker = speaker
-                                            player.stop()
-                                        },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(I18nR.string.voice_settings)) },
-                                        onClick = { menu = false; backStack.add(VoiceSettingsRoute) },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(0.38f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                            HeaderAndFilters()
-                            chrome()
-                        }
-                        ListPane(Modifier.weight(0.62f).fillMaxHeight())
-                    }
-                }
-            } else {
-                Column(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+            val recorderToolbar: @Composable () -> Unit = {
                 if (showFontDialog) {
                     de.mm20.launcher2.ui.component.PerAppFontScaleDialog(
                         appKey = "voice",
@@ -595,6 +533,22 @@ fun VoiceRecorderScreen() {
                         }
                     }
                 }
+            }
+
+            if (sideBySide) {
+                Column(Modifier.fillMaxSize()) {
+                    recorderToolbar()
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(0.38f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                            HeaderAndFilters()
+                            chrome()
+                        }
+                        ListPane(Modifier.weight(0.62f).fillMaxHeight())
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+                    recorderToolbar()
                     HeaderAndFilters()
                     ListPane(Modifier.then(if (scrollPage) Modifier else Modifier.weight(1f)).fillMaxWidth())
                     chrome()
