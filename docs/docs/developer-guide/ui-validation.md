@@ -242,7 +242,15 @@ Audio policy follow-up: System details now include translated focus/playback App
 
 <!-- coderabbit-ai-generated-section:v1:03e36d5d6729e834347df1942edaf3082ebc924c61559e4ae7584aca9b4458ce -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a99499b957e0b5ef5f537966b2262f9a0148d17ec4ae29e76139d68545fe1e20 -->
+
 ## Media redesign follow-up
+
+The Telos Mint and Telos Mint AMOLED presets use the same mint accent with teal or black dark surfaces and matching light palettes. Preset parsing, palette contrast, selection and actual appearance across wallpaper, transparency and dark/light mode still require device validation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Media and Viewer use `MediaLibraryHeader` for a tonal panel, source or tab navigation, and a scrollable action strip. In narrow windows with enough height, the actions move below the title. `MediaChromeTest` covers the Media source picker, search and overflow, plus Viewer tab selection and action reachability after a width and font-size change. The browser comparison is a mockup; device execution remains a separate check.
 
