@@ -426,10 +426,14 @@ private fun CurrentWeatherDetails(
     val resources = LocalResources.current
 
     val items = remember(forecast) {
+        val precipProbability = forecast.precipProbability
+        val precipitation = forecast.precipitation
+        val humidity = forecast.humidity
+        val clouds = forecast.clouds
         buildList<Triple<String, @Composable () -> Unit, String>> {
             if (
-                forecast.precipProbability != null && forecast.precipProbability!! >= 20 ||
-                forecast.precipitation != null && forecast.precipitation!! >= 1
+                precipProbability != null && precipProbability >= 20 ||
+                precipitation != null && precipitation >= 1
             ) {
                 add(
                     Triple(
@@ -444,25 +448,25 @@ private fun CurrentWeatherDetails(
                             )
                         },
                         when {
-                            forecast.precipProbability != null
-                                    && forecast.precipitation != null
-                                    && forecast.precipitation!! >= 0.05 -> {
+                            precipProbability != null
+                                    && precipitation != null
+                                    && precipitation >= 0.05 -> {
                                 "${
                                     formatPercent(
-                                        forecast.precipProbability!!.toFloat()
+                                        precipProbability.toFloat()
                                     )
                                 } • ${
                                     formatPrecipitation(
                                         context,
-                                        forecast.precipitation?.toFloat() ?: 0f,
+                                        precipitation.toFloat(),
                                         measurementSystem
                                     )
                                 }"
 
                             }
 
-                            forecast.precipProbability != null -> {
-                                formatPercent(forecast.precipProbability!!.toFloat())
+                            precipProbability != null -> {
+                                formatPercent(precipProbability.toFloat())
                             }
 
                             else -> {
@@ -527,7 +531,7 @@ private fun CurrentWeatherDetails(
                     )
                 )
             }
-            if (size < 4 && forecast.humidity != null && forecast.temperature >= 293.15) {
+            if (size < 4 && humidity != null && forecast.temperature >= 293.15) {
                 add(
                     Triple(
                         "humidity",
@@ -540,11 +544,11 @@ private fun CurrentWeatherDetails(
                                 tint = MaterialTheme.colorScheme.secondary,
                             )
                         },
-                        formatPercent(forecast.humidity!!.toFloat())
+                        formatPercent(humidity.toFloat())
                     ),
                 )
             }
-            if (size < 4 && forecast.clouds != null && forecast.clouds!! >= 10) {
+            if (size < 4 && clouds != null && clouds >= 10) {
                 add(
                     Triple(
                         "clouds",
@@ -557,7 +561,7 @@ private fun CurrentWeatherDetails(
                                 tint = MaterialTheme.colorScheme.secondary,
                             )
                         },
-                        formatPercent(forecast.clouds!!.toFloat())
+                        formatPercent(clouds.toFloat())
                     ),
                 )
             }

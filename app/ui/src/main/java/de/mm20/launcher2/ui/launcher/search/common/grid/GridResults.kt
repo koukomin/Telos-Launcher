@@ -59,8 +59,18 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
     val rows = ceil(items.size / columns.toFloat()).toInt()
     items(
         rows,
-        key = {
-            "$key-$it"
+        key = { row ->
+            val start = row * columns
+            val end = minOf(start + columns, items.size)
+            buildString {
+                append(key)
+                append('-')
+                append(row)
+                for (i in start until end) {
+                    append('|')
+                    append(items[i].key)
+                }
+            }
         },
         contentType = { key }
     ) {
