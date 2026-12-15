@@ -49,7 +49,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.themes.colors.ColorRef
 import de.mm20.launcher2.themes.colors.CorePaletteColor
@@ -76,32 +75,13 @@ fun ThemeColorPreference(
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraSmall)
-            .clickable(
-                onClick = { showDialog = true },
-            )
-            .background(MaterialTheme.colorScheme.surfaceBright)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ColorSwatch(
-            color = Color((value ?: defaultValue).get(corePalette)),
-            modifier = Modifier
-                .padding(end = 20.dp)
-                .size(48.dp),
-        )
-
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            textAlign = TextAlign.Center,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1,
-        )
-    }
+    ColorPreferencePreview(
+        title = title,
+        color = Color((value ?: defaultValue).get(corePalette)),
+        titleStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+        onClick = { showDialog = true },
+        modifier = modifier,
+    )
 
     var currentValue by remember { mutableStateOf(value) }
 
