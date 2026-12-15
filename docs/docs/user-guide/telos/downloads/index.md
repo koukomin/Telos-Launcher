@@ -39,7 +39,15 @@ another app, Android may ask whether to use Telos Video (streams while it downlo
 Downloads (keeps the files and can seed). The **Video** dialog "Play from the web" also has **Download in Telos Downloads**.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f697069e9680004adb5b86be01e44a3b14f37f90ec81489ae4c6b688086bffe7 -->
+
 ## The list
+
+The command strip groups search and filters. If the icons do not all fit on screen, scroll the strip sideways to reach the rest. Press and hold an icon to see its label.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Filters: **All**, **Active**, **Queued** (waiting and paused), **Completed**, **Failed**, **Torrents** and **Media** (cards with ratio, peers, up and down speed; see [Torrents](torrents.md)). The magnifier searches names and links.
 - Each card shows the file type, name, state, size, speed and remaining time, with a progress ring and bar. The ring button pauses and resumes.

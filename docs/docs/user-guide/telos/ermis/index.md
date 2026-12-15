@@ -32,7 +32,15 @@ Open **Telos Settings → Privacy Mailboxes** or **Ermis → Mail accounts → P
 
 The shortcuts do not add messages to **All accounts** or generate native Ermis notifications. For background alerts, use the provider's official app. Attachments and contacts inside the web inbox stay under the provider's controls.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b41848e34cb463aebcf3c35dd5924fe0499de61351064d8c53d8e6fdb80e310a -->
+
 ## Read and send
+
+Ermis shows the mailbox beside an open message when the window has enough space. In a smaller window, messages open in their own view. Reply and Compose still open a separate editor.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

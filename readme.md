@@ -96,12 +96,20 @@ Telos is still a personal fork and a work in progress, shaped by what one person
 
 ## What is Telos
 
-Telos has two parts. **The launcher** is search, home screen, widgets, icons and themes, inherited from
-Kvaesitso and extended by Telos. **The built-in apps** are *virtual apps*: they are not separate APKs, their
-code is part of the launcher and runs inside the launcher process (the video player can optionally run in
-its own process). Each app has an icon in the app grid, shows up in search, and can be switched on and off
-from Telos Store. Virtual-app chrome uses a shared **Cyber-Tech** kit (neon borders, tech pills, dot-matrix
-status HUDs and gauges) on opaque Material containers over the single frosted wallpaper root — not a second blur.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c80e022ba725074531afc35b9ef826568997419a0baebaa419d345dc11d63f03 -->
+
+Telos combines a launcher and a set of built-in apps. The launcher inherits search, the home screen,
+widgets, icons and themes from Kvaesitso and extends them. The built-in apps run in the launcher
+process and can open from search or the app grid. You can switch them on and off in Telos Store.
+The video player can also run in its own process.
+
+The built-in apps share the Cyber-Tech visual style over a single frosted wallpaper surface.
+App headers show status on a solid Material panel. Hub tiles use your theme's shapes and colors,
+and their descriptions wrap as you increase Android text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -331,7 +339,15 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 - Drawer background tint/opacity and blur are independently adjustable. Fresh installs start with a soft-glass preset (35% tint, 32 dp blur), inspired by modern OEM launchers, not a measured copy of OnePlus. Tablet drawers use the available full width.
 - Animated GIF wallpapers use the existing live-wallpaper activation and battery/thermal/visibility controls. Choose **Animated GIF wallpaper** in wallpaper settings. One GIF is animated at a time, with a 32 MiB input and 4-megapixel source limit; video playlist and playback-speed controls remain video features.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8357514898dae560faf710840340c66fd2f95649620189a2c31cc1faafb3abba -->
+
 ### Recent Media and Store improvements
+
+On wide windows, Notes can show the list beside the editor and Ermis can show the inbox beside an open message. Store and Downloads share a command strip that scrolls when its actions do not fit at full touch size.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Greek TV supplements use iptv-org's Greece playlist (GitHub Pages), Free-TV and greektvm3u. National channels (ERT, ANT1, MEGA, SKAI, Star, Alpha, Open) are listed first. The 1990s closed SkaiTV.gr catalog id does not hide live SKAI.
 - Torrent startup and buffering show live peers, seeds, download speed, responding/error trackers, DHT nodes and elapsed time, for both Video and Stremio Fork.
