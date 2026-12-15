@@ -36,18 +36,7 @@ fun AnalogClock(
     val size = if (verticalLayout) 128.dp else 56.dp
     val strokeWidth = if (verticalLayout) 4.dp else 2.dp
 
-    val color = if (useThemeColor) {
-        if (!darkColors) {
-            if (LocalDarkTheme.current) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.primaryContainer
-        } else {
-            if (LocalDarkTheme.current) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.primary
-        }
-    }
-    else {
-        LocalContentColor.current
-    }
+    val color = clockForegroundColor(useThemeColor, darkColors)
 
     val secondaryColor = if (useThemeColor) {
         if (LocalContentColor.current == Color.White) {

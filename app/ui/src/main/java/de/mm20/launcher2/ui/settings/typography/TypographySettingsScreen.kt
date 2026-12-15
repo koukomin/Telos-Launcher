@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.typography
+import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -37,7 +37,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LeadingIconTab
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconToggleButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -112,26 +111,11 @@ fun TypographySettingsScreen(themeId: UUID) {
     var editName by remember { mutableStateOf(false) }
 
     if (editName) {
-        var name by remember(theme) { mutableStateOf(theme?.name ?: "") }
-        AlertDialog(
-            onDismissRequest = { editName = false },
-            text = {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.updateTypography(theme!!.copy(name = name))
-                        editName = false
-                    }
-                ) {
-                    Text(stringResource(I18nR.string.save))
-                }
-            }
+        ThemeNameDialog(
+            themeKey = theme,
+            initialName = theme?.name ?: "",
+            onDismiss = { editName = false },
+            onSave = { name -> viewModel.updateTypography(theme!!.copy(name = name)) },
         )
     }
 
