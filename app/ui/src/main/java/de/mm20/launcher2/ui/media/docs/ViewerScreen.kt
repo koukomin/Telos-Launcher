@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.docs
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -366,7 +367,7 @@ fun ViewerScreen() {
         tab = t
         runCatching { context.getSharedPreferences("telos_viewer", Context.MODE_PRIVATE).edit().putInt("tab", t).apply() }
     }
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab, ::select)
+    val tabHistory = rememberVirtualTabHistory(tab, ::select)
     val blur = de.mm20.launcher2.ui.component.rememberVirtualAppBlur()
     val bar = de.mm20.launcher2.ui.component.virtualAppElevated()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface.copy(alpha = MaterialTheme.transparency.background)).statusBarsPadding()) {

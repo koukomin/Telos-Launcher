@@ -71,7 +71,7 @@ gradle.beforeProject {
                         useVersion("3.22.0")
                     requested.group == "io.opentelemetry" &&
                         requested.name in setOf("opentelemetry-api", "opentelemetry-context") ->
-                        useVersion("1.68.0")
+                        useVersion("1.69.0")
                     requested.group == "com.fasterxml.jackson.core" &&
                         requested.name in setOf("jackson-core", "jackson-databind") ->
                         useVersion("2.23.0")
@@ -162,6 +162,6 @@ include(":libs:shizuku-next")
 
 include(":ui-kmp")
 
-// JVM `:desktop-linux` is retired. Do not include it.
+// JVM Linux desktop sources are removed. Android Dex/desktop-mode stays in :services:desktop-mode.
 include(":services:keepasstl")
 include(":libs:kotpass")

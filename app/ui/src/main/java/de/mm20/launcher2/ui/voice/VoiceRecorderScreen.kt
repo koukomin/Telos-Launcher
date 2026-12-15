@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.voice
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -234,7 +235,7 @@ fun VoiceRecorderScreen() {
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { RecordingCrypto.clearSharedCopies(context) } } }
 
     var tab by rememberSaveable { mutableStateOf(0) } // 0 all, 1 voice, 2 call recordings
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }

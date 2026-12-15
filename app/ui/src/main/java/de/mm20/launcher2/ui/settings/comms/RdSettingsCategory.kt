@@ -12,10 +12,11 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Right Dialer style settings section: an accent coloured caption above one rounded card.
- * Same signature as the shared PreferenceCategory so the comms settings can swap it in.
+ * Right Dialer style settings section. Named [RdPreferenceCategory] so it does
+ * not shadow [de.mm20.launcher2.ui.component.preferences.PreferenceCategory].
  */
 @Composable
-fun PreferenceCategory(
+fun RdPreferenceCategory(
     title: String? = null,
     iconPadding: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.security
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -80,7 +81,7 @@ fun TelosSecurityHubBody() {
     val cloak by TelosDevOptsCloak.status.collectAsStateWithLifecycle()
     val vault by TelosClipboardShield.vaultEntry.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
 
     LaunchedEffect(Unit) {
         TelosShizukuManager.refreshStatus(context)

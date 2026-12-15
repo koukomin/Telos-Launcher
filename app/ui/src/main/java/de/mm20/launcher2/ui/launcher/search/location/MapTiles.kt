@@ -516,7 +516,7 @@ private object MockLocation : Location {
 
     override val emailAddress: String = "abc@de.fg"
 
-    override fun overrideLabel(label: String): SavableSearchable = TODO()
+    override fun overrideLabel(label: String): SavableSearchable = this
 
     override fun launch(context: Context, options: Bundle?): Boolean =
         context.tryStartActivity(

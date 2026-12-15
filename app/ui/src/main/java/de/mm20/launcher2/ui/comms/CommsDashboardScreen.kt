@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -96,7 +97,7 @@ fun CommsDashboardScreen(
             { name -> CommsTab.entries.firstOrNull { it.name == name } },
         )
     }
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { selectedTab = it }
+    val tabHistory = rememberVirtualTabHistory(selectedTab) { selectedTab = it }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showFilters by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }

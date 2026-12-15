@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.tv
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -325,7 +326,7 @@ private fun TvHomeContent(
     // last used view; null = never chosen (Favorites when there is at least one favorite, otherwise Browse)
     var stored by remember { mutableStateOf(readTvView(context)) }
     val showFavorites = stored?.let { it == VIEW_FAVORITES } ?: favorites.isNotEmpty()
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(if (showFavorites) 0 else 1) {
+    val tabHistory = rememberVirtualTabHistory(if (showFavorites) 0 else 1) {
         val view = if (it == 0) VIEW_FAVORITES else VIEW_BROWSE
         stored = view
         saveTvView(context, view)

@@ -2,10 +2,7 @@ package de.mm20.launcher2.ui.settings.platform
 
 /**
  * Android-side platform capability contract.
- *
- * Linux Desktop settings live exclusively in `:desktop-linux` and are never
- * compiled into `:app:app`. This filter hides Linux-only entries if they are
- * ever referenced from the Android settings graph, and keeps Android-only
+ * Linux JVM desktop is not in this tree. This filter keeps Android-only
  * options (Shizuku, work profile, T9/SMS, wallpaper services) visible.
  */
 enum class TelosRuntimePlatform {

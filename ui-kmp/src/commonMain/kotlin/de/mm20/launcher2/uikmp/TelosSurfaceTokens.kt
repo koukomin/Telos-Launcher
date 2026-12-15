@@ -5,13 +5,10 @@ import androidx.compose.ui.graphics.Color
 /**
  * Shared Helix / Android virtual-app surface chrome kit.
  *
- * Stable role names across `:ui-kmp` (desktop Helix) and `:app:ui`
+ * Stable role names for `:ui-kmp` and `:app:ui`
  * (Android [VirtualAppTheme] / Cyber-Tech). Only [panelGlass] may carry root
  * alpha; [popupOpaque] and [cardOpaque] stay fully opaque so wallpaper text
  * never bleeds through menus or cards.
- *
- * `:app:app` must not depend on `:desktop-linux`; both sides import this module
- * (or matching Android Material accessors with the same role names).
  */
 object TelosSurfaceTokens {
     const val ROLE_PANEL_GLASS = "panelGlass"
