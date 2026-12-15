@@ -17,27 +17,26 @@ internal fun PlaybackSleepTimerDialog(
     onCancelTimer: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sleep_timer))  } },
-            text = {
-                Column {
-                    listOf(15, 30, 45, 60, 90).forEach { minutes ->
-                        TextButton(onClick = {
-                            onSetTimer(minutes)
-                            onDismiss()
-                        }) { Text(stringResource(durationLabel, minutes)) }
-                    }
-                    if (sleepEndsAt > 0) {
-                        TextButton(onClick = {
-                            onCancelTimer()
-                            onDismiss()
-                        }) { Text(stringResource(I18nR.string.hc_turn_timer_off)) }
-                    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sleep_timer))  } },
+        text = {
+            Column {
+                listOf(15, 30, 45, 60, 90).forEach { minutes ->
+                    TextButton(onClick = {
+                        onSetTimer(minutes)
+                        onDismiss()
+                    }) { Text(stringResource(durationLabel, minutes)) }
                 }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },
-        )
-    }
+                if (sleepEndsAt > 0) {
+                    TextButton(onClick = {
+                        onCancelTimer()
+                        onDismiss()
+                    }) { Text(stringResource(I18nR.string.hc_turn_timer_off)) }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },
+    )
 }
