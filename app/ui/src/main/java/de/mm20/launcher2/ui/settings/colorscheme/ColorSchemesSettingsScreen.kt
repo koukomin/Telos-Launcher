@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.colorscheme
+import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeActionsMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -137,57 +138,13 @@ fun ColorSchemesSettingsScreen() {
                                         onClick = { showMenu = true }) {
                                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
                                     }
-                                    DropdownMenuPopup(
+                                    AppearanceThemeActionsMenu(
                                         expanded = showMenu,
-                                        onDismissRequest = { showMenu = false }
-                                    ) {
-                                        DropdownMenuGroup(
-                                            shapes = MenuDefaults.groupShapes(),
-                                        ) {
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.leadingItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.edit_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.edit)) },
-                                                onClick = {
-                                                    backStack.add(ColorSchemeSettingsRoute(id = theme.id))
-                                                    showMenu = false
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.middleItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.content_copy_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.duplicate)) },
-                                                onClick = {
-                                                    viewModel.duplicate(theme)
-                                                    showMenu = false
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.trailingItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.delete_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.menu_delete)) },
-                                                onClick = {
-                                                    deleteColors = theme
-                                                    showMenu = false
-                                                }
-                                            )
-                                        }
-                                    }
+                                        onDismiss = { showMenu = false },
+                                        onEdit = { backStack.add(ColorSchemeSettingsRoute(id = theme.id)) },
+                                        onDuplicate = { viewModel.duplicate(theme) },
+                                        onDelete = { deleteColors = theme },
+                                    )
                                 }
                             },
                             onClick = {
