@@ -49,4 +49,12 @@ Számítógép: USB hibakeresés és az alábbi adb parancs.</string>
     <string name="telos_shizuku_diag_grant">Állapot: a kiszolgáló fut — add meg a WRITE_SECURE_SETTINGS-t</string>
     <string name="telos_shizuku_diag_start">Állapot: indítsd a kiszolgálót a Telos System → Shizuku menüben</string>
     <string name="telos_shizuku_autostart_ok">A Shizuku automatikus indítása be van kapcsolva.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Fejlesztői beállítások engedélyezése</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Nyissa meg A telefonról menüt.\n2. Koppintson 7-szer a Build-szám elemre, amíg meg nem jelenik: „Most már fejlesztő!”.\n3. Térjen vissza a Telosba, és koppintson az Indítás gombra.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Nyissa meg A telefonról → Szoftveradatok menüt.\n2. Koppintson 7-szer a Build-szám elemre, amíg meg nem jelenik: „A fejlesztői mód be lett kapcsolva”.\n3. Térjen vissza a Telosba, és koppintson az Indítás gombra.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Nyissa meg A telefonról menüt.\n2. Koppintson 7-szer az OS-verzió (vagy MIUI-verzió) elemre, amíg meg nem jelenik: „Most már fejlesztő!”.\n3. Térjen vissza a Telosba, és koppintson az Indítás gombra.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Nyissa meg Az eszközről → Verzió menüt.\n2. Koppintson 7-szer a Build-szám elemre, amíg meg nem jelenik: „Most már fejlesztői módban van!”.\n3. Térjen vissza a Telosba, és koppintson az Indítás gombra.</string>
+    <string name="telos_shizuku_devopts_open_about">A telefonról megnyitása</string>
+    <string name="telos_shizuku_setup_title">Beállítás</string>
+    <string name="telos_shizuku_enable_a11y_optional">Párosítási kód automatikus olvasása (opcionális)</string>
 </resources>

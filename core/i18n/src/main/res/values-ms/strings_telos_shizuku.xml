@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Dayakan Pilihan pembangun</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Buka Perihal telefon.\n2. Ketik Nombor binaan 7 kali sehingga anda melihat “Anda kini seorang pembangun!”.\n3. Kembali ke Telos dan ketik Mula.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Buka Perihal telefon → Maklumat perisian.\n2. Ketik Nombor binaan 7 kali sehingga anda melihat “Mod pembangun telah dihidupkan”.\n3. Kembali ke Telos dan ketik Mula.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Buka Perihal telefon.\n2. Ketik Versi OS (atau Versi MIUI) 7 kali sehingga anda melihat “Anda kini seorang pembangun!”.\n3. Kembali ke Telos dan ketik Mula.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Buka Perihal peranti → Versi.\n2. Ketik Nombor binaan 7 kali sehingga anda melihat “Anda kini dalam mod pembangun!”.\n3. Kembali ke Telos dan ketik Mula.</string>
+    <string name="telos_shizuku_devopts_open_about">Buka Perihal telefon</string>
+    <string name="telos_shizuku_setup_title">Persediaan</string>
+    <string name="telos_shizuku_enable_a11y_optional">Baca kod gandingan secara automatik (pilihan)</string>
 </resources>

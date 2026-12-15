@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">فعال‌سازی گزینه‌های برنامه‌نویس</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. بخش درباره تلفن را باز کنید.\n2. ۷ بار روی شماره ساخت بزنید تا پیام «شما اکنون یک برنامه‌نویس هستید!» نمایش داده شود.\n3. به Telos برگردید و روی شروع بزنید.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. بخش درباره تلفن ← اطلاعات نرم‌افزار را باز کنید.\n2. ۷ بار روی شماره ساخت بزنید تا پیام «حالت برنامه‌نویس فعال شد» نمایش داده شود.\n3. به Telos برگردید و روی شروع بزنید.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. بخش درباره تلفن را باز کنید.\n2. ۷ بار روی نسخه سیستم‌عامل (یا نسخه MIUI) بزنید تا پیام «شما اکنون یک برنامه‌نویس هستید!» نمایش داده شود.\n3. به Telos برگردید و روی شروع بزنید.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. بخش درباره دستگاه ← نسخه را باز کنید.\n2. ۷ بار روی شماره ساخت بزنید تا پیام «اکنون در حالت برنامه‌نویس هستید!» نمایش داده شود.\n3. به Telos برگردید و روی شروع بزنید.</string>
+    <string name="telos_shizuku_devopts_open_about">باز کردن درباره تلفن</string>
+    <string name="telos_shizuku_setup_title">راه‌اندازی</string>
+    <string name="telos_shizuku_enable_a11y_optional">خواندن خودکار کد جفت‌سازی (اختیاری)</string>
 </resources>

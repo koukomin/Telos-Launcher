@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_shizuku_devopts_dialog_title">הפעלת אפשרויות למפתחים</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. פתח את אודות הטלפון.\n2. הקש 7 פעמים על מספר Build עד שיופיע «מעכשיו אתה מפתח!».\n3. חזור אל Telos והקש על הפעל.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. פתח את אודות הטלפון ← פרטי תוכנה.\n2. הקש 7 פעמים על מספר גרסה (Build) עד שיופיע «מצב מפתח הופעל».\n3. חזור אל Telos והקש על הפעל.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. פתח את אודות הטלפון.\n2. הקש 7 פעמים על גרסת מערכת ההפעלה (או גרסת MIUI) עד שיופיע «מעכשיו אתה מפתח!».\n3. חזור אל Telos והקש על הפעל.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. פתח את אודות המכשיר ← גרסה.\n2. הקש 7 פעמים על מספר Build עד שיופיע «אתה עכשיו במצב מפתח!».\n3. חזור אל Telos והקש על הפעל.</string>
+    <string name="telos_shizuku_devopts_open_about">פתח אודות הטלפון</string>
+    <string name="telos_shizuku_setup_title">הגדרה</string>
+    <string name="telos_shizuku_enable_a11y_optional">קריאה אוטומטית של קוד הצימוד (אופציונלי)</string>
+</resources>

@@ -49,4 +49,12 @@ Računalnik: odpravljanje napak USB in ukaz adb spodaj.</string>
     <string name="telos_shizuku_diag_grant">Stanje: strežnik teče — podelite WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Stanje: zaženite strežnik v Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Samodejni zagon Shizuku je vklopljen.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Omogočite možnosti za razvijalce</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Odprite O telefonu.\n2. 7-krat tapnite Številka gradnje, dokler se ne prikaže »Zdaj ste razvijalec!«.\n3. Vrnite se v Telos in tapnite Začni.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Odprite O telefonu → Podatki o programski opremi.\n2. 7-krat tapnite Številka gradnje, dokler se ne prikaže »Način za razvijalce je bil vklopljen«.\n3. Vrnite se v Telos in tapnite Začni.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Odprite O telefonu.\n2. 7-krat tapnite Različica OS (ali Različica MIUI), dokler se ne prikaže »Zdaj ste razvijalec!«.\n3. Vrnite se v Telos in tapnite Začni.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Odprite O napravi → Različica.\n2. 7-krat tapnite Številka gradnje, dokler se ne prikaže »Zdaj ste v načinu za razvijalce!«.\n3. Vrnite se v Telos in tapnite Začni.</string>
+    <string name="telos_shizuku_devopts_open_about">Odpri O telefonu</string>
+    <string name="telos_shizuku_setup_title">Namestitev</string>
+    <string name="telos_shizuku_enable_a11y_optional">Samodejno preberi kodo za seznanjanje (neobvezno)</string>
 </resources>

@@ -49,4 +49,12 @@ Bilgisayar: USB hata ayıklama ve aşağıdaki adb komutu.</string>
     <string name="telos_shizuku_diag_grant">Durum: sunucu çalışıyor — WRITE_SECURE_SETTINGS verin</string>
     <string name="telos_shizuku_diag_start">Durum: sunucuyu Telos System → Shizuku’dan başlatın</string>
     <string name="telos_shizuku_autostart_ok">Shizuku otomatik başlatma açık.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Geliştirici seçeneklerini etkinleştir</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Telefon hakkında bölümünü açın.\n2. “Artık bir geliştiricisiniz!” yazısını görene kadar Derleme numarasına 7 kez dokunun.\n3. Telos’a dönün ve Başlat’a dokunun.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Telefon hakkında → Yazılım bilgileri bölümünü açın.\n2. “Geliştirici modu etkinleştirildi” yazısını görene kadar Yapım numarasına 7 kez dokunun.\n3. Telos’a dönün ve Başlat’a dokunun.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Telefon hakkında bölümünü açın.\n2. “Artık bir geliştiricisiniz!” yazısını görene kadar OS sürümüne (veya MIUI sürümüne) 7 kez dokunun.\n3. Telos’a dönün ve Başlat’a dokunun.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Cihaz hakkında → Sürüm bölümünü açın.\n2. “Artık Geliştirici modundasınız!” yazısını görene kadar Derleme numarasına 7 kez dokunun.\n3. Telos’a dönün ve Başlat’a dokunun.</string>
+    <string name="telos_shizuku_devopts_open_about">Telefon hakkında bölümünü aç</string>
+    <string name="telos_shizuku_setup_title">Kurulum</string>
+    <string name="telos_shizuku_enable_a11y_optional">Eşleştirme kodunu otomatik oku (isteğe bağlı)</string>
 </resources>

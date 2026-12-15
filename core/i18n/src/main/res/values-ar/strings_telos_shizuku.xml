@@ -49,4 +49,12 @@
     <string name="telos_shizuku_diag_grant">الحالة: الخادم يعمل — امنح WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">الحالة: ابدأ الخادم من Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">التشغيل التلقائي لـ Shizuku مفعّل.</string>
+    <string name="telos_shizuku_devopts_dialog_title">تفعيل خيارات المطوّر</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. افتح حول الهاتف.\n2. اضغط على رقم الإصدار 7 مرات حتى تظهر رسالة «أصبحت الآن مطوّر برامج!».\n3. عُد إلى Telos واضغط على بدء.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. افتح حول الهاتف ← معلومات البرنامج.\n2. اضغط على رقم الإصدار 7 مرات حتى تظهر رسالة «تم تفعيل وضع المطوّر».\n3. عُد إلى Telos واضغط على بدء.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. افتح حول الهاتف.\n2. اضغط على إصدار نظام التشغيل (أو إصدار MIUI) 7 مرات حتى تظهر رسالة «أصبحت الآن مطوّر برامج!».\n3. عُد إلى Telos واضغط على بدء.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. افتح حول الجهاز ← الإصدار.\n2. اضغط على رقم الإصدار 7 مرات حتى تظهر رسالة «أنت الآن في وضع المطوّر!».\n3. عُد إلى Telos واضغط على بدء.</string>
+    <string name="telos_shizuku_devopts_open_about">فتح حول الهاتف</string>
+    <string name="telos_shizuku_setup_title">الإعداد</string>
+    <string name="telos_shizuku_enable_a11y_optional">قراءة رمز الإقران تلقائيًا (اختياري)</string>
 </resources>

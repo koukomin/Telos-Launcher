@@ -49,4 +49,12 @@ Počítač: ladění USB a příkaz adb níže.</string>
     <string name="telos_shizuku_diag_grant">Stav: server běží — udělte WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Stav: spusťte server v Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Automatický start Shizuku je zapnutý.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Zapněte možnosti pro vývojáře</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Otevřete Informace o telefonu.\n2. Klepněte 7× na Číslo sestavení, dokud se nezobrazí „Nyní jste vývojář!“.\n3. Vraťte se do Telosu a klepněte na Spustit.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Otevřete Informace o telefonu → Informace o softwaru.\n2. Klepněte 7× na Číslo sestavení, dokud se nezobrazí „Režim vývojáře byl zapnut“.\n3. Vraťte se do Telosu a klepněte na Spustit.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Otevřete Informace o telefonu.\n2. Klepněte 7× na Verze OS (nebo Verze MIUI), dokud se nezobrazí „Nyní jste vývojář!“.\n3. Vraťte se do Telosu a klepněte na Spustit.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Otevřete Informace o zařízení → Verze.\n2. Klepněte 7× na Číslo sestavení, dokud se nezobrazí „Nyní jste v režimu pro vývojáře!“.\n3. Vraťte se do Telosu a klepněte na Spustit.</string>
+    <string name="telos_shizuku_devopts_open_about">Otevřít Informace o telefonu</string>
+    <string name="telos_shizuku_setup_title">Nastavení</string>
+    <string name="telos_shizuku_enable_a11y_optional">Automaticky číst párovací kód (volitelné)</string>
 </resources>

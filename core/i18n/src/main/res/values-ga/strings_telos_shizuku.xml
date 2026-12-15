@@ -49,4 +49,12 @@ Ríomhaire: dífhabhtú USB agus an t-ordú adb thíos.</string>
     <string name="telos_shizuku_diag_grant">Stádas: tá an freastalaí ag rith — deonaigh WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Stádas: tosaigh an freastalaí ó Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Tá uaththosú Shizuku ar siúl.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Cumasaigh roghanna forbróra</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Oscail Maidir leis an bhfón.\n2. Tapáil Uimhir tógála 7 n-uaire go dtí go bhfeicfidh tú “Is forbróir thú anois!”.\n3. Fill ar Telos agus tapáil Tosaigh.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Oscail Maidir leis an bhfón → Faisnéis bogearraí.\n2. Tapáil Uimhir tógála 7 n-uaire go dtí go bhfeicfidh tú “Cuireadh mód forbróra ar siúl”.\n3. Fill ar Telos agus tapáil Tosaigh.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Oscail Maidir leis an bhfón.\n2. Tapáil Leagan OS (nó leagan MIUI) 7 n-uaire go dtí go bhfeicfidh tú “Is forbróir thú anois!”.\n3. Fill ar Telos agus tapáil Tosaigh.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Oscail Maidir leis an ngléas → Leagan.\n2. Tapáil Uimhir tógála 7 n-uaire go dtí go bhfeicfidh tú “Tá tú i mód forbróra anois!”.\n3. Fill ar Telos agus tapáil Tosaigh.</string>
+    <string name="telos_shizuku_devopts_open_about">Oscail Maidir leis an bhfón</string>
+    <string name="telos_shizuku_setup_title">Socrú</string>
+    <string name="telos_shizuku_enable_a11y_optional">Léigh an cód péireála go huathoibríoch (roghnach)</string>
 </resources>

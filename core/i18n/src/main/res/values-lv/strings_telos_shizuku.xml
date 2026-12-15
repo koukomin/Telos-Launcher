@@ -49,4 +49,12 @@ Dators: USB atkļūdošana un adb komanda zemāk.</string>
     <string name="telos_shizuku_diag_grant">Statuss: serveris darbojas — piešķiriet WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Statuss: palaidiet serveri sadaļā Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku automātiskā palaišana ir ieslēgta.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Iespējot izstrādātāja opcijas</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Atveriet Par tālruni.\n2. Pieskarieties Būvējuma numurs 7 reizes, līdz redzat “Tagad esat izstrādātājs!”.\n3. Atgriezieties lietotnē Telos un pieskarieties Sākt.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Atveriet Par tālruni → Programmatūras informācija.\n2. Pieskarieties Būvējuma numurs 7 reizes, līdz redzat “Izstrādātāja režīms ir ieslēgts”.\n3. Atgriezieties lietotnē Telos un pieskarieties Sākt.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Atveriet Par tālruni.\n2. Pieskarieties OS versija (vai MIUI versija) 7 reizes, līdz redzat “Tagad esat izstrādātājs!”.\n3. Atgriezieties lietotnē Telos un pieskarieties Sākt.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Atveriet Par ierīci → Versija.\n2. Pieskarieties Būvējuma numurs 7 reizes, līdz redzat “Tagad esat izstrādātāja režīmā!”.\n3. Atgriezieties lietotnē Telos un pieskarieties Sākt.</string>
+    <string name="telos_shizuku_devopts_open_about">Atvērt Par tālruni</string>
+    <string name="telos_shizuku_setup_title">Iestatīšana</string>
+    <string name="telos_shizuku_enable_a11y_optional">Automātiski nolasīt savienošanas kodu (neobligāti)</string>
 </resources>

@@ -49,4 +49,12 @@ Kompiuteris: USB derinimas ir adb komanda žemiau.</string>
     <string name="telos_shizuku_diag_grant">Būsena: serveris veikia — suteikite WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Būsena: paleiskite serverį skiltyje Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku automatinis paleidimas įjungtas.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Įjungti kūrėjo parinktis</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Atidarykite Apie telefoną.\n2. 7 kartus palieskite Versijos numeris, kol pamatysite „Dabar esate kūrėjas!“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Atidarykite Apie telefoną → Programinės įrangos informacija.\n2. 7 kartus palieskite Versijos numeris, kol pamatysite „Kūrėjo režimas įjungtas“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Atidarykite Apie telefoną.\n2. 7 kartus palieskite OS versija (arba MIUI versija), kol pamatysite „Dabar esate kūrėjas!“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Atidarykite Apie įrenginį → Versija.\n2. 7 kartus palieskite Versijos numeris, kol pamatysite „Dabar esate kūrėjo režime!“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_open_about">Atidaryti Apie telefoną</string>
+    <string name="telos_shizuku_setup_title">Sąranka</string>
+    <string name="telos_shizuku_enable_a11y_optional">Automatiškai nuskaityti susiejimo kodą (pasirinktinai)</string>
 </resources>

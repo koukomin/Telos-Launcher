@@ -49,4 +49,12 @@
     <string name="telos_shizuku_diag_grant">Κατάσταση: ο διακομιστής τρέχει — χορήγησε WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Κατάσταση: ξεκίνα τον διακομιστή από Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Η αυτόματη εκκίνηση Shizuku είναι ενεργή.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Ενεργοποίηση επιλογών για προγραμματιστές</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Άνοιξε το Σχετικά με το τηλέφωνο.\n2. Πάτησε τον Αριθμό έκδοσης 7 φορές μέχρι να δεις «Είστε πλέον προγραμματιστής!».\n3. Επίστρεψε στο Telos και πάτα Έναρξη.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Άνοιξε το Σχετικά με το τηλέφωνο → Πληροφορίες λογισμικού.\n2. Πάτησε τον Αριθμό κατασκευής 7 φορές μέχρι να δεις «Η λειτουργία προγραμματιστή ενεργοποιήθηκε».\n3. Επίστρεψε στο Telos και πάτα Έναρξη.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Άνοιξε το Σχετικά με το τηλέφωνο.\n2. Πάτησε την Έκδοση λειτουργικού (ή Έκδοση MIUI) 7 φορές μέχρι να δεις «Είστε πλέον προγραμματιστής!».\n3. Επίστρεψε στο Telos και πάτα Έναρξη.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Άνοιξε το Σχετικά με τη συσκευή → Έκδοση.\n2. Πάτησε τον Αριθμό έκδοσης 7 φορές μέχρι να δεις «Βρίσκεστε σε λειτουργία προγραμματιστή!».\n3. Επίστρεψε στο Telos και πάτα Έναρξη.</string>
+    <string name="telos_shizuku_devopts_open_about">Άνοιγμα «Σχετικά με το τηλέφωνο»</string>
+    <string name="telos_shizuku_setup_title">Ρύθμιση</string>
+    <string name="telos_shizuku_enable_a11y_optional">Αυτόματη ανάγνωση κωδικού ζεύξης (προαιρετικό)</string>
 </resources>

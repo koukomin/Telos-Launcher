@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Gaitu garatzaile-aukerak</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Ireki Telefonoari buruz.\n2. Sakatu Konpilazio-zenbakia 7 aldiz «Orain garatzailea zara!» ikusi arte.\n3. Itzuli Telosera eta sakatu Hasi.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Ireki Telefonoari buruz → Softwarearen informazioa.\n2. Sakatu Konpilazio-zenbakia 7 aldiz «Garatzaile modua aktibatu da» ikusi arte.\n3. Itzuli Telosera eta sakatu Hasi.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Ireki Telefonoari buruz.\n2. Sakatu SE bertsioa (edo MIUI bertsioa) 7 aldiz «Orain garatzailea zara!» ikusi arte.\n3. Itzuli Telosera eta sakatu Hasi.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Ireki Gailuari buruz → Bertsioa.\n2. Sakatu Konpilazio-zenbakia 7 aldiz «Garatzaile moduan zaude!» ikusi arte.\n3. Itzuli Telosera eta sakatu Hasi.</string>
+    <string name="telos_shizuku_devopts_open_about">Ireki Telefonoari buruz</string>
+    <string name="telos_shizuku_setup_title">Konfigurazioa</string>
+    <string name="telos_shizuku_enable_a11y_optional">Irakurri parekatze-kodea automatikoki (aukerakoa)</string>
 </resources>

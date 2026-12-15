@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Tərtibatçı seçimlərini aktiv edin</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Telefon haqqında bölməsini açın.\n2. «Artıq tərtibatçısınız!» yazısını görənədək Quraşdırma nömrəsi üzərinə 7 dəfə toxunun.\n3. Telos-a qayıdın və Başlat düyməsinə toxunun.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Telefon haqqında → Proqram məlumatı bölməsini açın.\n2. «Tərtibatçı rejimi aktiv edildi» yazısını görənədək Quraşdırma nömrəsi üzərinə 7 dəfə toxunun.\n3. Telos-a qayıdın və Başlat düyməsinə toxunun.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Telefon haqqında bölməsini açın.\n2. «Artıq tərtibatçısınız!» yazısını görənədək ƏS versiyası (və ya MIUI versiyası) üzərinə 7 dəfə toxunun.\n3. Telos-a qayıdın və Başlat düyməsinə toxunun.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Cihaz haqqında → Versiya bölməsini açın.\n2. «Artıq tərtibatçı rejimindəsiniz!» yazısını görənədək Quraşdırma nömrəsi üzərinə 7 dəfə toxunun.\n3. Telos-a qayıdın və Başlat düyməsinə toxunun.</string>
+    <string name="telos_shizuku_devopts_open_about">Telefon haqqında bölməsini aç</string>
+    <string name="telos_shizuku_setup_title">Quraşdırma</string>
+    <string name="telos_shizuku_enable_a11y_optional">Cütləşdirmə kodunu avtomatik oxu (istəyə bağlı)</string>
 </resources>

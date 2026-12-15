@@ -59,4 +59,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Enable Developer options</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Open About phone.\n2. Tap Build number 7 times until you see \"You are now a developer!\".\n3. Return to Telos and tap Start.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Open About phone → Software information.\n2. Tap Build number 7 times until you see \"Developer mode has been turned on\".\n3. Return to Telos and tap Start.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Open About phone.\n2. Tap OS version (or MIUI version) 7 times until you see \"You are now a developer!\".\n3. Return to Telos and tap Start.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Open About device → Version.\n2. Tap Build number 7 times until you see \"You are now in Developer mode!\".\n3. Return to Telos and tap Start.</string>
+    <string name="telos_shizuku_devopts_open_about">Open About phone</string>
+    <string name="telos_shizuku_setup_title">Setup</string>
+    <string name="telos_shizuku_enable_a11y_optional">Auto-read pairing code (optional)</string>
 </resources>

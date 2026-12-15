@@ -467,14 +467,20 @@ internal class AppRepositoryImpl(
                                 aliases.map { stringNormalizer.normalize(it) }
                         )
                         if (score.score >= ResultScore.MATCH_THRESHOLD) {
-                            appResults.add(vApp)
+                            appResults.add(
+                                (vApp as? de.mm20.launcher2.search.VirtualApplication)
+                                    ?.withSearchMatch(query, score) ?: vApp
+                            )
                         } else if (foldedQuery.length >= 2 && (
                                 de.mm20.launcher2.search.GreekFold.matches(vApp.label, foldedQuery) ||
                                     aliases.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) }
                                 )
                         ) {
                             // Greek / accent-less / Greeklish spelling ("Τηλέφωνο", "tilefono", "klhseis")
-                            appResults.add(vApp)
+                            appResults.add(
+                                (vApp as? de.mm20.launcher2.search.VirtualApplication)
+                                    ?.withSearchMatch(query, score) ?: vApp
+                            )
                         }
                     }
                 }

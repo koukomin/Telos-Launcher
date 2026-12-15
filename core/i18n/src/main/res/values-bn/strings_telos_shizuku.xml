@@ -49,4 +49,12 @@
     <string name="telos_shizuku_diag_grant">অবস্থা: সার্ভার চলছে — WRITE_SECURE_SETTINGS দিন</string>
     <string name="telos_shizuku_diag_start">অবস্থা: Telos System → Shizuku থেকে সার্ভার চালু করুন</string>
     <string name="telos_shizuku_autostart_ok">Shizuku স্বয়ংক্রিয় চালু চালু আছে।</string>
+    <string name="telos_shizuku_devopts_dialog_title">ডেভেলপার অপশন চালু করুন</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. ফোন সম্পর্কে খুলুন।\n2. “আপনি এখন একজন ডেভেলপার!” দেখা না যাওয়া পর্যন্ত বিল্ড নম্বরে ৭ বার ট্যাপ করুন।\n3. Telos-এ ফিরে আসুন এবং শুরু করুন ট্যাপ করুন।</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. ফোন সম্পর্কে → সফটওয়্যার তথ্য খুলুন।\n2. “ডেভেলপার মোড চালু হয়েছে” দেখা না যাওয়া পর্যন্ত বিল্ড নম্বরে ৭ বার ট্যাপ করুন।\n3. Telos-এ ফিরে আসুন এবং শুরু করুন ট্যাপ করুন।</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. ফোন সম্পর্কে খুলুন।\n2. “আপনি এখন একজন ডেভেলপার!” দেখা না যাওয়া পর্যন্ত OS সংস্করণ (বা MIUI সংস্করণ)-এ ৭ বার ট্যাপ করুন।\n3. Telos-এ ফিরে আসুন এবং শুরু করুন ট্যাপ করুন।</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. ডিভাইস সম্পর্কে → সংস্করণ খুলুন।\n2. “আপনি এখন ডেভেলপার মোডে আছেন!” দেখা না যাওয়া পর্যন্ত বিল্ড নম্বরে ৭ বার ট্যাপ করুন।\n3. Telos-এ ফিরে আসুন এবং শুরু করুন ট্যাপ করুন।</string>
+    <string name="telos_shizuku_devopts_open_about">ফোন সম্পর্কে খুলুন</string>
+    <string name="telos_shizuku_setup_title">সেটআপ</string>
+    <string name="telos_shizuku_enable_a11y_optional">পেয়ারিং কোড স্বয়ংক্রিয়ভাবে পড়ুন (ঐচ্ছিক)</string>
 </resources>

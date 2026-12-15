@@ -49,4 +49,12 @@ Arvuti: USB-silumine ja allpool olev adb-käsk.</string>
     <string name="telos_shizuku_diag_grant">Olek: server töötab — anna WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Olek: käivita server menüüst Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku automaatkäivitus on sees.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Luba arendaja valikud</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Ava Teave telefoni kohta.\n2. Puuduta 7 korda valikut Järgunumber, kuni kuvatakse „Olete nüüd arendaja!“.\n3. Naase Telosesse ja puuduta Alusta.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Ava Teave telefoni kohta → Tarkvarateave.\n2. Puuduta 7 korda valikut Järgunumber, kuni kuvatakse „Arendajarežiim on sisse lülitatud“.\n3. Naase Telosesse ja puuduta Alusta.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Ava Teave telefoni kohta.\n2. Puuduta 7 korda valikut OS-i versioon (või MIUI versioon), kuni kuvatakse „Olete nüüd arendaja!“.\n3. Naase Telosesse ja puuduta Alusta.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Ava Teave seadme kohta → Versioon.\n2. Puuduta 7 korda valikut Järgunumber, kuni kuvatakse „Olete nüüd arendajarežiimis!“.\n3. Naase Telosesse ja puuduta Alusta.</string>
+    <string name="telos_shizuku_devopts_open_about">Ava Teave telefoni kohta</string>
+    <string name="telos_shizuku_setup_title">Seadistamine</string>
+    <string name="telos_shizuku_enable_a11y_optional">Loe sidumiskoodi automaatselt (valikuline)</string>
 </resources>

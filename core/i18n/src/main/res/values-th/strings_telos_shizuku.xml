@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">เปิดใช้ตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. เปิด เกี่ยวกับโทรศัพท์\n2. แตะ หมายเลขบิลด์ 7 ครั้งจนกว่าจะเห็น “ตอนนี้คุณเป็นนักพัฒนาซอฟต์แวร์แล้ว!”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. เปิด เกี่ยวกับโทรศัพท์ → ข้อมูลซอฟต์แวร์\n2. แตะ หมายเลขรุ่น 7 ครั้งจนกว่าจะเห็น “เปิดโหมดนักพัฒนาซอฟต์แวร์แล้ว”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. เปิด เกี่ยวกับโทรศัพท์\n2. แตะ เวอร์ชัน OS (หรือเวอร์ชัน MIUI) 7 ครั้งจนกว่าจะเห็น “ตอนนี้คุณเป็นนักพัฒนาซอฟต์แวร์แล้ว!”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. เปิด เกี่ยวกับอุปกรณ์ → เวอร์ชัน\n2. แตะ หมายเลขบิลด์ 7 ครั้งจนกว่าจะเห็น “ตอนนี้คุณอยู่ในโหมดนักพัฒนาซอฟต์แวร์แล้ว!”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
+    <string name="telos_shizuku_devopts_open_about">เปิด เกี่ยวกับโทรศัพท์</string>
+    <string name="telos_shizuku_setup_title">การตั้งค่า</string>
+    <string name="telos_shizuku_enable_a11y_optional">อ่านรหัสจับคู่อัตโนมัติ (ไม่บังคับ)</string>
 </resources>

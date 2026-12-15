@@ -57,4 +57,13 @@ class TelosAppKeywordsTest {
         assertEquals(TelosAppKeywords.forDomain("telos_files_app"), TelosAppKeywords.forKey("telos_files_app://files"))
         assertTrue(TelosAppKeywords.forDomain("some_other_app").isEmpty())
     }
+
+    @Test fun shizukuQueryMatchesEnglishGreekAndTyposWithoutCollidingWithOtherSystemTabs() {
+        for (q in listOf("shizuku", "Shizuku", "shiz", "shizuko", "sizuku", "σιζούκου", "σιζουκου")) {
+            assertTrue("Expected Shizuku match for '$q'", TelosAppKeywords.matchesShizukuQuery(q))
+        }
+        for (q in listOf("system", "telos", "shield", "shi", "sh", "battery", "tweaks", "")) {
+            assertFalse("Did not expect Shizuku match for '$q'", TelosAppKeywords.matchesShizukuQuery(q))
+        }
+    }
 }

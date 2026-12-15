@@ -49,4 +49,12 @@ Dator: USB-felsökning och adb-kommandot nedan.</string>
     <string name="telos_shizuku_diag_grant">Status: servern körs — bevilja WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: starta servern från Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku autostart är på.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Aktivera utvecklaralternativ</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Öppna Om telefonen.\n2. Tryck på Version (Build-nummer) 7 gånger tills du ser ”Nu är du utvecklare!”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Öppna Om telefonen → Programvaruinformation.\n2. Tryck på Kompileringnummer 7 gånger tills du ser ”Utvecklarläget har aktiverats”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Öppna Om telefonen.\n2. Tryck på OS-version (eller MIUI-version) 7 gånger tills du ser ”Nu är du utvecklare!”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Öppna Om enheten → Version.\n2. Tryck på Build-nummer 7 gånger tills du ser ”Du är nu i utvecklarläge!”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_open_about">Öppna Om telefonen</string>
+    <string name="telos_shizuku_setup_title">Konfiguration</string>
+    <string name="telos_shizuku_enable_a11y_optional">Läs parkopplingskoden automatiskt (valfritt)</string>
 </resources>

@@ -49,4 +49,12 @@
     <string name="telos_shizuku_diag_grant">상태: 서버 실행 중 — WRITE_SECURE_SETTINGS 부여</string>
     <string name="telos_shizuku_diag_start">상태: Telos System → Shizuku에서 서버 시작</string>
     <string name="telos_shizuku_autostart_ok">Shizuku 자동 시작이 켜져 있습니다.</string>
+    <string name="telos_shizuku_devopts_dialog_title">개발자 옵션 사용 설정</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. 휴대전화 정보를 엽니다.\n2. “개발자가 되었습니다!”가 표시될 때까지 빌드 번호를 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. 휴대전화 정보 → 소프트웨어 정보를 엽니다.\n2. “개발자 모드를 켰습니다”가 표시될 때까지 빌드 번호를 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. 휴대전화 정보를 엽니다.\n2. “개발자가 되었습니다!”가 표시될 때까지 OS 버전(또는 MIUI 버전)을 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. 기기 정보 → 버전을 엽니다.\n2. “개발자 모드가 활성화되었습니다!”가 표시될 때까지 빌드 번호를 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_open_about">휴대전화 정보 열기</string>
+    <string name="telos_shizuku_setup_title">설정</string>
+    <string name="telos_shizuku_enable_a11y_optional">페어링 코드 자동 읽기 (선택 사항)</string>
 </resources>

@@ -102,13 +102,21 @@ import java.io.File
 import kotlin.math.sin
 
 @Serializable
-data class SystemDashboardRoute(val tab: String = "") : NavKey
+data class SystemDashboardRoute(val tab: String = "", val requestId: Long = 0L) : NavKey
+
+internal fun systemTabIndex(tab: String): Int = when (tab.lowercase()) {
+    "tweaks" -> 1
+    "shield", "privacy", "security" -> 2
+    "shizuku" -> 3
+    "battery" -> 4
+    else -> 0
+}
 
 internal data class ProcRow(val pid: Int, val name: String, val ramKb: Long?)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SystemDashboardScreen(initialTab: String = "") {
+fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
     val scheme = MaterialTheme.colorScheme
@@ -119,22 +127,16 @@ fun SystemDashboardScreen(initialTab: String = "") {
     val uiSettings: UiSettings = koinInject()
     val systemWidgetOn by uiSettings.systemWidgetEnabled.collectAsState(false)
     var currentTab by androidx.compose.runtime.saveable.rememberSaveable {
-        mutableStateOf(
-            when (initialTab.lowercase()) {
-                "tweaks" -> 1
-                "shield", "privacy", "security" -> 2
-                "shizuku" -> 3
-                "battery" -> 4
-                else -> 0
-            }
-        )
+        mutableStateOf(systemTabIndex(initialTab))
     }
     var hubQuery by rememberSaveable { mutableStateOf("") }
     val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
     val tabDispatcher = LocalVirtualTabBackDispatcher.current
-    androidx.compose.runtime.LaunchedEffect(initialTab) {
+    androidx.compose.runtime.LaunchedEffect(initialTab, requestId) {
         if (initialTab.equals("apps", ignoreCase = true)) {
             backStack.add(de.mm20.launcher2.ui.apps.AppsRoute)
+        } else if (initialTab.isNotBlank()) {
+            currentTab = systemTabIndex(initialTab)
         }
     }
     val pulse = rememberInfiniteTransition(label = "sysPulse")
