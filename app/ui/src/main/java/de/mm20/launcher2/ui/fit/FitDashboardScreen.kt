@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
+import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import androidx.compose.foundation.clickable
@@ -44,7 +46,7 @@ fun FitDashboardScreen(barcode: String = "") {
     }
 
     val selectedTab by viewModel.selectedTab
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { viewModel.selectedTab.value = it }
+    val tabHistory = rememberVirtualTabHistory(selectedTab) { viewModel.selectedTab.value = it }
     val steps by viewModel.steps.collectAsStateWithLifecycle()
     val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
     val sleepHours by viewModel.sleepHours.collectAsStateWithLifecycle()
