@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">Wbudowany serwer: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">Otwórz debugowanie bezprzewodowe</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">Zatrzymaj serwer</string>
+    <string name="telos_shizuku_open_devopts">Otwórz opcje programistyczne</string>
+    <string name="telos_shizuku_settings">Ustawienia serwera</string>
+    <string name="telos_shizuku_autostart_summary">Uruchamiaj serwer Telos Shizuku przy starcie i restartuj po zatrzymaniu</string>
+    <string name="telos_shizuku_labs">Laboratorium</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">Powłoka</string>
+    <string name="telos_shizuku_run">Uruchom</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
@@ -24,8 +24,8 @@
 Bezprzewodowo: włącz ułatwienia parowania, stuknij Czekaj na kod, potem Opcje programisty → Debugowanie bezprzewodowe → Sparuj urządzenie kodem. Zostań w tym oknie. Telos odczytuje 6-cyfrowy kod i pokazuje pływające pole oraz powiadomienie, by wpisać go bez opuszczania Ustawień (wyjście anuluje kod).
 Komputer: debugowanie USB i polecenie adb poniżej.</string>
     <string name="telos_shizuku_pair_prompt_body">Wpisz tutaj 6-cyfrowy kod bezprzewodowego ADB. Nie zamykaj okna parowania w Ustawieniach; wyjście anuluje kod.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopiuj polecenie adb</string>
+    <string name="telos_shizuku_copied">Skopiowano</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Kod parowania</string>
@@ -49,4 +49,13 @@ Komputer: debugowanie USB i polecenie adb poniżej.</string>
     <string name="telos_shizuku_diag_grant">Status: serwer działa — przyznaj WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: uruchom serwer w Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Autostart Shizuku jest włączony.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Włącz opcje programistyczne</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Otwórz Informacje o telefonie.\n2. Dotknij 7 razy Numer kompilacji, aż zobaczysz „Jesteś teraz programistą!”.\n3. Wróć do Telos i dotknij Start.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Otwórz Informacje o telefonie → Informacje o oprogramowaniu.\n2. Dotknij 7 razy Numer wersji, aż zobaczysz „Włączono tryb programisty”.\n3. Wróć do Telos i dotknij Start.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Otwórz Informacje o telefonie.\n2. Dotknij 7 razy Wersja systemu (lub Wersja MIUI), aż zobaczysz „Jesteś teraz programistą!”.\n3. Wróć do Telos i dotknij Start.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Otwórz Informacje o urządzeniu → Wersja.\n2. Dotknij 7 razy Numer kompilacji, aż zobaczysz „Jesteś teraz w trybie programisty!”.\n3. Wróć do Telos i dotknij Start.</string>
+    <string name="telos_shizuku_devopts_open_about">Otwórz Informacje o telefonie</string>
+    <string name="telos_shizuku_setup_title">Konfiguracja</string>
+    <string name="telos_shizuku_enable_a11y_optional">Automatycznie odczytuj kod parowania (opcjonalnie)</string>
+    <string name="telos_shizuku_usb_show_cmd">Pokaż polecenie USB ADB</string>
 </resources>

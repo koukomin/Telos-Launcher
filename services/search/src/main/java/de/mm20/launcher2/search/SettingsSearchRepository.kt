@@ -37,6 +37,7 @@ class SettingsSearchRepository(private val context: Context) {
     ): List<SettingsSearchItem> {
         val catalog = catalog()
         val preparedQuery = ResultScore.prepare(query)
+        val foldedQuery = GreekFold.fold(query)
         return catalog.mapNotNull { item ->
             when (item.source) {
                 SettingsSearchSource.Android -> if (!android) return@mapNotNull null
@@ -47,7 +48,11 @@ class SettingsSearchRepository(private val context: Context) {
                 primaryFields = listOf(item.label) + item.keywords,
                 secondaryFields = listOf(item.subtitle),
             )
-            if (score.score < ResultScore.MATCH_THRESHOLD) return@mapNotNull null
+            val greekMatch = foldedQuery.length >= 2 && (
+                GreekFold.matches(item.label, foldedQuery) ||
+                    item.keywords.any { GreekFold.matches(it, foldedQuery) }
+                )
+            if (score.score < ResultScore.MATCH_THRESHOLD && !greekMatch) return@mapNotNull null
             item.copy(score = score)
         }.sortedByDescending { it.score.score }.take(24)
     }
@@ -139,7 +144,25 @@ class SettingsSearchRepository(private val context: Context) {
             appSetting(SettingsDeepLinkContract.ROUTE_FILES, "telos_files_app", listOf("files", "storage")),
             appSetting(SettingsDeepLinkContract.ROUTE_NETWORK, "telos_network_app", listOf("vpn", "firewall", "dns", "tailscale")),
             appSetting(SettingsDeepLinkContract.ROUTE_STORE, "telos_store_app", listOf("fdroid", "apk")),
-            appSetting(SettingsDeepLinkContract.ROUTE_SYSTEM, "telos_system_app", listOf("shizuku", "appops", "advanced", "graphics", "vulkan")),
+            appSetting(
+                SettingsDeepLinkContract.ROUTE_SYSTEM,
+                "telos_system_app",
+                listOf("appops", "advanced", "graphics", "vulkan"),
+            ).let { systemItem ->
+                val shizukuKeys = TelosAppKeywords.shizukuKeywords.toSet()
+                systemItem.copy(keywords = systemItem.keywords.filterNot { it in shizukuKeys })
+            },
+            SettingsSearchItem(
+                label = app.getString(I18nR.string.telos_shizuku_title),
+                subtitle = app.getString(
+                    I18nR.string.search_settings_source_telos_app,
+                    TelosAppLabels.forDomain(app, "telos_system_app"),
+                ),
+                source = SettingsSearchSource.TelosApp,
+                telosRoute = SettingsDeepLinkContract.ROUTE_SYSTEM_SHIZUKU,
+                iconRes = VirtualAppAppearance.glyph("telos_system_app") ?: BaseR.drawable.settings_24px,
+                keywords = (TelosAppKeywords.shizukuKeywords + listOf("adb", "wireless debugging", "wireless adb")).distinct(),
+            ),
             appSetting(SettingsDeepLinkContract.ROUTE_WEATHER, "telos_weather_app"),
             appSetting(SettingsDeepLinkContract.ROUTE_CALCULATOR, "telos_calculator_app"),
             appSetting(SettingsDeepLinkContract.ROUTE_NOTES, "telos_notes_app"),

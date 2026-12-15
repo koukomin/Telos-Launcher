@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
@@ -325,17 +324,6 @@ internal class AppRepositoryImpl(
         return apps
     }
 
-
-    private fun getApplication(
-        launcherActivityInfo: LauncherActivityInfo
-    ): LauncherApp? {
-        if (launcherActivityInfo.applicationInfo.packageName == context.packageName && !context.packageName.endsWith(
-                ".debug"
-            )
-        ) return null
-        return LauncherApp(context, launcherActivityInfo)
-    }
-
     /** Packages with several launcher aliases keep the one Android currently resolves. */
     private fun collapseIconAliases(apps: MutableList<LauncherApp>) {
         if (apps.size < 2) return
@@ -467,14 +455,20 @@ internal class AppRepositoryImpl(
                                 aliases.map { stringNormalizer.normalize(it) }
                         )
                         if (score.score >= ResultScore.MATCH_THRESHOLD) {
-                            appResults.add(vApp)
+                            appResults.add(
+                                (vApp as? de.mm20.launcher2.search.VirtualApplication)
+                                    ?.withSearchMatch(query, score) ?: vApp
+                            )
                         } else if (foldedQuery.length >= 2 && (
                                 de.mm20.launcher2.search.GreekFold.matches(vApp.label, foldedQuery) ||
                                     aliases.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) }
                                 )
                         ) {
                             // Greek / accent-less / Greeklish spelling ("Τηλέφωνο", "tilefono", "klhseis")
-                            appResults.add(vApp)
+                            appResults.add(
+                                (vApp as? de.mm20.launcher2.search.VirtualApplication)
+                                    ?.withSearchMatch(query, score) ?: vApp
+                            )
                         }
                     }
                 }

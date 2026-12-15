@@ -108,7 +108,7 @@ internal class WebAppShortcutRepositoryImpl(
         val shortcut = WebAppShortcutImpl(
             id = UUID.randomUUID().toString(),
             label = label,
-            url = normalizeUrl(url),
+            url = normalizeWebUrl(url),
             iconUri = iconUri,
             faviconUrl = faviconUrl,
             color = null,
@@ -145,7 +145,7 @@ internal class WebAppShortcutRepositoryImpl(
         shortcut as WebAppShortcutImpl
         val updated = shortcut.copy(
             label = label,
-            url = normalizeUrl(url),
+            url = normalizeWebUrl(url),
             iconUri = iconUri,
             faviconUrl = faviconUrl,
             rendererPackage = rendererPackage,
@@ -165,8 +165,6 @@ internal class WebAppShortcutRepositoryImpl(
     override fun delete(shortcut: WebAppShortcut) {
         savableSearchableRepository.delete(shortcut)
     }
-
-    private fun normalizeUrl(url: String): String = normalizeWebUrl(url)
 
     override suspend fun findFavicon(url: String): String? {
         return withContext(Dispatchers.IO) {
@@ -193,8 +191,6 @@ internal class WebAppShortcutRepositoryImpl(
             } catch (e: URISyntaxException) {
                 null
             } catch (e: RuntimeException) {
-                null
-            } catch (e: IllegalArgumentException) {
                 null
             }
         }

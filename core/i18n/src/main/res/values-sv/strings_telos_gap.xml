@@ -6,7 +6,7 @@
     <string name="tweaks_persist_boot_sum">Ist eine Optimierung aktiv und funktioniert, wendet Telos sie nach jedem Neustart erneut an (Root oder Shizuku)</string>
     <string name="telos_shizuku_running">Shizuku läuft</string>
     <string name="telos_shizuku_stopped">Shizuku läuft nicht</string>
-    <string name="telos_shizuku_card_start">Starten</string>
+    <string name="telos_shizuku_card_start">Starta</string>
     <string name="telos_shizuku_card_stop">Stoppen</string>
     <string name="telos_shizuku_card_restart">Neu starten</string>
     <string name="telos_shizuku_usb">USB-Debugging</string>

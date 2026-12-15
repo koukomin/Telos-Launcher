@@ -142,13 +142,6 @@
         </provider>
 
         <service
-            android:name="de.mm20.launcher2.freeze.SmartFreezeService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse" />
-
-
-
-        <service
             android:name="de.mm20.launcher2.sandbox.SandboxBridgeService"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_PROFILES" />

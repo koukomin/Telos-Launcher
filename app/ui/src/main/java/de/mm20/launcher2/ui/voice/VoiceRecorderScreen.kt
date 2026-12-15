@@ -141,14 +141,6 @@ internal data class RecordingItem(
     val voice: VoiceRecording? = null,
 )
 
-internal fun formatDuration(ms: Long): String {
-    val total = ms / 1000
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
-}
-
 /** Plays one recording at a time, through the loudspeaker or the earpiece */
 internal class VoicePlayer {
     var current by mutableStateOf<File?>(null)

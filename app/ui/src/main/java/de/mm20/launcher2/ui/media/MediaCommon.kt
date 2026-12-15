@@ -1,12 +1,11 @@
 package de.mm20.launcher2.ui.media
 
 import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.ui.res.stringResource
-import de.mm20.launcher2.ui.component.TelosCyber
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
@@ -42,7 +41,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
@@ -109,20 +107,7 @@ fun MediaFrame(
                     navigationIconContentColor = barContent,
                     actionIconContentColor = barContent,
                 ),
-                title = {
-                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                        TelosCyberHeading { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        if (subtitle != null && subtitle.isNotBlank()) {
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = de.mm20.launcher2.ui.component.readableTechTextColor(bar, TelosCyber.NeonCyan),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                },
+                title = { TelosCyberAppBarTitle(title = title, status = subtitle, titleColor = barContent) },
                 navigationIcon = {
                     if (backStack.isNotEmpty()) {
                         IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) {
