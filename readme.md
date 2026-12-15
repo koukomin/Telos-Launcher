@@ -103,7 +103,14 @@ Telos is still a personal fork and a work in progress, shaped by what one person
 Telos combines a launcher and a set of built-in apps. The launcher inherits search, the home screen,
 widgets, icons and themes from Kvaesitso and extends them. The built-in apps run in the launcher
 process and can open from search or the app grid. You can switch them on and off in Telos Store.
-The video player can also run in its own process.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73b7797fc1128a543e0be06f0d5d0eab1134d5a7390d24ac629f9f96aaff59bb -->
+
+The video player can also run in its own process. Play/Pause stays centered at the beginning
+and end of the video queue.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The built-in apps share the Cyber-Tech visual style over a single frosted wallpaper surface.
 App headers show status on a solid Material panel. Hub tiles use your theme's shapes and colors,
