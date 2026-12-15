@@ -11,6 +11,8 @@ import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,7 +71,12 @@ import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.stremio.Addon
 import de.mm20.launcher2.comms.stremio.MetaPreview
 import de.mm20.launcher2.comms.stremio.StremioAddons
+import de.mm20.launcher2.comms.stremio.StremioLibrary
 import de.mm20.launcher2.ui.media.MediaFrame
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 
 /**
  * The Stremio space of Telos Media: a client for Stremio add-ons (catalogs, search, detail pages, streams), with a
@@ -101,9 +109,70 @@ fun StremioScreen(
     var showAccount by remember { mutableStateOf(false) }
     var showTrakt by remember { mutableStateOf(false) }
     var showProfiles by remember { mutableStateOf(false) }
+    var showBackup by remember { mutableStateOf(false) }
     val email by vm.accountEmail.collectAsStateWithLifecycle()
     val resumeHistory by vm.progressHistory.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val backupLibrary: StremioLibrary = org.koin.compose.koinInject()
+    val backupJobs = rememberCoroutineScope()
+    var backupScope by remember { mutableStateOf<StremioLibrary.BackupScope?>(null) }
+    var backupProfile by remember { mutableStateOf("") }
+    var backupSignedIn by remember { mutableStateOf(false) }
+    val exportBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val selected = backupScope
+        backupScope = null
+        if (uri != null && selected != null) backupJobs.launch {
+            val ok = try {
+                val bytes = backupLibrary.exportBackup(selected)
+                withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("Cannot open backup") }
+                true
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { false }
+            Toast.makeText(context, if (ok) I18nR.string.backup_complete else I18nR.string.hc_export_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+    val importBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val selected = backupScope
+        backupScope = null
+        if (uri != null && selected != null) backupJobs.launch {
+            val ok = try {
+                val bytes = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            check(out.size() + count <= 4 * 1024 * 1024)
+                            out.write(buffer, 0, count)
+                        }
+                        out.toByteArray()
+                    } ?: error("Cannot open backup")
+                }
+                backupLibrary.importBackup(selected, bytes)
+                true
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { false }
+            Toast.makeText(context, if (ok) I18nR.string.restore_complete else I18nR.string.hc_failed_try_again, Toast.LENGTH_LONG).show()
+        }
+    }
+    if (showBackup) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { showBackup = false; backupScope = null },
+        title = { Text(stringResource(I18nR.string.au22_stremio_label) + " · " + stringResource(I18nR.string.preference_screen_backup)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(backupProfile)
+            Text(stringResource(I18nR.string.au22_stremio_library) + " · " + stringResource(I18nR.string.au22_stremio_history))
+            Text(stringResource(I18nR.string.snapshot_unencrypted), color = MaterialTheme.colorScheme.error)
+            if (backupSignedIn) Text(stringResource(I18nR.string.au22_stremio_account_intro))
+            TextButton(onClick = {
+                showBackup = false
+                exportBackup.launch("telos-stremio.json")
+            }) { Text(stringResource(I18nR.string.hc_export_backup)) }
+            TextButton(onClick = {
+                showBackup = false
+                importBackup.launch(arrayOf("application/json", "text/plain"))
+            }) { Text(stringResource(I18nR.string.hc_restore_backup) + " · " + stringResource(I18nR.string.pdft_tool_merge)) }
+        } },
+        confirmButton = { TextButton(onClick = { showBackup = false; backupScope = null }) { Text(stringResource(I18nR.string.hc_close)) } },
+    )
     val lockSettings: de.mm20.launcher2.preferences.applock.AppLockSettings = org.koin.compose.koinInject()
     suspend fun sharedAccessAllowed(): Boolean {
         val enabled = lockSettings.enabled.first()
@@ -187,6 +256,22 @@ fun StremioScreen(
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.dl_settings_rules)) },
                     onClick = { showActions = false; showNetworkRules = true },
+                )
+                if (accepted) androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.preference_screen_backup)) },
+                    onClick = {
+                        showActions = false
+                        backupJobs.launch {
+                            try {
+                                val selected = backupLibrary.backupScope()
+                                backupScope = selected
+                                backupProfile = selected.profile ?: context.getString(I18nR.string.au22_stremio_profile_anonymous)
+                                backupSignedIn = selected.signedIn
+                                showBackup = true
+                            } catch (cancelled: CancellationException) { throw cancelled }
+                            catch (_: Exception) { Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_LONG).show() }
+                        }
+                    },
                 )
                 if (email != null) androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.au22_stremio_account)) },

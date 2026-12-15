@@ -153,13 +153,13 @@ private fun decode(context: android.content.Context, uri: Uri, maxSide: Int): Bi
  * Renders the full size result. A photo of 50+ megapixels needs several bitmaps of its size at once, so on
  * OutOfMemoryError it is tried again from a smaller decode instead of ending the app.
  */
-private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust): Uri? {
+private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust, png: Boolean): Uri? {
     for (maxSide in intArrayOf(6000, 4096, 2560)) {
         try {
             val full = decode(context, uri, maxSide) ?: return null
             val result = try { render(full, a) } finally { full.recycle() }
             try {
-                return save(context, result)
+                return save(context, result, png)
             } finally {
                 result.recycle()
             }
@@ -170,10 +170,10 @@ private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a:
     return null
 }
 
-private suspend fun save(context: android.content.Context, bitmap: Bitmap): Uri? {
+private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: Boolean): Uri? {
     val values = ContentValues().apply {
-        put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.jpg")
-        put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+        put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.${if (png) "png" else "jpg"}")
+        put(MediaStore.Images.Media.MIME_TYPE, if (png) "image/png" else "image/jpeg")
         if (Build.VERSION.SDK_INT >= 29) {
             put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Telos")
             put(MediaStore.Images.Media.IS_PENDING, 1)
@@ -185,7 +185,7 @@ private suspend fun save(context: android.content.Context, bitmap: Bitmap): Uri?
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
     val saved = completeImageExport(
         encode = {
-            resolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) } == true
+            resolver.openOutputStream(uri)?.use { bitmap.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 95, it) } == true
         },
         publish = {
             jobContext.ensureActive()
@@ -216,6 +216,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var saturation by rememberSaveable { mutableFloatStateOf(1f) }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var aspectIndex by rememberSaveable { mutableIntStateOf(0) }
+    var png by rememberSaveable { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
 
     fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second)
@@ -228,10 +229,11 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
             Button(enabled = bmp != null && !saving, onClick = {
                 saving = true
                 val a = adjust()
+                val savePng = png
                 scope.launch {
                     val saved = withContext(Dispatchers.IO) {
                         try {
-                            renderAndSave(context, uri, a)
+                            renderAndSave(context, uri, a, savePng)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
@@ -262,6 +264,11 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
             } else CircularProgressIndicator()
         }
         Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
+            Text(stringResource(I18nR.string.camera_format), style = MaterialTheme.typography.labelMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !png, onClick = { png = false }, label = { Text("JPEG") })
+                FilterChip(selected = png, onClick = { png = true }, label = { Text("PNG") })
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })
                 AssistChip(onClick = { rotation = (rotation + 90) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_right)) })

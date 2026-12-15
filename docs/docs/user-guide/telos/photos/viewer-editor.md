@@ -18,9 +18,16 @@ Open a picture from the gallery, from Telos Files, or from another app's "Open w
 | Tap once | Hides or shows the glass chrome (blur follows the launcher theme) |
 | Back arrow (top left) | Closes the viewer |
 
-A picture sent by another app opens alone, without the other pictures of the gallery. Opened from Telos Files, the
-viewer pages through the pictures of that folder.
+<!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:05563011c346b49bd3d66137607000c71a4a9d8be34989734434c58e38bf8d50 -->
+
+A picture sent by another app opens alone, without the other pictures of the gallery. Opened from Telos Files, the viewer pages through the pictures of that folder.
+
+In the overflow menu, **Photos · Play** opens automatic photo playback with 3, 5 or 10 second intervals and optional shuffle. It pauses when the viewer leaves the foreground and skips videos. The viewer receives at most 400 items around the selected item, so playback is limited to that window for larger collections.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 ### Bottom bar
 
 | Button | Action |
@@ -82,10 +89,14 @@ re-encoded and is the safe option.
 
 ## The editor
 
-<Badge type="info" text="non-destructive" /> Open it with **Edit** in the viewer. The result is always saved as a **new
-file**, `Telos_<time>.jpg`, in `Pictures/Telos`. The original stays untouched. A message says "Saved to Pictures/Telos"
-or "Saving failed". Cancel leaves without saving.
+<!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:359f3739df3326c32e8e751b2dceab74559b6b12e815c3bb4f61f9ef6b0f4a3e -->
+
+<Badge type="info" text="non-destructive" /> Open it with **Edit** in the viewer. The result is always saved as a **new file**, `Telos_<time>.jpg` or `Telos_<time>.png`, in `Pictures/Telos`. The original stays untouched. A message says "Saved to Pictures/Telos" or "Saving failed". Cancel leaves without saving.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Tool | Options |
 | --- | --- |
 | Rotate | Left or right, in 90 degree steps |
@@ -96,7 +107,13 @@ or "Saving failed". Cancel leaves without saving.
 
 - Rotation and flip are applied first, then the crop, then the colour adjustments and the filter.
 - The preview shows the same result that is saved.
-- The copy is saved as JPEG (quality 95), so editing a PNG or similar produces a JPEG.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7fcad4064beda75b434aed7c800a2cc148ee7f48a8c43086ed56485f6b96b3a7 -->
+
+- Choose JPEG (quality 95, the default) or PNG in **File format**. PNG preserves transparency in the rendered copy.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:eae5e3011c53470dd1058f666527a1d009266b73ace782f261a66d362c2cda8b -->

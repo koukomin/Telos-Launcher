@@ -29,9 +29,21 @@ Use the compact bottom bar or the navigation rail on wide screens. The source pi
 
 ## Shared search and Continue Watching
 
-Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source. Online failures offer **Retry**; entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+<!-- coderabbit-ai-generated:v1 -->
 
-The Video home includes a shared Continue Watching shelf for local videos and the active Stremio profile. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. Local video permission is still required to open the Video library.
+<!-- coderabbit-ai-generated-section:v1:26439f834746f793c563bf4686cbc429d8168d8fc3d997a2f2c51465e4d06b9b -->
+
+Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Use **More** to reveal additional results. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source; up to 12 eligible add-on catalogs are searched. Failed scans and online searches offer **Retry** and retain previous results for the same search. Entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a64e5e969d02df16f1a33489c054d80362d180217288d8c4c2750ca7ad4fc3c8 -->
+
+The Video home combines local videos and the active Stremio profile by their last watched time; Stremio cards show available artwork. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. Local video permission is still required to open the Video library. In the video player, keyboard **S** and **J** cycle subtitle tracks in opposite directions, including Off.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply.
 
@@ -186,7 +198,17 @@ Use **Stremio account** in the toolbar to sync or **Sign out**. Signing out retu
 
 Movies display **Watched · Stremio**, **Watched · Trakt**, or both sources on posters and detail pages. Episode rows show the corresponding marks. Stremio episode marks follow its [watched-bitfield format](https://github.com/Stremio/stremio-watched-bitfield); merely starting playback is not counted as watched. Trakt marks match IMDb IDs and episode season/number, and work even when scrobbling is disabled. History refreshes on returning to this space and through **Sync now**. Trakt marks require a connected account and a catalog that supplies IMDb IDs.
 
-What is not there: a bundled copy of Stremio's streaming server binary (Telos probes a local server if you run one, and torrents use the torrent engine of Telos Video) and the MPV player. Continue watching uses the stored player offset. Posters and chips are focusable for a D-pad. The local add-on list, library and history are not part of the Telos backup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed7d96cc5d6cb741ad3a2913a5b60460bee33447e33cf8feab0da583dadab7f9 -->
+
+What is not there: a bundled copy of Stremio's streaming server binary (Telos probes a local server if you run one, and torrents use the torrent engine of Telos Video) and the MPV player. Continue watching uses the stored player offset. Posters and chips are focusable for a D-pad.
+
+The ordinary Telos backup does not contain Stremio add-ons, library or history. To export the active profile's library and history separately, open Stremio's overflow menu and choose **Backup and restore**, then **Export backup**. The selected JSON file is unencrypted and contains viewing history; store it privately. It omits credentials, add-ons, artwork URLs, stream URLs and sync queues. Identifiers must use letters, digits, dots, underscores, colons or hyphens; export fails for unsupported identifiers rather than including a potentially sensitive URL.
+
+**Restore backup · Merge** merges the selected file into the profile shown in the dialog, preserving existing library entries and the newest playback position. The import is limited to 10,000 library entries, 50 history entries and 4 MiB. If the active profile changes while the picker is open, the operation fails. Existing Stremio account synchronization can later upload restored library and progress to the signed-in account.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Greek supplemental channels / Πρόσθετα ελληνικά κανάλια
 
