@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -146,7 +147,7 @@ fun VideoScreen() {
     }
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("video.tab", 0)
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var group by remember { mutableStateOf<VideoGroup?>(null) }

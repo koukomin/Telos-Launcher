@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -112,7 +112,7 @@ fun TagItemGridPopup(
                     columns = GridCells.Fixed(4),
                     modifier = Modifier.heightIn(max = 320.dp),
                 ) {
-                    items(items, key = { it.key }) { item ->
+                    itemsIndexed(items, key = { index, item -> "${item.key}#$index" }) { _, item ->
                         val iconSizePx = with(LocalDensity.current) { 40.dp.roundToPx() }
                         val icon by remember(item, iconSizePx) { viewModel.getIcon(item, iconSizePx) }
                             .collectAsStateWithLifecycle(null)

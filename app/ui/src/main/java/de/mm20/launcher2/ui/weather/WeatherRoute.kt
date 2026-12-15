@@ -5,3 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object WeatherRoute : NavKey
+
+@Serializable
+data object WeatherRadarEntryRoute : NavKey

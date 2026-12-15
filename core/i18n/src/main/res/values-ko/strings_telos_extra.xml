@@ -127,4 +127,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">일별 예보</string>
+    <string name="weather_dashboard_dew">이슬점</string>
+    <string name="weather_dashboard_probability">강수 확률</string>
+    <string name="weather_dashboard_radar">기상 레이더</string>
+    <string name="weather_dashboard_radar_open">Windy에서 열기</string>
+    <string name="weather_dashboard_pollen">꽃가루</string>
+    <string name="weather_dashboard_pollen_value">%1$s 개/m³</string>
+    <string name="weather_dashboard_moon_light">밝은 부분 %1$d%%</string>
+    <string name="weather_dashboard_moonrise">월출</string>
+    <string name="weather_dashboard_moonset">월몰</string>
+    <string name="weather_dashboard_full_moon">다음 보름달</string>
+    <string name="weather_dashboard_new_moon">다음 초승</string>
+    <string name="weather_dashboard_wind_from">%1$d° 방향에서</string>
+    <string name="weather_dashboard_gusts">돌풍</string>
+    <string name="weather_sound_crickets">귀뚜라미</string>
+    <string name="weather_dashboard_no_advisories">발효 중인 기상 특보 없음</string>
+    <string name="weather_nearby_photos">주변 사진</string>
+    <string name="weather_storm_tracks">열대 폭풍 경로</string>
+    <string name="weather_no_active_storms">활동 중인 열대 폭풍 없음</string>
+    <string name="weather_flat_icons">평면 날씨 아이콘</string>
 </resources>

@@ -22,7 +22,7 @@ but have no screen, or that are switched off in this build, are marked and colle
 | Grid and icons | Grid, home and search overrides, drawer background, folders, icon shape, themed icons, icon pack, badges |
 | Web app shortcuts | Web Apps Panel, groups, browsing options, shortcut list |
 | Gestures | One action for each of 11 gestures |
-| Dynamic Island | Pill over other apps |
+| Dynamic Island | Pill over other apps: call, timer, notifications, flashlight, media, alarm, calendar, charging, silent/vibrate, VPN |
 | Integrations | Weather, media control, plus the other integrations |
 | Language and region | Language, form of address, transliteration, time format, units, calendars, currencies |
 | Advanced settings | Performance, context profiles, plugins and more |
@@ -433,15 +433,23 @@ use the same player list.
 
 ### Dynamic Island <Badge type="warning" text="experimental" />
 
-Settings > Dynamic Island. A pill over other apps for the most relevant live item.
+Settings > Dynamic Island. A pill over other apps for the most relevant live item. Telos System also opens this screen from the Your Android hub.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
 | Enable Dynamic Island | Off | Needs the permission to display over other apps |
-| Show active calls | On | Needs the phone state permission, only used to know whether a call is active |
+| Show active calls | On | Needs the phone state permission |
+| Timers | On | Telos countdown and clock-app notification chronometers |
+| Media | On | Playing or paused sessions from Telos Music and other media apps |
+| Charging | On | Battery percent while charging |
+| Flashlight | On | While the torch is on; expanded pill can turn it off |
+| Next alarm | On | When an alarm is due within an hour |
+| Silent and vibrate | On | When the ringer is silent or vibrate only |
+| Notifications | Off | Latest badgeable notification. Needs notification access |
+| Calendar | Off | Next event in the next six hours. Needs calendar permission |
+| VPN | On | While a VPN is connected, including Telos Network |
 
-Priority when several things are live: call (100), timer (80), media (50), charging (20). No code
-starts the timer slot. More in [Desktop and overlays](../desktop-and-overlays#dynamic-island).
+Priority when several things are live: call (100), timer (80), notification (70), flashlight (65), playing media (50), alarm (45), calendar (40), paused media (35), charging (20), silent/vibrate (15), VPN (10). More in [Desktop and overlays](../desktop-and-overlays#dynamic-island).
 
 ### Web apps and the Web Apps Panel
 

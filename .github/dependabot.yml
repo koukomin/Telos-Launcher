@@ -25,8 +25,8 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: 'org.jetbrains.kotlin*'
+      # Search calculator uses EvalEx. Do not reintroduce dual-licensed mXparser 5+.
       - dependency-name: 'org.mariuszgromada.math:MathParser.org-mXparser'
-        versions: ['[5.0,)']
     groups:
       tor-android:
         patterns:

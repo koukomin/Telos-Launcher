@@ -102,7 +102,7 @@ internal class PluginServiceImpl(
     }
 
     private fun refreshPlugins() {
-        Log.d("PluginService", "Refreshing plugins")
+        if (Log.isLoggable("PluginService", Log.DEBUG)) Log.d("PluginService", "Refreshing plugins")
         scope.launch {
             mutex.withLock {
                 val enabledPluginPackages =
@@ -117,9 +117,9 @@ internal class PluginServiceImpl(
                 }
                 repository.deleteMany().join()
                 repository.insertMany(plugins).join()
-                Log.d("PluginService", "${plugins.size} plugins found.")
+                if (Log.isLoggable("PluginService", Log.DEBUG)) Log.d("PluginService", "${plugins.size} plugins found.")
             }
-            Log.d("PluginService", "done.")
+            if (Log.isLoggable("PluginService", Log.DEBUG)) Log.d("PluginService", "done.")
         }
     }
 

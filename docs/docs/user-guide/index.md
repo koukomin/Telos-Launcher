@@ -117,9 +117,9 @@ Telos asks for a permission only when a feature needs it, and everything works w
 
 | Permission | Needed for |
 | --- | --- |
-| Contacts, Calendar | Contact and calendar search, the calendar widget |
+| Contacts, Calendar | Contact and calendar search, the calendar widget, Dynamic Island next-event pill |
 | All files access | Searching local files, and Telos Files |
-| Notification access | Notification badges and the music widget |
+| Notification access | Notification badges, the music widget, Dynamic Island timers and notification pills |
 | Accessibility service | The screen-off, power menu and recents gestures, App Lock detection, Telos Screenshot and the screenshot tools of the floating launcher |
 | Microphone | Telos Voice Recorder, the microphone of Telos Screen Recorder, call recording |
 | Display over other apps | Floating launcher, Dynamic Island, App Lock overlay |

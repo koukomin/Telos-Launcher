@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings
 
+import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.ColorDrawable
@@ -399,6 +400,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.weather.WeatherRoute> {
                 de.mm20.launcher2.ui.weather.WeatherScreen()
             }
+            entry<de.mm20.launcher2.ui.weather.WeatherRadarEntryRoute> {
+                de.mm20.launcher2.ui.weather.WeatherScreen(startWithRadar = true)
+            }
             entry<de.mm20.launcher2.ui.trash.TrashUnlockRoute> {
                 de.mm20.launcher2.ui.trash.TrashUnlockScreen()
             }
@@ -763,7 +767,7 @@ open class SettingsActivity : BaseActivity() {
                 ),
                 LocalWallpaperColors provides wallpaperColors,
                 LocalBackStack provides navigation,
-                de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher provides tabDispatcher,
+                LocalVirtualTabBackDispatcher provides tabDispatcher,
             ) {
                 ProvideCompositionLocals {
                     LauncherTheme {

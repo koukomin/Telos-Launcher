@@ -3,7 +3,6 @@ package com.tutpro.baresip
 object Api {
 
     const val VIDMODE_OFF = 0
-    // const val VIDMODE_ON = 1
     const val ANSWERMODE_MANUAL = 0
     const val ANSWERMODE_AUTO = 2
     const val DTMFMODE_RTP_EVENT = 0
@@ -11,12 +10,9 @@ object Api {
     const val DTMFMODE_AUTO = 2
     const val REL100_DISABLED = 0
     const val REL100_ENABLED = 1
-    // const cal REL100_REQUIRED = 2
 
     const val SDP_INACTIVE = 0
     const val SDP_RECVONLY = 1
-    // const val SDP_SENDONLY = 2
-    // const val SDP_SENDRECV = 3
 
     const val CALL_STATE_EARLY = 4
 

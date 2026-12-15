@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network.logs
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -100,7 +101,7 @@ fun NetworkLogsScreen() {
     val backStack = LocalBackStack.current
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("network.logs.tab", TAB_CONNECTIONS)
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var blockedFilter by rememberSaveable { mutableIntStateOf(0) } // 0 all, 1 blocked, 2 allowed
     var appFilter by rememberSaveable { mutableStateOf<Int?>(null) }

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -342,7 +343,7 @@ private fun StremioHome(vm: StremioViewModel) {
     val upcoming by vm.upcoming.collectAsStateWithLifecycle()
     val saved by vm.saved.collectAsStateWithLifecycle()
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("stremio.tab", 0)
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
 
     var yearFilter by rememberSaveable { mutableStateOf("All") }

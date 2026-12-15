@@ -119,4 +119,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Dienos prognozė</string>
+    <string name="weather_dashboard_dew">Rasos taškas</string>
+    <string name="weather_dashboard_probability">Kritulių tikimybė</string>
+    <string name="weather_dashboard_radar">Orų radaras</string>
+    <string name="weather_dashboard_radar_open">Atidaryti „Windy“</string>
+    <string name="weather_dashboard_pollen">Žiedadulkės</string>
+    <string name="weather_dashboard_pollen_value">%1$s grūdelių/m³</string>
+    <string name="weather_dashboard_moon_light">Apšviesta %1$d%%</string>
+    <string name="weather_dashboard_moonrise">Mėnulio patekėjimas</string>
+    <string name="weather_dashboard_moonset">Mėnulio nusileidimas</string>
+    <string name="weather_dashboard_full_moon">Kita pilnatis</string>
+    <string name="weather_dashboard_new_moon">Kita jaunatis</string>
+    <string name="weather_dashboard_wind_from">Iš %1$d°</string>
+    <string name="weather_dashboard_gusts">Gūsiai</string>
+    <string name="weather_sound_crickets">Svirpliai</string>
+    <string name="weather_dashboard_no_advisories">Aktyvių įspėjimų nėra</string>
+    <string name="weather_nearby_photos">Nuotraukos iš apylinkių</string>
+    <string name="weather_storm_tracks">Tropinių audrų trajektorijos</string>
+    <string name="weather_no_active_storms">Aktyvių tropinių audrų nėra</string>
+    <string name="weather_flat_icons">Plokščios orų piktogramos</string>
 </resources>

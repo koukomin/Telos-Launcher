@@ -2634,4 +2634,21 @@
     <string name="media_pause_screen_off_youtube_summary">Off by default. YouTube Music is never paused for screen off.</string>
     <string name="privacy_watchdog_title">Monatóir príobháideachais</string>
     <string name="privacy_watchdog_no_events">Níl aon teagmhas príobháideachais taifeadta fós</string>
+    <string name="system_appopsnext_name">AppOpsNext · Android 15+</string>
+    <string name="telos_youtube_handler_label">Telos YouTube</string>
+    <string name="telos_youtube_music_handler_label">Telos YouTube Music</string>
+    <string name="share_guard_title">Telos Share Guard</string>
+    <string name="mini_game_2048">2048</string>
+    <string name="mini_game_2048_win">2048!</string>
+    <string name="mini_game_flappy">Flappy</string>
+    <string name="mini_game_snake">Snake</string>
+    <string name="mini_game_dino">Dino</string>
+    <string name="mini_game_blocks">Blocks</string>
+    <string name="mini_game_bricks">Bricks</string>
+    <string name="mini_game_miner">Miner</string>
+    <string name="mini_game_pairs">Pairs</string>
+    <string name="google_keep_brand">Google Keep</string>
+    <string name="telos_apps_tab_appops">AppOps</string>
+    <string name="weather_radar_title">[ATMOSPHERIC_RADAR]</string>
+    <string name="weather_radar_sweep">[SWEEP: LIVE]</string>
 </resources>

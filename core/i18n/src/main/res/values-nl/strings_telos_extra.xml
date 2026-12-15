@@ -127,4 +127,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Dagverwachting</string>
+    <string name="weather_dashboard_dew">Dauwpunt</string>
+    <string name="weather_dashboard_probability">Kans op neerslag</string>
+    <string name="weather_dashboard_radar">Weerradar</string>
+    <string name="weather_dashboard_radar_open">Openen in Windy</string>
+    <string name="weather_dashboard_pollen">Pollen</string>
+    <string name="weather_dashboard_pollen_value">%1$s korrels/m³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% verlicht</string>
+    <string name="weather_dashboard_moonrise">Maanopkomst</string>
+    <string name="weather_dashboard_moonset">Maanondergang</string>
+    <string name="weather_dashboard_full_moon">Volgende volle maan</string>
+    <string name="weather_dashboard_new_moon">Volgende nieuwe maan</string>
+    <string name="weather_dashboard_wind_from">Uit %1$d°</string>
+    <string name="weather_dashboard_gusts">Windstoten</string>
+    <string name="weather_sound_crickets">Krekels</string>
+    <string name="weather_dashboard_no_advisories">Geen actieve waarschuwingen</string>
+    <string name="weather_nearby_photos">Foto’s uit de buurt</string>
+    <string name="weather_storm_tracks">Trajecten van tropische stormen</string>
+    <string name="weather_no_active_storms">Geen actieve tropische stormen</string>
+    <string name="weather_flat_icons">Platte weerpictogrammen</string>
 </resources>

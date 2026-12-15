@@ -51,7 +51,7 @@ The documentation site is published via GitHub Pages at <https://koukomin.github
 
 <!-- coderabbit-ai-generated-section:v1:8cbe37d10ec53042eaee28f37bb000811e128114578cb3332d424a29e4bfbbed -->
 
-Telos app icons follow the launcher’s selected shape. Cybertech borders animate around the full card outline, and Applications keeps search and profile filters inside its Applications tab. Search calculations use the BSD-licensed mXparser 4.4.2; functions added in later versions are unavailable.
+Telos app icons follow the launcher’s selected shape. Cybertech borders animate around the full card outline, and Applications keeps search and profile filters inside its Applications tab. Search calculations use Apache-2.0 EvalEx 3.8.0.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -121,7 +121,7 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 | **Ermis** | Native IMAP/SMTP email with verified TLS, full-screen reading/composition, passive offline HTML with a bounded resident mail cache, existing folders and safe moves, bounded recent server search, reply-all, original-message forwarding, encrypted local drafts, Cc/Bcc, device contact picking, multiple accounts, conversations, attachments, notes and optional Google/microG account consent (provider dependent; not Gmail feature parity) | [Ermis](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/ermis/) |
 | **Telos Calendar** | Month and agenda calendar, local calendar, Google and CalDAV through the system | [Calendar](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calendar/) |
 | **Applications** | Installed packages: freeze, AppOps, per-app firewall rules stored in Telos Network, ART/dex | [Applications](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/apps/) |
-| **Telos System** | CPU and RAM availability, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), text size on the System tab | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
+| **Telos System** | Searchable Your Android hub (device card, RAM/storage, feature cards), CPU and RAM gauges, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), shortcuts to Applications, Network, Flashlight and Keyboard, text size on the System tab | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
 | **Telos Downloads** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
 | **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, one-tap graphical LibreSpeed test with automatic server selection and optional manual or self-hosted servers. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
@@ -714,7 +714,29 @@ Integrations are under **Settings > Integrations**, plugins under **Settings > A
 
 Refreshing in Telos Weather keeps the last forecast while it waits for new data. Breezy Weather sends its own updates. Tapping a weather alert opens Weather.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:015a53b2ff6eb8890eefa79731fb3abe5cfd51c80653ec23a1526c1dc9122487 -->
+
 **Weather providers:** Open-Meteo (default) and Bright Sky always; OpenWeatherMap and MET Norway only in builds that ship their keys; Breezy Weather when installed; any weather plugin. Automatic or manual location, measurement system (system, metric, UK, US).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb55fbae1a7795faa9d39475ef9bc4cc07f3878ea317c7f2d77b2c9366dca5f4 -->
+
+**Weather dashboard:** Current conditions, favorites, text sharing, a scrollable hourly forecast, daily temperature ranges, a precipitation chart and forecast alerts. Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:887346f6164d50aa9b999130598539faeb62f9e30ed3d886d3e356e587961cfb -->
+
+Weather also supports a local dashboard photo, photo sharing, a daily notification at a chosen time, a precipitation chart in the launcher widget, and official US National Weather Service forecasts and advisories. Separate ECMWF, UK Met Office and Météo-France models are available through Open-Meteo. Weather also offers credited nearby photos from Wikimedia Commons, NOAA tropical storm tracks, flat condition icons, a radar shortcut in the widget, and NOAA GFS, DWD ICON, JMA, and ECCC GEM forecasts through Open-Meteo.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -843,7 +865,7 @@ Telos can draw things in other places than the home screen. Much of this is mark
 | --- | --- | --- |
 | Freeform windows | Whole device, via Shizuku | Snap left, snap right, maximize and close from the taskbar menu. Changes windowing for every app while on |
 | Floating launcher (Smart Sidebar) | Over every app | A thin handle on the left or right edge that opens a card of your tools, apps and widgets, modeled on the Smart Sidebar of OxygenOS: File Dock on top, one or two columns, an All list of tools, an Edit tile that opens an editor with search (tools, widgets, apps, drag to reorder). Tools: screenshot, partial screenshot, scrolling screenshot, screen recorder, voice recorder, recent files, flashlight, quick settings, notifications, lock screen, power menu. Widgets of the launcher can be put in it. No AI Summary, AI Speak or Private Tab. Off by default, no search field in the card by design |
-| Dynamic Island | Top of the screen | A pill showing the most relevant live item by priority: call, timer, media, charging |
+| Dynamic Island | Top of the screen | A pill showing the most relevant live item by priority: call, timer, notification, flashlight, media, alarm, calendar, charging, silent/vibrate, VPN |
 | Web apps | Home screen and a panel | Websites as app-like shortcuts in an embedded browser (ad and tracker blocking, tracking parameter stripping, custom CSS) or a Custom Tabs browser, with a Web Apps Panel |
 | Assistant mode | The system assistant gesture | Opens Telos in a separate assistant window once Telos is set as the digital assistant |
 | Context profiles | Behind the scenes | Named bundles of overrides |
@@ -853,7 +875,7 @@ Telos can draw things in other places than the home screen. Much of this is mark
 
 - **Context profile triggers:** manual, time of day, WiFi network name, Bluetooth device, Battery Saver, charging. Triggers are checked only while the launcher is open (on resume, then about once a minute), so a profile can lag behind the real situation.
 - **A profile can change:** gestures, the freeze profile, which home widget page opens, Do Not Disturb, brightness, and launch an app once. Profile icons: Home, Work, Car, Gaming, Battery saver, Sleep, Custom.
-- **Dynamic Island:** also shows active calls (needs the phone state permission). The timer slot exists, but nothing in this build starts it.
+- **Dynamic Island:** calls, notification timers, Telos Music/Radio sessions, charging, flashlight, next alarm, calendar, silent/vibrate, VPN, and badgeable notifications. Each source has a switch. Phone state, notification access and calendar are requested only for those sources.
 - **Web app browsing settings:** block ads and trackers (a built-in host blocklist plus optional downloadable block lists, domain rules only, not a full filter list engine), pinch to zoom, strip tracking parameters, top bar position, swipe to switch web apps, user agent (default, desktop or custom), cookie control (accept cookies, third-party cookies off by default, clear cookies and site data), also per web app (use global, accept or block) with isolated cookie and site storage per web app (WebView profiles), several web apps with the same URL for multiple accounts, a Duplicate button, and a choice of web app as the cookie source for downloads. The ad blocker can also be set per web app (global, on or off, embedded browser only). **Block lists:** optional lists (StevenBlack, AdGuard DNS, Peter Lowe, OISD small, EasyList domain rules, URLhaus) that are downloaded only after you switch them on, directly from the list's own server, with your own lists by https address or file, and automatic updates (off, daily or weekly, Wi-Fi only by default). Suggested category folders (Social, Email, Messaging, Video & Music, Productivity & Work) can be added with one tap; they are normal web apps and folders that can be edited or deleted, and nothing is added automatically. Web apps can be locked with App Lock and customized per item.
 - **Overlay services** (floating launcher, Dynamic Island, App Lock) are foreground services that only run while switched on and need the display-over-other-apps permission.
 
@@ -1763,7 +1785,7 @@ Some features are new and not tested on every device. This is what the project's
 | **Not supported** | iCloud, Mega, gocryptfs, EncFS, VeraCrypt |
 | **Limited by design** | Office documents are shown as extracted text only (no layout, formulas or images; old `.doc`, `.xls`, `.ppt` not opened) |
 | **Debug and nightly builds only** | Feed and the Smartspacer integration |
-| **Disabled or hidden in this build** | Extra home screens, the Favorites widget in the picker, fallback icon pack setting, Dynamic Island timer (no source) |
+| **Disabled or hidden in this build** | Extra home screens, the Favorites widget in the picker, fallback icon pack setting |
 
 ## Planned
 
@@ -1818,6 +1840,7 @@ adapted, the original license is respected.
 | --- | --- | --- |
 | [libarchive](https://libarchive.org) with [libarchive-android](https://github.com/zhanghai/libarchive-android) | BSD-2-Clause, Apache-2.0 | RAR and RAR5 reading in Telos Files (standard version only, prebuilt library, used unchanged) |
 | [Kvaesitso](https://github.com/MM2-0/Kvaesitso) | GPL-3.0 | The whole launcher, plugin SDK and architecture |
+| [Essentials](https://github.com/sameerasw/essentials) | MIT | Device hub and feature-card layout ideas for Telos System (written in Cyber-Tech, no Essentials source or assets copied) |
 | [FoodYou](https://github.com/maksimowiczm/FoodYou) | GPL-3.0 | Ideas for Telos Fit: Open Food Facts + USDA search and a local food library (written from scratch, no FoodYou code copied) |
 | [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) | GPL-3.0 | Ideas for Telos Fit: profile calorie estimate, streaks, quick-add, kJ, CSV export, fasting warning (no ONT code copied) |
 | [Fud AI](https://github.com/apoorvdarshan/fud-ai) | MIT | Ideas for Telos Fit: describe-meal lookup, recents/favorites, remaining-calorie preview (no Fud AI source copied) |
@@ -1831,6 +1854,7 @@ adapted, the original license is respected.
 | [GAMA](https://github.com/palincat/gama) | see project | Idea only for the Vulkan/OpenGL HWUI switch (`debug.hwui.renderer`); no GAMA source was copied |
 | [Thor](https://github.com/trinadhthatakula/Thor) | GPL-3.0 | Freeze backends (Shizuku, Dhizuku), OEM suspend fallbacks and reference for centralized system-app safety gates |
 | [UAD-NG](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) | GPL-3.0 | Bundled package descriptions and removal recommendations, with conditional updates on Freeze Manager entry |
+| [EvalEx](https://github.com/ezylang/EvalEx) | Apache-2.0 | Search calculator expression evaluation |
 | [AnyAscii](https://github.com/anyascii/anyascii) | ISC | Compact offline Unicode romanization for multilingual Morse, pinned to 0.3.3 |
 | [Canta](https://github.com/samolego/Canta) | LGPL-3.0 | Reference for UAD-NG description sourcing; no Canta code copied |
 | [Undead Wallpaper](https://github.com/maocide/UndeadWallpaper) | GPL-3.0 | Video live wallpaper engine |

@@ -98,10 +98,13 @@ fun MediaTrimmerScreen(
         val dur = withContext(Dispatchers.IO) {
             runCatching {
                 val retriever = MediaMetadataRetriever()
-                retriever.setDataSource(context, inputUri)
-                val timeStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                retriever.release()
-                timeStr?.toLongOrNull() ?: 0L
+                try {
+                    retriever.setDataSource(context, inputUri)
+                    retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                        ?.toLongOrNull() ?: 0L
+                } finally {
+                    runCatching { retriever.release() }
+                }
             }.getOrDefault(0L)
         }
         durationMs = dur

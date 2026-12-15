@@ -157,7 +157,11 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
             DynamicIslandPill(
                 contentProvider = contentProvider,
                 musicService = musicService,
-                onTimerCancel = { timerManager.cancel() },
+                onTimerCancel = { shown ->
+                    if (shown is DynamicIslandSlot.Timer && shown.fromLocal) {
+                        timerManager.cancel()
+                    }
+                },
             )
         }
 
@@ -219,7 +223,7 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
 
     companion object {
         private const val CHANNEL_ID = "dynamic_island"
-        private const val NOTIFICATION_ID = 4821
+        internal const val NOTIFICATION_ID = 4821
         private const val TOP_MARGIN_PX = 48
     }
 }
@@ -228,7 +232,7 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
 private fun DynamicIslandPill(
     contentProvider: DynamicIslandContentProvider,
     musicService: MusicService,
-    onTimerCancel: () -> Unit,
+    onTimerCancel: (IslandContent) -> Unit,
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -280,7 +284,7 @@ private fun DynamicIslandPill(
                     if (!expanded) {
                         CollapsedPill(currentToRender)
                     } else {
-                        ExpandedPill(currentToRender, musicService, onTimerCancel)
+                        ExpandedPill(currentToRender, musicService) { onTimerCancel(currentToRender) }
                     }
                 }
             }
@@ -315,6 +319,7 @@ private fun ExpandedPill(
     musicService: MusicService,
     onTimerCancel: () -> Unit,
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .padding(16.dp)
@@ -347,7 +352,29 @@ private fun ExpandedPill(
             }
         }
         when (content) {
-            is IslandContent.Media -> {
+            is DynamicIslandSlot.Flashlight -> {
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                    IconButton(onClick = {
+                        runCatching {
+                            val cameras = context.getSystemService(android.hardware.camera2.CameraManager::class.java)
+                                ?: return@IconButton
+                            cameras.cameraIdList
+                                .filter { id ->
+                                    runCatching {
+                                        cameras.getCameraCharacteristics(id)
+                                            .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                                    }.getOrDefault(false)
+                                }
+                                .forEach { id ->
+                                    runCatching { cameras.setTorchMode(id, false) }
+                                }
+                        }
+                    }) {
+                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+                    }
+                }
+            }
+            is DynamicIslandSlot.Media -> {
                 Row(
                     modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -369,13 +396,15 @@ private fun ExpandedPill(
                 }
             }
 
-            is IslandContent.Timer -> {
-                Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    IconButton(onClick = onTimerCancel) {
-                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+            is DynamicIslandSlot.Timer -> {
+                if (content.fromLocal) {
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        IconButton(onClick = onTimerCancel) {
+                            Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+                        }
                     }
                 }
             }
@@ -386,29 +415,37 @@ private fun ExpandedPill(
 }
 
 private fun islandIcon(content: IslandContent): Int = when (content) {
-    is IslandContent.Call -> BaseR.drawable.call_24px
-    is IslandContent.Timer -> BaseR.drawable.timer_24px
-    is IslandContent.Media -> BaseR.drawable.music_note_24px
-    is IslandContent.Charging -> BaseR.drawable.battery_charging_full_24px
+    is DynamicIslandSlot.Call -> BaseR.drawable.call_24px
+    is DynamicIslandSlot.Timer -> BaseR.drawable.timer_24px
+    is DynamicIslandSlot.Media -> BaseR.drawable.music_note_24px
+    is DynamicIslandSlot.Charging -> BaseR.drawable.battery_charging_full_24px
+    is DynamicIslandSlot.Flashlight -> BaseR.drawable.light_mode_24px
+    is DynamicIslandSlot.Alarm -> BaseR.drawable.alarm_24px
+    is DynamicIslandSlot.Sound -> BaseR.drawable.volume_off_24px
+    is DynamicIslandSlot.Notice -> BaseR.drawable.notifications_24px
+    is DynamicIslandSlot.Calendar -> BaseR.drawable.event_24px
+    is DynamicIslandSlot.Vpn -> BaseR.drawable.wifi_24px
 }
 
 @Composable
 private fun islandSummary(content: IslandContent): String = when (content) {
-    is IslandContent.Call -> stringResource(I18nR.string.dynamic_island_call)
-    is IslandContent.Timer -> formatRemaining(content.remainingMs)
-    is IslandContent.Media -> content.title ?: stringResource(I18nR.string.dynamic_island_media_playing)
-    is IslandContent.Charging -> stringResource(I18nR.string.dynamic_island_charging_percent, content.level)
+    is DynamicIslandSlot.Call -> stringResource(I18nR.string.dynamic_island_call)
+    is DynamicIslandSlot.Timer -> de.mm20.launcher2.i18n.TelosFormatter.formatRemainingMmSs(content.remainingMs)
+    is DynamicIslandSlot.Media -> content.title ?: stringResource(I18nR.string.dynamic_island_media_playing)
+    is DynamicIslandSlot.Charging -> stringResource(I18nR.string.dynamic_island_charging_percent, content.level)
+    is DynamicIslandSlot.Flashlight -> stringResource(I18nR.string.telos_flashlight_app_label)
+    is DynamicIslandSlot.Alarm -> stringResource(I18nR.string.dynamic_island_alarm)
+    is DynamicIslandSlot.Sound -> stringResource(if (content.silent) I18nR.string.dynamic_island_silent else I18nR.string.dynamic_island_vibrate)
+    is DynamicIslandSlot.Notice -> content.title
+    is DynamicIslandSlot.Calendar -> content.title
+    is DynamicIslandSlot.Vpn -> stringResource(I18nR.string.net_hub_title)
 }
 
 @Composable
 private fun islandDetail(content: IslandContent): String? = when (content) {
-    is IslandContent.Media -> content.artist
+    is DynamicIslandSlot.Media -> content.artist
+    is DynamicIslandSlot.Notice -> if (content.count > 1) content.count.toString() else null
     else -> null
 }
 
-private fun formatRemaining(remainingMs: Long): String {
-    val totalSeconds = (remainingMs / 1000).coerceAtLeast(0)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return "%d:%02d".format(minutes, seconds)
-}
+

@@ -43,7 +43,7 @@ must be explained.
 
 <!-- coderabbit-ai-generated-section:v1:225d2a0570432bdbf82051e3e6a2815162314b45455353a0434c651b3902b670 -->
 
-Document the reason before dismissing a false positive. Reject GPL-incompatible dependency upgrades, and merge or release only when requested by the user. Search calculations use mXparser 4.4.2 under BSD-2-Clause; mXparser 5 and later use a different, dual license and must not be upgraded automatically.
+Document the reason before dismissing a false positive. Reject GPL-incompatible dependency upgrades, and merge or release only when requested by the user. Search calculations use EvalEx under Apache-2.0. Do not add mXparser 5 or later (dual commercial license).
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -22,6 +22,7 @@ data class Notification(
     val flags: Int = 0,
     val category: String? = null,
     val contentIntent: PendingIntent?,
+    val whenMs: Long = 0L,
 ) {
     constructor(
         sbn: StatusBarNotification,
@@ -40,6 +41,7 @@ data class Notification(
         flags = sbn.notification.flags,
         category = sbn.notification.category,
         contentIntent = sbn.notification.contentIntent,
+        whenMs = sbn.notification.`when`,
     )
 
     constructor(
@@ -58,7 +60,8 @@ data class Notification(
         extras = notification.extras,
         flags = notification.flags,
         category = notification.category,
-        contentIntent = notification.contentIntent
+        contentIntent = notification.contentIntent,
+        whenMs = notification.whenMs,
     )
 
     val mediaSessionToken: MediaSession.Token?

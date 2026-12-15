@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -146,7 +146,7 @@ fun HelpDashboardScreen() {
                         )
                     }
                 }
-                items(visibleApps, key = { it.key }) { app ->
+                itemsIndexed(visibleApps, key = { index, app -> "${app.key}#$index" }) { _, app ->
                     AppRow(app) { backStack.add(HelpAppDetailRoute(app.key)) }
                 }
             }

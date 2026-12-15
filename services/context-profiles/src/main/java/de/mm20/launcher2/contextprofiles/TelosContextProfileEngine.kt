@@ -52,7 +52,7 @@ object TelosContextProfileEngine {
             connectedSsid = currentSsid,
             currentHourOfDay = hour
         )
-        Log.d(TAG, "Context evaluated: $active (SSID: $currentSsid, Hour: $hour)")
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Context evaluated: $active (SSID: $currentSsid, Hour: $hour)")
         return active
     }
 

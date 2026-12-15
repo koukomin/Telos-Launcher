@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dynamic_island_alarm">Ξυπνητήρι σύντομα</string>
+    <string name="dynamic_island_silent">Σίγαση</string>
+    <string name="dynamic_island_vibrate">Δόνηση</string>
+    <string name="preference_dynamic_island_timer">Χρονόμετρα</string>
+    <string name="preference_dynamic_island_timer_summary">Αντίστροφη μέτρηση Telos και χρονόμετρα ρολογιού από ειδοποιήσεις</string>
+    <string name="preference_dynamic_island_media">Πολυμέσα</string>
+    <string name="preference_dynamic_island_media_summary">Αναπαραγωγή ή παύση από Telos Music, Radio, TV και άλλες συνεδρίες</string>
+    <string name="preference_dynamic_island_charging">Φόρτιση</string>
+    <string name="preference_dynamic_island_charging_summary">Ποσοστό μπαταρίας όσο φορτίζει</string>
+    <string name="preference_dynamic_island_flashlight">Φακός</string>
+    <string name="preference_dynamic_island_flashlight_summary">Εμφάνιση όσο ο φακός είναι ανοιχτός· πάτα το νησί για κλείσιμο</string>
+    <string name="preference_dynamic_island_alarm">Επόμενο ξυπνητήρι</string>
+    <string name="preference_dynamic_island_alarm_summary">Όταν ένα ξυπνητήρι χτυπά μέσα σε μία ώρα</string>
+    <string name="preference_dynamic_island_sound">Σίγαση και δόνηση</string>
+    <string name="preference_dynamic_island_sound_summary">Όταν το κουδούνι είναι σίγαση ή μόνο δόνηση</string>
+    <string name="preference_dynamic_island_notifications">Ειδοποιήσεις</string>
+    <string name="preference_dynamic_island_notifications_summary">Τελευταία ειδοποίηση. Χρειάζεται πρόσβαση ειδοποιήσεων</string>
+    <string name="missing_permission_dynamic_island_notifications">Η πρόσβαση ειδοποιήσεων χρειάζεται για το νησί</string>
+    <string name="preference_dynamic_island_calendar">Ημερολόγιο</string>
+    <string name="preference_dynamic_island_calendar_summary">Επόμενο γεγονός στις επόμενες έξι ώρες</string>
+    <string name="missing_permission_dynamic_island_calendar">Χρειάζεται άδεια ημερολογίου</string>
+    <string name="preference_dynamic_island_network">VPN</string>
+    <string name="preference_dynamic_island_network_summary">Όσο είναι συνδεδεμένο VPN, μαζί με το Telos Network</string>
+</resources>

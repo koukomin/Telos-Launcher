@@ -4,6 +4,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Process
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -113,7 +114,7 @@ fun GamesScreen() {
             if (installed.isEmpty()) {
                 item { Preference(title = stringResource(I18nR.string.desktop_mode_start_menu_empty)) }
             } else {
-                items(installed, key = { it.key }) { app ->
+                itemsIndexed(installed, key = { index, app -> "${app.key}#$index" }) { _, app ->
                     Preference(title = app.labelOverride ?: app.label, onClick = { launcher.launchTarget(context, app) })
                 }
             }

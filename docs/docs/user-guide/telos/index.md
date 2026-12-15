@@ -105,7 +105,7 @@ gallery, music, video and radio players, an app store and an app freezer.
 | Telos Network | Firewall and DNS filter through the VPN service, blocklists, WireGuard, logs (early version) | [Network](./network/) |
 | Telos Store | Obtainium-like app installer and updater, manages the Telos apps | [Store](./store/) |
 | Applications | Freeze, AppOps, per-app Network firewall, ART/dex | [Applications](./apps/) |
-| Telos System | System telemetry, privacy tools and built-in Shizuku | [System](./system/) |
+| Telos System | Your Android hub, telemetry, privacy tools, Dynamic Island shortcut and built-in Shizuku | [System](./system/) |
 | Smart Freeze | Freeze or hide installed apps | [Smart Freeze](./freeze/) |
 | Keyboard | Multilingual Android input method | [Keyboard](./keyboard/) |
 | Backup and recovery | Automatic copies, manual restore and Full Snapshot | [Backup and recovery](./launcher/full-snapshot) |

@@ -127,4 +127,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">每日预报</string>
+    <string name="weather_dashboard_dew">露点</string>
+    <string name="weather_dashboard_probability">降水概率</string>
+    <string name="weather_dashboard_radar">天气雷达</string>
+    <string name="weather_dashboard_radar_open">在 Windy 中打开</string>
+    <string name="weather_dashboard_pollen">花粉</string>
+    <string name="weather_dashboard_pollen_value">%1$s 粒/立方米</string>
+    <string name="weather_dashboard_moon_light">照亮 %1$d%%</string>
+    <string name="weather_dashboard_moonrise">月出</string>
+    <string name="weather_dashboard_moonset">月落</string>
+    <string name="weather_dashboard_full_moon">下次满月</string>
+    <string name="weather_dashboard_new_moon">下次新月</string>
+    <string name="weather_dashboard_wind_from">来自 %1$d°</string>
+    <string name="weather_dashboard_gusts">阵风</string>
+    <string name="weather_sound_crickets">蟋蟀</string>
+    <string name="weather_dashboard_no_advisories">没有生效的预警</string>
+    <string name="weather_nearby_photos">附近的照片</string>
+    <string name="weather_storm_tracks">热带风暴路径</string>
+    <string name="weather_no_active_storms">没有活跃的热带风暴</string>
+    <string name="weather_flat_icons">扁平天气图标</string>
 </resources>

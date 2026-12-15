@@ -119,4 +119,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">दैनिक पूर्वानुमान</string>
+    <string name="weather_dashboard_dew">ओसांक</string>
+    <string name="weather_dashboard_probability">वर्षण की संभावना</string>
+    <string name="weather_dashboard_radar">मौसम रडार</string>
+    <string name="weather_dashboard_radar_open">Windy में खोलें</string>
+    <string name="weather_dashboard_pollen">परागकण</string>
+    <string name="weather_dashboard_pollen_value">%1$s कण/मी³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% प्रकाशित</string>
+    <string name="weather_dashboard_moonrise">चंद्रोदय</string>
+    <string name="weather_dashboard_moonset">चंद्रास्त</string>
+    <string name="weather_dashboard_full_moon">अगली पूर्णिमा</string>
+    <string name="weather_dashboard_new_moon">अगली अमावस्या</string>
+    <string name="weather_dashboard_wind_from">%1$d° से</string>
+    <string name="weather_dashboard_gusts">हवा के झोंके</string>
+    <string name="weather_sound_crickets">झींगुर</string>
+    <string name="weather_dashboard_no_advisories">कोई सक्रिय मौसम चेतावनी नहीं</string>
+    <string name="weather_nearby_photos">आसपास की तस्वीरें</string>
+    <string name="weather_storm_tracks">उष्णकटिबंधीय तूफ़ानों के मार्ग</string>
+    <string name="weather_no_active_storms">कोई सक्रिय उष्णकटिबंधीय तूफ़ान नहीं</string>
+    <string name="weather_flat_icons">सपाट मौसम आइकन</string>
 </resources>

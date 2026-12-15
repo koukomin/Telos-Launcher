@@ -142,4 +142,24 @@
 <string name="keyboard_scale_title">Μέγεθος πληκτρολογίου</string>
 <string name="keyboard_key_height_title">Ύψος πλήκτρων</string>
 <string name="keyboard_key_font_title">Μέγεθος γραμμάτων</string>
+    <string name="weather_dashboard_daily">Ημερήσια πρόγνωση</string>
+    <string name="weather_dashboard_dew">Σημείο δρόσου</string>
+    <string name="weather_dashboard_probability">Πιθανότητα υετού</string>
+    <string name="weather_dashboard_radar">Ραντάρ καιρού</string>
+    <string name="weather_dashboard_radar_open">Άνοιγμα στο Windy</string>
+    <string name="weather_dashboard_pollen">Γύρη</string>
+    <string name="weather_dashboard_pollen_value">%1$s κόκκοι/m³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% φωτισμός</string>
+    <string name="weather_dashboard_moonrise">Ανατολή Σελήνης</string>
+    <string name="weather_dashboard_moonset">Δύση Σελήνης</string>
+    <string name="weather_dashboard_full_moon">Επόμενη πανσέληνος</string>
+    <string name="weather_dashboard_new_moon">Επόμενη νέα σελήνη</string>
+    <string name="weather_dashboard_wind_from">Από %1$d°</string>
+    <string name="weather_dashboard_gusts">Ριπές</string>
+    <string name="weather_sound_crickets">Γρύλοι</string>
+    <string name="weather_dashboard_no_advisories">Δεν υπάρχουν ενεργές προειδοποιήσεις</string>
+    <string name="weather_nearby_photos">Φωτογραφίες από την περιοχή</string>
+    <string name="weather_storm_tracks">Πορείες τροπικών καταιγίδων</string>
+    <string name="weather_no_active_storms">Δεν υπάρχουν ενεργές τροπικές καταιγίδες</string>
+    <string name="weather_flat_icons">Επίπεδα εικονίδια καιρού</string>
 </resources>
