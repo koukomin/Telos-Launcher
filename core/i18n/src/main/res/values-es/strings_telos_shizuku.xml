@@ -10,7 +10,7 @@
     <string name="telos_shizuku_open_devopts">Abrir opciones de desarrollador</string>
     <string name="telos_shizuku_settings">Ajustes del servidor</string>
     <string name="telos_shizuku_autostart_summary">Inicia el servidor Shizuku de Telos al arranque y lo reinicia si se detiene</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Laboratorio</string>
     <string name="telos_shizuku_reboot">Reiniciar</string>
     <string name="telos_shizuku_recovery">Reiniciar en recovery</string>
     <string name="telos_shizuku_screen_off">Apagar pantalla</string>
@@ -24,8 +24,8 @@
 Inalámbrico: activa la accesibilidad de emparejamiento, pulsa Esperar código de emparejamiento y luego Opciones de desarrollador → Depuración inalámbrica → Emparejar dispositivo con código. Quédate en ese diálogo. Telos lee el código de 6 dígitos y muestra un campo flotante y una notificación para escribirlo sin salir de Ajustes (salir cancela el código).
 Ordenador: depuración USB y el comando adb de abajo.</string>
     <string name="telos_shizuku_pair_prompt_body">Escribe aquí el código ADB inalámbrico de 6 dígitos. Mantén el diálogo de emparejamiento de Ajustes en pantalla; salir lo cancela.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Copiar comando adb</string>
+    <string name="telos_shizuku_copied">Copiado</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Código de emparejamiento</string>
@@ -57,4 +57,5 @@ Ordenador: depuración USB y el comando adb de abajo.</string>
     <string name="telos_shizuku_devopts_open_about">Abrir Acerca del teléfono</string>
     <string name="telos_shizuku_setup_title">Configuración</string>
     <string name="telos_shizuku_enable_a11y_optional">Leer código de vinculación automáticamente (opcional)</string>
+    <string name="telos_shizuku_usb_show_cmd">Mostrar comando USB ADB</string>
 </resources>

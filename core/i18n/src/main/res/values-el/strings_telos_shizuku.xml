@@ -10,7 +10,7 @@
     <string name="telos_shizuku_open_devopts">Επιλογές για προγραμματιστές</string>
     <string name="telos_shizuku_settings">Ρυθμίσεις διακομιστή</string>
     <string name="telos_shizuku_autostart_summary">Εκκίνηση του διακομιστή Shizuku του Telos στην εκκίνηση και επανεκκίνηση αν σταματήσει</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Εργαστήριο</string>
     <string name="telos_shizuku_reboot">Επανεκκίνηση</string>
     <string name="telos_shizuku_recovery">Επανεκκίνηση σε recovery</string>
     <string name="telos_shizuku_screen_off">Σβήσιμο οθόνης</string>
@@ -57,4 +57,5 @@
     <string name="telos_shizuku_devopts_open_about">Άνοιγμα «Σχετικά με το τηλέφωνο»</string>
     <string name="telos_shizuku_setup_title">Ρύθμιση</string>
     <string name="telos_shizuku_enable_a11y_optional">Αυτόματη ανάγνωση κωδικού ζεύξης (προαιρετικό)</string>
+    <string name="telos_shizuku_usb_show_cmd">Εμφάνιση εντολής USB ADB</string>
 </resources>

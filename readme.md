@@ -286,8 +286,8 @@ Telos Keyboard setup offers both Android input settings and the input-method cho
 
 | How | What you do |
 | --- | --- |
-| **Root** | Tap **Start with root**. Enable Autostart so it comes back after reboot. |
-| **Wireless (phone only)** | Telos System → Shizuku → enable pairing accessibility, then **Wait for pairing code**. Telos opens the system Wireless debugging screen and a notification. Developer options → Wireless debugging → **Pair device with pairing code**. When the 6 digits appear, the Settings-only reader can send them automatically (including ColorOS Settings packages); otherwise enter them in the notification. Then Start server and Autostart. Pairing is once per ADB key. Wireless debugging can be turned off after the server is running. |
+| **Root** | Tap **Start** (Telos uses root automatically when available). Enable Autostart so it comes back after reboot. |
+| **Wireless (phone only)** | Open Telos System → Shizuku and tap **Start**. If Developer options are off, follow the built-in OEM 7-tap guide, then return and tap **Start** again. Telos launches the pairing listener and opens Wireless debugging → **Pair device with pairing code**. When the 6 digits appear, the optional Settings-only accessibility reader submits them automatically (including ColorOS Settings packages); otherwise enter them in the notification. Enable Autostart afterwards. Pairing is once per ADB key, and wireless debugging turns off automatically after the server starts. |
 | **Computer ADB** | USB debugging on, authorize the PC, then the command shown on the Shizuku tab (copy it — paths change per install): |
 
 ```bash

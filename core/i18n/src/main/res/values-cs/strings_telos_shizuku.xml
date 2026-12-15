@@ -10,12 +10,12 @@
     <string name="telos_shizuku_open_devopts">Otevřít možnosti pro vývojáře</string>
     <string name="telos_shizuku_settings">Nastavení serveru</string>
     <string name="telos_shizuku_autostart_summary">Spustí server Shizuku Telos při startu a znovu, pokud se zastaví</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Experimenty</string>
     <string name="telos_shizuku_reboot">Restartovat</string>
     <string name="telos_shizuku_recovery">Restartovat do recovery</string>
     <string name="telos_shizuku_screen_off">Vypnout obrazovku</string>
     <string name="telos_shizuku_density_reset">Obnovit hustotu obrazovky</string>
-    <string name="telos_shizuku_shell">Shell</string>
+    <string name="telos_shizuku_shell">Příkazový řádek</string>
     <string name="telos_shizuku_run">Spustit</string>
     <string name="telos_shizuku_watchdog_channel">Watchdog Shizuku</string>
     <string name="telos_shizuku_watchdog_title">Server Shizuku Telos</string>
@@ -24,8 +24,8 @@
 Bezdrátově: zapněte přístupnost párování, klepněte na Čekat na kód, pak Možnosti pro vývojáře → Bezdrátové ladění → Párovat zařízení kódem. Zůstaňte v tom dialogu. Telos přečte 6místný kód a zobrazí plovoucí pole a oznámení, abyste ho zadali bez opuštění Nastavení (odchod kód zruší).
 Počítač: ladění USB a příkaz adb níže.</string>
     <string name="telos_shizuku_pair_prompt_body">Zadejte sem 6místný kód bezdrátového ADB. Nechte dialog párování v Nastavení na obrazovce; odchod kód zruší.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopírovat příkaz adb</string>
+    <string name="telos_shizuku_copied">Zkopírováno</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Párovací kód</string>
@@ -57,4 +57,5 @@ Počítač: ladění USB a příkaz adb níže.</string>
     <string name="telos_shizuku_devopts_open_about">Otevřít Informace o telefonu</string>
     <string name="telos_shizuku_setup_title">Nastavení</string>
     <string name="telos_shizuku_enable_a11y_optional">Automaticky číst párovací kód (volitelné)</string>
+    <string name="telos_shizuku_usb_show_cmd">Zobrazit příkaz USB ADB</string>
 </resources>

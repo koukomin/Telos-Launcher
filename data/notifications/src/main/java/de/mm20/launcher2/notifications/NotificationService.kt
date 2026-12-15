@@ -66,7 +66,7 @@ class NotificationService : NotificationListenerService() {
             if (!connected || connectionGeneration.get() != generation) return@launch
             notificationRepository.updateNotifications { current ->
                 if (!connected || connectionGeneration.get() != generation) {
-                    emptyList()
+                    current
                 } else {
                     val ranking = Ranking()
                     current.map {

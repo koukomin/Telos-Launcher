@@ -54,4 +54,5 @@
     <string name="telos_shizuku_devopts_open_about">Open About phone</string>
     <string name="telos_shizuku_setup_title">Setup</string>
     <string name="telos_shizuku_enable_a11y_optional">Auto-read pairing code (optional)</string>
+    <string name="telos_shizuku_usb_show_cmd">Show USB ADB command</string>
 </resources>

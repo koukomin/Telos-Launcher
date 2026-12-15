@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">内置服务器：%1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">打开无线调试</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">停止服务器</string>
+    <string name="telos_shizuku_open_devopts">打开开发者选项</string>
+    <string name="telos_shizuku_settings">服务器设置</string>
+    <string name="telos_shizuku_autostart_summary">开机时启动 Telos Shizuku 服务器，停止时自动重启</string>
+    <string name="telos_shizuku_labs">实验室</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">终端</string>
+    <string name="telos_shizuku_run">运行</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
@@ -24,8 +24,8 @@
 无线：启用配对无障碍，点按等待配对码，然后开发者选项 → 无线调试 → 使用配对码配对设备。留在该对话框。Telos 会读取 6 位码，并显示悬浮输入框和通知，以便在不离开设置的情况下输入（离开会取消该码）。
 电脑：打开 USB 调试，然后运行下方 adb 命令。</string>
     <string name="telos_shizuku_pair_prompt_body">在此输入 6 位无线 ADB 配对码。请保持设置中的配对对话框在屏幕上；离开会取消该码。</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">复制 adb 命令</string>
+    <string name="telos_shizuku_copied">已复制</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">配对码</string>
@@ -57,4 +57,5 @@
     <string name="telos_shizuku_devopts_open_about">打开“关于手机”</string>
     <string name="telos_shizuku_setup_title">设置</string>
     <string name="telos_shizuku_enable_a11y_optional">自动读取配对码（可选）</string>
+    <string name="telos_shizuku_usb_show_cmd">显示 USB ADB 命令</string>
 </resources>

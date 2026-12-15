@@ -10,7 +10,7 @@
     <string name="telos_shizuku_open_devopts">Отваряне на опции за разработчици</string>
     <string name="telos_shizuku_settings">Настройки на сървъра</string>
     <string name="telos_shizuku_autostart_summary">Стартира сървъра Shizuku на Telos при зареждане и го рестартира, ако спре</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Лаборатория</string>
     <string name="telos_shizuku_reboot">Рестартиране</string>
     <string name="telos_shizuku_recovery">Рестартиране в recovery</string>
     <string name="telos_shizuku_screen_off">Изключване на екрана</string>
@@ -24,8 +24,8 @@
 Безжично: включете достъпността за сдвояване, докоснете Изчакване на код, после Опции за разработчици → Безжично отстраняване на грешки → Сдвояване с код. Останете в този диалог. Telos чете 6-цифрения код и показва плаващо поле и известие, за да го въведете без да напускате Настройки (излизането отменя кода).
 Компютър: USB отстраняване на грешки и командата adb по-долу.</string>
     <string name="telos_shizuku_pair_prompt_body">Въведете тук 6-цифрения код за безжичен ADB. Оставете диалога за сдвояване в Настройки на екрана; излизането отменя кода.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Копиране на adb командата</string>
+    <string name="telos_shizuku_copied">Копирано</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Код за сдвояване</string>
@@ -57,4 +57,5 @@
     <string name="telos_shizuku_devopts_open_about">Отвори „Всичко за телефона“</string>
     <string name="telos_shizuku_setup_title">Настройка</string>
     <string name="telos_shizuku_enable_a11y_optional">Автоматично четене на кода за сдвояване (по избор)</string>
+    <string name="telos_shizuku_usb_show_cmd">Показване на USB ADB командата</string>
 </resources>

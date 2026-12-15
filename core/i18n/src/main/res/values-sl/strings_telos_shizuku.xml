@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">Vgrajeni strežnik: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">Odpri brezžično odpravljanje napak</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">Ustavi strežnik</string>
+    <string name="telos_shizuku_open_devopts">Odpri možnosti za razvijalce</string>
+    <string name="telos_shizuku_settings">Nastavitve strežnika</string>
+    <string name="telos_shizuku_autostart_summary">Zaženi strežnik Telos Shizuku ob zagonu in ga znova zaženi, če se ustavi</string>
+    <string name="telos_shizuku_labs">Laboratorij</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">Lupina</string>
+    <string name="telos_shizuku_run">Zaženi</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
@@ -24,8 +24,8 @@
 Brezžično: vklopi dostopnost seznanjanja, tapni Čakaj na kodo, nato Možnosti za razvijalce → Brezžično odpravljanje napak → Seznani napravo s kodo. Ostani v tem pogovornem oknu. Telos prebere 6-mestno kodo in pokaže plavajoče polje ter obvestilo, da jo vpišeš brez zapuščanja Nastavitev (izhod prekliče kodo).
 Računalnik: odpravljanje napak USB in ukaz adb spodaj.</string>
     <string name="telos_shizuku_pair_prompt_body">Vpiši sem 6-mestno kodo brezžičnega ADB. Drži pogovorno okno seznanjanja v Nastavitvah na zaslonu; izhod prekliče kodo.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopiraj ukaz adb</string>
+    <string name="telos_shizuku_copied">Kopirano</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Koda za seznanitev</string>
@@ -57,4 +57,5 @@ Računalnik: odpravljanje napak USB in ukaz adb spodaj.</string>
     <string name="telos_shizuku_devopts_open_about">Odpri O telefonu</string>
     <string name="telos_shizuku_setup_title">Namestitev</string>
     <string name="telos_shizuku_enable_a11y_optional">Samodejno preberi kodo za seznanjanje (neobvezno)</string>
+    <string name="telos_shizuku_usb_show_cmd">Prikaži ukaz USB ADB</string>
 </resources>

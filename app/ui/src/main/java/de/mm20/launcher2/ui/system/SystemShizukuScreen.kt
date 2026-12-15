@@ -104,6 +104,7 @@ fun SystemShizukuTab() {
     var pairingA11yEnabled by remember { mutableStateOf(isPairingAccessibilityEnabled(context)) }
     var showDevOptsDialog by rememberSaveable { mutableStateOf(false) }
     var showUsbSection by rememberSaveable { mutableStateOf(false) }
+    var pendingRestartWatchdog by rememberSaveable { mutableStateOf(false) }
 
     // The pairing code is entered through this channel. Do not start an invisible session.
     fun startVisiblePairing(automatic: Boolean) {
@@ -148,6 +149,7 @@ fun SystemShizukuTab() {
                     .onSuccess { res ->
                         log = res
                         Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()
+                        pendingRestartWatchdog = false
                         if (auto) TelosShizukuWatchdog.start(context)
                     }
                     .onFailure { err ->
@@ -158,6 +160,23 @@ fun SystemShizukuTab() {
                 return
             }
 
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                val quick = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Wireless)
+                if (quick.isSuccess) {
+                    log = quick.getOrDefault("")
+                    Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()
+                    pendingRestartWatchdog = false
+                    if (auto) TelosShizukuWatchdog.start(context)
+                } else {
+                    val msg = quick.exceptionOrNull()?.message.orEmpty()
+                        .ifBlank { context.getString(I18nR.string.telos_shizuku_usb) }
+                    log = msg
+                    showUsbSection = true
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
+                return
+            }
+
             val devOn = isDeveloperOptionsEnabled(context)
             devOptionsEnabled = devOn
             if (!devOn) {
@@ -165,14 +184,14 @@ fun SystemShizukuTab() {
                 return
             }
 
-            if (isWirelessDebuggingEnabled(context) || hasWriteSecureSettings(context)) {
-                val quick = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Wireless)
-                if (quick.isSuccess) {
-                    log = quick.getOrDefault("")
-                    Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()
-                    if (auto) TelosShizukuWatchdog.start(context)
-                    return
-                }
+            // Try existing authorized ADB (wireless or classic ADB/TCP) first before launching pairing.
+            val quick = TelosShizukuHost.start(context, TelosShizukuHost.StartMethod.Wireless)
+            if (quick.isSuccess) {
+                log = quick.getOrDefault("")
+                Toast.makeText(context, context.getString(I18nR.string.telos_shizuku_running), Toast.LENGTH_SHORT).show()
+                pendingRestartWatchdog = false
+                if (auto) TelosShizukuWatchdog.start(context)
+                return
             }
 
             val a11yOn = isPairingAccessibilityEnabled(context)
@@ -187,6 +206,13 @@ fun SystemShizukuTab() {
         rootAvailable = withContext(Dispatchers.IO) { PrivilegedShell.rootAvailable() }
         TelosShizukuHost.reconnect(context)
         TelosShizukuDiagnostics.refresh(context)
+    }
+
+    LaunchedEffect(host.running) {
+        if (host.running && pendingRestartWatchdog) {
+            pendingRestartWatchdog = false
+            if (auto) TelosShizukuWatchdog.start(context)
+        }
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -304,6 +330,7 @@ fun SystemShizukuTab() {
                             Button(
                                 onClick = {
                                     scope.launch {
+                                        pendingRestartWatchdog = false
                                         TelosShizukuWatchdog.stop(context)
                                         TelosShizukuHost.stop(context)
                                         TelosShizukuHost.refresh(context)
@@ -322,6 +349,7 @@ fun SystemShizukuTab() {
                                 enabled = !starting,
                                 onClick = {
                                     scope.launch {
+                                        pendingRestartWatchdog = true
                                         TelosShizukuWatchdog.stop(context)
                                         TelosShizukuHost.stop(context)
                                         handleStartAction()
@@ -352,11 +380,27 @@ fun SystemShizukuTab() {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                        OutlinedButton(
-                            onClick = { context.startService(TelosAdbPairingService.stopIntent(context)) },
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(I18nR.string.telos_shizuku_pair_stop))
+                            if (automaticPairing) {
+                                OutlinedButton(
+                                    onClick = { beginPairing(automatic = false) },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(stringResource(I18nR.string.telos_shizuku_pair_notif_enter))
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    pendingRestartWatchdog = false
+                                    context.startService(TelosAdbPairingService.stopIntent(context))
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(I18nR.string.telos_shizuku_pair_stop))
+                            }
                         }
                     } else if (phase == TelosShizukuHost.PairingPhase.Done) {
                         Text(
@@ -446,7 +490,7 @@ fun SystemShizukuTab() {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = stringResource(I18nR.string.telos_shizuku_copy_adb),
+                            text = stringResource(I18nR.string.telos_shizuku_usb_show_cmd),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -559,13 +603,6 @@ fun SystemShizukuTab() {
 internal fun isDeveloperOptionsEnabled(context: Context): Boolean = runCatching {
     Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
 }.getOrDefault(false)
-
-internal fun isWirelessDebuggingEnabled(context: Context): Boolean = runCatching {
-    Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", 0) == 1
-}.getOrDefault(false)
-
-internal fun hasWriteSecureSettings(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
 internal fun isPairingAccessibilityEnabled(context: Context): Boolean {
     val enabledServices = runCatching {

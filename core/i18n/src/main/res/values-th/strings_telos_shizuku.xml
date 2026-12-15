@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">เซิร์ฟเวอร์ในตัว: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">Start with wireless debugging</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">หยุดเซิร์ฟเวอร์</string>
+    <string name="telos_shizuku_open_devopts">เปิดตัวเลือกสำหรับนักพัฒนา</string>
+    <string name="telos_shizuku_settings">การตั้งค่าเซิร์ฟเวอร์</string>
+    <string name="telos_shizuku_autostart_summary">เริ่มเซิร์ฟเวอร์ Telos Shizuku เมื่อเปิดเครื่องและเริ่มใหม่หากหยุดทำงาน</string>
+    <string name="telos_shizuku_labs">ห้องทดลอง</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">เชลล์</string>
+    <string name="telos_shizuku_run">เรียกใช้</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: tap Start with root.\nWireless (no PC after the first pair): enable the Telos pairing accessibility service, open Developer options → Wireless debugging → Pair device with pairing code. Telos reads the 6-digit code from that Settings dialog only.\nComputer: USB debugging on, then run the adb command below (paths are for this install).</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">คัดลอกคำสั่ง adb</string>
+    <string name="telos_shizuku_copied">คัดลอกแล้ว</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">รหัสจับคู่</string>
@@ -48,10 +48,11 @@
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
     <string name="telos_shizuku_devopts_dialog_title">เปิดใช้ตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์</string>
     <string name="telos_shizuku_devopts_steps_generic">1. เปิด เกี่ยวกับโทรศัพท์\n2. แตะ หมายเลขบิลด์ 7 ครั้งจนกว่าจะเห็น “ตอนนี้คุณเป็นนักพัฒนาซอฟต์แวร์แล้ว!”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
-    <string name="telos_shizuku_devopts_steps_samsung">1. เปิด เกี่ยวกับโทรศัพท์ → ข้อมูลซอฟต์แวร์\n2. แตะ หมายเลขรุ่น 7 ครั้งจนกว่าจะเห็น “เปิดโหมดนักพัฒนาซอฟต์แวร์แล้ว”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. เปิด เกี่ยวกับโทรศัพท์ → ข้อมูลซอฟต์แวร์\n2. แตะ หมายเลขบิลด์ 7 ครั้งจนกว่าจะเห็น “เปิดโหมดนักพัฒนาซอฟต์แวร์แล้ว”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
     <string name="telos_shizuku_devopts_steps_xiaomi">1. เปิด เกี่ยวกับโทรศัพท์\n2. แตะ เวอร์ชัน OS (หรือเวอร์ชัน MIUI) 7 ครั้งจนกว่าจะเห็น “ตอนนี้คุณเป็นนักพัฒนาซอฟต์แวร์แล้ว!”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
     <string name="telos_shizuku_devopts_steps_oplus">1. เปิด เกี่ยวกับอุปกรณ์ → เวอร์ชัน\n2. แตะ หมายเลขบิลด์ 7 ครั้งจนกว่าจะเห็น “ตอนนี้คุณอยู่ในโหมดนักพัฒนาซอฟต์แวร์แล้ว!”\n3. กลับมาที่ Telos แล้วแตะ เริ่ม</string>
     <string name="telos_shizuku_devopts_open_about">เปิด เกี่ยวกับโทรศัพท์</string>
     <string name="telos_shizuku_setup_title">การตั้งค่า</string>
     <string name="telos_shizuku_enable_a11y_optional">อ่านรหัสจับคู่อัตโนมัติ (ไม่บังคับ)</string>
+    <string name="telos_shizuku_usb_show_cmd">แสดงคำสั่ง USB ADB</string>
 </resources>

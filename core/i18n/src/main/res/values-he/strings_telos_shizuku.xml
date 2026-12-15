@@ -8,4 +8,5 @@
     <string name="telos_shizuku_devopts_open_about">פתח אודות הטלפון</string>
     <string name="telos_shizuku_setup_title">הגדרה</string>
     <string name="telos_shizuku_enable_a11y_optional">קריאה אוטומטית של קוד הצימוד (אופציונלי)</string>
+    <string name="telos_shizuku_usb_show_cmd">הצג פקודת USB ADB</string>
 </resources>

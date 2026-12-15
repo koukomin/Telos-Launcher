@@ -129,10 +129,13 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
     var currentTab by androidx.compose.runtime.saveable.rememberSaveable {
         mutableStateOf(systemTabIndex(initialTab))
     }
+    var appliedRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
     var hubQuery by rememberSaveable { mutableStateOf("") }
     val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
     val tabDispatcher = LocalVirtualTabBackDispatcher.current
     androidx.compose.runtime.LaunchedEffect(initialTab, requestId) {
+        if (appliedRequestId == requestId) return@LaunchedEffect
+        appliedRequestId = requestId
         if (initialTab.equals("apps", ignoreCase = true)) {
             backStack.add(de.mm20.launcher2.ui.apps.AppsRoute)
         } else if (initialTab.isNotBlank()) {

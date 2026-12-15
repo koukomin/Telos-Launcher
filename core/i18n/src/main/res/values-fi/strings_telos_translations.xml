@@ -1542,7 +1542,7 @@
     <string name="stremio_server_apply_cache">Apply cache size and folder to server</string>
     <string name="telos_shizuku_running">Shizuku is running</string>
     <string name="telos_shizuku_stopped">Shizuku is not running</string>
-    <string name="telos_shizuku_card_start">Start</string>
+    <string name="telos_shizuku_card_start">Käynnistä</string>
     <string name="telos_shizuku_card_stop">Stop</string>
     <string name="telos_shizuku_card_restart">Restart</string>
     <string name="telos_shizuku_usb">USB debugging</string>

@@ -10,12 +10,12 @@
     <string name="telos_shizuku_open_devopts">Ouvrir les options pour les développeurs</string>
     <string name="telos_shizuku_settings">Paramètres du serveur</string>
     <string name="telos_shizuku_autostart_summary">Démarre le serveur Shizuku de Telos au démarrage et le relance s’il s’arrête</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Laboratoire</string>
     <string name="telos_shizuku_reboot">Redémarrer</string>
     <string name="telos_shizuku_recovery">Redémarrer en recovery</string>
     <string name="telos_shizuku_screen_off">Éteindre l’écran</string>
     <string name="telos_shizuku_density_reset">Réinitialiser la densité d’affichage</string>
-    <string name="telos_shizuku_shell">Shell</string>
+    <string name="telos_shizuku_shell">Console</string>
     <string name="telos_shizuku_run">Exécuter</string>
     <string name="telos_shizuku_watchdog_channel">Watchdog Shizuku</string>
     <string name="telos_shizuku_watchdog_title">Serveur Shizuku Telos</string>
@@ -24,8 +24,8 @@
 Sans fil : activez l’accessibilité de jumelage, appuyez sur Attendre le code, puis Options pour les développeurs → Débogage sans fil → Associer l’appareil avec un code. Restez sur cette boîte. Telos lit le code à 6 chiffres et affiche un champ flottant plus une notification pour le saisir sans quitter Paramètres (quitter annule le code).
 Ordinateur : débogage USB, puis la commande adb ci-dessous.</string>
     <string name="telos_shizuku_pair_prompt_body">Saisissez ici le code ADB sans fil à 6 chiffres. Gardez la boîte de jumelage des Paramètres à l’écran ; la quitter annule le code.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Copier la commande adb</string>
+    <string name="telos_shizuku_copied">Copié</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Code d’appairage</string>
@@ -57,4 +57,5 @@ Ordinateur : débogage USB, puis la commande adb ci-dessous.</string>
     <string name="telos_shizuku_devopts_open_about">Ouvrir À propos du téléphone</string>
     <string name="telos_shizuku_setup_title">Configuration</string>
     <string name="telos_shizuku_enable_a11y_optional">Lire automatiquement le code d’association (facultatif)</string>
+    <string name="telos_shizuku_usb_show_cmd">Afficher la commande USB ADB</string>
 </resources>

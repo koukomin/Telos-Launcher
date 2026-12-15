@@ -10,7 +10,7 @@
     <string name="telos_shizuku_open_devopts">Ava arendaja suvandid</string>
     <string name="telos_shizuku_settings">Serveri seaded</string>
     <string name="telos_shizuku_autostart_summary">Käivitab Telose Shizuku serveri alglaadimisel ja uuesti, kui see peatub</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Katsed</string>
     <string name="telos_shizuku_reboot">Taaskäivita</string>
     <string name="telos_shizuku_recovery">Taaskäivita recoverysse</string>
     <string name="telos_shizuku_screen_off">Lülita ekraan välja</string>
@@ -24,8 +24,8 @@
 Juhtmevaba: lülita sidumise hõlbustus sisse, toksa Oota sidumiskoodi, siis Arendaja valikud → Juhtmevaba silumine → Seo seade koodiga. Jää sellesse dialoogi. Telos loeb 6-kohalise koodi ja näitab ujuvat välja ning teavitust, et saad selle sisestada Seadeid sulgemata (lahkumine tühistab koodi).
 Arvuti: USB-silumine ja allpool olev adb-käsk.</string>
     <string name="telos_shizuku_pair_prompt_body">Sisesta siia 6-kohaline juhtmevaba ADB kood. Hoia Seadete sidumisdialoog ekraanil; lahkumine tühistab koodi.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopeeri adb käsk</string>
+    <string name="telos_shizuku_copied">Kopeeritud</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Sidumiskood</string>
@@ -57,4 +57,5 @@ Arvuti: USB-silumine ja allpool olev adb-käsk.</string>
     <string name="telos_shizuku_devopts_open_about">Ava Teave telefoni kohta</string>
     <string name="telos_shizuku_setup_title">Seadistamine</string>
     <string name="telos_shizuku_enable_a11y_optional">Loe sidumiskoodi automaatselt (valikuline)</string>
+    <string name="telos_shizuku_usb_show_cmd">Kuva USB ADB käsk</string>
 </resources>
