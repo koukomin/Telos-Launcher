@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
@@ -63,7 +61,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.serialization.UUIDSerializer
 import de.mm20.launcher2.themes.shapes.CornerStyle
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -418,23 +415,13 @@ fun ShapePreference(
                     .border(
                         2.dp,
                         MaterialTheme.colorScheme.primary,
-                        if ((shape?.corners ?: baseShape.corners
-                            ?: CornerStyle.Rounded) == CornerStyle.Cut
-                        ) {
-                            CutCornerShape(
-                                topStart = topStart.dp,
-                                topEnd = topEnd.dp,
-                                bottomEnd = bottomEnd.dp,
-                                bottomStart = bottomStart.dp
-                            )
-                        } else {
-                            RoundedCornerShape(
-                                topStart = topStart.dp,
-                                topEnd = topEnd.dp,
-                                bottomEnd = bottomEnd.dp,
-                                bottomStart = bottomStart.dp
-                            )
-                        }
+                        previewCornerShape(
+                            cornerStyle = shape?.corners ?: baseShape.corners ?: CornerStyle.Rounded,
+                            topStart = topStart.dp,
+                            topEnd = topEnd.dp,
+                            bottomEnd = bottomEnd.dp,
+                            bottomStart = bottomStart.dp,
+                        )
                     )
             )
         }
@@ -494,24 +481,13 @@ fun ShapePreference(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val previewShape = if ((currentCornerStyle ?: baseShape.corners
-                ?: CornerStyle.Rounded) == CornerStyle.Rounded
-            ) {
-                RoundedCornerShape(
-                    topStart = (currentTopStart ?: baseTopStart).dp,
-                    topEnd = (currentTopEnd ?: baseTopEnd).dp,
-                    bottomEnd = (currentBottomEnd ?: baseBottomEnd).dp,
-                    bottomStart = (currentBottomStart ?: baseBottomStart).dp
-
-                )
-            } else {
-                CutCornerShape(
-                    topStart = (currentTopStart ?: baseTopStart).dp,
-                    topEnd = (currentTopEnd ?: baseTopEnd).dp,
-                    bottomEnd = (currentBottomEnd ?: baseBottomEnd).dp,
-                    bottomStart = (currentBottomStart ?: baseBottomStart).dp
-                )
-            }
+            val previewShape = previewCornerShape(
+                cornerStyle = actualCornerStyle,
+                topStart = actualTopStart.dp,
+                topEnd = actualTopEnd.dp,
+                bottomEnd = actualBottomEnd.dp,
+                bottomStart = actualBottomStart.dp,
+            )
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
