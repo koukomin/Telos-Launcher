@@ -335,6 +335,27 @@ All Telos virtual apps, mini players, and launcher controls must adhere to the C
 - **Mini Player Surface**: The mini player across Telos Media, Radio, Music, TV, and Stremio must feature `telosTechCard` translucent glass borders, neon playback status indicators, marquee titles, and instant full-surface touch controls.
 - **Opaque Popups Over Glass**: All dialogs, pickers, and popups over glass must use `virtualAppPopup()` (`surfaceContainer` at alpha 1) with opaque background tones to prevent background text bleed.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4d942cdc1966cefb8203150932df8387ca048b466bb88f4c2ff13e135446e547 -->
+
+### Virtual-app visual consistency
+
+Apply the [virtual-app theming guidance](docs/docs/developer-guide/virtual-app-surfaces.md)
+and [adaptive UI contract](docs/docs/developer-guide/adaptive-ui.md) to every built-in
+app and both standalone and embedded entry points. Use shared theme tokens and
+Cyber-Tech chrome to make headers, status, commands, selection and navigation
+recognizable across apps. Keep content, editing, camera and playback layouts suited
+to their tasks. Preserve existing features, user settings, Back priority, app locks
+and drafts; adapt to measured space without shrinking text or touch targets.
+
+Validate affected screens and states in light, dark and custom themes, with varied
+wallpaper, larger text and compact, short landscape and expanded windows. Record
+device evidence and remaining gaps; a prototype, compilation or policy test does
+not establish visual or functional completion.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Do not reintroduce an embedded terminal or bootstrap downloader. Termux is an external Store recommendation; its app, prefix and sessions belong to com.termux. Keep any external launch integration separate from Telos virtual-app registration.
 
 HWUI property values are skiavk/skiagl; the process chooses its pipeline once.

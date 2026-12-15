@@ -42,6 +42,54 @@ Telos video wallpaper glass samples only the service’s own rendered surface wi
 The home clock, transparent resting search bar and dock page dots have no automatic rectangular contrast backing. Wallpaper-aware foreground selection still runs, while the search bar keeps its explicitly selected style and active surface. Other widget/app glass panels and their contrast policy are unchanged. This also removes the extra backing that appeared when wallpaper sampling was unavailable on Android 13 and newer.
 
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c033b645a687b68df3e6ad0c39f87e096a70b1dbb21ccb2ab2cf42356414391 -->
+
+## Virtual-app theming and interaction guidance
+
+Use this guidance with [the adaptive UI contract](./adaptive-ui.md) and
+[UI validation](./ui-validation.md). It applies to built-in app screens, including
+their standalone and embedded hosts. External app and web content keep their own UI.
+
+- **Identity and hierarchy:** Use the existing Material 3 Expressive
+  `LauncherTheme` and Cyber-Tech components. Make the screen title, its main action,
+  status and secondary actions easy to distinguish. Use neon, borders, dot-matrix
+  text and motion in the established chrome; keep dense lists, note and mail text,
+  viewfinders and playback content readable and appropriate to their purpose.
+- **Theme and contrast:** Respect the user's colors, shapes, typography, font and
+  animation choices. Use semantic surface and foreground pairs and the existing
+  wallpaper-aware compositing. Check normal text at 4.5:1 and meaningful controls
+  and icons at 3:1 against their actual composited backgrounds, including selected,
+  disabled, overlay and custom-theme states. Use a readable foreground when a neon
+  accent lacks contrast. Keep status and selection understandable without color alone.
+- **Common controls:** Reuse `TelosCyberAppBarTitle`, `TelosCommandHud`,
+  `TelosTechPill`, shared navigation, preference and search components where their
+  semantics fit. Keep the existing command HUD behavior: search expands from its
+  icon, actions have accessible labels and tooltips, and overflowing actions remain
+  reachable by scrolling. Expose selected state and show relevant loading, empty,
+  error, permission and disabled states with an appropriate next action.
+- **Adapt to the task:** Base one or two panes on available width and height after
+  insets and at the active font scale using `AdaptiveLayoutPolicy`. Let text wrap,
+  use 48dp minimum touch targets and scroll when needed. Keep critical actions
+  reachable, and apply system-bar, cutout and keyboard insets once. Preserve the
+  specialized interaction of the keypad, file workspace, editor, camera and player.
+- **Preserve behavior and state:** Keep existing navigation, tab Back history,
+  app and tab locks, search, actions, selection, scroll position and unsaved drafts
+  through layout changes. Use existing state holders and `rememberVirtualTabHistory`
+  where applicable. Respect reduced motion and the selected border effect.
+- **Verify:** Test the changed entry points and states on Android in compact,
+  short landscape and expanded windows with large text, light/dark/custom themes,
+  wallpaper and keyboard conditions. Exercise screen reader labels, selection,
+  Back, draft retention and feature-specific actions. Record what was actually
+  observed and any states or hardware still untested.
+
+See Google's [Material 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3),
+[adaptive layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts),
+and [Compose accessibility guidance](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Cyber-Tech chrome (virtual apps)
 
 Shared kit in `app/ui/.../component/TelosCyber.kt` and `TelosTechBorder.kt`:
