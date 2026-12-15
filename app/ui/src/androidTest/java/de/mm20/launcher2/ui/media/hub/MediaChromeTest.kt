@@ -113,6 +113,66 @@ class MediaChromeTest {
         }
     }
 
+    @Test fun sharedLibraryHeaderKeepsViewerTabsAndActionsReachable() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val photos = context.getString(I18nR.string.hc_photos)
+        val documents = context.getString(I18nR.string.au20_viewer_cat_documents)
+        val search = context.getString(I18nR.string.hc_search)
+        val open = context.getString(I18nR.string.au20_viewer_open_file)
+        val sort = context.getString(I18nR.string.au20_viewer_sort)
+        var tab by mutableIntStateOf(0)
+        var width by mutableStateOf(320.dp)
+        var scale by mutableFloatStateOf(1f)
+        var opened by mutableStateOf(false)
+
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                MaterialTheme {
+                    Column(Modifier.requiredSize(width, 600.dp)) {
+                        de.mm20.launcher2.ui.media.MediaLibraryHeader(
+                            title = if (tab == 0) photos else documents,
+                            status = null,
+                            leading = {},
+                            keepActionsInline = tab == 0,
+                            actions = {
+                                de.mm20.launcher2.ui.media.MediaSearchAction(false) {}
+                                if (tab == 1) {
+                                    IconButton(onClick = {}) {
+                                        Icon(painterResource(BaseR.drawable.sort_24px), sort)
+                                    }
+                                    IconButton(onClick = { opened = true }) {
+                                        Icon(painterResource(BaseR.drawable.folder_24px), open)
+                                    }
+                                }
+                            },
+                            below = {
+                                de.mm20.launcher2.ui.media.docs.ViewerLibraryTabs(tab) { tab = it }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        fun viewerTab(label: String) = compose.onNode(
+            hasText(label) and androidx.compose.ui.test.SemanticsMatcher.expectValue(
+                androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab,
+            ),
+        )
+
+        viewerTab(photos).assertIsSelected()
+        viewerTab(documents).performClick().assertIsSelected()
+        compose.runOnIdle { width = 280.dp; scale = 2f }
+        viewerTab(documents).performScrollTo().assertIsSelected()
+        compose.onNodeWithContentDescription(search).assertIsDisplayed()
+        compose.onNodeWithContentDescription(sort).assertIsDisplayed()
+        compose.onNodeWithContentDescription(open).assertIsDisplayed().performClick()
+        compose.runOnIdle { assertTrue(opened) }
+        viewerTab(photos).performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithContentDescription(open).assertDoesNotExist()
+    }
+
     @Test fun translucentRadioRetainsTheParentToneAndContentColor() {
         val parent = androidx.compose.ui.graphics.Color(0.85f, 0.75f, 0.65f)
         var actual = androidx.compose.ui.graphics.Color.Unspecified

@@ -5,9 +5,23 @@
 
 Telos Media combines local music, radio, YouTube Music, local video, YouTube, TV and Stremio Fork in one app.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a489a34c866b0388da03965efbd7dca9396e9dc0d82e8b47c40bab9ce9c410ce -->
+
+The active source, its actions and Media settings sit in the same rounded header style as Telos Viewer. Tap the source icon and arrow to choose another source.
+
 ## Switching spaces
 
-Three destinations sit in the bottom bar: **Listen** (Music and YouTube Music), **Watch** (local Video, YouTube and Stremio Fork) and **Live** (Radio and TV). Chips under the top bar pick the source inside a destination. The last space you used is remembered (it is part of the launcher settings backup). The three older apps still exist and open Telos Media on their space, so existing shortcuts and search results keep working. A space whose app is hidden in the Store disappears from the chips.
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78a692c5ce4832356697486d45e79e8cf2da3f1a64396d2cc3a288fc1ebda2ef -->
+
+Use the compact bottom bar or the navigation rail on wide screens. The source picker in the header lists all available spaces. Telos remembers the last space, including in launcher settings backups. Older app shortcuts continue to open their matching space. A source hidden in the Store is removed from the picker.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Shared mini player
 
@@ -92,7 +106,13 @@ The TV space plays live channels from the open [iptv-org](https://github.com/ipt
 
 ## Telos Media destinations
 
-The compact bar has Music, Radio, YouTube Music and Watch on the listen side, and Listen, Video, YouTube, TV and Stremio on the watch side. Each destination opens that space. Source chips in the toolbar still choose Music, YouTube Music, Video, YouTube, Stremio Fork, Radio or TV. Searching **TV**, **τηλεόραση** or Greeklish such as **tileorasi** opens Telos TV (the TV space), not Radio or the last Media space. Searching **Stremio** or **Stremio Fork** opens the **Stremio Fork** icon (Rondo disc) and the Stremio space, not TV or the last Media space. Hiding the older Telos Music, Radio, Video or TV icons in the Store only removes those chips.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:779ecca15bb358364097572b153ec59af6423883f74572a53b7f0c7affb73e31 -->
+
+The compact bar has Music, Radio, YouTube Music and Watch on the listen side, and Listen, Video, YouTube, TV and Stremio on the watch side. Each destination opens that space. The source picker in the header also lists Music, YouTube Music, Video, YouTube, Stremio Fork, Radio and TV. Searching **TV**, **τηλεόραση** or Greeklish such as **tileorasi** opens Telos TV (the TV space), not Radio or the last Media space. Searching **Stremio** or **Stremio Fork** opens the **Stremio Fork** icon (Rondo disc) and the Stremio space, not TV or the last Media space. Hiding the older Telos Music, Radio, Video or TV icons in the Store removes those sources from Media.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Notification controls
 

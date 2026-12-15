@@ -24,8 +24,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import de.mm20.launcher2.ui.component.dragSelectList
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -49,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,13 +64,16 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
-import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
-import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import de.mm20.launcher2.ui.theme.transparency.transparency
+import de.mm20.launcher2.ui.component.virtualAppSurface
+import de.mm20.launcher2.ui.media.LocalViewerLibraryHeader
+import de.mm20.launcher2.ui.media.MediaFilterButton
+import de.mm20.launcher2.ui.media.MediaLibraryFilters
+import de.mm20.launcher2.ui.media.MediaLibraryHeader
+import de.mm20.launcher2.ui.media.MediaSearchAction
+import de.mm20.launcher2.ui.media.MediaSearchBar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -368,45 +371,62 @@ fun ViewerScreen() {
         runCatching { context.getSharedPreferences("telos_viewer", Context.MODE_PRIVATE).edit().putInt("tab", t).apply() }
     }
     val tabHistory = rememberVirtualTabHistory(tab, ::select)
-    val blur = de.mm20.launcher2.ui.component.rememberVirtualAppBlur()
-    val bar = de.mm20.launcher2.ui.component.virtualAppElevated()
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface.copy(alpha = MaterialTheme.transparency.background)).statusBarsPadding()) {
-        Column(Modifier.fillMaxWidth().virtualAppGlass(blur, bar).padding(horizontal = 12.dp, vertical = 4.dp)) {
-            TelosCyberAppBarTitle(
-                title = stringResource(I18nR.string.au20_viewer_title),
-                status = stringResource(if (tab == 0) I18nR.string.hc_photos else I18nR.string.au20_viewer_cat_documents),
-                statusColor = if (tab == 0) TelosCyber.NeonCyan else TelosCyber.NeonMagenta,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TelosTechPill(
-                    text = stringResource(I18nR.string.hc_photos),
-                    isSelected = tab == 0,
-                    onClick = { tabHistory.select(0) },
-                    accentColor = TelosCyber.NeonCyan,
+    Box(Modifier.fillMaxSize().background(virtualAppSurface()).statusBarsPadding()) {
+        CompositionLocalProvider(
+            LocalViewerLibraryHeader provides { title, status, onBack, actions ->
+                MediaLibraryHeader(
+                    title = title,
+                    status = status,
+                    leading = {
+                        if (onBack != null) {
+                            IconButton(onClick = onBack) {
+                                Icon(
+                                    painterResource(BaseR.drawable.arrow_back_24px),
+                                    stringResource(I18nR.string.hc_back),
+                                )
+                            }
+                        } else {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painterResource(if (tab == 0) BaseR.drawable.photo_24px else BaseR.drawable.description_24px),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    },
+                    actions = actions,
+                    keepActionsInline = tab == 0,
+                    below = { ViewerLibraryTabs(tab, onSelect = { tabHistory.select(it) }) },
                 )
-                TelosTechPill(
-                    text = stringResource(I18nR.string.au20_viewer_cat_documents),
-                    isSelected = tab == 1,
-                    onClick = { tabHistory.select(1) },
-                    accentColor = TelosCyber.NeonMagenta,
-                )
-            }
+            },
+        ) {
+            if (tab == 0) de.mm20.launcher2.ui.media.photos.PhotosScreen(embedded = true) else DocumentsScreen()
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (tab == 0) de.mm20.launcher2.ui.media.photos.PhotosScreen(embedded = true) else DocumentsScreen(embedded = true)
-        }
+    }
+}
+
+@Composable
+internal fun ViewerLibraryTabs(tab: Int, onSelect: (Int) -> Unit) {
+    MediaLibraryFilters(Modifier.selectableGroup()) {
+        MediaFilterButton(
+            selected = tab == 0,
+            onClick = { onSelect(0) },
+            label = stringResource(I18nR.string.hc_photos),
+            role = Role.Tab,
+        )
+        MediaFilterButton(
+            selected = tab == 1,
+            onClick = { onSelect(1) },
+            label = stringResource(I18nR.string.au20_viewer_cat_documents),
+            role = Role.Tab,
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-internal fun DocumentsScreen(embedded: Boolean = false) {
+private fun DocumentsScreen() {
     val vm: ViewerViewModel = viewModel()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -447,6 +467,8 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
     var category by rememberSaveable { mutableStateOf(DocCategory.All) }
     var sort by rememberSaveable { mutableStateOf(DocSort.Date) }
     var query by rememberSaveable { mutableStateOf("") }
+    var searchExpanded by rememberSaveable { mutableStateOf(false) }
+    var sortMenu by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf<DocTarget?>(null) }
     var pendingDelete by remember { mutableStateOf<DocTarget?>(null) }
     var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -489,7 +511,6 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
             Toast.makeText(context, if (ok) { if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint } else I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
         }
     }
-    androidx.activity.compose.BackHandler(enabled = selected.isNotEmpty()) { selected = emptyList() }
 
     fun shareSelected() {
         val uris = selected.map(Uri::parse)
@@ -505,23 +526,28 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
         Modifier.fillMaxSize().background(surface)
             .background(Brush.verticalGradient(listOf(primary.copy(alpha = 0.14f), surface)))
     ) {
-        Column(Modifier.fillMaxSize().then(if (embedded) Modifier else Modifier.statusBarsPadding())) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = if (embedded) 0.dp else 12.dp, bottom = if (embedded) 0.dp else 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        Column(Modifier.fillMaxSize()) {
+            LocalViewerLibraryHeader.current?.invoke(
+                stringResource(I18nR.string.au20_viewer_cat_documents),
+                files?.let { stringResource(I18nR.string.au20_viewer_count, shown.size) },
+                null,
             ) {
-                Column(Modifier.weight(1f)) {
-                    if (!embedded) {
-                        TelosCyberAppBarTitle(
-                            title = stringResource(I18nR.string.au20_viewer_title),
-                            status = files?.let { stringResource(I18nR.string.au20_viewer_count, shown.size) },
-                            statusColor = TelosCyber.NeonMagenta,
-                        )
-                    } else if (files != null) {
-                        TelosCyberSectionLabel(
-                            text = stringResource(I18nR.string.au20_viewer_count, shown.size),
-                            accent = TelosCyber.NeonMagenta,
-                        )
+                MediaSearchAction(searchExpanded, query.isNotBlank()) {
+                    searchExpanded = !searchExpanded
+                    if (!searchExpanded) query = ""
+                }
+                Box {
+                    IconButton(onClick = { sortMenu = true }) {
+                        Icon(painterResource(BaseR.drawable.sort_24px), contentDescription = stringResource(I18nR.string.au20_viewer_sort))
+                    }
+                    DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                        DocSort.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(option.labelRes)) },
+                                leadingIcon = { RadioButton(selected = sort == option, onClick = null) },
+                                onClick = { sort = option; sortMenu = false },
+                            )
+                        }
                     }
                 }
                 if (selected.isEmpty()) {
@@ -534,43 +560,26 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
                 }
             }
 
-            de.mm20.launcher2.ui.component.TelosSearchBar(
+            MediaSearchBar(
                 value = query,
                 onValueChange = { query = it },
                 placeholder = stringResource(I18nR.string.au20_viewer_search_hint),
-                trailing = {
-                    var sortMenu by remember { mutableStateOf(false) }
-                    Box {
-                        IconButton(onClick = { sortMenu = true }) {
-                            Icon(painterResource(BaseR.drawable.sort_24px), contentDescription = stringResource(I18nR.string.au20_viewer_sort))
-                        }
-                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                            DocSort.values().forEach { s ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(s.labelRes)) },
-                                    leadingIcon = {
-                                        RadioButton(selected = sort == s, onClick = null)
-                                    },
-                                    onClick = { sort = s; sortMenu = false },
-                                )
-                            }
-                        }
-                    }
-                },
-                filters = {
-                    DocCategory.values().forEachIndexed { index, c ->
-                        TelosTechPill(
-                            text = stringResource(c.labelRes),
-                            isSelected = category == c,
-                            onClick = {
-                                if (category != c) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                category = c
-                            },
-                            accentColor = TelosCyber.accentFor(index),
-                        )
-                    }
-                },
+                expanded = searchExpanded,
+                onClose = { query = ""; searchExpanded = false },
             )
+            androidx.activity.compose.BackHandler(enabled = selected.isNotEmpty()) { selected = emptyList() }
+            MediaLibraryFilters(Modifier.padding(horizontal = 8.dp)) {
+                DocCategory.entries.forEach { option ->
+                    MediaFilterButton(
+                        selected = category == option,
+                        onClick = {
+                            if (category != option) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            category = option
+                        },
+                        label = stringResource(option.labelRes),
+                    )
+                }
+            }
 
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth().dragSelectList(documentListState, shown.map { it.uri.toString() }) { paths ->

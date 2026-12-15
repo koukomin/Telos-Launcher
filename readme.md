@@ -350,7 +350,15 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:8357514898dae560faf710840340c66fd2f95649620189a2c31cc1faafb3abba -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b66a849d908bf81b14ca9401b89651c94a3667622b02951745be0a55f8db28cd -->
+
 ### Recent Media and Store improvements
+
+- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On wide windows, Notes can show the list beside the editor and Ermis can show the inbox beside an open message. Store and Downloads share a command strip that scrolls when its actions do not fit at full touch size.
 

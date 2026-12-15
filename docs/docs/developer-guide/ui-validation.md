@@ -238,7 +238,15 @@ The embedded host also registers the freeze hub, statistics and Device Owner set
 
 Audio policy follow-up: System details now include translated focus/playback AppOps lists, with readback before displaying success. Parser tests cover Android shell defaults/history, wrong operation output, UID overrides and command injection. Physical root/Shizuku audio, OEM enforcement and changes to active playback remain unverified.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:03e36d5d6729e834347df1942edaf3082ebc924c61559e4ae7584aca9b4458ce -->
+
 ## Media redesign follow-up
+
+Media and Viewer use `MediaLibraryHeader` for a tonal panel, source or tab navigation, and a scrollable action strip. In narrow windows with enough height, the actions move below the title. `MediaChromeTest` covers the Media source picker, search and overflow, plus Viewer tab selection and action reachability after a width and font-size change. The browser comparison is a mockup; device execution remains a separate check.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
