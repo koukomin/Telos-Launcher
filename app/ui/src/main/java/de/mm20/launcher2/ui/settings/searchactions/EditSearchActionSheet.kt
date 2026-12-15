@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.searchactions
 
+import de.mm20.launcher2.ui.component.DiscardUnsavedChangesDialog
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -13,13 +14,11 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FlexibleBottomAppBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -65,26 +64,9 @@ fun EditSearchActionSheet(
         val createNew by viewModel.createNew
 
         if (confirmDismiss) {
-            AlertDialog(
-                onDismissRequest = { confirmDismiss = false },
-                dismissButton = {
-                    OutlinedButton(onClick = {
-                        confirmDismiss = false
-                    }) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
-                },
-                confirmButton = {
-                    Button(onClick = {
-                        confirmDismiss = false
-                        onDismiss()
-                    }) {
-                        Text(stringResource(I18nR.string.action_quit))
-                    }
-                },
-                text = {
-                    Text(stringResource(I18nR.string.dialog_discard_unsaved))
-                }
+            DiscardUnsavedChangesDialog(
+                onCancel = { confirmDismiss = false },
+                onDiscard = onDismiss,
             )
         }
 
