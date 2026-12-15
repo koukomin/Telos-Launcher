@@ -225,19 +225,7 @@ internal fun AddTorrentSheet(initialText: String, manager: DownloadManager, onDi
                 if (selected == 0) Text(stringResource(I18nR.string.dl_t_no_files_selected), color = MaterialTheme.colorScheme.error)
             }
 
-            Text(stringResource(I18nR.string.dl_folder), style = MaterialTheme.typography.labelLarge)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(BaseR.drawable.folder_24px), null, Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    folder?.let { Uri.parse(it).lastPathSegment?.substringAfterLast(':') ?: it }
-                        ?: settings.defaultFolder.takeIf { it.isNotEmpty() }?.let { Uri.parse(it).lastPathSegment?.substringAfterLast(':') }
-                        ?: stringResource(I18nR.string.dl_folder_default),
-                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1,
-                )
-                TextButton(onClick = { folderPicker.launch(null) }) { Text(stringResource(I18nR.string.dl_folder_choose)) }
-                if (folder != null) TextButton(onClick = { folder = null }) { Text(stringResource(I18nR.string.dl_reset)) }
-            }
+            DownloadFolderSelector(folder, settings.defaultFolder, { folderPicker.launch(null) }, { folder = null })
 
             SwitchRow(stringResource(I18nR.string.dl_t_sequential), sequential) { sequential = it }
             Text(stringResource(I18nR.string.dl_t_sequential_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

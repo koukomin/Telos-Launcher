@@ -184,18 +184,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
             }
         )
     }
-    val categoryLabels = DownloadCategory.entries.associateWith { c ->
-        stringResource(
-            when (c) {
-                DownloadCategory.Video -> I18nR.string.dl_category_video
-                DownloadCategory.Audio -> I18nR.string.dl_category_audio
-                DownloadCategory.Documents -> I18nR.string.dl_category_documents
-                DownloadCategory.Archives -> I18nR.string.dl_category_archives
-                DownloadCategory.Programs -> I18nR.string.dl_category_programs
-                DownloadCategory.Other -> I18nR.string.dl_category_other
-            }
-        )
-    }
+    val categoryLabels = DownloadCategory.entries.associateWith { categoryLabel(it) }
     val visible by remember(tasks, filter, query) {
         derivedStateOf {
             tasks.filter { filter.matches(it) }
