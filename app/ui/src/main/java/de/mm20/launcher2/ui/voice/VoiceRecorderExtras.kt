@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.voice
 
-import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.ui.component.TelosCyberHeading
