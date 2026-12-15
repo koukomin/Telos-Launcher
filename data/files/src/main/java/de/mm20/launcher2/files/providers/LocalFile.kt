@@ -21,7 +21,7 @@ import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.icons.StaticIconLayer
 import de.mm20.launcher2.icons.StaticLauncherIcon
-import de.mm20.launcher2.icons.TransparentLayer
+import de.mm20.launcher2.icons.toStaticLauncherIcon
 import de.mm20.launcher2.ktx.formatToString
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.media.ThumbnailUtilsCompat
@@ -137,20 +137,7 @@ internal data class LocalFile(
                 } ?: return null
                 when (icon) {
                     is AdaptiveIconDrawable -> {
-                        return StaticLauncherIcon(
-                            foregroundLayer = icon.foreground?.let {
-                                StaticIconLayer(
-                                    icon = it,
-                                    scale = 1.5f,
-                                )
-                            } ?: TransparentLayer,
-                            backgroundLayer = icon.background?.let {
-                                StaticIconLayer(
-                                    icon = it,
-                                    scale = 1.5f,
-                                )
-                            } ?: TransparentLayer,
-                        )
+                        return icon.toStaticLauncherIcon()
                     }
 
                     else -> {

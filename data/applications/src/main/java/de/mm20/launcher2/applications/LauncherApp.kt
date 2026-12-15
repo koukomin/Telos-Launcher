@@ -25,6 +25,7 @@ import de.mm20.launcher2.icons.StaticIconLayer
 import de.mm20.launcher2.icons.StaticLauncherIcon
 import de.mm20.launcher2.icons.TintedIconLayer
 import de.mm20.launcher2.icons.TransparentLayer
+import de.mm20.launcher2.icons.toStaticLauncherIcon
 import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.search.Application
@@ -151,19 +152,9 @@ internal data class LauncherApp(
                     )
                 }
                 val missingPlate = de.mm20.launcher2.icons.adaptiveBackgroundIsMissing(icon.background)
-                return StaticLauncherIcon(
-                    foregroundLayer = icon.foreground?.let {
-                        StaticIconLayer(
-                            icon = it,
-                            scale = if (missingPlate) 1f else 1.5f,
-                        )
-                    } ?: TransparentLayer,
-                    backgroundLayer = if (missingPlate) TransparentLayer else icon.background?.let {
-                        StaticIconLayer(
-                            icon = it,
-                            scale = 1.5f,
-                        )
-                    } ?: TransparentLayer,
+                return icon.toStaticLauncherIcon(
+                    foregroundScale = if (missingPlate) 1f else 1.5f,
+                    includeBackground = !missingPlate,
                 )
             } else {
                 return StaticLauncherIcon(
