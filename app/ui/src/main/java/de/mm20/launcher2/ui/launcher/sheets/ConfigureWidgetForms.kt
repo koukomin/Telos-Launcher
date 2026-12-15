@@ -26,14 +26,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -330,61 +326,14 @@ fun ColumnScope.ConfigureFavoritesWidget(
                         )
                         Text(stringResource(I18nR.string.select_tag))
                     }
-                    DropdownMenuPopup(
+                    TagPickerMenu(
                         expanded = showAddMenu,
-                        onDismissRequest = { showAddMenu = false }) {
-                        if (availableTags.isNotEmpty()) {
-                            DropdownMenuGroup(
-                                shapes = MenuDefaults.groupShape(0, 2),
-                            ) {
-                                for ((i, tag) in availableTags.withIndex()) {
-                                    DropdownMenuItem(
-                                        shape = if (availableTags.size == 1) MenuDefaults.standaloneItemShape
-                                        else when (i) {
-                                            0 -> MenuDefaults.leadingItemShape
-                                            availableTags.lastIndex -> MenuDefaults.trailingItemShape
-                                            else -> MenuDefaults.middleItemShape
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                painterResource(BaseR.drawable.tag_24px),
-                                                null
-                                            )
-                                        },
-                                        text = { Text(tag) },
-                                        onClick = {
-                                            tagList = (tagList + tag).toImmutableList()
-                                            showAddMenu = false
-                                        })
-                                }
-                            }
-                            Spacer(
-                                modifier = Modifier.height(MenuDefaults.GroupSpacing)
-                            )
-                        }
-                        DropdownMenuGroup(
-                            shapes = MenuDefaults.groupShape(
-                                if (availableTags.isEmpty()) 0 else 1,
-                                if (availableTags.isEmpty()) 1 else 2,
-                            )
-                        ) {
-                            DropdownMenuItem(
-                                shape = MenuDefaults.standaloneItemShape,
-                                leadingIcon = {
-                                    Icon(painterResource(BaseR.drawable.add_24px), null)
-                                },
-                                text = {
-                                    Text(
-                                        stringResource(I18nR.string.edit_favorites_dialog_new_tag),
-                                    )
-                                },
-                                onClick = {
-                                    createTag = true
-                                    showAddMenu = false
-                                }
-                            )
-                        }
-                    }
+                        availableTags = availableTags,
+                        label = { it },
+                        onSelect = { tag -> tagList = (tagList + tag).toImmutableList() },
+                        onCreate = { createTag = true },
+                        onDismiss = { showAddMenu = false },
+                    )
                 }
 
 
