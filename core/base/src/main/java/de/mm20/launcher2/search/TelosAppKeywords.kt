@@ -14,8 +14,10 @@ object TelosAppKeywords {
     private val foldedShizukuKeywords: List<String> = shizukuKeywords.map { GreekFold.fold(it) }.distinct()
 
     fun matchesShizukuQuery(query: String): Boolean {
-        val folded = GreekFold.fold(query).trim()
-        if (folded.length < 4) return false
+        val raw = query.trim()
+        if (raw.length < 4) return false
+        val folded = GreekFold.fold(raw).trim()
+        if (folded.length < 3) return false
         return foldedShizukuKeywords.any { kw ->
             kw.startsWith(folded) || folded.startsWith(kw) || folded.contains(kw)
         }

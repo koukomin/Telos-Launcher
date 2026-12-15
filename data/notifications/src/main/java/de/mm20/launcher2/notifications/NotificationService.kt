@@ -8,13 +8,22 @@ import de.mm20.launcher2.permissions.PermissionsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import java.lang.ref.WeakReference
+import java.util.concurrent.atomic.AtomicLong
 
 class NotificationService : NotificationListenerService() {
 
-    private val scope = CoroutineScope(Job() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val connectionGeneration = AtomicLong(0L)
+    @Volatile
+    private var connected = false
+    @Volatile
+    private var connectJob: Job? = null
+    @Volatile
+    private var rankingJob: Job? = null
 
     private val notificationRepository: NotificationRepository by inject()
 
@@ -26,10 +35,13 @@ class NotificationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        val generation = connectionGeneration.incrementAndGet()
+        connected = true
         permissionsManager.reportNotificationListenerState(true)
         instance = WeakReference(this)
 
-        scope.launch {
+        connectJob?.cancel()
+        connectJob = scope.launch {
             val statusBarNotifications = getNotifications().sortedBy { it.postTime }
             val ranking = Ranking()
             val rankingMap = currentRanking
@@ -39,22 +51,30 @@ class NotificationService : NotificationListenerService() {
                 Notification(it, ranking)
             }
 
-            notificationRepository.setNotifications(notifications)
+            if (connected && connectionGeneration.get() == generation) {
+                notificationRepository.setNotifications(notifications)
+            }
         }
     }
 
     override fun onNotificationRankingUpdate(rankingMap: RankingMap?) {
         super.onNotificationRankingUpdate(rankingMap)
-        scope.launch {
-            val notifications = notificationRepository.getNotifications()
-
-            val ranking = Ranking()
-            val updatedNotifications = notifications.map {
-                rankingMap?.getRanking(it.key, ranking)
-                Notification(it, ranking)
+        val generation = connectionGeneration.get()
+        if (!connected) return
+        rankingJob?.cancel()
+        rankingJob = scope.launch {
+            if (!connected || connectionGeneration.get() != generation) return@launch
+            notificationRepository.updateNotifications { current ->
+                if (!connected || connectionGeneration.get() != generation) {
+                    emptyList()
+                } else {
+                    val ranking = Ranking()
+                    current.map {
+                        rankingMap?.getRanking(it.key, ranking)
+                        Notification(it, ranking)
+                    }
+                }
             }
-
-            notificationRepository.setNotifications(updatedNotifications)
         }
     }
 
@@ -68,11 +88,13 @@ class NotificationService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         super.onNotificationRemoved(sbn)
+        if (!connected) return
         notificationRepository.onNotificationRemoved(sbn.key)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
         super.onNotificationPosted(sbn, rankingMap)
+        if (!connected) return
 
         val ranking = Ranking()
         rankingMap.getRanking(sbn.key, ranking)
@@ -83,6 +105,10 @@ class NotificationService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        connected = false
+        connectionGeneration.incrementAndGet()
+        connectJob?.cancel()
+        rankingJob?.cancel()
         permissionsManager.reportNotificationListenerState(false)
         notificationRepository.setNotifications(emptyList())
     }
