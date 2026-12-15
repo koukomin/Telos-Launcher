@@ -93,6 +93,7 @@ fun ContactsScreen(
     showLocalSearch: Boolean = true,
     showAddFab: Boolean = true,
     standalone: Boolean = false,
+    onClearSearch: (() -> Unit)? = null,
 ) {
     val viewModel: ContactsViewModel = viewModel()
     val permissionsManager: PermissionsManager = koinInject()
@@ -241,7 +242,7 @@ fun ContactsScreen(
                 }
             }
             if (filtered.isEmpty() && query.isNotBlank()) {
-                SearchEmptyState(query)
+                SearchEmptyState(query, onClear = if (showLocalSearch) ({ localQuery = "" }) else onClearSearch)
             } else if (filtered.isEmpty()) {
                 EmptyCommsTab(
                     title = stringResource(I18nR.string.contacts_empty_title),

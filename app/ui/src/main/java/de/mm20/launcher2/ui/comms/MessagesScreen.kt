@@ -196,6 +196,7 @@ fun MessagesScreen(
     initialNumber: String = "",
     initialBody: String = "",
     initialAttachments: List<String> = emptyList(),
+    onClearSearch: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val settings: CommsSettings = koinInject()
@@ -375,7 +376,7 @@ fun MessagesScreen(
             }
         when {
             shown == null -> Box(Modifier.fillMaxSize())
-            shown.isEmpty() && listQuery.isNotBlank() -> SearchEmptyState(listQuery)
+            shown.isEmpty() && listQuery.isNotBlank() -> SearchEmptyState(listQuery, onClear = onClearSearch)
             shown.isEmpty() -> EmptyCommsTab(stringResource(I18nR.string.au_messages_no_conversations), stringResource(I18nR.string.au_messages_no_conversations_hint))
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 items(shown, key = { it.threadId.toString() + it.address }) { c ->

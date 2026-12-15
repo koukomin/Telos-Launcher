@@ -506,7 +506,13 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                 val current = vm.path
                 when {
                     current == null -> HomePage(vm)
-                    vm.error != null -> ErrorPage(vm.error!!, rootMode = vm.rootMode, onRoot = { dialog = FilesDialog.EnableRoot })
+                    vm.error != null -> ErrorPage(
+                        vm.error!!,
+                        rootMode = vm.rootMode,
+                        retrying = vm.loading,
+                        onRetry = vm::reload,
+                        onRoot = { dialog = FilesDialog.EnableRoot },
+                    )
                     else -> Column(Modifier.fillMaxSize()) {
                         if (FileActions.isSystemPath(current, vm.rootMode)) RootBanner()
                         FolderFilmstrip(shown, vm.selection, vm::addToSelection, vm::toggleSelected) { onOpenEntry(it) }

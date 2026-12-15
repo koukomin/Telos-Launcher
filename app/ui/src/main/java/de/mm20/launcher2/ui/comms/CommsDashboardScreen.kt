@@ -456,7 +456,7 @@ fun CommsDashboardScreen(
         ) { contentPadding ->
             Box(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
                 when (selectedTab) {
-                    CommsTab.Recents -> RecentsScreen(searchQuery = searchQuery, showFilters = showFilters)
+                    CommsTab.Recents -> RecentsScreen(searchQuery = searchQuery, showFilters = showFilters, onClearSearch = { searchQuery = "" })
                     CommsTab.Recordings -> de.mm20.launcher2.ui.component.AuthGate(
                         enabled = lockCallRecordings,
                         title = stringResource(I18nR.string.auth_gate_recordings),
@@ -464,12 +464,13 @@ fun CommsDashboardScreen(
                         onUnlocked = { de.mm20.launcher2.comms.privacy.PrivacySession.unlockRecordings() },
                         onCancelled = { selectedTab = CommsTab.Recents },
                     ) {
-                        CallRecordingsList(searchQuery = searchQuery)
+                        CallRecordingsList(searchQuery = searchQuery, onClearSearch = { searchQuery = "" })
                     }
                     CommsTab.Contacts -> ContactsScreen(
                         searchQuery = searchQuery,
                         showLocalSearch = false,
                         showAddFab = false,
+                        onClearSearch = { searchQuery = "" },
                     )
                     CommsTab.Keypad -> Box(Modifier.fillMaxSize()) // Rendered in overlay below
                     CommsTab.Messages -> MessagesScreen(
@@ -477,6 +478,7 @@ fun CommsDashboardScreen(
                         initialNumber = if (initialTab.lowercase() == "messages") initialNumber else "",
                         initialBody = initialBody,
                         initialAttachments = initialAttachments,
+                        onClearSearch = { searchQuery = "" },
                     )
                 }
             }

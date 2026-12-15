@@ -13,7 +13,13 @@ It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff2
 
 <!-- coderabbit-ai-generated-section:v1:8c86115ac2427194d154e09db49a4e302a6012234aafef378edead58f25bb331 -->
 
-The shared empty search state offers a clear action when its caller can reset the query. The command HUD offers a Help dialog with the current actions, while preserving the icon controls and their accessible labels. The emulator suite selects the search recovery, command HUD and Help action tests and requires their results; actual execution must be reported separately.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4186505e5c6e215f7cc76cafe7b1c0422a53a344e42d1a7f3f959f08ca6d9aa6 -->
+
+The shared empty search state offers a clear action when its caller can reset the query, including Phone tabs and standalone Contacts. The command HUD offers a Help dialog with the current actions, while preserving the icon controls and their accessible labels. The Files error page offers retry and keeps the root option. The emulator suite selects these recovery and command tests and requires their results; actual execution must be reported separately.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
