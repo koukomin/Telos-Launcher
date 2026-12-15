@@ -29,7 +29,6 @@ import de.mm20.launcher2.network.api.PrivateDnsState
 import de.mm20.launcher2.network.api.WifiDnsRule
 import de.mm20.launcher2.network.api.WifiDnsRules
 import de.mm20.launcher2.search.VirtualAppAppearance
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

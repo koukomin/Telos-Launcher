@@ -11,9 +11,7 @@ import de.mm20.launcher2.store.model.AppSource
 import de.mm20.launcher2.store.model.StoreItem
 import de.mm20.launcher2.store.options.StoreOptions
 import de.mm20.launcher2.store.repository.StoreRepository
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch

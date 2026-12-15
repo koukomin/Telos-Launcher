@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import de.mm20.launcher2.helper.PasswordFileEncryption
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.*
 import java.io.File
 import java.util.UUID

@@ -25,7 +25,6 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.base.containedScope
 import de.mm20.launcher2.comms.media.PlaybackCoordinator
 import de.mm20.launcher2.comms.media.ReconnectPolicy

@@ -28,7 +28,6 @@ import de.mm20.launcher2.downloads.AfterFinish
 import de.mm20.launcher2.downloads.DownloadSettings
 import de.mm20.launcher2.downloads.ProxyType
 import de.mm20.launcher2.downloads.media.MediaRuntime
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreferenceItem
 import de.mm20.launcher2.ui.component.preferences.Preference

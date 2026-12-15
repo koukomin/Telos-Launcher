@@ -30,7 +30,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.model.RadioStation
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.RadioPlayButton
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.comms.radioStationSubtitle

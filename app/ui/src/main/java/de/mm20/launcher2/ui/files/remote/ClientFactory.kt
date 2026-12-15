@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.files.remote
 import de.mm20.launcher2.i18n.R as I18nR
 
 import android.content.Context
-import java.io.IOException
 
 /** Creates the client for a saved connection. */
 object ClientFactory {

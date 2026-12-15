@@ -1,7 +1,6 @@
 package de.mm20.launcher2.themes
 
 import de.mm20.launcher2.crashreporter.CrashReporter
-import de.mm20.launcher2.themes.colors.Color
 import de.mm20.launcher2.themes.colors.ColorScheme
 import de.mm20.launcher2.themes.colors.Colors
 import de.mm20.launcher2.themes.colors.CorePalette

@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.files
 import de.mm20.launcher2.i18n.R as I18nR
 
 import de.mm20.launcher2.ui.files.remote.RemotePath
-import de.mm20.launcher2.ui.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri

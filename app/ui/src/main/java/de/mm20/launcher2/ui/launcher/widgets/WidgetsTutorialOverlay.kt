@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import de.mm20.launcher2.ui.R
 
 private val steps = listOf(
     I18nR.string.widgets_tutorial_add_title to I18nR.string.au3_launcher3_tutorial_add_text,

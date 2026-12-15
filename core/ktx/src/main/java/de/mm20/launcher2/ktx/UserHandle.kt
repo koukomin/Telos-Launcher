@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ktx
 
 import android.content.Context
-import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 

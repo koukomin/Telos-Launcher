@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.feed.FeedConnection
 import de.mm20.launcher2.feed.FeedService
 import de.mm20.launcher2.preferences.feed.FeedSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.ktx.toIntOffset
 import de.mm20.launcher2.ui.launcher.scaffold.LauncherScaffoldState
 import kotlinx.coroutines.flow.flowOf

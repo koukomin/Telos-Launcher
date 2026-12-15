@@ -1,7 +1,6 @@
 package de.mm20.launcher2.icons.providers
 
 import android.content.Context
-import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.GridLayer
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.icons.StaticLauncherIcon

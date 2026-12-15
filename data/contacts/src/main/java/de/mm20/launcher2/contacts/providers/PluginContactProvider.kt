@@ -8,7 +8,6 @@ import android.util.Log
 import de.mm20.launcher2.plugin.PluginApi
 import de.mm20.launcher2.plugin.QueryPluginApi
 import de.mm20.launcher2.plugin.config.QueryPluginConfig
-import de.mm20.launcher2.plugin.contracts.ContactPluginContract
 import de.mm20.launcher2.plugin.contracts.ContactPluginContract.ContactColumns
 import de.mm20.launcher2.plugin.contracts.SearchPluginContract
 import de.mm20.launcher2.plugin.data.set

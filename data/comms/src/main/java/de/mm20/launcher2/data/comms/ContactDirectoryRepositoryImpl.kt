@@ -1,6 +1,5 @@
 package de.mm20.launcher2.data.comms
 
-import android.content.ContentProviderOperation
 import android.content.ContentUris
 import android.content.Context
 import android.database.ContentObserver

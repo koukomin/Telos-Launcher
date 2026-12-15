@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.theme
 
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 

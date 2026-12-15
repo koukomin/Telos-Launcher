@@ -5,7 +5,6 @@ import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.search.GreekFold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,7 +51,6 @@ import de.mm20.launcher2.applications.AppRepository
 import de.mm20.launcher2.icons.IconService
 import de.mm20.launcher2.preferences.ui.FloatingLauncherSettings
 import de.mm20.launcher2.preferences.ui.ShutterSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragndrop.DraggableItem
 import de.mm20.launcher2.ui.component.dragndrop.LazyVerticalDragAndDropGrid
 import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropGridState

@@ -28,7 +28,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.utils.formatPercent
 import de.mm20.launcher2.widgets.BatteryWidget
 import kotlinx.coroutines.channels.awaitClose

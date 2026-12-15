@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.notes
 
-import de.mm20.launcher2.search.GreekFold
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel

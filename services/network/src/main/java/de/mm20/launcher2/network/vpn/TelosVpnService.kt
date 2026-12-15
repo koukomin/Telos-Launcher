@@ -9,11 +9,9 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.VpnService
 import android.os.Build
-import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import androidx.core.app.ServiceCompat
-import androidx.core.content.ContextCompat
 import com.celzero.firestack.backend.Backend
 import com.celzero.firestack.intra.DefaultDNS
 import com.celzero.firestack.intra.Intra

@@ -1,7 +1,6 @@
 package de.mm20.launcher2.plugin
 
 import android.content.ContentResolver
-import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log

@@ -10,11 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.preferences.ClockWidgetStyle
-import de.mm20.launcher2.preferences.TimeFormat
 import de.mm20.launcher2.ui.utils.isTwentyFourHours
 import java.util.Calendar
 

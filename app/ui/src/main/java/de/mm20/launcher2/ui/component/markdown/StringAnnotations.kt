@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.component.markdown
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle

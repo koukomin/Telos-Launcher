@@ -40,7 +40,6 @@ import de.mm20.launcher2.network.api.WgInterface
 import de.mm20.launcher2.network.api.WgPeer
 import de.mm20.launcher2.network.api.WireguardConfig
 import de.mm20.launcher2.network.api.WireguardController
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.launch
 
 private class PeerDraft(p: WgPeer) {

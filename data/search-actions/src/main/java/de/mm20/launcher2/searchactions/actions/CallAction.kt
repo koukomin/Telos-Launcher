@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.searchactions.R
 
 data class CallAction(
     override val label: String,

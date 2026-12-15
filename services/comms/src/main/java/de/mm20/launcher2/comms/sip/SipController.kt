@@ -3,9 +3,7 @@ package de.mm20.launcher2.comms.sip
 import de.mm20.launcher2.base.containedScope
 import android.content.Context
 import de.mm20.launcher2.preferences.comms.CommsSettings
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch

@@ -1,7 +1,6 @@
 package de.mm20.launcher2.crashreporter
 
 import android.content.Context
-import android.content.Intent
 import android.util.Log
 import com.balsikandar.crashreporter.CrashReporter
 import com.balsikandar.crashreporter.utils.AppUtils

@@ -1,6 +1,5 @@
 package de.mm20.launcher2.icons.providers
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import de.mm20.launcher2.icons.DynamicCalendarIcon
@@ -8,7 +7,6 @@ import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.ktx.obtainTypedArrayOrNull
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SavableSearchable
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class CalendarIconProvider(val context: Context, val themed: Boolean): IconProvider {

@@ -1,6 +1,5 @@
 package de.mm20.launcher2.appmanagement.privacy
 
-import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.files.TelosTrash
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.text.DateFormat

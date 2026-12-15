@@ -11,7 +11,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,7 +59,6 @@ import de.mm20.launcher2.downloads.engine.TrackerRow
 import de.mm20.launcher2.downloads.engine.TrackerStatus
 import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.downloads.logic.SeedRules
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
