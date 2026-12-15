@@ -106,9 +106,26 @@ their standalone and embedded hosts. External app and web content keep their own
   Back, draft retention and feature-specific actions. Record what was actually
   observed and any states or hardware still untested.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8522dbcbec61e0bafca18f606468fb1b23b6aaba71d9744999a700b3144a274b -->
+
+### Existing theme and player contracts
+
+- A scoped `MaterialTheme` must provide `LocalContentColor` from its own
+  `onSurface`, so its text and icons inherit the matching foreground.
+- Mini players across Media, Radio, Music, TV and Stremio retain their shared
+  Cyber-Tech styling, playback status and full-surface touch controls. Pair their
+  text and controls with readable backgrounds and preserve playback behavior.
+- Use the existing Cyber-Tech icon system for navigation and controls when the
+  style is enabled. Follow [icon design](../../ICON_DESIGN.md) for launcher app
+  icons and respect the user's selected icon pack.
+
 See Google's [Material 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3),
 [adaptive layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts),
 and [Compose accessibility guidance](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
