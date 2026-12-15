@@ -2,6 +2,3 @@
 - Searching "shizuku" in Telos Search now surfaces Telos System and opens directly to the Shizuku tab.
 - Clearer headers, status labels, and selected controls across Telos apps, plus adaptive split layouts for Notes and Ermis.
 - Notification listener concurrency hardening, Material 3 cleanup, and codebase audit refactors.
-- Video: Play/Pause stays centered at the start and end of the queue.
-
-- Telos Media and Viewer share a rounded header, with matching search and library controls.

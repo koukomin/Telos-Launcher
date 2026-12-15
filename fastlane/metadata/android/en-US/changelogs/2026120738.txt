@@ -1,0 +1,2 @@
+- Telos Media and Viewer share a rounded header, with matching search and library controls.
+- Video: Play/Pause stays centered at the start and end of the queue.
