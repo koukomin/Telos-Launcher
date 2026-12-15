@@ -171,7 +171,6 @@ internal fun attachGestures(
             val newScale = (currentScale * detector.scaleFactor).coerceIn(0.25f, 4f)
             view.scaleX = newScale
             view.scaleY = newScale
-            // onHint("Zoom: ${(newScale * 100).toInt()}%")
             return true
         }
     })
