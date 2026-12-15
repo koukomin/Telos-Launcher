@@ -25,7 +25,7 @@ Privacy Mailboxes identifies [Proton Mail](https://mail.proton.me/assets/android
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Search calculations use [mXparser 4.4.2](https://github.com/mariuszgromada/MathParser.org-mXparser) under the BSD 2-Clause license, copyright 2010–2020 Mariusz Gromada. Its license text is included in the app’s open-source licenses.
+Search calculations use [EvalEx 3.8.0](https://github.com/ezylang/EvalEx) under the Apache-2.0 license, copyright 2012–2026 Udo Klimaschewski. Its license text is included in the app’s open-source licenses.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

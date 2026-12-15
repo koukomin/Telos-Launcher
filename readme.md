@@ -51,7 +51,7 @@ The documentation site is published via GitHub Pages at <https://koukomin.github
 
 <!-- coderabbit-ai-generated-section:v1:8cbe37d10ec53042eaee28f37bb000811e128114578cb3332d424a29e4bfbbed -->
 
-Telos app icons follow the launcher’s selected shape. Cybertech borders animate around the full card outline, and Applications keeps search and profile filters inside its Applications tab. Search calculations use the BSD-licensed mXparser 4.4.2; functions added in later versions are unavailable.
+Telos app icons follow the launcher’s selected shape. Cybertech borders animate around the full card outline, and Applications keeps search and profile filters inside its Applications tab. Search calculations use Apache-2.0 EvalEx 3.8.0.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -1832,6 +1832,7 @@ adapted, the original license is respected.
 | [GAMA](https://github.com/palincat/gama) | see project | Idea only for the Vulkan/OpenGL HWUI switch (`debug.hwui.renderer`); no GAMA source was copied |
 | [Thor](https://github.com/trinadhthatakula/Thor) | GPL-3.0 | Freeze backends (Shizuku, Dhizuku), OEM suspend fallbacks and reference for centralized system-app safety gates |
 | [UAD-NG](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) | GPL-3.0 | Bundled package descriptions and removal recommendations, with conditional updates on Freeze Manager entry |
+| [EvalEx](https://github.com/ezylang/EvalEx) | Apache-2.0 | Search calculator expression evaluation |
 | [AnyAscii](https://github.com/anyascii/anyascii) | ISC | Compact offline Unicode romanization for multilingual Morse, pinned to 0.3.3 |
 | [Canta](https://github.com/samolego/Canta) | LGPL-3.0 | Reference for UAD-NG description sourcing; no Canta code copied |
 | [Undead Wallpaper](https://github.com/maocide/UndeadWallpaper) | GPL-3.0 | Video live wallpaper engine |

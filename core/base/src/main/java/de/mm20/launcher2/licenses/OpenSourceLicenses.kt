@@ -113,12 +113,12 @@ val OpenSourceLicenses = arrayOf(
         url = "https://jsoup.org/"
     ),
     OpenSourceLibrary(
-        name = "mXparser (Version 4.4.2)",
-        description = "A super easy, rich, fast and highly flexible math expression parser library",
-        licenseName = BaseR.string.bsd_2clause_name,
-        licenseText = R.raw.license_bsd_2clause,
-        copyrightNote = "Copyright 2010 - 2020 Mariusz Gromada. All rights reserved.",
-        url = "https://mathparser.org/"
+        name = "EvalEx (Version 3.8.0)",
+        description = "Java expression evaluator for search calculations",
+        licenseName = BaseR.string.apache_license_name,
+        licenseText = R.raw.license_apache_2,
+        copyrightNote = "Copyright 2012-2026 Udo Klimaschewski",
+        url = "https://github.com/ezylang/EvalEx"
     ),
     OpenSourceLibrary(
         name = "CrashReporter",
