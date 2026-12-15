@@ -535,6 +535,10 @@ data class WeatherGroup(
     val weatherLastUpdate: Long = 0L,
     val weatherProviderSettings: Map<String, ProviderSettings> = emptyMap(),
     val weatherOngoingNotificationEnabled: Boolean = true,
+    /** Minute of day for the optional forecast notification, null when disabled. */
+    val weatherDailyNotificationMinute: Int? = null,
+    val weatherDailyNotificationLastDay: Long? = null,
+    val weatherFlatIcons: Boolean = false,
     val weatherSavedLocations: List<WeatherSavedLocation> = emptyList(),
     /** Notifications for severe weather in the next hours, off by default */
     val weatherAlertsEnabled: Boolean = false,
@@ -800,8 +804,8 @@ data class DynamicIslandGroup(
     val dynamicIslandShowFlashlight: Boolean = true,
     val dynamicIslandShowAlarm: Boolean = true,
     val dynamicIslandShowSound: Boolean = true,
-    val dynamicIslandShowNotifications: Boolean = true,
-    val dynamicIslandShowCalendar: Boolean = true,
+    val dynamicIslandShowNotifications: Boolean = false,
+    val dynamicIslandShowCalendar: Boolean = false,
     val dynamicIslandShowNetwork: Boolean = true,
 )
 

@@ -92,7 +92,10 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_SYSTEM_TAB).orEmpty(),
         )
         SettingsDeepLinkContract.ROUTE_APPS, "settings/apps" -> de.mm20.launcher2.ui.apps.AppsRoute
-        SettingsDeepLinkContract.ROUTE_WEATHER -> de.mm20.launcher2.ui.weather.WeatherRoute
+        SettingsDeepLinkContract.ROUTE_WEATHER ->
+            if (intent.getBooleanExtra(SettingsDeepLinkContract.EXTRA_WEATHER_RADAR, false))
+                de.mm20.launcher2.ui.weather.WeatherRadarEntryRoute
+            else de.mm20.launcher2.ui.weather.WeatherRoute
         SettingsDeepLinkContract.ROUTE_TRASH -> de.mm20.launcher2.ui.trash.TrashUnlockRoute
         SettingsActivity.ROUTE_CALCULATOR -> de.mm20.launcher2.ui.calculator.CalculatorRoute
         SettingsActivity.ROUTE_VOICE_RECORDER -> de.mm20.launcher2.ui.voice.VoiceRecorderRoute

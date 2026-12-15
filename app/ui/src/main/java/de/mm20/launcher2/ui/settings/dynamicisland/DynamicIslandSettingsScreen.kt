@@ -126,7 +126,7 @@ fun DynamicIslandSettingsScreen() {
                     onValueChanged = viewModel::setShowSound,
                 )
                 GuardedPreference(
-                    locked = hasNotificationPermission == false,
+                    locked = hasNotificationPermission == false && !showNotifications,
                     description = stringResource(I18nR.string.missing_permission_dynamic_island_notifications),
                     onUnlock = {
                         viewModel.requestNotificationPermission(context as AppCompatActivity)
@@ -135,13 +135,17 @@ fun DynamicIslandSettingsScreen() {
                     SwitchPreference(
                         title = stringResource(I18nR.string.preference_dynamic_island_notifications),
                         summary = stringResource(I18nR.string.preference_dynamic_island_notifications_summary),
-                        value = showNotifications && hasNotificationPermission == true,
-                        enabled = hasNotificationPermission != false,
-                        onValueChanged = viewModel::setShowNotifications,
+                        value = showNotifications,
+                        onValueChanged = { enabled ->
+                            if (enabled && hasNotificationPermission != true) {
+                                viewModel.requestNotificationPermission(context as AppCompatActivity)
+                            }
+                            viewModel.setShowNotifications(enabled)
+                        },
                     )
                 }
                 GuardedPreference(
-                    locked = hasCalendarPermission == false,
+                    locked = hasCalendarPermission == false && !showCalendar,
                     description = stringResource(I18nR.string.missing_permission_dynamic_island_calendar),
                     onUnlock = {
                         viewModel.requestCalendarPermission(context as AppCompatActivity)
@@ -150,9 +154,13 @@ fun DynamicIslandSettingsScreen() {
                     SwitchPreference(
                         title = stringResource(I18nR.string.preference_dynamic_island_calendar),
                         summary = stringResource(I18nR.string.preference_dynamic_island_calendar_summary),
-                        value = showCalendar && hasCalendarPermission == true,
-                        enabled = hasCalendarPermission != false,
-                        onValueChanged = viewModel::setShowCalendar,
+                        value = showCalendar,
+                        onValueChanged = { enabled ->
+                            if (enabled && hasCalendarPermission != true) {
+                                viewModel.requestCalendarPermission(context as AppCompatActivity)
+                            }
+                            viewModel.setShowCalendar(enabled)
+                        },
                     )
                 }
                 SwitchPreference(

@@ -25,8 +25,9 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: 'org.jetbrains.kotlin*'
+      # 4.4.3 and newer require a commercial license for commercial use.
       - dependency-name: 'org.mariuszgromada.math:MathParser.org-mXparser'
-        versions: ['[5.0,)']
+        versions: ['[4.4.3,)']
     groups:
       tor-android:
         patterns:

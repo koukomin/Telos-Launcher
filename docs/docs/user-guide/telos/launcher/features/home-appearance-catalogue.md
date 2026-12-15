@@ -445,8 +445,8 @@ Settings > Dynamic Island. A pill over other apps for the most relevant live ite
 | Flashlight | On | While the torch is on; expanded pill can turn it off |
 | Next alarm | On | When an alarm is due within an hour |
 | Silent and vibrate | On | When the ringer is silent or vibrate only |
-| Notifications | On | Latest badgeable notification. Needs notification access |
-| Calendar | On | Next event in the next six hours. Needs calendar permission |
+| Notifications | Off | Latest badgeable notification. Needs notification access |
+| Calendar | Off | Next event in the next six hours. Needs calendar permission |
 | VPN | On | While a VPN is connected, including Telos Network |
 
 Priority when several things are live: call (100), timer (80), notification (70), flashlight (65), playing media (50), alarm (45), calendar (40), paused media (35), charging (20), silent/vibrate (15), VPN (10). More in [Desktop and overlays](../desktop-and-overlays#dynamic-island).

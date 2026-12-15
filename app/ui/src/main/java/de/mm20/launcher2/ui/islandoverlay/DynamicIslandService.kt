@@ -157,7 +157,11 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
             DynamicIslandPill(
                 contentProvider = contentProvider,
                 musicService = musicService,
-                onTimerCancel = { timerManager.cancel() },
+                onTimerCancel = { shown ->
+                    if (shown is IslandContent.Timer && shown.fromLocal) {
+                        timerManager.cancel()
+                    }
+                },
             )
         }
 
@@ -228,7 +232,7 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
 private fun DynamicIslandPill(
     contentProvider: DynamicIslandContentProvider,
     musicService: MusicService,
-    onTimerCancel: () -> Unit,
+    onTimerCancel: (IslandContent) -> Unit,
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -280,7 +284,7 @@ private fun DynamicIslandPill(
                     if (!expanded) {
                         CollapsedPill(currentToRender)
                     } else {
-                        ExpandedPill(currentToRender, musicService, onTimerCancel)
+                        ExpandedPill(currentToRender, musicService) { onTimerCancel(currentToRender) }
                     }
                 }
             }

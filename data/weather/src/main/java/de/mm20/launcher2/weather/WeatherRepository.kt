@@ -18,6 +18,7 @@ import de.mm20.launcher2.weather.breezy.BreezyWeatherProvider
 import de.mm20.launcher2.weather.brightsky.BrightSkyProvider
 import de.mm20.launcher2.weather.metno.MetNoProvider
 import de.mm20.launcher2.weather.openmeteo.OpenMeteoProvider
+import de.mm20.launcher2.weather.openmeteo.OpenMeteoModel
 import de.mm20.launcher2.weather.openweathermap.OpenWeatherMapProvider
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -182,12 +183,14 @@ internal class WeatherRepositoryImpl(
 
     override fun getProviders(): Flow<List<WeatherProviderInfo>> {
         val providers = mutableListOf<WeatherProviderInfo>()
+        providers.add(WeatherProviderInfo(NationalWeatherProvider.Id, NationalWeatherProvider.Label))
         providers.add(
             WeatherProviderInfo(
                 OpenMeteoProvider.Id,
                 context.getString(I18nR.string.provider_openmeteo)
             )
         )
+        providers += OpenMeteoModel.entries.map { WeatherProviderInfo(it.id, it.label) }
         providers.add(
             WeatherProviderInfo(
                 BrightSkyProvider.Id,

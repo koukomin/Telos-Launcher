@@ -38,6 +38,15 @@ class WeatherIntegrationSettingsScreenVM : ViewModel(), KoinComponent {
         }
     }
 
+    val dailyNotificationMinute = weatherSettings.dailyNotificationMinute
+
+    fun setDailyNotificationMinute(context: android.content.Context, minute: Int?) {
+        viewModelScope.launch {
+            weatherSettings.setDailyNotificationMinute(minute)
+            de.mm20.launcher2.weather.DailyWeatherNotification.schedule(context, minute)
+        }
+    }
+
     val availableProviders = repository.getProviders()
 
     val alerts = weatherSettings.alerts

@@ -98,6 +98,7 @@ import de.mm20.launcher2.ui.utils.formatPercent
 import de.mm20.launcher2.ui.utils.formatPrecipitation
 import de.mm20.launcher2.ui.utils.formatSpeed
 import de.mm20.launcher2.ui.utils.formatTemperature
+import de.mm20.launcher2.ui.weather.PrecipitationChart
 import de.mm20.launcher2.weather.DailyForecast
 import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.widgets.WeatherWidget
@@ -135,6 +136,22 @@ fun WeatherWidget(widget: WeatherWidget) {
 
 
     Column {
+        if (widget.config.showRadarShortcut) {
+            OutlinedButton(
+                onClick = {
+                    val contract = de.mm20.launcher2.applock.SettingsDeepLinkContract
+                    runCatching {
+                        context.startActivity(Intent(context, de.mm20.launcher2.ui.settings.SettingsActivity::class.java).apply {
+                            putExtra(contract.EXTRA_ROUTE, contract.ROUTE_WEATHER)
+                            putExtra(contract.EXTRA_WEATHER_RADAR, true)
+                        })
+                    }.onFailure {
+                        android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            ) { Text(stringResource(I18nR.string.weather_dashboard_radar)) }
+        }
         if (!isProviderAvailable) {
             Banner(
                 modifier = Modifier
@@ -243,6 +260,11 @@ fun WeatherWidget(widget: WeatherWidget) {
                             },
                             measurementSystem = measurementSystem,
                         )
+                    }
+                    if (widget.config.showPrecipitationChart) {
+                        Box(Modifier.padding(horizontal = 8.dp)) {
+                            PrecipitationChart(currentDayForecasts)
+                        }
                     }
                 }
             }
