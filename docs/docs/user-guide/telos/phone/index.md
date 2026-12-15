@@ -47,7 +47,15 @@ This is the feature reference of Telos Phone. It is split into pages:
 Digits, a live T9 result list, a green call button (or one button per SIM on dual SIM phones), a SIP button
 when a SIP account is ready, and a backspace key. Details are on [Calls](./calls#the-keypad).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c69b42d54896623c4aaec569c473bd96f1877232be1bb9efe5510732d645a86 -->
+
 ### Recents, Contacts, Favorites
+
+Open the Recents filters to choose **Compact** or **Comfort** spacing and pin export or the missed-call filter. The Contacts list has its own spacing and pinned actions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Recents is the call log; Contacts and Favorites share one list screen, Favorites showing only starred
 contacts. See [Recents and recording](./recents-recording) and [Contacts](./contacts).

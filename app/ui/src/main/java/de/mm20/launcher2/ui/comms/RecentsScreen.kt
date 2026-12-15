@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -72,7 +74,7 @@ private enum class RecentsFilter {
     All, Today, Missed, Incoming, Outgoing, Rejected, TalkTime
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClearSearch: (() -> Unit)? = null) {
     val viewModel: RecentsViewModel = viewModel()
@@ -80,6 +82,8 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
     val hasCallLogPermission by viewModel.hasCallLogPermission.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val backStack = LocalBackStack.current
+    val (compact, setCompact) = de.mm20.launcher2.ui.component.rememberCompactList("phone_recents")
+    var editPins by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var filter by remember { mutableStateOf(RecentsFilter.All) }
     var cabCall by remember { mutableStateOf<GroupedRecent?>(null) }
     var pendingCall by remember { mutableStateOf<String?>(null) }
@@ -141,14 +145,31 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
     }
 
     Column(Modifier.fillMaxSize()) {
-        if (showFilters || filter != RecentsFilter.All) Row(
+        if (showFilters || filter != RecentsFilter.All) FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.End,
         ) {
+            de.mm20.launcher2.ui.component.ListDensityControl(compact, setCompact)
+            IconButton(onClick = { editPins = true }) {
+                Icon(painterResource(BaseR.drawable.star_24px_outlined), stringResource(I18nR.string.notes_pin))
+            }
             IconButton(onClick = { viewModel.export(context, filtered) }) {
                 Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.hc_export))
             }
         }
+        de.mm20.launcher2.ui.component.TelosPinnedActions(
+            key = "phone.recents.shortcuts",
+            editing = editPins,
+            onDismiss = { editPins = false },
+            actions = listOf(
+                de.mm20.launcher2.ui.component.TelosHudAction("missed", BaseR.drawable.rd_ic_call_missed_vector,
+                    stringResource(I18nR.string.filter_missed), selected = filter == RecentsFilter.Missed) {
+                    filter = if (filter == RecentsFilter.Missed) RecentsFilter.All else RecentsFilter.Missed
+                },
+                de.mm20.launcher2.ui.component.TelosHudAction("export", BaseR.drawable.share_24px,
+                    stringResource(I18nR.string.hc_export)) { viewModel.export(context, filtered) },
+            ),
+        )
         if (showFilters || filter != RecentsFilter.All) LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -238,6 +259,7 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
                     RecentCallRow(
                         call = group.call,
                         count = group.count,
+                        compact = compact,
                         showNumber = showNumbers,
                         simSlot = if (sims.size >= 2) {
                             sims.indexOfFirst { it.handle.id == group.call.simAccountId }.takeIf { it >= 0 }
@@ -344,6 +366,7 @@ internal fun RecentCallRow(
     onDelete: () -> Unit,
     onDetails: () -> Unit,
     onLongPress: () -> Unit = {},
+    compact: Boolean = false,
 ) {
     val missed = call.type == CallType.Missed || call.type == CallType.Rejected
     val nameColor = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -410,7 +433,7 @@ internal fun RecentCallRow(
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
                 .combinedClickable(onClick = onCall, onLongClick = onLongPress)
-                .heightIn(min = 64.dp)
+                .heightIn(min = if (compact) 48.dp else 64.dp)
                 .padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -423,7 +446,7 @@ internal fun RecentCallRow(
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = if (compact) 4.dp else 12.dp),
                 ) {
                     val callerLabel = if (call.callerNameSuggested && !call.displayName.isNullOrBlank())
                         stringResource(I18nR.string.caller_suggested_name, call.displayName!!) else call.displayName?.ifBlank { null } ?: call.phoneNumber

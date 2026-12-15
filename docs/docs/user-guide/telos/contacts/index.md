@@ -10,7 +10,13 @@
 
 <!-- coderabbit-ai-generated-section:v1:68d2b31f0cf75998b013eea103de662ae26fd5b41cc87876677e271811a47e3f -->
 
-Open **Contacts** (**Επαφές** in Greek) from the Telos drawer, launcher search, or Telos Store. It has its own icon and Android Recents entry. Its address book is the one used by [Phone](../phone/), with the accounts already synchronized to the device.
+Open **Contacts** (**Επαφές** in Greek) from the Telos drawer, launcher search, or Telos Store. It has its own icon and Android Recents entry. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5741723ee793747711c20243cf456e7df70e82c042f811d40a848932ac20f86f -->
+
+Its address book is the one used by [Phone](../phone/), with the accounts already synchronized to the device. Use the list control to choose Compact or Comfort spacing, and the star to pin frequently used actions. Standalone Contacts and the Phone tab remember these choices separately.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
