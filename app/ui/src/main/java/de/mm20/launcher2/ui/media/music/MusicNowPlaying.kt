@@ -1,0 +1,609 @@
+package de.mm20.launcher2.ui.media.music
+
+import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.base.R as BaseR
+
+import androidx.compose.ui.res.stringResource
+import android.app.Activity
+import android.provider.MediaStore
+import androidx.activity.result.IntentSenderRequest
+import de.mm20.launcher2.comms.media.TagEditor
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
+
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.media3.common.Player
+import de.mm20.launcher2.comms.media.MusicTrack
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrack>, reduceAnimations: Boolean, onClose: () -> Unit) {
+    val np by viewModel.nowPlaying.collectAsStateWithLifecycle()
+    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
+    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    val shuffle by viewModel.shuffle.collectAsStateWithLifecycle()
+    val repeat by viewModel.repeatMode.collectAsStateWithLifecycle()
+    val current = np ?: return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var editing by remember { mutableStateOf<TagEditor.Tags?>(null) }
+    var pendingTags by remember { mutableStateOf<TagEditor.Tags?>(null) }
+    var pendingCover by remember { mutableStateOf<android.net.Uri?>(null) }
+    val writeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        val uri = current.uri
+        if (result.resultCode == Activity.RESULT_OK && uri != null) {
+            pendingTags?.let { viewModel.saveTags(context, uri, it) }
+            pendingCover?.let { viewModel.saveCover(context, uri, it) }
+        }
+        pendingTags = null
+        pendingCover = null
+    }
+    fun requestWrite(onGranted: () -> Unit) {
+        val uri = current.uri ?: return
+        if (Build.VERSION.SDK_INT >= 30) {
+            val request = MediaStore.createWriteRequest(context.contentResolver, listOf(uri))
+            writeLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+        } else onGranted()
+    }
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { image ->
+        val uri = current.uri
+        if (image != null && uri != null) {
+            pendingCover = image
+            requestWrite { viewModel.saveCover(context, uri, image) }
+        }
+    }
+    val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
+    val sleepEndsAt by viewModel.sleepEndsAt.collectAsStateWithLifecycle()
+    var showSleep by remember { mutableStateOf(false) }
+    var showLyrics by remember { mutableStateOf(false) }
+    var showAudioFx by remember { mutableStateOf(false) }
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val duration = current.durationMs.coerceAtLeast(1L)
+
+    if (showAudioFx) {
+        AudioFxDialog(onDismiss = { showAudioFx = false })
+    }
+
+    if (showSleep) {
+        AlertDialog(
+            onDismissRequest = { showSleep = false },
+            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sleep_timer))  } },
+            text = {
+                Column {
+                    listOf(15, 30, 45, 60, 90).forEach { minutes ->
+                        TextButton(onClick = {
+                            viewModel.setSleepTimer(minutes)
+                            showSleep = false
+                        }) { Text(stringResource(I18nR.string.hc_stop_in_minutes, minutes)) }
+                    }
+                    if (sleepEndsAt > 0) {
+                        TextButton(onClick = {
+                            viewModel.setSleepTimer(0)
+                            showSleep = false
+                        }) { Text(stringResource(I18nR.string.hc_turn_timer_off)) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showSleep = false }) { Text(stringResource(I18nR.string.hc_close)) } },
+        )
+    }
+
+    editing?.let { tags ->
+        TagEditDialog(
+            tags = tags,
+            onSave = { newTags ->
+                val uri = current.uri
+                editing = null
+                if (uri != null) {
+                    pendingTags = newTags
+                    requestWrite { viewModel.saveTags(context, uri, newTags) }
+                }
+            },
+            onPickCover = { coverPicker.launch("image/*") },
+            onDismiss = { editing = null },
+        )
+    }
+
+    val upNext by viewModel.upNext.collectAsStateWithLifecycle()
+    val shareFailed = stringResource(I18nR.string.au9_share_failed)
+    var sheet by remember { mutableStateOf(false) }
+    var sheetTab by remember { mutableStateOf(0) }
+    var showLyricsSheet by remember { mutableStateOf(false) }
+    val libTrack = remember(library, current.mediaId) { library.firstOrNull { it.id.toString() == current.mediaId } }
+    val artUrl = libTrack?.albumArtUri?.toString() ?: current.artUri?.toString()
+    val tint by rememberArtworkTint(artUrl, MaterialTheme.colorScheme.primaryContainer, reduceAnimations)
+    val top = tint.darkened(0.30f)
+    val bottom = tint.darkened(0.85f)
+    val white = Color.White
+    val soft = Color.White.copy(alpha = 0.70f)
+    val related = remember(library, current.mediaId) {
+        val t = libTrack
+        if (t == null) emptyList() else {
+            val artistMatch = library.filter { it.id != t.id && t.artist.isNotBlank() && it.artist == t.artist }
+            val genreMatch = library.filter { it.id != t.id && t.genre.isNotBlank() && it.genre == t.genre && it !in artistMatch }
+            (artistMatch + genreMatch).take(40)
+        }
+    }
+
+    if (showLyricsSheet && lyrics != null) {
+        SyncedLyricsSheet(
+            lyrics = lyrics,
+            currentPositionMs = position,
+            onSeekTo = { viewModel.seekTo(it) },
+            onDismiss = { showLyricsSheet = false }
+        )
+    }
+
+    if (sheet) {
+        ModalBottomSheet(
+            onDismissRequest = { sheet = false },
+            containerColor = bottom.copy(alpha = 0.96f),
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            contentColor = white,
+        ) {
+            TabRow(selectedTabIndex = sheetTab, containerColor = Color.Transparent, contentColor = white) {
+                listOf(I18nR.string.au10_music_up_next, I18nR.string.au10_music_lyrics, I18nR.string.au10_music_related).forEachIndexed { i, res ->
+                    Tab(selected = sheetTab == i, onClick = { sheetTab = i }, text = { Text(stringResource(res)) })
+                }
+            }
+            Box(Modifier.fillMaxWidth().heightIn(min = 280.dp, max = 460.dp).padding(horizontal = 16.dp)) {
+                when (sheetTab) {
+                    0 -> if (upNext.isEmpty()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(I18nR.string.au10_music_queue_empty), color = soft) }
+                    } else LazyColumn(Modifier.fillMaxSize()) {
+                        items(upNext.size) { i ->
+                            val q = upNext[i]
+                            Column(Modifier.fillMaxWidth().clickable { viewModel.playQueueIndex(q.index) }.padding(vertical = 8.dp)) {
+                                Text(q.title, style = MaterialTheme.typography.bodyLarge, color = white, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(q.artist, style = MaterialTheme.typography.bodySmall, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    1 -> LyricsView(lyrics, position, Modifier.fillMaxSize(), activeColor = white, inactiveColor = soft)
+                    else -> if (related.isEmpty()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(I18nR.string.au10_music_queue_empty), color = soft) }
+                    } else LazyColumn(Modifier.fillMaxSize()) {
+                        items(related.size) { i ->
+                            val r = related[i]
+                            Row(Modifier.fillMaxWidth().clickable { viewModel.play(related, i) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Cover(r, Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)))
+                                Column(Modifier.padding(start = 12.dp)) {
+                                    Text(r.title, style = MaterialTheme.typography.bodyLarge, color = white, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(r.artist, style = MaterialTheme.typography.bodySmall, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Adaptive Dynamic Mesh Gradient (Contextual Dynamic Theming from Album Art)
+    val animatedTop by animateColorAsState(top, animationSpec = tween(1500), label = "topColor")
+    val animatedBottom by animateColorAsState(bottom, animationSpec = tween(1500), label = "bottomColor")
+    val animatedSoft by animateColorAsState(tint.copy(alpha = 0.5f), animationSpec = tween(2000), label = "softColor")
+
+    val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "meshGlow")
+    val glowOffset1 by infiniteTransition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = tween(8000, easing = androidx.compose.animation.core.LinearEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ), label = "glow1"
+    )
+
+    Box(
+        Modifier.fillMaxSize()
+            .background(Brush.verticalGradient(listOf(animatedTop, animatedBottom)))
+            .drawBehind {
+                val r = size.minDimension * 0.8f
+                // Glow 1 - Top Left rotating
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(animatedSoft, Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(size.width * 0.2f * glowOffset1, size.height * 0.3f),
+                        radius = r
+                    ),
+                    radius = r
+                )
+                // Glow 2 - Bottom Right rotating opposite
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(animatedSoft.copy(alpha = 0.3f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(size.width * (0.8f + (1-glowOffset1)*0.2f), size.height * 0.7f),
+                        radius = r * 1.2f
+                    ),
+                    radius = r * 1.2f
+                )
+            }
+            .background(Color.Black.copy(alpha = 0.35f)),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides white) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onClose) {
+                        Icon(painterResource(BaseR.drawable.keyboard_arrow_down_24px), contentDescription = stringResource(I18nR.string.hc_close))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { showAudioFx = true }) {
+                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Audio Effects & Boost")
+                    }
+                    IconButton(onClick = { showSleep = true }) {
+                        Icon(painterResource(BaseR.drawable.schedule_24px), contentDescription = stringResource(I18nR.string.hc_sleep_timer))
+                    }
+                    IconButton(onClick = { showLyricsSheet = true }) {
+                        Icon(painterResource(BaseR.drawable.music_note_24px), contentDescription = "Synced Lyrics")
+                    }
+                    IconButton(onClick = { shareAudio(context, scope, current.uri, current.title, shareFailed) }) {
+                        Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.menu_share))
+                    }
+                }
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                    if (showLyrics) {
+                        LyricsView(lyrics, position, Modifier.fillMaxWidth().height(340.dp), activeColor = white, inactiveColor = soft)
+                    } else {
+                        val side = minOf(maxWidth * 0.92f, 360.dp)
+                        val artScale by animateFloatAsState(
+                            if (isPlaying || reduceAnimations) 1f else 0.9f,
+                            animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
+                            label = "artScale",
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            shadowElevation = 12.dp,
+                            color = Color.Transparent,
+                            modifier = Modifier.size(side).graphicsLayer { scaleX = artScale; scaleY = artScale },
+                        ) {
+                            ArtOrNote(artUrl, Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+                Text(current.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = white, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                Text(current.artist, style = MaterialTheme.typography.bodyLarge, color = soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                val previewLine = lyrics?.synced?.takeIf { it.isNotEmpty() }?.let { l ->
+                    l.getOrNull(l.indexOfLast { it.timeMs <= position }.coerceAtLeast(0))?.text?.ifBlank { null }
+                }
+                if (!showLyrics && previewLine != null) {
+                    Text(
+                        previewLine,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = white,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .clickable { showLyrics = true }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Surface(shape = RoundedCornerShape(28.dp), color = Color.Transparent, contentColor = white, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        val sliderValue = dragging ?: (position.toFloat() / duration).coerceIn(0f, 1f)
+                        Slider(
+                            state = remember(sliderValue) { SliderState(sliderValue, 0, 0f..1f) }.apply { this.value = sliderValue },
+                            onValueChange = { dragging = it },
+                            onValueChangeFinished = {
+                                dragging?.let { viewModel.seekTo((it * duration).toLong()) }
+                                dragging = null
+                            },
+                            colors = SliderDefaults.colors(
+                                thumbColor = white,
+                                activeTrackColor = white,
+                                inactiveTrackColor = Color.White.copy(alpha = 0.30f),
+                            ),
+                            thumb = { sliderState: SliderState -> Box(Modifier.size(14.dp).background(white, CircleShape)) },
+                            track = { sliderState: SliderState ->
+                                SliderDefaults.Track(
+                                    sliderState = sliderState,
+                                    modifier = Modifier.requiredHeight(4.dp),
+                                    colors = SliderDefaults.colors(
+                                        activeTrackColor = white,
+                                        inactiveTrackColor = Color.White.copy(alpha = 0.30f),
+                                    ),
+                                )
+                            },
+                        )
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(formatDuration(((dragging ?: (position.toFloat() / duration)) * duration).toLong()), style = MaterialTheme.typography.labelSmall, color = soft)
+                            Text(formatDuration(current.durationMs), style = MaterialTheme.typography.labelSmall, color = soft)
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                            val toggleHaptic = LocalHapticFeedback.current
+                            IconButton(
+                                onClick = { toggleHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); viewModel.toggleShuffle() },
+                                modifier = Modifier.clip(CircleShape).background(if (shuffle) Color.White.copy(alpha = 0.22f) else Color.Transparent),
+                            ) {
+                                Icon(painterResource(BaseR.drawable.shuffle_24px), contentDescription = stringResource(I18nR.string.hc_shuffle), tint = if (shuffle) white else soft)
+                            }
+                            IconButton(onClick = { viewModel.previous() }) {
+                                Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = stringResource(I18nR.string.hc_previous))
+                            }
+                            FilledIconButton(
+                                onClick = { viewModel.togglePlayPause() },
+                                modifier = Modifier.size(72.dp),
+                                shape = CircleShape,
+                                colors = IconButtonDefaults.filledIconButtonColors(containerColor = white, contentColor = bottom),
+                            ) {
+                                Icon(painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px), contentDescription = stringResource(if (isPlaying) I18nR.string.au_music_pause else I18nR.string.hc_play), modifier = Modifier.size(40.dp))
+                            }
+                            IconButton(onClick = { viewModel.next() }) {
+                                Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next))
+                            }
+                            IconButton(
+                                onClick = { toggleHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); viewModel.cycleRepeat() },
+                                modifier = Modifier.clip(CircleShape).background(if (repeat != Player.REPEAT_MODE_OFF) Color.White.copy(alpha = 0.22f) else Color.Transparent),
+                            ) {
+                                Icon(
+                                    painterResource(if (repeat == Player.REPEAT_MODE_ONE) BaseR.drawable.repeat_one_24px else BaseR.drawable.repeat_24px),
+                                    contentDescription = stringResource(I18nR.string.hc_repeat),
+                                    tint = if (repeat != Player.REPEAT_MODE_OFF) white else soft,
+                                )
+                            }
+                        }
+                    }
+                }
+                // chips like YouTube Music: lyrics, sleep timer, edit tags
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    @Composable
+                    fun chip(label: String, enabled: Boolean = true, onClick: () -> Unit) {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = if (enabled) white else soft,
+                            modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.12f))
+                                .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 18.dp, vertical = 10.dp),
+                        )
+                    }
+                    chip(stringResource(if (showLyrics) I18nR.string.au_music_show_cover else I18nR.string.au_music_show_lyrics), enabled = lyrics != null || showLyrics) { showLyrics = !showLyrics }
+                    chip(stringResource(if (sleepEndsAt > 0) I18nR.string.au_music_sleep_active else I18nR.string.au_music_sleep)) { showSleep = true }
+                    chip(stringResource(I18nR.string.hc_edit)) {
+                        val uri = current.uri
+                        if (uri != null) scope.launch { editing = viewModel.readTags(context, uri) ?: TagEditor.Tags(title = current.title, artist = current.artist) }
+                    }
+                }
+                // YouTube Music style tabs at the bottom: tap or drag up for up next, lyrics and related
+                val openDescription = stringResource(I18nR.string.au10_music_open_sheet)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).horizontalScroll(rememberScrollState())
+                        .semantics { contentDescription = openDescription }
+                        .draggable(rememberDraggableState { }, Orientation.Vertical, onDragStopped = { v -> if (v < -300f) sheet = true }),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    listOf(I18nR.string.au10_music_up_next, I18nR.string.au10_music_lyrics, I18nR.string.au10_music_related).forEachIndexed { i, res ->
+                        Text(
+                            stringResource(res).uppercase(),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = soft,
+                            modifier = Modifier.clip(CircleShape).clickable { sheetTab = i; sheet = true }.padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TagEditDialog(
+    tags: TagEditor.Tags,
+    onSave: (TagEditor.Tags) -> Unit,
+    onPickCover: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var title by remember { mutableStateOf(tags.title) }
+    var artist by remember { mutableStateOf(tags.artist) }
+    var album by remember { mutableStateOf(tags.album) }
+    var albumArtist by remember { mutableStateOf(tags.albumArtist) }
+    var genre by remember { mutableStateOf(tags.genre) }
+    var year by remember { mutableStateOf(tags.year) }
+    var track by remember { mutableStateOf(tags.trackNumber) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_edit_tags))  } },
+        text = {
+            LazyColumn {
+                item {
+                    @Composable
+                    fun field(label: String, value: String, onChange: (String) -> Unit) {
+                        OutlinedTextField(
+                            value = value,
+                            onValueChange = onChange,
+                            label = { Text(label) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        )
+                    }
+                    Column {
+                        field(stringResource(I18nR.string.au_music_field_title), title) { title = it }
+                        field(stringResource(I18nR.string.au_music_field_artist), artist) { artist = it }
+                        field(stringResource(I18nR.string.au_music_field_album), album) { album = it }
+                        field(stringResource(I18nR.string.au_music_field_album_artist), albumArtist) { albumArtist = it }
+                        field(stringResource(I18nR.string.au_music_field_genre), genre) { genre = it }
+                        field(stringResource(I18nR.string.au_music_field_year), year) { year = it }
+                        field(stringResource(I18nR.string.au_music_field_track), track) { track = it }
+                        TextButton(onClick = onPickCover) { Text(stringResource(I18nR.string.hc_change_cover)) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onSave(TagEditor.Tags(title, artist, album, albumArtist, genre, year, track))
+            }) { Text(stringResource(I18nR.string.hc_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
+}
+
+@Composable
+private fun LyricsView(
+    lyrics: de.mm20.launcher2.comms.media.Lyrics?,
+    positionMs: Long,
+    modifier: Modifier,
+    activeColor: Color = MaterialTheme.colorScheme.primary,
+    inactiveColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    if (lyrics == null) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Text(stringResource(I18nR.string.hc_no_lyrics_found), color = inactiveColor)
+        }
+        return
+    }
+    if (lyrics.synced.isEmpty()) {
+        LazyColumn(modifier) {
+            item { Text(lyrics.plain, style = MaterialTheme.typography.bodyLarge, color = activeColor) }
+        }
+        return
+    }
+    val currentIndex = lyrics.synced.indexOfLast { it.timeMs <= positionMs }.coerceAtLeast(0)
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(currentIndex) {
+        listState.animateScrollToItem((currentIndex - 2).coerceAtLeast(0))
+    }
+    LazyColumn(modifier, state = listState) {
+        itemsIndexed(lyrics.synced) { index, line ->
+            Text(
+                text = line.text.ifBlank { "…" },
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = if (index == currentIndex) FontWeight.Bold else FontWeight.Normal,
+                color = if (index == currentIndex) activeColor else inactiveColor,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun AudioFxDialog(onDismiss: () -> Unit) {
+    var boostPercent by remember { mutableStateOf((Math.pow(10.0, de.mm20.launcher2.comms.media.MediaAudioFx.loudnessGainMb / 2000.0) * 100).toFloat().coerceIn(100f, 200f)) }
+    var bassPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.bassStrength / 10f) }
+    var spatialPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.spatialStrength / 10f) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { TelosCyberHeading {  Text("Telos Audio Effects & 200% Boost")  } },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column {
+                    Text("Volume Boost (${boostPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Slider(
+                        value = boostPercent,
+                        onValueChange = {
+                            boostPercent = it
+                            val gainMb = de.mm20.launcher2.comms.media.volumeGainMilliBel(it / 100f)
+                            de.mm20.launcher2.comms.media.MediaAudioFx.setLoudnessGain(gainMb)
+                        },
+                        valueRange = 100f..200f
+                    )
+                }
+                Column {
+                    Text("Bass Boost (${bassPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Slider(
+                        value = bassPercent,
+                        onValueChange = {
+                            bassPercent = it
+                            val strength = (it * 10f).toInt()
+                            de.mm20.launcher2.comms.media.MediaAudioFx.setBassBoostStrength(strength)
+                        },
+                        valueRange = 0f..100f
+                    )
+                }
+
+                // Advanced DSP Controls (RiPlay inspired)
+                var speedPercent by remember { mutableStateOf(100f) }
+                var pitchPercent by remember { mutableStateOf(100f) }
+
+                Column {
+                    Text("Playback Speed (${speedPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Slider(
+                        value = speedPercent,
+                        onValueChange = { speedPercent = it },
+                        valueRange = 50f..200f
+                    )
+                }
+
+                Column {
+                    Text("Pitch Control (${pitchPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Slider(
+                        value = pitchPercent,
+                        onValueChange = { pitchPercent = it },
+                        valueRange = 50f..200f
+                    )
+                }
+                Column {
+                    Text("3D Spatial Audio (${spatialPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
+                    Slider(
+                        value = spatialPercent,
+                        onValueChange = {
+                            spatialPercent = it
+                            val strength = (it * 10f).toInt()
+                            de.mm20.launcher2.comms.media.MediaAudioFx.setVirtualizerStrength(strength)
+                        },
+                        valueRange = 0f..100f
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Apply") }
+        }
+    )
+}
