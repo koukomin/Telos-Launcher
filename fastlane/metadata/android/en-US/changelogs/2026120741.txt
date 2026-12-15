@@ -3,3 +3,4 @@
 - Optional profile-specific Stremio library and watch-history backup.
 - Store and Downloads list spacing; Notes action shortcuts.
 - Music, Video and Photos offer permission settings after denial.
+- Pin common mailbox actions in Ermis.

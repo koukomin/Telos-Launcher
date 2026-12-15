@@ -146,6 +146,7 @@ private fun ErmisMailbox() {
     var query by rememberSaveable { mutableStateOf("") }
     var starred by rememberSaveable { mutableStateOf(false) }
     var accounts by remember { mutableStateOf(false) }
+    var showPinnedActions by rememberSaveable { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var reconnecting by remember { mutableStateOf<ErmisAccount?>(null) }
     var composing by remember { mutableStateOf(false) }
@@ -270,7 +271,22 @@ private fun ErmisMailbox() {
                         TelosTechPill(stringResource(I18nR.string.ermis_drafts), showingDrafts, { showingDrafts = true }, accentColor = TelosCyber.NeonMagenta)
                         TextButton(onClick = { task { repository.sync(accountId, mailboxId); serverResults = null } }, enabled = !state.loading && state.accounts.isNotEmpty()) { Text(stringResource(I18nR.string.ermis_sync)) }
                         de.mm20.launcher2.ui.component.ListDensityControl(compactList, setCompactList)
+                        TextButton(onClick = { showPinnedActions = true }) { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") }
                     }
+                    de.mm20.launcher2.ui.component.TelosPinnedActions(
+                        key = "ermis.shortcuts",
+                        editing = showPinnedActions,
+                        onDismiss = { showPinnedActions = false },
+                        actions = buildList {
+                            add(de.mm20.launcher2.ui.component.TelosHudAction("accounts", BaseR.drawable.person_24px, stringResource(I18nR.string.ermis_accounts)) { accounts = true })
+                            add(de.mm20.launcher2.ui.component.TelosHudAction("starred", BaseR.drawable.star_24px, stringResource(I18nR.string.ermis_starred), selected = starred && !showingDrafts) { starred = true; showingDrafts = false })
+                            add(de.mm20.launcher2.ui.component.TelosHudAction("drafts", BaseR.drawable.draft_24px, stringResource(I18nR.string.ermis_drafts), selected = showingDrafts) { showingDrafts = true })
+                            if (state.accounts.isNotEmpty() && !state.loading) {
+                                add(de.mm20.launcher2.ui.component.TelosHudAction("sync", BaseR.drawable.autorenew_24px, stringResource(I18nR.string.ermis_sync)) { task { repository.sync(accountId, mailboxId); serverResults = null } })
+                                add(de.mm20.launcher2.ui.component.TelosHudAction("folders", BaseR.drawable.folder_24px, stringResource(I18nR.string.ermis_folders)) { foldersOpen = true; accountId?.let { id -> task { repository.loadFolders(id) } } })
+                            }
+                        },
+                    )
                     val selectedAccounts = if (accountId == null) state.accounts else state.accounts.filter { it.id == accountId }
                     val lastSync = if (!showingDrafts && selectedAccounts.none { it.needsReconnect })
                         de.mm20.launcher2.comms.ermis.ErmisSyncTimePolicy.lastForAccounts(state.syncTimes, selectedAccounts.map { it.id }, mailboxId)
