@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.locale
+import de.mm20.launcher2.ui.component.preferences.groupedPreferenceShape
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -38,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -163,7 +163,7 @@ fun CurrencySettingsScreen() {
                         state = dragAndDropListState,
                         key = "currency_$currency"
                     ) {
-                        val shape = getShape(index, currencies!!.size)
+                        val shape = groupedPreferenceShape(index, currencies!!.size)
                         val draggedShape = MaterialTheme.shapes.medium
 
                         val elevation by animateDpAsState(if (it) 4.dp else 0.dp)
@@ -278,32 +278,6 @@ private fun getCurrencySymbol(currencyCode: String): Int? {
 }
 
 @Composable
-private fun getShape(index: Int, total: Int): Shape {
-    if (total == 1) {
-        return MaterialTheme.shapes.medium
-    }
-
-    if (total > 1 && index > 0 && index < total - 1) {
-        return MaterialTheme.shapes.extraSmall
-    }
-
-    val xs = MaterialTheme.shapes.extraSmall
-    val md = MaterialTheme.shapes.medium
-
-    if (index == 0) {
-        return xs.copy(
-            topStart = md.topStart,
-            topEnd = md.topEnd
-        )
-    } else {
-        return xs.copy(
-            bottomStart = md.bottomStart,
-            bottomEnd = md.bottomEnd
-        )
-    }
-}
-
-@Composable
 private fun CurrencyPickerSheet(
     selectedCurrencies: List<String>,
     onCurrencySelected: (String) -> Unit,
@@ -356,7 +330,7 @@ private fun CurrencyPickerSheet(
             itemsIndexed(availableCurrencies) { i, currency ->
                 Box(
                     modifier = Modifier.clip(
-                        shape = getShape(i, availableCurrencies.size)
+                        shape = groupedPreferenceShape(i, availableCurrencies.size)
                     )
                 ) {
                     Preference(

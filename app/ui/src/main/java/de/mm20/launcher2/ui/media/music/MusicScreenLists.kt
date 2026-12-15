@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.music
 
+import de.mm20.launcher2.ui.component.PlaybackSleepTimerDialog
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -446,27 +447,12 @@ internal fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrac
     }
 
     if (showSleep) {
-        AlertDialog(
-            onDismissRequest = { showSleep = false },
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sleep_timer))  } },
-            text = {
-                Column {
-                    listOf(15, 30, 45, 60, 90).forEach { minutes ->
-                        TextButton(onClick = {
-                            viewModel.setSleepTimer(minutes)
-                            showSleep = false
-                        }) { Text(stringResource(I18nR.string.hc_stop_in_minutes, minutes)) }
-                    }
-                    if (sleepEndsAt > 0) {
-                        TextButton(onClick = {
-                            viewModel.setSleepTimer(0)
-                            showSleep = false
-                        }) { Text(stringResource(I18nR.string.hc_turn_timer_off)) }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { showSleep = false }) { Text(stringResource(I18nR.string.hc_close)) } },
+        PlaybackSleepTimerDialog(
+            sleepEndsAt = sleepEndsAt,
+            durationLabel = I18nR.string.hc_stop_in_minutes,
+            onSetTimer = viewModel::setSleepTimer,
+            onCancelTimer = { viewModel.setSleepTimer(0) },
+            onDismiss = { showSleep = false },
         )
     }
 
