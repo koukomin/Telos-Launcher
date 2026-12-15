@@ -1,15 +1,12 @@
 package de.mm20.launcher2.ui.launcher.search.wikipedia
+import de.mm20.launcher2.ui.launcher.search.common.SearchPopupVisibility
 import de.mm20.launcher2.ui.launcher.search.common.searchDetailBackActions
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandIn
-import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -242,17 +239,7 @@ fun ArticleItemGridPopup(
     origin: IntRect,
     onDismiss: () -> Unit
 ) {
-    AnimatedVisibility(
-        show,
-        enter = expandIn(
-            animationSpec = tween(300),
-            expandFrom = Alignment.Center,
-        ) { origin.size },
-        exit = shrinkOut(
-            animationSpec = tween(300),
-            shrinkTowards = Alignment.Center,
-        ) { origin.size },
-    ) {
+    SearchPopupVisibility(show, origin, Alignment.Center) {
         ArticleItem(
             modifier = Modifier
                 .fillMaxWidth(),

@@ -1,12 +1,9 @@
 package de.mm20.launcher2.ui.launcher.search.tags
+import de.mm20.launcher2.ui.launcher.search.common.SearchPopupVisibility
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandIn
-import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,17 +53,7 @@ fun TagItemGridPopup(
     val context = LocalContext.current
     val items by viewModel.items.collectAsStateWithLifecycle()
 
-    AnimatedVisibility(
-        show,
-        enter = expandIn(
-            animationSpec = tween(300),
-            expandFrom = Alignment.TopEnd,
-        ) { origin.size },
-        exit = shrinkOut(
-            animationSpec = tween(300),
-            shrinkTowards = Alignment.TopEnd,
-        ) { origin.size },
-    ) {
+    SearchPopupVisibility(show, origin, Alignment.TopEnd) {
         Column(
             modifier = Modifier
                 .widthIn(max = 320.dp)

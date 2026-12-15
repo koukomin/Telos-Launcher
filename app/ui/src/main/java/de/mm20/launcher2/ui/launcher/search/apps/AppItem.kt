@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.launcher.search.apps
+import de.mm20.launcher2.ui.launcher.search.common.SearchPopupVisibility
 import de.mm20.launcher2.ui.launcher.search.common.searchDetailBackActions
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -10,9 +11,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandIn
-import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -688,17 +686,7 @@ fun AppItemGridPopup(
     onReplaceInDock: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
-    AnimatedVisibility(
-        show,
-        enter = expandIn(
-            animationSpec = tween(300),
-            expandFrom = Alignment.TopEnd,
-        ) { origin.size },
-        exit = shrinkOut(
-            animationSpec = tween(300),
-            shrinkTowards = Alignment.TopEnd,
-        ) { origin.size },
-    ) {
+    SearchPopupVisibility(show, origin, Alignment.TopEnd) {
         AppItem(
             modifier = Modifier
                 .fillMaxWidth()
