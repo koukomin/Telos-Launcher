@@ -23,7 +23,6 @@ import de.mm20.launcher2.preferences.SystemBarColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.koin.compose.koinInject
 import kotlin.math.abs
 
 /**

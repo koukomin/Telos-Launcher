@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.AuthManager
 import de.mm20.launcher2.ui.settings.protection.CustomLockDialog
 import de.mm20.launcher2.ui.settings.protection.SettingsLockVM

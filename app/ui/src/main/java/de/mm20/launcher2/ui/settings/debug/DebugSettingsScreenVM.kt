@@ -5,7 +5,6 @@ import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.icons.IconService
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.searchable.SavableSearchableRepository
-import kotlinx.coroutines.flow.map
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 

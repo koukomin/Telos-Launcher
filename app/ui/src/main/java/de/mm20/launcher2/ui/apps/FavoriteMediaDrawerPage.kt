@@ -33,8 +33,6 @@ import de.mm20.launcher2.comms.tv.TvLibrary
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.telosTechCard
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import kotlin.collections.*
 import kotlin.text.*

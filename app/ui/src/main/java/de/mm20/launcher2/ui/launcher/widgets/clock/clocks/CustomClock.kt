@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.launcher.widgets.clock.clocks
 import android.appwidget.AppWidgetManager
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
