@@ -23,7 +23,21 @@ Use the compact bottom bar or the navigation rail on wide screens. The source pi
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:11bb46306128a5224ccd285e0cc691daf136b1dddf8a3acc70a5222cf52dd006 -->
+
+## Shared search and Continue Watching
+
+Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source. Online failures offer **Retry**; entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+
+The Video home includes a shared Continue Watching shelf for local videos and the active Stremio profile. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. Local video permission is still required to open the Video library.
+
+Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply.
+
 ## Shared mini player
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 YouTube and YouTube Music use a shared native background player. Open the person / Account control to sign in on the official websites in the browser ([browser account panel](youtube-account.md)). That does not import the account into the native player. microG is not used here. Video and series posters load from TVMaze or iTunes when no TMDB key is set. The hub shows one mini player. System Back leaves the current Media page (album, series, now playing) before closing the app.
 

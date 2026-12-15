@@ -358,7 +358,15 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:4bf5374b60c27b386fb436d57ad206f66eb64e485d801ebe62f09b3575ba0104 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e110eba16bf6defe14195edd6a8b124f08445ae967237621453009436887e4f0 -->
+
 ### Recent Media and Store improvements
+
+- Media offers a shared Video and Stremio Continue Watching shelf, a source picker search for local media and opt-in online providers, and retry actions for failed YouTube searches and video playback. Locked sources are excluded from shared results.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Telos Mint** and **Telos Mint AMOLED** are built-in color themes inspired by the Media and Viewer preview. The AMOLED theme uses black surfaces in dark mode.
 

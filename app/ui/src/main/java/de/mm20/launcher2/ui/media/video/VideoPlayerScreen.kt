@@ -190,6 +190,7 @@ private fun PlayerContent(
     }
 
     val networkGate = remember { de.mm20.launcher2.comms.network.TransferNetworkGate.get(context, "torrent") }
+    val networkAllowed by networkGate.allowed.collectAsStateWithLifecycle()
     val managedNetwork = isTorrent || uris.any { it.scheme in setOf("http", "https") && it.host !in setOf("127.0.0.1", "localhost", "::1", "[::1]") }
     val stremioIntent = remember(context) { context.findActivity()?.intent?.let { android.content.Intent(it) } }
     val stremio = stremioIntent?.getBooleanExtra("stremio_playback", false) == true
@@ -1015,14 +1016,30 @@ private fun PlayerContent(
             }
         } else if (playbackError && !inPictureInPicture) {
             val remote = player.currentMediaItem?.localConfiguration?.uri?.let { RemoteVideo.isRemote(it) } == true
-            Text(
-                text = stringResource(if (remote) I18nR.string.vn_network_open_failed else I18nR.string.au_video_playback_error),
-                color = Color.White,
-                style = MaterialTheme.typography.bodyLarge,
+            Column(
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp)
                     .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                     .padding(horizontal = 20.dp, vertical = 10.dp),
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(if (remote) I18nR.string.vn_network_open_failed else I18nR.string.au_video_playback_error),
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                TextButton(
+                    onClick = {
+                        if (!managedNetwork || networkGate.allowed.value) {
+                            runCatching { player.prepare(); player.play() }
+                                .onSuccess { playbackError = false }
+                                .onFailure { playbackError = true }
+                        }
+                    },
+                    enabled = !managedNetwork || networkAllowed,
+                ) {
+                    Text(stringResource(I18nR.string.hc_retry), color = if (!managedNetwork || networkAllowed) Color.White else Color.LightGray)
+                }
+            }
         }
         gestureHint?.let { hint ->
             Text(

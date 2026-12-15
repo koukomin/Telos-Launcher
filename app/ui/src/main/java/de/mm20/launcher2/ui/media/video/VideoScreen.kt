@@ -113,11 +113,27 @@ internal fun openPlayer(context: Context, fullList: List<VideoItem>, fullIndex: 
 }
 
 @Composable
-fun VideoScreen() {
+fun VideoScreen(
+    onContinueStremio: ((de.mm20.launcher2.comms.stremio.WatchProgress) -> Unit)? = null,
+) {
     val viewModel: VideoViewModel = viewModel()
     val context = LocalContext.current
     val items by viewModel.items.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
+    val locks: de.mm20.launcher2.preferences.applock.AppLockSettings = org.koin.compose.koinInject()
+    val lockEnabled by remember(locks) { locks.enabled }.collectAsState(initial = null)
+    val lockedTabs by remember(locks) { locks.lockedVirtualAppTabs }.collectAsState(initial = null)
+    val lockedApps by remember(locks) { locks.lockedVirtualApps }.collectAsState(initial = null)
+    val addonStore: de.mm20.launcher2.comms.stremio.StremioAddons = org.koin.compose.koinInject()
+    val noticeAccepted by addonStore.noticeAccepted.collectAsStateWithLifecycle()
+    val stremioLibrary: de.mm20.launcher2.comms.stremio.StremioLibrary = org.koin.compose.koinInject()
+    val stremioHistory by stremioLibrary.continueWatching.collectAsStateWithLifecycle()
+    val stremioUnlocked = de.mm20.launcher2.ui.media.hub.canUseMediaSource(
+        lockEnabled, lockedTabs, lockedApps, "media_stremio", "telos_stremio_app",
+    )
+    val sharedStremio = if (onContinueStremio != null && stremioUnlocked && noticeAccepted &&
+        !de.mm20.launcher2.comms.media.video.VideoPrefs.privateMode(context)) stremioHistory.filterNot { it.completed }.sortedByDescending { it.watchedAt }
+        .distinctBy { it.type to it.id }.take(10) else emptyList()
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO
     else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -432,10 +448,12 @@ fun VideoScreen() {
         )
         when {
             loading -> VideoSkeleton()
-            items.isEmpty() -> VideoEmptyState(BaseR.drawable.movie_24px, stringResource(I18nR.string.au14_videoui_empty_title), stringResource(I18nR.string.hc_no_videos_found_on_this_device))
+            items.isEmpty() && sharedStremio.isEmpty() -> VideoEmptyState(BaseR.drawable.movie_24px, stringResource(I18nR.string.au14_videoui_empty_title), stringResource(I18nR.string.hc_no_videos_found_on_this_device))
             filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             tab == 0 && query.isBlank() -> TintedHeader(null, Modifier.fillMaxSize()) {
-                VideoHome(items, continueWatching, movies, series, others, folders, metas, showContinue = true) { group = it }
+                VideoHome(items, continueWatching, movies, series, others, folders, metas,
+                    showContinue = true, stremioWatching = sharedStremio,
+                    onContinueStremio = onContinueStremio) { group = it }
             }
             tab == 0 -> {
                 val listState = rememberLazyListState()

@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import kotlinx.coroutines.flow.first
+
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyber
@@ -81,6 +83,10 @@ fun StremioScreen(
     addonRequestId: Long = 0L,
     initialDetailType: String? = null,
     initialDetailId: String? = null,
+    initialProgress: de.mm20.launcher2.comms.stremio.WatchProgress? = null,
+    onProgressConsumed: () -> Unit = {},
+    initialPreview: de.mm20.launcher2.comms.stremio.MetaPreview? = null,
+    onPreviewConsumed: () -> Unit = {},
 ) {
     val vm: StremioViewModel = viewModel()
     val accepted by vm.noticeAccepted.collectAsStateWithLifecycle()
@@ -98,7 +104,34 @@ fun StremioScreen(
     var showTrakt by remember { mutableStateOf(false) }
     var showProfiles by remember { mutableStateOf(false) }
     val email by vm.accountEmail.collectAsStateWithLifecycle()
+    val resumeHistory by vm.progressHistory.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val lockSettings: de.mm20.launcher2.preferences.applock.AppLockSettings = org.koin.compose.koinInject()
+    suspend fun sharedAccessAllowed(): Boolean {
+        val enabled = lockSettings.enabled.first()
+        val lockedTabs = lockSettings.lockedVirtualAppTabs.first()
+        val lockedApps = lockSettings.lockedVirtualApps.first()
+        return de.mm20.launcher2.ui.media.hub.canUseMediaSource(
+            enabled, lockedTabs, lockedApps, "media_stremio", "telos_stremio_app",
+        )
+    }
+    androidx.compose.runtime.LaunchedEffect(initialPreview, accepted) {
+        val preview = initialPreview ?: return@LaunchedEffect
+        if (accepted) {
+            if (sharedAccessAllowed()) vm.open(preview)
+            onPreviewConsumed()
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(initialProgress, accepted, resumeHistory) {
+        val requested = initialProgress ?: return@LaunchedEffect
+        if (accepted) {
+            // Use the current profile's matching entry, never stale data from another account.
+            resumeHistory.takeIf { sharedAccessAllowed() && !de.mm20.launcher2.comms.media.video.VideoPrefs.privateMode(context) }?.firstOrNull {
+                it.type == requested.type && it.id == requested.id && it.videoId == requested.videoId
+            }?.let(vm::openProgress)
+            onProgressConsumed()
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(addonRequestId, initialAddon, initialDetailType, initialDetailId) {
         val fromLink = initialAddon?.let { de.mm20.launcher2.comms.stremio.StremioProtocol.parseDeepLink(it) }
         val type = initialDetailType?.trim().orEmpty().ifBlank {
