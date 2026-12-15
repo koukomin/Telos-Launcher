@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms.radio
 
+import de.mm20.launcher2.ui.component.PlaybackSleepTimerDialog
 import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -420,27 +421,12 @@ private fun RadioDashboardContent(
     }
 
     if (showSleep) {
-        AlertDialog(
-            onDismissRequest = { showSleep = false },
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sleep_timer))  } },
-            text = {
-                Column {
-                    listOf(15, 30, 45, 60, 90).forEach { minutes ->
-                        TextButton(onClick = {
-                            playerViewModel.setSleepTimer(minutes)
-                            showSleep = false
-                        }) { Text(stringResource(I18nR.string.hc_stop_playback_in_minutes, minutes)) }
-                    }
-                    if (sleepEndsAt > 0) {
-                        TextButton(onClick = {
-                            playerViewModel.cancelSleepTimer()
-                            showSleep = false
-                        }) { Text(stringResource(I18nR.string.hc_turn_timer_off)) }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { showSleep = false }) { Text(stringResource(I18nR.string.hc_close)) } },
+        PlaybackSleepTimerDialog(
+            sleepEndsAt = sleepEndsAt,
+            durationLabel = I18nR.string.hc_stop_playback_in_minutes,
+            onSetTimer = playerViewModel::setSleepTimer,
+            onCancelTimer = { playerViewModel.cancelSleepTimer() },
+            onDismiss = { showSleep = false },
         )
     }
 
