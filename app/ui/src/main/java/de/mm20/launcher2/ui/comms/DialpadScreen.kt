@@ -65,9 +65,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.comms.intent.MessengerIntentUtils
 import de.mm20.launcher2.comms.model.DialerContact
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.settings.comms.CommsSettingsRoute
 
 private data class DialpadKeySpec(val digit: String, val latin: String, val greek: String, val cyrillic: String)
 

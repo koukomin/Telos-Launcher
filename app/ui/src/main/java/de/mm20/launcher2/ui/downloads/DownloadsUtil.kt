@@ -16,7 +16,6 @@ import de.mm20.launcher2.downloads.DownloadTask
 import de.mm20.launcher2.downloads.MediaStage
 import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.downloads.logic.LinkParser
-import de.mm20.launcher2.ui.R
 import java.io.File
 
 internal fun categoryIcon(c: DownloadCategory?): Int = when (c) {

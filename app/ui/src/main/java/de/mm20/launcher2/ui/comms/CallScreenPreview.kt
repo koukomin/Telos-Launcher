@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.comms
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import de.mm20.launcher2.comms.telephony.InCallUiState
 

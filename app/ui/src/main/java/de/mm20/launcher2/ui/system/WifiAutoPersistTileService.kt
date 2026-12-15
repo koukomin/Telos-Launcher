@@ -4,7 +4,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import de.mm20.launcher2.base.containedScope
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 

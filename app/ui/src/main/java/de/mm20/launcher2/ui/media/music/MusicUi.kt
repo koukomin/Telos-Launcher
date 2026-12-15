@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.R
 
 /** Skeleton of the Music home page while the library loads */
 @Composable

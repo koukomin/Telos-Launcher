@@ -546,113 +546,25 @@ fun ShapePreference(
             }
 
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .rotate(-90f)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualTopStart.toFloat(),
-                    onValueChange = {
-                        currentTopStart = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0)
-                )
-                Text(
-                    text = actualTopStart.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualTopEnd.toFloat(),
-                    onValueChange = {
-                        currentTopEnd = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0),
-                )
-                Text(
-                    text = actualTopEnd.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .rotate(90f)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualBottomEnd.toFloat(),
-                    onValueChange = {
-                        currentBottomEnd = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0),
-                )
-                Text(
-                    text = actualBottomEnd.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .rotate(180f)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualBottomStart.toFloat(),
-                    onValueChange = {
-                        currentBottomStart = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0),
-                )
-                Text(
-                    text = actualBottomStart.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-
-            }
+            ShapeCornerRadiusSlider(
+                radius = actualTopStart,
+                maxRadius = maxRadius,
+                iconRotation = -90f,
+            ) { currentTopStart = it }
+            ShapeCornerRadiusSlider(
+                radius = actualTopEnd,
+                maxRadius = maxRadius,
+            ) { currentTopEnd = it }
+            ShapeCornerRadiusSlider(
+                radius = actualBottomEnd,
+                maxRadius = maxRadius,
+                iconRotation = 90f,
+            ) { currentBottomEnd = it }
+            ShapeCornerRadiusSlider(
+                radius = actualBottomStart,
+                maxRadius = maxRadius,
+                iconRotation = 180f,
+            ) { currentBottomStart = it }
 
             HorizontalDivider(
                 modifier = Modifier.padding(top = 16.dp)
@@ -681,6 +593,41 @@ fun ShapePreference(
                 Text(stringResource(I18nR.string.preference_restore_default))
             }
         }
+    }
+}
+
+@Composable
+private fun ShapeCornerRadiusSlider(
+    radius: Int,
+    maxRadius: Int,
+    iconRotation: Float = 0f,
+    onRadiusChanged: (Int) -> Unit,
+) {
+    val iconPadding = Modifier.padding(end = 8.dp)
+    val iconModifier = if (iconRotation == 0f) iconPadding else iconPadding.rotate(iconRotation)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(BaseR.drawable.rounded_corner_24px),
+            null,
+            modifier = iconModifier,
+        )
+        Slider(
+            modifier = Modifier.weight(1f),
+            value = radius.toFloat(),
+            onValueChange = {
+                onRadiusChanged(it.toInt())
+            },
+            valueRange = 0f..maxRadius.toFloat(),
+            steps = (maxRadius - 1).coerceAtLeast(0),
+        )
+        Text(
+            text = radius.toString(),
+            modifier = Modifier.width(32.dp),
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

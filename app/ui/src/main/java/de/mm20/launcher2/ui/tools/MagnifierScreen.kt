@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.ui.platform.LocalDensity
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
-import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy

@@ -5,7 +5,6 @@ import android.content.Context
 import android.widget.Toast
 import de.mm20.launcher2.comms.repository.SpamRepository
 import de.mm20.launcher2.comms.repository.SystemBlockUpdateException
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

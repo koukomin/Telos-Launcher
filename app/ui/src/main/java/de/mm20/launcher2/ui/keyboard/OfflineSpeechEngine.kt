@@ -17,7 +17,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
-import java.io.File
 
 sealed class SpeechRecognitionResult {
     data class Partial(val text: String) : SpeechRecognitionResult()

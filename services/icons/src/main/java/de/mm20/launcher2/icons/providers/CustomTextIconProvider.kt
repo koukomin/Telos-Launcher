@@ -1,6 +1,5 @@
 package de.mm20.launcher2.icons.providers
 
-import de.mm20.launcher2.data.customattrs.CustomIconPackIcon
 import de.mm20.launcher2.data.customattrs.CustomTextIcon
 import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.LauncherIcon

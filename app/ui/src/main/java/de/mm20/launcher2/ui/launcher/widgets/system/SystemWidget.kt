@@ -71,7 +71,6 @@ import de.mm20.launcher2.network.NetworkEngine
 import de.mm20.launcher2.network.api.DnsController
 import de.mm20.launcher2.network.api.LogController
 import de.mm20.launcher2.network.util.TrafficRate
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.ui.settings.SettingsActivity
 import de.mm20.launcher2.widgets.SystemWidget

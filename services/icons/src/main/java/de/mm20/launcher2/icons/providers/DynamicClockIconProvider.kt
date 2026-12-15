@@ -8,7 +8,6 @@ import de.mm20.launcher2.icons.compat.ClockIconConfig
 import de.mm20.launcher2.icons.compat.toLauncherIcon
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SavableSearchable
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class DynamicClockIconProvider(val context: Context, private val themed: Boolean) : IconProvider {

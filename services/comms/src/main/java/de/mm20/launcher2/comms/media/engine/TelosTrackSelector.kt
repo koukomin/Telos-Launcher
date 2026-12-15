@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
-import androidx.media3.exoplayer.trackselection.MappingTrackSelector.MappedTrackInfo
 
 /**
  * Dynamic Audio-Only Switcher and Codec Optimizer for Telos Media.

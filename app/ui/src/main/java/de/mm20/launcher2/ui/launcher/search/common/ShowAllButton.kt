@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.icons.TelosIcons
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.ktx.TextButtonWithTrailingIconContentPadding
 
 @Composable

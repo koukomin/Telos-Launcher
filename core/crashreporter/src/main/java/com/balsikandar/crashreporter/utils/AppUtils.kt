@@ -3,7 +3,6 @@ package com.balsikandar.crashreporter.utils
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Base64
 import java.security.MessageDigest
 
 internal fun getAppSignature(context: Context): String {

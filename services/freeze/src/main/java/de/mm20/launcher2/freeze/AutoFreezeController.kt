@@ -1,7 +1,6 @@
 package de.mm20.launcher2.freeze
 import de.mm20.launcher2.i18n.R as I18nR
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel

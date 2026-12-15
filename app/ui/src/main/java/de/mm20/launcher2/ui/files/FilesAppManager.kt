@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.files
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
-import android.content.pm.PackageManager
 import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.helper.InstalledApkExport
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.*
 import java.io.File
 import java.util.Locale

@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.network.api.AppRule
-import de.mm20.launcher2.ui.R
 
 /** Rethink-style primary actions; columns adapt to font scale without reducing label text. */
 @Composable

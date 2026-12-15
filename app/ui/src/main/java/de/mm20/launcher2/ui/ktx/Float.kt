@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.ktx
 
-import android.content.Context
 import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.runtime.Composable
@@ -8,8 +7,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ktx.PI
-import de.mm20.launcher2.ui.R
-import java.text.DecimalFormat
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt

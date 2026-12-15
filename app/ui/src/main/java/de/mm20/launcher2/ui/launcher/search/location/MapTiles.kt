@@ -76,7 +76,6 @@ import de.mm20.launcher2.search.location.LineType
 import de.mm20.launcher2.search.location.LocationIcon
 import de.mm20.launcher2.search.location.OpeningSchedule
 import de.mm20.launcher2.search.location.PaymentMethod
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.ktx.DegreesConverter
 import de.mm20.launcher2.ui.ktx.contrast
 import de.mm20.launcher2.ui.ktx.hue

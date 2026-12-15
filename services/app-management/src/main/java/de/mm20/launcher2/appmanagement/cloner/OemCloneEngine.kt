@@ -3,7 +3,6 @@ package de.mm20.launcher2.appmanagement.cloner
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.os.UserHandle
-import android.os.UserManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

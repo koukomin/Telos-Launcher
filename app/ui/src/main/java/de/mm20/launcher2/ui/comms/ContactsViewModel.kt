@@ -1,8 +1,6 @@
 package de.mm20.launcher2.ui.comms
 
 import android.content.Context
-import android.content.Intent
-import android.telephony.PhoneNumberUtils
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.comms.PhoneNumbers

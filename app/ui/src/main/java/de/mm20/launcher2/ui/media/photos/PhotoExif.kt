@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.completeImageExport
 import java.io.File
 

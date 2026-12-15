@@ -37,7 +37,6 @@ import de.mm20.launcher2.comms.blocklist.BlockListKind
 import de.mm20.launcher2.comms.blocklist.BlockListPresets
 import de.mm20.launcher2.comms.blocklist.BlockLists
 import de.mm20.launcher2.comms.blocklist.UpdateSchedule
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.launch
 
 /**

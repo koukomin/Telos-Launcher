@@ -2,8 +2,6 @@ package de.mm20.launcher2.ui.base
 
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect

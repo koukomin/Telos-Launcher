@@ -9,11 +9,7 @@ import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.ui.res.stringResource
 import android.Manifest
-import android.app.Activity
-import android.provider.MediaStore
 import android.widget.Toast
-import androidx.activity.result.IntentSenderRequest
-import de.mm20.launcher2.comms.media.TagEditor
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -54,10 +50,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.shape.CircleShape
@@ -72,14 +64,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.style.TextAlign
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.common.share.ShareMenuItem
-import de.mm20.launcher2.ui.component.FileSelectionBar
 import de.mm20.launcher2.ui.component.dragSelectList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import androidx.core.content.ContextCompat
@@ -87,11 +73,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.media3.common.Player
 import androidx.navigation3.runtime.NavKey
-import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.media.MusicTrack
-import de.mm20.launcher2.comms.search.GreekText
 import de.mm20.launcher2.ui.R
 import kotlinx.serialization.Serializable
 

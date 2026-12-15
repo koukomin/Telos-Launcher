@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.network.TransferNetworkGate
 import de.mm20.launcher2.comms.network.TransferNetworkPolicy
-import de.mm20.launcher2.ui.R
 
 /** Torrent rules are shared by the torrent session in Downloads, Video and Stremio. */
 @Composable

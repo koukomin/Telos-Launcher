@@ -36,7 +36,6 @@ import de.mm20.launcher2.downloads.DownloadState
 import de.mm20.launcher2.downloads.DownloadTask
 import de.mm20.launcher2.downloads.logic.ArchiveLogic
 import de.mm20.launcher2.downloads.logic.Formatting
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.launch
 import java.util.Date
 

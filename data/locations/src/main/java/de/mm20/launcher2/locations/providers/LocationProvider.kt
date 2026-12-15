@@ -1,7 +1,6 @@
 package de.mm20.launcher2.locations.providers
 
 import de.mm20.launcher2.search.Location
-import de.mm20.launcher2.search.UpdateResult
 
 internal typealias AndroidLocation = android.location.Location
 

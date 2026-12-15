@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.store.installer.Downloader
 import de.mm20.launcher2.store.installer.StoreDownloadStatus
-import de.mm20.launcher2.ui.R
 
 @Composable
 internal fun StoreTransferProgress(id: String) {

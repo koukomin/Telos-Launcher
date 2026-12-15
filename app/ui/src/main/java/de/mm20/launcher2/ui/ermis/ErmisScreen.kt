@@ -10,7 +10,6 @@ import android.widget.Toast
 import android.provider.ContactsContract
 import androidx.compose.foundation.lazy.LazyColumn
 import kotlinx.coroutines.flow.first
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.luminance
@@ -52,10 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.ermis.*
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlinx.coroutines.launch

@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import de.mm20.launcher2.base.R as BaseR
 
 enum class AndroidFlavor(val displayName: String) {
     OneUI("Samsung OneUI"),

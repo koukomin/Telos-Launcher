@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.backup.BackupGroup
-import de.mm20.launcher2.ui.R
 
 private fun title(group: BackupGroup) = when (group) {
     BackupGroup.Launcher -> I18nR.string.backup_group_launcher

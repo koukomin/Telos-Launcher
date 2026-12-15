@@ -22,7 +22,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import de.mm20.launcher2.comms.files.FilesSharingServer
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.encodeQr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

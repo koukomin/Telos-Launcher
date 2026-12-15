@@ -13,7 +13,6 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,19 +39,15 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Scaffold
 import de.mm20.launcher2.ui.component.TelosCyber
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import de.mm20.launcher2.comms.repository.SpamRepository
 import de.mm20.launcher2.comms.sms.BlockedMessage
 import de.mm20.launcher2.comms.sms.BlockedMessages
-import de.mm20.launcher2.comms.sms.SmsSims
 import androidx.compose.material3.Button
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.res.painterResource
 import de.mm20.launcher2.ui.component.SearchEmptyState
-import de.mm20.launcher2.ui.component.TelosSearchBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -81,7 +75,6 @@ import de.mm20.launcher2.comms.PhoneNumbers
 import de.mm20.launcher2.comms.privacy.HiddenContacts
 import de.mm20.launcher2.comms.privacy.PrivacySession
 import de.mm20.launcher2.comms.sms.SmsConversation
-import de.mm20.launcher2.comms.sms.SmsMessage
 import de.mm20.launcher2.comms.sms.SmsRole
 import de.mm20.launcher2.comms.sms.SmsStore
 import de.mm20.launcher2.comms.sms.SmsThreads
@@ -91,11 +84,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
-import de.mm20.launcher2.comms.sms.ScheduledSmsStore
 import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.koin.compose.koinInject
-import java.text.DateFormat
-import java.util.Date
 
 /** The kept messages of blocked numbers, and the blocked numbers with a way to unblock them */
 @Composable

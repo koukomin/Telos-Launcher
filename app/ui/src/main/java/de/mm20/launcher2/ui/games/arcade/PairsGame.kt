@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 

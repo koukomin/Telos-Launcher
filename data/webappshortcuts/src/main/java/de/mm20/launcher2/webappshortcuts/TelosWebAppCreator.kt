@@ -1,6 +1,5 @@
 package de.mm20.launcher2.webappshortcuts
 
-import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

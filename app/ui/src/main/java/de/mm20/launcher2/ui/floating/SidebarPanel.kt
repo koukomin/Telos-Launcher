@@ -53,7 +53,6 @@ import de.mm20.launcher2.preferences.ui.FloatingLauncherSettings
 import de.mm20.launcher2.preferences.ui.ShutterSettings
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.searchable.SavableSearchableRepository
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.widgets.WidgetItem
 import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.settings.SettingsActivity

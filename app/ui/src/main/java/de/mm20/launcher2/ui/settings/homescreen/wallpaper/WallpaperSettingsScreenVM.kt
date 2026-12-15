@@ -10,11 +10,9 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
-import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.preferences.ui.WallpaperSettings
 import de.mm20.launcher2.wallpapers.StaticWallpaperTarget
 import de.mm20.launcher2.wallpapers.WallpaperHistoryEntry
-import de.mm20.launcher2.wallpapers.WallpaperMediaType
 import de.mm20.launcher2.wallpapers.WallpapersService
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn

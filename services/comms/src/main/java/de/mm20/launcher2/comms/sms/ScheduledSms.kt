@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.json.JSONArray
-import org.json.JSONObject
 
 data class ScheduledSms(val id: Long, val number: String, val body: String, val atEpochMs: Long, val subId: Int = -1, val requireEncryption: Boolean = false)
 
