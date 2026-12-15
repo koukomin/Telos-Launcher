@@ -1,6 +1,8 @@
 package de.mm20.launcher2.ui.camera
 
 import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -330,9 +332,10 @@ fun CameraScreen() {
         }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black))
     }) { padding ->
         if (!permission) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
                 Text(stringResource(I18nR.string.camera_need_permission))
                 Button(onClick = ::requestPermission) { Text(stringResource(I18nR.string.hc_allow)) }
+                AppPermissionSettingsButton { context.openPermissionSettings() }
             }
         } else BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
             val landscape = maxWidth > maxHeight

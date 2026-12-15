@@ -1000,7 +1000,13 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 <!-- coderabbit-ai-generated-section:v1:3388d9e67d339454d1f3e2ead9ee4ddadde9711dd5a924961bdd3be80321b3d1 -->
 
-When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one. When Files cannot open a folder, **Retry** tries it again while keeping the existing root access option. In Store, Downloads, Watchdog, Freeze and ART Optimizer, the Help list can pin actions near the start of that screen’s strip.
+When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one. When Files cannot open a folder, **Retry** tries it again while keeping the existing root access option. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9dc25c676d555afcb7f58923efa1c0766c3eda6e0ee8cd0f52afd2c9ae182663 -->
+
+In Store, Downloads, Watchdog, Freeze and ART Optimizer, the Help list can pin actions near the start of that screen’s strip. Camera, Contacts, Messages and Voice Recorder offer a route to Android app settings when access is needed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
