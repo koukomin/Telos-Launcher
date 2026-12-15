@@ -19,8 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
@@ -28,7 +26,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import de.mm20.launcher2.globalactions.GlobalActionsService
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.scaffold.LauncherScaffoldState
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -109,14 +106,6 @@ internal abstract class SystemPanelComponent(
         state: LauncherScaffoldState,
         defaultModifier: Modifier
     ): Modifier {
-        return defaultModifier.composed {
-            val color = MaterialTheme.colorScheme.scrim
-            Modifier.drawWithContent {
-                drawContent()
-                drawRect(
-                    color = color.copy(alpha = 0.5f * (state.currentProgress * 2f).coerceAtMost(1f))
-                )
-            }
-        }
+        return defaultModifier.systemActionScrim(state)
     }
 }
