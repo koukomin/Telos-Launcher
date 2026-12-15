@@ -67,11 +67,30 @@ class DynamicIslandContentProvider(
         if (show) callStateProvider.isInCall else flowOf(false)
     }
 
+    private val noticeTimerFlow: Flow<Long?> = notificationRepository.notifications
+        .map { notices -> notices.mapNotNull { it.countdownDeadlineMs() }.sorted() }
+        .distinctUntilChanged()
+        .flatMapLatest { deadlines ->
+            if (deadlines.isEmpty()) flowOf(null)
+            else flow {
+                while (true) {
+                    val now = System.currentTimeMillis()
+                    val nextDeadline = deadlines.firstOrNull { it > now }
+                    if (nextDeadline == null) {
+                        emit(null)
+                        break
+                    }
+                    val remaining = nextDeadline - now
+                    emit(remaining)
+                    delay(minOf(1_000L, remaining))
+                }
+            }
+        }
+
     private val timerFlow: Flow<DynamicIslandSlot.Timer?> = settings.showTimer.flatMapLatest { show ->
         if (!show) flowOf(null)
-        else combine(timerManager.state, notificationRepository.notifications) { local, notices ->
-            val fromLocal = local?.remainingMs
-            val fromNotice = notices.mapNotNull { it.countdownRemainingMs() }.minOrNull()
+        else combine(timerManager.state, noticeTimerFlow) { local, fromNotice ->
+            val fromLocal = local?.remainingMs?.takeIf { it > 0L }
             when {
                 fromLocal != null && (fromNotice == null || fromLocal <= fromNotice) ->
                     DynamicIslandSlot.Timer(fromLocal, fromLocal = true)
@@ -113,10 +132,17 @@ class DynamicIslandContentProvider(
         if (!show) flowOf(null)
         else permissionsManager.hasPermission(PermissionGroup.Notifications).flatMapLatest { granted ->
             if (!granted) flowOf(null)
-            else notificationRepository.notifications.map { list ->
-                val live = list.filter { it.canShowBadge && it.category != Notification.CATEGORY_TRANSPORT }
-                val newest = live.maxByOrNull { it.postTime } ?: return@map null
-                DynamicIslandSlot.Notice(newest.title ?: newest.packageName, live.size)
+            else {
+                val ownPkg = context.packageName
+                notificationRepository.notifications.map { list ->
+                    val live = list.filter {
+                        it.canShowBadge &&
+                            it.category != Notification.CATEGORY_TRANSPORT &&
+                            !(it.packageName == ownPkg && it.id == DynamicIslandService.NOTIFICATION_ID)
+                    }
+                    val newest = live.maxByOrNull { it.postTime } ?: return@map null
+                    DynamicIslandSlot.Notice(newest.title ?: newest.packageName, live.size)
+                }
             }
         }
     }
@@ -125,12 +151,31 @@ class DynamicIslandContentProvider(
         if (!show) flowOf(null)
         else permissionsManager.hasPermission(PermissionGroup.Calendar).flatMapLatest { granted ->
             if (!granted) flowOf(null)
-            else calendarRepository.findMany().map { events ->
-                val now = System.currentTimeMillis()
-                val event = events.filter { !it.allDay && (it.startTime ?: 0L) in now..(now + 6 * 60 * 60 * 1000L) }
-                    .minByOrNull { it.startTime ?: Long.MAX_VALUE } ?: return@map null
-                DynamicIslandSlot.Calendar(event.label, event.startTime ?: now)
-            }
+            else flow {
+                while (true) {
+                    emit(System.currentTimeMillis())
+                    delay(60 * 60 * 1000L)
+                }
+            }.flatMapLatest { windowStart ->
+                combine(
+                    calendarRepository.findMany(
+                        from = windowStart,
+                        to = windowStart + 24 * 60 * 60 * 1000L,
+                        excludeAllDayEvents = true,
+                    ),
+                    flow {
+                        while (true) {
+                            emit(System.currentTimeMillis())
+                            delay(60_000L)
+                        }
+                    },
+                ) { events, now ->
+                    val event = events
+                        .filter { !it.allDay && (it.startTime ?: 0L) in now..(now + 6 * 60 * 60 * 1000L) }
+                        .minByOrNull { it.startTime ?: Long.MAX_VALUE } ?: return@combine null
+                    DynamicIslandSlot.Calendar(event.label, event.startTime ?: now)
+                }
+            }.distinctUntilChanged()
         }
     }
 
@@ -174,12 +219,11 @@ class DynamicIslandContentProvider(
     }
 }
 
-private fun de.mm20.launcher2.notifications.Notification.countdownRemainingMs(): Long? {
+private fun de.mm20.launcher2.notifications.Notification.countdownDeadlineMs(): Long? {
     if (!extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)) return null
     val countdown = extras.getBoolean("android.chronometerCountDown", false)
     if (!countdown || whenMs <= 0L) return null
-    val remaining = whenMs - System.currentTimeMillis()
-    return remaining.takeIf { it > 0L }
+    return whenMs
 }
 
 private fun batteryCharging(context: Context): Flow<DynamicIslandSlot.Charging?> {
@@ -196,18 +240,26 @@ private fun batteryCharging(context: Context): Flow<DynamicIslandSlot.Charging?>
 
 private fun torchOn(context: Context): Flow<Boolean> = callbackFlow {
     val cameras = context.getSystemService(CameraManager::class.java)
+    trySendBlocking(false)
     if (cameras == null) {
-        trySendBlocking(false)
         awaitClose {}
         return@callbackFlow
     }
+    val activeTorches = mutableSetOf<String>()
     val callback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
-            trySendBlocking(enabled)
+            if (enabled) activeTorches.add(cameraId) else activeTorches.remove(cameraId)
+            trySendBlocking(activeTorches.isNotEmpty())
+        }
+
+        override fun onTorchModeUnavailable(cameraId: String) {
+            if (activeTorches.remove(cameraId)) {
+                trySendBlocking(activeTorches.isNotEmpty())
+            }
         }
     }
-    cameras.registerTorchCallback(callback, null)
-    awaitClose { cameras.unregisterTorchCallback(callback) }
+    val registered = runCatching { cameras.registerTorchCallback(callback, null) }.isSuccess
+    awaitClose { if (registered) runCatching { cameras.unregisterTorchCallback(callback) } }
 }.distinctUntilChanged()
 
 private fun nextAlarm(context: Context): Flow<DynamicIslandSlot.Alarm?> = flow {

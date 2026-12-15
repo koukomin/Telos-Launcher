@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="system_hub_status">Your Android</string>
-    <string name="system_hub_tools">Tools</string>
+    <string name="system_hub_status">Ваш Android</string>
+    <string name="system_hub_tools">Інструменты</string>
 </resources>

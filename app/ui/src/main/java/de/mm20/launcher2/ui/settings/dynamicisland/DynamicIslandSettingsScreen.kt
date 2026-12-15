@@ -126,7 +126,7 @@ fun DynamicIslandSettingsScreen() {
                     onValueChanged = viewModel::setShowSound,
                 )
                 GuardedPreference(
-                    locked = hasNotificationPermission == false && !showNotifications,
+                    locked = hasNotificationPermission == false,
                     description = stringResource(I18nR.string.missing_permission_dynamic_island_notifications),
                     onUnlock = {
                         viewModel.requestNotificationPermission(context as AppCompatActivity)
@@ -145,7 +145,7 @@ fun DynamicIslandSettingsScreen() {
                     )
                 }
                 GuardedPreference(
-                    locked = hasCalendarPermission == false && !showCalendar,
+                    locked = hasCalendarPermission == false,
                     description = stringResource(I18nR.string.missing_permission_dynamic_island_calendar),
                     onUnlock = {
                         viewModel.requestCalendarPermission(context as AppCompatActivity)

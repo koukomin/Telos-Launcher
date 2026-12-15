@@ -299,7 +299,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 }
                 item {
                     val power = listOf(
-                        TelosHubFeature("battery", stringResource(I18nR.string.battery_tab), stringResource(I18nR.string.hc_system_widget_enable_summary), "battery power sleep", BaseR.drawable.battery_6_bar_24px, TelosCyber.NeonOrange) { tabHistory.select(4) },
+                        TelosHubFeature("battery", stringResource(I18nR.string.battery_tab), stringResource(I18nR.string.battery_master_summary), "battery power sleep", BaseR.drawable.battery_6_bar_24px, TelosCyber.NeonOrange) { tabHistory.select(4) },
                     )
                     TelosFeatureSection(stringResource(I18nR.string.battery_tab), power, hubQuery, TelosCyber.NeonOrange)
                 }
@@ -313,7 +313,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 }
                 item {
                     val tools = listOf(
-                        TelosHubFeature("apps", stringResource(I18nR.string.preference_screen_freeze), stringResource(I18nR.string.telos_apps_help_desc), "freeze appops art", BaseR.drawable.apps_24px, TelosCyber.NeonGreen) { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
+                        TelosHubFeature("apps", stringResource(I18nR.string.hc_apps), stringResource(I18nR.string.telos_apps_help_desc), "apps freeze appops art firewall", BaseR.drawable.apps_24px, TelosCyber.NeonGreen) { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
                         TelosHubFeature("network", stringResource(I18nR.string.net_hub_title), stringResource(I18nR.string.telos_network_help_desc), "vpn dns firewall", BaseR.drawable.wifi_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.network.NetworkRoute) },
                         TelosHubFeature("flashlight", stringResource(I18nR.string.telos_flashlight_app_label), stringResource(I18nR.string.command_palette_flashlight_sub), "torch light", BaseR.drawable.light_mode_24px, TelosCyber.NeonOrange) { backStack.add(de.mm20.launcher2.ui.tools.FlashlightRoute) },
                         TelosHubFeature("keyboard", stringResource(I18nR.string.settings_keyboard), stringResource(I18nR.string.keyboard_enable_summary), "ime haptic", BaseR.drawable.settings_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute) },

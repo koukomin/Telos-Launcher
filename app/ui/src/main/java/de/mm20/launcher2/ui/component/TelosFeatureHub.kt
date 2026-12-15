@@ -4,11 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -19,12 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import de.mm20.launcher2.ui.layout.UiSpacing
 
 /**
@@ -44,60 +52,92 @@ fun TelosFeatureCard(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier
-            .fillMaxWidth()
-            .telosTechCard(
-                borderColor = accent.copy(alpha = 0.85f),
-                shape = RoundedCornerShape(22.dp),
-                backgroundColor = scheme.surfaceContainerLow,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (icon != null) {
-            Box(
-                Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(accent.copy(alpha = 0.22f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(icon),
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(26.dp),
-                )
-            }
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = scheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!summary.isNullOrBlank()) {
-                Text(
-                    summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        if (checked != null && onCheckedChange != null) {
-            Switch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
+    val isToggle = checked != null && onCheckedChange != null
+    val contentAlpha = if (isToggle && !checkedEnabled) 0.38f else 1f
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val stackSwitch = isToggle && AdaptiveLayoutPolicy.stackPreference(
+            maxWidth.value,
+            LocalDensity.current.fontScale,
+        )
+        val interactionModifier = if (isToggle) {
+            Modifier.toggleable(
+                value = checked,
                 enabled = checkedEnabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
             )
+        } else {
+            Modifier.clickable(onClick = onClick)
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .telosTechCard(
+                    borderColor = accent.copy(alpha = if (isToggle && !checkedEnabled) 0.35f else 0.85f),
+                    shape = RoundedCornerShape(22.dp),
+                    backgroundColor = scheme.surfaceContainerLow,
+                )
+                .then(interactionModifier)
+                .heightIn(min = UiSpacing.TouchTarget)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (icon != null) {
+                    Box(
+                        Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(accent.copy(alpha = 0.22f))
+                            .alpha(contentAlpha),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painterResource(icon),
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f).alpha(contentAlpha)) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface,
+                    )
+                    if (!summary.isNullOrBlank()) {
+                        Text(
+                            summary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (isToggle && !stackSwitch) {
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = null,
+                        enabled = checkedEnabled,
+                    )
+                }
+            }
+            if (isToggle && stackSwitch) {
+                Box(
+                    Modifier
+                        .align(Alignment.End)
+                        .padding(top = 8.dp),
+                ) {
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = null,
+                        enabled = checkedEnabled,
+                    )
+                }
+            }
         }
     }
 }
@@ -146,6 +186,7 @@ fun TelosFeatureSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TelosDeviceHero(
     modelLine: String,
@@ -177,9 +218,10 @@ fun TelosDeviceHero(
         )
         Text(androidLine, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
         Text(uptime, style = MaterialTheme.typography.bodySmall, color = LocalContentColor.current.copy(alpha = 0.8f))
-        Row(
+        FlowRow(
             Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             ramLine?.let { HeroChip(it, TelosCyber.NeonGreen) }
             storageLine?.let { HeroChip(it, TelosCyber.NeonCyan) }
@@ -198,7 +240,5 @@ private fun HeroChip(text: String, accent: Color) {
             .padding(horizontal = 12.dp, vertical = 6.dp),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
