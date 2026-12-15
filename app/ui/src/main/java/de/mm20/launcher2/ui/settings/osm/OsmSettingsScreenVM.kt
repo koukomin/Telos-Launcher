@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.settings.osm
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.mm20.launcher2.plugins.PluginService
 import de.mm20.launcher2.preferences.search.LocationSearchSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -11,7 +10,6 @@ import org.koin.core.component.inject
 
 class OsmSettingsScreenVM: ViewModel(), KoinComponent {
     private val settings: LocationSearchSettings by inject()
-    private val pluginService: PluginService by inject()
 
     val osmLocations = settings.osmLocations
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
