@@ -6,8 +6,6 @@ import app.keemobile.kotpass.database.decode
 import app.keemobile.kotpass.models.Entry
 import app.keemobile.kotpass.models.EntryValue
 import java.io.InputStream
-import okio.buffer
-import okio.source
 
 object KeePassDatabaseManager {
 

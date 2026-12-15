@@ -3,7 +3,6 @@ package de.mm20.launcher2.unitconverter
 import android.content.Context
 import java.text.DecimalFormat
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 internal object ConverterUtils {
 

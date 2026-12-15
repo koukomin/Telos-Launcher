@@ -2,13 +2,9 @@ package de.mm20.launcher2.contextprofiles
 
 import android.content.Context
 import android.util.Log
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
 /**
  * Focus Mode and Digital Wellbeing controller for Telos Launcher.
@@ -26,7 +22,6 @@ object TelosFocusManager {
         val distractingPackages: Set<String> = emptySet()
     )
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _state = MutableStateFlow(FocusState())
     val state: StateFlow<FocusState> = _state.asStateFlow()
 

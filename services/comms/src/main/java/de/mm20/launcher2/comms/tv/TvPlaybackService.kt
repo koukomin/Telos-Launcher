@@ -40,7 +40,6 @@ import org.koin.core.component.inject
  */
 class TvPlaybackService : MediaSessionService(), KoinComponent {
     private val controller: TvPlayerController by inject()
-    private val settings: TvSettings by inject()
     private val scope = containedScope(Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
 
