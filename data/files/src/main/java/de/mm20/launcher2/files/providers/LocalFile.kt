@@ -106,19 +106,17 @@ internal data class LocalFile(
                         mediaMetadataRetriever.setDataSource(path)
                         val thumbData = mediaMetadataRetriever.embeddedPicture
                         if (thumbData != null) {
-                            val thumbnail = ThumbnailUtils.extractThumbnail(
+                            ThumbnailUtils.extractThumbnail(
                                 BitmapFactory.decodeByteArray(thumbData, 0, thumbData.size),
                                 size,
                                 size
                             )
-                            mediaMetadataRetriever.release()
-                            return@withContext thumbnail
-                        }
-                    } catch (e: RuntimeException) {
+                        } else null
+                    } catch (_: RuntimeException) {
+                        null
+                    } finally {
+                        runCatching { mediaMetadataRetriever.release() }
                     }
-                    mediaMetadataRetriever.release()
-                    return@withContext null
-
                 }
                 thumbnail ?: return null
 
@@ -271,9 +269,9 @@ internal data class LocalFile(
                                 metaData[FileMetaType.Duration] =
                                     DateUtils.formatElapsedTime((it) / 1000)
                             }
-                        retriever.release()
-                    } catch (e: RuntimeException) {
-                        retriever.release()
+                    } catch (_: RuntimeException) {
+                    } finally {
+                        runCatching { retriever.release() }
                     }
                 }
 
@@ -323,7 +321,7 @@ internal data class LocalFile(
                     } catch (e: IOException) {
                         CrashReporter.logException(e)
                     } finally {
-                        retriever.release()
+                        runCatching { retriever.release() }
                     }
                 }
 
