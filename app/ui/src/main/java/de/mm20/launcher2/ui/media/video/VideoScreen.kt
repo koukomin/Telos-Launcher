@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.utils.formatVideoDuration
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -762,7 +763,7 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(video.title, style = MaterialTheme.typography.titleMedium, color = foreground, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Text(formatDuration(video.durationMs) + " · " + video.folder,
+                    Text(formatVideoDuration(video.durationMs) + " · " + video.folder,
                         style = MaterialTheme.typography.bodySmall, color = secondary)
                 }
                 IconButton(onClick = { menu = true }) {
@@ -794,7 +795,7 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
             Text(video.title, style = MaterialTheme.typography.titleMedium, color = foreground, maxLines = 2, overflow = TextOverflow.Ellipsis)
             VideoMenu(video, menu, seen) { menu = false }
             Text(
-                formatDuration(video.durationMs) + " · " + video.folder.ifBlank { stringResource(I18nR.string.au_video_other_folder) },
+                formatVideoDuration(video.durationMs) + " · " + video.folder.ifBlank { stringResource(I18nR.string.au_video_other_folder) },
                 style = MaterialTheme.typography.labelMedium,
                 color = secondary,
                 maxLines = 1,
@@ -847,14 +848,6 @@ internal fun VideoThumb(video: VideoItem, modifier: Modifier) {
             Image(b.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
     }
-}
-
-internal fun formatDuration(ms: Long): String {
-    val total = (ms / 1000).coerceAtLeast(0)
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
 
 @Composable

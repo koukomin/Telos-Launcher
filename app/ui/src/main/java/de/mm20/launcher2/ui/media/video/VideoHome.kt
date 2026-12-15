@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.video
+import de.mm20.launcher2.ui.utils.formatVideoDuration
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -303,7 +304,7 @@ private fun HeroCard(video: VideoItem, onPlay: () -> Unit) {
                 }
                 if (progress in 0.02f..0.95f && video.durationMs > 0) {
                     Text(
-                        stringResource(I18nR.string.au10_video_remaining, formatDuration((video.durationMs * (1f - progress)).toLong())),
+                        stringResource(I18nR.string.au10_video_remaining, formatVideoDuration((video.durationMs * (1f - progress)).toLong())),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                         modifier = Modifier.padding(start = 12.dp),
@@ -410,7 +411,7 @@ private fun WideCard(video: VideoItem, width: Int = 260, onClick: () -> Unit) {
         )
         if (progress in 0.02f..0.95f && video.durationMs > 0) {
             Text(
-                stringResource(I18nR.string.au10_video_remaining, formatDuration((video.durationMs * (1f - progress)).toLong())),
+                stringResource(I18nR.string.au10_video_remaining, formatVideoDuration((video.durationMs * (1f - progress)).toLong())),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
