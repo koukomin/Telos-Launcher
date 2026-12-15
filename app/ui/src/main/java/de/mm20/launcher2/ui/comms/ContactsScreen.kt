@@ -355,19 +355,10 @@ fun ContactsScreen(
         }
 
         pendingCall?.let { number ->
-            AlertDialog(
-                onDismissRequest = { pendingCall = null },
-                title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_place_call))  } },
-                text = { Text(number) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.dial(context, number)
-                        pendingCall = null
-                    }) { Text(stringResource(I18nR.string.search_action_call)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingCall = null }) { Text(stringResource(android.R.string.cancel)) }
-                },
+            CallConfirmationDialog(
+                number = number,
+                onConfirm = { viewModel.dial(context, number) },
+                onDismiss = { pendingCall = null },
             )
         }
         if (showAccounts) AlertDialog(

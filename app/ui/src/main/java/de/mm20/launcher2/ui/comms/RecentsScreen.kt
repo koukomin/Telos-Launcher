@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.comms
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -26,10 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -283,20 +280,11 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClea
             }
         }
         pendingCall?.let { number ->
-            AlertDialog(
-                onDismissRequest = { pendingCall = null },
+            CallConfirmationDialog(
+                number = number,
+                onConfirm = { viewModel.dial(context, number) },
+                onDismiss = { pendingCall = null },
                 containerColor = virtualAppPopup(),
-                title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_place_call))  } },
-                text = { Text(number) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.dial(context, number)
-                        pendingCall = null
-                    }) { Text(stringResource(I18nR.string.search_action_call)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingCall = null }) { Text(stringResource(android.R.string.cancel)) }
-                },
             )
         }
         cabCall?.let { selectedGroup ->
