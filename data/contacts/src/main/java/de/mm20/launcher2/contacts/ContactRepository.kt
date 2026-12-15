@@ -6,17 +6,13 @@ import de.mm20.launcher2.contacts.providers.PluginContactProvider
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.search.ContactSearchSettings
+import de.mm20.launcher2.search.emitListProviderResults
 import de.mm20.launcher2.search.Contact
 import de.mm20.launcher2.search.SearchableRepository
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combineTransform
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
 
 internal class ContactRepository(
     private val context: Context,
@@ -44,19 +40,11 @@ internal class ContactRepository(
                 }
             }
 
-            supervisorScope {
-                val result = MutableStateFlow(listOf<Contact>())
-
-                for (provider in providers) {
-                    launch {
-                        val r = provider.search(
-                            query,
-                            allowNetwork = allowNetwork,
-                        )
-                        result.update { it + r }
-                    }
-                }
-                emitAll(result)
+            emitListProviderResults(providers) { provider ->
+                provider.search(
+                    query,
+                    allowNetwork = allowNetwork,
+                )
             }
         }
     }

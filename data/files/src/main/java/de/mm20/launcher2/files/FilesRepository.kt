@@ -10,21 +10,14 @@ import de.mm20.launcher2.owncloud.OwncloudClient
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.search.FileSearchSettings
+import de.mm20.launcher2.search.emitImmutableProviderResults
 import de.mm20.launcher2.search.File
 import de.mm20.launcher2.search.SearchableRepository
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combineTransform
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
 
 internal class FileRepository(
     private val context: Context,
@@ -69,21 +62,11 @@ internal class FileRepository(
                 }
             }
 
-            supervisorScope {
-                val result = MutableStateFlow(persistentListOf<File>())
-
-                for (provider in providers) {
-                    launch {
-                        val r = provider.search(
-                            query,
-                            allowNetwork,
-                        )
-                        result.update {
-                            (it + r).toPersistentList()
-                        }
-                    }
-                }
-                emitAll(result)
+            emitImmutableProviderResults(providers) { provider ->
+                provider.search(
+                    query,
+                    allowNetwork,
+                )
             }
 
         }
