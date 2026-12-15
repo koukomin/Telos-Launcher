@@ -30,7 +30,13 @@ when you increase Android text size.
 
 <!-- coderabbit-ai-generated-section:v1:ee105c24e9ba2d3ed766e3563214a318e0cc213991269862d275314d63c6a970 -->
 
-When a search has no matches in supported built-in app screens, **Clear** removes the query and keeps the current filter.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c208a8a18ecc9591cf5109e1fa4bbb801541602d0d4aca5b936550bdd50215db -->
+
+When a search has no matches in supported built-in app screens, **Clear** removes the query and keeps the current filter. The question-mark button on command strips lists their current actions by name; selecting an action runs it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

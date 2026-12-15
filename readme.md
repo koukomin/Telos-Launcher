@@ -988,7 +988,13 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 <!-- coderabbit-ai-generated-section:v1:179b9e8ecfcbfba115915bd4efe67764192fd0c9b46d4e8f5513c6fa89966d6f -->
 
-When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f8260bcc454dd34148f117a3b68c9417e0696bcf77e25785b6bd567c8c7c1213 -->
+
+When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

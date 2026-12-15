@@ -1,1 +1,2 @@
 - Clear empty search results and return to the current filtered list.
+- Find command strip actions by name with the Help button.
