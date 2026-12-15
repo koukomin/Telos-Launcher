@@ -125,13 +125,20 @@ fun Modifier.telosTechCard(
 }
 
 /** Keep text readable against the actual opaque pill fill, including custom themes. */
-internal fun readableTechTextColor(background: Color, preferred: Color): Color {
+internal fun readableTechTextColor(
+    background: Color,
+    preferred: Color,
+    themeForeground: Color = Color.Unspecified,
+): Color {
     fun contrast(a: Color, b: Color): Float {
         val high = maxOf(a.luminance(), b.luminance())
         val low = minOf(a.luminance(), b.luminance())
         return (high + 0.05f) / (low + 0.05f)
     }
     if (contrast(preferred, background) >= 4.5f) return preferred
+    if (themeForeground != Color.Unspecified && contrast(themeForeground, background) >= 4.5f) {
+        return themeForeground
+    }
     return if (contrast(Color.Black, background) >= contrast(Color.White, background)) Color.Black else Color.White
 }
 

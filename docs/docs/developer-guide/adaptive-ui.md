@@ -35,7 +35,18 @@ for a route or claim that an external application was updated.
 
 Assistant/island/floating overlays are launcher capabilities, not additional standalone app modules.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:79f096139f78dcc4679a534f98b8b22e563931f2923794f96f5b9c0e8d70ab2d -->
+
 ## Reuse the existing foundations
+
+Shared Cyber-Tech headers expose their title as a heading and place the status on an opaque Material
+container. Hub tiles and stat chips use the user's theme shapes and the shared spacing. Keep the neon
+accent if it meets text contrast on the actual fill; otherwise use a readable theme foreground. Hub
+descriptions wrap and grow so text size does not hide the value.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 List dashboards (Store, Downloads, Freeze, ART Optimizer, and new apps like them) use
 `TelosCommandHud`: icon search, icon filters with long-press labels, badge counts, and

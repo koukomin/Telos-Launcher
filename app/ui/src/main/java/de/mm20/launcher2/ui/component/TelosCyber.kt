@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -26,11 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.mm20.launcher2.ui.layout.UiSpacing
 import de.mm20.launcher2.ui.theme.LocalOnWallpaper
 import de.mm20.launcher2.ui.theme.rememberWallpaperContentStyle
 
@@ -81,17 +85,27 @@ fun TelosCyberAppBarTitle(
         Column {
             Text(
                 title,
+                modifier = Modifier.semantics { heading() },
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = wallpaper?.color ?: LocalContentColor.current,
             )
             if (!status.isNullOrBlank()) {
+                val statusBackground = MaterialTheme.colorScheme.surfaceContainerHigh
                 TelosDotMatrixText(
                     text = status.uppercase(),
-                    fontSize = 9.sp,
-                    color = statusColor,
-                    modifier = Modifier.padding(top = 2.dp),
+                    fontSize = 10.sp,
+                    letterSpacing = 0.75.sp,
+                    color = readableTechTextColor(
+                        statusBackground,
+                        statusColor,
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .background(statusBackground, CircleShape)
+                        .padding(horizontal = UiSpacing.Small),
                 )
             }
         }
@@ -107,7 +121,7 @@ fun TelosCyberHeading(modifier: Modifier = Modifier, content: @Composable () -> 
                 .height(24.dp)
                 .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp))
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(UiSpacing.Small))
         Box(Modifier.weight(1f, fill = false)) { content() }
     }
 }
@@ -135,37 +149,37 @@ fun TelosCyberHubTile(
     modifier: Modifier = Modifier,
     accent: Color = TelosCyber.NeonCyan,
 ) {
+    val shape = MaterialTheme.shapes.large
+    val fill = TelosSurfaceTokens.cardOpaque()
+    val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         color = Color.Transparent,
+        contentColor = readableTechTextColor(fill, colors.onSurface),
         modifier =
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 108.dp)
-                .telosTechSurface(borderColor = accent, shape = RoundedCornerShape(16.dp)),
+                .telosTechSurface(borderColor = accent, shape = shape),
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(UiSpacing.Content)) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = accent,
+                tint = readableTechTextColor(fill, accent, colors.primary),
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(UiSpacing.Gap))
             Text(
                 title,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 value,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                color = readableTechTextColor(fill, colors.onSurfaceVariant, colors.onSurface),
             )
         }
     }
@@ -179,18 +193,25 @@ fun TelosCyberStatChip(
     modifier: Modifier = Modifier,
     accent: Color = TelosCyber.NeonMagenta,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val fill = TelosSurfaceTokens.cardOpaque()
     Column(
         modifier
-            .telosTechSurface(borderColor = accent, shape = RoundedCornerShape(14.dp))
-            .heightIn(min = 48.dp)
+            .telosTechSurface(borderColor = accent, shape = MaterialTheme.shapes.medium)
+            .heightIn(min = UiSpacing.TouchTarget)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = UiSpacing.Content, vertical = UiSpacing.Small)
     ) {
-        Text(value, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = accent)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = readableTechTextColor(fill, accent, colors.primary),
+        )
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = readableTechTextColor(fill, colors.onSurfaceVariant, colors.onSurface),
         )
     }
 }

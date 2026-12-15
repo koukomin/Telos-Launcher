@@ -96,12 +96,20 @@ Telos is still a personal fork and a work in progress, shaped by what one person
 
 ## What is Telos
 
-Telos has two parts. **The launcher** is search, home screen, widgets, icons and themes, inherited from
-Kvaesitso and extended by Telos. **The built-in apps** are *virtual apps*: they are not separate APKs, their
-code is part of the launcher and runs inside the launcher process (the video player can optionally run in
-its own process). Each app has an icon in the app grid, shows up in search, and can be switched on and off
-from Telos Store. Virtual-app chrome uses a shared **Cyber-Tech** kit (neon borders, tech pills, dot-matrix
-status HUDs and gauges) on opaque Material containers over the single frosted wallpaper root — not a second blur.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c80e022ba725074531afc35b9ef826568997419a0baebaa419d345dc11d63f03 -->
+
+Telos combines a launcher and a set of built-in apps. The launcher inherits search, the home screen,
+widgets, icons and themes from Kvaesitso and extends them. The built-in apps run in the launcher
+process and can open from search or the app grid. You can switch them on and off in Telos Store.
+The video player can also run in its own process.
+
+The built-in apps share the Cyber-Tech visual style over a single frosted wallpaper surface.
+App headers show status on a solid Material panel. Hub tiles use your theme's shapes and colors,
+and their descriptions wrap as you increase Android text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
