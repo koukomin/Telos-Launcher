@@ -142,7 +142,7 @@ fun ContactGroupsScreen() {
     ) {
         if (groups.value.isNotEmpty()) {
             item { TelosSearchBar(groupQuery, { groupQuery = it }, stringResource(I18nR.string.tsp_search_groups)) }
-            if (shownGroups.isEmpty() && groupQuery.isNotBlank()) item { SearchEmptyState(groupQuery) }
+            if (shownGroups.isEmpty() && groupQuery.isNotBlank()) item { SearchEmptyState(groupQuery, onClear = { groupQuery = "" }) }
         }
         if (groups.value.isEmpty()) {
             item { Text(stringResource(I18nR.string.hc_no_contact_groups_on_this_device), modifier = Modifier.padding(16.dp)) }

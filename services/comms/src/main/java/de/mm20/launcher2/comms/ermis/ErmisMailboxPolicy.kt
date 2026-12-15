@@ -42,6 +42,32 @@ object ErmisMailboxPolicy {
     }
 }
 
+/** Sync timestamps are scoped to an account and mailbox, and bounded like the mailbox cache. */
+object ErmisSyncTimePolicy {
+    const val MAX_SYNC_TIMES = 256
+
+    fun key(accountId: String, folder: String): String {
+        require(accountId.isNotEmpty() && !accountId.contains('|'))
+        val canonical = ErmisMailboxPolicy.folder(folder)
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray(Charsets.UTF_8))
+        return "$accountId|" + digest.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    }
+
+    // INVARIANT: An all-accounts status must not imply that an unsynced account was synchronized.
+    fun lastForAccounts(times: Map<String, Long>, accountIds: List<String>, folder: String): Long? {
+        if (accountIds.isEmpty()) return null
+        val values = accountIds.map { times[key(it, folder)]?.takeIf { time -> time > 0 } ?: return null }
+        return values.minOrNull()
+    }
+
+    fun record(times: Map<String, Long>, accountId: String, folder: String, timestamp: Long): Map<String, Long> =
+        (times + (key(accountId, folder) to timestamp)).entries
+            .sortedByDescending { it.value }.take(MAX_SYNC_TIMES).associate { it.key to it.value }
+
+    fun removeAccount(times: Map<String, Long>, accountId: String): Map<String, Long> =
+        times.filterKeys { !it.startsWith("$accountId|") }
+}
+
 /** The destructive half of fallback MOVE cannot run before the server confirms COPY. */
 internal object ErmisMovePolicy {
     fun execute(supportsMove: Boolean, supportsUidExpunge: Boolean,

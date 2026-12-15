@@ -81,6 +81,24 @@ interface between the processes.
 - Package metadata is read from `TelosPackageRepository` on the disk dispatcher; Compose grids use cached labels/icons. `PackageManager` / `LauncherApps` Binder calls stay off the UI thread during scrolling.
 - `app/app/src/main/baseline-prof.txt` plus `androidx.profileinstaller` AOT-compile `de.mm20.launcher2` and `com.telos` launcher classes on install.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4bffe59b343b7e417fea64c9c911a4e83766aa2b73338bfc0303c58685f97fda -->
+
+A repeatable Android frame-stat capture is available in
+`tools/performance/virtual_app_frames.py`; see
+[the measurement protocol](../../../dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:64ff54c56a667ae1814c1331a2500d87da8d0f6e7b9878f5b1622d8b8429132e -->
+
+Device frame timing and battery checks must be reported separately from JVM tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Stealth cloak and privileged daemon
 
 Code: `services/app-management/.../stealth/` (`TelosPrivilegedDaemon`, `TelosStealthBlacklist`, `TelosDevOptsCloak`, `TelosDevOptsSnapshot`), UI in Settings → Advanced → Stealth and banking cloak.

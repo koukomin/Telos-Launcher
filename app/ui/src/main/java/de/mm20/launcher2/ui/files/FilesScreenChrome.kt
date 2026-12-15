@@ -298,11 +298,17 @@ internal fun EmptyPage(text: String) {
 }
 
 @Composable
-internal fun ErrorPage(error: String, rootMode: Boolean, onRoot: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+internal fun ErrorPage(error: String, rootMode: Boolean, retrying: Boolean, onRetry: () -> Unit, onRoot: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
         Icon(painterResource(Icons.lock_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
         Text(error, Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!rootMode) TextButton(onClick = onRoot) { Text(stringResource(I18nR.string.hc_open_with_root_explorer)) }
+        TextButton(onClick = onRetry, enabled = !retrying) { Text(stringResource(I18nR.string.hc_retry)) }
+        if (retrying) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (!rootMode) TextButton(onClick = onRoot, enabled = !retrying) { Text(stringResource(I18nR.string.hc_open_with_root_explorer)) }
     }
 }
 

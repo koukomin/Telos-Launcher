@@ -142,6 +142,7 @@ fun FreezeDashboardScreen() {
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                     de.mm20.launcher2.ui.component.TelosCommandHud(
+                        pinnedActionsKey = "freeze_dashboard",
                         actions = listOf(
                             AppFreezeState.Normal,
                             AppFreezeState.Suspended,

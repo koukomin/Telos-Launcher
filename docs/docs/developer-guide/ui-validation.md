@@ -5,6 +5,32 @@ It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff2
 
 ## Implemented patterns
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:065cf923b0055bf5998c4082b3cb7288120bfdb55d6245547adb8a1d9ef0b8b4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c86115ac2427194d154e09db49a4e302a6012234aafef378edead58f25bb331 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4186505e5c6e215f7cc76cafe7b1c0422a53a344e42d1a7f3f959f08ca6d9aa6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c854ffb19e77dad01c9c8736f49fe8a86c030b52a1dfb7733b643e1ebc4f2cba -->
+
+The shared empty search state offers a clear action when its caller can reset the query, including Phone tabs and standalone Contacts. The command HUD offers a Help dialog with the current actions, while preserving the icon controls and their accessible labels. The Files error page offers retry and keeps the root option. The emulator suite selects these recovery and command tests and requires their results; actual execution must be reported separately. Enabled command strips persist pinned action IDs per screen; the Help dialog can pin and unpin them without changing their callbacks. The pin-order instrumentation test is selected by the emulator suite; compilation is not device execution.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 See [Adaptive UI contract](./adaptive-ui) for the in-repo scope, component contracts, completion
 criteria and test matrix. Shared Material theme tokens remain the palette/type/shape source;
 no new production library or replacement design framework is introduced.

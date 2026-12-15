@@ -984,6 +984,32 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 ### Search inside the Telos apps
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:179b9e8ecfcbfba115915bd4efe67764192fd0c9b46d4e8f5513c6fa89966d6f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f8260bcc454dd34148f117a3b68c9417e0696bcf77e25785b6bd567c8c7c1213 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c2ad3ac5a74f9493320492d2b2dd8c641832e3604ba83dad4de8eb09c4af1a7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3388d9e67d339454d1f3e2ead9ee4ddadde9711dd5a924961bdd3be80321b3d1 -->
+
+When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one. When Files cannot open a folder, **Retry** tries it again while keeping the existing root access option. In Store, Downloads, Watchdog, Freeze and ART Optimizer, the Help list can pin actions near the start of that screen’s strip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Every Telos app has the same modern search bar (a rounded field with a clear button and room for filters), and each search is limited to what the app is about: Phone searches contacts, call history or messages, Video only videos, Music songs, albums and artists, Radio stations, Viewer pictures and documents, Files the files of the folder you are in, Store apps, Network its apps, DNS providers, rules and logs, and so on. Matching understands Greek with and without accents and the final sigma, and Greeklish in both directions (`giorgos`, `yiorgos` and `Γιώργος` find each other). Phone numbers match without spaces or dashes. The matching is deliberately loose, so occasional extra results are possible.
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -1815,6 +1841,29 @@ Some features are new and not tested on every device. This is what the project's
 
 - SIP: text messages, video and Bluetooth routing, and Android Telecom integration (SIP calls are
   handled by their own call screen for now)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:24b77957bf20da00a1109391c20d31994a90358d8a29675fa4456ab2349707d4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aebe803dd32799f53516fbc6f6186bab9aec80813b9e2ecc2521bbdaa199a7d6 -->
+
+To compare virtual-app frame timing on an Android device, see the
+[measurement protocol](docs/dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a485aa51072349e12a657e7039f801b77873604679edf2734705c9dd35f1ff8f -->
+
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Build
 

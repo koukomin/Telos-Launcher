@@ -74,7 +74,7 @@ private enum class RecentsFilter {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
+fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClearSearch: (() -> Unit)? = null) {
     val viewModel: RecentsViewModel = viewModel()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val hasCallLogPermission by viewModel.hasCallLogPermission.collectAsStateWithLifecycle()
@@ -213,7 +213,7 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
         }
 
         if (filtered.isEmpty() && matchingContacts.isEmpty() && searchQuery.isNotBlank()) {
-            de.mm20.launcher2.ui.component.SearchEmptyState(searchQuery)
+            de.mm20.launcher2.ui.component.SearchEmptyState(searchQuery, onClear = onClearSearch)
         } else if (filtered.isEmpty() && searchQuery.isBlank()) {
             val isDefaultDialer = remember(context) {
                 val pkg = context.packageName

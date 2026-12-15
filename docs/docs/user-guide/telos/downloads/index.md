@@ -45,7 +45,13 @@ Downloads (keeps the files and can seed). The **Video** dialog "Play from the we
 
 ## The list
 
-The command strip groups search and filters. If the icons do not all fit on screen, scroll the strip sideways to reach the rest. Press and hold an icon to see its label.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d083c126f0739dc9570851d0c53c82f224ad3ad910868000af8d7e348840e8e9 -->
+
+The command strip groups search and filters. If the icons do not all fit on screen, scroll the strip sideways to reach the rest. Press and hold an icon to see its label. Open Help and tap a star to pin or unpin a filter near the start of the strip.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
