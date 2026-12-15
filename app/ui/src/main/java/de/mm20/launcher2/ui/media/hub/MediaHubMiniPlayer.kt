@@ -341,7 +341,7 @@ internal fun HubMiniPlayer(
 }
 
 @Suppress("UNUSED_PARAMETER")
-private fun Modifier.hubGlass(haze: de.mm20.launcher2.ui.component.VirtualAppBlur, blur: Int, color: Color): Modifier =
+internal fun Modifier.hubGlass(haze: de.mm20.launcher2.ui.component.VirtualAppBlur, blur: Int, color: Color): Modifier =
     this.frostedGlass(color)
 
 @Composable

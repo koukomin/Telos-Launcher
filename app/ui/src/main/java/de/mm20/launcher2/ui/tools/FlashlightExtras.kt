@@ -57,29 +57,6 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
 
-@Serializable
-data object FlashlightRoute : NavKey
-
-enum class FlashlightTarget(val label: String) {
-    Flash("Camera Flash"),
-    Screen("Screen Light"),
-    Both("Flash + Screen")
-}
-
-enum class FlashlightOutputMode(val label: String) {
-    LightOnly("Light Only"),
-    SoundOnly("Sound Only"),
-    LightAndSound("Light + Sound")
-}
-
-val SCREEN_COLORS = listOf(
-    "White" to Color.White,
-    "Red" to Color(0xFFFF0000),
-    "Blue" to Color(0xFF0000FF),
-    "Amber" to Color(0xFFFFBF00),
-    "Green" to Color(0xFF00FF00)
-)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FlashlightAdvancedSheet(
@@ -220,7 +197,7 @@ internal fun FlashlightAdvancedSheet(
     }
 }
 
-private suspend fun playSiren(
+internal suspend fun playSiren(
     target: FlashlightTarget,
     alternating: Boolean,
     toneGenerator: ToneGenerator?,
