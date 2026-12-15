@@ -1,23 +1,18 @@
 package de.mm20.launcher2.ui.settings.typography
 import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
+import de.mm20.launcher2.ui.settings.appearance.BuiltInAppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -87,38 +82,12 @@ fun TypographiesSettingsScreen() {
                             )
                         },
                         controls = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
+                            BuiltInAppearanceThemeControls(
+                                expanded = showMenu,
+                                onExpandedChange = { showMenu = it },
+                                onDuplicate = { viewModel.duplicate(theme) },
                             ) {
                                 TypographyPreview(typo)
-                                IconButton(
-                                    modifier = Modifier.padding(start = 12.dp),
-                                    onClick = { showMenu = true }) {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                }
-                                DropdownMenuPopup(
-                                    expanded = showMenu,
-                                    onDismissRequest = { showMenu = false }
-                                ) {
-                                    DropdownMenuGroup(
-                                        shapes = MenuDefaults.groupShapes(),
-                                    ) {
-                                        DropdownMenuItem(
-                                            shape = MenuDefaults.standaloneItemShape,
-                                            leadingIcon = {
-                                                Icon(
-                                                    painterResource(BaseR.drawable.content_copy_24px),
-                                                    null
-                                                )
-                                            },
-                                            text = { Text(stringResource(I18nR.string.duplicate)) },
-                                            onClick = {
-                                                viewModel.duplicate(theme)
-                                                showMenu = false
-                                            }
-                                        )
-                                    }
-                                }
                             }
                         },
                         onClick = {
