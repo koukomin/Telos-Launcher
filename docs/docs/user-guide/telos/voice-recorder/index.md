@@ -39,7 +39,13 @@ features. Switching it off in [Telos Store](../store/) hides its icon.
 
 <!-- coderabbit-ai-generated-section:v1:295e0729d8e696e9bc7cc1d61e81602d664eb7134b04d9973a7cbddec64db835 -->
 
-Recordings are named `Recording_<date>_<time>` and listed newest first with their length and date. If two recordings start in the same second, the later one gets a numbered suffix. If a recording cannot be finalized, Telos shows a save error when the recorder is open and discards the incomplete file.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:869f62b05c138029502ababf3b041167118bac8e6da9312c7f43665e929a5f56 -->
+
+Recordings are named `Recording_<date>_<time>` and listed newest first with their length and date. If two recordings start in the same second, the later one gets a numbered suffix. If a recording cannot be finalized, Telos shows a save error when the recorder is open and discards the incomplete file. Before requesting microphone access, the recorder explains why it is needed and offers Android app settings. Returning from settings does not start recording automatically.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -21,7 +21,19 @@ It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff2
 
 <!-- coderabbit-ai-generated-section:v1:c854ffb19e77dad01c9c8736f49fe8a86c030b52a1dfb7733b643e1ebc4f2cba -->
 
-The shared empty search state offers a clear action when its caller can reset the query, including Phone tabs and standalone Contacts. The command HUD offers a Help dialog with the current actions, while preserving the icon controls and their accessible labels. The Files error page offers retry and keeps the root option. The emulator suite selects these recovery and command tests and requires their results; actual execution must be reported separately. Enabled command strips persist pinned action IDs per screen; the Help dialog can pin and unpin them without changing their callbacks. The pin-order instrumentation test is selected by the emulator suite; compilation is not device execution.
+The shared empty search state offers a clear action when its caller can reset the query, including Phone tabs and standalone Contacts. The command HUD offers a Help dialog with the current actions, while preserving the icon controls and their accessible labels. The Files error page offers retry and keeps the root option. The emulator suite selects these recovery and command tests and requires their results; actual execution must be reported separately. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:38486409d0ca947b704a2134a86d1589831b76890419ef69498519134b0fc6b4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a443c70bfe6df7b636f98dc0d9c47e14ce0d51e79684ddfeb2f85b85ff938fea -->
+
+Enabled command strips persist pinned action IDs per screen; the Help dialog can pin and unpin them without changing their callbacks. The pin-order instrumentation test is selected by the emulator suite; compilation is not device execution. Camera, Contacts and Messages offer app settings from their permission gates; Voice Recorder explains microphone access before requesting it. The permission-guide instrumentation test is selected for device execution. Files and Ermis persist list spacing separately; the selected density regression covers preference isolation and a compact Files row at enlarged text size. Actual Android execution is still required.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

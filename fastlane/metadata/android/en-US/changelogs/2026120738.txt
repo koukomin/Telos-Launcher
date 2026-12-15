@@ -1,9 +1,5 @@
-- Clear empty search results and return to the current filtered list.
-- Find command strip actions by name with the Help button.
-- Retry opening a folder from the Files error screen.
-- See the time of the last Notes sync run.
-- See when each Ermis mailbox last synced.
-- Pin frequently used command-strip actions in supported screens.
-- Telos Media and Viewer share a rounded header, with matching search and library controls.
-- Video: Play/Pause stays centered at the start and end of the queue.
-- New Telos Mint and Telos Mint AMOLED color themes.
+- Clear empty searches without losing filters, and find/pin command actions.
+- Retry folders in Files, compact/comfortable lists in Files & Ermis, and Notes/Ermis sync times.
+- Direct permission recovery settings for Camera, Contacts, Messages, and Recorder.
+- Shared header & controls across Telos Media and Viewer; centered Video Play/Pause.
+- New Telos Mint and Telos Mint AMOLED themes.
