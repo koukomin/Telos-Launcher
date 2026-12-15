@@ -1,0 +1,1 @@
+- Clear empty search results and return to the current filtered list.
