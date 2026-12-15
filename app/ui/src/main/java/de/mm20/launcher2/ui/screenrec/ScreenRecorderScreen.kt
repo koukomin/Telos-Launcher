@@ -3,14 +3,9 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.Manifest
-import android.content.ContentUris
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -73,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import androidx.compose.runtime.saveable.rememberSaveable
+import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.FileSelectionBar
@@ -95,7 +91,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import java.io.File
 import java.text.DateFormat
 import java.util.Date
 
@@ -104,45 +99,6 @@ data object ScreenRecorderRoute : NavKey
 
 @Serializable
 data object ScreenRecorderSettingsRoute : NavKey
-
-private data class ScreenRecording(val uri: Uri, val name: String, val modified: Long, val durationMs: Long, val size: Long)
-
-private fun formatDuration(ms: Long): String {
-    val total = ms / 1000
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
-}
-
-private fun queryRecordings(context: Context): List<ScreenRecording> {
-    val result = mutableListOf<ScreenRecording>()
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        val projection = arrayOf(
-            MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME, MediaStore.Video.Media.DATE_MODIFIED,
-            MediaStore.Video.Media.DURATION, MediaStore.Video.Media.SIZE,
-        )
-        context.contentResolver.query(
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI, projection,
-            "${MediaStore.Video.Media.RELATIVE_PATH} LIKE ? AND ${MediaStore.Video.Media.DISPLAY_NAME} LIKE ?",
-            arrayOf(Environment.DIRECTORY_MOVIES + "/Telos%", "Screen_%"),
-            "${MediaStore.Video.Media.DATE_MODIFIED} DESC",
-        )?.use { c ->
-            while (c.moveToNext()) {
-                result += ScreenRecording(
-                    ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, c.getLong(0)),
-                    c.getString(1) ?: continue, c.getLong(2) * 1000, c.getLong(3), c.getLong(4),
-                )
-            }
-        }
-    } else {
-        File(context.getExternalFilesDir(Environment.DIRECTORY_MOVIES), "Telos").listFiles()
-            ?.filter { it.extension == "mp4" && it.length() > 0 }
-            ?.sortedByDescending { it.lastModified() }
-            ?.forEach { result += ScreenRecording(Uri.fromFile(it), it.name, it.lastModified(), 0L, it.length()) }
-    }
-    return result
-}
 
 /**
  * Telos Screen Recorder. The screen follows the Telos theme: a big red button to start, the state
@@ -296,7 +252,7 @@ fun ScreenRecorderScreen() {
                             fontSize = 11.sp,
                             color = if (state.status == ScreenRecStatus.Paused) TelosCyber.NeonOrange else TelosCyber.NeonMagenta,
                         )
-                        Text(formatDuration(state.elapsedMs), fontSize = 44.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
+                        Text(formatRecordingDuration(state.elapsedMs), fontSize = 44.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { ScreenRecorderService.togglePause(context) },
@@ -406,7 +362,7 @@ private fun RecordingRow(
         }
         Column(Modifier.weight(1f)) {
             Text(rec.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val duration = if (rec.durationMs > 0) formatDuration(rec.durationMs) + " · " else ""
+            val duration = if (rec.durationMs > 0) formatRecordingDuration(rec.durationMs) + " · " else ""
             Text(
                 duration + format.format(Date(rec.modified)) + " · " + android.text.format.Formatter.formatShortFileSize(context, rec.size),
                 style = MaterialTheme.typography.bodySmall,

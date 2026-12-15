@@ -46,7 +46,6 @@ import de.mm20.launcher2.search.isUnspecified
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.searchable.VisibilityLevel
 import de.mm20.launcher2.searchactions.actions.SearchAction
-import de.mm20.launcher2.services.favorites.FavoritesService
 import de.mm20.launcher2.appmanagement.FossUpdateRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -76,7 +75,6 @@ class SearchVM : ViewModel(), KoinComponent {
         super.onCleared()
     }
 
-    private val favoritesService: FavoritesService by inject()
     private val searchableRepository: SavableSearchableRepository by inject()
     private val permissionsManager: PermissionsManager by inject()
     private val profileManager: ProfileManager by inject()
