@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.media.MediaTabButton
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyber
@@ -570,34 +571,17 @@ private fun CyberTechStremioTabStrip(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         tabs.forEach { (index, iconRes, labelRes) ->
-            val isSelected = selectedTab == index
-            val accent = de.mm20.launcher2.ui.component.TelosCyber.accentFor(index)
-            val borderColor = if (isSelected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-            val containerColor = if (isSelected) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
-            val shape = RoundedCornerShape(12.dp)
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(shape)
-                    .background(containerColor)
-                    .telosTechCard(
-                        borderColor = borderColor,
-                        shape = shape,
-                        borderWidth = if (isSelected) 2.dp else 1.dp,
-                        alpha = if (isSelected) 0.9f else 0.4f,
-                    )
-                    .clickable { onTabSelected(index) }
-                    .padding(vertical = 12.dp, horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = stringResource(labelRes),
-                    modifier = Modifier.size(24.dp),
-                    tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            MediaTabButton(
+                index = index,
+                iconRes = iconRes,
+                labelRes = labelRes,
+                selected = selectedTab == index,
+                selectedBorderWidth = 2.dp,
+                horizontalPadding = 4.dp,
+                verticalPadding = 12.dp,
+                modifier = Modifier.weight(1f),
+                showLabel = false,
+            ) { onTabSelected(index) }
         }
     }
 }
