@@ -211,12 +211,20 @@ A film needs a real title followed by a standalone year, such as `Title (2010).m
 
 ## On-screen brightness, volume and back
 
-Tap the video to reveal the playback controls. A rounded back button at the top left pauses
-and closes the player, releasing playback and returning to the previous screen. The left vertical
-slider changes this player window’s brightness; the right slider changes media volume. Both have
-icons and percentage values, follow the controls’ visibility and stay visible while dragging.
-Physical volume keys and video gestures update the displayed levels. Closing the player restores
-the previous window brightness without changing the system brightness setting.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e95de7b372b37763ccedc8f97f1222c886565238a3c2d0c06f0c017a46ed2e34 -->
+
+Tap the video to reveal the playback controls. Play/Pause stays at the center of the player
+even when only Previous or Next is available. The back button at the top left pauses and closes
+the player, releasing playback and returning to the previous screen.
+
+The left slider changes this player window’s brightness; the right slider changes media volume.
+Both have icons and percentage values, follow the controls’ visibility and stay visible while
+dragging. Physical volume keys and video gestures update the displayed levels. Closing the player
+restores the previous window brightness without changing the system brightness setting.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The same controls are used for local/remote videos and Stremio Fork streams opened with the
 built-in player. TV has matching sliders and a stop-and-back button, plus a separate minimize

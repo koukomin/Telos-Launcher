@@ -4,3 +4,6 @@
 - See the time of the last Notes sync run.
 - See when each Ermis mailbox last synced.
 - Pin frequently used command-strip actions in supported screens.
+- Telos Media and Viewer share a rounded header, with matching search and library controls.
+- Video: Play/Pause stays centered at the start and end of the queue.
+- New Telos Mint and Telos Mint AMOLED color themes.

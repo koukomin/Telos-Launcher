@@ -16,6 +16,7 @@ val AmoledYellowPresetId = UUID(0L, 104L)
 val AmoledLightBluePresetId = UUID(0L, 105L)
 val AmoledMagentaPresetId = UUID(0L, 106L)
 val AmoledOrangePresetId = UUID(0L, 107L)
+val TelosMintAmoledPresetId = UUID(0L, 179L)
 
 fun isAmoledFamily(id: UUID): Boolean = id == AmoledPresetId ||
     id == AmoledRedPresetId ||
@@ -23,7 +24,8 @@ fun isAmoledFamily(id: UUID): Boolean = id == AmoledPresetId ||
     id == AmoledYellowPresetId ||
     id == AmoledLightBluePresetId ||
     id == AmoledMagentaPresetId ||
-    id == AmoledOrangePresetId
+    id == AmoledOrangePresetId ||
+    id == TelosMintAmoledPresetId
 
 val ExtraRoundShapesId = UUID(0L, 1L)
 val CutShapesId = UUID(0L, 2L)

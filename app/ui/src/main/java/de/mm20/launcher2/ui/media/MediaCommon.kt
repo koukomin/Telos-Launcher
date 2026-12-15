@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.role
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -221,11 +221,24 @@ fun VirtualAppGuardEffect(guardKey: String) {
 
 /** Compact filled media filters inspired by music players; selection is also exposed to accessibility. */
 @Composable
-fun MediaFilterButton(selected: Boolean, onClick: () -> Unit, label: String, icon: Int? = null) {
+fun MediaFilterButton(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    icon: Int? = null,
+    role: androidx.compose.ui.semantics.Role? = null,
+) {
     androidx.compose.material3.Surface(
         onClick = onClick,
-        modifier = Modifier.padding(vertical = 4.dp).semantics { this.selected = selected },
-        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.padding(vertical = 4.dp).semantics {
+            this.selected = selected
+            if (role != null) this.role = role
+        },
+        shape = MaterialTheme.shapes.medium,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
     ) {

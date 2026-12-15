@@ -368,8 +368,6 @@ fun MediaHubScreen(
                                         onSelect = { tabHistory.select(it.id) },
                                         onBack = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() },
                                         actions = actions,
-                                        haze = hazeState,
-                                        blurRadius = blurRadius,
                                     )
                                 },
                             ) {
@@ -471,7 +469,7 @@ fun MediaHubScreen(
         }
 }
 
-/** Back, compact destination title, source chips, then the open screen's actions. */
+/** Back, compact source picker, then the open screen's actions. */
 @Composable
 private fun HubToolbar(
     current: MediaSpace,
@@ -479,38 +477,33 @@ private fun HubToolbar(
     onSelect: (MediaSpace) -> Unit,
     onBack: () -> Unit,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-    haze: de.mm20.launcher2.ui.component.VirtualAppBlur,
-    blurRadius: Int,
 ) {
     var menu by remember { mutableStateOf(false) }
     var headsetSettings by rememberSaveable { mutableStateOf(false) }
     if (headsetSettings) HeadsetSettingsDialog { headsetSettings = false }
-    val t = MaterialTheme.transparency
-    val glass = MaterialTheme.colorScheme.surface.copy(alpha = t.elevatedSurface)
-    Column(Modifier.fillMaxWidth().hubGlass(haze, blurRadius, glass)) {
-        MediaToolbarHeader(
-            title = stringResource(current.label),
-            status = stringResource(current.groupLabel),
-            onBack = onBack,
-            onOpenSources = { menu = true },
-            actions = actions,
-            sourceMenu = {
-                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+    MediaToolbarHeader(
+        title = stringResource(current.label),
+        status = stringResource(current.groupLabel),
+        sourceIcon = current.icon,
+        onBack = onBack,
+        onOpenSources = { menu = true },
+        actions = actions,
+        sourceMenu = {
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
+                    onClick = { menu = false; headsetSettings = true },
+                )
+                available.forEach { source ->
                     androidx.compose.material3.DropdownMenuItem(
-                        text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
-                        onClick = { menu = false; headsetSettings = true },
+                        text = { Text(stringResource(source.label)) },
+                        leadingIcon = { Icon(painterResource(source.icon), null) },
+                        onClick = { onSelect(source); menu = false }
                     )
-                    available.forEach { source ->
-                        androidx.compose.material3.DropdownMenuItem(
-                            text = { Text(stringResource(source.label)) },
-                            leadingIcon = { Icon(painterResource(source.icon), null) },
-                            onClick = { onSelect(source); menu = false }
-                        )
-                    }
                 }
-            },
-        )
-    }
+            }
+        },
+    )
 }
 
 @Composable
