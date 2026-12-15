@@ -1,2 +1,11 @@
-- Media: Αναζήτηση σε τοπικές και διαδικτυακές πηγές, συνέχεια βίντεο ή Stremio και επανάληψη αποτυχημένης αναπαραγωγής ή αναζήτησης.
-- Οι Σημειώσεις εξηγούν πώς επιλύονται οι αλλαγές στον συγχρονισμό.
+- Share widget replacement configuration
+- feat(media): add shared search and continue watching
+- Share search popup visibility transitions
+- Share Back actions across search detail toolbars
+- Share battery icon thresholds across four surfaces
+- Remove diagnostic prints from fingerprint tests
+- Unify the four shape radius sliders
+- Clean unused launcher and backend imports
+- Explain Notes sync conflict behavior
+- Share tab rendering for Music, Video and Stremio
+- Remove unused settings, media an
