@@ -1,7 +1,12 @@
-- Clear empty searches without changing filters.
-- Find and pin command actions from Help.
-- Retry opening folders in Files.
-- See the last Notes sync run and Ermis mailbox sync.
-- Open app settings for Camera, Contacts, Messages and Recorder permissions.
-- Choose compact or comfortable lists in Files, Ermis, Store and Downloads.
-- Notes explains how sync resolves edits.
+- Share cloud account sign-out controls
+- Keep release notes within store limits
+- Share file and location search plugin switches
+- Add compact list spacing to Files and Ermis
+- Share corner shape construction across preset previews
+- Improve permission guidance and recovery
+- Allow pinning command strip actions
+- Share elapsed time formatting between video and recording
+- Show Ermis mailbox sync times
+- feat(theme): add mint and AMOLED color presets
+- Show the last Notes sync run
+- Correct the 

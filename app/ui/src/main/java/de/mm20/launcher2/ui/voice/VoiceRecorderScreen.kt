@@ -7,7 +7,6 @@ import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
-import de.mm20.launcher2.search.GreekFold
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -23,7 +22,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,12 +44,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -81,12 +77,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.TelosTechPill
-import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.res.painterResource
@@ -96,7 +90,6 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -104,7 +97,6 @@ import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.recording.CallAudioRecorder
 import de.mm20.launcher2.comms.recording.RecordingCrypto
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.TelosSearchTopBar
 import de.mm20.launcher2.ui.component.preferences.ListPreference
@@ -116,7 +108,6 @@ import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.component.FileSelectionBar
 import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.comms.recording.RecordingQuality
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

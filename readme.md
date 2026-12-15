@@ -103,7 +103,14 @@ Telos is still a personal fork and a work in progress, shaped by what one person
 Telos combines a launcher and a set of built-in apps. The launcher inherits search, the home screen,
 widgets, icons and themes from Kvaesitso and extends them. The built-in apps run in the launcher
 process and can open from search or the app grid. You can switch them on and off in Telos Store.
-The video player can also run in its own process.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73b7797fc1128a543e0be06f0d5d0eab1134d5a7390d24ac629f9f96aaff59bb -->
+
+The video player can also run in its own process. Play/Pause stays centered at the beginning
+and end of the video queue.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The built-in apps share the Cyber-Tech visual style over a single frosted wallpaper surface.
 App headers show status on a solid Material panel. Hub tiles use your theme's shapes and colors,
@@ -343,7 +350,23 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:8357514898dae560faf710840340c66fd2f95649620189a2c31cc1faafb3abba -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b66a849d908bf81b14ca9401b89651c94a3667622b02951745be0a55f8db28cd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4bf5374b60c27b386fb436d57ad206f66eb64e485d801ebe62f09b3575ba0104 -->
+
 ### Recent Media and Store improvements
+
+- **Telos Mint** and **Telos Mint AMOLED** are built-in color themes inspired by the Media and Viewer preview. The AMOLED theme uses black surfaces in dark mode.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On wide windows, Notes can show the list beside the editor and Ermis can show the inbox beside an open message. Store and Downloads share a command strip that scrolls when its actions do not fit at full touch size.
 

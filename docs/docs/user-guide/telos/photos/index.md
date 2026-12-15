@@ -39,7 +39,15 @@ own. It is a [virtual app](../#how-the-built-in-apps-work), part of the launcher
 [crash guard](../#how-the-built-in-apps-work). Switching it off in [Telos Store](../store/) disables its screens
 and removes it from the "Open with" and share menus.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d09f988a40e8e9cada613feec4517adc577fa8e8cc6a6727659e2315ea5da61f -->
+
+Photos and Documents use the same rounded header style as Telos Media. Tap a tab to switch libraries. The search icon opens the search field; Documents also has Sort and Open file in the header.
+
 ## Getting started and permissions
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Permission | Why | When |
 | --- | --- | --- |

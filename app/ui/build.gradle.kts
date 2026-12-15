@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.androidx.compose.foundationlayout)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.uitooling)
+    implementation(libs.androidx.compose.material2)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animationgraphics)

@@ -26,7 +26,7 @@ import de.mm20.launcher2.comms.youtube.YouTubeEntry
 import de.mm20.launcher2.comms.youtube.YouTubePlayerService
 import de.mm20.launcher2.comms.youtube.YouTubeQueue
 import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.media.video.formatDuration
+import de.mm20.launcher2.ui.utils.formatVideoDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -132,7 +132,7 @@ internal fun YouTubeMusicPlayerContent(
                 onValueChange = { dragging = it }, enabled = seekable && duration > 0,
                 valueRange = 0f..maxOf(1f, duration / 1000f),
                 onValueChangeFinished = { dragging?.let { onSeek((it * 1000).toLong().coerceIn(0, duration)) }; dragging = null })
-            val time = remember(position / 1000, duration / 1000) { "${formatDuration(position)} / ${formatDuration(duration)}" }
+            val time = remember(position / 1000, duration / 1000) { "${formatVideoDuration(position)} / ${formatVideoDuration(duration)}" }
             Text(time, style = MaterialTheme.typography.labelMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onToggleRepeat) {

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.music
 
+import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading

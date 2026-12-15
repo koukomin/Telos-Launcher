@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.transparencies
+import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -129,70 +130,14 @@ fun TransparencySchemesSettingsScreen() {
                             icon = if (theme.id == selectedTheme) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px,
                             title = theme.name,
                             controls = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
+                                AppearanceThemeControls(
+                                    expanded = showMenu,
+                                    onExpandedChange = { showMenu = it },
+                                    onEdit = { backStack.add(TransparencySchemeSettingsRoute(theme.id)) },
+                                    onDuplicate = { viewModel.duplicate(theme) },
+                                    onDelete = { deleteTransparencies = theme },
                                 ) {
                                     TransparenciesPreview(wallpaperColors, theme)
-                                    IconButton(
-                                        modifier = Modifier.padding(start = 12.dp),
-                                        onClick = { showMenu = true }) {
-                                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                    }
-                                    DropdownMenuPopup(
-                                        expanded = showMenu,
-                                        onDismissRequest = { showMenu = false }
-                                    ) {
-                                        DropdownMenuGroup(
-                                            shapes = MenuDefaults.groupShapes(),
-                                        ) {
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.leadingItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.edit_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.edit)) },
-                                                onClick = {
-                                                    backStack.add(
-                                                        TransparencySchemeSettingsRoute(
-                                                            theme.id
-                                                        )
-                                                    )
-                                                    showMenu = false
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.middleItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.content_copy_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.duplicate)) },
-                                                onClick = {
-                                                    viewModel.duplicate(theme)
-                                                    showMenu = false
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.trailingItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.delete_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.menu_delete)) },
-                                                onClick = {
-                                                    deleteTransparencies = theme
-                                                    showMenu = false
-                                                }
-                                            )
-                                        }
-                                    }
                                 }
                             },
                             onClick = {

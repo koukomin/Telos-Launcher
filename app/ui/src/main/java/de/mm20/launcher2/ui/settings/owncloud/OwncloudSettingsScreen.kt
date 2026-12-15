@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.owncloud
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.settings.cloud.CloudSignOutButton
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,8 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -105,36 +101,11 @@ fun OwncloudSettingsScreen() {
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    var confirmSignOut by remember { mutableStateOf(false) }
-                    if (confirmSignOut) {
-                        AlertDialog(
-                            onDismissRequest = { confirmSignOut = false },
-                            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au4_confirms_oc_title))  } },
-                            text = { Text(stringResource(I18nR.string.au4_confirms_oc_message)) },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    confirmSignOut = false
-                                    viewModel.signOut()
-                                }) { Text(stringResource(I18nR.string.au4_confirms_confirm)) }
-                            },
-                            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text(stringResource(I18nR.string.au4_confirms_cancel)) } },
-                        )
-                    }
-                    Button(
-                        modifier = Modifier.padding(top = 32.dp),
-                        onClick = {
-                            confirmSignOut = true
-                        },
-                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                    ) {
-                        Icon(
-                            painterResource(BaseR.drawable.logout_20px),
-                            modifier = Modifier
-                                .padding(end = ButtonDefaults.IconSpacing)
-                                .size(ButtonDefaults.IconSize),
-                            contentDescription = null)
-                        Text(text = stringResource(I18nR.string.preference_signout))
-                    }
+                    CloudSignOutButton(
+                        dialogTitle = I18nR.string.au4_confirms_oc_title,
+                        dialogMessage = I18nR.string.au4_confirms_oc_message,
+                        onSignOut = viewModel::signOut,
+                    )
                 }
             }
 

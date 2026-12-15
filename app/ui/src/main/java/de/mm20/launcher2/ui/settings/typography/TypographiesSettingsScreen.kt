@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.typography
+import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -153,66 +153,14 @@ fun TypographiesSettingsScreen() {
                                 )
                             },
                             controls = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
+                                AppearanceThemeControls(
+                                    expanded = showMenu,
+                                    onExpandedChange = { showMenu = it },
+                                    onEdit = { backStack.add(TypographySettingsRoute(theme.id)) },
+                                    onDuplicate = { viewModel.duplicate(theme) },
+                                    onDelete = { deleteTypography = theme },
                                 ) {
                                     TypographyPreview(typo)
-                                    IconButton(
-                                        modifier = Modifier.padding(start = 12.dp),
-                                        onClick = { showMenu = true }) {
-                                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                    }
-                                    DropdownMenuPopup(
-                                        expanded = showMenu,
-                                        onDismissRequest = { showMenu = false }
-                                    ) {
-                                        DropdownMenuGroup(
-                                            shapes = MenuDefaults.groupShapes(),
-                                        ) {
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.leadingItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.edit_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.edit)) },
-                                                onClick = {
-                                                    backStack.add(TypographySettingsRoute(theme.id))
-                                                    showMenu = false
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.middleItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.content_copy_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.duplicate)) },
-                                                onClick = {
-                                                    viewModel.duplicate(theme)
-                                                    showMenu = false
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                shape = MenuDefaults.trailingItemShape,
-                                                leadingIcon = {
-                                                    Icon(
-                                                        painterResource(BaseR.drawable.delete_24px),
-                                                        null
-                                                    )
-                                                },
-                                                text = { Text(stringResource(I18nR.string.menu_delete)) },
-                                                onClick = {
-                                                    deleteTypography = theme
-                                                    showMenu = false
-                                                }
-                                            )
-                                        }
-                                    }
                                 }
                             },
                             onClick = {

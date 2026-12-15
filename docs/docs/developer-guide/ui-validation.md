@@ -288,9 +288,35 @@ The embedded host also registers the freeze hub, statistics and Device Owner set
 
 Audio policy follow-up: System details now include translated focus/playback AppOps lists, with readback before displaying success. Parser tests cover Android shell defaults/history, wrong operation output, UID overrides and command injection. Physical root/Shizuku audio, OEM enforcement and changes to active playback remain unverified.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:03e36d5d6729e834347df1942edaf3082ebc924c61559e4ae7584aca9b4458ce -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a99499b957e0b5ef5f537966b2262f9a0148d17ec4ae29e76139d68545fe1e20 -->
+
 ## Media redesign follow-up
 
+The Telos Mint and Telos Mint AMOLED presets use the same mint accent with teal or black dark surfaces and matching light palettes. Preset parsing, palette contrast, selection and actual appearance across wallpaper, transparency and dark/light mode still require device validation.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Media and Viewer use `MediaLibraryHeader` for a tonal panel, source or tab navigation, and a scrollable action strip. In narrow windows with enough height, the actions move below the title. `MediaChromeTest` covers the Media source picker, search and overflow, plus Viewer tab selection and action reachability after a width and font-size change. The browser comparison is a mockup; device execution remains a separate check.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e8397e03fe14815bbe9338f7c19fd7830cd4c6e0c1f031e75ad1ffce0089cb0 -->
+
 New instrumentation covers the actual call termination target at font scale 2 in a short window, media card play/radio actions and Listen/Watch card screenshots in light/dark at font scales 1/2. Evidence is collected through MediaStore in Pictures/TelosUiValidation and survives test-APK uninstall. Full seven-source account/library/device screenshots remain unverified until reviewed. See media-redesign.md for feature inventory and non-visual limitations.
+
+`VideoTransportControlsTest` checks that playback stays centered for a single video and all
+queue positions at 220, 320 and 600 dp, with unavailable actions absent from the semantics tree.
+The test needs an Android device or emulator; the web design prototype is separate evidence.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The expanded YouTube Music player has portrait/landscape, font 1/2 screenshot fixtures and callback tests for previous/next, pause, stop and queue selection. These are UI/controller-wiring checks; they do not establish live YouTube playback or OEM call/Recents behavior. The first media-card test passed; the initial call-touch test failed because its preferences DI fixture was missing, and that setup was corrected before rerunning.
 

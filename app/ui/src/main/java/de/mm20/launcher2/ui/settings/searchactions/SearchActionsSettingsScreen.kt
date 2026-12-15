@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.searchactions
 
+import de.mm20.launcher2.ui.component.preferences.groupedPreferenceShape
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -44,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -198,7 +198,7 @@ fun SearchActionsSettingsScreen() {
                     key = item.key
                 ) {
 
-                    val shape = getShape(index, searchActions.size)
+                    val shape = groupedPreferenceShape(index, searchActions.size)
                     val draggedShape = MaterialTheme.shapes.medium
 
                     val elevation by animateDpAsState(if (it) 4.dp else 0.dp)
@@ -300,7 +300,7 @@ fun SearchActionsSettingsScreen() {
                 items = disabledActions,
                 key = { _, it -> "disabled-${it.key}" }
             ) { index, item ->
-                val shape = getShape(index, disabledActions.size)
+                val shape = groupedPreferenceShape(index, disabledActions.size)
 
                 Box(
                     modifier = Modifier
@@ -362,30 +362,4 @@ fun SearchActionsSettingsScreen() {
             viewModel.dismissDialogs()
         }
     )
-}
-
-@Composable
-private fun getShape(index: Int, total: Int): Shape {
-    if (total == 1) {
-        return MaterialTheme.shapes.medium
-    }
-
-    if (total > 1 && index > 0 && index < total - 1) {
-        return MaterialTheme.shapes.extraSmall
-    }
-
-    val xs = MaterialTheme.shapes.extraSmall
-    val md = MaterialTheme.shapes.medium
-
-    if (index == 0) {
-        return xs.copy(
-            topStart = md.topStart,
-            topEnd = md.topEnd
-        )
-    } else {
-        return xs.copy(
-            bottomStart = md.bottomStart,
-            bottomEnd = md.bottomEnd
-        )
-    }
 }

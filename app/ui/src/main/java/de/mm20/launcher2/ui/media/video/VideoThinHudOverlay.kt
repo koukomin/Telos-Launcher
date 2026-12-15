@@ -151,45 +151,49 @@ internal fun VideoThinHudOverlay(
             }
         }
 
-        // Center Controls
-        Row(
+        VideoTransportControls(
             modifier = Modifier.align(Alignment.Center),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            if (player.hasPreviousMediaItem()) {
-                IconButton(onClick = { player.seekToPreviousMediaItem() }) {
-                    Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = stringResource(I18nR.string.hc_previous), tint = Color.White, modifier = Modifier.size(32.dp))
+            previous = if (player.hasPreviousMediaItem()) {
+                {
+                    IconButton(onClick = { player.seekToPreviousMediaItem() }) {
+                        Icon(painterResource(BaseR.drawable.skip_previous_24px), contentDescription = stringResource(I18nR.string.hc_previous), tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
                 }
-            }
-            IconButton(onClick = { onSeekTo((currentPositionMs - 5000L).coerceAtLeast(0L)) }) {
-                Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_rewind_five), tint = Color.White, modifier = Modifier.size(32.dp))
-            }
-
-            IconButton(
-                onClick = { if (isPlaying) player.pause() else player.play() },
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                    .border(1.dp, TelosCyber.NeonCyan, CircleShape)
-            ) {
-                Icon(
-                    painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
-                    contentDescription = stringResource(if (isPlaying) I18nR.string.au_music_pause else I18nR.string.hc_play),
-                    tint = TelosCyber.NeonCyan,
-                    modifier = Modifier.size(32.dp)
-                )
-            }
-
-            IconButton(onClick = { onSeekTo((currentPositionMs + 15000L).coerceAtMost(durationMs)) }) {
-                Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_forward_fifteen), tint = Color.White, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = -1f))
-            }
-            if (player.hasNextMediaItem()) {
-                IconButton(onClick = { player.seekToNextMediaItem() }) {
-                    Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next), tint = Color.White, modifier = Modifier.size(32.dp))
+            } else null,
+            rewind = {
+                IconButton(onClick = { onSeekTo((currentPositionMs - 5000L).coerceAtLeast(0L)) }) {
+                    Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_rewind_five), tint = Color.White, modifier = Modifier.size(32.dp))
                 }
-            }
-        }
+            },
+            playPause = {
+                IconButton(
+                    onClick = { if (isPlaying) player.pause() else player.play() },
+                    modifier = Modifier
+                        .size(56.dp)
+                        .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                        .border(1.dp, TelosCyber.NeonCyan, CircleShape)
+                ) {
+                    Icon(
+                        painterResource(if (isPlaying) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
+                        contentDescription = stringResource(if (isPlaying) I18nR.string.au_music_pause else I18nR.string.hc_play),
+                        tint = TelosCyber.NeonCyan,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            },
+            forward = {
+                IconButton(onClick = { onSeekTo((currentPositionMs + 15000L).coerceAtMost(durationMs)) }) {
+                    Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.video_forward_fifteen), tint = Color.White, modifier = Modifier.size(32.dp).graphicsLayer(scaleX = -1f))
+                }
+            },
+            next = if (player.hasNextMediaItem()) {
+                {
+                    IconButton(onClick = { player.seekToNextMediaItem() }) {
+                        Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next), tint = Color.White, modifier = Modifier.size(32.dp))
+                    }
+                }
+            } else null,
+        )
 
         // Bottom Bar
         Column(

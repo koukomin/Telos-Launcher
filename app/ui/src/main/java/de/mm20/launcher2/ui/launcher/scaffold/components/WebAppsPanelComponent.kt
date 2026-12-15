@@ -1,16 +1,8 @@
 package de.mm20.launcher2.ui.launcher.scaffold.components
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
-import de.mm20.launcher2.icons.TelosIcons
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,13 +14,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,7 +37,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.search.WebAppShortcut
@@ -236,33 +225,14 @@ internal object WebAppsPanelComponent : ScaffoldComponent() {
                         .padding(32.dp),
                 )
             }
-            if (editMode) {
-                BackHandler {
+            ScaffoldEditToolbar(
+                editMode = editMode,
+                title = I18nR.string.web_apps_panel_edit,
+                onDone = {
                     editMode = false
                     scope.launch { state.unlock() }
-                }
-            }
-            AnimatedVisibility(
-                editMode,
-                modifier = Modifier.zIndex(10f),
-                enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-                exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-            ) {
-                CenterAlignedTopAppBar(
-                    title = { TelosCyberHeading {  Text(stringResource(I18nR.string.web_apps_panel_edit))  } },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            editMode = false
-                            scope.launch { state.unlock() }
-                        }) {
-                            Icon(TelosIcons.ArrowBack, stringResource(I18nR.string.action_done))
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                )
-            }
+                },
+            )
             if (!editMode) {
                 val uiSettings: de.mm20.launcher2.preferences.ui.UiSettings = koinInject()
                 val searchBarStyle by uiSettings.searchBarStyle.collectAsState(de.mm20.launcher2.preferences.SearchBarStyle.Transparent)
