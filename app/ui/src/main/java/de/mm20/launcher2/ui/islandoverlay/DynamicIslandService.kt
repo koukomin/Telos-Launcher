@@ -158,7 +158,7 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
                 contentProvider = contentProvider,
                 musicService = musicService,
                 onTimerCancel = { shown ->
-                    if (shown is IslandContent.Timer && shown.fromLocal) {
+                    if (shown is DynamicIslandSlot.Timer && shown.fromLocal) {
                         timerManager.cancel()
                     }
                 },
@@ -352,7 +352,7 @@ private fun ExpandedPill(
             }
         }
         when (content) {
-            is IslandContent.Flashlight -> {
+            is DynamicIslandSlot.Flashlight -> {
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
                     IconButton(onClick = {
                         runCatching {
@@ -365,7 +365,7 @@ private fun ExpandedPill(
                     }
                 }
             }
-            is IslandContent.Media -> {
+            is DynamicIslandSlot.Media -> {
                 Row(
                     modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -387,7 +387,7 @@ private fun ExpandedPill(
                 }
             }
 
-            is IslandContent.Timer -> {
+            is DynamicIslandSlot.Timer -> {
                 Row(
                     modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.End,
@@ -404,36 +404,36 @@ private fun ExpandedPill(
 }
 
 private fun islandIcon(content: IslandContent): Int = when (content) {
-    is IslandContent.Call -> BaseR.drawable.call_24px
-    is IslandContent.Timer -> BaseR.drawable.timer_24px
-    is IslandContent.Media -> BaseR.drawable.music_note_24px
-    is IslandContent.Charging -> BaseR.drawable.battery_charging_full_24px
-    is IslandContent.Flashlight -> BaseR.drawable.light_mode_24px
-    is IslandContent.Alarm -> BaseR.drawable.alarm_24px
-    is IslandContent.Sound -> BaseR.drawable.volume_off_24px
-    is IslandContent.Notice -> BaseR.drawable.notifications_24px
-    is IslandContent.Calendar -> BaseR.drawable.event_24px
-    is IslandContent.Vpn -> BaseR.drawable.wifi_24px
+    is DynamicIslandSlot.Call -> BaseR.drawable.call_24px
+    is DynamicIslandSlot.Timer -> BaseR.drawable.timer_24px
+    is DynamicIslandSlot.Media -> BaseR.drawable.music_note_24px
+    is DynamicIslandSlot.Charging -> BaseR.drawable.battery_charging_full_24px
+    is DynamicIslandSlot.Flashlight -> BaseR.drawable.light_mode_24px
+    is DynamicIslandSlot.Alarm -> BaseR.drawable.alarm_24px
+    is DynamicIslandSlot.Sound -> BaseR.drawable.volume_off_24px
+    is DynamicIslandSlot.Notice -> BaseR.drawable.notifications_24px
+    is DynamicIslandSlot.Calendar -> BaseR.drawable.event_24px
+    is DynamicIslandSlot.Vpn -> BaseR.drawable.wifi_24px
 }
 
 @Composable
 private fun islandSummary(content: IslandContent): String = when (content) {
-    is IslandContent.Call -> stringResource(I18nR.string.dynamic_island_call)
-    is IslandContent.Timer -> de.mm20.launcher2.i18n.TelosFormatter.formatRemainingMmSs(content.remainingMs)
-    is IslandContent.Media -> content.title ?: stringResource(I18nR.string.dynamic_island_media_playing)
-    is IslandContent.Charging -> stringResource(I18nR.string.dynamic_island_charging_percent, content.level)
-    is IslandContent.Flashlight -> stringResource(I18nR.string.telos_flashlight_app_label)
-    is IslandContent.Alarm -> stringResource(I18nR.string.dynamic_island_alarm)
-    is IslandContent.Sound -> stringResource(if (content.silent) I18nR.string.dynamic_island_silent else I18nR.string.dynamic_island_vibrate)
-    is IslandContent.Notice -> content.title
-    is IslandContent.Calendar -> content.title
-    is IslandContent.Vpn -> stringResource(I18nR.string.net_hub_title)
+    is DynamicIslandSlot.Call -> stringResource(I18nR.string.dynamic_island_call)
+    is DynamicIslandSlot.Timer -> de.mm20.launcher2.i18n.TelosFormatter.formatRemainingMmSs(content.remainingMs)
+    is DynamicIslandSlot.Media -> content.title ?: stringResource(I18nR.string.dynamic_island_media_playing)
+    is DynamicIslandSlot.Charging -> stringResource(I18nR.string.dynamic_island_charging_percent, content.level)
+    is DynamicIslandSlot.Flashlight -> stringResource(I18nR.string.telos_flashlight_app_label)
+    is DynamicIslandSlot.Alarm -> stringResource(I18nR.string.dynamic_island_alarm)
+    is DynamicIslandSlot.Sound -> stringResource(if (content.silent) I18nR.string.dynamic_island_silent else I18nR.string.dynamic_island_vibrate)
+    is DynamicIslandSlot.Notice -> content.title
+    is DynamicIslandSlot.Calendar -> content.title
+    is DynamicIslandSlot.Vpn -> stringResource(I18nR.string.net_hub_title)
 }
 
 @Composable
 private fun islandDetail(content: IslandContent): String? = when (content) {
-    is IslandContent.Media -> content.artist
-    is IslandContent.Notice -> if (content.count > 1) content.count.toString() else null
+    is DynamicIslandSlot.Media -> content.artist
+    is DynamicIslandSlot.Notice -> if (content.count > 1) content.count.toString() else null
     else -> null
 }
 

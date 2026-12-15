@@ -384,17 +384,6 @@ fun SystemDashboardScreen(initialTab: String = "") {
     }
 }
 
-@Composable
-private fun GlassCard(content: @Composable () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = MaterialTheme.shapes.medium)
-            .padding(de.mm20.launcher2.ui.layout.UiSpacing.Content),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) { content() }
-}
-
 private fun readCpu(): Pair<Long, Long>? = runCatching {
     File("/proc/stat").bufferedReader().use { parseCpuStat(it.readLine()) }
 }.getOrNull()
@@ -474,7 +463,13 @@ private fun BatteryCard() {
             else -> stringResource(I18nR.string.battery_plugged_unplugged)
         }
         val tempC = info.temp / 10f
-        GlassCard {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = MaterialTheme.shapes.medium)
+                .padding(de.mm20.launcher2.ui.layout.UiSpacing.Content),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Row(
                 Modifier.fillMaxWidth().clickable { showDetails = true },
                 horizontalArrangement = Arrangement.SpaceBetween,
