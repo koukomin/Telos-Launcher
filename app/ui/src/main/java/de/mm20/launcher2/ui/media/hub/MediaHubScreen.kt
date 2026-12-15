@@ -270,8 +270,25 @@ fun MediaHubScreen(
         runCatching { youtubeVm.loadHome(context, music = false, refresh = false) }
     }
 
+    var showCrossSearch by rememberSaveable { mutableStateOf(false) }
+    var pendingPreview by remember { mutableStateOf<de.mm20.launcher2.comms.stremio.MetaPreview?>(null) }
+    var pendingContinue by remember { mutableStateOf<de.mm20.launcher2.comms.stremio.WatchProgress?>(null) }
     var openMusicPlayer by remember { mutableStateOf(false) }
     var musicNowPlayingOpen by remember { mutableStateOf(false) }
+    if (showCrossSearch) {
+        MediaCrossSearch(
+            musicVm = musicVm,
+            youtubeVm = youtubeVm,
+            radioVm = radioVm,
+            tvVm = tvVm,
+            onClose = { showCrossSearch = false },
+            onSelectSpace = { tabHistory.select(it.id) },
+            onOpenStremio = { preview ->
+                pendingPreview = preview
+                tabHistory.select(MediaSpace.Stremio.id)
+            },
+        )
+    }
     val stateHolder = rememberSaveableStateHolder()
     val performanceSettings: PerformanceSettings = koinInject()
     // the getter builds a new flow on every call: remember it, or the collection restarts on each recomposition
@@ -366,6 +383,7 @@ fun MediaHubScreen(
                                         current = target,
                                         available = available,
                                         onSelect = { tabHistory.select(it.id) },
+                                        onSearchAll = { showCrossSearch = true },
                                         onBack = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() },
                                         actions = actions,
                                     )
@@ -381,7 +399,12 @@ fun MediaHubScreen(
                                     }
                                     MediaSpace.Radio -> TelosMediaErrorBoundary("Radio") { RadioDashboardScreen() }
                                     MediaSpace.Tv -> TelosMediaErrorBoundary("TV") { TvScreen() }
-                                    MediaSpace.Video -> TelosMediaErrorBoundary("Video") { VideoScreen() }
+                                    MediaSpace.Video -> TelosMediaErrorBoundary("Video") {
+                                        VideoScreen(onContinueStremio = { progress ->
+                                            pendingContinue = progress
+                                            tabHistory.select(MediaSpace.Stremio.id)
+                                        })
+                                    }
                                     MediaSpace.YouTube -> TelosMediaErrorBoundary("YouTube") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(false, youtubeVm, initialLink.takeIf { initialSpace == "youtube" }, linkRequestId) }
                                     MediaSpace.YouTubeMusic -> TelosMediaErrorBoundary("YouTube Music") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(true, youtubeVm, initialLink.takeIf { initialSpace == "youtube_music" }, linkRequestId) }
                                     MediaSpace.Stremio -> TelosMediaErrorBoundary("Stremio") {
@@ -390,6 +413,10 @@ fun MediaHubScreen(
                                             addonRequestId = linkRequestId,
                                             initialDetailType = stremioDetailType.takeIf { initialSpace == "stremio" },
                                             initialDetailId = stremioDetailId.takeIf { initialSpace == "stremio" },
+                                            initialProgress = pendingContinue,
+                                            onProgressConsumed = { pendingContinue = null },
+                                            initialPreview = pendingPreview,
+                                            onPreviewConsumed = { pendingPreview = null },
                                         )
                                     }
                                 }
@@ -475,6 +502,7 @@ private fun HubToolbar(
     current: MediaSpace,
     available: List<MediaSpace>,
     onSelect: (MediaSpace) -> Unit,
+    onSearchAll: () -> Unit,
     onBack: () -> Unit,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
@@ -490,6 +518,11 @@ private fun HubToolbar(
         actions = actions,
         sourceMenu = {
             androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
+                    onClick = { menu = false; onSearchAll() },
+                )
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
                     onClick = { menu = false; headsetSettings = true },

@@ -284,7 +284,15 @@ Audio policy follow-up: System details now include translated focus/playback App
 
 <!-- coderabbit-ai-generated-section:v1:a99499b957e0b5ef5f537966b2262f9a0148d17ec4ae29e76139d68545fe1e20 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2fa5c07d6ace9dc98ec14be74a745ff61d954281336d4e74831d1866563ebce8 -->
+
 ## Media redesign follow-up
+
+Media shared search checks loaded lock settings before revealing source results and only sends searches to online providers after a user action. The Video shelf reads the active Stremio profile only when its notice is accepted and the source is unlocked; private playback hides Stremio history. Native playback, source permissions, account changes and offline recovery still require device verification.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The Telos Mint and Telos Mint AMOLED presets use the same mint accent with teal or black dark surfaces and matching light palettes. Preset parsing, palette contrast, selection and actual appearance across wallpaper, transparency and dark/light mode still require device validation.
 
