@@ -1,11 +1,7 @@
 package de.mm20.launcher2.ui.launcher.widgets.ataglance
 
-import android.content.BroadcastReceiver
+import de.mm20.launcher2.ui.launcher.widgets.batteryWidgetReadings
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.calendar.CalendarRepository
@@ -14,15 +10,12 @@ import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.weather.WeatherRepository
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -79,35 +72,8 @@ class AtAGlanceWidgetVM : ViewModel(), KoinComponent {
         }
     }
 
-    private val batteryFlow: Flow<GlanceContent.Battery> = callbackFlow {
-        val batteryManager = context.getSystemService(BatteryManager::class.java) ?: run {
-            close()
-            return@callbackFlow
-        }
-
-        fun currentInfo(intent: Intent?) = GlanceContent.Battery(
-            level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
-            charging = intent?.getIntExtra(
-                BatteryManager.EXTRA_STATUS,
-                BatteryManager.BATTERY_STATUS_UNKNOWN
-            )?.let { it == BatteryManager.BATTERY_STATUS_CHARGING } ?: batteryManager.isCharging,
-            fullIn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                batteryManager.computeChargeTimeRemaining().takeIf { it > 0 }
-            } else null,
-        )
-
-        trySendBlocking(currentInfo(null))
-
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                trySendBlocking(currentInfo(intent))
-            }
-        }
-        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        awaitClose {
-            context.unregisterReceiver(receiver)
-        }
-    }
+    private val batteryFlow: Flow<GlanceContent.Battery> =
+        batteryWidgetReadings(context, { level, charging, fullIn -> GlanceContent.Battery(level, charging, fullIn) })
 
     val content = combine(weatherFlow, calendarFlow, batteryFlow, ticker) { weather, calendar, battery, _ ->
         val candidates = listOfNotNull(
