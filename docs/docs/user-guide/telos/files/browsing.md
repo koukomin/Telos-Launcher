@@ -53,7 +53,13 @@ embedded thumbs, EPUB covers, comic first page (CBZ/CBR/CBT/CB7), and APK icons.
 
 <!-- coderabbit-ai-generated-section:v1:6ec3b8ae6c4a83bb2cc6097a6f868cbfc081f52053237b8170ca5166658cd3a6 -->
 
-Long-press an entry to select it; drag across entries to add them. The selection menu opens the preview.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f92de81285852a58feb7d731289828ba86f13b3f2fb24e85322084eabc280a0 -->
+
+Long-press an entry to select it; drag across entries to add them. The selection menu opens the preview. The View or overflow menu also offers Compact and Comfort spacing for list rows. Grid layout is unchanged, and Files remembers the choice.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

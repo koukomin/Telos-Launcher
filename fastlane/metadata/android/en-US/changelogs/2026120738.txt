@@ -5,3 +5,4 @@
 - See when each Ermis mailbox last synced.
 - Pin frequently used command-strip actions in supported screens.
 - Recover denied Camera, Contacts, Messages and Recorder permissions from app settings.
+- Choose compact or comfortable list spacing in Files and Ermis.

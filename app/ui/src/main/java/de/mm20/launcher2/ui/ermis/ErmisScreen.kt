@@ -139,6 +139,7 @@ internal fun ErmisMailboxHeader(
 @Composable
 private fun ErmisMailbox() {
     val context = LocalContext.current
+    val (compactList, setCompactList) = de.mm20.launcher2.ui.component.rememberCompactList("ermis")
     val activity = LocalActivity.current
     val backStack = LocalBackStack.current
     val repository = remember { ErmisRepository.get(context.applicationContext) }
@@ -263,7 +264,7 @@ private fun ErmisMailbox() {
                 onClick = { editingDraft = null; reply = null; replyAll = false; forwarding = null; composing = true }, icon = { Icon(painterResource(BaseR.drawable.edit_24px), null) },
                 text = { Text(stringResource(I18nR.string.ermis_compose)) }) }
         ) { padding ->
-          LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(if (compactList) 0.dp else 4.dp)) {
             item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -271,6 +272,7 @@ private fun ErmisMailbox() {
                         TelosTechPill(stringResource(I18nR.string.ermis_starred), starred && !showingDrafts, { starred = true; showingDrafts = false }, accentColor = TelosCyber.NeonOrange)
                         TelosTechPill(stringResource(I18nR.string.ermis_drafts), showingDrafts, { showingDrafts = true }, accentColor = TelosCyber.NeonMagenta)
                         TextButton(onClick = { task { repository.sync(accountId, mailboxId); serverResults = null } }, enabled = !state.loading && state.accounts.isNotEmpty()) { Text(stringResource(I18nR.string.ermis_sync)) }
+                        de.mm20.launcher2.ui.component.ListDensityControl(compactList, setCompactList)
                     }
                     val selectedAccounts = if (accountId == null) state.accounts else state.accounts.filter { it.id == accountId }
                     val lastSync = if (!showingDrafts && selectedAccounts.none { it.needsReconnect })
@@ -338,7 +340,7 @@ private fun ErmisMailbox() {
                     Row(Modifier.fillMaxWidth().clickable {
                         selected = message
                         task { val loaded = repository.loadMessage(message.accountId, message.uid, message.folder) ?: message; if (selected?.accountId == message.accountId && selected?.folder == message.folder && selected?.uid == message.uid) selected = loaded; repository.loadFolders(message.accountId) }
-                    }.padding(14.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    }.heightIn(min = 48.dp).padding(if (compactList) 8.dp else 14.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) { Text(message.from.firstOrNull()?.uppercase() ?: "@") }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(message.from, fontWeight = if (message.read) FontWeight.Normal else FontWeight.Bold)
