@@ -3,5 +3,5 @@
 - Retry opening folders in Files.
 - See the last Notes sync run and Ermis mailbox sync.
 - Open app settings for Camera, Contacts, Messages and Recorder permissions.
-- Choose compact or comfortable lists in Files and Ermis.
+- Choose compact or comfortable lists in Files, Ermis, Store and Downloads.
 - Notes explains how sync resolves edits.

@@ -33,7 +33,13 @@ Enabled command strips persist pinned action IDs per screen; the Help dialog can
 
 <!-- coderabbit-ai-generated-section:v1:1b79cee4b7ce8dd7a37b2ff7a62647679efafc26fbff1330b3ee9f35e1980a80 -->
 
-Files and Ermis persist list spacing separately; the selected density regression covers preference isolation and a compact Files row at enlarged text size. Actual Android execution is still required. Notes sync settings explain the existing latest-change rule; no synchronization conflict behavior is changed.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:908cd8517f6a0c34aa527cf1ff88f31e7c481b55469f6a1da0dc4c365207ac99 -->
+
+Files, Ermis, Store and Downloads persist list spacing separately. Selected density regressions cover preference isolation, a compact Files row at enlarged text size and the Store toggle. Actual Android execution is still required.
+
+<!-- /coderabbit-ai-generated:v1 --> Notes sync settings explain the existing latest-change rule; no synchronization conflict behavior is changed.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

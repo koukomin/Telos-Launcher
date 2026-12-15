@@ -42,7 +42,13 @@ install them; manual **Update all** runs Telos after the other tracked apps.
 
 <!-- coderabbit-ai-generated-section:v1:3bfc24600bd5589ff1de8753ed6735dc2ade090548e5358dc6ca3112820b0129 -->
 
-Search, filters, and batch actions share the Store command strip. On a narrow window, scroll the strip sideways to reach more actions. Press and hold an icon to see its label. In Help, tap the star beside an action to pin it near the start of the strip; tap it again to unpin it.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a7ea39a9ef406d093d2ebad8d24a4d6d57b317d8db476068fe4eb5bbb468023 -->
+
+Search, filters, and batch actions share the Store command strip. On a narrow window, scroll the strip sideways to reach more actions. Press and hold an icon to see its label. In Help, tap the star beside an action to pin it near the start of the strip; tap it again to unpin it. The Compact list action changes card spacing; toggle it again to return to Comfort.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
