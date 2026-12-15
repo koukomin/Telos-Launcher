@@ -31,12 +31,16 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.mm20.launcher2.ui.layout.UiSpacing
 
 import kotlin.math.floor
 
@@ -156,26 +160,29 @@ fun TelosTechPill(
     compact: Boolean = false,
     solidSelected: Boolean = false,
 ) {
-    val container = MaterialTheme.colorScheme.surfaceContainerLow
+    val colors = MaterialTheme.colorScheme
+    val container = TelosSurfaceTokens.techPill()
     val bg = when {
         isSelected && solidSelected -> accentColor
         isSelected -> accentColor.copy(alpha = 0.22f).compositeOver(container)
         else -> container
     }
-    val borderCol = if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+    val borderCol = if (isSelected) readableTechTextColor(bg, accentColor, colors.primary)
+        else colors.outlineVariant.copy(alpha = 0.35f)
     val preferredText = when {
-        isSelected && solidSelected -> MaterialTheme.colorScheme.onPrimary
+        isSelected && solidSelected -> colors.onPrimary
         isSelected -> accentColor
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> colors.onSurfaceVariant
     }
-    val textCol = readableTechTextColor(bg, preferredText)
+    val textCol = readableTechTextColor(bg, preferredText, colors.onSurface)
 
     Surface(
         modifier = modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = UiSpacing.TouchTarget)
             .clip(CircleShape)
-            .border(1.2.dp, borderCol, CircleShape)
-            .clickable { onClick() },
+            .border(if (isSelected) 2.dp else 1.2.dp, borderCol, CircleShape)
+            .semantics { selected = isSelected }
+            .clickable(role = Role.Button, onClick = onClick),
         color = bg
     ) {
         Row(
@@ -195,7 +202,9 @@ fun TelosTechPill(
                 text = text,
                 modifier = if (compact) Modifier.weight(1f) else Modifier,
                 textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Center else null,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                ),
                 color = textCol,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

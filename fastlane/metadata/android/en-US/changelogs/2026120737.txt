@@ -1,0 +1,3 @@
+- Clearer headers, status labels, and selected controls across the Telos apps.
+- Notes and Ermis show content beside the list when there is enough room.
+- Store and Downloads keep their command controls reachable on small screens.
