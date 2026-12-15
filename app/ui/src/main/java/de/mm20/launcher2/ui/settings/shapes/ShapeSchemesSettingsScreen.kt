@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
@@ -211,23 +209,13 @@ private fun ShapesPreview(theme: Shapes) {
             .border(
                 2.dp,
                 MaterialTheme.colorScheme.primary,
-                if ((theme.medium?.corners ?: theme.baseShape.corners
-                    ?: CornerStyle.Rounded) == CornerStyle.Cut
-                ) {
-                    CutCornerShape(
-                        topStart = topStart.dp,
-                        topEnd = topEnd.dp,
-                        bottomEnd = bottomEnd.dp,
-                        bottomStart = bottomStart.dp
-                    )
-                } else {
-                    RoundedCornerShape(
-                        topStart = topStart.dp,
-                        topEnd = topEnd.dp,
-                        bottomEnd = bottomEnd.dp,
-                        bottomStart = bottomStart.dp
-                    )
-                }
+                previewCornerShape(
+                    cornerStyle = shape?.corners ?: baseShape.corners ?: CornerStyle.Rounded,
+                    topStart = topStart.dp,
+                    topEnd = topEnd.dp,
+                    bottomEnd = bottomEnd.dp,
+                    bottomStart = bottomStart.dp,
+                )
             )
     )
 
