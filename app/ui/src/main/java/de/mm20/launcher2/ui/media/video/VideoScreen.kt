@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
@@ -65,6 +66,8 @@ import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.component.dragSelectGrid
 import de.mm20.launcher2.ui.component.FileSelectionBar
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -140,10 +143,8 @@ fun VideoScreen(
     var hasPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
     }
-    var permissionDenied by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
-        permissionDenied = !granted
         if (granted) viewModel.load(context)
     }
     LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
@@ -401,7 +402,7 @@ fun VideoScreen(
     Column(Modifier.fillMaxSize()) content@{
         if (!hasPermission) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(32.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -409,17 +410,7 @@ fun VideoScreen(
                 Button(onClick = { permissionLauncher.launch(permission) }, modifier = Modifier.padding(top = 16.dp)) {
                     Text(stringResource(I18nR.string.hc_allow))
                 }
-                if (permissionDenied) {
-                    // after two refusals the system no longer shows its dialog: the switch is in the app settings
-                    TextButton(onClick = {
-                        context.startActivity(
-                            Intent(
-                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.fromParts("package", context.packageName, null),
-                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }) { Text(stringResource(I18nR.string.au_video_open_settings)) }
-                }
+                AppPermissionSettingsButton { context.openPermissionSettings() }
             }
             return@content
         }

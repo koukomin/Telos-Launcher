@@ -1,3 +1,4 @@
 - Notes explains how sync resolves edits.
 - Choose compact or comfortable lists in Store and Downloads.
 - Media: Search local and online sources, resume Video or Stremio, and retry failed playback or searches.
+- Music, Video and Photos offer permission settings after denial.

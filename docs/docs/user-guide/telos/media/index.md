@@ -31,7 +31,13 @@ Use the compact bottom bar or the navigation rail on wide screens. The source pi
 
 Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source. Online failures offer **Retry**; entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
 
-The Video home includes a shared Continue Watching shelf for local videos and the active Stremio profile. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. Local video permission is still required to open the Video library.
+The Video home includes a shared Continue Watching shelf for local videos and the active Stremio profile. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9afc9a9c45a8d360d8222901107b755b801022bd7a271f557150baaecae4e7c6 -->
+
+Local video permission is still required to open the Video library. The Music and Video permission screens offer Android app settings if access was denied.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply.
 

@@ -32,6 +32,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.verticalScroll
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -408,7 +410,7 @@ fun MusicScreen(
         Column(Modifier.fillMaxSize()) {
             if (!hasPermission) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -417,6 +419,7 @@ fun MusicScreen(
                         onClick = { permissionLauncher.launch(permission) },
                         modifier = Modifier.padding(top = 16.dp),
                     ) { Text(stringResource(I18nR.string.hc_allow)) }
+                    AppPermissionSettingsButton { context.openPermissionSettings() }
                 }
             } else {
                 val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
