@@ -1,0 +1,2 @@
+- Notes explains how sync resolves edits.
+- Choose compact or comfortable lists in Store and Downloads.
