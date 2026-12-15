@@ -1,0 +1,5 @@
+- Media: clearer scan and search errors, improved Continue Watching and subtitle shortcuts.
+- Viewer: resume PDF/comic pages, timed photo playback and PNG editing.
+- Optional profile-specific Stremio library and watch-history backup.
+- Store and Downloads list spacing; Notes action shortcuts.
+- Music, Video and Photos offer permission settings after denial.

@@ -156,7 +156,8 @@ fun StremioScreen(
     }
     if (showBackup) androidx.compose.material3.AlertDialog(
         onDismissRequest = { showBackup = false; backupScope = null },
-        title = { Text(stringResource(I18nR.string.au22_stremio_label) + " · " + stringResource(I18nR.string.preference_screen_backup)) },
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.au22_stremio_label) + " · " + stringResource(I18nR.string.preference_screen_backup)) } },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(backupProfile)
             Text(stringResource(I18nR.string.au22_stremio_library) + " · " + stringResource(I18nR.string.au22_stremio_history))
