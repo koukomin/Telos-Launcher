@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.search.webappshortcut
 
+import de.mm20.launcher2.ui.launcher.search.common.searchDetailBackActions
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -124,13 +125,7 @@ fun WebAppShortcutItem(
         }
 
         Toolbar(
-            leftActions = if (onBack != null) listOf(
-                DefaultToolbarAction(
-                    stringResource(id = I18nR.string.menu_back),
-                    icon = BaseR.drawable.arrow_back_24px,
-                    action = onBack
-                )
-            ) else emptyList(),
+            leftActions = searchDetailBackActions(onBack),
             rightActions = toolbarActions
         )
 
