@@ -1,5 +1,5 @@
 package de.mm20.launcher2.ui.settings.transparencies
-import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeActionsMenu
+import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -130,22 +130,14 @@ fun TransparencySchemesSettingsScreen() {
                             icon = if (theme.id == selectedTheme) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px,
                             title = theme.name,
                             controls = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
+                                AppearanceThemeControls(
+                                    expanded = showMenu,
+                                    onExpandedChange = { showMenu = it },
+                                    onEdit = { backStack.add(TransparencySchemeSettingsRoute(theme.id)) },
+                                    onDuplicate = { viewModel.duplicate(theme) },
+                                    onDelete = { deleteTransparencies = theme },
                                 ) {
                                     TransparenciesPreview(wallpaperColors, theme)
-                                    IconButton(
-                                        modifier = Modifier.padding(start = 12.dp),
-                                        onClick = { showMenu = true }) {
-                                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                    }
-                                    AppearanceThemeActionsMenu(
-                                        expanded = showMenu,
-                                        onDismiss = { showMenu = false },
-                                        onEdit = { backStack.add(TransparencySchemeSettingsRoute(theme.id)) },
-                                        onDuplicate = { viewModel.duplicate(theme) },
-                                        onDelete = { deleteTransparencies = theme },
-                                    )
                                 }
                             },
                             onClick = {

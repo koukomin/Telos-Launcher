@@ -1,19 +1,53 @@
 package de.mm20.launcher2.ui.settings.appearance
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 
 @Composable
-internal fun AppearanceThemeActionsMenu(
+internal fun AppearanceThemeControls(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+    onDuplicate: () -> Unit,
+    onDelete: () -> Unit,
+    preview: @Composable () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        preview()
+        IconButton(
+            modifier = Modifier.padding(start = 12.dp),
+            onClick = { onExpandedChange(true) }) {
+            Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
+        }
+        AppearanceThemeActionsMenu(
+            expanded = expanded,
+            onDismiss = { onExpandedChange(false) },
+            onEdit = onEdit,
+            onDuplicate = onDuplicate,
+            onDelete = onDelete,
+        )
+    }
+}
+
+@Composable
+private fun AppearanceThemeActionsMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,

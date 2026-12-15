@@ -1,5 +1,5 @@
 package de.mm20.launcher2.ui.settings.typography
-import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeActionsMenu
+import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -153,22 +153,14 @@ fun TypographiesSettingsScreen() {
                                 )
                             },
                             controls = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
+                                AppearanceThemeControls(
+                                    expanded = showMenu,
+                                    onExpandedChange = { showMenu = it },
+                                    onEdit = { backStack.add(TypographySettingsRoute(theme.id)) },
+                                    onDuplicate = { viewModel.duplicate(theme) },
+                                    onDelete = { deleteTypography = theme },
                                 ) {
                                     TypographyPreview(typo)
-                                    IconButton(
-                                        modifier = Modifier.padding(start = 12.dp),
-                                        onClick = { showMenu = true }) {
-                                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                    }
-                                    AppearanceThemeActionsMenu(
-                                        expanded = showMenu,
-                                        onDismiss = { showMenu = false },
-                                        onEdit = { backStack.add(TypographySettingsRoute(theme.id)) },
-                                        onDuplicate = { viewModel.duplicate(theme) },
-                                        onDelete = { deleteTypography = theme },
-                                    )
                                 }
                             },
                             onClick = {
