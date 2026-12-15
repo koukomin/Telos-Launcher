@@ -800,8 +800,8 @@ data class DynamicIslandGroup(
     val dynamicIslandShowFlashlight: Boolean = true,
     val dynamicIslandShowAlarm: Boolean = true,
     val dynamicIslandShowSound: Boolean = true,
-    val dynamicIslandShowNotifications: Boolean = true,
-    val dynamicIslandShowCalendar: Boolean = true,
+    val dynamicIslandShowNotifications: Boolean = false,
+    val dynamicIslandShowCalendar: Boolean = false,
     val dynamicIslandShowNetwork: Boolean = true,
 )
 

@@ -12,11 +12,13 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
-import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import de.mm20.launcher2.calendar.CalendarRepository
 import de.mm20.launcher2.music.MusicService
 import de.mm20.launcher2.music.PlaybackState
 import de.mm20.launcher2.notifications.NotificationRepository
+import de.mm20.launcher2.permissions.PermissionGroup
+import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.preferences.ui.DynamicIslandSettings
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
@@ -32,7 +34,7 @@ import kotlinx.coroutines.flow.map
 
 sealed class IslandContent {
     data object Call : IslandContent()
-    data class Timer(val remainingMs: Long) : IslandContent()
+    data class Timer(val remainingMs: Long, val fromLocal: Boolean) : IslandContent()
     data class Media(val title: String?, val artist: String?, val playing: Boolean) : IslandContent()
     data class Charging(val level: Int) : IslandContent()
     data object Flashlight : IslandContent()
@@ -56,6 +58,7 @@ class DynamicIslandContentProvider(
     private val musicService: MusicService,
     private val notificationRepository: NotificationRepository,
     private val calendarRepository: CalendarRepository,
+    private val permissionsManager: PermissionsManager,
 ) {
     private val callFlow: Flow<Boolean> = settings.showCalls.flatMapLatest { show ->
         if (show) callStateProvider.isInCall else flowOf(false)
@@ -66,8 +69,12 @@ class DynamicIslandContentProvider(
         else combine(timerManager.state, notificationRepository.notifications) { local, notices ->
             val fromLocal = local?.remainingMs
             val fromNotice = notices.mapNotNull { it.countdownRemainingMs() }.minOrNull()
-            val remaining = listOfNotNull(fromLocal, fromNotice).minOrNull()
-            remaining?.let { IslandContent.Timer(it) }
+            when {
+                fromLocal != null && (fromNotice == null || fromLocal <= fromNotice) ->
+                    IslandContent.Timer(fromLocal, fromLocal = true)
+                fromNotice != null -> IslandContent.Timer(fromNotice, fromLocal = false)
+                else -> null
+            }
         }
     }
 
@@ -101,20 +108,26 @@ class DynamicIslandContentProvider(
 
     private val noticeFlow: Flow<IslandContent.Notice?> = settings.showNotifications.flatMapLatest { show ->
         if (!show) flowOf(null)
-        else notificationRepository.notifications.map { list ->
-            val live = list.filter { it.canShowBadge && it.category != Notification.CATEGORY_TRANSPORT }
-            val newest = live.maxByOrNull { it.postTime } ?: return@map null
-            IslandContent.Notice(newest.title ?: newest.packageName, live.size)
+        else permissionsManager.hasPermission(PermissionGroup.Notifications).flatMapLatest { granted ->
+            if (!granted) flowOf(null)
+            else notificationRepository.notifications.map { list ->
+                val live = list.filter { it.canShowBadge && it.category != Notification.CATEGORY_TRANSPORT }
+                val newest = live.maxByOrNull { it.postTime } ?: return@map null
+                IslandContent.Notice(newest.title ?: newest.packageName, live.size)
+            }
         }
     }
 
     private val calendarFlow: Flow<IslandContent.Calendar?> = settings.showCalendar.flatMapLatest { show ->
         if (!show) flowOf(null)
-        else calendarRepository.findMany().map { events ->
-            val now = System.currentTimeMillis()
-            val event = events.filter { !it.allDay && (it.startTime ?: 0L) in now..(now + 6 * 60 * 60 * 1000L) }
-                .minByOrNull { it.startTime ?: Long.MAX_VALUE } ?: return@map null
-            IslandContent.Calendar(event.label, event.startTime ?: now)
+        else permissionsManager.hasPermission(PermissionGroup.Calendar).flatMapLatest { granted ->
+            if (!granted) flowOf(null)
+            else calendarRepository.findMany().map { events ->
+                val now = System.currentTimeMillis()
+                val event = events.filter { !it.allDay && (it.startTime ?: 0L) in now..(now + 6 * 60 * 60 * 1000L) }
+                    .minByOrNull { it.startTime ?: Long.MAX_VALUE } ?: return@map null
+                IslandContent.Calendar(event.label, event.startTime ?: now)
+            }
         }
     }
 
@@ -185,7 +198,7 @@ private fun batteryCharging(context: Context): Flow<IslandContent.Charging?> = c
             trySendBlocking(currentInfo(intent))
         }
     }
-    context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    ContextCompat.registerReceiver(context, receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
     awaitClose { context.unregisterReceiver(receiver) }
 }
 
@@ -231,7 +244,7 @@ private fun ringer(context: Context): Flow<IslandContent.Sound?> = callbackFlow 
             trySendBlocking(current())
         }
     }
-    context.registerReceiver(receiver, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION))
+    ContextCompat.registerReceiver(context, receiver, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
     awaitClose { context.unregisterReceiver(receiver) }
 }
 
