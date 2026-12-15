@@ -49,4 +49,12 @@
     <string name="telos_shizuku_diag_grant">状态：服务器运行中 — 请授予 WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">状态：请从 Telos System → Shizuku 启动服务器</string>
     <string name="telos_shizuku_autostart_ok">Shizuku 自动启动已开启。</string>
+    <string name="telos_shizuku_devopts_dialog_title">开启开发者选项</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. 打开“关于手机”。\n2. 连续点击“版本号” 7 次，直到看到“您现在处于开发者模式！”。\n3. 返回 Telos 并点击“启动”。</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. 打开“关于手机” → “软件信息”。\n2. 连续点击“编译编号” 7 次，直到看到“开发者模式已启用”。\n3. 返回 Telos 并点击“启动”。</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. 打开“关于手机”。\n2. 连续点击“OS 版本”（或“MIUI 版本”）7 次，直到看到“您现在处于开发者模式！”。\n3. 返回 Telos 并点击“启动”。</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. 打开“关于本机” → “版本信息”。\n2. 连续点击“版本号” 7 次，直到看到“您现在处于开发者模式！”。\n3. 返回 Telos 并点击“启动”。</string>
+    <string name="telos_shizuku_devopts_open_about">打开“关于手机”</string>
+    <string name="telos_shizuku_setup_title">设置</string>
+    <string name="telos_shizuku_enable_a11y_optional">自动读取配对码（可选）</string>
 </resources>

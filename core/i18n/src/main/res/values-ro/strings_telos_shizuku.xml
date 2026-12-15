@@ -49,4 +49,12 @@ Computer: depanare USB și comanda adb de mai jos.</string>
     <string name="telos_shizuku_diag_grant">Stare: serverul rulează — acordă WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Stare: pornește serverul din Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Pornirea automată Shizuku este activă.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Activați opțiunile pentru dezvoltatori</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Deschideți Despre telefon.\n2. Atingeți Număr versiune de 7 ori până vedeți „Acum sunteți dezvoltator!”.\n3. Reveniți în Telos și atingeți Pornire.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Deschideți Despre telefon → Informații software.\n2. Atingeți Număr versiune de 7 ori până vedeți „Modul dezvoltator a fost activat”.\n3. Reveniți în Telos și atingeți Pornire.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Deschideți Despre telefon.\n2. Atingeți Versiune SO (sau Versiune MIUI) de 7 ori până vedeți „Acum sunteți dezvoltator!”.\n3. Reveniți în Telos și atingeți Pornire.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Deschideți Despre dispozitiv → Versiune.\n2. Atingeți Număr versiune de 7 ori până vedeți „Acum sunteți în modul dezvoltator!”.\n3. Reveniți în Telos și atingeți Pornire.</string>
+    <string name="telos_shizuku_devopts_open_about">Deschideți Despre telefon</string>
+    <string name="telos_shizuku_setup_title">Configurare</string>
+    <string name="telos_shizuku_enable_a11y_optional">Citire automată cod de asociere (opțional)</string>
 </resources>

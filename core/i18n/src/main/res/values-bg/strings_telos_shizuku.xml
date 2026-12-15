@@ -49,4 +49,12 @@
     <string name="telos_shizuku_diag_grant">Състояние: сървърът работи — предоставете WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Състояние: стартирайте сървъра от Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Автостартът на Shizuku е включен.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Активиране на опциите за програмисти</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Отворете „Всичко за телефона“.\n2. Докоснете „Номер на компилацията“ 7 пъти, докато видите „Вече сте програмист!“.\n3. Върнете се в Telos и докоснете „Старт“.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Отворете „Всичко за телефона“ → „Информация за софтуера“.\n2. Докоснете „Номер на компилацията“ 7 пъти, докато видите „Режимът за програмисти е включен“.\n3. Върнете се в Telos и докоснете „Старт“.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Отворете „Всичко за телефона“.\n2. Докоснете „Версия на ОС“ (или „Версия на MIUI“) 7 пъти, докато видите „Вече сте програмист!“.\n3. Върнете се в Telos и докоснете „Старт“.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Отворете „Всичко за устройството“ → „Версия“.\n2. Докоснете „Номер на компилацията“ 7 пъти, докато видите „Вече сте в режим за програмисти!“.\n3. Върнете се в Telos и докоснете „Старт“.</string>
+    <string name="telos_shizuku_devopts_open_about">Отвори „Всичко за телефона“</string>
+    <string name="telos_shizuku_setup_title">Настройка</string>
+    <string name="telos_shizuku_enable_a11y_optional">Автоматично четене на кода за сдвояване (по избор)</string>
 </resources>

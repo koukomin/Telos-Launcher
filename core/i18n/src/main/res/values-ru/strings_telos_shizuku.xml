@@ -49,4 +49,12 @@
     <string name="telos_shizuku_diag_grant">Статус: сервер работает — выдайте WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Статус: запустите сервер в Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Автозапуск Shizuku включён.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Включите параметры разработчика</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Откройте «О телефоне».\n2. Нажмите «Номер сборки» 7 раз, пока не появится «Вы стали разработчиком!».\n3. Вернитесь в Telos и нажмите «Запуск».</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Откройте «Сведения о телефоне» → «Сведения о ПО».\n2. Нажмите «Номер сборки» 7 раз, пока не появится «Режим разработчика включён».\n3. Вернитесь в Telos и нажмите «Запуск».</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Откройте «О телефоне».\n2. Нажмите «Версия ОС» (или «Версия MIUI») 7 раз, пока не появится «Вы стали разработчиком!».\n3. Вернитесь в Telos и нажмите «Запуск».</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Откройте «Об устройстве» → «Версия».\n2. Нажмите «Номер сборки» 7 раз, пока не появится «Вы теперь в режиме разработчика!».\n3. Вернитесь в Telos и нажмите «Запуск».</string>
+    <string name="telos_shizuku_devopts_open_about">Открыть «О телефоне»</string>
+    <string name="telos_shizuku_setup_title">Настройка</string>
+    <string name="telos_shizuku_enable_a11y_optional">Авточтение кода подключения (необязательно)</string>
 </resources>

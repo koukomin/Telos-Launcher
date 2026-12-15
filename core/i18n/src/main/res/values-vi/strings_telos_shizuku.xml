@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Bật tùy chọn cho nhà phát triển</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Mở Giới thiệu về điện thoại.\n2. Chạm vào Số bản dựng 7 lần cho đến khi thấy “Bạn đã là nhà phát triển!”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Mở Thông tin điện thoại → Thông tin phần mềm.\n2. Chạm vào Số hiệu bản tạo 7 lần cho đến khi thấy “Chế độ nhà phát triển đã được bật”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Mở Giới thiệu về điện thoại.\n2. Chạm vào Phiên bản HĐH (hoặc Phiên bản MIUI) 7 lần cho đến khi thấy “Bạn đã là nhà phát triển!”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Mở Giới thiệu về thiết bị → Phiên bản.\n2. Chạm vào Số bản dựng 7 lần cho đến khi thấy “Bạn hiện đang ở chế độ nhà phát triển!”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_open_about">Mở Giới thiệu về điện thoại</string>
+    <string name="telos_shizuku_setup_title">Thiết lập</string>
+    <string name="telos_shizuku_enable_a11y_optional">Tự động đọc mã ghép nối (tùy chọn)</string>
 </resources>

@@ -49,4 +49,12 @@ Computer: USB-foutopsporing en het adb-commando hieronder.</string>
     <string name="telos_shizuku_diag_grant">Status: server actief — verleen WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start de server via Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku-autostart staat aan.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Opties voor ontwikkelaars inschakelen</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Open Over de telefoon.\n2. Tik 7 keer op Build-nummer tot je ‘Je bent nu een ontwikkelaar!’ ziet.\n3. Keer terug naar Telos en tik op Starten.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Open Over de telefoon → Softwaregegevens.\n2. Tik 7 keer op Buildnummer tot je ‘Ontwikkelaarsmodus is ingeschakeld’ ziet.\n3. Keer terug naar Telos en tik op Starten.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Open Over de telefoon.\n2. Tik 7 keer op OS-versie (of MIUI-versie) tot je ‘Je bent nu een ontwikkelaar!’ ziet.\n3. Keer terug naar Telos en tik op Starten.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Open Over het apparaat → Versie.\n2. Tik 7 keer op Build-nummer tot je ‘Je bevindt je nu in de ontwikkelaarsmodus!’ ziet.\n3. Keer terug naar Telos en tik op Starten.</string>
+    <string name="telos_shizuku_devopts_open_about">Over de telefoon openen</string>
+    <string name="telos_shizuku_setup_title">Configuratie</string>
+    <string name="telos_shizuku_enable_a11y_optional">Koppelcode automatisch lezen (optioneel)</string>
 </resources>

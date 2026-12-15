@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Activa les opcions per a desenvolupadors</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Obre Quant al telèfon.\n2. Toca Número de compilació 7 vegades fins que vegis «Ara ets desenvolupador!».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Obre Quant al telèfon → Informació del programari.\n2. Toca Número de compilació 7 vegades fins que vegis «S’ha activat el mode de desenvolupador».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Obre Quant al telèfon.\n2. Toca Versió del SO (o Versió de MIUI) 7 vegades fins que vegis «Ara ets desenvolupador!».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Obre Quant al dispositiu → Versió.\n2. Toca Número de compilació 7 vegades fins que vegis «Ara ets en mode de desenvolupador!».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_open_about">Obre Quant al telèfon</string>
+    <string name="telos_shizuku_setup_title">Configuració</string>
+    <string name="telos_shizuku_enable_a11y_optional">Llegeix el codi d’aparellament automàticament (opcional)</string>
 </resources>

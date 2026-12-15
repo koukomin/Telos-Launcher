@@ -49,4 +49,12 @@ Ordinateur : débogage USB, puis la commande adb ci-dessous.</string>
     <string name="telos_shizuku_diag_grant">État : serveur actif — accorder WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">État : démarrez le serveur dans Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Le démarrage automatique de Shizuku est activé.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Activer les options pour les développeurs</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Ouvrez À propos du téléphone.\n2. Appuyez 7 fois sur Numéro de build jusqu’à voir « Vous êtes désormais développeur ! ».\n3. Revenez dans Telos et appuyez sur Démarrer.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Ouvrez À propos du téléphone → Informations sur le logiciel.\n2. Appuyez 7 fois sur Numéro de version jusqu’à voir « Le mode développeur a été activé ».\n3. Revenez dans Telos et appuyez sur Démarrer.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Ouvrez À propos du téléphone.\n2. Appuyez 7 fois sur Version du système (ou Version MIUI) jusqu’à voir « Vous êtes désormais développeur ! ».\n3. Revenez dans Telos et appuyez sur Démarrer.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Ouvrez À propos de l’appareil → Version.\n2. Appuyez 7 fois sur Numéro de build jusqu’à voir « Vous êtes maintenant en mode développeur ! ».\n3. Revenez dans Telos et appuyez sur Démarrer.</string>
+    <string name="telos_shizuku_devopts_open_about">Ouvrir À propos du téléphone</string>
+    <string name="telos_shizuku_setup_title">Configuration</string>
+    <string name="telos_shizuku_enable_a11y_optional">Lire automatiquement le code d’association (facultatif)</string>
 </resources>

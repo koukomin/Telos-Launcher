@@ -6,6 +6,21 @@ package de.mm20.launcher2.search
  */
 object TelosAppKeywords {
 
+    val shizukuKeywords: List<String> = listOf(
+        "shizuku", "shizuko", "shizukou", "shizukku", "shizukuu", "sizuku", "sizuuku", "shizuk",
+        "σιζούκου", "σιζουκου", "σιζούκο", "σιζουκο", "σιζούκκου", "σίζουκου",
+    )
+
+    private val foldedShizukuKeywords: List<String> = shizukuKeywords.map { GreekFold.fold(it) }.distinct()
+
+    fun matchesShizukuQuery(query: String): Boolean {
+        val folded = GreekFold.fold(query).trim()
+        if (folded.length < 4) return false
+        return foldedShizukuKeywords.any { kw ->
+            kw.startsWith(folded) || folded.startsWith(kw) || folded.contains(kw)
+        }
+    }
+
     private val byDomain: Map<String, List<String>> = mapOf(
         "telos_games_app" to listOf("games", "gaming", "emulators", "παιχνίδια", "εξομοιωτές"),
         "telos_youtube_app" to listOf("youtube", "yt", "video", "γιουτουμπ", "γιουτούμπ", "βίντεο"),
@@ -44,9 +59,7 @@ object TelosAppKeywords {
         "telos_network_app" to listOf("nextdns", "vpn", "dns", "firewall", "wifi", "internet", "δίκτυο", "τείχος προστασίας"),
         "telos_system_app" to listOf(
             "system", "cpu", "ram", "wifi", "ip", "processes", "σύστημα", "επεξεργαστής",
-            "shizuku", "shizuko", "shizukou", "shizukku", "shizukuu", "sizuku", "sizuuku", "shizuk",
-            "σιζούκου", "σιζουκου", "σιζούκο", "σιζουκο", "σιζούκκου", "σίζουκου",
-        ),
+        ) + shizukuKeywords,
         "telos_apps_app" to listOf(
             "applications", "apps", "freeze", "appops", "firewall", "dex", "art", "packages",
             "εφαρμογές", "εφαρμογες", "πάγωμα", "παγωμα", "τείχος", "τειχος",

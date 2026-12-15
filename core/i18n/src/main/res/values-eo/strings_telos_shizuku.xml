@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Ebligi programistajn opciojn</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Malfermu Pri la telefono.\n2. Frapetu Konstru-numeron 7 fojojn ĝis vi vidos «Vi nun estas programisto!».\n3. Revenu al Telos kaj frapetu Komenci.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Malfermu Pri la telefono → Programara informo.\n2. Frapetu Konstru-numeron 7 fojojn ĝis vi vidos «Programista reĝimo estas ŝaltita».\n3. Revenu al Telos kaj frapetu Komenci.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Malfermu Pri la telefono.\n2. Frapetu OS-version (aŭ MIUI-version) 7 fojojn ĝis vi vidos «Vi nun estas programisto!».\n3. Revenu al Telos kaj frapetu Komenci.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Malfermu Pri la aparato → Versio.\n2. Frapetu Konstru-numeron 7 fojojn ĝis vi vidos «Vi nun estas en programista reĝimo!».\n3. Revenu al Telos kaj frapetu Komenci.</string>
+    <string name="telos_shizuku_devopts_open_about">Malfermi Pri la telefono</string>
+    <string name="telos_shizuku_setup_title">Agordo</string>
+    <string name="telos_shizuku_enable_a11y_optional">Aŭtomate legi parigan kodon (nedeviga)</string>
 </resources>

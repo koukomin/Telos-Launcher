@@ -59,4 +59,12 @@ class VirtualAppTaskTest {
         for (route in listOf(null, "", "settings/wallpaper", contract.ROUTE_INTRUDER_PHOTOS))
             assertNull(contract.virtualAppTaskId(route))
     }
+
+    @Test fun shizukuRouteReusesSystemTask() {
+        assertEquals("system", contract.virtualAppTaskId(contract.ROUTE_SYSTEM_SHIZUKU))
+        assertEquals(
+            contract.virtualAppActivityClassName(contract.ROUTE_SYSTEM),
+            contract.virtualAppActivityClassName(contract.ROUTE_SYSTEM_SHIZUKU),
+        )
+    }
 }

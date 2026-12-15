@@ -46,4 +46,12 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Уключыць параметры распрацоўшчыка</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Адкрыйце «Аб тэлефоне».\n2. Націсніце «Нумар зборкі» 7 разоў, пакуль не з’явіцца паведамленне «Вы сталі распрацоўшчыкам!».\n3. Вярніцеся ў Telos і націсніце «Запуск».</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Адкрыйце «Аб тэлефоне» → «Звесткі пра ПЗ».\n2. Націсніце «Нумар зборкі» 7 разоў, пакуль не з’явіцца «Рэжым распрацоўшчыка ўключаны».\n3. Вярніцеся ў Telos і націсніце «Запуск».</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Адкрыйце «Аб тэлефоне».\n2. Націсніце «Версія АС» (або «Версія MIUI») 7 разоў, пакуль не з’явіцца «Вы сталі распрацоўшчыкам!».\n3. Вярніцеся ў Telos і націсніце «Запуск».</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Адкрыйце «Аб прыладзе» → «Версія».\n2. Націсніце «Нумар зборкі» 7 разоў, пакуль не з’явіцца «Вы ў рэжыме распрацоўшчыка!».\n3. Вярніцеся ў Telos і націсніце «Запуск».</string>
+    <string name="telos_shizuku_devopts_open_about">Адкрыць «Аб тэлефоне»</string>
+    <string name="telos_shizuku_setup_title">Налада</string>
+    <string name="telos_shizuku_enable_a11y_optional">Аўтачытанне кода спалучэння (неабавязкова)</string>
 </resources>
