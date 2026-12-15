@@ -16,7 +16,25 @@ Web apps allow running progressive web applications directly inside Telos with c
 
 ## Dynamic Island
 
-Dynamic Island provides status cards, media controls, and active timer telemetry overlays on the home screen.
+Dynamic Island is an opt-in pill drawn over other apps (`SYSTEM_ALERT_WINDOW`). It is off until you enable it in **Settings → Dynamic Island** (also from **Telos System** → Your Android hub). A tap expands the pill. Media shows play/pause and skip. Flashlight can be turned off from the expanded pill.
+
+It shows one live item at a time, highest score first:
+
+| Source | Score | Needs |
+| --- | --- | --- |
+| Active call | 100 | Phone state |
+| Timer | 80 | Notification access for clock-app timers |
+| Notification | 70 | Notification access |
+| Flashlight | 65 | Torch on |
+| Playing media | 50 | Media session (Telos Music, Radio, TV and others) |
+| Next alarm (within 1 hour) | 45 | System next-alarm clock |
+| Calendar (next 6 hours) | 40 | Calendar permission |
+| Paused media | 35 | Media session with a title |
+| Charging | 20 | Charging |
+| Silent / vibrate | 15 | Ringer mode |
+| VPN | 10 | Active VPN, including Telos Network |
+
+Each source has its own switch. Overlay, phone, notification access and calendar are requested only for those sources. Screen Recorder does not yet appear on the island.
 
 ## Desktop mode
 

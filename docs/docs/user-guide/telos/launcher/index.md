@@ -81,7 +81,7 @@ in detail. In short:
 | Favorites widget | No longer in the widget picker |
 | Fallback icon packs | Supported by the icon service, but no setting in the UI |
 | Floating launcher settings | Linked from the main settings list ("Floating launcher") |
-| Dynamic Island timer | Slot exists, nothing starts it |
+| Dynamic Island timer | Clock-app notification timers and in-process countdown |
 | Overlays, desktop mode, App Lock, context profiles | Marked experimental, source comments say they need real-hardware verification |
 
 ::: tip Reading the badges

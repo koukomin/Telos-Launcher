@@ -138,7 +138,7 @@ crash guard because Android needs a working phone app.
 | **Recent calls** widget | Widget picker | Shows the names (or numbers) of your last 4 calls as text. Tapping it opens the Recents tab. It needs the call log permission and says "Grant call log permission" without it |
 | **Dialpad** widget (direct call) | Widget picker | A button that opens the keypad |
 | **Cellular** Quick Settings tile | Android's Quick Settings editor | Cycles the preferred network mode, see [Calls](./calls#cellular-network-mode) |
-| Dynamic Island | Launcher settings | Shows the state of a running call |
+| Dynamic Island | Launcher settings or Telos System hub | Shows a running call when that source is on |
 
 ## Limitations
 

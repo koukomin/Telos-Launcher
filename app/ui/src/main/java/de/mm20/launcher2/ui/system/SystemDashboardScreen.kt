@@ -58,6 +58,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,9 +79,14 @@ import androidx.core.content.getSystemService
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.TelosCommandHud
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
+import de.mm20.launcher2.ui.component.TelosDeviceHero
+import de.mm20.launcher2.ui.component.TelosFeatureCard
+import de.mm20.launcher2.ui.component.TelosFeatureSection
+import de.mm20.launcher2.ui.component.TelosHubFeature
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
@@ -121,6 +127,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
             }
         )
     }
+    var hubQuery by rememberSaveable { mutableStateOf("") }
     val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(currentTab) { currentTab = it }
     val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     androidx.compose.runtime.LaunchedEffect(initialTab) {
@@ -239,26 +246,90 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item { de.mm20.launcher2.ui.component.PerAppFontScaleSetting(appKey = "system") }
-                item { BatteryCard() }
                 item {
-                    GlassCard {
-                        Text("${Build.MANUFACTURER} ${Build.MODEL}", style = MaterialTheme.typography.titleMedium)
-                        Text("Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT} · ${Build.HARDWARE} · ${Build.SUPPORTED_ABIS.firstOrNull().orEmpty()}")
-                        Text(stringResource(I18nR.string.telos_system_uptime, formatUptime(SystemClock.elapsedRealtime())))
+                    var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+                    LaunchedEffect(Unit) {
+                        storage = withContext(Dispatchers.IO) {
+                            runCatching {
+                                val stats = android.os.StatFs(android.os.Environment.getDataDirectory().path)
+                                val total = stats.blockCountLong * stats.blockSizeLong
+                                val free = stats.availableBlocksLong * stats.blockSizeLong
+                                total to (total - free).coerceAtLeast(0L)
+                            }.getOrNull()
+                        }
                     }
+                    val ramLine = if (ramTotal > 0) {
+                        "${Formatter.formatFileSize(context, ramUsed)} / ${Formatter.formatFileSize(context, ramTotal)}"
+                    } else null
+                    val storageLine = storage?.let { (total, used) ->
+                        "${Formatter.formatFileSize(context, used)} / ${Formatter.formatFileSize(context, total)}"
+                    }
+                    TelosDeviceHero(
+                        modelLine = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
+                        androidLine = "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT} · ${Build.HARDWARE}",
+                        uptime = stringResource(I18nR.string.telos_system_uptime, formatUptime(SystemClock.elapsedRealtime())),
+                        ramLine = ramLine,
+                        storageLine = storageLine,
+                        batteryLine = null,
+                    )
                 }
                 item {
-                    GlassCard {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(stringResource(I18nR.string.hc_system_widget_enable), modifier = Modifier.weight(1f))
-                            Switch(checked = systemWidgetOn, onCheckedChange = { uiSettings.setSystemWidgetEnabled(it) })
-                        }
-                        Text(stringResource(I18nR.string.hc_system_widget_enable_summary), style = MaterialTheme.typography.bodySmall)
-                    }
+                    TelosCommandHud(
+                        actions = emptyList(),
+                        searchQuery = hubQuery,
+                        onSearchQueryChange = { hubQuery = it },
+                        searchPlaceholder = stringResource(I18nR.string.search_bar_placeholder),
+                        status = stringResource(I18nR.string.system_hub_status),
+                    )
+                }
+                item {
+                    val display = listOf(
+                        TelosHubFeature("tweaks", stringResource(I18nR.string.preference_screen_tweaks), stringResource(I18nR.string.tweaks_banner), "aod refresh clock display", BaseR.drawable.settings_24px, TelosCyber.NeonOrange) { tabHistory.select(1) },
+                        TelosHubFeature("appearance", stringResource(I18nR.string.preference_screen_appearance), stringResource(I18nR.string.preference_screen_appearance_summary), "theme wallpaper blur", BaseR.drawable.palette_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute) },
+                    )
+                    TelosFeatureSection(stringResource(I18nR.string.tweaks_cat_display), display, hubQuery, TelosCyber.NeonOrange)
+                }
+                item {
+                    val sound = listOf(
+                        TelosHubFeature("sound", stringResource(I18nR.string.tweaks_cat_sound), stringResource(I18nR.string.tweaks_disable_safe_volume_sum), "volume vibrate call", BaseR.drawable.volume_up_24px, TelosCyber.NeonMagenta) { tabHistory.select(1) },
+                    )
+                    TelosFeatureSection(stringResource(I18nR.string.tweaks_cat_sound), sound, hubQuery, TelosCyber.NeonMagenta)
+                }
+                item {
+                    val power = listOf(
+                        TelosHubFeature("battery", stringResource(I18nR.string.battery_tab), stringResource(I18nR.string.hc_system_widget_enable_summary), "battery power sleep", BaseR.drawable.battery_6_bar_24px, TelosCyber.NeonOrange) { tabHistory.select(4) },
+                    )
+                    TelosFeatureSection(stringResource(I18nR.string.battery_tab), power, hubQuery, TelosCyber.NeonOrange)
+                }
+                item {
+                    val security = listOf(
+                        TelosHubFeature("shield", stringResource(I18nR.string.security_hub_tab_title), stringResource(I18nR.string.privacy_watchdog_title), "lock privacy shield", BaseR.drawable.lock_24px, TelosCyber.NeonMagenta) { tabHistory.select(2) },
+                        TelosHubFeature("watchdog", stringResource(I18nR.string.privacy_watchdog_title), stringResource(I18nR.string.privacy_watchdog_title), "privacy mic camera", BaseR.drawable.visibility_24px, TelosCyber.NeonGreen) { tabHistory.select(5) },
+                        TelosHubFeature("shizuku", stringResource(I18nR.string.telos_shizuku_title), stringResource(I18nR.string.telos_backup_shizuku_required), "adb root shell", BaseR.drawable.settings_24px, TelosCyber.NeonCyan) { tabHistory.select(3) },
+                    )
+                    TelosFeatureSection(stringResource(I18nR.string.security_hub_tab_title), security, hubQuery, TelosCyber.NeonMagenta)
+                }
+                item {
+                    val tools = listOf(
+                        TelosHubFeature("apps", stringResource(I18nR.string.preference_screen_freeze), stringResource(I18nR.string.telos_apps_help_desc), "freeze appops art", BaseR.drawable.apps_24px, TelosCyber.NeonGreen) { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
+                        TelosHubFeature("network", stringResource(I18nR.string.net_hub_title), stringResource(I18nR.string.telos_network_help_desc), "vpn dns firewall", BaseR.drawable.wifi_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.network.NetworkRoute) },
+                        TelosHubFeature("flashlight", stringResource(I18nR.string.telos_flashlight_app_label), stringResource(I18nR.string.command_palette_flashlight_sub), "torch light", BaseR.drawable.light_mode_24px, TelosCyber.NeonOrange) { backStack.add(de.mm20.launcher2.ui.tools.FlashlightRoute) },
+                        TelosHubFeature("keyboard", stringResource(I18nR.string.settings_keyboard), stringResource(I18nR.string.keyboard_enable_summary), "ime haptic", BaseR.drawable.settings_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute) },
+                        TelosHubFeature("island", stringResource(I18nR.string.preference_screen_dynamic_island), stringResource(I18nR.string.preference_screen_dynamic_island_summary), "island overlay call timer media", BaseR.drawable.notifications_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.settings.dynamicisland.DynamicIslandSettingsRoute) },
+                    )
+                    TelosFeatureSection(stringResource(I18nR.string.system_hub_tools), tools, hubQuery, TelosCyber.NeonCyan)
+                }
+                item { BatteryCard() }
+                item {
+                    TelosFeatureCard(
+                        title = stringResource(I18nR.string.hc_system_widget_enable),
+                        summary = stringResource(I18nR.string.hc_system_widget_enable_summary),
+                        icon = BaseR.drawable.widgets_24px,
+                        accent = TelosCyber.NeonCyan,
+                        checked = systemWidgetOn,
+                        onCheckedChange = { uiSettings.setSystemWidgetEnabled(it) },
+                        onClick = { uiSettings.setSystemWidgetEnabled(!systemWidgetOn) },
+                    )
                 }
                 item {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {

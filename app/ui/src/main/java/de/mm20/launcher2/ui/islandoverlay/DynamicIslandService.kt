@@ -315,6 +315,7 @@ private fun ExpandedPill(
     musicService: MusicService,
     onTimerCancel: () -> Unit,
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .padding(16.dp)
@@ -347,6 +348,19 @@ private fun ExpandedPill(
             }
         }
         when (content) {
+            is IslandContent.Flashlight -> {
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                    IconButton(onClick = {
+                        runCatching {
+                            val cameras = context.getSystemService(android.hardware.camera2.CameraManager::class.java)
+                            val id = cameras?.cameraIdList?.firstOrNull() ?: return@IconButton
+                            cameras.setTorchMode(id, false)
+                        }
+                    }) {
+                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+                    }
+                }
+            }
             is IslandContent.Media -> {
                 Row(
                     modifier = Modifier.padding(top = 8.dp),
@@ -390,6 +404,12 @@ private fun islandIcon(content: IslandContent): Int = when (content) {
     is IslandContent.Timer -> BaseR.drawable.timer_24px
     is IslandContent.Media -> BaseR.drawable.music_note_24px
     is IslandContent.Charging -> BaseR.drawable.battery_charging_full_24px
+    is IslandContent.Flashlight -> BaseR.drawable.light_mode_24px
+    is IslandContent.Alarm -> BaseR.drawable.alarm_24px
+    is IslandContent.Sound -> BaseR.drawable.volume_off_24px
+    is IslandContent.Notice -> BaseR.drawable.notifications_24px
+    is IslandContent.Calendar -> BaseR.drawable.event_24px
+    is IslandContent.Vpn -> BaseR.drawable.wifi_24px
 }
 
 @Composable
@@ -398,11 +418,18 @@ private fun islandSummary(content: IslandContent): String = when (content) {
     is IslandContent.Timer -> formatRemaining(content.remainingMs)
     is IslandContent.Media -> content.title ?: stringResource(I18nR.string.dynamic_island_media_playing)
     is IslandContent.Charging -> stringResource(I18nR.string.dynamic_island_charging_percent, content.level)
+    is IslandContent.Flashlight -> stringResource(I18nR.string.telos_flashlight_app_label)
+    is IslandContent.Alarm -> stringResource(I18nR.string.dynamic_island_alarm)
+    is IslandContent.Sound -> stringResource(if (content.silent) I18nR.string.dynamic_island_silent else I18nR.string.dynamic_island_vibrate)
+    is IslandContent.Notice -> content.title
+    is IslandContent.Calendar -> content.title
+    is IslandContent.Vpn -> stringResource(I18nR.string.net_hub_title)
 }
 
 @Composable
 private fun islandDetail(content: IslandContent): String? = when (content) {
     is IslandContent.Media -> content.artist
+    is IslandContent.Notice -> if (content.count > 1) content.count.toString() else null
     else -> null
 }
 
