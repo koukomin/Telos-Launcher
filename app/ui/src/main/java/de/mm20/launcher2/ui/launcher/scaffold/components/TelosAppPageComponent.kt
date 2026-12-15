@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.scaffold.components
 
+import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -255,7 +256,7 @@ internal class TelosAppPageComponent private constructor(
         }
 
         val tabDispatcher = remember { de.mm20.launcher2.ui.component.VirtualTabBackDispatcher() }
-        CompositionLocalProvider(LocalBackStack provides backStack, de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher provides tabDispatcher) {
+        CompositionLocalProvider(LocalBackStack provides backStack, LocalVirtualTabBackDispatcher provides tabDispatcher) {
             de.mm20.launcher2.ui.component.ProvidePerAppFontScale(
                 de.mm20.launcher2.ui.component.telosFontKeyFromPageKey(key),
             ) {

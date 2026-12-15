@@ -291,7 +291,7 @@ object TelosContextHardwareEngine {
             profile = profile.copy(microphone = true)
         }
         if (!profile.any) return
-        Log.d(TAG, "grant $packageName cam=${profile.camera} mic=${profile.microphone} gps=${profile.location} ($reason)")
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "grant $packageName cam=${profile.camera} mic=${profile.microphone} gps=${profile.location} ($reason)")
         if (profile.camera) grant(packageName, PERM_CAMERA, OP_CAMERA)
         if (profile.microphone) grant(packageName, PERM_MIC, OP_MIC)
         if (profile.location) grant(packageName, PERM_GPS, OP_GPS)
@@ -301,7 +301,7 @@ object TelosContextHardwareEngine {
     private suspend fun revoke(packageName: String) {
         val profile = granted.remove(packageName) ?: return
         if (!SAFE_PKG.matches(packageName)) return
-        Log.d(TAG, "revoke $packageName")
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "revoke $packageName")
         if (profile.camera) deny(packageName, PERM_CAMERA, OP_CAMERA)
         if (profile.microphone) deny(packageName, PERM_MIC, OP_MIC)
         if (profile.location) deny(packageName, PERM_GPS, OP_GPS)

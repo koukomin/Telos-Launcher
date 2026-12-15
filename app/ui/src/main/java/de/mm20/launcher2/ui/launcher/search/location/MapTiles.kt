@@ -68,6 +68,7 @@ import de.mm20.launcher2.ktx.PI
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.SavableSearchable
+import de.mm20.launcher2.search.NullSerializer
 import de.mm20.launcher2.search.SearchableSerializer
 import de.mm20.launcher2.search.location.Address
 import de.mm20.launcher2.search.location.Departure
@@ -526,7 +527,7 @@ private object MockLocation : Location {
             )
         )
 
-    override fun getSerializer(): SearchableSerializer = TODO()
+    override fun getSerializer(): SearchableSerializer = NullSerializer()
 
     override val departures: List<Departure> = listOf(
         Departure(

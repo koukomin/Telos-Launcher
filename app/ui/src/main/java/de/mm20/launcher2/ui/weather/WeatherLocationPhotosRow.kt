@@ -38,7 +38,7 @@ import kotlinx.coroutines.CancellationException
 import de.mm20.launcher2.i18n.R as I18nR
 
 @Composable
-internal fun WeatherLocationPhotos(point: LatLon) {
+internal fun WeatherLocationPhotosRow(point: LatLon) {
     var open by rememberSaveable { mutableStateOf(false) }
     WeatherSection(I18nR.string.weather_nearby_photos) {
         OutlinedButton(

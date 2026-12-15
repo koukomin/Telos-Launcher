@@ -384,7 +384,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 }
                             }
                             item("official-advisories") { WeatherAdvisoriesSection(target?.coordinates) }
-                            target?.coordinates?.let { point -> item("location-photos") { WeatherLocationPhotos(point) } }
+                            target?.coordinates?.let { point -> item("location-photos") { WeatherLocationPhotosRow(point) } }
                             item("source") {
                                 Text(currentForecast.provider, style = MaterialTheme.typography.labelMedium)
                             }

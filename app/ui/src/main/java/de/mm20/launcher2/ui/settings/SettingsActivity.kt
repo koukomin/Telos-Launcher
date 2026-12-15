@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings
 
+import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.ColorDrawable
@@ -766,7 +767,7 @@ open class SettingsActivity : BaseActivity() {
                 ),
                 LocalWallpaperColors provides wallpaperColors,
                 LocalBackStack provides navigation,
-                de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher provides tabDispatcher,
+                LocalVirtualTabBackDispatcher provides tabDispatcher,
             ) {
                 ProvideCompositionLocals {
                     LauncherTheme {
