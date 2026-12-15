@@ -996,7 +996,13 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 <!-- coderabbit-ai-generated-section:v1:1c2ad3ac5a74f9493320492d2b2dd8c641832e3604ba83dad4de8eb09c4af1a7 -->
 
-When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one. When Files cannot open a folder, **Retry** tries it again while keeping the existing root access option.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3388d9e67d339454d1f3e2ead9ee4ddadde9711dd5a924961bdd3be80321b3d1 -->
+
+When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one. When Files cannot open a folder, **Retry** tries it again while keeping the existing root access option. In Store, Downloads, Watchdog, Freeze and ART Optimizer, the Help list can pin actions near the start of that screen’s strip.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

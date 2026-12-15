@@ -93,6 +93,7 @@ fun SystemWatchdogTab() {
         }
         item(key = "filters") {
             TelosCommandHud(
+                pinnedActionsKey = "system_watchdog",
                 actions = listOf(
                     TelosHudAction(
                         id = "all",

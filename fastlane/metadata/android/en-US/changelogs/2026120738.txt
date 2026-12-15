@@ -3,3 +3,4 @@
 - Retry opening a folder from the Files error screen.
 - See the time of the last Notes sync run.
 - See when each Ermis mailbox last synced.
+- Pin frequently used command-strip actions in supported screens.

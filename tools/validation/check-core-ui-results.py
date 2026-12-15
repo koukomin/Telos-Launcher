@@ -9,7 +9,7 @@ cases = [case for path in files for case in ET.parse(path).getroot().iter("testc
 expected = {
     "de.mm20.launcher2.ui.component.AdaptiveTelosIconTest": 1,
     "de.mm20.launcher2.ui.component.SearchEmptyStateTest": 1,
-    "de.mm20.launcher2.ui.component.HudDiscoveryTest": 1,
+    "de.mm20.launcher2.ui.component.HudDiscoveryTest": 2,
     "de.mm20.launcher2.ui.files.FileErrorPageTest": 1,
     "de.mm20.launcher2.ui.component.TelosCommandHudAdaptiveTest": 2,
     "de.mm20.launcher2.ui.freeze.IslandIntentContractTest": 3,

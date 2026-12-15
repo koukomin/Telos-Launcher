@@ -38,7 +38,13 @@ install them; manual **Update all** runs Telos after the other tracked apps.
 
 ## How to open it
 
-Search, filters, and batch actions share the Store command strip. On a narrow window, scroll the strip sideways to reach more actions. Press and hold an icon to see its label.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3bfc24600bd5589ff1de8753ed6735dc2ade090548e5358dc6ca3112820b0129 -->
+
+Search, filters, and batch actions share the Store command strip. On a narrow window, scroll the strip sideways to reach more actions. Press and hold an icon to see its label. In Help, tap the star beside an action to pin it near the start of the strip; tap it again to unpin it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

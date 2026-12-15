@@ -164,6 +164,7 @@ internal fun StoreCommandHud(
         }
     }
     de.mm20.launcher2.ui.component.TelosCommandHud(
+        pinnedActionsKey = "store_apps",
         actions = actions,
         searchQuery = query,
         onSearchQueryChange = onQuery,

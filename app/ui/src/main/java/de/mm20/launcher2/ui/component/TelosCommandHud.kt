@@ -30,6 +30,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -72,7 +75,21 @@ fun TelosCommandHud(
     searchPlaceholder: String = "",
     status: String? = null,
     fitWidth: Boolean = false,
+    pinnedActionsKey: String? = null,
 ) {
+    val context = LocalContext.current.applicationContext
+    val preferences = remember(context) { context.getSharedPreferences("telos_hud_pins", android.content.Context.MODE_PRIVATE) }
+    var pinnedIds by remember(preferences, pinnedActionsKey) {
+        mutableStateOf(pinnedActionsKey?.let { preferences.getStringSet(it, emptySet())?.toSet() }.orEmpty())
+    }
+    DisposableEffect(preferences, pinnedActionsKey) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == pinnedActionsKey) pinnedIds = preferences.getStringSet(key, emptySet())?.toSet().orEmpty()
+        }
+        if (pinnedActionsKey != null) preferences.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val orderedActions = remember(actions, pinnedIds) { actions.sortedByDescending { it.id in pinnedIds } }
     var searchOpen by rememberSaveable { mutableStateOf(!searchQuery.isNullOrBlank()) }
     var helpOpen by androidx.compose.runtime.remember { mutableStateOf(false) }
     val searching = searchOpen || !searchQuery.isNullOrBlank()
@@ -130,7 +147,7 @@ fun TelosCommandHud(
                             )
                         }
                     }
-                    actions.forEach { action ->
+                    orderedActions.forEach { action ->
                         val button = @Composable {
                             TelosHudIcon(
                                 selected = action.selected,
@@ -190,15 +207,30 @@ fun TelosCommandHud(
                         }
                     }
                     actions.forEach { action ->
-                        TextButton(
-                            onClick = {
-                                helpOpen = false
-                                action.onClick()
-                            },
-                            modifier = Modifier.semantics { selected = action.selected },
-                        ) {
-                            Icon(painterResource(action.icon), contentDescription = null)
-                            Text(action.label, Modifier.padding(start = UiSpacing.Small))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                onClick = {
+                                    helpOpen = false
+                                    action.onClick()
+                                },
+                                modifier = Modifier.weight(1f).semantics { selected = action.selected },
+                            ) {
+                                Icon(painterResource(action.icon), contentDescription = null)
+                                Text(action.label, Modifier.padding(start = UiSpacing.Small))
+                            }
+                            if (pinnedActionsKey != null) {
+                                val pinned = action.id in pinnedIds
+                                val pinLabel = stringResource(if (pinned) I18nR.string.menu_favorites_unpin else I18nR.string.notes_pin)
+                                IconButton(onClick = {
+                                    pinnedIds = if (pinned) pinnedIds - action.id else pinnedIds + action.id
+                                    preferences.edit().putStringSet(pinnedActionsKey, pinnedIds).apply()
+                                }) {
+                                    Icon(
+                                        painterResource(if (pinned) BaseR.drawable.star_24px_filled else BaseR.drawable.star_24px_outlined),
+                                        contentDescription = "$pinLabel: ${action.label}",
+                                    )
+                                }
+                            }
                         }
                     }
                 }

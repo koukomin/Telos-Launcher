@@ -260,6 +260,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 de.mm20.launcher2.ui.component.TelosCommandHud(
+                    pinnedActionsKey = "downloads",
                     searchQuery = query,
                     onSearchQueryChange = { query = it },
                     searchPlaceholder = stringResource(I18nR.string.dl_search),
