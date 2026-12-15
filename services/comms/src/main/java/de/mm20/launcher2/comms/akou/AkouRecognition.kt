@@ -3,6 +3,7 @@ package de.mm20.launcher2.comms.akou
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.SystemClock
 import de.mm20.launcher2.comms.akou.fingerprint.SignatureGenerator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -33,29 +34,30 @@ object AkouRecognition {
     private val client by lazy { OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS).build() }
 
     @Suppress("MissingPermission")
-    suspend fun record(): ShortArray = withContext(Dispatchers.IO) {
-        val minimum = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        check(minimum > 0) { "16 kHz microphone is unavailable" }
-        val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO,
-            AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, 4096))
+    suspend fun record(): ShortArray {
         val samples = ShortArray(16000 * 10)
         try {
-            check(recorder.state == AudioRecord.STATE_INITIALIZED) { "Microphone initialization failed" }
-            recorder.startRecording()
-            check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone unavailable" }
-            var offset = 0
-            val deadline = android.os.SystemClock.elapsedRealtime() + 15000
-            while (offset < samples.size) {
-                currentCoroutineContext().ensureActive()
-                check(android.os.SystemClock.elapsedRealtime() < deadline) { "Microphone recording timed out" }
-                val count = recorder.read(samples, offset, minOf(2048, samples.size - offset))
-                check(count > 0) { "Microphone read failed: $count" }
-                offset += count
+            withContext(Dispatchers.IO) {
+                val minimum = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                check(minimum > 0) { "16 kHz microphone is unavailable" }
+                val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, 4096))
+                try {
+                    check(recorder.state == AudioRecord.STATE_INITIALIZED) { "Microphone initialization failed" }
+                    recorder.startRecording()
+                    check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone unavailable" }
+                    fillAkouSample(samples, SystemClock.elapsedRealtime() + 15000, SystemClock::elapsedRealtime) { offset, count ->
+                        recorder.read(samples, offset, count, AudioRecord.READ_NON_BLOCKING)
+                    }
+                } finally {
+                    runCatching { recorder.stop() }
+                    runCatching { recorder.release() }
+                }
             }
-            samples
-        } finally {
-            runCatching { recorder.stop() }
-            recorder.release()
+            return samples
+        } catch (failure: Throwable) {
+            samples.fill(0)
+            throw failure
         }
     }
 

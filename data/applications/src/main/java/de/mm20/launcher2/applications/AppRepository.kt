@@ -412,11 +412,8 @@ internal class AppRepositoryImpl(
     }
 
     override fun search(query: String, allowNetwork: Boolean): Flow<ImmutableList<Application>> {
-        val normalizedQuery = stringNormalizer.normalize(query)
-
         return kotlinx.coroutines.flow.combine(installedApps, commsSettings.disabledVirtualApps) { apps, disabled -> apps to disabled }.map { (apps, disabled) ->
             withContext(Dispatchers.Default) {
-                val normalizerId = stringNormalizer.id
                 val appResults = mutableListOf<Application>()
                 
                 val virtualApps = virtualAppProviders.flatMap { it.getVirtualApps() }.filter { it.key !in disabled }
@@ -425,6 +422,12 @@ internal class AppRepositoryImpl(
                     appResults.addAll(apps)
                     appResults.addAll(virtualApps)
                 } else {
+                    // INVARIANT: both installed and virtual apps use the same folded raw query.
+                    val normalizerId = stringNormalizer.id
+                    val normalizedQuery = stringNormalizer.normalize(query)
+                    val foldedQuery = de.mm20.launcher2.search.GreekFold.fold(query)
+                    val appQuery = AppSearchScorer(query, normalizedQuery)
+                    val virtualQuery = ResultScore.prepare(normalizedQuery)
                     apps.mapNotNullTo(appResults) { app ->
                         val cachedLabel = app.cachedNormalizerResult
                         val labelStr = if (cachedLabel?.first == normalizerId) {
@@ -436,18 +439,17 @@ internal class AppRepositoryImpl(
                         }
                         val keywords = (app.keywords + de.mm20.launcher2.search.TelosAppKeywords.forKey(app.key)).map { stringNormalizer.normalize(it) }
                         val aliases = app.searchAliases.map { stringNormalizer.normalize(it) }
-                        val score = ResultScore.from(
-                            query = query,
-                            primaryFields = listOf(labelStr) + aliases,
-                            secondaryFields = keywords
+                        val score = appQuery.score(
+                            primary = listOf(labelStr) + aliases,
+                            secondary = keywords
                         )
-                        val foldedQuery = de.mm20.launcher2.search.GreekFold.fold(query)
-                        val matchesFolded = foldedQuery.length >= 2 && (
-                            de.mm20.launcher2.search.GreekFold.matches(app.label, foldedQuery) ||
-                                aliases.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) } ||
-                                keywords.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) }
-                        )
-                        if (score.score < ResultScore.MATCH_THRESHOLD && !matchesFolded) return@mapNotNullTo null
+                        if (score.score < ResultScore.MATCH_THRESHOLD &&
+                            !(foldedQuery.length >= 2 && (
+                                de.mm20.launcher2.search.GreekFold.matches(app.label, foldedQuery) ||
+                                    aliases.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) } ||
+                                    keywords.any { de.mm20.launcher2.search.GreekFold.matches(it, foldedQuery) }
+                                ))
+                        ) return@mapNotNullTo null
                         app.copy(
                             score = score
                         )
@@ -457,12 +459,10 @@ internal class AppRepositoryImpl(
                     getActivityByComponentName(componentName)?.let { appResults.add(it) }
 
                     // Also search virtual apps
-                    val foldedQuery = de.mm20.launcher2.search.GreekFold.fold(query)
                     virtualApps.forEach { vApp ->
                         // Central aliases also cover providers introduced without their own keywords.
                         val aliases = (vApp.keywords + de.mm20.launcher2.search.TelosAppKeywords.forKey(vApp.key)).distinct()
-                        val score = ResultScore.from(
-                            query = normalizedQuery,
+                        val score = virtualQuery.score(
                             primaryFields = listOf(stringNormalizer.normalize(vApp.label)) +
                                 aliases.map { stringNormalizer.normalize(it) }
                         )

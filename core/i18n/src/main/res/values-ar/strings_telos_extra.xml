@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">لوحة المفاتيح</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">خزينة KeePassTL</string>
     <string name="backup_group_keepass_summary">كلمات المرور وبيانات الاعتماد المحفوظة</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keepass_db_password">كلمة مرور قاعدة البيانات</string>
     <string name="keepass_wrong_password">كلمة المرور غير صحيحة أو الملف غير صالح</string>
     <string name="keepass_open_kdbx">فتح KDBX</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">طعام أو علامة أو باركود</string>
     <string name="sync_preview_title">معاينة Sync</string>
     <string name="sync_preview_summary">قوائم المجلدات والأجهزة بيانات نموذجية. الاقتران والمزامنة المباشرة غير متاحين بعد.</string>
-    <string name="aether_compose_title">إنشاء ملاحظة</string>
-    <string name="aether_compose_hint">اكتب ملاحظة محلية. المرحلات غير متصلة بعد.</string>
-    <string name="aether_preview_summary">Aether معاينة محلية. البث إلى مرحلات Nostr غير متاح بعد.</string>
-    <string name="aether_broadcast_unavailable">البث غير متاح</string>
-    <string name="aether_attached_media">وسائط مرفقة: %1$s</string>
-    <string name="aether_dm_unavailable_title">الرسائل المباشرة غير متاحة</string>
-    <string name="aether_dm_unavailable_summary">الرسائل المشفرة تحتاج جلسة Nostr نشطة. هذا الإصدار يبقي المحادثات محلية فقط.</string>
 <string name="fit_sources_tab">المصادر</string>
 <string name="fit_sources_intro">يقرأ Fit الخطوات ومعدل القلب والنوم والوزن والسعرات والمسافة من Health Connect. تطبيقات Google Fit وGarmin Connect وSamsung Health وHuawei Health تزامن إلى هناك؛ افتحها وفعّل Health Connect ثم امنح Fit الإذن.</string>
 <string name="fit_source_health_connect">Health Connect</string>

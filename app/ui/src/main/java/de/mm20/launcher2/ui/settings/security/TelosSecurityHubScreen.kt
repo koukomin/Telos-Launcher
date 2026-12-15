@@ -80,6 +80,7 @@ fun TelosSecurityHubBody() {
     val cloak by TelosDevOptsCloak.status.collectAsStateWithLifecycle()
     val vault by TelosClipboardShield.vaultEntry.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
 
     LaunchedEffect(Unit) {
         TelosShizukuManager.refreshStatus(context)
@@ -149,10 +150,10 @@ fun TelosSecurityHubBody() {
             edgePadding = 8.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(I18nR.string.security_hub_tab_shizuku)) })
-            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(I18nR.string.security_hub_tab_cloak)) })
-            Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(I18nR.string.security_hub_tab_clipboard)) })
-            Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(stringResource(I18nR.string.hardware_tab)) })
+            Tab(selected = tab == 0, onClick = { tabHistory.select(0) }, text = { Text(stringResource(I18nR.string.security_hub_tab_shizuku)) })
+            Tab(selected = tab == 1, onClick = { tabHistory.select(1) }, text = { Text(stringResource(I18nR.string.security_hub_tab_cloak)) })
+            Tab(selected = tab == 2, onClick = { tabHistory.select(2) }, text = { Text(stringResource(I18nR.string.security_hub_tab_clipboard)) })
+            Tab(selected = tab == 3, onClick = { tabHistory.select(3) }, text = { Text(stringResource(I18nR.string.hardware_tab)) })
         }
 
         when (tab) {

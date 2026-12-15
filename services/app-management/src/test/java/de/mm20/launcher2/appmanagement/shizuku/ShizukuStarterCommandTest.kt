@@ -49,4 +49,24 @@ class ShizukuStarterCommandTest {
         assertTrue("Cannot copy or chmod the Shizuku starter" in output)
         assertFalse(SHIZUKU_STARTER_LAUNCHED in output)
     }
+
+    @Test
+    fun automaticLaunchPreservesExistingServerAndQuotesApkPath() {
+        assumeTrue(File("/bin/sh").canExecute())
+        val starter = folder.newFile("starter with spaces")
+        starter.writeText("#!/bin/sh\nprintf '%s\\n' \"\$@\"\n")
+        assertTrue(starter.setExecutable(true))
+        val apk = folder.root.resolve("path with 'quote'/base.apk").path
+
+        fun arguments(preserve: Boolean): List<String> {
+            val command = shizukuStarterLaunch(starter.path, apk, preserve)
+            val process = ProcessBuilder("/bin/sh", "-c", command).redirectErrorStream(true).start()
+            assertTrue(process.waitFor(2, TimeUnit.SECONDS))
+            assertEquals(0, process.exitValue())
+            return process.inputStream.bufferedReader().readLines()
+        }
+
+        assertEquals(listOf("--apk=$apk", "--keep-existing"), arguments(true))
+        assertEquals(listOf("--apk=$apk"), arguments(false))
+    }
 }

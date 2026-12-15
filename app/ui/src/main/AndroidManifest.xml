@@ -621,12 +621,13 @@
             android:exported="false"
             android:label="@string/keepass_title"
             android:icon="@drawable/ic_app_keepass_full" />
+        <!-- Old Recents tasks can reopen safely in Settings after Aether is removed. -->
         <activity-alias
             android:name=".settings.TelosApp_aether"
             android:targetActivity=".settings.TelosAppActivity"
             android:exported="false"
-            android:label="@string/aether_title"
-            android:icon="@drawable/ic_app_aether_full" />
+            android:label="@string/settings"
+            android:icon="@drawable/ic_app_system_full" />
         <activity-alias
             android:name=".settings.TelosApp_fit"
             android:targetActivity=".settings.TelosAppActivity"

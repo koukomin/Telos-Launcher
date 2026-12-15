@@ -31,7 +31,27 @@ must not be described as physical testing on a 16 KB kernel.
 
 ## Upstream compatibility updates
 
-The Local ADB Proxy is removed from builds and has no UI or startup entry point. Android wireless debugging continues to connect to Android’s authorized ADB service during Shizuku setup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ab96736f5a8b5692be658f8d85d077c54e481f99ee8f3679aec988a88074d37 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a4e211c2de666fd3fcc962d906dee91d98a532938c3ae25af8e188ff5013cb44 -->
+
+The Local ADB Proxy is removed from builds and has no UI or startup entry point. Android wireless debugging continues to connect to Android’s authorized ADB service during Shizuku setup. Automatic launches reconnect first and pass `--keep-existing` to the native starter, which avoids killing or replacing a server found in another user. Explicit starts retain the existing replacement behavior. Android can still stop the privileged process; user-switch survival requires device verification.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a8991c64e7d2580b8691cb4facad70594b73b2590664652f1fd10e3cfdabb06 -->
+
+For the built-in server, user enumeration invokes the public `IUserManager` interface on its Binder proxy. The server can redeliver to the matching manager app ID when another user starts, and retries delivery after a profile that was locked at the initial package scan unlocks. Manager authorization remains tied to the installed package and app ID. Telos requests the standard Shizuku API permission but no longer defines that permission or requests the signature-only manager permission; this allows the standalone manager to own its permissions and recognize Telos as a client. Existing grants saved in the built-in server configuration remain available; clients without a saved grant may need to request access. Cross-user behavior and standalone coexistence still require verification on a device with the relevant profiles and policies.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Shizuku Next: the server and debuggable UserServices no longer request an ART debugger provider on Android 9 or newer. Android 17 can abort before Shizuku starts if ART loads the debugger client. Android 8 does not receive the newer flag. Telos preserves Android’s library paths and clears inherited preloads before running the server. [Starter changes](https://github.com/rushiranpise/Shizuku-Next/commit/36fb26be2a4fc3e5574491e2cecf86dd2e20b686) and [Android version guard](https://github.com/rushiranpise/Shizuku-Next/commit/fa0449f0a223cc48084dbc03d0b49695ce846bf4).
 - Shizuku+: pairing checks the app notification permission and the specific notification channel before starting. Stalled mDNS resolutions are canceled on Android 14 or newer. Telos waits for Android to acknowledge cancellation before using the next result; callbacks from a stopped discovery or an older request cannot replace a new pairing endpoint. Older Android keeps serialized resolution without requesting unsupported cancellation. [Pairing checks](https://github.com/thejaustin/ShizukuPlus/commit/3ead06c31c) and [mDNS recovery](https://github.com/thejaustin/ShizukuPlus/commit/b869c3f88ce53f80748834d21f0bb858935af20b).

@@ -1,0 +1,2 @@
+Telos apps follow your icon shape on the home grid, drawer, search and dock. Labels on wallpaper stay readable in light and dark. Large text layouts wrap instead of shrinking. Safer SMS, Store downloads, Ermis compose, music scrobble and cloud uploads. Aether is no longer bundled.
+

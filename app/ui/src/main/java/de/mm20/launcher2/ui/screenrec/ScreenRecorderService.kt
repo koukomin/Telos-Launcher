@@ -24,6 +24,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.WindowManager
@@ -58,6 +59,7 @@ class ScreenRecorderService : Service() {
     private var timer: Job? = null
     private var countdownJob: Job? = null
     private var projection: MediaProjection? = null
+    private var projectionCallback: MediaProjection.Callback? = null
     private var recorder: MediaRecorder? = null
     private var display: VirtualDisplay? = null
     private var pfd: ParcelFileDescriptor? = null
@@ -79,7 +81,7 @@ class ScreenRecorderService : Service() {
             ACTION_TOGGLE_PAUSE -> togglePause()
             ACTION_START -> {
                 val current = ScreenRecorderState.state.value.status
-                if (current != ScreenRecStatus.Idle) {
+                if (current != ScreenRecStatus.Idle || countdownJob?.isActive == true) {
                     // started with startForegroundService(): startForeground() is mandatory within a few seconds, or the app crashes
                     startInForeground()
                     when (current) {
@@ -113,12 +115,10 @@ class ScreenRecorderService : Service() {
     }
 
     private fun startRecording(resultCode: Int, data: Intent, settings: ScreenRecorderSettings): Boolean {
-        var pendingRecorder: MediaRecorder? = null
-        var pendingProjection: MediaProjection? = null
         return try {
             val (width, height, dpi) = captureSize(settings.resolution)
             val rec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else @Suppress("DEPRECATION") MediaRecorder()
-            pendingRecorder = rec
+            recorder = rec
             val withMic = settings.audio == ScreenAudio.Microphone &&
                 ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
             if (withMic) rec.setAudioSource(MediaRecorder.AudioSource.MIC)
@@ -138,23 +138,22 @@ class ScreenRecorderService : Service() {
 
             val manager = getSystemService(MediaProjectionManager::class.java)
             val mp = manager.getMediaProjection(resultCode, data) ?: throw IllegalStateException("no projection")
-            pendingProjection = mp
-            // required since Android 14, and called when the user stops the capture from the system
-            mp.registerCallback(object : MediaProjection.Callback() {
+            projection = mp
+            // Only the current capture can be stopped by a queued system callback.
+            val callback = object : MediaProjection.Callback() {
                 override fun onStop() {
-                    finishRecording()
+                    if (projection === mp) finishRecording()
                 }
-            }, Handler(Looper.getMainLooper()))
-            val vd = mp.createVirtualDisplay(
+            }
+            projectionCallback = callback
+            mp.registerCallback(callback, Handler(Looper.getMainLooper()))
+            display = checkNotNull(mp.createVirtualDisplay(
                 "TelosScreenRecorder", width, height, dpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, rec.surface, null, null,
-            )
+            ))
             rec.start()
-            projection = mp
-            recorder = rec
-            display = vd
             accumulated = 0
-            segmentStart = System.currentTimeMillis()
+            segmentStart = SystemClock.elapsedRealtime()
             if (settings.showTouches) setShowTouches(true)
             if (settings.stopOnScreenOff) registerScreenOff()
             ScreenRecorderState.set(ScreenRecState(ScreenRecStatus.Recording))
@@ -163,15 +162,12 @@ class ScreenRecorderService : Service() {
                 while (isActive) {
                     delay(500)
                     if (ScreenRecorderState.state.value.status == ScreenRecStatus.Recording) {
-                        ScreenRecorderState.update { it.copy(elapsedMs = accumulated + System.currentTimeMillis() - segmentStart) }
+                        ScreenRecorderState.update { it.copy(elapsedMs = accumulated + SystemClock.elapsedRealtime() - segmentStart) }
                     }
                 }
             }
             true
-        } catch (e: Exception) {
-            runCatching { pendingRecorder?.release() }
-            runCatching { pendingProjection?.stop() }
-            cleanup(deleteOutput = true)
+        } catch (_: Exception) {
             false
         }
     }
@@ -217,8 +213,9 @@ class ScreenRecorderService : Service() {
             pfd = descriptor
             rec.setOutputFile(descriptor.fileDescriptor)
         } else {
-            val dir = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), "Telos").apply { mkdirs() }
-            val file = File(dir, name)
+            val movies = checkNotNull(getExternalFilesDir(Environment.DIRECTORY_MOVIES))
+            val dir = File(movies, "Telos").apply { mkdirs() }
+            val file = File.createTempFile(name.removeSuffix(".mp4") + "_", ".mp4", dir)
             outputFile = file
             rec.setOutputFile(file.absolutePath)
         }
@@ -230,12 +227,12 @@ class ScreenRecorderService : Service() {
         try {
             if (status == ScreenRecStatus.Recording) {
                 rec.pause()
-                accumulated += System.currentTimeMillis() - segmentStart
+                accumulated += SystemClock.elapsedRealtime() - segmentStart
                 ScreenRecorderState.update { it.copy(status = ScreenRecStatus.Paused, elapsedMs = accumulated) }
                 notify(buildNotification(getString(I18nR.string.screenrec_paused), chronometer = false, paused = true))
             } else if (status == ScreenRecStatus.Paused) {
                 rec.resume()
-                segmentStart = System.currentTimeMillis()
+                segmentStart = SystemClock.elapsedRealtime()
                 ScreenRecorderState.update { it.copy(status = ScreenRecStatus.Recording) }
                 notify(buildNotification(getString(I18nR.string.screenrec_recording), chronometer = true, paused = false))
             }
@@ -253,64 +250,78 @@ class ScreenRecorderService : Service() {
         screenOffReceiver = receiver
     }
 
-    /** Stops the recording and keeps it */
+    /** Stops and publishes the active capture, or cancels the countdown without producing a file. */
     private fun finishRecording() {
-        countdownJob?.cancel()
-        countdownJob = null
-        val status = ScreenRecorderState.state.value.status
-        if (status == ScreenRecStatus.Idle) {
-            stopSelf()
-            return
+        val wasRecording = hasStartedRecording()
+        val saved = stopAndCleanUp()
+        if (wasRecording) {
+            val message = if (saved) I18nR.string.screenrec_saved else I18nR.string.au2_radio2_save_failed
+            Toast.makeText(this, message, if (saved) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
         }
-        var saved = recorder != null
-        try {
-            recorder?.stop()
-        } catch (_: Exception) {
-            // stop() fails when nothing was recorded, the file is then empty
-            saved = false
-        }
-        cleanup(deleteOutput = !saved)
-        if (saved) Toast.makeText(this, I18nR.string.screenrec_saved, Toast.LENGTH_SHORT).show()
         stopSelf()
     }
 
+    private fun hasStartedRecording(): Boolean {
+        val status = ScreenRecorderState.state.value.status
+        return status == ScreenRecStatus.Recording || status == ScreenRecStatus.Paused
+    }
+
+    private fun stopAndCleanUp(): Boolean {
+        val active = recorder
+        val finalized = hasStartedRecording() && active != null && runCatching { active.stop() }.isSuccess
+        return cleanup(finalized)
+    }
+
     private fun fail() {
-        cleanup(deleteOutput = true)
+        cleanup(finalized = false)
         ScreenRecorderState.set(ScreenRecState(error = true))
         Toast.makeText(this, I18nR.string.screenrec_start_failed, Toast.LENGTH_LONG).show()
         stopSelf()
     }
 
-    private fun cleanup(deleteOutput: Boolean) {
+    private fun cleanup(finalized: Boolean): Boolean {
+        countdownJob?.cancel()
+        countdownJob = null
         timer?.cancel()
         timer = null
+        val capture = projection
+        val callback = projectionCallback
+        projection = null
+        projectionCallback = null
+        if (capture != null && callback != null) runCatching { capture.unregisterCallback(callback) }
         runCatching { display?.release() }
-        runCatching { recorder?.reset() }
         runCatching { recorder?.release() }
-        runCatching { projection?.stop() }
-        runCatching { pfd?.close() }
+        runCatching { capture?.stop() }
+        val closed = runCatching { pfd?.close() }.isSuccess
         screenOffReceiver?.let { runCatching { unregisterReceiver(it) } }
         screenOffReceiver = null
         display = null
         recorder = null
-        projection = null
         pfd = null
         val uri = outputUri
-        if (uri != null) {
-            if (deleteOutput) {
-                runCatching { contentResolver.delete(uri, null, null) }
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                runCatching {
-                    contentResolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
-                }
-            }
-        }
         val file = outputFile
-        if (file != null && deleteOutput) file.delete()
         outputUri = null
         outputFile = null
+        val saved = when {
+            uri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> finalizeScreenRecordingOutput(
+                finalized = finalized && closed,
+                publish = {
+                    contentResolver.update(uri, ContentValues().apply {
+                        put(MediaStore.Video.Media.IS_PENDING, 0)
+                    }, null, null) > 0
+                },
+                discard = { contentResolver.delete(uri, null, null) },
+            )
+            file != null -> finalizeScreenRecordingOutput(
+                finalized = finalized,
+                publish = { file.length() > 0L },
+                discard = { file.delete() },
+            )
+            else -> false
+        }
         restoreShowTouches()
         ScreenRecorderState.set(ScreenRecState())
+        return saved
     }
 
     private fun setShowTouches(on: Boolean) {
@@ -376,10 +387,7 @@ class ScreenRecorderService : Service() {
     }
 
     override fun onDestroy() {
-        if (ScreenRecorderState.state.value.status != ScreenRecStatus.Idle) {
-            runCatching { recorder?.stop() }
-            cleanup(deleteOutput = false)
-        }
+        if (countdownJob != null || recorder != null) stopAndCleanUp()
         scope.cancel()
         super.onDestroy()
     }

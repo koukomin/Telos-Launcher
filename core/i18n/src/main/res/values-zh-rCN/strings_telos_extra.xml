@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">键盘</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL 保险库</string>
     <string name="backup_group_keepass_summary">已保存的密码与凭据</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keepass_db_password">数据库密码</string>
     <string name="keepass_wrong_password">密码错误或无效文件</string>
     <string name="keepass_open_kdbx">打开 KDBX</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">食物、品牌或条码</string>
     <string name="sync_preview_title">同步预览</string>
     <string name="sync_preview_summary">文件夹和设备列表为示例数据。配对和实时同步尚不可用。</string>
-    <string name="aether_compose_title">撰写笔记</string>
-    <string name="aether_compose_hint">编写本地笔记。中继尚未连接。</string>
-    <string name="aether_preview_summary">Aether 为本地预览。向 Nostr 中继广播尚不可用。</string>
-    <string name="aether_broadcast_unavailable">无法广播</string>
-    <string name="aether_attached_media">附加媒体：%1$s</string>
-    <string name="aether_dm_unavailable_title">私信不可用</string>
-    <string name="aether_dm_unavailable_summary">加密私信需要有效的 Nostr 会话。此版本仅在本地保留对话。</string>
 <string name="fit_sources_tab">来源</string>
 <string name="fit_sources_intro">Fit 从 Health Connect 读取步数、心率、睡眠、体重、卡路里和距离。Google Fit、Garmin Connect、Samsung Health 和 Huawei Health 会同步到那里；打开这些应用，启用 Health Connect，然后授权 Fit。</string>
 <string name="fit_source_health_connect">Health Connect</string>

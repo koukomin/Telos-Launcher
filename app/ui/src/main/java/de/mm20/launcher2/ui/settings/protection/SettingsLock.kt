@@ -74,6 +74,10 @@ class SettingsLockVM : ViewModel(), KoinComponent {
         protectionSettings.setCustomLockHashed(hashPin(pin, newSalt()))
     }
 
+    /** Read the persisted choice before selecting an authentication method. */
+    suspend fun customLockConfigured(): Boolean =
+        protectionSettings.useCustomLock.first() && !protectionSettings.customLockHashed.first().isNullOrBlank()
+
     suspend fun verifyCustomLock(pin: String): Boolean {
         val stored = protectionSettings.customLockHashed.first() ?: return false
         val salt = stored.substringBefore(':', "")

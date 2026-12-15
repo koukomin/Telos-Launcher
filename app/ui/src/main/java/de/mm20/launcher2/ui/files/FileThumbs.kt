@@ -180,9 +180,9 @@ internal object FileThumbs {
         val loader = ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
         // Resolve SVG synchronously off main thread without runBlocking freezing the UI
         val request = ImageRequest.Builder(context).data(file).size(req).allowHardware(false).build()
-        val result = java.util.concurrent.Executors.newSingleThreadExecutor().submit(java.util.concurrent.Callable {
+        val result = runThumbnailWorker(5, java.util.concurrent.TimeUnit.SECONDS) {
             kotlinx.coroutines.runBlocking { loader.execute(request) }
-        }).get(5, java.util.concurrent.TimeUnit.SECONDS)
+        }
         val drawable = (result as? SuccessResult)?.drawable ?: return@runCatching null
         val bmp = Bitmap.createBitmap(req, req, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)

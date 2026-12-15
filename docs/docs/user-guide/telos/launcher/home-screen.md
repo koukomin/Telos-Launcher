@@ -43,9 +43,17 @@ page.
 
 ## Gestures
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dc816c2a4e327fb43490c3d71b18c0167b1367382ec919dcbc5c5f3d62890be8 -->
+
 Settings > Gestures assigns an action to each gesture. A gesture can also be overridden temporarily by
 a [context profile](./desktop-and-overlays#context-profiles) (swipe down, left, right, up, double tap
 and long press only).
+
+If a gesture opens an accessibility permission prompt, **Turn off** clears that gesture's saved assignment. A context profile can still supply its own temporary override.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Gesture | Default action |
 | --- | --- |
@@ -149,7 +157,15 @@ activity or shortcut that you pick (asked on first use, or from the app info men
 
 ## Wallpaper
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d57adf486e92558f6b5518167fd2c4264b4fc1b306feda45c7264a68871edc9d -->
+
 Settings > Appearance > Wallpaper (also the home screen menu entry **Change wallpaper**).
+
+**Dim wallpaper** follows the active dark theme, including scheduled changes while Home is open.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Setting | Default | What it does |
 | --- | --- | --- |

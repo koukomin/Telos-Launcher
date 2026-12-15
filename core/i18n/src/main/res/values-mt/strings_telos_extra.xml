@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Permette Telos Keyboard</string>
     <string name="keyboard_enable_summary">Permetti Telos Keyboard fis-settings tal-input tal-Android u agħżlu bħala l-metodu tal-input awtomatiku.</string>
     <string name="keyboard_enable_action">Iftaħ is-settings tal-input</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Ikel, brand jew barcode</string>
     <string name="sync_preview_title">Preview ta\' Sync</string>
     <string name="sync_preview_summary">Il-listi ta\' folders u apparati huma eżempji. L-ipparjar u s-sinkronizzazzjoni live għadhom mhumiex disponibbli.</string>
-    <string name="aether_compose_title">Ikteb nota</string>
-    <string name="aether_compose_hint">Ikteb nota lokali. Ir-relays għadhom mhumiex konnessi.</string>
-    <string name="aether_preview_summary">Aether huwa preview lokali. Ix-xandir lejn relays Nostr għadu mhux disponibbli.</string>
-    <string name="aether_broadcast_unavailable">Xandir mhux disponibbli</string>
-    <string name="aether_attached_media">Midja mehmuża: %1$s</string>
-    <string name="aether_dm_unavailable_title">Messaġġi diretti mhux disponibbli</string>
-    <string name="aether_dm_unavailable_summary">DMs encrypted jeħtieġu sessjoni Nostr attiva. Din il-verżjoni żżomm il-konversazzjonijiet biss lokalment.</string>
     <string name="keepass_db_password">Password tad-database</string>
     <string name="keepass_lock">Issakkar il-vault</string>
     <string name="keepass_open_kdbx">Iftaħ KDBX</string>

@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -71,7 +71,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -88,6 +87,8 @@ import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -107,6 +108,8 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.common.share.ShareActions
+import de.mm20.launcher2.ui.component.FileSelectionBar
+import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.comms.recording.RecordingQuality
@@ -231,6 +234,7 @@ fun VoiceRecorderScreen() {
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { RecordingCrypto.clearSharedCopies(context) } } }
 
     var tab by rememberSaveable { mutableStateOf(0) } // 0 all, 1 voice, 2 call recordings
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
@@ -238,7 +242,9 @@ fun VoiceRecorderScreen() {
     var reload by remember { mutableStateOf(0) }
     var renaming by remember { mutableStateOf<RecordingItem?>(null) }
     var deleting by remember { mutableStateOf<RecordingItem?>(null) }
+    var deletingSelection by remember { mutableStateOf(false) }
     var selectedForShare by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val trash: de.mm20.launcher2.comms.files.TelosTrash = org.koin.compose.koinInject()
     var showFontDialog by remember { mutableStateOf(false) }
     val shareSelecting = selectedForShare.isNotEmpty()
     BackHandler(enabled = shareSelecting) { selectedForShare = emptySet() }
@@ -280,6 +286,21 @@ fun VoiceRecorderScreen() {
             }
         }
     }
+    fun stageSelected(cut: Boolean) {
+        val picked = shown.filter { it.file.absolutePath in selectedForShare }
+        if (picked.any { it.isCall }) {
+            Toast.makeText(context, I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val paths = picked.map { it.file.absolutePath }
+        scope.launch {
+            val ok = de.mm20.launcher2.ui.files.SharedFilesClipboard.stage(picked.map { android.net.Uri.fromFile(it.file) }, cut, trash)
+            if (ok) selectedForShare = selectedForShare - paths.toSet()
+            Toast.makeText(context, if (ok) {
+                if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint
+            } else I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     LaunchedEffect(player.playing) {
         while (player.playing) {
@@ -309,10 +330,14 @@ fun VoiceRecorderScreen() {
         }
     }
     LaunchedEffect(recorder.error) {
-        if (recorder.error) {
-            Toast.makeText(context, I18nR.string.voice_start_failed, Toast.LENGTH_LONG).show()
-            VoiceRecorderEngine.clearError()
+        val error = recorder.error ?: return@LaunchedEffect
+        val message = when (error) {
+            VoiceRecordingError.Start -> I18nR.string.voice_start_failed
+            VoiceRecordingError.Save -> I18nR.string.au2_radio2_save_failed
+            VoiceRecordingError.PauseResume -> I18nR.string.startup_action_failed
         }
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        VoiceRecorderEngine.clearError(error)
     }
 
     de.mm20.launcher2.ui.component.VirtualAppWindow {
@@ -357,7 +382,8 @@ fun VoiceRecorderScreen() {
                         } else if (shown.isEmpty()) {
                             EmptyState(callsOnly = tab == 2)
                         } else {
-                            LazyColumn(Modifier.fillMaxSize()) {
+                            val state = rememberLazyListState()
+                            LazyColumn(Modifier.fillMaxSize().dragSelectList(state, shown.map { it.file.absolutePath }) { selectedForShare = selectedForShare + it }, state = state) {
                                 items(shown, key = { it.file.absolutePath }) { item ->
                                     RecordingRow(
                                         item = item,
@@ -424,20 +450,20 @@ fun VoiceRecorderScreen() {
                     TelosTechPill(
                         text = stringResource(I18nR.string.voice_all_recordings),
                         isSelected = tab == 0,
-                        onClick = { tab = 0 },
+                        onClick = { tabHistory.select(0) },
                         accentColor = neonGreen,
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.voice_voice_recordings),
                         isSelected = tab == 1,
-                        onClick = { tab = 1 },
+                        onClick = { tabHistory.select(1) },
                         accentColor = neonCyan,
                         icon = painterResource(BaseR.drawable.ic_glyph_voice_recorder),
                     )
                     TelosTechPill(
                         text = stringResource(I18nR.string.voice_call_recordings),
                         isSelected = tab == 2,
-                        onClick = { tab = 2 },
+                        onClick = { tabHistory.select(2) },
                         accentColor = neonMagenta,
                         icon = painterResource(BaseR.drawable.mic_24px),
                     )
@@ -447,32 +473,13 @@ fun VoiceRecorderScreen() {
 
             val chrome: @Composable () -> Unit = {
                 if (shareSelecting) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            stringResource(I18nR.string.au_viewer_items, selectedForShare.size),
-                            modifier = Modifier.weight(1f).padding(start = 8.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        IconButton(onClick = ::shareSelected) {
-                            Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.hc_share))
-                        }
-                        IconButton(onClick = { selectedForShare = emptySet() }) {
-                            Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.hc_cancel))
-                        }
-                    }
+                    FileSelectionBar(count = selectedForShare.size, onCut = { stageSelected(true) }, onCopy = { stageSelected(false) },
+                        onDelete = { deletingSelection = true }, onShare = ::shareSelected, onClose = { selectedForShare = emptySet() })
                 }
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 12.dp)
-                        .telosTechCard(borderColor = neonMagenta, alpha = 0.35f)
-                        .padding(vertical = 16.dp),
+                        .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     RecordButton(onClick = ::startRecording)
@@ -628,6 +635,12 @@ fun VoiceRecorderScreen() {
         de.mm20.launcher2.ui.trash.UriDeleteDialog(android.net.Uri.fromFile(item.file),
             onDeleted = { player.stop(); reload++ }, onDismiss = { deleting = null })
     }
+    val visibleSelection = shown.filter { it.file.absolutePath in selectedForShare }
+    LaunchedEffect(visibleSelection.isEmpty()) { if (visibleSelection.isEmpty()) deletingSelection = false }
+    if (deletingSelection && visibleSelection.isNotEmpty()) {
+        de.mm20.launcher2.ui.trash.UriDeleteDialog(visibleSelection.map { android.net.Uri.fromFile(it.file) },
+            onDeleted = { player.stop(); selectedForShare = emptySet(); reload++ }, onDismiss = { deletingSelection = false })
+    }
 
     }
 }
@@ -680,18 +693,19 @@ private fun EmptyState(callsOnly: Boolean = false) {
 }
 
 @Composable
-private fun RecordButton(onClick: () -> Unit) {
+internal fun RecordButton(onClick: () -> Unit) {
     val red = Color(0xFFE53935)
+    val label = stringResource(I18nR.string.au_capture_record)
     Box(
         Modifier
-            .size(72.dp)
-            .shadow(20.dp, CircleShape, ambientColor = red, spotColor = red)
-            .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color(0xFFFF7A6E), red)))
-            .clickable(onClickLabel = stringResource(I18nR.string.au_capture_record), onClick = onClick),
+            .size(64.dp)
+            .semantics { contentDescription = label }
+            .clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White))
+        Box(Modifier.size(48.dp).clip(CircleShape).background(red), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(16.dp).clip(CircleShape).background(Color.White))
+        }
     }
 }
 
@@ -714,10 +728,8 @@ private fun RecordingRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .combinedClickable(
-                onClick = { if (shareSelecting) onToggleShareSelection() else onClick() },
-                onLongClick = onToggleShareSelection,
-            )
+            .clickable { if (shareSelecting) onToggleShareSelection() else onClick() }
+            .semantics { this.onLongClick(action = { onToggleShareSelection(); true }) }
             .semantics { selectedSemantics = shareSelected }
             .background(
                 when {

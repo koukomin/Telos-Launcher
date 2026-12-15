@@ -27,6 +27,8 @@ object GreekFold {
 
     /** Greek letters to Latin letters, by sound. Everything else is kept. The input has to be lower case and without accents. */
     private fun greekToLatin(s: String): String {
+        // INVARIANT: every character this function converts is in this range.
+        if (s.none { it in 'α'..'ω' }) return s
         val out = StringBuilder(s.length + 8)
         var i = 0
         while (i < s.length) {

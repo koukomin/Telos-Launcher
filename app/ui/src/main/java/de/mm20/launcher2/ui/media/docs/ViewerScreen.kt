@@ -22,11 +22,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import de.mm20.launcher2.ui.component.dragSelectList
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,6 +74,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.json.JSONArray
@@ -182,29 +189,28 @@ internal class ViewerViewModel : ViewModel() {
 
     private var scanning = false
 
-    fun loadRecents(context: Context) {
-        val app = context.applicationContext
-        viewModelScope.launch { _recents.value = withContext(Dispatchers.IO) { ViewerRecents.load(app) } }
-    }
+    private val recentsMutex = Mutex()
 
-    fun addRecent(context: Context, uri: Uri, name: String, size: Long) {
+    fun loadRecents(context: Context) = updateRecents(context) {}
+
+    fun addRecent(context: Context, uri: Uri, name: String, size: Long) =
+        updateRecents(context) { ViewerRecents.add(it, uri, name, size) }
+
+    fun removeRecent(context: Context, uri: String) =
+        updateRecents(context) { ViewerRecents.remove(it, uri) }
+
+    fun clearRecents(context: Context) = updateRecents(context, ViewerRecents::clear)
+
+    private fun updateRecents(context: Context, change: (Context) -> Unit) {
         val app = context.applicationContext
         viewModelScope.launch {
-            _recents.value = withContext(Dispatchers.IO) { ViewerRecents.add(app, uri, name, size); ViewerRecents.load(app) }
-        }
-    }
-
-    fun removeRecent(context: Context, uri: String) {
-        val app = context.applicationContext
-        viewModelScope.launch {
-            _recents.value = withContext(Dispatchers.IO) { ViewerRecents.remove(app, uri); ViewerRecents.load(app) }
-        }
-    }
-
-    fun clearRecents(context: Context) {
-        val app = context.applicationContext
-        viewModelScope.launch {
-            _recents.value = withContext(Dispatchers.IO) { ViewerRecents.clear(app); emptyList() }
+            // Keep each user action, its I/O and the resulting UI update in order.
+            recentsMutex.withLock {
+                _recents.value = withContext(Dispatchers.IO) {
+                    change(app)
+                    ViewerRecents.load(app)
+                }
+            }
         }
     }
 
@@ -277,18 +283,18 @@ private fun hasFilesAccess(context: Context): Boolean =
     if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
     else ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
-private fun openDocument(context: Context, uri: Uri, name: String) {
+private fun openDocument(context: Context, uri: Uri, name: String): Boolean {
     val ext = DocumentTypes.ext(name)
     val mediaActivity = when (DocCategory.of(ext)) {
         DocCategory.Images -> de.mm20.launcher2.ui.media.photos.PhotoViewerActivity::class.java
         DocCategory.Videos -> de.mm20.launcher2.ui.media.video.VideoPlayerActivity::class.java
         else -> DocumentViewerActivity::class.java
     }
-    runCatching {
+    return runCatching {
         context.startActivity(
             Intent(context, mediaActivity).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         )
-    }.onFailure { Toast.makeText(context, I18nR.string.au20_viewer_open_failed, Toast.LENGTH_SHORT).show() }
+    }.onFailure { Toast.makeText(context, I18nR.string.au20_viewer_open_failed, Toast.LENGTH_SHORT).show() }.isSuccess
 }
 
 private fun openWith(context: Context, uri: Uri, name: String) {
@@ -360,10 +366,11 @@ fun ViewerScreen() {
         tab = t
         runCatching { context.getSharedPreferences("telos_viewer", Context.MODE_PRIVATE).edit().putInt("tab", t).apply() }
     }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab, ::select)
     val blur = de.mm20.launcher2.ui.component.rememberVirtualAppBlur()
     val bar = de.mm20.launcher2.ui.component.virtualAppElevated()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface.copy(alpha = MaterialTheme.transparency.background)).statusBarsPadding()) {
-        Column(Modifier.fillMaxWidth().virtualAppGlass(blur, bar).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth().virtualAppGlass(blur, bar).padding(horizontal = 12.dp, vertical = 4.dp)) {
             TelosCyberAppBarTitle(
                 title = stringResource(I18nR.string.au20_viewer_title),
                 status = stringResource(if (tab == 0) I18nR.string.hc_photos else I18nR.string.au20_viewer_cat_documents),
@@ -372,20 +379,20 @@ fun ViewerScreen() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp)
+                    .padding(top = 4.dp)
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 TelosTechPill(
                     text = stringResource(I18nR.string.hc_photos),
                     isSelected = tab == 0,
-                    onClick = { select(0) },
+                    onClick = { tabHistory.select(0) },
                     accentColor = TelosCyber.NeonCyan,
                 )
                 TelosTechPill(
                     text = stringResource(I18nR.string.au20_viewer_cat_documents),
                     isSelected = tab == 1,
-                    onClick = { select(1) },
+                    onClick = { tabHistory.select(1) },
                     accentColor = TelosCyber.NeonMagenta,
                 )
             }
@@ -406,6 +413,8 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
 
     val files by vm.files.collectAsStateWithLifecycle()
     val recents by vm.recents.collectAsStateWithLifecycle()
+    val documentListState = rememberLazyListState()
+    val trash: de.mm20.launcher2.comms.files.TelosTrash = org.koin.compose.koinInject()
 
     var hasAccess by remember { mutableStateOf(hasFilesAccess(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -419,8 +428,7 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
     }
 
     fun open(uri: Uri, name: String, size: Long) {
-        vm.addRecent(context, uri, name, size)
-        openDocument(context, uri, name)
+        if (openDocument(context, uri, name)) vm.addRecent(context, uri, name, size)
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -472,6 +480,16 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
         }
     }
 
+    fun stageSelected(cut: Boolean) {
+        val snapshot = selected.toList()
+        scope.launch {
+            val ok = de.mm20.launcher2.ui.files.SharedFilesClipboard.stage(snapshot.map(Uri::parse), cut, trash)
+            if (ok) selected = selected - snapshot.toSet()
+            Toast.makeText(context, if (ok) { if (cut) I18nR.string.au_files_cut_hint else I18nR.string.au_files_copied_hint } else I18nR.string.file_selection_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+    androidx.activity.compose.BackHandler(enabled = selected.isNotEmpty()) { selected = emptyList() }
+
     fun shareSelected() {
         val uris = selected.map(Uri::parse)
         scope.launch {
@@ -488,7 +506,7 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
     ) {
         Column(Modifier.fillMaxSize().then(if (embedded) Modifier else Modifier.statusBarsPadding())) {
             Row(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = if (embedded) 4.dp else 12.dp, bottom = 4.dp),
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = if (embedded) 0.dp else 12.dp, bottom = if (embedded) 0.dp else 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -504,14 +522,6 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
                             accent = TelosCyber.NeonMagenta,
                         )
                     }
-                }
-                if (selected.isNotEmpty()) {
-                    Text(selected.size.toString())
-                    IconButton(onClick = { shareSelected() }) {
-                        Icon(painterResource(BaseR.drawable.share_24px), stringResource(I18nR.string.hc_share))
-                    }
-                    IconButton(onClick = { deleteSelected = true }) { Icon(painterResource(BaseR.drawable.delete_24px), stringResource(I18nR.string.hc_delete)) }
-                    IconButton(onClick = { selected = emptyList() }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.hc_cancel)) }
                 }
                 if (selected.isEmpty()) {
                     IconButton(onClick = { picker.launch(arrayOf("*/*")) }) {
@@ -562,7 +572,10 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
             )
 
             LazyColumn(
-                Modifier.fillMaxSize(),
+                Modifier.weight(1f).fillMaxWidth().dragSelectList(documentListState, shown.map { it.uri.toString() }) { paths ->
+                    selected = (selected + paths).distinct()
+                },
+                state = documentListState,
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -672,6 +685,12 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
                 }
                 item(key = "bottom") { Spacer(Modifier.navigationBarsPadding()) }
             }
+            if (selected.isNotEmpty()) de.mm20.launcher2.ui.component.FileSelectionBar(
+                count = selected.size,
+                onCut = { stageSelected(true) }, onCopy = { stageSelected(false) },
+                onDelete = { deleteSelected = true }, onShare = ::shareSelected,
+                onClose = { selected = emptyList() },
+            )
         }
     }
 
@@ -756,10 +775,8 @@ private fun DocRow(
                     shape = RoundedCornerShape(20.dp),
                 )
                 .clip(RoundedCornerShape(20.dp))
-                .combinedClickable(
-                    onClick = onOpen,
-                    onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
-                ),
+                .clickable(onClick = onOpen)
+                .semantics { onLongClick(action = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onSelect(); true }) },
         ) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(selected, { onSelect() })
@@ -782,6 +799,9 @@ private fun DocRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
+                }
+                IconButton(onClick = { menu = true }) {
+                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
                 }
             }
         }

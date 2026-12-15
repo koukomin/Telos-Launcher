@@ -104,7 +104,15 @@ Settings > Grid and icons.
 
 The dock has its own grid and background, see [Home screen](./home-screen#dock).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:79aee2459f6aa6ada42fc097caf8defe907d3577e623512fefcd40272b9dd596 -->
+
 ## Icons
+
+Telos app icons use the selected launcher shape, including square and rounded-square shapes. Their foreground glyphs remain separate from the background.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -176,7 +184,15 @@ Settings > Language and region.
 | Currency | The order of currencies in the unit converter |
 | Calendar system | A primary and an optional secondary calendar |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6cef3643a70e99fcc9bac0b9a49f918bdd4752cf051e827ccd9de419ab7f8102 -->
+
+On Android 10 and later, app search uses the selected transliteration for both app names and what you type.
+
 ## Limitations
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Fallback icon packs, as described above, have no UI.
 - A layout preset overwrites settings, there is no one-tap undo.

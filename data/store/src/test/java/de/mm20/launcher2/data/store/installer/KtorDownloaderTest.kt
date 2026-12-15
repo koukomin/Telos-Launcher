@@ -11,9 +11,11 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Test
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
 
 class KtorDownloaderTest {
@@ -104,5 +106,146 @@ class KtorDownloaderTest {
             assertTrue("Expected a Range request; requests=${f.requests}", f.requests.any { it > 0 })
             assertTrue("Unexpected bytes in resumed APK", result.file.readBytes().all { it == 42.toByte() })
         }
+    }
+
+    @Test fun simultaneousItemsWithTheSameUrlKeepIndependentFiles() = runBlocking {
+        Fixture(512L * 1024, slow = true).use { f ->
+            val url = "https://example.test/shared.apk"
+            val first = async { f.downloader.download(url, "same.apk", "item-a") }
+            withTimeout(10_000) { f.downloader.progress.first { (it["item-a"]?.bytes ?: 0) > 0 } }
+            val second = async { f.downloader.download(url, "same.apk", "item-b") }
+            val results = withTimeout(15_000) { awaitAll(first, second) }.map { it as DownloadResult.Success }
+            assertNotEquals(results[0].file, results[1].file)
+            assertEquals(listOf(0L, 0L), f.requests.take(2))
+            results.forEach { result ->
+                assertEquals(f.size, result.file.length())
+                assertTrue(result.file.readBytes().all { it == 42.toByte() })
+            }
+        }
+    }
+
+    @Test fun repeatedTransfersDoNotReplaceAnApkStillInUse() = runBlocking {
+        Fixture(128L * 1024).use { f ->
+            val url = "https://example.test/shared.apk"
+            val first = f.downloader.download(url, "same.apk", "same-item") as DownloadResult.Success
+            val second = f.downloader.download(url, "same.apk", "same-item") as DownloadResult.Success
+            assertNotEquals(first.file, second.file)
+            assertEquals(f.size, first.file.length())
+            assertEquals(f.size, second.file.length())
+        }
+    }
+
+    @Test fun legacyPartialResumesAfterAnInterruptedMetadataMigration() = runBlocking {
+        Fixture(256L * 1024).use { f ->
+            val url = "https://example.test/legacy.apk"
+            val key = "item"
+            fun hash(value: String) = MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
+            val urlHash = hash(url)
+            val prefix = ByteArray(32 * 1024) { 42 }
+            File(f.dir, "$urlHash.part").writeBytes(prefix)
+            val legacyMetadata = JSONObject().put("validator", "\"test-v1\"").toString()
+            File(f.dir, "$urlHash.json").writeText(legacyMetadata)
+            // A previous migration may have copied metadata before the process stopped.
+            File(f.dir, "$urlHash-${hash(key)}.json").writeText(legacyMetadata)
+            val result = f.downloader.download(url, "legacy.apk", key) as DownloadResult.Success
+            assertEquals(prefix.size.toLong(), f.requests.first())
+            assertEquals(f.size, result.file.length())
+            assertTrue(result.file.readBytes().all { it == 42.toByte() })
+            assertFalse(File(f.dir, "$urlHash.part").exists())
+        }
+    }
+
+    @Test fun readdedEntryCanResumeAnInactivePartialFromTheSameUrl() = runBlocking {
+        Fixture(1024L * 1024, slow = true).use { f ->
+            val url = "https://example.test/shared.apk"
+            val original = async { f.downloader.download(url, "same.apk", "old-item") }
+            withTimeout(10_000) { f.downloader.progress.first { (it["old-item"]?.bytes ?: 0) > 0 } }
+            original.cancelAndJoin()
+            val requestsBeforeRetry = f.requests.size
+            val result = withTimeout(15_000) { f.downloader.download(url, "same.apk", "new-item") } as DownloadResult.Success
+            assertTrue(f.requests.drop(requestsBeforeRetry).first() > 0L)
+            assertEquals(f.size, result.file.length())
+            assertTrue(result.file.readBytes().all { it == 42.toByte() })
+            assertTrue(f.dir.listFiles().orEmpty().any { it.name.endsWith(".part") })
+        }
+    }
+
+    @Test fun longUnicodeSuggestionsStillProduceAUsableApkFile() = runBlocking {
+        Fixture(1024).use { f ->
+            val result = f.downloader.download("https://example.test/app.apk", "α".repeat(400) + ".apk", "item") as DownloadResult.Success
+            assertTrue(result.file.name.endsWith(".apk"))
+            assertEquals(f.size, result.file.length())
+        }
+    }
+
+    private suspend fun assertUnsafePartialRestarts(contentRange: String, etag: String) {
+        val dir = Files.createTempDirectory("telos-apk-range").toFile()
+        val url = "https://example.test/changing.apk"
+        val hash = MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+        File(dir, "$hash.part").writeBytes(ByteArray(128) { 1 })
+        File(dir, "$hash.json").writeText(JSONObject().put("validator", "\"v1\"").toString())
+        val requests = mutableListOf<String?>()
+        val client = HttpClient(MockEngine { request ->
+            val range = request.headers["Range"]
+            requests += range
+            if (range != null) {
+                respond(io.ktor.utils.io.ByteReadChannel(ByteArray(1920) { 2 }), HttpStatusCode.PartialContent,
+                    headersOf("Content-Range" to listOf(contentRange), "ETag" to listOf(etag)))
+            } else {
+                respond(io.ktor.utils.io.ByteReadChannel(ByteArray(2048) { 2 }), HttpStatusCode.OK,
+                    headersOf("Content-Length" to listOf("2048"), "ETag" to listOf("\"v2\"")))
+            }
+        })
+        try {
+            val result = withTimeout(10_000) { KtorDownloader(dir, client).download(url, "app.apk", "item") } as DownloadResult.Success
+            assertEquals(listOf("bytes=128-", null), requests)
+            assertEquals(2048L, result.file.length())
+            assertTrue(result.file.readBytes().all { it == 2.toByte() })
+        } finally {
+            client.close()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun changedValidatorRestartsBeforeAppending() = runBlocking {
+        assertUnsafePartialRestarts("bytes 128-2047/2048", "\"v2\"")
+    }
+
+    @Test fun incorrectRangeRestartsBeforeAppending() = runBlocking {
+        assertUnsafePartialRestarts("bytes 0-1919/2048", "\"v1\"")
+    }
+
+    @Test fun unknownRangeTotalRestartsBeforeAppending() = runBlocking {
+        assertUnsafePartialRestarts("bytes 128-2047/*", "\"v1\"")
+    }
+
+    @Test fun overlongRangeBodyDoesNotCompleteAConflictingFile() = runBlocking {
+        assertUnsafePartialRestarts("bytes 128-1023/2048", "\"v1\"")
+    }
+
+    @Test fun overlongInitialPartialFailsWithoutRetryingForever() = runBlocking {
+        val dir = Files.createTempDirectory("telos-apk-overlong").toFile()
+        var requests = 0
+        val client = HttpClient(MockEngine {
+            requests++
+            respond(io.ktor.utils.io.ByteReadChannel(ByteArray(8) { 2 }), HttpStatusCode.PartialContent,
+                headersOf("Content-Range" to listOf("bytes 0-3/8"), "ETag" to listOf("\"v1\"")))
+        })
+        try {
+            val result = withTimeout(10_000) { KtorDownloader(dir, client).download("https://example.test/app.apk", "app.apk", "item") }
+            assertTrue(result is DownloadResult.Failed)
+            assertEquals(1, requests)
+            assertFalse(dir.listFiles().orEmpty().any { it.name.endsWith(".part") })
+        } finally { client.close(); dir.deleteRecursively() }
+    }
+
+    @Test fun fullResponseTruncatesOldBytesBeforeWritingMetadata() {
+        val dir = Files.createTempDirectory("telos-apk-output").toFile()
+        try {
+            val partial = File(dir, "download.part").apply { writeBytes(ByteArray(128) { 1 }) }
+            val invalidMetadata = File(dir, "metadata-directory").apply { mkdir() }
+            assertThrows(IOException::class.java) { openDownloadOutput(partial, invalidMetadata, false, "\"v2\"") }
+            assertEquals(0L, partial.length())
+        } finally { dir.deleteRecursively() }
     }
 }

@@ -38,6 +38,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import de.mm20.launcher2.ui.component.dragSelectGrid
+import de.mm20.launcher2.ui.component.dragSelectList
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -235,6 +239,24 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
             else -> { val root = vm.rootMode; val adb = vm.shizukuMode; scope.launch { FileActions.open(context, entry, vm.entries, root, adb) }; Unit }
         }
     }
+    val onInstallWork: (FsEntry) -> Unit = { entry ->
+        fun openInstaller(path: String, root: Boolean, adb: Boolean) {
+            scope.launch {
+                val uri = FileActions.uriFor(context, path, root, adb)
+                val opened = uri != null && runCatching {
+                    context.startActivity(
+                        Intent(context, de.mm20.launcher2.ui.store.ApkInstallActivity::class.java)
+                            .setDataAndType(uri, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    )
+                }.isSuccess
+                if (!opened) android.widget.Toast.makeText(context, I18nR.string.au_files_cannot_open_file, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        if (RemotePath.isRemote(entry.path) || ArchivePath.isArchive(entry.path) || de.mm20.launcher2.ui.files.vault.VaultPath.isVault(entry.path)) {
+            vm.download(entry) { file -> openInstaller(file.path, false, false) }
+        } else openInstaller(entry.path, vm.rootMode, vm.shizukuMode)
+    }
 
     if (showCollections) FilesCollectionsDialog(vm, { showCollections = false }) { entry ->
         showCollections = false; vm.clearSelection(); onOpenEntry(entry)
@@ -302,6 +324,9 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                             onRename = { val picked = vm.selectedEntries(); dialog = picked.singleOrNull()?.let { FilesDialog.Rename(it) } ?: FilesDialog.BatchRename(picked) },
                             onCompress = { dialog = FilesDialog.Compress(vm.selectedEntries()) },
                             onProperties = { vm.selectedEntries().singleOrNull()?.let { dialog = FilesDialog.Properties(it) } },
+                            onPreview = vm.selectedEntries().singleOrNull()?.let { entry -> { peekEntry = entry } },
+                            onInstallWork = vm.selectedEntries().singleOrNull()?.takeIf { !it.isDir && it.name.endsWith(".apk", ignoreCase = true) }
+                                ?.let { entry -> { onInstallWork(entry) } },
                             onBookmark = { vm.selectedEntries().singleOrNull()?.let { vm.toggleBookmark(it.path); vm.clearSelection() } },
                             onEncrypt = vm.selectedEntries().singleOrNull()?.takeIf { !vm.rootMode && !it.isDir && !it.isLink && !RemotePath.isRemote(it.path) && !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it.path) }?.let { entry -> { encryptionEntry = entry to false } },
                             onDecrypt = vm.selectedEntries().singleOrNull()?.takeIf { !vm.rootMode && !it.isDir && !it.isLink && it.name.endsWith(".telos-aes", true) && !RemotePath.isRemote(it.path) && !ArchivePath.isArchive(it.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it.path) }?.let { entry -> { encryptionEntry = entry to true } },
@@ -475,7 +500,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                     vm.error != null -> ErrorPage(vm.error!!, rootMode = vm.rootMode, onRoot = { dialog = FilesDialog.EnableRoot })
                     else -> Column(Modifier.fillMaxSize()) {
                         if (FileActions.isSystemPath(current, vm.rootMode)) RootBanner()
-                        FolderFilmstrip(shown) { onOpenEntry(it) }
+                        FolderFilmstrip(shown, vm.selection, vm::addToSelection, vm::toggleSelected) { onOpenEntry(it) }
                         if (shown.isEmpty() && !vm.loading) {
                             if (vm.query.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(vm.query.trim(), Modifier.fillMaxSize())
                             else EmptyPage(stringResource(I18nR.string.hf_files_folder_empty))
@@ -484,25 +509,27 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                             Crossfade(targetState = gridMode, animationSpec = if (reduceAnimations) snap() else tween(200), label = "filesView") { isGrid ->
                                 if (isGrid) {
                                     val large = vm.viewMode == 2
+                                    val contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp)
                                     LazyVerticalGrid(
+                                        modifier = Modifier.dragSelectGrid(gridState, unique.map { it.path }, contentPadding, vm::addToSelection),
                                         state = gridState,
                                         columns = GridCells.Adaptive(if (large) 156.dp else 104.dp),
-                                        contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
+                                        contentPadding = contentPadding,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         verticalArrangement = Arrangement.spacedBy(if (large) 16.dp else 12.dp),
                                     ) {
                                         gridItems(unique, key = { it.path }) { e ->
                                             FileTile(
                                                 e, e.path in vm.selection, selecting, large, reduceAnimations,
-                                                onClick = { onOpenEntry(e) }, onLongClick = { if (selecting) vm.toggleSelected(e) else peekEntry = e },
+                                                onClick = { onOpenEntry(e) }, onLongClick = { vm.addToSelection(listOf(e.path)) },
                                                 modifier = (if (reduceAnimations) Modifier else Modifier.animateItem()).then(fileDragSource(e, vm)),
                                             )
                                         }
                                     }
                                 } else {
-                                    LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 96.dp)) {
+                                    LazyColumn(modifier = Modifier.dragSelectList(listState, unique.map { it.path }, vm::addToSelection), state = listState, contentPadding = PaddingValues(bottom = 96.dp)) {
                                         items(unique, key = { it.path }) { e ->
-                                            FileRow(e, e.path in vm.selection, vm.rootMode, { onOpenEntry(e) }, { if (selecting) vm.toggleSelected(e) else peekEntry = e }, fileDragSource(e, vm))
+                                            FileRow(e, e.path in vm.selection, vm.rootMode, { onOpenEntry(e) }, { vm.addToSelection(listOf(e.path)) }, fileDragSource(e, vm))
                                         }
                                     }
                                 }
@@ -517,7 +544,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     FilesDialogs(vm, dialog) { dialog = null }
     vm.archivePrompt?.let { ArchivePasswordDialog(vm, it) }
     peekEntry?.let { e ->
-        FilePeekSheet(e, onDismiss = { peekEntry = null }, onOpen = { onOpenEntry(e) }, onSelect = { vm.toggleSelected(e) })
+        FilePeekSheet(e, onDismiss = { peekEntry = null }, onOpen = { vm.clearSelection(); onOpenEntry(e) }, onSelect = { vm.addToSelection(listOf(e.path)) })
     }
 }
 
@@ -532,7 +559,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
 private fun SelectionBar(
     count: Int, single: FsEntry?, onClose: () -> Unit, onSelectAll: () -> Unit, onCopy: () -> Unit, onCut: () -> Unit,
     onDelete: () -> Unit, onShare: () -> Unit, onRename: () -> Unit, onCompress: () -> Unit, onProperties: () -> Unit, onBookmark: () -> Unit,
-    onOpenAsArchive: (() -> Unit)? = null,
+    onPreview: (() -> Unit)? = null, onOpenAsArchive: (() -> Unit)? = null, onInstallWork: (() -> Unit)? = null,
     onEncrypt: (() -> Unit)? = null, onDecrypt: (() -> Unit)? = null,
 ) {
     var more by remember { mutableStateOf(false) }
@@ -553,8 +580,10 @@ private fun SelectionBar(
                     if (onEncrypt != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_encrypt)) }, onClick = { more = false; onEncrypt() })
                     if (onDecrypt != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_decrypt)) }, onClick = { more = false; onDecrypt() })
                     if (onOpenAsArchive != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.au22_files_open_as_archive)) }, onClick = { more = false; onOpenAsArchive() })
+                    if (onInstallWork != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.work_install_action)) }, onClick = { more = false; onInstallWork() })
                     DropdownMenuItem(text = { Text(stringResource(if (single != null) I18nR.string.hc_rename else I18nR.string.telos_files_batch_rename)) }, onClick = { more = false; onRename() })
                     if (single != null) {
+                        if (onPreview != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.typo_preview_short2)) }, onClick = { more = false; onPreview() })
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_properties)) }, onClick = { more = false; onProperties() })
                         if (single.isDir) DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_add_to_favorites)) }, onClick = { more = false; onBookmark() })
                     }
@@ -713,6 +742,17 @@ private fun ErrorPage(error: String, rootMode: Boolean, onRoot: () -> Unit) {
 
 @Composable
 private fun HomePage(vm: FilesViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { vm.refreshVolumes() }
+    val profilePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val type = runCatching { context.contentResolver.getType(uri) }.getOrNull() ?: "*/*"
+            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            runCatching { context.startActivity(Intent.createChooser(intent, null)) }
+                .onFailure { android.widget.Toast.makeText(context, I18nR.string.au20_viewer_open_failed, android.widget.Toast.LENGTH_SHORT).show() }
+        }
+    }
     val lblDownloads = stringResource(I18nR.string.hf_files_dir_downloads)
     val lblCamera = stringResource(I18nR.string.hf_files_dir_camera)
     val lblPictures = stringResource(I18nR.string.hf_files_dir_pictures)
@@ -731,7 +771,16 @@ private fun HomePage(vm: FilesViewModel) {
         item { SectionTitle(stringResource(I18nR.string.hc_storage)) }
         items(vm.volumes, key = { it.path }) { v -> StorageCard(v) { vm.open(v.path) } }
         items(vm.managedProfiles, key = { it.userId }) { p -> 
-            ManagedProfileCard(p, onUnlock = { vm.refreshVolumes() }, onOpen = { vm.open("/storage/emulated/${p.userId}") }) 
+            ManagedProfileCard(p, onUnlock = { vm.refreshVolumes() }, onOpen = {
+                scope.launch {
+                    if (vm.canBrowseProfile(p.storagePath)) vm.open(p.storagePath)
+                    else {
+                        android.widget.Toast.makeText(context, I18nR.string.file_work_picker_hint, android.widget.Toast.LENGTH_LONG).show()
+                        runCatching { profilePicker.launch(arrayOf("*/*")) }
+                            .onFailure { android.widget.Toast.makeText(context, I18nR.string.au20_viewer_open_failed, android.widget.Toast.LENGTH_SHORT).show() }
+                    }
+                }
+            })
         }
         item { SectionTitle(stringResource(I18nR.string.hf_files_quick_access)) }
         item {
@@ -947,7 +996,7 @@ private fun FileRow(e: FsEntry, selected: Boolean, rootMode: Boolean, onClick: (
     Row(
         modifier.fillMaxWidth()
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else Color.Transparent)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .clickable(onClick = onClick).semantics { this.onLongClick(action = { onLongClick(); true }) }
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -7,6 +7,9 @@ import de.mm20.launcher2.security.SecretString
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.*
+import java.io.BufferedInputStream
+import java.io.DataInputStream
+import java.io.IOException
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -124,31 +127,13 @@ class BackupManager(
             var failed = 0
             val restoreDir = File(context.cacheDir, "restore")
             try {
-                var inputStream = context.contentResolver.openInputStream(uri)
-                    ?: throw java.io.IOException("Cannot open $uri for reading")
-
-                val magic = ByteArray(4)
-                inputStream.read(magic)
-                if (magic.toString(Charsets.UTF_8) == "TLBQ") {
-                    if (password.isNullOrBlank()) throw java.io.IOException("Password required to decrypt backup")
-                    val salt = ByteArray(32).also { inputStream.read(it) }
-                    val iv = ByteArray(12).also { inputStream.read(it) }
-
-                    val key = deriveKey(password, salt)
-                    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-                    cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
-                    inputStream = CipherInputStream(inputStream, cipher)
-                } else {
-                    inputStream.close()
-                    inputStream = context.contentResolver.openInputStream(uri)
-                        ?: throw java.io.IOException("Cannot open $uri for reading")
-                }
-
                 if (restoreDir.exists()) {
                     restoreDir.deleteRecursively()
                 }
                 restoreDir.mkdirs()
-                inputStream.use { extractArchive(it, restoreDir) }
+                val input = context.contentResolver.openInputStream(uri)
+                    ?: throw java.io.IOException("Cannot open $uri for reading")
+                input.use { raw -> extractArchive(openLegacyBackupZip(raw, password), restoreDir) }
 
                 // a backup from before the groups only has the launcher part
                 val inBackup = readMetaFromDir(restoreDir)?.groups ?: setOf(BackupGroup.Launcher)
@@ -180,42 +165,26 @@ class BackupManager(
 
     suspend fun readBackupMeta(uri: Uri, password: String? = null): BackupMetadata? {
         return withContext(Dispatchers.IO) {
-            var rawStream = context.contentResolver.openInputStream(uri) ?: return@withContext null
+            val rawStream = context.contentResolver.openInputStream(uri) ?: return@withContext null
             try {
-                var inputStream: java.io.InputStream = rawStream
-                val magic = ByteArray(4)
-                inputStream.read(magic)
-                if (magic.toString(Charsets.UTF_8) == "TLBQ") {
-                    if (password.isNullOrBlank()) throw java.io.IOException("Password required")
-                    val salt = ByteArray(32).also { inputStream.read(it) }
-                    val iv = ByteArray(12).also { inputStream.read(it) }
-                    
-                    val key = deriveKey(password, salt)
-                    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-                    cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
-                    inputStream = CipherInputStream(inputStream, cipher)
-                } else {
-                    rawStream.close()
-                    rawStream = context.contentResolver.openInputStream(uri) ?: return@withContext null
-                    inputStream = rawStream
-                }
-                
-                ZipInputStream(inputStream).use { zipStream ->
-                    var entry = zipStream.nextEntry
-                    while (entry != null) {
-                        if (entry.name == "meta") {
-                            return@use BackupMetadata.fromInputStream(zipStream)
+                rawStream.use { raw ->
+                    ZipInputStream(openLegacyBackupZip(raw, password)).use { zipStream ->
+                        var entry = zipStream.nextEntry
+                        while (entry != null) {
+                            if (entry.name == "meta") {
+                                return@withContext BackupMetadata.fromInputStream(zipStream)
+                            }
+                            zipStream.closeEntry()
+                            entry = zipStream.nextEntry
                         }
-                        zipStream.closeEntry()
-                        entry = zipStream.nextEntry
+                        null
                     }
-                    null
                 }
-            } catch (e: Exception) {
-                // not a zip file at all, or truncated, or wrong password
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Not a valid backup, truncated, or the wrong password.
                 null
-            } finally {
-                kotlin.runCatching { rawStream.close() }
             }
         }
     }
@@ -237,21 +206,19 @@ class BackupManager(
     }
 
     private suspend fun extractArchive(inputStream: InputStream, outDir: File) = withContext(Dispatchers.IO) {
-        val zipStream = ZipInputStream(inputStream)
-        var entry = zipStream.nextEntry
-        while(entry != null) {
-            val file = File(outDir, entry.name)
-            // a crafted backup must not write outside the folder it is unpacked into
-            val inside = file.canonicalPath.startsWith(outDir.canonicalPath + File.separator)
-            if (inside && !entry.isDirectory) {
-                file.parentFile?.mkdirs()
-                file.outputStream().use {
-                    zipStream.copyTo(it)
+        val restoreRoot = outDir.canonicalPath + File.separator
+        ZipInputStream(inputStream).use { zipStream ->
+            var entry = zipStream.nextEntry
+            while (entry != null) {
+                val file = File(outDir, entry.name)
+                // A backup entry must stay inside the restore directory.
+                if (file.canonicalPath.startsWith(restoreRoot) && !entry.isDirectory) {
+                    file.parentFile?.mkdirs()
+                    file.outputStream().use { zipStream.copyTo(it) }
                 }
+                zipStream.closeEntry()
+                entry = zipStream.nextEntry
             }
-            zipStream.closeEntry()
-
-            entry = zipStream.nextEntry
         }
     }
 
@@ -262,13 +229,6 @@ class BackupManager(
         if (x != BackupFormatMajor) return BackupCompatibility.Incompatible
         if (y != BackupFormatMinor) return BackupCompatibility.PartiallyCompatible
         return BackupCompatibility.Compatible
-    }
-
-    private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec {
-        val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-        // Post-quantum resistant iteration count and 256-bit key
-        val spec = PBEKeySpec(password.toCharArray(), salt, 250_000, 256)
-        return SecretKeySpec(factory.generateSecret(spec).encoded, "AES")
     }
 
     companion object {
@@ -284,6 +244,31 @@ class BackupManager(
         private const val BackupFormatMinor = 11
         internal const val BackupFormat = "$BackupFormatMajor.$BackupFormatMinor"
     }
+}
+
+// INVARIANT: Provider streams may return fewer bytes than requested, and may be opened only once.
+internal fun openLegacyBackupZip(input: InputStream, password: String?): InputStream {
+    val buffered = BufferedInputStream(input)
+    buffered.mark(4)
+    val header = DataInputStream(buffered)
+    val magic = ByteArray(4).also { header.readFully(it) }
+    if (magic.toString(Charsets.UTF_8) != "TLBQ") {
+        buffered.reset()
+        return buffered
+    }
+    if (password.isNullOrBlank()) throw IOException("Password required to decrypt backup")
+    val salt = ByteArray(32).also { header.readFully(it) }
+    val iv = ByteArray(12).also { header.readFully(it) }
+    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+    cipher.init(Cipher.DECRYPT_MODE, deriveKey(password, salt), GCMParameterSpec(128, iv))
+    return CipherInputStream(buffered, cipher)
+}
+
+private fun deriveKey(password: String, salt: ByteArray): SecretKeySpec {
+    val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+    // Post-quantum resistant iteration count and 256-bit key
+    val spec = PBEKeySpec(password.toCharArray(), salt, 250_000, 256)
+    return SecretKeySpec(factory.generateSecret(spec).encoded, "AES")
 }
 
 enum class BackupCompatibility {

@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">เปิดใช้ Telos Keyboard</string>
     <string name="keyboard_enable_summary">เปิด Telos Keyboard ในการตั้งค่าการป้อนข้อมูลของ Android แล้วเลือกเป็นวิธีป้อนข้อมูลเริ่มต้น</string>
     <string name="keyboard_enable_action">เปิดการตั้งค่าการป้อนข้อมูล</string>
@@ -41,13 +38,6 @@
     <string name="fit_food_search_hint">อาหาร แบรนด์ หรือบาร์โค้ด</string>
     <string name="sync_preview_title">ตัวอย่าง Sync</string>
     <string name="sync_preview_summary">รายการโฟลเดอร์และอุปกรณ์เป็นตัวอย่าง การจับคู่และการซิงค์สดยังไม่พร้อม</string>
-    <string name="aether_compose_title">เขียนบันทึก</string>
-    <string name="aether_compose_hint">เขียนบันทึกในเครื่อง ยังไม่ได้เชื่อมต่อรีเลย์</string>
-    <string name="aether_preview_summary">Aether เป็นตัวอย่างในเครื่อง การออกอากาศไปยังรีเลย์ Nostr ยังไม่พร้อม</string>
-    <string name="aether_broadcast_unavailable">ไม่สามารถออกอากาศได้</string>
-    <string name="aether_attached_media">สื่อแนบ: %1$s</string>
-    <string name="aether_dm_unavailable_title">ข้อความโดยตรงไม่พร้อมใช้งาน</string>
-    <string name="aether_dm_unavailable_summary">DM ที่เข้ารหัสต้องมีเซสชัน Nostr ที่ใช้งานอยู่ รุ่นนี้เก็บการสนทนาไว้ในเครื่องเท่านั้น</string>
     <string name="keepass_db_password">รหัสผ่านฐานข้อมูล</string>
     <string name="keepass_lock">ล็อกตู้เซฟ</string>
     <string name="keepass_open_kdbx">เปิด KDBX</string>

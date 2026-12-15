@@ -23,7 +23,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.intent.MessengerIntentUtils
 import de.mm20.launcher2.comms.overlay.CallOverlayIntents
-import de.mm20.launcher2.comms.sms.QuickSms
+import de.mm20.launcher2.comms.sms.ReplySendResult
+import de.mm20.launcher2.comms.sms.sendReplySms
 import de.mm20.launcher2.comms.telephony.SimRouter
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.preferences.comms.CommsSettings
@@ -62,6 +63,7 @@ class MissedCallPopupActivity : BaseActivity() {
                     }
                     val resolvedName = if (identity.first == number) identity.second else name
                     val template by commsSettings.rejectSmsTemplate.collectAsStateWithLifecycle("")
+                    var sendingReply by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                     Surface(tonalElevation = 6.dp) {
                         Column(Modifier.padding(20.dp).fillMaxWidth()) {
                             Text(
@@ -84,9 +86,18 @@ class MissedCallPopupActivity : BaseActivity() {
                             ) {
                                 TextButton(onClick = { finish() }) { Text(stringResource(I18nR.string.hc_dismiss)) }
                                 if (template.isNotBlank() && number.isNotBlank()) {
-                                    TextButton(onClick = {
-                                        QuickSms.send(this@MissedCallPopupActivity, number, template)
-                                        finish()
+                                    TextButton(enabled = !sendingReply, onClick = {
+                                        sendingReply = true
+                                        lifecycleScope.launch {
+                                            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                sendReplySms(this@MissedCallPopupActivity, commsSettings, number, template, quickPlainFallback = true)
+                                            }
+                                            if (result == ReplySendResult.SENT || result == ReplySendResult.DRAFT_REQUESTED) finish()
+                                            else {
+                                                sendingReply = false
+                                                android.widget.Toast.makeText(this@MissedCallPopupActivity, I18nR.string.hc_the_message_could_not_be_sent, android.widget.Toast.LENGTH_LONG).show()
+                                            }
+                                        }
                                     }) { Text(stringResource(I18nR.string.hc_message)) }
                                 }
                                 FilledTonalButton(onClick = {

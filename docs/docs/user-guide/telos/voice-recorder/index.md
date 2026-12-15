@@ -35,7 +35,13 @@ features. Switching it off in [Telos Store](../store/) hides its icon.
 | Chips | **All recordings**, **Voice memos**, or **Call recordings** (the recordings of [Telos Phone](../phone/recents-recording), which stay encrypted) |
 | A recording | Tap to play, tap again to pause. The row opens a seek bar. Long-press to select recordings, tap others to add them, then use **Share** to send the selected files together. The three dots still offer **Rename**, **Share** and **Delete** for one recording |
 
-Recordings are named `Recording_<date>_<time>` and listed newest first with their length and date.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:295e0729d8e696e9bc7cc1d61e81602d664eb7134b04d9973a7cbddec64db835 -->
+
+Recordings are named `Recording_<date>_<time>` and listed newest first with their length and date. If two recordings start in the same second, the later one gets a numbered suffix. If a recording cannot be finalized, Telos shows a save error when the recorder is open and discards the incomplete file.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Settings
 
@@ -54,7 +60,15 @@ Recordings are named `Recording_<date>_<time>` and listed newest first with thei
 Recordings stay in the app's own storage (`files/VoiceRecordings`), nothing is uploaded. Other apps cannot read them
 unless you share a recording. Recordings of Telos Voice Recorder are not encrypted at rest, the call recordings of
 Telos Phone are (AES-256-GCM, Android Keystore). Sharing stages readable copies in the app cache and grants
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ea0091d044e6929d8fec59750349edc1468ac3dd42a642ab86ffffb64348d8e3 -->
+
 receiving apps temporary read access; call recordings are decrypted only for this sharing operation.
+
+Long-press a recording, then tap or drag across more recordings to select them. The selection bar offers share and delete. Voice memos can also be cut or copied for pasting in Telos Files. Call recordings stay out of the file clipboard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Limitations
 

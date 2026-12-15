@@ -33,7 +33,7 @@ fun Chip(
     ) {
         Row(
             modifier = Modifier
-                .height(32.dp),
+                .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CompositionLocalProvider(
@@ -78,7 +78,7 @@ fun Chip(
         if (rightIcon != null) {
             if (rightAction != null) {
                 IconButton(
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                     onClick = rightAction
                 ) {
                     Icon(

@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Ŝalti Telos Keyboard</string>
     <string name="keyboard_enable_summary">Ŝaltu Telos Keyboard en la enigaj agordoj de Android kaj elektu ĝin kiel defaŭltan enigmetodon.</string>
     <string name="keyboard_enable_action">Malfermi enigajn agordojn</string>
@@ -41,13 +38,6 @@
     <string name="fit_food_search_hint">Manĝaĵo, marko aŭ streckodo</string>
     <string name="sync_preview_title">Antaŭrigardo de Sync</string>
     <string name="sync_preview_summary">Listoj de dosierujoj kaj aparatoj estas ekzemploj. Parigo kaj viva sinkronigo ankoraŭ ne haveblas.</string>
-    <string name="aether_compose_title">Verki noton</string>
-    <string name="aether_compose_hint">Skribu lokan noton. Relays ankoraŭ ne estas konektitaj.</string>
-    <string name="aether_preview_summary">Aether estas loka antaŭrigardo. Dissendo al Nostr-relays ankoraŭ ne haveblas.</string>
-    <string name="aether_broadcast_unavailable">Dissendo ne havebla</string>
-    <string name="aether_attached_media">Alkroĉita aŭdvidaĵo: %1$s</string>
-    <string name="aether_dm_unavailable_title">Rektaj mesaĝoj ne haveblas</string>
-    <string name="aether_dm_unavailable_summary">Ĉifritaj DM bezonas aktivan Nostr-seancon. Ĉi tiu versio tenas konversaciojn nur loke.</string>
     <string name="keepass_db_password">Datumbaza pasvorto</string>
     <string name="keepass_lock">Ŝlosi trezorejon</string>
     <string name="keepass_open_kdbx">Malfermi KDBX</string>

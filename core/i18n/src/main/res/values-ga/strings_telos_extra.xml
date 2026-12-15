@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Cumasaigh Telos Keyboard</string>
     <string name="keyboard_enable_summary">Cas Telos Keyboard air i socruithe ionchuir Android agus roghnaigh é mar mhodh ionchuir réamhshocraithe.</string>
     <string name="keyboard_enable_action">Oscail socruithe ionchuir</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Bia, branda nó barrachód</string>
     <string name="sync_preview_title">Réamhamharc Sync</string>
     <string name="sync_preview_summary">Is sonraí samplacha iad liostaí fillteán agus gléasanna. Níl péireáil ná sioncrónú beo ar fáil fós.</string>
-    <string name="aether_compose_title">Scríobh nóta</string>
-    <string name="aether_compose_hint">Scríobh nóta áitiúil. Níl relays nasctha fós.</string>
-    <string name="aether_preview_summary">Is réamhamharc áitiúil é Aether. Níl craoladh chuig relays Nostr ar fáil fós.</string>
-    <string name="aether_broadcast_unavailable">Craoladh gan fáil</string>
-    <string name="aether_attached_media">Meán ceangailte: %1$s</string>
-    <string name="aether_dm_unavailable_title">Teachtaireachtaí díreacha gan fáil</string>
-    <string name="aether_dm_unavailable_summary">Teastaíonn seisiún Nostr beo ó DManna criptithe. Coinníonn an tógáil seo comhráite áitiúil amháin.</string>
     <string name="keepass_db_password">Pasfhocal bunachar sonraí</string>
     <string name="keepass_lock">Cuir an taisce faoi ghlas</string>
     <string name="keepass_open_kdbx">Oscail KDBX</string>

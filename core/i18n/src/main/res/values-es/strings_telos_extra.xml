@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Teclado</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">Bóveda KeePassTL</string>
     <string name="backup_group_keepass_summary">Contraseñas y credenciales guardadas</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Claves Nostr y configuraciones de retransmisión</string>
     <string name="keepass_db_password">Contraseña de la base de datos</string>
     <string name="keepass_wrong_password">Contraseña incorrecta o archivo no válido</string>
     <string name="keepass_open_kdbx">Abrir KDBX</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">Comida, marca o código de barras</string>
     <string name="sync_preview_title">Vista previa de Sync</string>
     <string name="sync_preview_summary">Las listas de carpetas y dispositivos son datos de ejemplo. El emparejamiento y la sincronización en vivo aún no están disponibles.</string>
-    <string name="aether_compose_title">Redactar nota</string>
-    <string name="aether_compose_hint">Escribe una nota local. Los relays aún no están conectados.</string>
-    <string name="aether_preview_summary">Aether es una vista previa local. La emisión a relays Nostr aún no está disponible.</string>
-    <string name="aether_broadcast_unavailable">Emisión no disponible</string>
-    <string name="aether_attached_media">Medio adjunto: %1$s</string>
-    <string name="aether_dm_unavailable_title">Mensajes directos no disponibles</string>
-    <string name="aether_dm_unavailable_summary">Los MD cifrados requieren una sesión Nostr activa. Esta versión mantiene las conversaciones solo en local.</string>
 <string name="fit_sources_tab">Fuentes</string>
 <string name="fit_sources_intro">Fit lee pasos, ritmo cardíaco, sueño, peso, calorías y distancia de Health Connect. Google Fit, Garmin Connect, Samsung Health y Huawei Health sincronizan ahí; ábrelas, activa Health Connect y concede acceso a Fit.</string>
 <string name="fit_source_health_connect">Health Connect</string>

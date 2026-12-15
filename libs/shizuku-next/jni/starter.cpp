@@ -17,6 +17,7 @@
 #include "misc.h"
 #include "selinux.h"
 #include "cgroup.h"
+#include "existing_server_policy.h"
 
 // Set before logging.h so the tag is this one rather than the default.
 #define LOG_TAG "ShizukuServiceStarter"
@@ -349,6 +350,7 @@ static int switch_cgroup(bool system_uid) {
 }
 
 static int s_killed_count = 0;
+static ExistingServerPolicy s_existing_server_policy(false);
 
 /**
  * The manager's package name, from a path inside its own directories: an APK
@@ -450,11 +452,15 @@ static void open_manager_log(const char *manager_path) {
 
 int main(int argc, char *argv[]) {
     std::string apk_path;
+    bool preserve_existing = false;
     for (int i = 0; i < argc; ++i) {
         if (strncmp(argv[i], "--apk=", 6) == 0) {
             apk_path = argv[i] + 6;
+        } else if (strcmp(argv[i], "--keep-existing") == 0) {
+            preserve_existing = true;
         }
     }
+    s_existing_server_policy = ExistingServerPolicy(preserve_existing);
 
     // Before anything can fail, so that the uid guard below and the apk path above are both
     // in the file: this is the only output the manager can read back.
@@ -523,6 +529,7 @@ int main(int argc, char *argv[]) {
             return;
 
         printf("info: found active server process %d\n", pid);
+        if (!s_existing_server_policy.shouldTerminate()) return;
         if (kill(pid, SIGKILL) == 0) {
             printf("info: killed process %d\n", pid);
             s_killed_count++;
@@ -538,6 +545,11 @@ int main(int argc, char *argv[]) {
             printf("warn: failed to kill %d\n", pid);
         }
     });
+
+    if (s_existing_server_policy.shouldSkipLaunch()) {
+        info("info: keeping existing Shizuku server\n");
+        return 0;
+    }
 
     if (s_killed_count == 0) {
         printf("info: no existing server process running\n");

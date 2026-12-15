@@ -6,16 +6,8 @@ pluginManagement {
     }
 }
 
-val telosAmethystRepository = providers.gradleProperty("telosAmethystRepository").orNull
-
 dependencyResolutionManagement {
     repositories {
-        telosAmethystRepository?.let { repository ->
-            exclusiveContent {
-                forRepository { maven(repository) }
-                filter { includeGroup("com.telos.amethyst") }
-            }
-        }
         maven("https://raw.githubusercontent.com/guardianproject/gpmaven/master") {
             content { includeGroup("info.guardianproject") }
         }
@@ -27,7 +19,6 @@ dependencyResolutionManagement {
                 includeGroup("com.github.davotoula")
                 includeGroup("com.github.lincollincol")
                 includeGroup("com.github.rikkahub.jlatexmath-android")
-                includeGroupByRegex("com\\.github\\.vitorpamplona(\\..*)?")
             }
         }
         google()
@@ -48,8 +39,8 @@ val telosPluginCvePins = listOf(
     "org.apache.httpcomponents:httpclient:4.5.14",
     "org.bitbucket.b_c:jose4j:0.9.7",
     "org.apache.commons:commons-lang3:3.22.0",
-    "io.opentelemetry:opentelemetry-api:1.68.0",
-    "io.opentelemetry:opentelemetry-context:1.68.0",
+    "io.opentelemetry:opentelemetry-api:1.69.0",
+    "io.opentelemetry:opentelemetry-context:1.69.0",
     "com.fasterxml.jackson.core:jackson-core:2.23.0",
     "com.fasterxml.jackson.core:jackson-databind:2.23.0",
     "com.fasterxml.jackson.core:jackson-annotations:2.23",
@@ -174,11 +165,3 @@ include(":ui-kmp")
 // JVM `:desktop-linux` is retired. Do not include it.
 include(":services:keepasstl")
 include(":libs:kotpass")
-
-// The full Aether client is compiled from source into the Telos APK.
-if (telosAmethystRepository == null) includeBuild("libs/amethyst") {
-    name = "amethyst"
-    dependencySubstitution {
-        substitute(module("com.telos.amethyst:amethyst")).using(project(":amethyst"))
-    }
-}

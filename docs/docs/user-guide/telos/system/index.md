@@ -28,7 +28,39 @@ Telos ships the Shizuku-Next server classes and native starter (`libshizuku.so`)
 
 <!-- coderabbit-ai-generated-section:v1:846da8437fa3083e9c1b92c067115e6674e2492e9b1683abbc17612616ceb45f -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a6c916b87f0398b97dcc4682fb27badb81d43c374dc54f1480a85a3b1e160d17 -->
+
 Settings live on **Telos System → Shizuku**.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2d18d96bf7547380a74fd2906991136414691dea62a8c22d417e6293c9b97655 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a720d67ee44389067f7a300c3aeee52f9c18bfdbe0556a1dff82e556c3214f54 -->
+
+To use either the built-in server or the standalone Shizuku app in another profile, start the chosen server in the primary user, install Telos in the target profile, and unlock or turn on that profile. Open **Telos System → Shizuku** there. If the service is running but Telos lacks access, use **Grant Shizuku permission to Telos** and approve the request. A work-profile request can appear in the primary user; a separate Android user may need the standalone manager installed in that user for approval. Android or device-management policies can block delivery. After updating the built-in server, restart it if the older server has not reloaded. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7b043c0ecfd0ac3b8c99e9a04afe97d018993d84b7b06acf0a9cc07b137b5da -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e2cb7200da595bc37aa237e05e28e653d105b6d4ed1958f3ab3cc79cb2946756 -->
+
+Telos keeps its current live connection, so stop that server before switching to the other one. When returning to the launcher, Telos asks a running server to reconnect even if autostart is off. Automatic starts preserve an existing server during user switches; if Android or the device stops it, reconnect or start it again with the required privileges.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Launcher updates
 
@@ -125,7 +157,23 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 | Battery | Opt-in screen-off power rules. |
 | Watchdog | Camera, microphone and location event history. |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e7241fa58be9e9bc0110a6d06ad1083b95692510de8e1a83acfe3ef67ceeb06 -->
+
+**Battery → Screen-off power guard** starts a fresh delay on each screen-off cycle. Turning the screen on ends the wake windows and restores settings changed in that cycle. You can turn the guard off after losing Shizuku or root access.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:abf91fcaa9691e9e586f176673bf6e28eb6d88bc3e7947e72ea590837398e7b2 -->
+
+The Watchdog summary and event list scroll together on small windows. The active filter stays selected after rotation.
+
 ### Where to change settings
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -135,7 +183,15 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 
 Choose **Vulkan**, **OpenGL**, or **System default**. **Apply and check** can retry the selected renderer. The property row shows what Android reports for `debug.hwui.renderer`: `skiavk` for Vulkan, `skiagl` for OpenGL, or System default when the override is empty. An unknown or unchanged value does not confirm the switch. Telos verifies the value before saving it and retries enabled boot restore after Shizuku reconnects.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99525c2d0d461235bb461a3f543b7c299de6dd65503ab76ae2e7ba01c35e6637 -->
+
+An in-progress Graphics API change finishes verification and saves the confirmed choice even if you leave the screen. Reopen Graphics API to see the result.
+
 On OnePlus/ColorOS, start Shizuku and grant Telos access before applying. Vulkan appears when Android advertises Vulkan hardware support or reports that Vulkan is its default HWUI renderer. After the property changes, restart the affected app; already-running processes keep the renderer they started with. If ColorOS refuses the write, try the **Copy ADB command** fallback or select **System default**. Firmware may still restrict system properties.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -165,7 +221,15 @@ Open **Telos System → Shizuku → Startup scripts**, tap **Add**, enter shell 
 **Run when Telos starts** separately if you want it at the next launcher process start. Every
 edit turns that switch off again. Do not enable scripts you do not trust.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48b1a0a5c15bdc6221cb74694f708c9f7620b1e984b68490bd599ec3b042a11b -->
+
+If a script changes while you are viewing it, an older startup switch will not apply. The list refreshes so you can review the current script before enabling it.
+
 Telos runs enabled scripts sequentially in the background once per process when the launcher
+
+<!-- /coderabbit-ai-generated:v1 -->
 opens. Returning Home or rotating does not repeat them; restarting the launcher process does.
 Shizuku scripts require the running authorized service; root scripts require root-manager approval.
 There is no automatic change of identity or retry of a failed script. Inspect the latest exit code

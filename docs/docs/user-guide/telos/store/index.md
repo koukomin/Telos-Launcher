@@ -112,7 +112,15 @@ Icons: installed apps are shown with their icon as the launcher draws it (your i
 | Settings of this app | Track only, Stay on this version, Exclude from background updates, Category, Note, Rename, file name filter, Include pre-releases, **Apply and check** |
 | Source | The address, with **Open**, **Share link** (an `obtainium://add/` link), **Remove from list** and **Uninstall app** |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3591e9142ce9d88a356481cc127f733f7738200c846e4876e983a1cde4ce9306 -->
+
 The details of these settings are in [Sources and updates](./sources-updates#per-app-settings).
+
+In **Recommended Similar Apps**, **Install** adds the app to Store and starts its normal installation flow. The details page does not certify an APK or its architecture.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Add dialogs
 
@@ -186,9 +194,29 @@ but Telos cannot judge whether the source itself is trustworthy.
 - The Store contacts only the sources you track, and GitHub with your token if you added one.
 - No analytics, no account, no list of your apps leaves the phone. **Add installed apps** looks up package names at
   F-Droid and IzzyOnDroid.
-- APKs are downloaded to the app's cache (`store_downloads`) and installed from there.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d7655fdf2f78acf9d086f643adb5debdb83f909740913b5b7aee5d2e32834f2 -->
+
+- APKs are downloaded to private app storage and installed from there. Parallel downloads for separate entries remain independent even when their URL is the same.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ebd3af36e37e78dd993ba6ebeeb1ec2dad4c3fb6da11cb36b0289fc29b001e24 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d6a85c727c923a2c81ca4d14b8f468b37b455c2d717b6f470adeacf2c88a53de -->
+
+Completed APK downloads are cleaned up after validation and installation, including failures. If a server reports an inconsistent resume range or changed validator, the APK downloads again from the beginning.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Limitations
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Only the listed sources. Obtainium sources such as APKMirror, Uptodown, Aptoide, APKPure, the Play Store, Huawei,
   Tencent, RuStore and Telegram are skipped when importing.

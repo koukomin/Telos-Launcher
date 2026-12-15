@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.launcher.widgets.clock.parts
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
+import de.mm20.launcher2.ui.theme.LocalOnWallpaper
 import de.mm20.launcher2.ui.theme.rememberWallpaperContentStyle
 import android.content.Context
 import android.appwidget.AppWidgetManager
@@ -35,14 +36,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import de.mm20.launcher2.ui.component.LocalIconShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.preferences.DockItem
@@ -107,9 +106,10 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
 
         if (columns == 0) return
 
-        // Dock icons are always circular regardless of the global icon shape setting - the
-        // dock's own background plate and spacing are designed around a circular silhouette.
-        CompositionLocalProvider(LocalGridSettings provides gridSettings, LocalIconShape provides CircleShape) {
+        CompositionLocalProvider(
+            LocalGridSettings provides gridSettings,
+            LocalOnWallpaper provides true,
+        ) {
             Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
                 if (dockPages.isEmpty()) {
                     // Legacy / Auto-favorites mode

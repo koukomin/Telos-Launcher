@@ -9,30 +9,60 @@ See [Adaptive UI contract](./adaptive-ui) for the in-repo scope, component contr
 criteria and test matrix. Shared Material theme tokens remain the palette/type/shape source;
 no new production library or replacement design framework is introduced.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:385556a2c57315c5aee08049f8e8e2879de806d81e5292d9e7b09c484be86b2f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f5ebd90bd46b5a045be319297dd50f64905966061acd5956d37e4501a3a08dc -->
+
 ## Execution evidence
 
-### Embedded Aether (2026-11-19)
+<!-- coderabbit-ai-generated:v1 -->
 
-Runtime revision `1303431d3`, including main through `a48e12f0a`, PR #131 and
-the rebuilt native security dependencies, passed all four jobs in
-[run 44477312223](https://github.com/koukomin/Telos-Launcher/actions/runs/44477312223):
-ARM64 debug/R8 release builds, resolved plugin/runtime security checks,
-shell/communications/app-management/freeze units, the library suite (1,526 tests,
-zero failures/errors, nine upstream skips), seven emoji archive JVM tests,
-seven storage/JNI/notification/Keystore Android cases, and the real-Telos
-multi-account UI/process-restart scenario plus three Island intent cases.
-Earlier revisions encountered a stock Pixel Launcher ANR and an ordering issue
-between HOME/configuration dispatch and process death. The driver now waits for
-those transitions; the final native candidate passed on its first device attempt.
-The seven captures identify that runtime revision; later release-metadata/docs
-changes do not change application code or native binaries.
+<!-- coderabbit-ai-generated-section:v1:cf6ae00bcaedc7289432191fe6f2ccf61d510093770168f1c183f0f1abfba543 -->
 
-[Reviewed captures](./aether-amethyst#reviewed-captures) show the Aether login
-without the erroneous internal-task URI toast, normal/2.0-font settings, landscape
-layout and the two-account selector with the first account active after process
-restart. Sheets are opaque and text stays readable. The shared wallpaper/glass
-wrapper is included in this tested revision. No full wallpaper/theme/locale matrix,
-live publishing, external-signer or physical Android 17 certification is claimed.
+### Ermis and Store: readable controls and status
+
+The Ermis mailbox header separates search from the navigation, font and account controls.
+Search uses the full row and grows with the font; the header respects the shared maximum reading
+width. The conversation picker shows one actionable message count. Telos Store places the localized
+update status below the app name and displays installation and recommendation progress as labeled
+status, without inactive buttons.
+
+The UI emulator suite now selects the Phone dialpad, shared navigation and Ermis header regressions
+explicitly and verifies that all three execute. The full window, font, theme and account/device matrix
+still needs observed results.
+
+### Downloads, Phone and shared navigation readability
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+The cloud upload sheet scrolls in short windows. Provider chips and footer actions wrap, and the
+selected file name and sharing result can wrap at larger text sizes. Torrent details use scrollable
+tabs and wrap long titles, peer names and tracker addresses. Shared navigation items expose their
+selected state to accessibility services even when long press opens shortcuts.
+
+The Phone dialpad keeps Android text scaling on digits and letter hints, scrolls the keypad in
+short windows, and uses the available width to decide whether to place results beside the keys.
+The localized Paste action applies the same number filtering as the previous long press on the display.
+
+Device checks still needed: open Downloads and Phone standalone and from the launcher. Exercise
+selection, busy, error and result states in cloud upload, all torrent detail tabs, and the Phone
+keypad, clipboard and results. Check compact portrait, short landscape, tablet and Android desktop
+windows with the font and theme matrix in the adaptive UI contract. Verify that the footer is
+reachable, rotations preserve active uploads, and TalkBack announces the selected tab while its
+long-press action remains available.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### Shizuku authorization action (2026-12-13)
+
+The System → Shizuku screen offers the existing localized access action when a running server has not authorized Telos. An Android Compose test covers stopped, unauthorized, pending and authorized states. Device execution, cross-profile permission prompts, the layout and font-size matrix, and visual review remain unverified in the sandbox; compilation alone does not establish those results.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Άκου automatic entry and Android YouTube link handlers
 

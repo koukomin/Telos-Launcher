@@ -4,7 +4,19 @@
 
 ---
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99dc9d345b5b25b77ec6c321e4022f2ace2731c202d2736823f29e8927b6b3f3 -->
+
+## Shizuku multi-user and client removal follow-up
+
+The embedded Aether client and its Amethyst build have been removed. Android desktop mode remains. Historical Aether private preferences stay excluded from Android backup; removed-only backup groups must not be interpreted as launcher data.
+
+Device verification is still needed for Shizuku authorization, switching Android users and work profiles, and service continuity on supported OEMs. The GitHub alert gate returned HTTP 403 and the runtime blocked writes to PR #173 and rerunning its Actions; verify those checks when access is available. The existing mXparser pin requires a separate license review.
+
 ## Startup resilience, Context Profiles, Link Router and KeePassTL
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The feature branch is based on the latest fetched main. Core, Context Profiles,
 KeePassTL and app-management unit tests, both UI manifest tasks, Koin validation

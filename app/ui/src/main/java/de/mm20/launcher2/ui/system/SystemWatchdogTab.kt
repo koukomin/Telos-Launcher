@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.system
 
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -11,10 +10,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +41,7 @@ fun SystemWatchdogTab() {
     val freezeManager: FreezeManager = koinInject()
 
     val events by repository.events.collectAsStateWithLifecycle()
-    var selectedFilter by remember { mutableStateOf("all") }
+    var selectedFilter by rememberSaveable { mutableStateOf("all") }
     var actionEvent by remember { mutableStateOf<PrivacyTimelineEvent?>(null) }
 
     val filteredEvents = remember(events, selectedFilter) {
@@ -60,115 +59,119 @@ fun SystemWatchdogTab() {
     val locationCount = events.count { it.eventType == PrivacyEventType.Location }
     val screenOffCount = events.count { it.isScreenOff }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .telosTechCard(borderColor = TelosCyber.NeonGreen),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = stringResource(I18nR.string.privacy_watchdog_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TelosCyber.NeonGreen
-                )
-                Text(
-                    text = stringResource(I18nR.string.privacy_watchdog_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                TelosDotMatrixText(
-                    text = "CAM: $cameraCount | MIC: $micCount | LOC: $locationCount | OFF: $screenOffCount"
-                )
+    // Keep the event list reachable when the header grows at large font sizes.
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "summary") {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .telosTechCard(borderColor = TelosCyber.NeonGreen),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(I18nR.string.privacy_watchdog_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TelosCyber.NeonGreen
+                    )
+                    Text(
+                        text = stringResource(I18nR.string.privacy_watchdog_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    TelosDotMatrixText(
+                        text = "CAM: $cameraCount | MIC: $micCount | LOC: $locationCount | OFF: $screenOffCount"
+                    )
+                }
             }
         }
-
-        TelosCommandHud(
-            actions = listOf(
-                TelosHudAction(
-                    id = "all",
-                    icon = de.mm20.launcher2.base.R.drawable.apps_24px,
-                    label = stringResource(I18nR.string.filter_all),
-                    selected = selectedFilter == "all",
-                    onClick = { selectedFilter = "all" },
-                ),
-                TelosHudAction(
-                    id = "camera",
-                    icon = de.mm20.launcher2.base.R.drawable.ic_glyph_camera,
-                    label = stringResource(I18nR.string.camera_title),
-                    selected = selectedFilter == "camera",
-                    badge = cameraCount.takeIf { it > 0 }?.toString(),
-                    onClick = { selectedFilter = "camera" },
-                ),
-                TelosHudAction(
-                    id = "mic",
-                    icon = de.mm20.launcher2.base.R.drawable.mic_24px,
-                    label = stringResource(I18nR.string.desktop_perm_microphone),
-                    selected = selectedFilter == "mic",
-                    badge = micCount.takeIf { it > 0 }?.toString(),
-                    onClick = { selectedFilter = "mic" },
-                ),
-                TelosHudAction(
-                    id = "location",
-                    icon = de.mm20.launcher2.base.R.drawable.directions_24px,
-                    label = stringResource(I18nR.string.preference_location),
-                    selected = selectedFilter == "location",
-                    badge = locationCount.takeIf { it > 0 }?.toString(),
-                    onClick = { selectedFilter = "location" },
-                ),
-                TelosHudAction(
-                    id = "screen_off",
-                    icon = de.mm20.launcher2.base.R.drawable.visibility_off_24px,
-                    label = stringResource(I18nR.string.privacy_watchdog_filter_screen_off),
-                    selected = selectedFilter == "screen_off",
-                    badge = screenOffCount.takeIf { it > 0 }?.toString(),
-                    onClick = { selectedFilter = "screen_off" },
+        item(key = "filters") {
+            TelosCommandHud(
+                actions = listOf(
+                    TelosHudAction(
+                        id = "all",
+                        icon = de.mm20.launcher2.base.R.drawable.apps_24px,
+                        label = stringResource(I18nR.string.filter_all),
+                        selected = selectedFilter == "all",
+                        onClick = { selectedFilter = "all" },
+                    ),
+                    TelosHudAction(
+                        id = "camera",
+                        icon = de.mm20.launcher2.base.R.drawable.ic_glyph_camera,
+                        label = stringResource(I18nR.string.camera_title),
+                        selected = selectedFilter == "camera",
+                        badge = cameraCount.takeIf { it > 0 }?.toString(),
+                        onClick = { selectedFilter = "camera" },
+                    ),
+                    TelosHudAction(
+                        id = "mic",
+                        icon = de.mm20.launcher2.base.R.drawable.mic_24px,
+                        label = stringResource(I18nR.string.desktop_perm_microphone),
+                        selected = selectedFilter == "mic",
+                        badge = micCount.takeIf { it > 0 }?.toString(),
+                        onClick = { selectedFilter = "mic" },
+                    ),
+                    TelosHudAction(
+                        id = "location",
+                        icon = de.mm20.launcher2.base.R.drawable.directions_24px,
+                        label = stringResource(I18nR.string.preference_location),
+                        selected = selectedFilter == "location",
+                        badge = locationCount.takeIf { it > 0 }?.toString(),
+                        onClick = { selectedFilter = "location" },
+                    ),
+                    TelosHudAction(
+                        id = "screen_off",
+                        icon = de.mm20.launcher2.base.R.drawable.visibility_off_24px,
+                        label = stringResource(I18nR.string.privacy_watchdog_filter_screen_off),
+                        selected = selectedFilter == "screen_off",
+                        badge = screenOffCount.takeIf { it > 0 }?.toString(),
+                        onClick = { selectedFilter = "screen_off" },
+                    )
                 )
             )
-        )
-
+        }
         if (filteredEvents.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(I18nR.string.privacy_watchdog_no_events),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            item(key = "empty") {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(I18nR.string.privacy_watchdog_no_events),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(filteredEvents, key = { it.id }) { ev ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { actionEvent = ev },
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            items(filteredEvents, key = { "event:${it.id}" }) { ev ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clickable { actionEvent = ev },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = ev.packageName,
-                                    style = MaterialTheme.typography.titleSmall
-                                )
-                                Text(
-                                    text = "${ev.eventType} ${if (ev.isScreenOff) "[SCREEN-OFF]" else ""}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (ev.isScreenOff) TelosCyber.NeonMagenta else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = ev.packageName,
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                text = "${ev.eventType} ${if (ev.isScreenOff) "[SCREEN-OFF]" else ""}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (ev.isScreenOff) TelosCyber.NeonMagenta else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }

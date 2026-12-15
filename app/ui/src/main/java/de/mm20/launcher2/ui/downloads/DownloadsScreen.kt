@@ -11,8 +11,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,7 +58,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,6 +70,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.downloads.AfterFinish
 import de.mm20.launcher2.downloads.DownloadCategory
 import de.mm20.launcher2.downloads.DownloadEvent
@@ -90,7 +91,6 @@ import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.SearchEmptyState
-import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 private enum class Filter { All, Active, Queued, Completed, Failed, Torrents, Media }
@@ -117,6 +117,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
     val blocked by manager.blockReason.collectAsState()
 
     var filter by rememberSaveable { mutableStateOf(Filter.All) }
+    val filterHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(filter) { filter = it }
     var query by rememberSaveable { mutableStateOf("") }
 
     val initialIsTorrent = initialUrls.isNotEmpty() && initialUrls.any { TorrentSources.containsTorrent(it) || it.startsWith("file:") }
@@ -303,7 +304,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                             selected = filter == f,
                             badge = count.takeIf { it > 0 }?.toString(),
                             accent = TelosCyber.accentFor(idx),
-                            onClick = { filter = f },
+                            onClick = { filterHistory.select(f) },
                         )
                     },
                 )
@@ -659,21 +660,23 @@ private fun DeleteDialog(task: DownloadTask, onDismiss: () -> Unit, onConfirm: (
 @Composable
 fun TransferUploadSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var selectedUri by remember { mutableStateOf<android.net.Uri?>(null) }
-    var selectedService by remember { mutableStateOf(de.mm20.launcher2.downloads.UploadService.FileIo) }
-    var busy by remember { mutableStateOf(false) }
-    var uploadResult by remember { mutableStateOf<de.mm20.launcher2.downloads.UploadResult?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val vm: TransferUploadViewModel = viewModel()
+    val uploadState by vm.controller.state.collectAsState()
+    val selectedUri = uploadState.file
+    val selectedService = uploadState.service
+    val busy = uploadState.busy
+    val uploadResult = uploadState.result
+    val error = uploadState.error
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) selectedUri = uri
+        if (uri != null) vm.controller.selectFile(uri)
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -681,22 +684,23 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
 
             Text("Select a file from your device and upload to anonymous cloud file hosting.", style = MaterialTheme.typography.bodyMedium)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { picker.launch("*/*") }, enabled = !busy) {
                     Text(if (selectedUri != null) "Change File" else "Choose File")
                 }
                 selectedUri?.let { uri ->
-                    Text(uri.lastPathSegment ?: "File selected", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(uri.lastPathSegment ?: "File selected", style = MaterialTheme.typography.bodySmall)
                 }
             }
 
             Text("Target Hosting Service:", style = MaterialTheme.typography.titleSmall)
 
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 de.mm20.launcher2.downloads.UploadService.entries.forEach { service ->
                     FilterChip(
                         selected = selectedService == service,
-                        onClick = { selectedService = service },
+                        enabled = !busy,
+                        onClick = { vm.controller.selectService(service) },
                         label = { Text(service.displayName) }
                     )
                 }
@@ -711,7 +715,10 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
             }
 
             uploadResult?.let { result ->
-                Card(colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Upload Complete!", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text("File: ${result.fileName} (${Formatting.size(result.sizeBytes)})", style = MaterialTheme.typography.bodySmall)
@@ -736,23 +743,11 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
                 }
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.dl_cancel)) }
-                Spacer(Modifier.width(8.dp))
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                TextButton(onClick = onDismiss) { Text(stringResource(if (busy) I18nR.string.hc_close else I18nR.string.dl_cancel)) }
                 Button(
                     onClick = {
-                        val uri = selectedUri ?: return@Button
-                        busy = true
-                        error = null
-                        scope.launch {
-                            val res = de.mm20.launcher2.downloads.TransferUploader.upload(context, uri, selectedService)
-                            busy = false
-                            res.onSuccess {
-                                uploadResult = it
-                            }.onFailure {
-                                error = it.message ?: "Upload failed"
-                            }
-                        }
+                        vm.controller.start()
                     },
                     enabled = selectedUri != null && !busy
                 ) {

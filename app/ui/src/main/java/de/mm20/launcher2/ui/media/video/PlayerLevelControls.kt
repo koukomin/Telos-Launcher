@@ -206,7 +206,7 @@ private fun LevelRail(
                 .size(36.dp)
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.6f))
-                .telosTechCard(borderColor = fill, shape = CircleShape, borderWidth = 1.dp),
+                .telosTechCard(borderColor = fill, shape = CircleShape, borderWidth = 1.dp, backgroundColor = Color(0xFF0D0E15)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(painterResource(icon), contentDescription = label, tint = fill, modifier = Modifier.size(18.dp))

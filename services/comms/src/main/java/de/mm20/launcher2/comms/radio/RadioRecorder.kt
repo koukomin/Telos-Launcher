@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -214,29 +213,27 @@ object RadioRecordings {
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = resolver.insert(collection, values) ?: throw IOException("insert failed")
-            try {
-                (resolver.openOutputStream(uri) ?: throw IOException("no stream")).use { out ->
-                    FileInputStream(source).use { it.copyTo(out) }
+            writeRadioRecording(
+                copy = {
+                    (resolver.openOutputStream(uri) ?: throw IOException("no stream")).use { out ->
+                        source.inputStream().use { it.copyTo(out) }
+                    }
+                },
+                publish = {
+                    resolver.update(uri, ContentValues().apply {
+                        put(MediaStore.MediaColumns.IS_PENDING, 0)
+                    }, null, null) > 0
+                },
+                discard = { resolver.delete(uri, null, null) },
+            )
+            // The recording is already published. Failure to read its assigned name is not a save failure.
+            return runCatching {
+                resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
                 }
-                resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-            } catch (e: Exception) {
-                runCatching { resolver.delete(uri, null, null) }
-                throw e
-            }
-            // the name can differ when a file with the same name exists
-            return resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
-                if (it.moveToFirst()) it.getString(0) else displayName
-            } ?: displayName
+            }.getOrNull() ?: displayName
         }
-        val dir = legacyDir(context)
-        var target = File(dir, displayName)
-        var n = 1
-        while (target.exists()) {
-            target = File(dir, displayName.substringBeforeLast('.') + " (" + n + ")." + displayName.substringAfterLast('.'))
-            n++
-        }
-        FileInputStream(source).use { input -> FileOutputStream(target).use { input.copyTo(it) } }
-        return target.name
+        return saveLegacyRadioRecording(source, legacyDir(context), displayName)
     }
 
     private fun legacyDir(context: Context): File {

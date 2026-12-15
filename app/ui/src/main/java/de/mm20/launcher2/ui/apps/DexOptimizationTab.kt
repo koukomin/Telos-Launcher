@@ -96,7 +96,7 @@ internal fun DexOptimizationTabContent(
                         text = "$optimizedApps / $totalApps APPS OPTIMIZED",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Spacer(Modifier.height(8.dp))
@@ -142,7 +142,7 @@ internal fun DexOptimizationTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(app.label, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(app.label, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             Text(app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(4.dp))
                             TelosDotMatrixText(

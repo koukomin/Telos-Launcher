@@ -39,7 +39,47 @@ data class WeatherSettingsData(
     val lastUpdate: Long = 0L,
     val ongoingNotificationEnabled: Boolean = true,
     val providerSettings: Map<String, ProviderSettings> = emptyMap(),
+) {
+    val selectedLocation: WeatherLocation?
+        get() = providerSettings[provider].let { configured ->
+            when {
+                configured?.managedLocation == true -> WeatherLocation.Managed
+                configured?.locationId != null && configured.locationName != null ->
+                    WeatherLocation.Id(configured.locationName, configured.locationId)
+                location != null && locationName != null ->
+                    WeatherLocation.LatLon(locationName, location.lat, location.lon)
+                else -> null
+            }
+        }
+
+    val forecastTarget: WeatherForecastTarget
+        get() {
+            val selected = selectedLocation
+            return when {
+                selected == WeatherLocation.Managed -> WeatherForecastTarget(provider, false, selected)
+                autoLocation -> WeatherForecastTarget(provider, true, null)
+                else -> WeatherForecastTarget(provider, false, selected)
+            }
+        }
+}
+
+data class WeatherForecastTarget(
+    val provider: String,
+    val useDeviceLocation: Boolean,
+    val location: WeatherLocation?,
 )
+
+private fun de.mm20.launcher2.preferences.WeatherGroup.toWeatherSettingsData() = WeatherSettingsData(
+    provider = weatherProvider,
+    autoLocation = weatherAutoLocation,
+    location = weatherLocation,
+    locationName = weatherLocationName,
+    lastLocation = weatherLastLocation,
+    lastUpdate = weatherLastUpdate,
+    ongoingNotificationEnabled = weatherOngoingNotificationEnabled,
+    providerSettings = weatherProviderSettings,
+)
+
 
 /** What the weather alerts watch for, see [WeatherSettings.alerts] */
 data class WeatherAlertConfig(
@@ -64,40 +104,10 @@ class WeatherSettings internal constructor(
     private val launcherDataStore: LauncherDataStore,
 ) :
     Flow<WeatherSettingsData> by (
-            launcherDataStore.data.map {
-                WeatherSettingsData(
-                    provider = it.weather.weatherProvider,
-                    autoLocation = it.weather.weatherAutoLocation,
-                    location = it.weather.weatherLocation,
-                    locationName = it.weather.weatherLocationName,
-                    lastLocation = it.weather.weatherLastLocation,
-                    lastUpdate = it.weather.weatherLastUpdate,
-                    providerSettings = it.weather.weatherProviderSettings,
-                )
-            }.distinctUntilChanged()
+            launcherDataStore.data.map { it.weather.toWeatherSettingsData() }.distinctUntilChanged()
             ) {
 
-    val location = launcherDataStore.data.map {
-        val providerSettings = it.weather.weatherProviderSettings[it.weather.weatherProvider]
-
-        if (providerSettings?.managedLocation == true) {
-            return@map WeatherLocation.Managed
-        }
-        val id = providerSettings?.locationId
-        val name = providerSettings?.locationName
-
-        if (id != null && name != null) {
-            WeatherLocation.Id(name, id)
-        } else if (it.weather.weatherLocation != null && it.weather.weatherLocationName != null) {
-            WeatherLocation.LatLon(
-                it.weather.weatherLocationName,
-                it.weather.weatherLocation.lat,
-                it.weather.weatherLocation.lon
-            )
-        } else {
-            null
-        }
-    }.distinctUntilChanged()
+    val location = map { it.selectedLocation }.distinctUntilChanged()
 
     val autoLocation = launcherDataStore.data.map { it.weather.weatherAutoLocation }
         .distinctUntilChanged()
@@ -187,6 +197,18 @@ class WeatherSettings internal constructor(
     fun setLastUpdate(lastUpdate: Long) {
         launcherDataStore.update {
             it.copy(weather = it.weather.copy(weatherLastUpdate = lastUpdate))
+        }
+    }
+
+    // INVARIANT: A completed request must not stamp another location or provider as fresh.
+    suspend fun recordForecastUpdate(target: WeatherForecastTarget, time: Long, lastDeviceLocation: LatLon?) {
+        launcherDataStore.updateAndWait {
+            val weather = it.weather
+            if (weather.toWeatherSettingsData().forecastTarget != target) it
+            else it.copy(weather = weather.copy(
+                weatherLastUpdate = time,
+                weatherLastLocation = lastDeviceLocation ?: weather.weatherLastLocation,
+            ))
         }
     }
 
@@ -290,8 +312,8 @@ class WeatherSettings internal constructor(
         it.weather.weatherOngoingNotificationEnabled
     }.distinctUntilChanged()
 
-    fun setOngoingNotificationEnabled(enabled: Boolean) {
-        launcherDataStore.update {
+    suspend fun setOngoingNotificationEnabled(enabled: Boolean) {
+        launcherDataStore.updateAndWait {
             it.copy(
                 weather = it.weather.copy(
                     weatherOngoingNotificationEnabled = enabled

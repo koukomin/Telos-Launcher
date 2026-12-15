@@ -35,7 +35,7 @@ object TelosAdbWifiObserver {
                 Log.i(TAG, "adb_wifi_enabled changed: $enabled")
                 if (enabled && !TelosShizukuHost.status.value.running) {
                     CoroutineScope(Dispatchers.IO).launch {
-                        TelosShizukuHost.start(app, TelosShizukuHost.StartMethod.Wireless)
+                        TelosShizukuHost.startAutomatically(app, TelosShizukuHost.StartMethod.Wireless)
                     }
                 }
             }

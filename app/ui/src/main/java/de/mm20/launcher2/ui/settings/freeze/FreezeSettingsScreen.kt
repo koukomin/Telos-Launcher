@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.freeze.FreezeBackendType
@@ -61,7 +60,8 @@ fun FreezeSettingsScreen() {
     val rootVm: FreezeSettingsScreenVM = viewModel()
     LaunchedEffect(Unit) { rootVm.enterFreezeManagement() }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
-    val tabs: @Composable () -> Unit = { FreezeManagementTabs(tab) { tab = it } }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabs: @Composable () -> Unit = { FreezeManagementTabs(tab) { tabHistory.select(it) } }
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     holder.SaveableStateProvider(tab) {
         when (tab) {
@@ -373,17 +373,6 @@ private fun FreezeSettingsContent(section: Int, tabs: @Composable () -> Unit) {
                             title = stringResource(I18nR.string.preference_freeze_usage_access),
                             summary = stringResource(if (usageAccessGranted) I18nR.string.preference_freeze_usage_access_summary_granted else I18nR.string.preference_freeze_usage_access_summary_not_granted),
                             onClick = { (context as? AppCompatActivity)?.let(viewModel::requestUsageAccess) },
-                        )
-                        ListPreference(
-                            title = stringResource(I18nR.string.preference_freeze_exclusion_strictness),
-                            summary = stringResource(I18nR.string.preference_freeze_exclusion_strictness_summary),
-                            items = listOf(
-                                de.mm20.launcher2.ui.component.preferences.ListPreferenceItem(stringResource(I18nR.string.preference_freeze_on_idle), 0),
-                                de.mm20.launcher2.ui.component.preferences.ListPreferenceItem(stringResource(I18nR.string.preference_freeze_on_battery_saver), 1),
-                                de.mm20.launcher2.ui.component.preferences.ListPreferenceItem(stringResource(I18nR.string.preference_freeze_on_screen_off), 2)
-                            ),
-                            value = 1,
-                            onValueChanged = { } // Just visual UI integration placeholder to show the key
                         )
                         SwitchPreference(
                             title = stringResource(I18nR.string.preference_freeze_exclude_music),

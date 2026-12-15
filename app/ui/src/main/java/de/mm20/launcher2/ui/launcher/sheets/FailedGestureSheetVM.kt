@@ -21,14 +21,21 @@ class FailedGestureSheetVM : ViewModel(), KoinComponent {
     }
 
     fun disableGesture(gesture: Gesture) {
-        when(gesture) {
-            Gesture.DoubleTap -> gestureSettings.setDoubleTap(GestureAction.NoAction)
-            Gesture.LongPress -> gestureSettings.setLongPress(GestureAction.NoAction)
-            Gesture.SwipeDown -> gestureSettings.setSwipeDown(GestureAction.NoAction)
-            Gesture.SwipeLeft -> gestureSettings.setSwipeLeft(GestureAction.NoAction)
-            Gesture.SwipeRight -> gestureSettings.setSwipeRight(GestureAction.NoAction)
-            //Gesture.HomeButton -> gestureSettings.setHomeButton(GestureAction.NoAction)
-            else -> {}
+        // INVARIANT: Every editable gesture can be turned off by its recovery sheet.
+        val reset: (GestureAction) -> Unit = when (gesture) {
+            Gesture.DoubleTap -> gestureSettings::setDoubleTap
+            Gesture.LongPress -> gestureSettings::setLongPress
+            Gesture.SwipeDown -> gestureSettings::setSwipeDown
+            Gesture.SwipeLeft -> gestureSettings::setSwipeLeft
+            Gesture.SwipeRight -> gestureSettings::setSwipeRight
+            Gesture.SwipeUp -> gestureSettings::setSwipeUp
+            Gesture.HomeButton -> gestureSettings::setHomeButton
+            Gesture.PinchIn -> gestureSettings::setPinchIn
+            Gesture.PinchOut -> gestureSettings::setPinchOut
+            Gesture.TwoFingerSwipeUp -> gestureSettings::setTwoFingerSwipeUp
+            Gesture.TwoFingerSwipeDown -> gestureSettings::setTwoFingerSwipeDown
+            Gesture.TapSearchBar -> return // The search bar tap is not editable.
         }
+        reset(GestureAction.NoAction)
     }
 }

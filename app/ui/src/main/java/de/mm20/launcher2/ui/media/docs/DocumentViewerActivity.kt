@@ -139,9 +139,10 @@ class DocumentViewerActivity : BaseActivity() {
         @Suppress("DEPRECATION")
         val uri = intent.data ?: intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
         if (uri == null) { finish(); return }
-        var name = displayName(uri)
+        val displayName = displayName(uri)
+        val providerMime = runCatching { contentResolver.getType(uri) }.getOrNull()
+        val name = DocumentTypes.resolveName(displayName, intent.type, providerMime)
         // Google Drive shortcuts open in the Google app or the browser, there is nothing to show here
-        if (!GoogleShortcuts.isShortcut(name)) GoogleShortcuts.extFor(intent.type)?.let { name = "$name.$it" }
         if (GoogleShortcuts.isShortcut(name)) {
             GoogleShortcuts.open(this, uri, DocumentTypes.ext(name))
             finish()
@@ -184,10 +185,18 @@ private sealed interface ViewItem {
     class Row(val cells: List<String>, val scroll: androidx.compose.foundation.ScrollState, val header: Boolean) : ViewItem
 }
 
+private class ProtectedPdfException(cause: SecurityException) : Exception(cause)
+
 /** A PDF opened with the system's renderer. Only one page can be open at a time. */
 private class PdfDoc(val file: File) {
     private val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-    private val renderer = PdfRenderer(fd)
+    private val renderer = try {
+        PdfRenderer(fd)
+    } catch (failure: Exception) {
+        runCatching { fd.close() }
+        if (failure is SecurityException) throw ProtectedPdfException(failure)
+        throw failure
+    }
     val count: Int = renderer.pageCount
 
     @Synchronized
@@ -287,7 +296,8 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     fun failedMessage() { message = context.getString(I18nR.string.od_save_failed) }
 
     fun openWith() {
-        val view = Intent(Intent.ACTION_VIEW).setDataAndType(curUri, context.contentResolver.getType(curUri) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val mime = runCatching { context.contentResolver.getType(curUri) }.getOrNull() ?: "*/*"
+        val view = Intent(Intent.ACTION_VIEW).setDataAndType(curUri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { context.startActivity(Intent.createChooser(view, curName)) }
     }
 
@@ -711,7 +721,7 @@ private fun load(context: Context, uri: Uri, name: String): DocState = runCatchi
         if (it is EncryptedDocumentException) context.getString(I18nR.string.au_office_encrypted)
         else if (it is ArchiveRarUnavailableException) context.getString(I18nR.string.viewer_cbr_fdroid)
         else if (it is de.mm20.launcher2.ui.files.ArchiveRarEncryptedException) context.getString(I18nR.string.viewer_cbr_encrypted)
-        else if (it is SecurityException) context.getString(I18nR.string.od_pdf_protected)
+        else if (it is ProtectedPdfException) context.getString(I18nR.string.od_pdf_protected)
         else context.getString(I18nR.string.od_cannot_open, it.message ?: it.javaClass.simpleName),
     )
 }

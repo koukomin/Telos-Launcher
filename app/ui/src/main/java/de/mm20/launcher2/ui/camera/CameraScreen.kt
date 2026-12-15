@@ -15,6 +15,9 @@ import androidx.camera.extensions.ExtensionMode
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
@@ -30,6 +33,7 @@ import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +56,7 @@ import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -75,6 +80,8 @@ fun CameraScreen() {
     var front by remember { mutableStateOf(false) }
     var mode by remember { mutableIntStateOf(NativeCamera.MODE_PHOTO) }
     var ready by remember { mutableStateOf(false) }
+    var resumed by remember(owner) { mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    val captures = remember(owner, front, mode) { CameraSessionToken() }
     var supported by remember { mutableStateOf(emptySet<Int>()) }
     var settings by remember { mutableStateOf(false) }
     var grid by remember { mutableStateOf(preferences.getBoolean("grid", false)) }
@@ -108,6 +115,7 @@ fun CameraScreen() {
     var webcamUrl by remember { mutableStateOf<String?>(null) }
     var webcamStarting by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var lastPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     var detectedCode by remember { mutableStateOf<CameraCode?>(null) }
     val preview = remember { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
     val camera = remember(owner) { NativeCamera(context, owner) }
@@ -121,21 +129,52 @@ fun CameraScreen() {
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> audio = granted }
     fun error(value: String) { busy = false; recording = false; message = context.getString(I18nR.string.camera_native_failed, value) }
     fun saved() { busy = false; recording = false; Toast.makeText(context, I18nR.string.camera_native_saved, Toast.LENGTH_SHORT).show() }
+    fun canFinish(token: Any) =
+        captures.accepts(token) && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+
+    DisposableEffect(camera, captures) {
+        onDispose { captures.invalidate() }
+    }
     DisposableEffect(camera) {
         onDispose { webcam?.close(); webcam = null; camera.close() }
     }
+    val currentCaptures by rememberUpdatedState(captures)
     DisposableEffect(owner, camera) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) {
-            captureJob?.cancel(); countdown = 0; webcam?.close(); webcam = null; webcamUrl = null
-            camera.recording?.stop(); recording = false; busy = false
-        } }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    permission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                    resumed = true
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    resumed = false
+                    currentCaptures.invalidate()
+                    ready = false
+                    captureJob?.cancel()
+                    countdown = 0
+                    webcam?.close()
+                    webcam = null
+                    webcamUrl = null
+                    camera.unbind()
+                    recording = false
+                    busy = false
+                }
+                else -> Unit
+            }
+        }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(permission, front, mode, rebind) {
-        if (!permission) return@LaunchedEffect
+    LaunchedEffect(permission, front, mode, rebind, resumed) {
+        if (!permission || !resumed) return@LaunchedEffect
         ready = false; manual = false; zoom = 1f; exposure = 0f
-        camera.bind(preview, front, mode, onReady = { supported = it; ready = true }, onHistogram = { bins = it }, onError = ::error)
+        camera.bind(preview, front, mode, onReady = {
+            supported = it
+            if (mode != NativeCamera.MODE_PHOTO || !camera.rawAvailable) raw = false
+            if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && mode !in it) {
+                mode = NativeCamera.MODE_PHOTO
+            } else ready = true
+        }, onHistogram = { bins = it }, onError = ::error)
     }
     LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance) { if (ready) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance) }
     fun freshLocation(): android.location.Location? {
@@ -151,18 +190,24 @@ fun CameraScreen() {
         if (Build.VERSION.SDK_INT <= 28 && !hidden && !raw && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             requestPermission(); return
         }
+        val token = captures.snapshot()
         if (scanMode) {
             if (scanBusy) return
             val replacement = retakePage
             scanner.prepareCapture(replacement) { file ->
-                if (!scanMode || mode != NativeCamera.MODE_PHOTO || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                    scanner.failedCapture(file)
+                if (!scanMode || mode != NativeCamera.MODE_PHOTO || !canFinish(token)) {
+                    scanner.discardCapture(file)
                     return@prepareCapture
                 }
                 busy = true
                 camera.captureDocument(file, onDone = {
-                    scanner.acceptCapture(file, replacement); retakePage = null; busy = false; reviewScan = true
-                }, onError = { scanner.failedCapture(file); error(it) })
+                    if (canFinish(token)) {
+                        scanner.acceptCapture(file, replacement); retakePage = null; busy = false; reviewScan = true
+                    } else scanner.discardCapture(file)
+                }, onError = {
+                    if (canFinish(token)) { scanner.failedCapture(file); error(it) }
+                    else scanner.discardCapture(file)
+                })
             }
             return
         }
@@ -172,30 +217,41 @@ fun CameraScreen() {
                 microphone.launch(Manifest.permission.RECORD_AUDIO); return
             }
             busy = true
-            camera.startVideo(audio, flash, onStarted = { busy = false; recording = true }, onDone = { saved() }, onError = ::error)
+            camera.startVideo(
+                audio, flash,
+                onStarted = { if (canFinish(token)) { busy = false; recording = true } },
+                onDone = { if (canFinish(token)) saved() },
+                onError = { if (canFinish(token)) error(it) },
+            )
         } else {
             busy = true
             captureJob = scope.launch {
                 for (second in timer downTo 1) { countdown = second; delay(1000) }
                 countdown = 0
-                if (!owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { busy = false; return@launch }
+                if (!canFinish(token)) return@launch
                 val id = camera.cameraId
                 if (raw && id != null && camera.rawAvailable) {
                     val rotation = camera.camera?.cameraInfo?.getSensorRotationDegrees(preview.display?.rotation ?: 0) ?: 0
                     camera.unbind()
-                    try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation) }; saved() }
+                    try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation) }; if (canFinish(token)) saved() }
+                    catch (timedOut: TimeoutCancellationException) { if (canFinish(token)) error(timedOut.message.orEmpty()) }
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                    catch (failure: Exception) { error(failure.message.orEmpty()) }
-                    finally { rebind++ }
+                    catch (failure: Exception) { if (canFinish(token)) error(failure.message.orEmpty()) }
+                    finally { if (canFinish(token)) rebind++ }
                 } else camera.capture(format, keepExif, flash, hidden, freshLocation(), onDone = { uri ->
-                    if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else { saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show() }
-                }, onError = ::error)
+                    if (canFinish(token)) {
+                        if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
+                            if (!hidden && uri != null) lastPhoto = uri.toString()
+                            saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }, onError = { if (canFinish(token)) error(it) })
             }
         }
     }
     SideEffect {
-        val permitted = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !busy && !recording && ready && mode == NativeCamera.MODE_PHOTO && !raw && !panorama && !scanMode && !reviewScan
-        camera.onCode = if (permitted && detectedCode == null && !settings) ({ detectedCode = it }) else null
+        val permitted = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !busy && !recording && ready && mode == NativeCamera.MODE_PHOTO && !raw && !panorama && !scanMode && !reviewScan && !settings && detectedCode == null
+        camera.onCode = if (permitted) ({ detectedCode = it }) else null
         camera.onFace = if (faceTrigger && permitted) ({ capture() }) else null
         camera.onMotion = if (motionTrigger && permitted) ({ capture() }) else null
     }
@@ -246,36 +302,26 @@ fun CameraScreen() {
     }
     Scaffold(containerColor = Color.Black, contentColor = Color.White, topBar = {
         TopAppBar(
-            title = {
-                TelosCyberHeading {
-                    Column {
-                        Text("TELOS", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                        TelosDotMatrixText(
-                            text = stringResource(
-                                when {
-                                    recording -> I18nR.string.camera_native_record
-                                    scanMode -> I18nR.string.camera_scan_pdf
-                                    mode == NativeCamera.MODE_VIDEO -> I18nR.string.camera_mode_video
-                                    else -> I18nR.string.camera_mode_photo
-                                }
-                            ).uppercase(),
-                            fontSize = 9.sp,
-                            color = if (recording) TelosCyber.NeonMagenta else TelosCyber.NeonCyan,
-                        )
-                    }
-                }
-            },
+            title = {},
             navigationIcon = {
             if (backStack.size > 1) {
                 IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
             }
         }, actions = {
+            IconButton(onClick = { timer = when (timer) { 0 -> 3; 3 -> 5; 5 -> 10; else -> 0 } }, enabled = !recording && !busy) {
+                BadgedBox(badge = { if (timer > 0) Badge { Text(timer.toString()) } }) {
+                    CameraToggleGlyph(BaseR.drawable.timer_24px, stringResource(I18nR.string.camera_native_timer), timer > 0)
+                }
+            }
+            if (camera.camera?.cameraInfo?.hasFlashUnit() == true) IconButton(onClick = { flash = !flash }, enabled = !recording && !busy) {
+                CameraToggleGlyph(BaseR.drawable.bolt_24px, stringResource(I18nR.string.camera_native_flash), flash)
+            }
             IconButton(onClick = { reviewScan = true }, enabled = !busy && !recording) {
                 BadgedBox(badge = { if (scanPages.isNotEmpty()) Badge { Text(scanPages.size.toString()) } }) {
                     Icon(painterResource(BaseR.drawable.description_24px), stringResource(I18nR.string.camera_scan_pdf), tint = Color.White)
                 }
             }
-            IconButton(onClick = { settings = true }) { Icon(painterResource(BaseR.drawable.settings_24px), stringResource(I18nR.string.camera_native_settings), tint = Color.White) }
+            IconButton(onClick = { settings = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.camera_native_settings), tint = Color.White) }
         }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black))
     }) { padding ->
         if (!permission) {
@@ -322,23 +368,40 @@ fun CameraScreen() {
                 Column(modifier.verticalScroll(rememberScrollState()).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val modes = buildList<Pair<Int, Int>> {
-                            add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo); add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video)
+                            add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video); add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
                             if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
                             if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
                         }
-                        TelosTechPill(stringResource(I18nR.string.camera_scan_pdf), scanMode, { if (!recording && !busy) { scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO } }, accentColor = TelosCyber.NeonMagenta)
-                        modes.forEachIndexed { idx, (value, label) ->
-                            TelosTechPill(
-                                stringResource(label),
-                                mode == value && !scanMode,
-                                { if (!recording && !busy) { message = null; scanMode = false; mode = value } },
-                                accentColor = TelosCyber.accentFor(idx),
-                            )
+                        @Composable fun ModeChip(label: String, selected: Boolean, action: () -> Unit) {
+                            Surface(
+                                onClick = action, enabled = !recording && !busy,
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                color = if (selected) Color.White else Color.Transparent,
+                                contentColor = if (selected) Color.Black else Color.White.copy(alpha = 0.8f),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                    Text(label.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                }
+                            }
                         }
+                        modes.forEach { (value, label) ->
+                            ModeChip(stringResource(label), mode == value && !scanMode) {
+                                message = null
+                                scanMode = false
+                                if (value != NativeCamera.MODE_PHOTO) {
+                                    raw = false
+                                    panorama = false
+                                    slices.clear()
+                                }
+                                mode = value
+                            }
+                        }
+                        ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) { scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${"%.1f".format(zoom)}×", color = Color.White)
-                        Slider(value = zoom, onValueChange = { zoom = it; camera.zoom(it) }, modifier = Modifier.weight(1f), valueRange = 1f..(camera.camera?.cameraInfo?.zoomState?.value?.maxZoomRatio?.coerceAtLeast(1.01f) ?: 4f))
+                        Slider(value = zoom, onValueChange = { zoom = it; camera.zoom(it) }, modifier = Modifier.weight(1f), valueRange = 1f..(camera.camera?.cameraInfo?.zoomState?.value?.maxZoomRatio?.coerceAtLeast(1.01f) ?: 4f), colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
                     }
                     if (panorama) {
                         Text(stringResource(I18nR.string.camera_native_panorama_hint), color = Color.White, style = MaterialTheme.typography.bodySmall)
@@ -351,11 +414,23 @@ fun CameraScreen() {
                         }, enabled = slices.size >= 2 && !busy) { Text(stringResource(I18nR.string.camera_pano_done, slices.size)) }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { front = !front }, enabled = !busy && !recording) { Text(stringResource(I18nR.string.camera_flip)) }
-                        FilledIconButton(onClick = ::capture, enabled = ready && (!busy || recording), modifier = Modifier.size(72.dp), colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (recording) Color.Red else Color.White, contentColor = Color.Black)) {
-                            Icon(painterResource(if (recording) de.mm20.launcher2.base.R.drawable.crop_square_24px else de.mm20.launcher2.base.R.drawable.ic_app_camera_fg), stringResource(if (recording) I18nR.string.camera_native_stop else if (mode == NativeCamera.MODE_VIDEO) I18nR.string.camera_native_record else I18nR.string.camera_native_capture), Modifier.size(36.dp))
+                        IconButton(onClick = { front = !front }, enabled = !busy && !recording, modifier = Modifier.size(56.dp)) {
+                            CameraSwitchGlyph()
                         }
-                        TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*")) } }) { Text(stringResource(I18nR.string.camera_native_gallery)) }
+                        val captureLabel = stringResource(if (recording) I18nR.string.camera_native_stop else if (mode == NativeCamera.MODE_VIDEO) I18nR.string.camera_native_record else I18nR.string.camera_native_capture)
+                        IconButton(onClick = ::capture, enabled = ready && (!busy || recording), modifier = Modifier.size(80.dp).semantics { contentDescription = captureLabel }) {
+                            Box(Modifier.size(76.dp)
+                                .background(if (recording || mode == NativeCamera.MODE_VIDEO) Color(0xFFEA3038) else Color(0xFFFF7A22), CircleShape), contentAlignment = Alignment.Center) {
+                                if (recording) Box(Modifier.size(22.dp).background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
+                            }
+                        }
+                        IconButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*")) } }, modifier = Modifier.size(56.dp)) {
+                            Box(Modifier.size(48.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(painterResource(BaseR.drawable.photo_24px), if (lastPhoto == null) stringResource(I18nR.string.camera_native_gallery) else null, tint = Color.White, modifier = Modifier.size(28.dp))
+                                if (lastPhoto != null) coil.compose.AsyncImage(model = lastPhoto, contentDescription = stringResource(I18nR.string.camera_native_gallery),
+                                    modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            }
+                        }
                     }
                 }
             }
@@ -382,13 +457,16 @@ fun CameraScreen() {
                 scope.launch {
                     try {
                         val url = withContext(Dispatchers.IO) { server.start() }
-                        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) webcamUrl = url
-                        else { server.close(); webcam = null }
+                        if (webcam === server && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) webcamUrl = url
+                        else server.close()
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         server.close(); throw cancelled
                     } catch (failure: Exception) {
-                        server.close(); webcam = null
-                        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) error(failure.message.orEmpty())
+                        server.close()
+                        if (webcam === server) {
+                            webcam = null
+                            if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) error(failure.message.orEmpty())
+                        }
                     } finally { webcamStarting = false }
                 }
             }, enabled = ready && !recording && !busy && !webcamStarting) { Text(stringResource(I18nR.string.camera_webcam_start)) }
@@ -448,5 +526,31 @@ fun CameraScreen() {
             Text(stringResource(I18nR.string.camera_native_capabilities), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+@Composable
+private fun CameraToggleGlyph(icon: Int, label: String, enabled: Boolean) {
+    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), label, tint = if (enabled) Color(0xFFFF8A2B) else Color.White)
+        if (!enabled) Canvas(Modifier.matchParentSize()) {
+            drawLine(Color.Black, Offset(size.width * 0.13f, size.height * 0.13f), Offset(size.width * 0.87f, size.height * 0.87f), strokeWidth = 4.dp.toPx())
+            drawLine(Color.White, Offset(size.width * 0.13f, size.height * 0.13f), Offset(size.width * 0.87f, size.height * 0.87f), strokeWidth = 2.dp.toPx())
+        }
+    }
+}
+
+/** Camera-switch arrows are drawn independently of the app icon. */
+@Composable
+private fun CameraSwitchGlyph() {
+    val label = stringResource(I18nR.string.camera_flip)
+    Canvas(Modifier.size(30.dp).semantics { contentDescription = label }) {
+        val stroke = 2.dp.toPx()
+        drawArc(Color.White, 30f, 145f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawArc(Color.White, 210f, 145f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawCircle(Color.White, size.minDimension * 0.17f)
+        val a = androidx.compose.ui.graphics.Path().apply { moveTo(size.width * 0.03f, size.height * 0.52f); lineTo(size.width * 0.03f, size.height * 0.27f); lineTo(size.width * 0.25f, size.height * 0.36f); close() }
+        val b = androidx.compose.ui.graphics.Path().apply { moveTo(size.width * 0.97f, size.height * 0.48f); lineTo(size.width * 0.97f, size.height * 0.73f); lineTo(size.width * 0.75f, size.height * 0.64f); close() }
+        drawPath(a, Color.White); drawPath(b, Color.White)
     }
 }

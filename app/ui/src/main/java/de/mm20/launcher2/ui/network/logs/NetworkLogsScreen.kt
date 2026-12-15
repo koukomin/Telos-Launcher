@@ -100,6 +100,7 @@ fun NetworkLogsScreen() {
     val backStack = LocalBackStack.current
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("network.logs.tab", TAB_CONNECTIONS)
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var blockedFilter by rememberSaveable { mutableIntStateOf(0) } // 0 all, 1 blocked, 2 allowed
     var appFilter by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -225,9 +226,9 @@ fun NetworkLogsScreen() {
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(selected = tab == TAB_CONNECTIONS, onClick = { tab = TAB_CONNECTIONS }, label = { Text(stringResource(I18nR.string.netfw_l_connections)) })
-                FilterChip(selected = tab == TAB_DNS, onClick = { tab = TAB_DNS }, label = { Text(stringResource(I18nR.string.netfw_l_dns)) })
-                FilterChip(selected = tab == TAB_APPS, onClick = { tab = TAB_APPS }, label = { Text(stringResource(I18nR.string.netfw_l_apps)) })
+                FilterChip(selected = tab == TAB_CONNECTIONS, onClick = { tabHistory.select(TAB_CONNECTIONS) }, label = { Text(stringResource(I18nR.string.netfw_l_connections)) })
+                FilterChip(selected = tab == TAB_DNS, onClick = { tabHistory.select(TAB_DNS) }, label = { Text(stringResource(I18nR.string.netfw_l_dns)) })
+                FilterChip(selected = tab == TAB_APPS, onClick = { tabHistory.select(TAB_APPS) }, label = { Text(stringResource(I18nR.string.netfw_l_apps)) })
             }
         }
         item {

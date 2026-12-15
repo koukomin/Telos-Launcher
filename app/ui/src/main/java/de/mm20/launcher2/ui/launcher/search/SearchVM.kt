@@ -630,6 +630,7 @@ class SearchVM : ViewModel(), KoinComponent {
     private suspend fun <T : SavableSearchable> List<T>.applyRanking(query: String): List<T> {
         if (size <= 1) return this
         val weights = searchableRepository.getWeights(map { it.key }).first()
+        val preparedQuery = ResultScore.prepare(query)
         val keyed = map { item ->
             val keywords = when (item) {
                 is de.mm20.launcher2.search.Application -> item.keywords + de.mm20.launcher2.search.TelosAppKeywords.forKey(item.key)
@@ -638,8 +639,7 @@ class SearchVM : ViewModel(), KoinComponent {
             }
             val primary = listOfNotNull(item.labelOverride, item.label) +
                 ((item as? de.mm20.launcher2.search.Application)?.searchAliases ?: emptyList())
-            val computedScore = ResultScore.from(
-                query = query,
+            val computedScore = preparedQuery.score(
                 primaryFields = primary,
                 secondaryFields = keywords
             ).score

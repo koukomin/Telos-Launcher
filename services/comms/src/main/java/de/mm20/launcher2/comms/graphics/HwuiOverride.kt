@@ -1,5 +1,10 @@
 package de.mm20.launcher2.comms.graphics
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+
 /** SDK-independent verification of the exact strings Android 16 HWUI consumes. */
 internal object HwuiOverride {
     const val PROPERTY = "debug.hwui.renderer"
@@ -37,4 +42,18 @@ internal suspend fun writeVerifiedHwuiOverride(
         if (writer(value) && read() == value) return true
     }
     return false
+}
+
+
+// INVARIANT: Once started, a bounded property change and its verified save finish together.
+internal suspend fun applyVerifiedHwuiChange(
+    apply: suspend () -> HwuiRenderer.Result,
+    save: suspend () -> Unit,
+): HwuiRenderer.Result {
+    currentCoroutineContext().ensureActive()
+    return withContext(NonCancellable) {
+        apply().also { result ->
+            if (result == HwuiRenderer.Result.Applied) save()
+        }
+    }
 }

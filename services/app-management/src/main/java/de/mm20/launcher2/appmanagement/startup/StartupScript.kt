@@ -37,3 +37,14 @@ internal fun encodeStartupScripts(scripts: List<StartupScript>): ByteArray {
         require(it.size <= 1024 * 1024) { "Oversized script storage" }
     }
 }
+
+// INVARIANT: A switch can only arm the exact entry the user saw; it cannot replace a draft.
+internal fun updateStartupScriptEnabled(
+    current: List<StartupScript>,
+    expected: StartupScript,
+    enabled: Boolean,
+): List<StartupScript>? {
+    val index = current.indexOfFirst { it.id == expected.id }
+    if (index < 0 || current[index] != expected) return null
+    return current.toMutableList().apply { this[index] = expected.copy(enabled = enabled) }
+}

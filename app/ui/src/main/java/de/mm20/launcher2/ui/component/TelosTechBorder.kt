@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -30,17 +29,16 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-import kotlin.math.min
+import kotlin.math.floor
 
 enum class TelosTechBorderEffect {
     Sweep,
@@ -49,6 +47,9 @@ enum class TelosTechBorderEffect {
     Solid,
     Off,
     ;
+
+    fun withReducedMotion(reduce: Boolean): TelosTechBorderEffect =
+        if (reduce && this in setOf(Sweep, Pulse, Chase)) Solid else this
 
     companion object {
         fun fromPref(value: String?): TelosTechBorderEffect =
@@ -63,8 +64,17 @@ private val NeonStops = listOf(
     Color(0xFFFF007F),
     Color(0xFF00E676),
     Color(0xFFFF9100),
-    Color(0xFF00F0FF),
 )
+
+/** Rotate color stops, never the shape: every frame keeps the full outline in bounds. */
+internal fun orbitingBorderColors(palette: List<Color>, phase: Float): List<Color> {
+    require(palette.size >= 2)
+    return List(33) { index ->
+        val position = (((index / 32f - phase) % 1f) + 1f) % 1f * palette.size
+        val start = floor(position).toInt() % palette.size
+        lerp(palette[start], palette[(start + 1) % palette.size], position - floor(position))
+    }
+}
 
 /**
  * Cyber-Tech card: neon border over an opaque/glass fill. Border motion follows
@@ -75,66 +85,54 @@ fun Modifier.telosTechCard(
     shape: Shape = RoundedCornerShape(18.dp),
     borderWidth: Dp = 1.2.dp,
     alpha: Float = 0.85f,
-    backgroundColor: Color = Color(0xFF0D0E15).copy(alpha = 0.92f),
+    backgroundColor: Color = Color.Unspecified,
     iridescent: Boolean = true,
 ): Modifier = composed {
     val effect = if (iridescent) LocalTelosTechBorderEffect.current else TelosTechBorderEffect.Solid
-    val infiniteTransition = rememberInfiniteTransition(label = "techBorder")
-    val angle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(if (effect == TelosTechBorderEffect.Pulse) 2200 else 4800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "borderAngle",
-    )
-    val pulse by infiniteTransition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
-        label = "borderPulse",
-    )
-
     val brush = when (effect) {
         TelosTechBorderEffect.Off -> SolidColor(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
         TelosTechBorderEffect.Solid -> SolidColor(borderColor.copy(alpha = alpha))
-        TelosTechBorderEffect.Pulse -> SolidColor(borderColor.copy(alpha = alpha * pulse))
+        TelosTechBorderEffect.Pulse -> {
+            val transition = rememberInfiniteTransition(label = "techBorderPulse")
+            val pulse by transition.animateFloat(
+                initialValue = 0.45f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
+                label = "borderPulse",
+            )
+            SolidColor(borderColor.copy(alpha = alpha * pulse))
+        }
         TelosTechBorderEffect.Chase,
-        TelosTechBorderEffect.Sweep -> null
-    }
-
-    val clipped = this.clip(shape).background(backgroundColor)
-    if (brush != null) {
-        clipped.border(borderWidth, brush, shape)
-    } else {
-        clipped.drawWithContent {
-            drawContent()
-            val stroke = Stroke(width = borderWidth.toPx())
-            val center = Offset(size.width / 2f, size.height / 2f)
+        TelosTechBorderEffect.Sweep -> {
+            val transition = rememberInfiniteTransition(label = "techBorderOrbit")
+            val phase by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(4800, easing = LinearEasing), RepeatMode.Restart),
+                label = "borderPhase",
+            )
+            val dim = borderColor.copy(alpha = alpha * 0.2f)
             val colors = if (effect == TelosTechBorderEffect.Chase) {
-                listOf(
-                    Color.Transparent,
-                    borderColor.copy(alpha = alpha),
-                    TelosCyber.NeonMagenta.copy(alpha = alpha),
-                    Color.Transparent,
-                    borderColor.copy(alpha = alpha),
-                    Color.Transparent,
-                )
-            } else {
-                NeonStops.map { it.copy(alpha = alpha) }
-            }
-            rotate(angle, center) {
-                drawRoundRect(
-                    brush = Brush.sweepGradient(colors, center),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(
-                        min(size.minDimension * 0.22f, 36f),
-                    ),
-                    style = stroke,
-                )
-            }
+                listOf(dim, borderColor.copy(alpha = alpha), TelosCyber.NeonMagenta.copy(alpha = alpha), dim,
+                    borderColor.copy(alpha = alpha))
+            } else NeonStops.map { it.copy(alpha = alpha) }
+            Brush.sweepGradient(orbitingBorderColors(colors, phase))
         }
     }
+
+    val fill = if (backgroundColor == Color.Unspecified) MaterialTheme.colorScheme.surfaceContainerLow else backgroundColor
+    this.clip(shape).background(fill).border(borderWidth, brush, shape)
+}
+
+/** Keep text readable against the actual opaque pill fill, including custom themes. */
+internal fun readableTechTextColor(background: Color, preferred: Color): Color {
+    fun contrast(a: Color, b: Color): Float {
+        val high = maxOf(a.luminance(), b.luminance())
+        val low = minOf(a.luminance(), b.luminance())
+        return (high + 0.05f) / (low + 0.05f)
+    }
+    if (contrast(preferred, background) >= 4.5f) return preferred
+    return if (contrast(Color.Black, background) >= contrast(Color.White, background)) Color.Black else Color.White
 }
 
 /**
@@ -158,11 +156,12 @@ fun TelosTechPill(
         else -> container
     }
     val borderCol = if (isSelected) accentColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-    val textCol = if (isSelected) {
-        if (solidSelected) {
-            if (accentColor.luminance() > 0.4f) Color.Black else Color.White
-        } else if (accentColor.luminance() > 0.5f) MaterialTheme.colorScheme.onSurface else accentColor
-    } else MaterialTheme.colorScheme.onSurfaceVariant
+    val preferredText = when {
+        isSelected && solidSelected -> MaterialTheme.colorScheme.onPrimary
+        isSelected -> accentColor
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val textCol = readableTechTextColor(bg, preferredText)
 
     Surface(
         modifier = modifier
@@ -189,9 +188,10 @@ fun TelosTechPill(
                 text = text,
                 modifier = if (compact) Modifier.weight(1f) else Modifier,
                 textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Center else null,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = textCol
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = textCol,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

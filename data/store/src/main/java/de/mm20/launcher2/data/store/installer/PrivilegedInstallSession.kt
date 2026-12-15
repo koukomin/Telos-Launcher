@@ -23,10 +23,11 @@ internal suspend fun installPrivilegedSession(
     userId: Int,
     preserveEnabled: Boolean = false,
     allowDowngrade: Boolean = false,
+    replaceExisting: Boolean = true,
     run: suspend (List<String>, File?) -> InstallCommandResult,
 ): BackendInstallResult {
     require(userId >= 0 && apk.length() > 0)
-    val args = mutableListOf("pm", "install-create", "-r", "--user", userId.toString(), "-S", apk.length().toString())
+    val args = mutableListOf("pm", "install-create", if (replaceExisting) "-r" else "-R", "--user", userId.toString(), "-S", apk.length().toString())
     if (allowDowngrade) args.add("-d")
     var created = run(args + if (preserveEnabled) listOf("--skip-enable") else emptyList(), null)
     if (created.exitCode != 0 && preserveEnabled) created = run(args, null)
@@ -52,7 +53,7 @@ internal suspend fun installPrivilegedSession(
     } else {
         sessionError = "install-create: ${created.output}"
     }
-    val streamed = stdinInstall(apk, userId, preserveEnabled, allowDowngrade, run)
+    val streamed = stdinInstall(apk, userId, preserveEnabled, allowDowngrade, replaceExisting, run)
     if (streamed is BackendInstallResult.Success) return streamed
     return BackendInstallResult.Failed(sessionError ?: "install failed")
 }
@@ -62,14 +63,15 @@ private suspend fun stdinInstall(
     userId: Int,
     preserveEnabled: Boolean,
     allowDowngrade: Boolean,
+    replaceExisting: Boolean,
     run: suspend (List<String>, File?) -> InstallCommandResult,
 ): BackendInstallResult {
-    var args = apkInstallArguments(apk.length(), userId, preserveEnabled, allowDowngrade)
+    var args = apkInstallArguments(apk.length(), userId, preserveEnabled, allowDowngrade, replaceExisting)
     var result = run(args, apk)
     if (!installCommandSucceeded(result.exitCode, result.output) && preserveEnabled &&
         unsupportedPreserveFlag(result.output)
     ) {
-        args = apkInstallArguments(apk.length(), userId, false, allowDowngrade)
+        args = apkInstallArguments(apk.length(), userId, false, allowDowngrade, replaceExisting)
         result = run(args, apk)
     }
     return if (installCommandSucceeded(result.exitCode, result.output)) BackendInstallResult.Success

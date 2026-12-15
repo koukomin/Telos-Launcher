@@ -22,6 +22,10 @@ has not been tried on many devices and carriers. Sending and receiving pictures 
 
 ### Conversation list
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e16a0d44e1326ed4dd3e05d6087dfc67996cc810b2b17fe44b599ed7925114f5 -->
+
 | Element | What it does |
 | --- | --- |
 | Banner "Make Telos your SMS app ..." with **Set** | Shown while Telos is not the default SMS app. **Set** opens Android's confirmation |
@@ -55,7 +59,38 @@ them here." with an **Allow** button.
 | **Send with** chips | Choose the SIM when two or more SIMs are active and the Phone permission is granted. The last SIM is remembered per conversation |
 | **Block number** / **Unblock** | In the header of a conversation with one recipient. Shares the block list with call blocking, see [SMS and MMS](./sms-mms#blocking-numbers) |
 
-Opening a conversation marks it read.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a64bfb4eaaaf72873f4159dc7c0d9a3a9849e92a422242b16c971d2852d073c -->
+
+
+When an established encrypted SMS session cannot encrypt a message, sending fails and the draft stays available. Text or attachments changed during an earlier send remain in the composer.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:91fea2170bd18cbcf5b20c7ebf207a6817f2859589221d7301e574901a710f6e -->
+
+Scheduled encrypted messages are sent only if their session and SMS permission are available. Notification, popup, and call-decline replies also use an established encrypted session when encryption is enabled. The popup keeps your reply if sending fails.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85d345183b508a0dcdd3720f6b185ffd56d5a5a2408b43072888ec13852534a9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:64c8552eec9a96b83ec018b4edd81534a58113e9e952fc3d5e3068c95d414c64 -->
+
+Opening a conversation marks it read. Notifications and their actions are kept separate for each sender. The MMS size check limits memory use for oversized non-image files.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Permissions
 

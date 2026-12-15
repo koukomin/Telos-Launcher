@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Omogoči Telos Keyboard</string>
     <string name="keyboard_enable_summary">Omogočite Telos Keyboard v nastavitvah vnosa Androida in ga izberite kot privzeto vnosno metodo.</string>
     <string name="keyboard_enable_action">Odpri nastavitve vnosa</string>
@@ -97,13 +94,6 @@
     <string name="fit_food_search_hint">Hrana, znamka ali črtna koda</string>
     <string name="sync_preview_title">Predogled Sync</string>
     <string name="sync_preview_summary">Seznami map in naprav so vzorčni. Seznanjanje in živa sinhronizacija še nista na voljo.</string>
-    <string name="aether_compose_title">Sestavi opombo</string>
-    <string name="aether_compose_hint">Napišite lokalno opombo. Relayi še niso povezani.</string>
-    <string name="aether_preview_summary">Aether je lokalni predogled. Oddajanje na Nostr relaye še ni na voljo.</string>
-    <string name="aether_broadcast_unavailable">Oddajanje ni na voljo</string>
-    <string name="aether_attached_media">Priloženi medij: %1$s</string>
-    <string name="aether_dm_unavailable_title">Neposredna sporočila niso na voljo</string>
-    <string name="aether_dm_unavailable_summary">Šifrirana DM sporočila potrebujejo aktivno sejo Nostr. Ta različica ohranja pogovore le lokalno.</string>
     <string name="keepass_db_password">Geslo zbirke podatkov</string>
     <string name="keepass_lock">Zakleni trezor</string>
     <string name="keepass_open_kdbx">Odpri KDBX</string>

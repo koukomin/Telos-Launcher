@@ -1,0 +1,55 @@
+package de.mm20.launcher2.ui.ermis
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.platform.app.InstrumentationRegistry
+import de.mm20.launcher2.comms.ermis.ErmisAccount
+import de.mm20.launcher2.comms.ermis.ErmisDraft
+import de.mm20.launcher2.comms.ermis.ErmisSavedDraft
+import de.mm20.launcher2.i18n.R as I18nR
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class ErmisComposeSubmissionTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun sendLocksTheSnapshotAndFailureRestoresEditing() = verifySubmission(send = true)
+    @Test fun saveLocksTheSnapshotAndFailureRestoresEditing() = verifySubmission(send = false)
+
+    private fun verifySubmission(send: Boolean) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val account = ErmisAccount("a", "Account", "sender@example.com", "imap.example.com", smtpHost = "smtp.example.com")
+        val saved = ErmisSavedDraft("draft", "a", "recipient@example.com", "Subject", "Original body")
+        var submitted: ErmisDraft? = null
+        var finish: (() -> Unit)? = null
+        var submissions = 0
+        compose.setContent {
+            MaterialTheme {
+                ComposeDialog(listOf(account), "a", null, false, null, saved, false, {},
+                    onSave = { _, draft, done -> submissions++; submitted = draft; finish = done },
+                    onDiscard = { _, _ -> error("Unexpected discard") },
+                    onSend = { _, draft, done -> submissions++; submitted = draft; finish = done })
+            }
+        }
+        if (send) compose.onNodeWithText(context.getString(I18nR.string.ermis_send)).performClick()
+        else compose.onNodeWithContentDescription(context.getString(I18nR.string.hc_save)).performClick()
+
+        compose.runOnIdle { assertEquals(1, submissions); assertEquals("Original body", submitted?.body) }
+        compose.onNodeWithTag("ermis_compose_body").assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(I18nR.string.ermis_send)).assertIsNotEnabled()
+        compose.onNodeWithContentDescription(context.getString(I18nR.string.hc_save)).assertIsNotEnabled()
+
+        compose.runOnIdle { finish!!() } // Simulates a failed operation leaving the composer open.
+        compose.onNodeWithTag("ermis_compose_body").assertIsEnabled().assertTextContains("Original body").performTextReplacement("Updated body")
+        compose.onNodeWithTag("ermis_compose_body").assertTextContains("Updated body")
+    }
+}

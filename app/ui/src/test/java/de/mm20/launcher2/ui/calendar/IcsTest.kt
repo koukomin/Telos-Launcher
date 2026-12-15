@@ -6,6 +6,30 @@ import org.junit.Test
 
 class IcsTest {
     @Test
+    fun importedRecurringEventsKeepTheirTimeZoneAndDeletedOccurrences() {
+        val input = listOf(
+            "BEGIN:VCALENDAR", "BEGIN:VEVENT", "DTSTART;TZID=America/New_York:20240303T090000",
+            "DTEND;TZID=America/New_York:20240303T100000", "RRULE:FREQ=WEEKLY",
+            "EXDATE;TZID=America/New_York:20240310T090000", "END:VEVENT", "END:VCALENDAR",
+        ).joinToString("\r\n")
+        val event = Ics.read(input).single()
+        assertEquals("America/New_York", event.timeZone)
+        assertEquals(java.time.Instant.parse("2024-03-10T13:00:00Z").toEpochMilli(), event.exdates.single())
+        val output = Ics.write("Calendar", listOf(event))
+        assertTrue("DTSTART;TZID=America/New_York:20240303T090000" in output)
+        assertTrue("EXDATE;TZID=America/New_York:20240310T090000" in output)
+        assertEquals(event, Ics.read(output).single())
+    }
+
+    @Test
+    fun anExplicitUtcRecurrenceIsNotConvertedToThePhonesZone() {
+        val event = IcsEvent("UTC", start = 0, end = 3600_000, rrule = "FREQ=WEEKLY", timeZone = "UTC")
+        val output = Ics.write("Calendar", listOf(event))
+        assertTrue("DTSTART:19700101T000000Z" in output)
+        assertEquals(event, Ics.read(output).single())
+    }
+
+    @Test
     fun roundTrip() {
         val e = listOf(
             IcsEvent("Lunch, with; Anna", "line1\nline2", "Cafe", 1_700_000_000_000, 1_700_003_600_000, false, "FREQ=WEEKLY"),

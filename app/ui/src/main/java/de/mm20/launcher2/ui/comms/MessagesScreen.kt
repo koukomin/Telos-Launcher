@@ -46,7 +46,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.res.painterResource
 import de.mm20.launcher2.ui.component.SearchEmptyState
@@ -89,6 +88,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
 import de.mm20.launcher2.comms.sms.ScheduledSmsStore
+import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Date
@@ -546,6 +546,10 @@ fun ThreadView(
         messages = withContext(Dispatchers.IO) { SmsThreads.messages(context, conversation) }
     }
     var failed by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    val draftRevision = remember { MessageDraftRevision() }
+    fun updateBody(value: String) { draftRevision.bodyChanged(); onBody(value) }
+    fun updateAttachments(value: List<Uri>) { draftRevision.attachmentsChanged(); onAttachments(value) }
     val sendScope = androidx.compose.runtime.rememberCoroutineScope()
     val listState = rememberLazyListState()
     var searching by remember { mutableStateOf(false) }
@@ -555,11 +559,11 @@ fun ThreadView(
     }).filter { !de.mm20.launcher2.comms.sms.EncryptedSms.isHandshake(it.body) }
     LaunchedEffect(shownMessages.size) { if (shownMessages.isNotEmpty()) listState.scrollToItem(shownMessages.lastIndex) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { picked ->
-        if (picked.isNotEmpty()) onAttachments(attachments + picked)
+        if (picked.isNotEmpty()) updateAttachments(attachments + picked)
     }
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-        if (!spoken.isNullOrBlank()) onBody(if (body.isBlank()) spoken else "$body $spoken")
+        if (!spoken.isNullOrBlank()) updateBody(if (body.isBlank()) spoken else "$body $spoken")
     }
     val settings: CommsSettings = koinInject()
     val messageApps by settings.contactDefaultMessageApp.collectAsStateWithLifecycle(emptyMap())
@@ -698,7 +702,7 @@ fun ThreadView(
         if (attachments.isNotEmpty()) {
             Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(I18nR.string.au_messages_attached_count, attachments.size), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                TextButton(onClick = { onAttachments(emptyList()) }) { Text(stringResource(I18nR.string.hc_remove)) }
+                TextButton(onClick = { updateAttachments(emptyList()) }) { Text(stringResource(I18nR.string.hc_remove)) }
             }
         }
         if (sims.size >= 2) SimChooser(sims, simId, { simId = it }, Modifier.padding(horizontal = 12.dp))
@@ -714,8 +718,8 @@ fun ThreadView(
                 )
             }
         }
-        val e2eOn by settings.smsE2eEnabled.collectAsStateWithLifecycle(false)
-        val e2eReady = single && e2eOn && de.mm20.launcher2.comms.sms.EncryptedSms.hasSession(context, addresses[0])
+        val e2eOn by settings.smsE2eEnabled.collectAsStateWithLifecycle(initialValue = null)
+        val encryptedAtClick = single && e2eOn == true && de.mm20.launcher2.comms.sms.EncryptedSms.hasPeer(context, addresses[0])
         var sendVia by remember { mutableStateOf<String?>(null) }
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -733,10 +737,16 @@ fun ThreadView(
             }) {
                 Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.comms_speak))
             }
-            OutlinedTextField(body, onBody, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(I18nR.string.hc_message)) })
+            OutlinedTextField(body, ::updateBody, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(I18nR.string.hc_message)) })
             androidx.compose.material3.FilledIconButton(
-                enabled = body.isNotBlank() || attachments.isNotEmpty(),
-                onClick = {
+                enabled = !sending && (body.isNotBlank() || attachments.isNotEmpty()),
+                onClick = send@{
+                    if (sending) return@send
+                    sending = true
+                    val sentDraft = draftRevision.snapshot()
+                    fun clearSentDraft() {
+                        draftRevision.clearUnchanged(sentDraft, { updateBody("") }, { updateAttachments(emptyList()) })
+                    }
                     val asMms = attachments.isNotEmpty() || addresses.size > 1
                     val text = body
                     val picked = attachments
@@ -746,6 +756,7 @@ fun ThreadView(
                     val wait = if (delaySend) 3000L else 0L
                     val dest = addresses.firstOrNull().orEmpty()
                     sendScope.launch {
+                        try {
                         if (wait > 0) kotlinx.coroutines.delay(wait)
                         val signature = settings.smsSignature.first()
                         val outbound = if (signature.isBlank()) text else "$text\n$signature"
@@ -756,7 +767,7 @@ fun ThreadView(
                         }
                         if (channel != de.mm20.launcher2.comms.intent.MessengerChannel.Sms && !asMms) {
                             val opened = de.mm20.launcher2.comms.intent.MessengerApps.openChat(context, channel, dest, outbound)
-                            if (opened) { onBody(""); onAttachments(emptyList()); return@launch }
+                            if (opened) { clearSentDraft(); return@launch }
                             android.widget.Toast.makeText(
                                 context,
                                 context.getString(I18nR.string.comms_messenger_fallback_sms, channel.id),
@@ -766,12 +777,24 @@ fun ThreadView(
                         val ok = withContext(Dispatchers.IO) {
                             if (asMms) SmsThreads.sendMms(context, addresses, outbound, picked, sub)
                             else {
-                                val wire = if (e2eReady) de.mm20.launcher2.comms.sms.EncryptedSms.encrypt(context, dest, outbound) else null
-                                SmsThreads.send(context, dest, outbound, sub, wire)
+                                val encrypted = encryptedAtClick ||
+                                    (settings.smsE2eEnabled.first() && de.mm20.launcher2.comms.sms.EncryptedSms.hasPeer(context, dest))
+                                sendWithRequiredEncryption(
+                                    requireEncryption = encrypted,
+                                    encrypt = { de.mm20.launcher2.comms.sms.EncryptedSms.encrypt(context, dest, outbound) },
+                                    send = { wire -> SmsThreads.send(context, dest, outbound, sub, wire) },
+                                )
                             }
                         }
                         failed = !ok
-                        if (ok) { onBody(""); onAttachments(emptyList()); version++ }
+                        if (ok) { clearSentDraft(); version++ }
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            sending = false
+                        }
                     }
                 },
             ) {
@@ -793,13 +816,13 @@ fun ThreadView(
                     },
                     confirmButton = {
                         TextButton(
-                            enabled = body.isNotBlank() && single,
+                            enabled = body.isNotBlank() && single && e2eOn != null,
                             onClick = {
                                 val dest = addresses.firstOrNull().orEmpty()
                                 val whenMs = runCatching { fmt.parse(whenText)?.time }.getOrNull() ?: return@TextButton
                                 if (whenMs <= System.currentTimeMillis()) return@TextButton
-                                ScheduledSmsStore.add(context, dest, body, whenMs, if (sims.size >= 2) simId else -1)
-                                onBody("")
+                                ScheduledSmsStore.add(context, dest, body, whenMs, if (sims.size >= 2) simId else -1, requireEncryption = encryptedAtClick)
+                                updateBody("")
                                 scheduleOpen = false
                             },
                         ) { Text(stringResource(android.R.string.ok)) }
@@ -807,7 +830,7 @@ fun ThreadView(
                     dismissButton = { TextButton(onClick = { scheduleOpen = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
                 )
             }
-            if (single && e2eOn) {
+            if (single && e2eOn == true) {
                 TextButton(onClick = {
                     sendScope.launch {
                         withContext(Dispatchers.IO) {

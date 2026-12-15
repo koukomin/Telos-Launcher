@@ -74,7 +74,7 @@ internal object ContactActions {
         return withContext(Dispatchers.IO) {
             runCatching {
                 val values = android.content.ContentValues().apply {
-                    put(ContactsContract.Contacts.CUSTOM_RINGTONE, ringtone?.toString())
+                    put(ContactsContract.Contacts.CUSTOM_RINGTONE, contactRingtoneValue(ringtone?.toString()))
                 }
                 context.contentResolver.update(
                     ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contactId),
@@ -86,6 +86,9 @@ internal object ContactActions {
         }
     }
 }
+
+/** Android's picker returns null for Silent; the contacts provider stores that as an empty URI. */
+internal fun contactRingtoneValue(pickedUri: String?): String = pickedUri ?: ""
 
 @androidx.compose.runtime.Composable
 internal fun DeleteContactDialog(

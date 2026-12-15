@@ -20,6 +20,7 @@ data class IcsEvent(
     val reminders: List<Int> = emptyList(),
     /** Start times (milliseconds) of the occurrences of a repeating event that were deleted (EXDATE). */
     val exdates: List<Long> = emptyList(),
+    val timeZone: String? = null,
 )
 
 /** A small iCalendar (RFC 5545) reader and writer for VEVENT, enough to move events between calendars. */
@@ -65,24 +66,28 @@ object Ics {
             line("BEGIN:VEVENT")
             line("UID:${e.start}-$i-${e.title.hashCode()}@telos")
             line("DTSTAMP:$stamp")
-            if (!e.allDay && !e.rrule.isNullOrBlank()) {
-                // A repeating event keeps its wall clock time across daylight saving changes only with a time zone
-                val z = ZoneId.systemDefault()
-                val local = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss").withZone(z)
-                line("DTSTART;TZID=${z.id}:${local.format(Instant.ofEpochMilli(e.start))}"); line("DTEND;TZID=${z.id}:${local.format(Instant.ofEpochMilli(e.end))}")
-            } else if (e.allDay) { line("DTSTART;VALUE=DATE:${date.format(Instant.ofEpochMilli(e.start))}"); line("DTEND;VALUE=DATE:${date.format(Instant.ofEpochMilli(e.end))}") }
-            else { line("DTSTART:${utc.format(Instant.ofEpochMilli(e.start))}"); line("DTEND:${utc.format(Instant.ofEpochMilli(e.end))}") }
+            val zone = validTimeZone(e.timeZone) ?: ZoneId.systemDefault()
+            val local = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss").withZone(zone)
+            val useLocal = !e.allDay && !e.rrule.isNullOrBlank() && zone.normalized() != ZoneOffset.UTC
+            val parameter = when {
+                e.allDay -> ";VALUE=DATE"
+                useLocal -> ";TZID=${zone.id}"
+                else -> ""
+            }
+            val formatter = when {
+                e.allDay -> date
+                useLocal -> local
+                else -> utc
+            }
+            fun time(ms: Long) = formatter.format(Instant.ofEpochMilli(ms))
+            line("DTSTART$parameter:${time(e.start)}")
+            line("DTEND$parameter:${time(e.end)}")
             line("SUMMARY:${esc(e.title)}")
             if (e.description.isNotEmpty()) line("DESCRIPTION:${esc(e.description)}")
             if (e.location.isNotEmpty()) line("LOCATION:${esc(e.location)}")
             e.rrule?.let { line("RRULE:$it") }
             if (e.rrule != null && e.exdates.isNotEmpty()) {
-                if (e.allDay) line("EXDATE;VALUE=DATE:${e.exdates.joinToString(",") { date.format(Instant.ofEpochMilli(it)) }}")
-                else {
-                    val z = ZoneId.systemDefault()
-                    val local = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss").withZone(z)
-                    line("EXDATE;TZID=${z.id}:${e.exdates.joinToString(",") { local.format(Instant.ofEpochMilli(it)) }}")
-                }
+                line("EXDATE$parameter:${e.exdates.joinToString(",") { time(it) }}")
             }
             for (m in e.reminders.distinct().filter { it >= 0 }) {
                 line("BEGIN:VALARM"); line("ACTION:DISPLAY"); line("DESCRIPTION:Reminder"); line("TRIGGER:-PT${m}M"); line("END:VALARM")
@@ -128,11 +133,16 @@ object Ics {
         return out
     }
 
+    private fun validTimeZone(id: String?): ZoneId? = id?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+
+    private fun timeZone(params: Map<String, String>, value: String): ZoneId =
+        if (value.endsWith("Z")) ZoneOffset.UTC else validTimeZone(params["TZID"]) ?: ZoneId.systemDefault()
+
     private fun parseTime(params: Map<String, String>, v: String): Pair<Long, Boolean>? = try {
         if (params["VALUE"] == "DATE" || v.length == 8) Pair(LocalDate.parse(v, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), true)
         else {
             val ldt = LocalDateTime.parse(v.removeSuffix("Z"), DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss"))
-            val zone = if (v.endsWith("Z")) ZoneOffset.UTC else params["TZID"]?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
+            val zone = timeZone(params, v)
             Pair(ldt.atZone(zone).toInstant().toEpochMilli(), false)
         }
     } catch (e: Exception) { null }
@@ -173,6 +183,7 @@ object Ics {
             location = unesc(p["LOCATION"]?.second.orEmpty()), start = start, end = maxOf(end, start), allDay = allDay,
             rrule = p["RRULE"]?.second, reminders = alarms.distinct(),
             exdates = if (p["RRULE"] != null) exdates.distinct() else emptyList(),
+            timeZone = if (allDay || sv.endsWith("Z")) "UTC" else timeZone(sp, sv).id,
         )
     }
 }

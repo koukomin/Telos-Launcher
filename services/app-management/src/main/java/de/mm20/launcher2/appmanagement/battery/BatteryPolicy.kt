@@ -8,19 +8,24 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
-import android.provider.Settings
 import android.telecom.TelecomManager
 import de.mm20.launcher2.ktx.PrivilegedShell
 import de.mm20.launcher2.preferences.BatteryGroup
 import de.mm20.launcher2.preferences.battery.BatterySettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Opt-in screen-off power policy. Requires Shizuku or root. Never runs until the user
@@ -31,20 +36,14 @@ class BatteryPolicy(
     private val context: Context,
     private val settings: BatterySettings,
 ) {
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
-    private val idle = AtomicBoolean(false)
-    private var snapshot: Snapshot? = null
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val screenOffEvents = Channel<Boolean>(Channel.CONFLATED)
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context?, intent: Intent?) {
             when (intent?.action) {
-                Intent.ACTION_SCREEN_OFF -> scope.launch {
-                    delay(20_000)
-                    val power = ctx?.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
-                    if (power?.isInteractive == true) return@launch
-                    applyIdle()
-                }
-                Intent.ACTION_SCREEN_ON -> scope.launch { restore() }
+                Intent.ACTION_SCREEN_OFF -> screenOffEvents.trySend(true)
+                Intent.ACTION_SCREEN_ON -> screenOffEvents.trySend(false)
             }
         }
     }
@@ -59,91 +58,124 @@ class BatteryPolicy(
         } else {
             context.registerReceiver(receiver, filter)
         }
+        scope.launch {
+            collectScreenOffSessions(screenOffEvents.receiveAsFlow(), 20_000L) {
+                try {
+                    val power = context.getSystemService(android.os.PowerManager::class.java)
+                    if (power?.isInteractive == false) runIdleSession()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    android.util.Log.w("BatteryPolicy", "Screen-off power guard failed", failure)
+                }
+            }
+        }
     }
 
     private suspend fun policy(): BatteryGroup = settings.data.first()
 
-    private suspend fun applyIdle() {
+    private suspend fun runIdleSession() {
         val p = policy()
-        if (!p.batteryGuardEnabled) return
-        if (!PrivilegedShell.available()) return
-        if (idle.get()) return
-        val snap = Snapshot.capture(context)
-        snapshot = snap
+        if (!p.batteryGuardEnabled || !PrivilegedShell.available()) return
+        val snap = Snapshot.capture()
         val gpsHold = holdSet(p.batteryGpsHoldPackages, RECOMMENDED_GPS)
         val callHold = holdSet(p.batteryCallHoldPackages, RECOMMENDED_CALL)
-        if (p.batteryScreenOffGps && !foregroundIn(gpsHold)) {
-            PrivilegedShell.run("settings put secure location_mode 0")
-        }
-        if (p.batteryScreenOffData && !foregroundIn(gpsHold + callHold)) {
-            PrivilegedShell.run("settings put global mobile_data 0")
-        }
-        if (p.batteryScreenOffRadio.isNotBlank() && !foregroundIn(gpsHold + callHold)) {
-            val mode = when (p.batteryScreenOffRadio) {
-                "lte" -> "11"
-                "wcdma" -> "2"
-                "gsm" -> "1"
-                else -> null
+        var locationChanged = false
+        var dataChanged = false
+        var radioChanged = false
+        var syncChanged = false
+        var micParked = false
+        var cameraParked = false
+        try {
+            if (p.batteryScreenOffGps && snap.locationMode != null && !foregroundIn(gpsHold)) {
+                locationChanged = true
+                PrivilegedShell.run("settings put secure location_mode 0")
             }
-            if (mode != null) PrivilegedShell.run("settings put global preferred_network_mode $mode")
+            if (p.batteryScreenOffData && snap.mobileData != null && !foregroundIn(gpsHold + callHold)) {
+                dataChanged = true
+                PrivilegedShell.run("settings put global mobile_data 0")
+            }
+            if (p.batteryScreenOffRadio.isNotBlank() && snap.radio != null && !foregroundIn(gpsHold + callHold)) {
+                val mode = when (p.batteryScreenOffRadio) {
+                    "lte" -> "11"
+                    "wcdma" -> "2"
+                    "gsm" -> "1"
+                    else -> null
+                }
+                if (mode != null) {
+                    radioChanged = true
+                    PrivilegedShell.run("settings put global preferred_network_mode $mode")
+                }
+            }
+            if (p.batteryScreenOffMic && !shouldHoldMic(callHold)) {
+                withContext(NonCancellable) {
+                    micParked = PrivilegedShell.run("cmd sensor_privacy enable microphone")?.exitCode == 0
+                }
+            }
+            if (p.batteryScreenOffCamera && !foregroundIn(callHold)) {
+                withContext(NonCancellable) {
+                    cameraParked = PrivilegedShell.run("cmd sensor_privacy enable camera")?.exitCode == 0
+                }
+            }
+            if (p.batteryScreenOffSync) {
+                syncChanged = true
+                runCatching { ContentResolver.setMasterSyncAutomatically(false) }
+            }
+            runWakeWindows(p)
+        } finally {
+            withContext(NonCancellable) {
+                snap.restoreConnectivity(location = locationChanged, data = dataChanged)
+                if (radioChanged) snap.restoreRadio()
+                if (syncChanged) snap.restoreSync()
+                if (micParked) PrivilegedShell.run("cmd sensor_privacy disable microphone")
+                if (cameraParked) PrivilegedShell.run("cmd sensor_privacy disable camera")
+            }
         }
-        if (p.batteryScreenOffMic && !shouldHoldMic(callHold)) {
-            PrivilegedShell.run("cmd sensor_privacy enable microphone")
-        }
-        if (p.batteryScreenOffCamera && !foregroundIn(callHold)) {
-            PrivilegedShell.run("cmd sensor_privacy enable camera")
-        }
-        if (p.batteryScreenOffSync) {
-            runCatching { ContentResolver.setMasterSyncAutomatically(false) }
-        }
-        idle.set(true)
-        scheduleWakes(p)
     }
 
-    private suspend fun restore() {
-        if (!idle.getAndSet(false)) return
-        val snap = snapshot ?: return
-        snap.restore()
-        if (policy().batteryScreenOffMic) PrivilegedShell.run("cmd sensor_privacy disable microphone")
-        if (policy().batteryScreenOffCamera) PrivilegedShell.run("cmd sensor_privacy disable camera")
-    }
-
-    private suspend fun scheduleWakes(p: BatteryGroup) {
-        val weather = p.batteryWeatherWakeMinutes
-        if (weather > 0) {
-            scope.launch {
-                while (idle.get()) {
-                    delay(weather.coerceIn(15, 24 * 60) * 60_000L)
-                    if (!idle.get()) return@launch
-                    PrivilegedShell.run("settings put secure location_mode 3")
-                    PrivilegedShell.run("settings put global mobile_data 1")
-                    delay(45_000)
-                    if (idle.get() && policy().batteryGuardEnabled) {
-                        if (p.batteryScreenOffGps) PrivilegedShell.run("settings put secure location_mode 0")
-                        if (p.batteryScreenOffData) PrivilegedShell.run("settings put global mobile_data 0")
+    private suspend fun runWakeWindows(p: BatteryGroup): Unit = coroutineScope {
+        // Each window restores the state it found before the other window can start.
+        val wakeLock = Mutex()
+        if (p.batteryWeatherWakeMinutes > 0) launch {
+            while (true) {
+                delay(p.batteryWeatherWakeMinutes.coerceIn(15, 24 * 60) * 60_000L)
+                wakeLock.withLock {
+                    val current = policy()
+                    if (!current.batteryGuardEnabled || current.batteryWeatherWakeMinutes <= 0) return@launch
+                    val beforeWake = Snapshot.capture()
+                    try {
+                        if (beforeWake.locationMode != null) PrivilegedShell.run("settings put secure location_mode 3")
+                        if (beforeWake.mobileData != null) PrivilegedShell.run("settings put global mobile_data 1")
+                        delay(45_000)
+                    } finally {
+                        withContext(NonCancellable) { beforeWake.restoreConnectivity(location = true, data = true) }
                     }
                 }
             }
         }
-        val sync = p.batterySyncWakeMinutes
-        if (sync > 0) {
-            scope.launch {
-                while (idle.get()) {
-                    delay(sync.coerceIn(15, 24 * 60) * 60_000L)
-                    if (!idle.get()) return@launch
-                    PrivilegedShell.run("settings put global mobile_data 1")
-                    runCatching { ContentResolver.setMasterSyncAutomatically(true) }
-                    runCatching { ContentResolver.requestSync(null, null, android.os.Bundle()) }
-                    delay(60_000)
-                    if (idle.get() && policy().batteryScreenOffData) {
-                        PrivilegedShell.run("settings put global mobile_data 0")
-                    }
-                    if (idle.get() && policy().batteryScreenOffSync) {
-                        runCatching { ContentResolver.setMasterSyncAutomatically(false) }
+        if (p.batterySyncWakeMinutes > 0) launch {
+            while (true) {
+                delay(p.batterySyncWakeMinutes.coerceIn(15, 24 * 60) * 60_000L)
+                wakeLock.withLock {
+                    val current = policy()
+                    if (!current.batteryGuardEnabled || current.batterySyncWakeMinutes <= 0) return@launch
+                    val beforeWake = Snapshot.capture()
+                    try {
+                        if (beforeWake.mobileData != null) PrivilegedShell.run("settings put global mobile_data 1")
+                        runCatching { ContentResolver.setMasterSyncAutomatically(true) }
+                        runCatching { ContentResolver.requestSync(null, null, android.os.Bundle()) }
+                        delay(60_000)
+                    } finally {
+                        withContext(NonCancellable) {
+                            beforeWake.restoreConnectivity(location = false, data = true)
+                            beforeWake.restoreSync()
+                        }
                     }
                 }
             }
         }
+        // Keep the session alive (and its snapshot owned) even with no wake timers enabled.
+        kotlinx.coroutines.awaitCancellation()
     }
 
     private fun shouldHoldMic(callHold: Set<String>): Boolean {
@@ -171,22 +203,32 @@ class BatteryPolicy(
         val radio: String?,
         val masterSync: Boolean,
     ) {
-        suspend fun restore() {
-            locationMode?.let { PrivilegedShell.run("settings put secure location_mode $it") }
-            mobileData?.let { PrivilegedShell.run("settings put global mobile_data $it") }
-            radio?.let { PrivilegedShell.run("settings put global preferred_network_mode $it") }
+        suspend fun restoreConnectivity(location: Boolean, data: Boolean) {
+            if (location) locationMode?.let { PrivilegedShell.run("settings put secure location_mode $it") }
+            if (data) mobileData?.let { PrivilegedShell.run("settings put global mobile_data $it") }
+        }
+
+        fun restoreSync() {
             runCatching { ContentResolver.setMasterSyncAutomatically(masterSync) }
         }
 
+        suspend fun restoreRadio() {
+            radio?.let { PrivilegedShell.run("settings put global preferred_network_mode $it") }
+        }
+
         companion object {
-            suspend fun capture(context: Context): Snapshot = withContext(Dispatchers.IO) {
-                Snapshot(
-                    locationMode = PrivilegedShell.run("settings get secure location_mode")?.output?.trim(),
-                    mobileData = PrivilegedShell.run("settings get global mobile_data")?.output?.trim(),
-                    radio = PrivilegedShell.run("settings get global preferred_network_mode")?.output?.trim(),
-                    masterSync = ContentResolver.getMasterSyncAutomatically(),
-                )
-            }
+            private val integerList = Regex("[0-9]+(,[0-9]+)*")
+
+            private suspend fun readSetting(command: String): String? =
+                PrivilegedShell.run(command)?.takeIf { it.exitCode == 0 }?.output
+                    ?.trim()?.takeIf { integerList.matches(it) }
+
+            suspend fun capture(): Snapshot = Snapshot(
+                locationMode = readSetting("settings get secure location_mode"),
+                mobileData = readSetting("settings get global mobile_data"),
+                radio = readSetting("settings get global preferred_network_mode"),
+                masterSync = ContentResolver.getMasterSyncAutomatically(),
+            )
         }
     }
 

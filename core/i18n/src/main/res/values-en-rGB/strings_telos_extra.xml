@@ -18,11 +18,8 @@
 
     <string name="settings_keyboard">Keyboard</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL Vault</string>
     <string name="backup_group_keepass_summary">Saved passwords and credentials</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr keys and relay configurations</string>
     <string name="keyboard_enable_title">Enable Telos Keyboard</string>
     <string name="keyboard_enable_summary">Turn on Telos Keyboard in Android input settings and choose it as your default input method.</string>
     <string name="keyboard_enable_action">Open input settings</string>
@@ -41,13 +38,6 @@
     <string name="fit_food_search_hint">Food, brand, or barcode</string>
     <string name="sync_preview_title">Sync preview</string>
     <string name="sync_preview_summary">Folder and device lists are sample data. Pairing and live sync are not available yet.</string>
-    <string name="aether_compose_title">Compose note</string>
-    <string name="aether_compose_hint">Write a local note. Relays are not connected yet.</string>
-    <string name="aether_preview_summary">Aether is a local preview. Broadcasting to Nostr relays is not available yet.</string>
-    <string name="aether_broadcast_unavailable">Broadcast unavailable</string>
-    <string name="aether_attached_media">Attached media: %1$s</string>
-    <string name="aether_dm_unavailable_title">Direct messages unavailable</string>
-    <string name="aether_dm_unavailable_summary">Encrypted DMs need a live Nostr session. This build keeps conversations local-only.</string>
 <string name="fit_sources_tab">Sources</string>
 <string name="fit_sources_intro">Fit reads today\'s steps, heart rate, sleep, weight, calories and distance from Health Connect. Google Fit, Garmin Connect, Samsung Health and Huawei Health sync into Health Connect on the phone; open those apps and enable Health Connect, then grant Fit access here.</string>
 <string name="fit_source_health_connect">Health Connect</string>

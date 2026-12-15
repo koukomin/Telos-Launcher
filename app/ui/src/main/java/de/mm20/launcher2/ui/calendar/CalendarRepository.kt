@@ -100,7 +100,7 @@ class CalendarRepository(private val context: Context) {
 
     fun save(
         id: Long?, calendarId: Long, title: String, description: String, location: String,
-        start: Long, end: Long, allDay: Boolean, rrule: String?, reminderMinutes: Int?,
+        start: Long, end: Long, allDay: Boolean, rrule: String?, reminderMinutes: Int?, timeZone: String? = null,
     ): Long {
         // The editor shows one reminder. If it is unchanged, the reminders of the event (several, or the calendar's default) stay as they are.
         val existingReminders = if (id != null) remindersOf(id) else emptyList()
@@ -108,7 +108,7 @@ class CalendarRepository(private val context: Context) {
         val v = ContentValues().apply {
             put(Events.CALENDAR_ID, calendarId); put(Events.TITLE, title); put(Events.DESCRIPTION, description)
             put(Events.EVENT_LOCATION, location); put(Events.ALL_DAY, if (allDay) 1 else 0)
-            put(Events.EVENT_TIMEZONE, if (allDay) "UTC" else TimeZone.getDefault().id)
+            put(Events.EVENT_TIMEZONE, if (allDay) "UTC" else timeZone ?: id?.let(::timedEventZone) ?: TimeZone.getDefault().id)
             put(Events.DTSTART, start)
             if (rrule.isNullOrBlank()) {
                 put(Events.DTEND, end); putNull(Events.RRULE); putNull(Events.DURATION)
@@ -128,6 +128,11 @@ class CalendarRepository(private val context: Context) {
         return eventId
     }
 
+    private fun timedEventZone(id: Long): String? = cr.query(
+        ContentUris.withAppendedId(Events.CONTENT_URI, id),
+        arrayOf(Events.ALL_DAY, Events.EVENT_TIMEZONE), null, null, null,
+    )?.use { if (it.moveToFirst() && it.getInt(0) == 0) it.getString(1) else null }
+
     private fun remindersOf(eventId: Long): List<Int> = cr.query(Reminders.CONTENT_URI, arrayOf(Reminders.MINUTES), "${Reminders.EVENT_ID}=?", arrayOf(eventId.toString()), null)
         ?.use { c -> generateSequence { if (c.moveToNext()) c.getInt(0) else null }.toList() }.orEmpty()
 
@@ -144,7 +149,7 @@ class CalendarRepository(private val context: Context) {
     fun rawEvents(calendarId: Long): List<IcsEvent> {
         val out = mutableListOf<IcsEvent>()
         cr.query(Events.CONTENT_URI, arrayOf(Events.TITLE, Events.DESCRIPTION, Events.EVENT_LOCATION, Events.DTSTART, Events.DTEND,
-            Events.DURATION, Events.ALL_DAY, Events.RRULE, Events._ID, Events.EXDATE), "${Events.CALENDAR_ID}=? AND ${Events.DELETED}=0", arrayOf(calendarId.toString()), Events.DTSTART)?.use { c ->
+            Events.DURATION, Events.ALL_DAY, Events.RRULE, Events._ID, Events.EXDATE, Events.EVENT_TIMEZONE), "${Events.CALENDAR_ID}=? AND ${Events.DELETED}=0", arrayOf(calendarId.toString()), Events.DTSTART)?.use { c ->
             while (c.moveToNext()) {
                 val start = c.getLong(3)
                 val allDay = c.getInt(6) == 1
@@ -152,7 +157,7 @@ class CalendarRepository(private val context: Context) {
                 val rrule = c.getString(7)
                 val ex = if (rrule.isNullOrBlank()) emptyList() else Ics.parseExdates(c.getString(9).orEmpty(), allDay)
                 out += IcsEvent(c.getString(0).orEmpty(), c.getString(1).orEmpty(), c.getString(2).orEmpty(), start, maxOf(end, start), allDay, rrule,
-                    remindersOf(c.getLong(8)).filter { it >= 0 }, ex)
+                    remindersOf(c.getLong(8)).filter { it >= 0 }, ex, timeZone = c.getString(10))
             }
         }
         return out
@@ -164,7 +169,7 @@ class CalendarRepository(private val context: Context) {
         var n = 0
         for (e in events) {
             if (!have.add(e.title to e.start)) continue
-            val id = save(null, calendarId, e.title, e.description, e.location, e.start, e.end, e.allDay, e.rrule, e.reminders.firstOrNull())
+            val id = save(null, calendarId, e.title, e.description, e.location, e.start, e.end, e.allDay, e.rrule, e.reminders.firstOrNull(), timeZone = e.timeZone)
             if (e.reminders.size > 1) {
                 e.reminders.drop(1).forEach { m -> cr.insert(Reminders.CONTENT_URI, ContentValues().apply {
                     put(Reminders.EVENT_ID, id); put(Reminders.MINUTES, m); put(Reminders.METHOD, Reminders.METHOD_ALERT)

@@ -18,8 +18,31 @@ class NetworkTrafficStatsTest {
         assertEquals(69L, result.apps.single().bytes)
     }
     @Test fun invalidCountersAreClampedAndTotalsCannotOverflow() {
-        val result = NetworkTrafficStats.aggregate(listOf(flow("a", 1, true, Long.MAX_VALUE, 1), flow("b", 2, false, -3, -4)), 0, 10)
+        val result = NetworkTrafficStats.aggregate(listOf(flow("a", 1, true, Long.MAX_VALUE, 1), flow("b", 2, false, -3, -4), flow("c", 3, true, 12, 2)), 0, 10)
         assertEquals(Long.MAX_VALUE, result.bytes)
         assertEquals(0L, result.unmetered)
+        assertEquals(Long.MAX_VALUE, result.apps.single().received)
+        assertEquals(3L, result.apps.single().sent)
+        assertEquals(3, result.apps.single().connections)
+    }
+
+    @Test fun combinesProfilesAndKeepsStableOrderForEqualTotals() {
+        val result = NetworkTrafficStats.aggregate(listOf(
+            flow("work", 1, true, 5, 1, 100007),
+            flow("other", 2, false, 10, 0, 42),
+            flow("personal", 3, null, 2, 2, 7).copy(verdict = Verdict.Block),
+            flow("unknown", 4, null, 2, 0, -123),
+            flow("outside", 11, true, 999, 999, 7),
+        ), 0, 10)
+
+        assertEquals(listOf(
+            AppTrafficTotals(7, 7, 3, 2),
+            AppTrafficTotals(42, 10, 0, 1),
+            AppTrafficTotals(-1, 2, 0, 1),
+        ), result.apps)
+        assertEquals(1, result.blocked)
+        assertEquals(6L, result.metered)
+        assertEquals(10L, result.unmetered)
+        assertEquals(6L, result.unknownMetering)
     }
 }

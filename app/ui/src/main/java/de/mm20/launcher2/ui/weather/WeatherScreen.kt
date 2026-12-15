@@ -59,6 +59,7 @@ fun WeatherScreen() {
     val backStack = LocalBackStack.current
     val location by vm.location.collectAsStateWithLifecycle()
     val savedLocations by vm.savedLocations.collectAsStateWithLifecycle()
+    val canRefresh by vm.canRefresh.collectAsStateWithLifecycle()
     val forecasts by vm.forecasts.collectAsStateWithLifecycle()
     val dailyForecasts by vm.dailyForecasts.collectAsStateWithLifecycle()
     val unitSystem by vm.measurementSystem.collectAsStateWithLifecycle()
@@ -97,7 +98,7 @@ fun WeatherScreen() {
         VirtualAppWindow {
 
         val currentForecast = forecasts.firstOrNull()
-        val locationName = location?.name ?: currentForecast?.location
+        val locationName = currentForecast?.location?.takeIf(String::isNotBlank) ?: location?.name
         val title = locationName ?: stringResource(I18nR.string.widget_name_weather)
 
         Box(Modifier.fillMaxSize()) {
@@ -135,7 +136,7 @@ fun WeatherScreen() {
                         IconButton(onClick = { showLocationSearch = true }) {
                             Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.hc_search))
                         }
-                        IconButton(onClick = { vm.refresh(context) }) {
+                        IconButton(onClick = vm::refresh, enabled = canRefresh) {
                             Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
                         }
                         IconButton(onClick = { showFontDialog = true }) {
@@ -458,10 +459,7 @@ private fun TodayHeroCard(
                     }
                 }
 
-                AnimatedWeatherIcon(
-                    icon = icon,
-                    modifier = Modifier.size(84.dp)
-                )
+                WeatherArtwork(icon = icon, night = forecast.night, modifier = Modifier.size(84.dp))
             }
 
             Spacer(Modifier.height(12.dp))
@@ -602,7 +600,7 @@ private fun HourlyForecastCard(
                             Spacer(Modifier.height(14.dp))
                         }
                         Spacer(Modifier.height(4.dp))
-                        AnimatedWeatherIcon(icon = item.toUIWeatherIcon(), modifier = Modifier.size(32.dp))
+                        WeatherArtwork(icon = item.toUIWeatherIcon(), night = item.night, modifier = Modifier.size(32.dp))
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = windStr,
@@ -670,7 +668,7 @@ private fun DailyForecastCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    AnimatedWeatherIcon(icon = dayToUIWeatherIcon(day.icon), modifier = Modifier.size(28.dp))
+                    WeatherArtwork(icon = dayToUIWeatherIcon(day.icon), night = false, modifier = Modifier.size(32.dp))
                     Spacer(Modifier.width(6.dp))
                     if (precip > 0) {
                         Text(
@@ -728,9 +726,15 @@ private fun dayToUIWeatherIcon(icon: Int): UIWeatherIcon = when (icon) {
     Forecast.RAIN -> UIWeatherIcon.Rain
     Forecast.HEAVY_RAIN -> UIWeatherIcon.HeavyRain
     Forecast.SNOW -> UIWeatherIcon.Snow
-    Forecast.FOG, Forecast.HAZE -> UIWeatherIcon.Fog
+    Forecast.SLEET -> UIWeatherIcon.Sleet
+    Forecast.HAIL -> UIWeatherIcon.Hail
+    Forecast.EXTREME_COLD -> UIWeatherIcon.ExtremeCold
+    Forecast.EXTREME_HEAT -> UIWeatherIcon.ExtremeHeat
+    Forecast.FOG -> UIWeatherIcon.Fog
+    Forecast.HAZE -> UIWeatherIcon.Haze
     Forecast.WIND -> UIWeatherIcon.Wind
-    Forecast.THUNDER, Forecast.THUNDERSTORM -> UIWeatherIcon.Thunderstorm
+    Forecast.THUNDER -> UIWeatherIcon.Thunder
+    Forecast.THUNDERSTORM -> UIWeatherIcon.Thunderstorm
     else -> UIWeatherIcon.PartlyCloudy
 }
 

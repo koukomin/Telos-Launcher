@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.layout.UiSpacing
@@ -54,7 +56,7 @@ fun RowScope.AdaptiveNavigationItem(
     Column(
         (if (fixedWidth == null) Modifier.weight(1f) else Modifier.width(fixedWidth)).clip(MaterialTheme.shapes.medium)
             .then(
-                if (onLongClick != null) Modifier.combinedClickable(
+                if (onLongClick != null) Modifier.semantics { this.selected = selected }.combinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
                     role = Role.Tab,

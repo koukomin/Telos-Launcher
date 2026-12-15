@@ -60,8 +60,14 @@ if you want to keep the original intact.
 2. It is rotated according to its orientation tag.
 3. It is saved as a new **JPEG at quality 95** in the app's cache and shared. Nothing is written to your gallery.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f848cb9466db1a1eb35aef77a11f9c28eacc3ce8253bb4e7ac21a82acc25d60b -->
+
 Consequences: the copy is always a JPEG, even if the original was a PNG or another format. It carries no metadata at
-all. A very large picture can end up smaller in pixels, and re-encoding can change the file size.
+all. A very large picture can end up smaller in pixels, and re-encoding can change the file size. If the clean copy cannot be encoded, Viewer reports the failure without opening the share menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: tip
 Use "Share without metadata" before posting photos publicly. The location can reveal where you live. For a quick fix
@@ -91,7 +97,13 @@ or "Saving failed". Cancel leaves without saving.
 - Rotation and flip are applied first, then the crop, then the colour adjustments and the filter.
 - The preview shows the same result that is saved.
 - The copy is saved as JPEG (quality 95), so editing a PNG or similar produces a JPEG.
-- **Save copy** shows "Saving..." while it works.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eae5e3011c53470dd1058f666527a1d009266b73ace782f261a66d362c2cda8b -->
+
+- **Save copy** shows "Saving..." while it works. If encoding fails, the editor reports the failure and removes the incomplete copy. If it cannot read the original, it shows an error instead of leaving the preview loading.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - The editor registers with the launcher's app lock for Telos apps, so it follows your App Lock settings.
 
 ### Typical edits
@@ -138,4 +150,12 @@ There are no preferences; behavior follows the system permissions.
 
 ## File previews
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a86ce03bd53b6795203c262333398e4024798ec1732518adece1a348383acec9 -->
+
 Viewer uses bounded previews for images, videos and PDF pages, plus available embedded office previews and text snippets. Unsupported or unreadable formats keep a file-type fallback. Reused rows clear the previous file's preview before loading a new URI.
+
+When a file provider supplies a recognized type, Viewer can open documents such as PDFs and spreadsheets even if their names have no extension. If a document provider no longer grants access, Viewer shows an open error. Clearing **Recents** removes the history entries without deleting the underlying files.
+
+<!-- /coderabbit-ai-generated:v1 -->

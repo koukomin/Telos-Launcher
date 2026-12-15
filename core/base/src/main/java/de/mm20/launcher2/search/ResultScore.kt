@@ -75,34 +75,51 @@ value class ResultScore private constructor(private val packed: Long) : Comparab
             query: String,
             primaryFields: Iterable<String> = emptyList(),
             secondaryFields: Iterable<String> = emptyList(),
-        ): ResultScore {
-            if (query.isBlank()) return Zero
-            val qLower = query.lowercase()
-            val qClean = qLower.replace(NON_ALPHANUM_REGEX, "")
+        ): ResultScore = prepare(query).score(primaryFields, secondaryFields)
 
-            val primaryTokens = expandTokens(primaryFields.map { it.lowercase() })
-            val secondaryTokens = expandTokens(secondaryFields.map { it.lowercase() })
+        /** Prepare the query once when scoring multiple results for the same search. */
+        fun prepare(query: String): PreparedQuery = PreparedQuery(query)
 
-            val literal = maxOf(
-                fromInternal(qLower, primaryTokens, secondaryTokens),
-                if (qClean.isNotEmpty() && qClean != qLower) {
-                    fromInternal(qClean, primaryTokens, secondaryTokens)
-                } else Zero
-            )
+        class PreparedQuery internal constructor(private val query: String) {
+            private val qLower = query.lowercase()
+            private val qClean = qLower.replace(NON_ALPHANUM_REGEX, "")
+            private val greekQuery by lazy {
+                val folded = GreekFold.fold(query)
+                folded to folded.replace(NON_ALPHANUM_REGEX, "")
+            }
 
-            val qGreek = GreekFold.fold(query)
-            val qGreekClean = qGreek.replace(NON_ALPHANUM_REGEX, "")
-            val primaryGreekTokens = expandTokens(primaryFields.map { GreekFold.fold(it) })
-            val secondaryGreekTokens = expandTokens(secondaryFields.map { GreekFold.fold(it) })
+            fun score(
+                primaryFields: Iterable<String> = emptyList(),
+                secondaryFields: Iterable<String> = emptyList(),
+            ): ResultScore {
+                if (query.isBlank()) return Zero
 
-            val greeklish = maxOf(
-                fromInternal(qGreek, primaryGreekTokens, secondaryGreekTokens),
-                if (qGreekClean.isNotEmpty() && qGreekClean != qGreek) {
-                    fromInternal(qGreekClean, primaryGreekTokens, secondaryGreekTokens)
-                } else Zero
-            )
+                val primaryTokens = expandTokens(primaryFields.map { it.lowercase() })
+                val secondaryTokens = expandTokens(secondaryFields.map { it.lowercase() })
 
-            return preferAsTyped(literal, greeklish)
+                val literal = maxOf(
+                    fromInternal(qLower, primaryTokens, secondaryTokens),
+                    if (qClean.isNotEmpty() && qClean != qLower) {
+                        fromInternal(qClean, primaryTokens, secondaryTokens)
+                    } else Zero
+                )
+
+                // INVARIANT: preferAsTyped always returns a literal exact match, even over a folded exact match.
+                if (literal.isExact) return literal
+
+                val (qGreek, qGreekClean) = greekQuery
+                val primaryGreekTokens = expandTokens(primaryFields.map { GreekFold.fold(it) })
+                val secondaryGreekTokens = expandTokens(secondaryFields.map { GreekFold.fold(it) })
+
+                val greeklish = maxOf(
+                    fromInternal(qGreek, primaryGreekTokens, secondaryGreekTokens),
+                    if (qGreekClean.isNotEmpty() && qGreekClean != qGreek) {
+                        fromInternal(qGreekClean, primaryGreekTokens, secondaryGreekTokens)
+                    } else Zero
+                )
+
+                return preferAsTyped(literal, greeklish)
+            }
         }
 
         /**

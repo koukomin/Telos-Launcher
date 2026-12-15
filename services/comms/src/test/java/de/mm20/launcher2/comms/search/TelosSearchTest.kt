@@ -61,6 +61,13 @@ class TelosSearchTest {
     @Test fun johnSkippingH() { yes("jon", "John") }
 
     @Test fun scoreZeroOnMismatch() { assertEquals(0, TelosSearch.score("zzz", "abc")) }
+    @Test fun exactMatchesKeepFieldPriorityAndMultiTokenScores() {
+        assertEquals(43, TelosSearch.score("wifi", "wifi", "wifi"))
+        assertEquals(40, TelosSearch.score("wifi", null, "wifi", "wifi"))
+        assertEquals(40, TelosSearch.score("wifi", "wifibox", "wifi"))
+        assertEquals(83, TelosSearch.score("wifi screen", "wifi", "screen"))
+        assertEquals(0, TelosSearch.score("wifi missing", "wifi", "screen"))
+    }
     @Test fun scoreOrder() {
         val exact = TelosSearch.score("kostas", "Kostas")
         val prefix = TelosSearch.score("kost", "Kostas")

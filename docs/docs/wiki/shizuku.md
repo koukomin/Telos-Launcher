@@ -2,7 +2,21 @@
 
 Telos ships the Shizuku **server** (starter + `libshizuku.so` from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, Phone `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb7b49bf72fca428c926bf326a147de83b2174cbcb1c5b1cfc00d18a93e1be18 -->
+
 Open **Telos System → Shizuku**. Copy the live `adb` line from that screen; the `/data/app/~~…/com.dimitris.telos-…/` path changes every install.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:21e342d9ce23483a505ee25a99f7597b67088564a54217b16bd4f32ea1d72797 -->
+
+For a work profile or another Android user, start the built-in or standalone Shizuku server in the primary user, install Telos in the target profile, and unlock or enable that profile. If Telos receives the service but lacks access, use the grant button in **Telos System → Shizuku** and approve the request. Standalone work-profile prompts can appear in the primary user; separate users may need the standalone manager installed locally. Device and profile policies can block delivery. An older built-in server may need a restart after updating Telos.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Why builtin
 
@@ -78,7 +92,15 @@ Android's numeric app-exit reason, when available, refers to **Telos itself**, n
 privileged Shizuku process. A binder loss alone does not establish why Shizuku stopped.
 The report excludes pairing codes, network addresses and shell output; it is not uploaded.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:87e69349e4fa2f91fa3287327eb9163384bd34326082dee184c020dba2999485 -->
+
 The server requires three consecutive observations of the same missing Android service
-before it exits for that reason. A single failed lookup does not stop it. Restart from the
-Shizuku tab resumes the watchdog when autostart is enabled. Diagnostics do not enable
-wireless debugging or restart a running server.
+before it exits for that reason. A single failed lookup does not stop it. Automatic starts
+keep an existing Shizuku server when switching users. If Android stops the privileged process,
+restart it with root or an authorized ADB connection. Restart from the Shizuku tab resumes the
+watchdog when autostart is enabled. Diagnostics do not enable wireless debugging or restart a
+running server.
+
+<!-- /coderabbit-ai-generated:v1 -->

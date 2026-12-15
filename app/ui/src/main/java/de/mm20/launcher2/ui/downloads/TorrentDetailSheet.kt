@@ -29,7 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,9 +80,8 @@ internal fun TorrentDetailSheet(
     val running = task.state.isActive
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        // the tabs have a fixed height: on a small screen or in landscape the sheet has to scroll
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(task.displayName, style = MaterialTheme.typography.titleLarge, maxLines = 2)
+            Text(task.displayName, style = MaterialTheme.typography.titleLarge)
             Text(
                 torrentStateLabel(task) + torrentProgressSuffix(task),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
@@ -112,7 +111,7 @@ internal fun TorrentDetailSheet(
                 SwitchRow(stringResource(I18nR.string.dl_t_sequential), d.sequential) { on -> scope.launch { controller.setSequential(task.id, on) } }
             }
 
-            PrimaryTabRow(selectedTabIndex = tab) {
+            PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
                 for ((i, label) in listOf(I18nR.string.dl_t_tab_files, I18nR.string.dl_t_tab_peers, I18nR.string.dl_t_tab_trackers, I18nR.string.dl_t_tab_info).withIndex()) {
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(label)) })
                 }
@@ -175,7 +174,7 @@ private fun PeersTab(task: DownloadTask, controller: TorrentController) {
 @Composable
 private fun PeerItem(p: PeerRow) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(p.ip + "  " + p.client, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        Text(p.ip + "  " + p.client, style = MaterialTheme.typography.bodyMedium)
         Text(
             "↓ ${Formatting.speed(p.downBps)}  ↑ ${Formatting.speed(p.upBps)} · ${(p.progress * 100).toInt()} % · ${p.flags}",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = FontFamily.Monospace,
@@ -204,7 +203,7 @@ private fun TrackersTab(task: DownloadTask, controller: TorrentController, onAdd
 @Composable
 private fun TrackerItem(t: TrackerRow) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(t.url, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+        Text(t.url, style = MaterialTheme.typography.bodyMedium)
         val status = when (t.status) {
             TrackerStatus.Working -> stringResource(I18nR.string.dl_t_tracker_working)
             TrackerStatus.Updating -> stringResource(I18nR.string.dl_t_tracker_updating)

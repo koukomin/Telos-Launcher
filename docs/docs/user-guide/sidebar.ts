@@ -175,7 +175,6 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Radio', link: '/docs/user-guide/telos/radio/' },
       { text: 'Akou', link: '/docs/user-guide/telos/akou/' },
       { text: 'Fit', link: '/docs/user-guide/telos/fit/' },
-      { text: 'Aether', link: '/docs/user-guide/telos/aether' },
       { text: 'Clock', link: '/docs/user-guide/telos/clock' },
       {
         text: 'Store',

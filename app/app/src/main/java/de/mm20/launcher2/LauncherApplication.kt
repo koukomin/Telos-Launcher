@@ -1,7 +1,6 @@
 package de.mm20.launcher2
 
-import com.vitorpamplona.amethyst.Amethyst
-import com.vitorpamplona.amethyst.ui.AetherHostBridge
+import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -94,19 +93,13 @@ import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 import kotlin.coroutines.CoroutineContext
 
-class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
-
-    override val initializeOnCreate: Boolean = false
+class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
 
     override val coroutineContext: CoroutineContext
         get() = Dispatchers.Main + SupervisorJob()
 
     override fun onCreate() {
         super.onCreate()
-        AetherHostBridge.notificationSmallIcon = de.mm20.launcher2.base.R.drawable.ic_app_aether_fg
-        // The embedded client's WebView sandbox must not start launcher services,
-        // Koin, preferences or privileged transports either.
-        if (isNappletSandbox) return
         de.mm20.launcher2.ktx.ShizukuProcesses.init(this)
         de.mm20.launcher2.memory.TelosMemoryTrimmer.init(this)
 
@@ -123,17 +116,6 @@ class LauncherApplication : Amethyst(), CoroutineScope, ImageLoaderFactory {
         }
 
         LauncherStartupGuard.start(this, this)
-
-        com.vitorpamplona.amethyst.ui.tor.TorBackendBridge.provider = { scope ->
-            de.mm20.launcher2.ui.aether.TelosTorBackend(
-                org.koin.core.context.GlobalContext.get().get(),
-                scope,
-            )
-        }
-        AetherHostBridge.createHostIntent = { context ->
-            Intent().setClassName(context, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-                .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_AETHER)
-        }
 
         if (BuildConfig.BUILD_TYPE == "debug") initDebugMode()
 

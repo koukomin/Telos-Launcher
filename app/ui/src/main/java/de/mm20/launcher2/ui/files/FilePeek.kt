@@ -3,6 +3,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +35,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.dragSelectList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,11 +82,13 @@ fun FilePeekSheet(
 }
 
 @Composable
-fun FolderFilmstrip(entries: List<FsEntry>, onOpen: (FsEntry) -> Unit) {
+fun FolderFilmstrip(entries: List<FsEntry>, selected: Set<String>, onSelect: (List<String>) -> Unit, onToggle: (FsEntry) -> Unit, onOpen: (FsEntry) -> Unit) {
     val photos = entries.filter { !it.isDir && it.kind == FileKind.Image }.take(40)
     if (photos.size < 3) return
     val context = LocalContext.current
-    LazyRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val state = rememberLazyListState()
+    LazyRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+        .dragSelectList(state, photos.map { it.path }, onSelect), state = state, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(photos, key = { it.path }) { e ->
             var bmp by remember(e.path) { mutableStateOf(FileThumbs.peek(FileThumbs.keyOf(e, FileThumbs.MEDIUM_PX))) }
             LaunchedEffect(e.path) {
@@ -89,7 +97,9 @@ fun FolderFilmstrip(entries: List<FsEntry>, onOpen: (FsEntry) -> Unit) {
             Box(
                 Modifier.size(88.dp).clip(RoundedCornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable { onOpen(e) },
+                    .border(if (e.path in selected) 3.dp else 0.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
+                    .clickable { onOpen(e) }
+                    .semantics { this.onLongClick(action = { onToggle(e); true }); selectedSemantics = e.path in selected },
                 contentAlignment = Alignment.Center,
             ) {
                 if (bmp != null) {

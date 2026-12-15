@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /** Reads the music on the device from the Android media store. */
@@ -57,6 +58,7 @@ object MusicLibrary {
                 val genreCol = if (withGenre) cursor.getColumnIndex(MediaStore.Audio.Media.GENRE) else -1
                 val cleanFolder = folder.trim().lowercase()
                 while (cursor.moveToNext()) {
+                    ensureActive()
                     val filePath = if (dataCol >= 0) cursor.getString(dataCol).orEmpty() else ""
                     if (filePath.isNotBlank()) {
                         val lowerPath = filePath.lowercase()

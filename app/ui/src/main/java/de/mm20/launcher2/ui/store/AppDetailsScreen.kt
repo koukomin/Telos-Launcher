@@ -285,30 +285,6 @@ fun AppDetailsScreen(itemId: String) {
                 }
             }
             item {
-                Card(stringResource(I18nR.string.store_security_audit_title)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "[SAFETY_SCAN: VERIFIED]",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = androidx.compose.ui.graphics.Color(0xFF00F2FE),
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                        )
-                        Text(
-                            "[ABI: ARM64-V8A]",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = androidx.compose.ui.graphics.Color(0xFFFF007F),
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                        )
-                    }
-                }
-            }
-            item {
                 val similar = remember(item.packageName) {
                     de.mm20.launcher2.store.catalog.RecommendedApps.all.filterNot { it.packageName == item.packageName }.take(6)
                 }
@@ -333,7 +309,12 @@ fun AppDetailsScreen(itemId: String) {
                                     ) {
                                         AppIcon(rec.packageName, rec.name, 40, source = rec.source)
                                         Text(rec.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("[+ ADD & INSTALL]", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFF00F2FE), fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                                        Text(
+                                            stringResource(I18nR.string.action_install),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.Bold,
+                                        )
                                     }
                                 }
                             }

@@ -54,8 +54,8 @@ Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build work
 ## Gradle & library versioning
 
 1. **Do NOT upgrade the Gradle wrapper or `gradle/libs.versions.toml` during feature or bugfix tasks** unless explicitly requested or required to resolve a blocking CVE.
-2. During dedicated build-maintenance tasks, prefer the newest stable Gradle wrapper (Gradle 10 when published; until then newest 9.x) and the newest stable catalog pins in `gradle/libs.versions.toml` (and Amethyst's catalog when that included build is touched). Prefer `tasks.register<Type>("name")` over `by tasks.registering(...)`.
-3. **Keep the last version that builds if the newest one fails.** If the latest Gradle, AGP, Compose, KSP, or an included-build library (Amethyst, AppOps, Nextlib) cannot resolve, compile, or pass tests, **do not leave the tree broken**. Revert or pin that artifact to the last known-good version, write the failure and pin in `.artifacts/SESSION_TRACKER.md`, and continue using the working pin until a follow-up change lands the upgrade. Composite included builds (`libs/amethyst`) must still resolve (`com.telos.amethyst:amethyst`).
+2. During dedicated build-maintenance tasks, prefer the newest stable Gradle wrapper (Gradle 10 when published; until then newest 9.x) and the newest stable catalog pins in `gradle/libs.versions.toml`. Prefer `tasks.register<Type>("name")` over `by tasks.registering(...)`.
+3. **Keep the last version that builds if the newest one fails.** If the latest Gradle, AGP, Compose, KSP, or an included-build library (AppOps, Nextlib) cannot resolve, compile, or pass tests, **do not leave the tree broken**. Revert or pin that artifact to the last known-good version, write the failure and pin in `.artifacts/SESSION_TRACKER.md`, and continue using the working pin until a follow-up change lands the upgrade.
 
 ## Pre-Merge & Pre-Release Security & Quality Gate
 
@@ -72,7 +72,7 @@ Run `python3 tools/validation/check_github_security_gate.py` to audit all 3 secu
 
 ## Build & common commands
 
-- Build environment: JDK 21 toolchain (see `gradle/gradle-daemon-jvm.properties`). Gradle version is whatever the wrapper currently ships (see `gradle/wrapper/gradle-wrapper.properties`); prefer the newest stable, keep the last working pin if a bump breaks the Amethyst included build or the Android build.
+- Build environment: JDK 21 toolchain (see `gradle/gradle-daemon-jvm.properties`). Gradle version is whatever the wrapper currently ships (see `gradle/wrapper/gradle-wrapper.properties`); prefer the newest stable, keep the last working pin if a bump breaks the Android build.
 - Build variants are a combination of a build type (`debug`, `release`, `nightly`) and a product flavor (`default`, `fdroid`), e.g. `assembleDefaultDebug`, `assembleFdroidRelease`.
 - Build a debug APK: `./gradlew assembleDefaultDebug`
 - Install to a connected device/emulator: `./gradlew installDefaultDebug`
@@ -122,7 +122,13 @@ Do NOT append class-level bugfixes or narrow implementation notes to `AGENTS.md`
 - **Tier 1 (Class or logic invariant):** Add a unit test + concise `// INVARIANT:` KDoc in the Kotlin source file above the relevant class or function.
 - **Tier 2 (Subsystem or OEM quirk):** Record in `.artifacts/SUBSYSTEM_INVARIANTS.md` (or `docs/docs/developer-guide/`) and link in `.artifacts/CONTEXT_MAP.json`.
 - **Tier 3 (Repo-wide build, CI, architecture, or release failure):** Record in `AGENTS.md`.
-  - Native UI CI runs library tests inside the instrumentation APK. Tests needing the separately installed launcher belong to the dedicated Aether device workflow, which requires their JUnit results without skips. Fetch pinned OCR assets on the CI runner and keep them in the test APK only; the emulator's DNS is not part of OCR validation.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a771a88200ba836430b1964ec0c35458a696e61dd0a01e9b28218876960ab88 -->
+
+  - Native UI CI runs library tests inside the instrumentation APK. Tests that need the installed launcher must run with it installed and require results without skips. Fetch pinned OCR assets on the CI runner and keep them in the test APK only; the emulator's DNS is not part of OCR validation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Open leftover work
 
@@ -145,8 +151,17 @@ Check `docs/docs/developer-guide/` before structural changes. Do not describe an
 3. **Mandatory Crash Protection & Error Isolation:** Every Telos application and module (Telos Media, Radio, TV, YouTube, Stremio, Weather, Akou, Files, Network, etc.) MUST implement defensive crash protection. Wrap all external IPC, network calls, media player initialization, stream extraction, and database reads in `runCatching { ... }` or `try-catch` blocks with safe fallback states. Never allow a stream failure, missing artwork, corrupted cache, or OEM audio/media exception to crash the launcher or SystemUI.
 4. **Preserve Working Features & Prevent Regressions (Mandatory):** All AI coding agents must be extremely careful to preserve existing working features and behaviors in Telos Launcher. Never break, regress, or accidentally delete features or settings that worked in previous versions unless the user explicitly requested their removal. Always verify that edits maintain compatibility with all existing flows.
 5. **Mandatory High-Contrast Text on Selected Pills/Chips:** When rendering selectable pills, chips, or tab buttons (`TelosTechPill`, `FilterChip`, `Surface`), text color MUST ALWAYS have high contrast against the pill container background color. Never render white text on a light/bright neon pill background (e.g. AMOLED theme white-on-white bug). If the selected container color is light or bright neon (`NeonCyan`, `NeonGreen`, `NeonYellow`, `White`), the text color MUST be dark (`Color.Black` or dark `onPrimary`).
+6. **Launcher tiles follow `IconShape`:** Virtual apps load `TelosAppIcons.foreground` plus a color plate via `VirtualAppIcon.adaptive`/`tile`. Do not put `_full` candy discs on the home/drawer/search grid. `_full` is the Store/catalog brand tile. Labels wrap or ellipsize; do not rotate text 90° to fit. Home remains a search-focused stack. Foldables use measured width/height plus `AdaptiveLayoutPolicy.hingeHorizontalPadding` / extra cutout clearance — not a Pixel cell grid or `:core:devicepose`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2f458803326a2dc31c3d09b3669b08ba78b97b4f16f0462f4c7de42af33dfc35 -->
+
+Cybertech borders must animate their colors along the actual fixed shape; never rotate the outline or clip its corners. Respect the selected border effect and reduced-motion preference. Test wide and compact cards, rounded corners and multiple animation phases.
 
 Read `docs/docs/developer-guide/virtual-app-surfaces.md` before changing launcher,
+
+<!-- /coderabbit-ai-generated:v1 -->
 widget or Telos app chrome. Preserve the shared static/video wallpaper blur and
 single root backing. Only root background/surface roles may be transparent;
 `surfaceContainer` must retain an opaque tonal color for popup menus. Navigation
@@ -268,12 +283,20 @@ bottom bars, or dialogs transparent without an explicit container color.
 Preference rows use opaque `surfaceContainerLow`.
 Settings → Appearance (theme, shapes, transparency, dynamic-color source) must stay
 as frosted as other Telos surfaces; do not leave dialogs on the cleared root `surface`. Any scoped MaterialTheme must also provide LocalContentColor from its
-own onSurface. Embedded subprojects (like Aether/Amethyst) must NEVER define `app_name` or `ic_launcher` resources that collide with Telos Launcher's icon or label. Telos virtual app labels must remain clean in the UI (e.g. "Phone", "Network", "Store", "Files", "Fit"), while `TelosAppKeywords` retains `telos` as a search keyword so searching "Telos" lists all virtual apps. Push notifications in embedded apps must default to internal background connections without prompting for third-party UnifiedPush apps. Radio's default appearance inherits the launcher palette. Its explicit appearance
+own onSurface. Telos virtual app labels must remain clean in the UI (e.g. "Phone", "Network", "Store", "Files", "Fit"), while `TelosAppKeywords` retains `telos` as a search keyword so searching "Telos" lists all virtual apps. Push notifications in embedded apps must default to internal background connections without prompting for third-party UnifiedPush apps. Radio's default appearance inherits the launcher palette. Its explicit appearance
 override, station bar, popups and mini players must obey the same foreground/background pairing. Full-screen camera,
 video and screen-light content may intentionally own black or illuminated pixels.
 Keep zoom and utility actions compact in landscape without shrinking touch targets.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e72472205db655fa5069ed3b69bd52f088c4ec61b6ab8cf5697fe2dd88a536c5 -->
+
+Embedded subprojects must not define `app_name` or `ic_launcher` resources that collide with the launcher.
+
 Every new virtual app must be registered in SettingsDeepLinkContract.virtualAppTaskId,
+
+<!-- /coderabbit-ai-generated:v1 -->
 SettingsActivity task-domain mapping, its static Android activity-alias metadata,
 TelosAppLabels and TelosAppIcons, and must ship the three Rondo drawables from
 `docs/ICON_DESIGN.md`. A manifest
@@ -319,24 +342,15 @@ These instructions are binding for any AI coding assistant or contributor workin
 - Support contact photo fallback to a polished initials/avatar design; never stretch low-resolution images or obscure critical actions.
 - Keep the existing call-state logic, telecom permissions, accessibility labels and functional call controls intact. Add UI previews and tests for photo/no-photo, light/dark, incoming/outgoing/active and large text.
 
-### Rondo icon pack (mandatory on every new virtual app)
+<!-- coderabbit-ai-generated:v1 -->
 
-A new Telos app is incomplete until its Rondo icon exists. Read
-`docs/ICON_DESIGN.md` and copy **Phone / Files / Messages**, not Store or
-Weather.
+<!-- coderabbit-ai-generated-section:v1:74f7d00712ef907c7e2b743fff390d8b5837efb66d7cf316e8db676cb3b6b762 -->
 
-- Disc: `pathData="M24,2A22,22 0 1,0 24,46A22,22 0 1,0 24,2Z"` with one unused
-  saturated Material colour.
-- Long shadow: `#20000000` and `pathData="M14,14 L32,32 L26,44 L10,28 Z"`.
-- White filled 24 dp Material glyph in a group `translate 9,9` `scale 1.25`.
-- Ship three vectors in `core/base/src/main/res/drawable/`:
-  `ic_app_<slug>_full.xml` (48 dp tile), `ic_app_<slug>_fg.xml` (108 dp white
-  glyph), `ic_glyph_<slug>.xml` (24 dp). Same `pathData` on the glyph.
-- Register `TelosAppIcons`, `VirtualAppAppearance.glyph` (fg, never `_full` as
-  a notification small icon), labels, deep link, manifest `android:icon`, Store
-  catalog, user-guide and this catalog, in the same change.
-- No gloss, gradients, brand logos, baked squircles, or Material Icons
-  Extended. Honor a user-selected icon pack on launcher surfaces.
+### Adaptive Telos app icons (mandatory)
+
+Follow `docs/ICON_DESIGN.md` for new and changed virtual-app icons. In launcher surfaces, use `VirtualAppIcon.adaptive` with a separate transparent foreground and an opaque background that fills the selected icon shape. Do not put a baked disc, squircle or `_full` image in the foreground. Keep glyphs within the adaptive safe zone, preserve app identity, and test circle, square and rounded-square masks. Register `TelosAppIcons.foreground` for notifications and search, `forDomain` (`_full`) for Recents and Store, and all labels, routes and resources in the same change. Honor a user-selected icon pack on launcher surfaces. `ShapedLauncherIcon` applies the user `IconShape` to the `_fg` + plate layers.
+
+Aether/Amethyst is disabled: do not re-register `telos_aether_app`, restore `libs/amethyst`, or add Amethyst as an included build unless the user explicitly re-enables it.
 
 ## Mandatory Feature Reuse & Built-in Capabilities Catalog (All Coding Agents)
 
@@ -365,8 +379,14 @@ Every AI coding agent working in this repository MUST comply with the following 
 
 5. **Network, Firewall & Tor (`:services:network`)**:
    - Telos Network: Rethink DNS VPN firewall engine, NextDNS profile analytics, allow/deny lists, DNS rewrites, Android system Private DNS via Shizuku, per-app/connection-type firewall, WireGuard per app, LibreSpeed network test.
-   - Centralized Tor Service (`TorController`): Manages global Guardian Project Tor Android daemon (`org.torproject.jni.TorService`) with SOCKS5 & DNS proxy routing. Embedded modules (like Aether/Amethyst) MUST reuse `TorController` via `TorBackendBridge` instead of spinning separate native Arti instances.
-   - Review the Daily Upstream Projects Sentinel Tor report. Keep Guardian Project tor-android updates in their own PR. Include upstream security notes and verify bootstrap, reconnect, and firewall/DNS routing before merging. Treat standalone Arti as a separate Rust build: check RustSec/GitHub advisories, regenerate its lockfile with the matching Arti source, rebuild its test binaries, and run JNI smoke tests. Verify the embedded Aether AAR and Telos APK exclude standalone Arti.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7296d3658d443176c08451225d02e05a86ef63f0e9b7b6fe7eb74a3f37f2224 -->
+
+   - Centralized Tor Service (`TorController`): Manages the Guardian Project Tor Android daemon (`org.torproject.jni.TorService`) with SOCKS5 and DNS proxy routing. Embedded modules must reuse this service rather than starting another Tor daemon.
+
+<!-- /coderabbit-ai-generated:v1 -->
+   - Review the Daily Upstream Projects Sentinel Tor report. Keep Guardian Project tor-android updates in their own PR. Include upstream security notes and verify bootstrap, reconnect, and firewall/DNS routing before merging.
 
 6. **Store, App Management & Smart Freeze (`:services:store`, `:services:freeze`, `:services:app-management`)**:
    - Telos Store: GitHub, F-Droid & Play Store app manager. Unfreeze & update pipeline.
@@ -391,7 +411,31 @@ Every AI coding agent working in this repository MUST comply with the following 
 - Preserve existing launcher functionality and avoid unrelated UI changes.
 - Submit changes in a PR; do not merge or release unless explicitly instructed.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:986ec6aba29f6c7dbaf82f537cbcd2af77e3c2dc0b248f37bba02a9b217794d0 -->
+
 ## UI consistency and adaptation (mandatory)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d32fc35655b62a2a95791318fa33698153aa3bba32bdbac4e034ee34c693a30b -->
+
+Every Telos app and its standalone and embedded entry points must remain usable with enlarged Android text, landscape, tablets and large or resizable windows. Preserve full-size essential text, controls, actions and state; reflow, wrap or scroll content rather than clipping it or reducing the user’s font scale. Check actual width and height at the active font scale, including short landscape and enlarged display size. Add regression coverage and record device or screenshot evidence for affected flows; leave untested apps and states explicitly outstanding.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e13563d53ab5ca56ea926c81575bcdaf37fbd17a70713cf31d9ad55032fe261 -->
+
+For every tabbed Telos virtual app, record user-selected tabs with `rememberVirtualTabHistory`. System and toolbar Back return through the actual visited sequence before leaving the current route or closing the app task. Nested routes, dialogs, selection, editing, playback and authentication retain their own Back priority; preserve drafts and saveable state across resize or rotation. Test repeated selections, nested tabs and A → B → C → Back → B → Back → A → Back → close in both standalone and embedded hosts.
+
+For every Telos app, pair text, icons and controls with their actual composited background in light, dark and custom themes. Use semantic theme surface and on-surface colors; verify normal text contrast of at least 4.5:1 and meaningful icons and controls at least 3:1. Check selected, disabled, overlay and transparent states as well as wallpaper backgrounds; retain explicit functional dark media overlays with matching foregrounds. Add coverage for shared styling changes and record visual device evidence.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Read [the adaptive UI contract](docs/docs/developer-guide/adaptive-ui.md) before UI changes and
 keep [validation evidence](docs/docs/developer-guide/ui-validation.md) accurate.

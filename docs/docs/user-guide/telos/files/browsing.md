@@ -47,7 +47,17 @@ stored per phone and are not part of the launcher backup.
 Every file shows an icon and colour by kind: folder, image, video, audio, document, archive, app, code, other.
 Local storage draws a thumbnail for every format Telos Viewer or Telos Media can preview: pictures (including SVG,
 HEIC/HEIF, camera RAW via the embedded JPEG, PSD, AI, CDR when a flattened preview exists), video frames (including HEVC/H.265), audio album art, PDF first page, Office/ODF
-embedded thumbs, EPUB covers, comic first page (CBZ/CBR/CBT/CB7), and APK icons. Folders with several pictures show a filmstrip under the breadcrumbs. A long press peeks at a file (open or select) until a selection is already active. New viewer formats are picked up
+embedded thumbs, EPUB covers, comic first page (CBZ/CBR/CBT/CB7), and APK icons. Folders with several pictures show a filmstrip under the breadcrumbs.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6ec3b8ae6c4a83bb2cc6097a6f868cbfc081f52053237b8170ca5166658cd3a6 -->
+
+Long-press an entry to select it; drag across entries to add them. The selection menu opens the preview.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+New viewer formats are picked up
 from the same catalog, without a second list in Files. Cloud and network previews use that same catalog, with the
 size and Wi‑Fi limits in [Network and cloud](./network-cloud). Sorting by Type sorts by file extension, then by name.
 The choices are saved and used for every folder.
@@ -79,13 +89,19 @@ Tap the arrow to close the search. "Nothing found" appears when there are no res
 
 ## Selecting
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:232fff6c40f1f02e4f5d146f203f5744195b7b3b9c3c3a6903b4bfd1c527b353 -->
+
 | Action | How |
 | --- | --- |
-| Peek | Long-press an entry while nothing is selected: a sheet with preview, Open and Select |
-| Start selecting | **Select** in the peek sheet, or long-press while a selection is already active |
-| Add or remove | Tap entries while selecting |
-| Select all | Selection bar > More > **Select all** (everything visible, respecting hidden files) |
-| Close | The X in the selection bar, or Back |
+| Start selecting | Long-press an entry. |
+| Add or remove | Tap entries, or drag across entries to add them. |
+| Preview | Select one entry, then choose Preview in the selection menu. |
+| Select all | Selection bar > More > **Select all** (everything visible, respecting hidden files). |
+| Close | The X in the selection bar, or Back. |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The selection bar offers **Copy**, **Cut**, **Delete**, and in More: **Select all**, **Share**, **Compress to zip**.
 With exactly one entry it adds **Rename**, **Properties** and, for a folder, **Add to favorites**.
@@ -108,7 +124,15 @@ With exactly one entry it adds **Rename**, **Properties** and, for a folder, **A
 | Clipboard | One clipboard for the whole app. Cutting clears it after a successful move. **Cancel** in the bar clears it |
 | Result | "Done", or "N could not be copied or moved" |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5efde74569894df09494e630252fe200bc18707b73d93d82f257a75ea4c75839 -->
+
+The local transfer queue keeps a cancelled transfer’s record until it has removed its own staging files, including after an app restart. Cleanup leaves completed destination files alone and does not delete originals. If a selection spans several connections, Telos reads each entry from its own storage.
+
 ::: tip Cloud to cloud
+
+<!-- /coderabbit-ai-generated:v1 -->
 Copy from one provider's connection and paste in another's to move data between providers without a computer.
 :::
 

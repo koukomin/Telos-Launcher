@@ -64,12 +64,15 @@ internal fun StoreItemRow(
     var menu by remember { mutableStateOf(false) }
     val cyan = Color(0xFF00F2FE)
     val pink = Color(0xFFFF007F)
-    val darkCard = Color(0xFF0D0E15)
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerLow
+    val readableCyan = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, cyan)
+    val readablePink = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, pink)
 
     Box {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = darkCard.copy(alpha = 0.85f),
+        color = cardColor,
+        contentColor = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurface),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             .border(
                 1.dp,
@@ -83,24 +86,15 @@ internal fun StoreItemRow(
                 AppIcon(item.packageName, item.displayName, 48, item.installedVersionCode, item.source)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(item.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        if (row.updateAvailable) {
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "[UPDATE]",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = pink,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                            )
-                        }
+                    Text(item.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    if (row.updateAvailable) {
+                        StoreStatusLabel(stringResource(I18nR.string.store_play_update_available))
                     }
                     Text(
                         item.versionLine(row.updateAvailable),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        color = if (row.updateAvailable) pink else cyan
+                        color = if (row.updateAvailable) readablePink else readableCyan
                     )
 
                     val installerPkg: String? = remember(item.packageName) {
@@ -138,7 +132,7 @@ internal fun StoreItemRow(
                             text = storeLabel,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (installerPkg == "com.android.vending") Color(0xFF34A853) else cyan
+                            color = if (installerPkg == "com.android.vending") de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, Color(0xFF34A853)) else readableCyan
                         )
                     }
 
@@ -148,7 +142,7 @@ internal fun StoreItemRow(
                         if (row.options.pinned) stringResource(I18nR.string.au_store_pinned) else null).joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium,
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                        color = Color.White.copy(alpha = 0.7f))
+                        color = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurfaceVariant))
                 }
             }
             StoreTransferProgress(item.id)
@@ -276,11 +270,9 @@ internal fun StoreActionButton(row: StoreRow, state: StoreInstallUiState, onClic
         return
     }
     when (state) {
-        StoreInstallUiState.Installing -> OutlinedButton(onClick = {}, enabled = false) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(I18nR.string.hf_store_installing))
-        }
+        StoreInstallUiState.Installing -> StoreStatusLabel(
+            stringResource(I18nR.string.hf_store_installing), busy = true,
+        )
         StoreInstallUiState.Failed -> OutlinedButton(onClick = onClick) { Text(stringResource(I18nR.string.hc_retry)) }
         else -> {
             val label = row.actionLabel()
@@ -289,3 +281,22 @@ internal fun StoreActionButton(row: StoreRow, state: StoreInstallUiState, onClic
     }
 }
 
+
+/** Install and tracking feedback that does not behave like a button. */
+@Composable
+internal fun StoreStatusLabel(label: String, busy: Boolean = false) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(label, style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}

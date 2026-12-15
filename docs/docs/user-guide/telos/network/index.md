@@ -32,7 +32,13 @@ unchanged. See [THIRD_PARTY_NOTICES.md](https://github.com/koukomin/Telos-Launch
 | --- | --- |
 | START / STOP | Shows the VPN state, including while it connects. Tap Stop to cancel a connection in progress. |
 | Quick actions | Open DNS, Firewall, Logs or Speed test directly from the status panel. |
-| Device traffic | Live device traffic graph and logged connection and DNS totals, with blocked counts and a shortcut to Statistics. |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9debc037e48751b7d213221747d034ec609480e72d6f9b21d7a96aca19c9f959 -->
+
+| Device traffic | The graph samples while the dashboard is visible and plots about 50 seconds of readings, including idle periods. Connection and DNS totals come from the logs. |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Routing and tools | Choose Direct, WireGuard or Tor and open [NextDNS](dns.md#nextdns-account-editor), [Android Private DNS](dns.md#android-system-private-dns), [Tailscale](#tailscale), [blocklists](blocklists-bypass.md), the network scanner and settings. |
 
 <!-- /coderabbit-ai-generated:v1 -->
@@ -107,7 +113,15 @@ revoking VPN consent can prevent automatic recovery.
 
 ## Network navigation and statistics
 
-Home, Statistics, Logs, Apps and Settings share one bottom navigation bar. Switching destinations reuses the Network root. App icons inside logs open the same package firewall editor as the Apps list. The app editor has a large identity section and adaptive rule tiles for unmetered/metered access, full blocking, firewall bypass, universal-rule bypass and VPN exclusion. Additional controls retain Wi-Fi/mobile/LAN/VPN, background/screen/roaming rules, proxy assignment, IP/domain rules, notes and temporary allowance. The 15-minute allowance remains available.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a2aa3c3864e4a4c66ef3896a60a847e07aa08f28717edc28e3733f0bde5ef883 -->
+
+Home, Statistics, Logs, Apps and Settings share one bottom navigation bar. The live graph reads device traffic once a second while its card is active on a started screen. Closing the card or putting the app in the background stops sampling. The VPN continues to follow its own controls.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Switching destinations reuses the Network root. App icons inside logs open the same package firewall editor as the Apps list. The app editor has a large identity section and adaptive rule tiles for unmetered/metered access, full blocking, firewall bypass, universal-rule bypass and VPN exclusion. Additional controls retain Wi-Fi/mobile/LAN/VPN, background/screen/roaming rules, proxy assignment, IP/domain rules, notes and temporary allowance. The 15-minute allowance remains available.
 
 Apps can be searched by name, package or app ID, and filtered by Android-declared category in the menu. A category selection also constrains confirmed bulk actions. Shared UIDs with mixed categories remain uncategorized.
 

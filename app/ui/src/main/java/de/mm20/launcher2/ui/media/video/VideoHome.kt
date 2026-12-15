@@ -10,11 +10,14 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.blur
@@ -32,6 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -42,6 +48,7 @@ import kotlin.collections.*
 import de.mm20.launcher2.comms.media.video.VideoMeta
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.component.dragSelectList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -200,7 +207,10 @@ internal fun VideoHome(
                             item(key = "s-continue") {
                                 Column {
                                     ShelfTitle(stringResource(I18nR.string.hc_continue_watching))
-                                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    val state = rememberLazyListState()
+                                    val selection = LocalVideoSelection.current
+                                    LazyRow(state = state, modifier = Modifier.dragSelectList(state, rest.map { it.uri.toString() }) { keys -> selection?.let { it.keys = it.keys + keys } },
+                                        contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         items(rest, key = { it.uri.toString() }) { v ->
                                             WideCard(v) { openPlayer(context, continueWatching, continueWatching.indexOf(v)) }
                                         }
@@ -214,7 +224,10 @@ internal fun VideoHome(
                         item(key = "s-recent") {
                             Column {
                                 ShelfTitle(stringResource(I18nR.string.au10_video_recently_added), onMore = { selected = HomeChip.Recent })
-                                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                val state = rememberLazyListState()
+                                val selection = LocalVideoSelection.current
+                                LazyRow(state = state, modifier = Modifier.dragSelectList(state, shelf.map { it.uri.toString() }) { keys -> selection?.let { it.keys = it.keys + keys } },
+                                    contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     items(shelf, key = { it.uri.toString() }) { v ->
                                         WideCard(v, width = 200) { openPlayer(context, shelf, shelf.indexOf(v)) }
                                     }
@@ -261,12 +274,17 @@ private fun ShelfTitle(text: String, onMore: (() -> Unit)? = null) {
 private fun HeroCard(video: VideoItem, onPlay: () -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
+    val selection = LocalVideoSelection.current
+    val selected = video.uri.toString() in selection?.keys.orEmpty()
     val progress = remember(video.uri, libraryVersion.intValue) { ResumeStore.progress(context, video.uri) }
     val seen = remember(video.uri, libraryVersion.intValue) { ResumeStore.isWatched(context, video.uri) }
     val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(16f / 9f)
-            .shadow(8.dp, shape).clip(shape).pressScale(onPlay) { menu = true },
+            .shadow(8.dp, shape).clip(shape).border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.primary, shape)
+            .pressScale(onClick = { if (selection?.keys?.isNotEmpty() == true) selection.toggle(video.uri.toString()) else onPlay() },
+                onLongClick = { if (selection == null) menu = true else selection.toggle(video.uri.toString()) })
+            .semantics { selectedSemantics = selected },
     ) {
         VideoThumb(video, Modifier.matchParentSize())
         Box(
@@ -300,7 +318,10 @@ private fun HeroCard(video: VideoItem, onPlay: () -> Unit) {
                 trackColor = Color.White.copy(alpha = 0.25f),
             )
         }
-        Box(Modifier.align(Alignment.TopEnd)) { VideoMenu(video, menu, seen) { menu = false } }
+        Box(Modifier.align(Alignment.TopEnd)) {
+            IconButton(onClick = { menu = true }, modifier = Modifier.background(Color.Black.copy(alpha = 0.7f), CircleShape)) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.au10_music_more), tint = Color.White) }
+            VideoMenu(video, menu, seen) { menu = false }
+        }
     }
 }
 
@@ -347,18 +368,26 @@ internal fun PosterCard(g: VideoGroup, meta: VideoMeta?, modifier: Modifier, onO
     }
 }
 
-/** A 16:9 card with a progress bar and the time that is left; long press opens the video menu */
+/** A 16:9 card with a progress bar, selection and an overflow menu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WideCard(video: VideoItem, width: Int = 260, onClick: () -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
+    val selection = LocalVideoSelection.current
+    val selected = video.uri.toString() in selection?.keys.orEmpty()
     val progress = remember(video.uri, libraryVersion.intValue) { ResumeStore.progress(context, video.uri) }
     val seen = remember(video.uri, libraryVersion.intValue) { ResumeStore.isWatched(context, video.uri) }
     val shape = RoundedCornerShape(20.dp)
-    Column(Modifier.width(width.dp).pressScale(onClick) { menu = true }) {
+    Column(Modifier.width(width.dp).clickable {
+        if (selection?.keys?.isNotEmpty() == true) selection.toggle(video.uri.toString()) else onClick()
+    }.semantics {
+        this.onLongClick(action = { if (selection == null) menu = true else selection.toggle(video.uri.toString()); true })
+        selectedSemantics = selected
+    }) {
         Box(Modifier.shadow(4.dp, shape).clip(shape)) {
             VideoThumb(video, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+            if (selected) Box(Modifier.matchParentSize().border(3.dp, MaterialTheme.colorScheme.primary, shape))
             if (progress > 0.02f) {
                 LinearProgressIndicator(
                     progress = { progress.coerceAtMost(1f) },
@@ -366,7 +395,10 @@ private fun WideCard(video: VideoItem, width: Int = 260, onClick: () -> Unit) {
                 )
             }
             if (seen) WatchedBadge(Modifier.align(Alignment.TopEnd).padding(8.dp))
-            VideoMenu(video, menu, seen) { menu = false }
+            Box(Modifier.align(Alignment.TopEnd)) {
+                IconButton(onClick = { menu = true }, modifier = Modifier.background(Color.Black.copy(alpha = 0.7f), CircleShape)) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.au10_music_more), tint = Color.White) }
+                VideoMenu(video, menu, seen) { menu = false }
+            }
         }
         Text(
             video.title,

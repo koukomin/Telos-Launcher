@@ -32,8 +32,10 @@ class WeatherIntegrationSettingsScreenVM : ViewModel(), KoinComponent {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     fun setOngoingNotificationEnabled(enabled: Boolean) {
-        weatherSettings.setOngoingNotificationEnabled(enabled)
-        viewModelScope.launch { ongoingNotifier.update() }
+        viewModelScope.launch {
+            weatherSettings.setOngoingNotificationEnabled(enabled)
+            ongoingNotifier.update()
+        }
     }
 
     val availableProviders = repository.getProviders()

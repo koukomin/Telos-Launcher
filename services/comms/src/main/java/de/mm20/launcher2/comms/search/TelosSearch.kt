@@ -75,16 +75,19 @@ object TelosSearch {
 
     private fun scoreTokens(tokens: List<Token>, fields: List<String?>): Int {
         if (tokens.isEmpty()) return 1
-        val prepared = fields.map { f -> if (f.isNullOrEmpty()) null else buildField(f) }
+        val prepared = arrayOfNulls<Field>(fields.size)
         var total = 0
         for (token in tokens) {
             var best = 0
-            for ((index, field) in prepared.withIndex()) {
-                if (field == null) continue
+            for ((index, text) in fields.withIndex()) {
+                if (text.isNullOrEmpty()) continue
+                val field = prepared[index] ?: buildField(text).also { prepared[index] = it }
                 val tier = tier(token, field)
                 if (tier == 0) continue
                 val s = tier * 10 + (if (index == 0) 3 else 0)
                 if (s > best) best = s
+                // INVARIANT: once the primary field has been considered, later fields score at most 40.
+                if (best >= 40) break
             }
             if (best == 0) return 0
             total += best

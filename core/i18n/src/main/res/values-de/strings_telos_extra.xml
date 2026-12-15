@@ -74,11 +74,8 @@
     <string name="voice_voice_recordings">Voice memos</string>
     <string name="settings_keyboard">Tastatur</string>
     <string name="keepass_title">KeePassTL</string>
-    <string name="aether_title">Aether</string>
     <string name="backup_group_keepass">KeePassTL-Tresor</string>
     <string name="backup_group_keepass_summary">Gespeicherte Passwörter und Zugangsdaten</string>
-    <string name="backup_group_aether">Aether Nostr</string>
-    <string name="backup_group_aether_summary">Nostr Schlüssel und Relay-Konfigurationen</string>
     <string name="keepass_db_password">Datenbank-Passwort</string>
     <string name="keepass_wrong_password">Falsches Passwort oder ungültige Datei</string>
     <string name="keepass_open_kdbx">KDBX öffnen</string>
@@ -112,13 +109,6 @@
     <string name="fit_food_search_hint">Lebensmittel, Marke oder Barcode</string>
     <string name="sync_preview_title">Sync-Vorschau</string>
     <string name="sync_preview_summary">Ordner- und Gerätelisten sind Beispieldaten. Pairing und Live-Sync sind noch nicht verfügbar.</string>
-    <string name="aether_compose_title">Notiz verfassen</string>
-    <string name="aether_compose_hint">Lokale Notiz schreiben. Relays sind noch nicht verbunden.</string>
-    <string name="aether_preview_summary">Aether ist eine lokale Vorschau. Senden an Nostr-Relays ist noch nicht verfügbar.</string>
-    <string name="aether_broadcast_unavailable">Broadcast nicht verfügbar</string>
-    <string name="aether_attached_media">Angehängtes Medium: %1$s</string>
-    <string name="aether_dm_unavailable_title">Direktnachrichten nicht verfügbar</string>
-    <string name="aether_dm_unavailable_summary">Verschlüsselte DMs brauchen eine aktive Nostr-Sitzung. Diese Version hält Gespräche nur lokal.</string>
 <string name="fit_sources_tab">Quellen</string>
 <string name="fit_sources_intro">Fit liest Schritte, Puls, Schlaf, Gewicht, Kalorien und Distanz aus Health Connect. Google Fit, Garmin Connect, Samsung Health und Huawei Health schreiben dorthin; öffne die App, aktiviere Health Connect und erteile Fit Zugriff.</string>
 <string name="fit_source_health_connect">Health Connect</string>

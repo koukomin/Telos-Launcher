@@ -254,7 +254,8 @@ internal class TelosAppPageComponent private constructor(
             if (isEmpty) state.navigateBack()
         }
 
-        CompositionLocalProvider(LocalBackStack provides backStack) {
+        val tabDispatcher = remember { de.mm20.launcher2.ui.component.VirtualTabBackDispatcher() }
+        CompositionLocalProvider(LocalBackStack provides backStack, de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher provides tabDispatcher) {
             de.mm20.launcher2.ui.component.ProvidePerAppFontScale(
                 de.mm20.launcher2.ui.component.telosFontKeyFromPageKey(key),
             ) {

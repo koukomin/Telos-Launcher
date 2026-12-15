@@ -9,7 +9,6 @@ import kotlin.reflect.KClass
 
 /**
  * Shared Health Connect SDK/package helpers for Telos Fit.
- * Aether keeps its workout Health Connect manager; Fit does not depend on Amethyst.
  */
 object HealthConnectAccess {
     const val HEALTH_CONNECT_PACKAGE = "com.google.android.apps.healthdata"

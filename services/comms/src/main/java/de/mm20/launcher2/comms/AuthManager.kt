@@ -17,6 +17,7 @@ class AuthManager : KoinComponent {
     private val sharedPrefs = context.getSharedPreferences("telos_vault_prefs", Context.MODE_PRIVATE)
 
     suspend fun authenticateNative(activity: FragmentActivity, title: String): Boolean = suspendCancellableCoroutine { cont ->
+        try {
         val executor = ContextCompat.getMainExecutor(activity)
         val biometricPrompt = BiometricPrompt(activity, executor,
             object : BiometricPrompt.AuthenticationCallback() {
@@ -27,11 +28,7 @@ class AuthManager : KoinComponent {
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
-                    val ok = try {
-                        result.cryptoObject!!.cipher!!.doFinal(byteArrayOf(0x74, 0x65, 0x6c, 0x6f, 0x73)).isNotEmpty()
-                    } catch (_: Exception) {
-                        false
-                    }
+                    val ok = BiometricCryptoAuth.confirmed(result)
                     if (cont.isActive) cont.resume(ok)
                 }
 
@@ -41,6 +38,7 @@ class AuthManager : KoinComponent {
                 }
             })
 
+        cont.invokeOnCancellation { executor.execute { runCatching { biometricPrompt.cancelAuthentication() } } }
         val builder = BiometricPrompt.PromptInfo.Builder().setTitle(title)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             builder.setAllowedAuthenticators(
@@ -60,6 +58,9 @@ class AuthManager : KoinComponent {
         try {
             biometricPrompt.authenticate(promptInfo, BiometricPrompt.CryptoObject(cipher))
         } catch (e: Exception) {
+            if (cont.isActive) cont.resume(false)
+        }
+        } catch (_: Exception) {
             if (cont.isActive) cont.resume(false)
         }
     }

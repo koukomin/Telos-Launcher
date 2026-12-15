@@ -1,6 +1,7 @@
 package de.mm20.launcher2.search
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 /**
  * Cyber-Tech Neon Accent Colors for each Telos Virtual App domain.
@@ -39,4 +40,6 @@ object TelosAppAccents {
         "telos_backup_app" -> Color(0xFF6366F1)        // Indigo
         else -> Color(0xFF00F2FE)                      // Default Cyan Accent
     }
+
+    fun argb(domain: String): Int = forDomain(domain).toArgb()
 }

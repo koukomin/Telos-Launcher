@@ -1,0 +1,1 @@
+- chore(dependabot): ignore Kotlin version bumps in gradle ecosystem to preserve CodeQL compatibility

@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import org.apache.commons.lang3.StringUtils
@@ -28,11 +29,13 @@ internal class IcuStringNormalizer(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    // INVARIANT: Search reads value synchronously, so collection cannot depend on subscribers.
     private val transliteratorId = localeSettings.transliterator
+        .distinctUntilChanged()
         .map {
             getTransliteratorId(it)
         }
-        .stateIn(scope, SharingStarted.WhileSubscribed(5000), DisabledTransliteratorId)
+        .stateIn(scope, SharingStarted.Eagerly, DisabledTransliteratorId)
 
     override fun normalize(input: String): String = GreekFold.finish(normalizeBase(GreekFold.prepare(input)))
 

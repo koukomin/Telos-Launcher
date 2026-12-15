@@ -79,16 +79,26 @@ import androidx.compose.ui.graphics.Path as ComposePath
  */
 class ScreenshotEditorActivity : ComponentActivity() {
 
+    private var partialFile: java.io.File? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val uri = intent.getStringExtra(EXTRA_URI)?.let { Uri.parse(it) }
-        val path = intent.getStringExtra(EXTRA_PATH)
         val partial = intent.getBooleanExtra(EXTRA_PARTIAL, false)
+        if (partial) {
+            partialFile = intent.getStringExtra(EXTRA_PATH)?.let { findPartialScreenshot(cacheDir, it) }
+        }
+        val path = partialFile?.path
         setContent {
             LauncherTheme {
                 ScreenshotEditor(uri = uri, path = path, partial = partial, onClose = { finish() })
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) partialFile?.delete()
+        super.onDestroy()
     }
 
     companion object {

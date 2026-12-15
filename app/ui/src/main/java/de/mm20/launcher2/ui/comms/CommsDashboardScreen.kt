@@ -87,10 +87,16 @@ fun CommsDashboardScreen(
         "keypad", "dialpad", "dial" -> CommsTab.Keypad
         else -> CommsTab.Recents
     }
-    var selectedTab by de.mm20.launcher2.ui.component.rememberPersistentUiState(
-        "phone.tab.$initialTab", defaultTab, { it.name },
-        { name -> CommsTab.entries.firstOrNull { it.name == name } },
-    )
+    val messagesEntry = initialTab.equals("messages", ignoreCase = true)
+    var selectedTab by if (messagesEntry) {
+        rememberSaveable(initialTab) { mutableStateOf(CommsTab.Messages) }
+    } else {
+        de.mm20.launcher2.ui.component.rememberPersistentUiState(
+            "phone.tab.$initialTab", defaultTab, { it.name },
+            { name -> CommsTab.entries.firstOrNull { it.name == name } },
+        )
+    }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTab) { selectedTab = it }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showFilters by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
@@ -115,7 +121,7 @@ fun CommsDashboardScreen(
         defaultSmsPackage = android.provider.Telephony.Sms.getDefaultSmsPackage(context)
     }
     val telosIsDefaultSms = defaultSmsPackage == context.packageName
-    val showSmsTab = messagesEnabled && if (phoneShowSmsTabUserSet) phoneShowSmsTab else telosIsDefaultSms
+    val showSmsTab = isMessagesTabAvailable(messagesEntry, messagesEnabled, phoneShowSmsTabUserSet, phoneShowSmsTab, telosIsDefaultSms)
     val phoneAppLock by commsSettings.phoneAppLock.collectAsStateWithLifecycle(false)
     val phoneUnlocked by de.mm20.launcher2.comms.privacy.PrivacySession.phoneUnlocked.collectAsStateWithLifecycle()
     val lockCallRecordings by commsSettings.lockCallRecordings.collectAsStateWithLifecycle(true)
@@ -133,13 +139,10 @@ fun CommsDashboardScreen(
     LaunchedEffect(initialNumber) {
         if (initialNumber.isNotEmpty() && initialTab.lowercase() != "messages") selectedTab = CommsTab.Keypad
     }
-    LaunchedEffect(messagesEnabled, showSmsTab) {
-        if ((!messagesEnabled || !showSmsTab) && selectedTab == CommsTab.Messages) selectedTab = CommsTab.Recents
+    LaunchedEffect(showSmsTab) {
+        if (!showSmsTab && selectedTab == CommsTab.Messages) selectedTab = CommsTab.Recents
     }
 
-    if (selectedTab == CommsTab.Keypad) {
-        BackHandler { selectedTab = CommsTab.Recents }
-    }
 
     val inSubScreen = selectedTab == CommsTab.Keypad
 
@@ -199,7 +202,7 @@ fun CommsDashboardScreen(
                     selected = selectedTab == CommsTab.Recordings,
                     onClick = {
                         coroutineScope.launch { drawerState.close() }
-                        selectedTab = CommsTab.Recordings
+                        tabHistory.select(CommsTab.Recordings)
                     },
                 )
                 NavigationDrawerItem(
@@ -249,7 +252,7 @@ fun CommsDashboardScreen(
                         selected = selectedTab == CommsTab.Messages,
                         onClick = {
                             coroutineScope.launch { drawerState.close() }
-                            selectedTab = CommsTab.Messages
+                            tabHistory.select(CommsTab.Messages)
                         },
                     )
                 }
@@ -287,7 +290,7 @@ fun CommsDashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (inSubScreen) {
-                            IconButton(onClick = { selectedTab = CommsTab.Recents }) {
+                            IconButton(onClick = { if (!tabHistory.back()) backStack.removeLastOrNull() }) {
                                 Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
                             }
                         }
@@ -326,27 +329,27 @@ fun CommsDashboardScreen(
                             TelosTechPill(
                                 text = stringResource(CommsTab.Recents.label),
                                 isSelected = selectedTab == CommsTab.Recents,
-                                onClick = { selectedTab = CommsTab.Recents },
+                                onClick = { tabHistory.select(CommsTab.Recents) },
                                 accentColor = TelosCyber.NeonCyan,
                             )
                             TelosTechPill(
                                 text = stringResource(CommsTab.Contacts.label),
                                 isSelected = selectedTab == CommsTab.Contacts,
-                                onClick = { selectedTab = CommsTab.Contacts },
+                                onClick = { tabHistory.select(CommsTab.Contacts) },
                                 accentColor = TelosCyber.NeonGreen,
                             )
                             if (showSmsTab) {
                                 TelosTechPill(
                                     text = stringResource(CommsTab.Messages.label),
                                     isSelected = selectedTab == CommsTab.Messages,
-                                    onClick = { selectedTab = CommsTab.Messages },
+                                    onClick = { tabHistory.select(CommsTab.Messages) },
                                     accentColor = TelosCyber.NeonMagenta,
                                 )
                             }
                             TelosTechPill(
                                 text = stringResource(CommsTab.Keypad.label),
                                 isSelected = selectedTab == CommsTab.Keypad,
-                                onClick = { selectedTab = CommsTab.Keypad },
+                                onClick = { tabHistory.select(CommsTab.Keypad) },
                                 accentColor = TelosCyber.NeonOrange,
                             )
                         }
@@ -396,7 +399,7 @@ fun CommsDashboardScreen(
                         }.forEach { (tab, icon, label) ->
                             AdaptiveNavigationItem(
                                 selected = selectedTab == tab,
-                                onClick = { selectedTab = tab },
+                                onClick = { tabHistory.select(tab) },
                                 onLongClick = when {
                                     tab == CommsTab.Messages && showSmsTab -> {
                                         {
@@ -440,7 +443,7 @@ fun CommsDashboardScreen(
             floatingActionButton = {
                 if (!inSubScreen && selectedTab != CommsTab.Keypad) {
                     FloatingActionButton(
-                        onClick = { selectedTab = CommsTab.Keypad },
+                        onClick = { tabHistory.select(CommsTab.Keypad) },
                         shape = CircleShape,
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -480,7 +483,6 @@ fun CommsDashboardScreen(
     }
 
     if (selectedTab == CommsTab.Keypad) {
-        BackHandler { selectedTab = CommsTab.Recents }
         Surface(
             modifier = Modifier
                 .fillMaxSize()

@@ -40,10 +40,24 @@ The documentation site is published via GitHub Pages at <https://koukomin.github
 
 > **Note:** The Telos apps use flat Material icons: a white glyph on an intense, saturated background of its own
 > (navy for Phone, teal for Messages, amber for Files, slate for Calculator, blue for Screenshot, orange for Screen Recorder, cyan for Voice Recorder, amber for Notes, blue for Calendar, deep purple for Downloads, deep emerald green for Network, purple for Music, red for
-> Video, green for Radio, orange for Camera). Telos Store uses the launcher icon. The name and the final branding are
+> Video, green for Radio, orange for Camera). The name and the final branding are
 > still in progress.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:870c363774b87b5f3c0247fc8ca13fb101ae635bac5a3ad9b1de86f2afcaef91 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8cbe37d10ec53042eaee28f37bb000811e128114578cb3332d424a29e4bfbbed -->
+
+Telos app icons follow the launcher’s selected shape. Cybertech borders animate around the full card outline, and Applications keeps search and profile filters inside its Applications tab. Search calculations use the BSD-licensed mXparser 4.4.2; functions added in later versions are unavailable.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Contents
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - [The story behind Telos](#the-story-behind-telos)
 - [What is Telos](#what-is-telos)
@@ -53,7 +67,6 @@ The documentation site is published via GitHub Pages at <https://koukomin.github
 - [Languages](#languages)
 - [Honest status](#honest-status)
 - [Planned](#planned)
-- [TelosAndroidVm](#telosandroidvm)
 - [Build](#build)
 - [Contributing](#contributing)
 - [Credits](#credits) and [Projects Telos is based on](#projects-telos-is-based-on)
@@ -123,6 +136,26 @@ status HUDs and gauges) on opaque Material containers over the single frosted wa
 | **Telos Store** | Install and update apps from GitHub, F-Droid and more, manages the Telos apps, and lists Play Store apps when Play is installed. App details show the installer recorded by Android. If an individual update has a different signing certificate, Store opens the recorded installer when available. Opening Store with Play installed goes to Play updates, scans, and **Unfreeze and update in Play Store** thaws frozen apps, can block their network, and opens Play on the updates list | [Store](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/) |
 | **Smart Freeze** | Freeze or hide apps through Shizuku, root, device owner or Island, with a Freeze Now Quick Settings tile (`Freeze Now`) showing thawed app count and on-demand freeze (a launcher feature in Settings, not a Telos app) | [Smart Freeze](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/freeze/) |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be818216113054f573c3abc1243998bf465668d106d27a57e31014785e5ec8eb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2304564c63d5872f3e743167970749162f0c27d1cb696e65fa00652835114f1a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fead6f8ff06185187bd4f61db17a11e23778a4dc965c8a9f42848817215f134f -->
+
+Ermis protects the current composition during save or send and keeps other accounts’ drafts when a forwarded message’s source account is removed.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -175,7 +208,27 @@ Open **Launcher Settings → Advanced → Google / microG sign-in** to add an An
 
 <!-- coderabbit-ai-generated-section:v1:2a27b665f2a96542cad32c94e0cab3e41591133a28a192a600a4a58056652239 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8bdb29f9c11aa93a70a6fc65958e801b6132c53d5b2fb0fa8f8d003e36838449 -->
+
 Telos includes the Shizuku **server** (starter + `libshizuku.so`, from [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), Apache-2.0) inside the launcher. Freeze, Store privileged installs, Network Wi-Fi DNS, call recording `CAPTURE_AUDIO_OUTPUT`, and Files privileged paths use this binder. You do not install `moe.shizuku.privileged.api`. Open **Telos System → Shizuku**. Wireless setup uses a high-priority system notification with inline reply and optional Settings-only automatic code reading; there is no floating pairing overlay. Android 17 requests local-network access before discovery. See the [pairing audit and feature scope](docs/docs/developer-guide/shizuku-pairing.md).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7254a003e9184ddc16a7a965e5fcb18dfd26c9f21c5ea52481f52aff507e81d7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f2b65d926d06832d86fbcb6db2d450f4f9818f5bc0bbec15c53a0365bb080d94 -->
+
+The built-in or standalone Shizuku server can connect to Telos in an unlocked work profile or another Android user, subject to device and profile policy. Start the chosen server in the primary user. The standalone manager must approve Telos separately and may require installation in a secondary user. Automatic Telos starts preserve an existing server when switching users.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -201,15 +254,20 @@ Telos has removed the Local ADB Proxy. Shizuku keeps its existing root, wireless
 
 Smart Freeze can offer to import existing frozen apps when auto-freeze is enabled. Import and enable happen together; skipping keeps the existing list. Companion launch rules are read from saved preferences at launch time, including Gemini → Google when that rule is explicitly enabled. Recents removal checks run per package with fresh privileged snapshots and respect multiple tasks, profiles and safety holds.
 
-Built-in app root Back backgrounds its document task, retaining its navigation and saveable state in Recents. Font-size controls keep stable gesture bounds while their preview and app text update during the drag; preferences are saved on release. Shared preference rows and category labels use Cyber-Tech chrome with opaque fills. Launcher cards, inner cards, app search pills, app bars and alert-dialog titles across launcher sheets, apps and detailed settings share Cyber-Tech chrome; transparent home treatments remain unplated. Tech pills retain readable text and minimum touch height. Changing an icon from the drawer avoids a redundant GPU upload/readback. Hardware-backed icon sources can also be recomposed into software-rendered previews and folder grids without recycling their shared source.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2c720d8fa29364c33d468f56d7924623adbc21c55c08be06ac0aace9c0d15a03 -->
+
+In built-in apps, Back returns through visited tabs and closes the app task when that history is exhausted. Dialogs, editing and playback retain their own Back handling.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Font-size controls keep stable gesture bounds while their preview and app text update during the drag; preferences are saved on release. Shared preference rows and category labels use Cyber-Tech chrome with opaque fills. Launcher cards, inner cards, app search pills, app bars and alert-dialog titles across launcher sheets, apps and detailed settings share Cyber-Tech chrome; transparent home treatments remain unplated. Tech pills retain readable text and minimum touch height. Changing an icon from the drawer avoids a redundant GPU upload/readback. Hardware-backed icon sources can also be recomposed into software-rendered previews and folder grids without recycling their shared source.
 
 Phone settings expose Android’s caller-identification/blocking role on supported devices and a battery-optimization settings shortcut. Incoming screening uses dedicated foreground-priority workers that expire after inactivity, one settings snapshot per decision, a separate response deadline, and exactly one response per call. No permanent polling service or wake lock is added; root and Shizuku are not required for this screening path. Actual latency remains device-dependent.
 
 Telos Keyboard setup offers both Android input settings and the input-method chooser. The IME installs Compose owners on its window, recreates input views safely, routes taps directly to its keys, uses numeric layouts for numeric editors and honors Search/Done/Send actions. Password/PIN and no-learning editors keep their privacy requirement independently of the manual incognito switch and clear transient word/clipboard state when editors change.
 
-Embedded Aether uses the Telos Network Tor controller and its active SOCKS port. The Telos APK excludes Amethyst’s standalone Arti library.
-
-Version 1.45.71 embeds the Amethyst F-Droid client in Aether inside the Telos APK, including multiple accounts, settings, feeds, relays, messaging and media. No external Amethyst APK is required. This version also fixes a cold-start crash affecting direct Telos app entry. The client inherits Telos fonts and Cybertech settings chrome; encrypted account data is isolated from launcher preferences and Android backup. See the [integration and validation record](docs/docs/developer-guide/aether-amethyst.md) for test scope and distribution differences.
 
 
 
@@ -481,7 +539,15 @@ Full catalogue: [Search: complete feature catalogue](https://koukomin.github.io/
 
 ### Home screen
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:12cb80c2db177e10b129e30ea5813e598f8e48d10e86326f5328e936ec89eecf -->
+
 A clock, a search bar, an optional dock and, if you want them, widgets. Settings are in **Settings > Home screen**, **Appearance**, **Gestures** and **Grid and icons**.
+
+When enabled, wallpaper dimming follows the active dark theme, including scheduled changes while Home is open.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Piece | What it is | Default |
 | --- | --- | --- |
@@ -506,7 +572,7 @@ A clock, a search bar, an optional dock and, if you want them, widgets. Settings
 <details>
 <summary><b>Dock, search bar, wallpapers (including video), system bars</b></summary>
 
-- **Dock:** seeded once on first start with the device's default apps. **Custom dock** slots hold an app or a widget; 1 to 4 rows, 1 to 10 columns (1 x 5 default); **multiple docks** (up to 5, swipe to switch, default dock choice); own grid (3 to 12 columns, 32 to 64 dp icons); background plate (color, opacity default 30 percent, shadow); page indicator; **shutters** (swipe up on a dock icon to launch a second app, activity or shortcut). Dock icons are always circles.
+- **Dock:** seeded once on first start with the device's default apps. **Custom dock** slots hold an app or a widget; 1 to 4 rows, 1 to 10 columns (1 x 5 default); **multiple docks** (up to 5, swipe to switch, default dock choice); own grid (3 to 12 columns, 32 to 64 dp icons); background plate (color, opacity default 30 percent, shadow); page indicator; **shutters** (swipe up on a dock icon to launch a second app, activity or shortcut). Dock icons follow the same icon shape as the rest of the launcher.
 - **Search bar:** transparent, solid or hidden with live preview, light or dark content, separate colors while the drawer is open, top or bottom, fixed bar, remember scroll position. The menu button offers Wallpaper, Settings, Add widget, Help; with text it clears the field.
 - **Wallpaper** (Appearance): photo or video, system wallpaper picker, dim for dark theme, cached wallpaper blur for the drawer, widget cards and Telos apps; static home images must be set inside Telos. Live/external wallpapers use a translucent tint.
 - **Video wallpaper** (experimental): a playlist of videos; scaling Fit, Fill or Stretch; brightness 0 to 2; zoom 0.5 to 5; position; speed 0.25 to 3; start behavior Resume, Restart or Random frame; parallax with strength; stored option for theme colors from the video; pause in Battery Saver (on), on thermal throttling (on) and in desktop mode (off).
@@ -547,7 +613,13 @@ Telos has built-in widgets, hosts any Android app widget and shows small widgets
 | At a Glance | One item: weather, next calendar event or battery state | none |
 | Weather | Forecast of the selected provider | Compact mode |
 | Calendar | Events of the day, previous and next day buttons | Hide completed tasks, per-calendar choice |
-| Reminders | Tasks from the Tasks app | Hide completed tasks |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ff6a2d9a909ad6177dbaaa46237f9608683104906373a1a4e71335ab43e8c1c -->
+
+| Reminders | Tasks from the Tasks app within the widget’s date range | Hide completed tasks |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Media | Playing media with controls | Interactive progress bar |
 | Note | Free text, optionally linked to an existing or new external text file with conflict handling | Link to file |
 | Battery | Charge state | none |
@@ -636,7 +708,15 @@ Integrations are under **Settings > Integrations**, plugins under **Settings > A
 
 **Severe weather alerts** (off by default, Integrations > Weather): a notification when the stored forecast for the next 6 to 72 hours expects rain (chance of rain from a threshold), heavy rain, snow or sleet, thunderstorms or hail, high temperatures, frost, strong wind or a high UV index, with the strongest value, the start time and the place; each kind at most once in 12 hours, temperatures and speeds in your measurement system, a test notification. Forecasts, not official warnings.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7b940b92b060da7b69a5cf908e368832cc758afb60d23c3ae9f8f1e075885e0c -->
+
+Refreshing in Telos Weather keeps the last forecast while it waits for new data. Breezy Weather sends its own updates. Tapping a weather alert opens Weather.
+
 **Weather providers:** Open-Meteo (default) and Bright Sky always; OpenWeatherMap and MET Norway only in builds that ship their keys; Breezy Weather when installed; any weather plugin. Automatic or manual location, measurement system (system, metric, UK, US).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Plugins** are ordinary Android apps that expose a content provider through the plugin SDK. Telos does not run their code, so a plugin cannot crash the launcher. Enabling a plugin triggers a permission dialog where **Allow** stores Telos on the plugin's own allow list; other callers get a `SecurityException`. A plugin may report "Setup required" or an error, and cannot be switched on until it is ready. A check mark marks verified authors.
 
@@ -678,13 +758,37 @@ The Backup app opens the snapshot tools for export, scheduling and recovery.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fdaeac3421167f2c8675662bc4cf4c51875f16ba562f8d2c803fd25cf269a7b9 -->
+
+**Telos System → Battery:** the screen-off power guard cancels its scheduled weather and sync windows on wake. You can turn it off even when Shizuku is disconnected.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e0cf350cf1e094cee586e2621315038e69c0eb0c9df74ba5366d824f740c182 -->
+
+**Telos System → Watchdog:** scroll through the summary, filters and events together. The selected filter is kept on rotation.
+
 **Telos Full Snapshot** in **Settings > Advanced settings > Backup and restore** creates a `.telosbak` with selected Launcher, Freeze, Network, Store and Notes data. It supports passphrase-authenticated encryption, direct import and export with SMB, WebDAV or Nextcloud and scheduled rotation in local or remote folders. [Full Snapshot guide](docs/docs/user-guide/telos/launcher/full-snapshot.md)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:8aa5bc2d325db17ae46142a1a7ed29672cfcc5ca9a35b3a9fd78b04f4ceac431 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:44c3d371469ca84d6d7192385df391f2e525e7087af07531b3638df6b418161e -->
+
+If Android recreates the export screen, Full Snapshot retains your destination and selections. Protected exports ask for the passphrase again before writing.
+
 On first launch, **Auto-Backup & Recovery Setup** lets you select a folder for automatic recovery copies or pick an existing backup with **Restore**. Selecting the folder does not restore its contents. Use the separate [Full Snapshot guide](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/full-snapshot) if you have a Full Snapshot archive.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The legacy ZIP controls remain available for earlier backups. The table below describes the legacy backup format.
 
@@ -882,7 +986,39 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 - Missed-call popup, optional popup after every call, Dynamic Island call state, secure call screen (no screenshots)
 
 <details>
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a1c0a48a76c51c2a00e9800ec721a594184735a180290cbf7eda6afc0bf890c9 -->
+
 <summary><b>Recents, contacts and the contact page</b></summary>
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb6d80e99ac3e959f0799f83a0f3cd30f8e846f1d84118b57f67615e208fd1bc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7618d0a653aee9caeaa663b1b9a55be2a52aee207bf4ae14d88363176f65f72a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2877b01ff4f6d6d7c8eb6e15c9f09fc0d7d7f0615564f97905fa36ef1127cf90 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6de28e2c8be43f0b402674555c8593382ec872b0df541bf0fe79368dfa574de0 -->
+
+Contact ringtones support Silent, Default, and individual ringtones. Merging duplicates links their Android records and retains their fields and accounts; the separate delete-extras action permanently deletes records. Label changes reject stale or read-only memberships. Moves to writable contacts accounts preserve supported standard fields; contacts with photos, labels, linked records or provider-specific data stay in the original account.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Recents:** the newest 100 calls from the system call log (older entries are not listed). Day headers, grouping of repeated calls, SIM badges, swipe right to send a text, swipe left to delete an entry (no undo), long-press sheet. Filters: all, today, missed, incoming, outgoing, rejected, talk time. Call history export as plain text.
 - **Contacts and favorites:** A-Z index, search by name or number, swipe right to text and left to call, long-press sheet (call, message, details, share, block). Only contacts with a phone number are listed. Telos reads and writes the Android contacts and has no contact database of its own.
@@ -925,7 +1061,15 @@ A complete phone app inside the launcher. Its layout follows [Right Dialer](http
 
 <!-- coderabbit-ai-generated-section:v1:58926d81bcd7c10745dd422521c3b3e9a413c03242bdd976540d1916b7903891 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4dfdfb772bdf03b10a2a79f2c96e3b8dbc791dfc3fad1f3ca70899c333542ca4 -->
+
+Graphics API finishes an in-progress verification when you leave its screen. Startup script switches apply only to the version shown in the list.
+
 - **Graphics API:** Change Android's HWUI override in **Telos System → Dashboard → Graphics API**. Telos verifies the property before saving a renderer and can restore it after reboot once Shizuku or root is available. Restart affected apps after changing it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 - **Home screen widgets:** recent calls and direct call (dialpad)
@@ -958,7 +1102,19 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 - A **+** button attaches pictures (default SMS app only); pictures are shrunk to about 1600 pixels and 600 KB before sending
 - Telos appears in other apps' share menu ("Telos Messages") for a text, picture or video, and opens `sms:`, `smsto:`, `mms:` and `mmsto:` links with a prefilled text (nothing is sent until you tap Send)
 - **Quick replies:** Reject + SMS on the call screen and in the missed-call popup, with a template of up to 160 characters
-- **Scheduled SMS** (Phone settings > Tools): text only, one recipient, on the exact minute once "Alarms & reminders" is allowed, alarms set again after a reboot
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3b559b1ff374edddc9bc2ff5c131b172cf9b5630b5bbdc09699df9fca1d7da68 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a871dc11c8d2754e3f9430322d0086fe2a00efe1a063a3a32a03a5ea221a4532 -->
+
+- **Scheduled SMS** (Phone settings > Tools): text only, one recipient, on the exact minute once "Alarms & reminders" is allowed, alarms set again after a reboot. Cancelled messages are checked against the saved schedule before sending. Messages scheduled for an established encrypted session stay protected; they remain listed if encryption or SMS permission is unavailable. Cancel and schedule again to retry.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Notifications: one per sender while Telos is the default SMS app
 
 **Dual SIM and blocking**
@@ -974,7 +1130,33 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 
 **Messengers:** On a contact you can set the **default call** to the phone or to Signal, WhatsApp, Telegram or Viber. The dialer opens that app; if it fails, Telos places a normal phone call. Telegram detection includes official Telegram, Telegram X, Plus, Nekogram, Nagram, Forkgram, Mercurygram and similar packages. Telos does not talk to Signal (or other) servers.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9d3c049046b818a4266cd8fe88dd7924e984e039d754dbbbce1498994903baa9 -->
+
 **Encrypted SMS (optional):** Telos-to-Telos ECDH (P-256) and AES-GCM over ordinary SMS. Enable it in Phone settings, then start a session in the conversation. Both sides must use Telos. It is not compatible with Signal or SMSecure. MMS stays unencrypted.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:67b99139b97ca40497ff9ef4e4f78a784075732a5a57473b2739105da5bae478 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd896a95b7707f742f21d0256c3f2f2fdf0b254a8e350736bf78799d2d31ea30 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ad3ce230dd83c2d8b5f88cd16b066b50f4238c0e59dc6efc96a1224b1540b74e -->
+
+A send that requires encryption fails if its session is unavailable. Notification, popup, and call-decline replies use the established encrypted session when enabled. Notification actions are kept separate for each sender. Edits made while an earlier message is sending stay in the composer. Oversized MMS files are checked without loading the whole file into memory.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Status and limitations:** MMS (pictures, videos, group messages) is experimental and untested across devices and carriers. A video of more than about 2.4 MB is silently left out of a message. There is no RCS and no end-to-end encryption. Messenger calls and chats use the installed app via Intents.
 
@@ -996,7 +1178,17 @@ Files can show storage cards for work profiles, Android Private Space and suppor
 - Independent folder tabs and an adaptive two-panel workspace, with shared copy/cut/paste, internal drag-and-drop with a copy/move choice, and Telos styling. Hardware shortcuts cover tabs, search, selection, copy/cut/paste, refresh, hidden files, rename and confirmed deletion.
 - Advanced local search: extension/type, size and modified-date filters, optional subfolders, a one-minute metadata cache capped at 50,000 entries and 16 MiB, and clear partial-results reporting. Network, archive and vault filters apply to the current folder.
 - Shared trash across Files, Viewer, Media, radio/voice/call/screen recordings, completed Downloads and screenshot notification actions: choose trash or permanent deletion, restore without overwriting, default 30-day retention configurable from 1–365 days for local files. Android-managed media trash keeps its system 30-day policy.
-- View, sorting and hidden-file preferences are remembered per folder. Long-press peeks at a file; picture folders show a filmstrip. Thumbnails are cached on disk. Home and the drawer show free/total space for the phone, SD/USB and remote volumes that report a quota.
+- View, sorting and hidden-file preferences are remembered per folder.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:950dc9d467dd71563e1ec3b56e35b12657d8d694c25f028a5ad76d25fbabf72c -->
+
+Long-press selects a file; use the selection menu for its preview. Picture folders show a filmstrip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Thumbnails are cached on disk. Home and the drawer show free/total space for the phone, SD/USB and remote volumes that report a quota.
 - Camera RAW (embedded JPEG) and HEIC/HEIF stills, plus HEVC/H.265 video, use the same preview catalog as the Viewer.
 - SMB connections accept a computer name, `.local` name, IP or `smb://host/share`, list nearby mDNS servers, and can list shares when the share name is left empty.
 - Export/import Files display settings, per-folder options, toolbar shortcuts, bookmarks and up to 16 workspace tabs as validated JSON (512 KiB maximum). Connection credentials and transfer journals are excluded.
@@ -1068,7 +1260,14 @@ A calculator in the launcher: standard and scientific keypad, VAT, unit and curr
 Full, partial and scrolling screenshots, taken through the accessibility service so that Telos can edit them. No cloud, nothing is read from the picture. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/screenshot/).
 
 - **Screenshot** (Android 11+ for Telos' own picture, the system screenshot on Android 9 and 10), **partial screenshot** (rectangle, oval or free shape) and **scrolling screenshot** (experimental: swipes and joins up to 12 screens by matching rows)
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:40bab4b27bfc3de45b2e26f89cc4b143d8c2ab7348a4ea4808b23a00283c088c -->
+
 - **Editor:** crop, pixelate, blur, draw (six colors, pen width), undo (8 steps); saving makes a new picture and keeps the original
+- Each partial capture keeps a separate source until the editor closes. Scrolling capture stops if the display changes size, and failed saves discard incomplete files.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Notification with share, edit and delete, a delay of 3, 5 or 10 seconds, PNG or JPEG, a list of the screenshots Telos made (`Pictures/Screenshots`)
 - Also a tool in the floating launcher
 
@@ -1080,7 +1279,14 @@ Records the screen to a video with MediaProjection. [Docs](https://koukomin.gith
 
 - Resolution (screen, 1080p, 720p, 480p), 30 or 60 fps, three qualities, the microphone as an option
 - Countdown (none, 3 or 5 s), show touches (needs the permission to change system settings, the old value is restored), stop when the screen turns off
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:118e4080ac703c4a9a7bf37040a9a004897d327c2ae4691addcbaa98a36e51f5 -->
+
 - Pause, resume and stop from the notification and from the app, recordings in `Movies/Telos` listed in the app (play, share, delete)
+- If saving fails, Screen Recorder discards the incomplete video and reports the failure when you stop the recording.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Starts from the app or from the floating launcher
 
 **Status and limitations:** Android asks for the capture permission every time, no system sound (only the microphone), protected content is black, no Live Alert or Dynamic Island entry, no editing.
@@ -1091,7 +1297,15 @@ Records the screen to a video with MediaProjection. [Docs](https://koukomin.gith
 - Choose light, sound or both; light can use the camera flash, screen, or both. Media volume controls sound. Dot/dash and gaps use 1/3 and 1/3/7 units; Stop, leaving the app or tapping the screen-light view stops output and restores brightness.
 - **Live Real-time Morse Decoder:** Decodes incoming Morse signals in real-time via camera light flashing (with adaptive ambient brightness thresholding) or microphone audio tones, displaying decoded Greek radio Morse with Latin transliteration side-by-side.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ea4359206e8cd5dbe3588bee19c833749abf3662d2ea44b576a0728bf2ac9738 -->
+
 ### Telos Notes
+
+Opening a note without editing it leaves its saved version unchanged. Archive and Undo preserve newer note content.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A notes app with local storage and optional sync. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/notes/).
 
@@ -1112,12 +1326,38 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 - Month view with an agenda of the chosen day, create, edit and delete events (all day, location, description, repeat daily to yearly, one reminder)
 - A local calendar that needs no account, plus every calendar the system has: Google, CalDAV through DAVx5, Exchange. Telos asks the system to sync, the account does the sync
 - A list of the next 30 days next to the month view
-- Show or hide calendars, import and export `.ics`
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be0e753e46a8804a95143f32f4755ca1b42b2523f58851cf88bec6468d16c433 -->
+
+- Show or hide calendars, import and export `.ics` with the original time zone for recurring events
+
+<!-- /coderabbit-ai-generated:v1 -->
 - The local calendars are the **Calendar** part of the Telos backup, with all reminders and deleted occurrences of repeating events (changed single occurrences are not backed up)
 
 **Status and limitations:** month and agenda only (no week or day grid), no guests or tasks, repeating events are edited as a whole series, Telos does not log in to Google or CalDAV itself.
 
 ### Telos Downloads
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d7a2241db0f09a546ffde3601caa5fc97424b7117b540badf014a0d0a68ecc1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa39c69889f79eb8ed0e11068c693f59086fe92bb6fc7ea43a3c9f103ee7880d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4f02663c68429cce4afd7375460772b0a490187c17b787febd33fe293c46a5cf -->
+
+Uploads use bounded memory and a temporary private cache copy. They need free cache space for the file. Changing the file or hosting service clears the previous sharing link; closing the sheet or rotating keeps an active transfer while Downloads remains open.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/).
 
@@ -1142,7 +1382,15 @@ A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/d
 
 <!-- coderabbit-ai-generated-section:v1:11273895144b770584501102b837655f5fcbc428b4041a70a63ca04b5d377fd1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1e07c00d4beb50cdc0b2694b4a5a8115b8a70cc522e7d384ca82b5e5ed08677 -->
+
 ### Telos Network
+
+The live traffic graph uses actual sample times, so steady or idle traffic shows for the time it lasts. Sampling stops when you leave the dashboard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -1154,7 +1402,13 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 
 <!-- coderabbit-ai-generated-section:v1:9796f08933a73617b4cce41e8bdd0f718fa32649c28743127cd47048886e5cf7 -->
 
-- **Network dashboard:** VPN state and controls, quick access to DNS, Firewall, Logs and Speed test, live device traffic, and logged connection and DNS totals with blocked counts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7b5e37c1129e105ad7881a03008baaeb61d185d1098c7af0850db18b29915aa2 -->
+
+- **Network dashboard:** VPN state and controls, quick access to DNS, Firewall, Logs and Speed test, live device traffic, and logged connection and DNS totals with blocked counts. Traffic sampling stops when the graph is inactive or Telos goes into the background.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
@@ -1187,7 +1441,14 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 A voice recorder with a list, search and a service that keeps recording with the screen off. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/).
 
 - Big red record button, pause and resume, a waveform, a notification with pause and stop
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e6ff4eae25f6652be8b83da4f7153ba2700cc4fdc5d0680432f6949f25e7dce -->
+
 - AAC (.m4a) or Opus (.ogg, Android 10+), standard or voice mode, three qualities
+- Recordings started in the same second keep separate files. If a recording fails to save, the recorder reports the failure and removes the incomplete file.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - List newest first with duration and date, search, rename, share, delete, playback with a seek bar through the speaker or the earpiece
 - The call recordings of Telos Phone in the same list (they stay encrypted). Opening them asks for the system lock or the launcher PIN unless you turn **Lock call recordings** off
 - Optional `.nomedia` for voice memos and for call recordings (both off by default) so galleries and Telos Media skip those folders
@@ -1197,7 +1458,29 @@ A voice recorder with a list, search and a service that keeps recording with the
 
 ### Telos Viewer (Photos and Documents)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09a28fbba987838d8fb68f148abf14be0768b544fe4ed6b16b9670c69a41fe56 -->
+
+**Telos Files:** mixed selections use the storage each file came from. Local transfer cancellation cleans up its own temporary files and leaves completed files alone.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1bf3dd5283b57401af55128c1214ca985f49f7f267c2958185bf57f5e475713 -->
+
 **Telos Viewer** is one app with two tabs, **Photos** and **Documents** (the tab you used last is remembered; there is no separate Telos Photos app anymore, and an old Photos icon on the home screen or dock opens the Viewer). **Photos** is the photo gallery, a metadata (EXIF) tool and a simple photo editor. **Documents** is a **documents library**: category chips (All, Documents, PDF, Spreadsheets, Presentations, E-books, Other), search, sort by date, name or size, a Recent shelf (up to 50 files), "Open file…", and a long-press menu (Share, Open with, Info). Both tabs let you select and share multiple files together through Telos' private share cache and temporary read grants. It lists documents through the same all-files access as Telos Files and opens a single file without it; "Open with" from other apps keeps working. Both tabs are described together below. No cloud, no account and no network features of its own. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8671a5fe5000c319c381dc9d765a13850fd9f93081baedbcace2973a114b5506 -->
+
+Viewer uses the file type supplied by Android to open supported documents without filename extensions, including PDFs and Office documents. The Photos editor and Share without metadata remove incomplete copies if encoding fails.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Gallery and viewer**
 
@@ -1230,7 +1513,15 @@ A voice recorder with a list, search and a service that keeps recording with the
 
 **Status and limitations:** Fonts, page layout and slide design are not reproduced; macros, comments, charts and tracked changes are kept in the file but not shown. Encrypted Office files cannot be opened, and old binary Office files cannot be saved (only converted). Docs: [Office editing and PDF search](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/office-editing), [PDF tools](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/pdf-tools).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:471e2f3f32d2415d523cf4dc208680403f9fd60e1436845e50964230d54889e1 -->
+
 ### Telos Music
+
+The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A music player for the songs stored on your phone. It plays local files only: there is no streaming service and no account of its own. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/).
 
@@ -1261,7 +1552,13 @@ A video library and player. It plays the videos on your phone, web streams, and 
 
 **Library**
 
-- Tabs Library, Movies, Series and Folders; continue watching (up to 10), resume between 2 and 95 percent watched, progress and watched marks
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a8a84ac653664a6fe7d161968e401904485140fb3bd1e07c05fe2511f605493 -->
+
+- Tabs Library, Movies, Series and Folders; continue watching (up to 10), resume between 2 and 95 percent watched, progress and watched marks. Skipping to another video saves the current position.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Titles recognized from file names (`Show.S01E02.mkv`, `Show 1x02`, `Movie Title 2019`)
 - Movie and series posters with descriptions from [Wikipedia](https://www.wikipedia.org), or from [TMDB](https://www.themoviedb.org) with your own free key (ratings too)
 
@@ -1299,7 +1596,15 @@ A video library and player. It plays the videos on your phone, web streams, and 
 
 **Status and limitations:** Decoding depends on the phone, and some codecs may not play. TMDB needs your own key for ratings, and the free subtitle sources have daily limits (the old OpenSubtitles API may be switched off by its owner; Podnapisi is untested on a device). Title detection relies on file names. Torrent streaming needs healthy peers and has no catalog. No Chromecast, DLNA, offline downloads, equalizer, audio delay or Android TV interface. The subtitle delay works only for loaded subtitle files, not for tracks inside the video. Videos on network storages seek by reading through the data. The separate process is experimental. Video is guarded by the crash guard.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b52d7f26ecd866cad67140d6e831e94d3815a464f2dcf162ca62019502aba997 -->
+
 ### Telos Radio
+
+Radio keeps the original capture if publishing a recording fails, and discards incomplete copies from the Music folder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Internet radio with your own station collection. Behavior and logic follow [Transistor](https://codeberg.org/y20k/transistor) (compared with 4.3.9). [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/radio/).
 
@@ -1335,7 +1640,25 @@ Internet radio with your own station collection. Behavior and logic follow [Tran
 
 <!-- coderabbit-ai-generated-section:v1:2c45553c193428c5b516941badda70dfbe501caff12a33a31a51747f9da1d7d0 -->
 
-An app installer and updater that works like [Obtainium](https://github.com/ImranR98/Obtainium) (the behavior is re-implemented, no code was copied). There is no central Telos catalog and no account. It also manages the Telos apps. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd1231d6fa2ab29283231c96df5f64bc995ce74f32fe55e4aad3df2396f52902 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01093ddeff7e0246ee32b5bd2744ffcfee5147a1e2020b318f8ffe7095f4d8fc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:662281b39f22e01c7b3cfbb85034a0401643146cd79ae68e2b3d59f816101bf1 -->
+
+An app installer and updater that works like [Obtainium](https://github.com/ImranR98/Obtainium) (the behavior is re-implemented, no code was copied). There is no central Telos catalog and no account. It also manages the Telos apps. Parallel entries download independently, older partial APK downloads can resume, unsafe resumes restart, and completed downloads are cleaned up after validation or installation. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 In **Recommended → Emulators**, add supported projects such as RetroArch, PPSSPP, Lemuroid or DOSBox to your tracked apps. The Store links to the upstream release source; the selection does not bundle emulators or games.
 
@@ -1442,24 +1765,6 @@ Some features are new and not tested on every device. This is what the project's
 | **Debug and nightly builds only** | Feed and the Smartspacer integration |
 | **Disabled or hidden in this build** | Extra home screens, the Favorites widget in the picker, fallback icon pack setting, Dynamic Island timer (no source) |
 
-## TelosAndroidVm
-
-
-| Host | Start | Acceleration |
-| --- | --- | --- |
-| Windows 10/11 x64 | `TelosAndroidVm.exe` | WHPX → HAXM → TCG |
-| macOS Apple Silicon | `python3 telos_android_vm.py` | TCG (x86_64 guest) |
-
-Intel Macs are unsupported. Step-by-step packages for Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch, Gentoo, Windows Hypervisor Platform, and Homebrew: [user guide](docs/docs/user-guide/telos/android-vm.md) (Pages: [TelosAndroidVm](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/android-vm)).
-
-```bash
-cd tools/windows-qemu-android
-./fetch-toolchain.sh && ./prepare-qcow2.sh && ./patch-android-boot.sh
-python3 telos_android_vm.py                    # Linux / macOS ARM
-python3 blissos_catalog.py --update            # opt-in ISO; keeps the qcow2
-# Windows: .\TelosAndroidVm.exe   and   .\TelosAndroidVm.exe --update-bliss
-```
-
 ## Planned
 
 - SIP: text messages, video and Bluetooth routing, and Android Telecom integration (SIP calls are
@@ -1480,7 +1785,7 @@ See [dependency security checks](docs/docs/developer-guide/dependabot.md) and
 
 ```sh
 ./gradlew assembleDefaultDebug      # build a debug APK
-./gradlew installDefaultDebug       # install to a connected device or emulator
+./gradlew installDefaultDebug       # install to a connected device
 ./gradlew test                      # run all unit tests
 ./gradlew :core:base:test           # run the tests of a single module
 ```
@@ -1519,7 +1824,6 @@ adapted, the original license is respected.
 | [Daily Dozen Android](https://github.com/nutritionfactsorg/daily-dozen-android) | GPL-3.0 | Ideas for Telos Fit plant-food serving checklist (no Daily Dozen source copied) |
 | [Tailscale Android](https://github.com/tailscale/tailscale-android) | BSD-3-Clause | Ideas for Telos Network Tailscale connect/disconnect intents (official app not bundled) |
 | [KTailctl](https://github.com/f-koehler/KTailctl) | GPL-3.0 | Ideas for Telos Network Tailscale peer list and exit-node controls (no KTailctl source copied) |
-| [Amethyst](https://github.com/vitorpamplona/amethyst) | MIT | F-Droid Android client embedded in the **Aether** virtual app inside Telos, including multiple accounts and settings (1.45.71) |
 | [QUIK](https://github.com/quik-sms/quik) | GPL-3.0 | Ideas for Telos Messages: pin, archive, delayed send, any-file attachments, speech-to-text (written in Compose, no QUIK code copied) |
 | [Right Dialer (Goodwy/Dialer)](https://github.com/Goodwy/Dialer) | GPL-3.0 | Phone app layout and look: recents, contacts, dialpad, call screens |
 | [Secure Dialer](https://github.com/Secure-Phone-apps/Secure-Dialer) | GPL-3.0 | Privacy features: biometric lock, secure call screen, call screening, callback reminders |
@@ -1627,10 +1931,26 @@ Transfer network rules independently block Wi-Fi, mobile data, roaming and meter
 - Network exposes Tor in its home/settings and a shared system route chooser (Direct, WireGuard or Tor), including the System widget. Tor selection fails closed while starting; unsupported Tor UDP is blocked. VPN notifications expose status, stop, resume and timed pauses.
 - Calls resolve saved contact names before optional online lookup, provide notification actions and a fixed hang-up control, and optionally use the incoming contact photo as a background. Online Greek caller identification is opt-in and community reports are suggestions, never automatic blocking. Personal and system blocklists are enabled by default and written independently.
 - Media remembers Music, YouTube Music and Radio separately. Local YouTube favorites/playlists and seed-track related recommendations do not require account synchronization. Radio imports Transistor station archives and supports image backups, restore confirmation and M3U export.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:270f59120d601e14d75da5a598d95d524800d4ad5e9b57830e96db631d2faaf0 -->
+
+The Clock timer and stopwatch keep time across tab changes and rotation. Opening the Alarms tab leaves existing schedules alone.
+
 - Clock has persisted one-shot alarms with audio-file/radio sounds and fallback tone, plus local city/country search using the device language, English and Greek aliases. Exact alarm permission is required for scheduling. Official Termux is offered as a separate Android app in Store; the embedded terminal and bootstrap downloader have been removed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Virtual apps share wallpaper-aware glass surfaces. Scrollable controls, wrapping labels, source-specific mini players and bounded image/video/PDF previews improve large-font and narrow-screen layouts. Unsupported preview formats retain a file-type fallback.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:221424ad14c5f467207578843de8b172ecac0ecdf75d513cdd4f1b73cb1bd7af -->
+
 ### Implementation audit
+
+Akou can stop listening while waiting for microphone audio, and reports a listening failure if a sample cannot be collected in time.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Akou now records ten seconds of foreground microphone audio and computes a real Audile/SongRec-compatible fingerprint locally using InterTune’s GPL-3.0 Kotlin port. Only the fingerprint is sent to Shazam for matching; no API key or raw-audio upload is required. Fit nutrition searches Open Food Facts in the device language, logs breakfast/lunch/dinner/snack with serving grams, and stores the diary on the phone.
 Fit nutrition searches Open Food Facts in the device language, logs breakfast/lunch/dinner/snack with serving grams, and stores the diary on the phone. Matches are kept in local history with cover art, title, artist and year. A tap opens YouTube Music with the search already filled; long-press a card to share or delete it. Clear history from the overflow menu. The unofficial matching service requires connectivity and may rate-limit requests. System per-process memory now shows an unknown value rather than a hardcoded zero. See the [source audit](docs/dev-notes/virtual-app-implementation-audit.md) for the distinction between missing engines, external companions, inactive legacy repositories and real service implementations. Native Ermis and Camera are implemented and await the same build/test checks as the other changes.
@@ -1675,7 +1995,13 @@ loss, alongside the existing Files workspace, alarm and Network recovery.
 Virtual-app task cleanup removes temporary Settings redirect cards and explicitly finished app tasks from Recents, while retaining recovery for unfinished tasks.
 
 
-TV/video controls and system bars respond to taps across portrait letterbox areas. TV upgrades legacy pause-on-leave defaults to background playback, with subsequent opt-outs preserved. Normal and isolated video have separate notification IDs alongside existing Music, Radio, TV and YouTube media notifications.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9ee391e5555bbf79e740b46729986d564a45f5496977777bf9d052c99372f42 -->
+
+TV/video controls and system bars respond to taps across portrait letterbox areas. TV cancels pending stream starts when paused, and restores its retry budget after stable playback.
+
+<!-- /coderabbit-ai-generated:v1 --> TV upgrades legacy pause-on-leave defaults to background playback, with subsequent opt-outs preserved. Normal and isolated video have separate notification IDs alongside existing Music, Radio, TV and YouTube media notifications.
 
 
 Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. Temporary torrent staging is separate from that HTTP cache budget. Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes.
@@ -1722,7 +2048,15 @@ Applications → an application → **AppOps** opens embedded [AppOpsNext](https
 
 Network log app icons open the full per-app firewall editor, including temporary access. Home/Statistics/Logs/Apps/Settings share responsive navigation and Rethink-inspired rule tiles using Telos colors. Statistics summarize retained logs, not exact system traffic counters. User-configured SOCKS5/HTTP CONNECT endpoints support encrypted authentication and per-app/default/direct routing; unavailable assigned endpoints block traffic. WireGuard can use a verified two-tunnel entry/exit chain. RPN is excluded.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af4a1bfb966631d7dcf395a129416e11e9b2889de52276ae5ff285be2ec307f9 -->
+
 Stremio and Trakt refresh watchlists, watched movie/episode identities and resume progress at login. Actual playback updates use account/session isolation and durable progress queues. Delayed Trakt events preserve newer remote progress. Shared caching requires a compatible running Stremio streaming server: Telos reads and updates its existing cache folder/budget and sends torrent playback to that server. Another Android application's private cache cannot be mounted directly.
+
+Stremio playback uses the exact saved position when available and falls back to the saved percentage for entries without one.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Camera recognizes QR and common barcodes and offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale. Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
 
@@ -1746,13 +2080,16 @@ See [workflow ownership](docs/docs/developer-guide/releases.md#avoiding-duplicat
 
 SQLite startup config reads the result of `PRAGMA mmap_size` through a cursor, preventing the `SQLITE_OK` startup crash while preserving existing launcher data. Android instrumentation checks fresh database opening and reopening with retained records.
 
-Aether's Tor native binaries use Rustls 0.23.46 and compatible TLS, async-runtime
-and compression security updates, with checked version floors and a build-input/binary
-provenance record. See [embedded Aether validation](docs/docs/developer-guide/aether-amethyst.md)
-for native build evidence and the inherited code-scanning hardening.
-
 On ColorOS-family devices, Telos leaves launcher scheduling and process importance to Android for app switching and Recents. See the [performance guide](docs/docs/user-guide/telos/launcher/performance.md#coloros-app-switching-and-recents).
 
 Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:667fb2259ca3933222e7de9bf8cc96c7271fc7eaa57d385fc0c1413be096a6e9 -->
+
+Camera releases its viewfinder and stops LAN sharing when you leave the foreground. Capture errors return control to the shutter.
+
 **Telos Camera** supports manual perspective crop and monochrome enhancement for multipage PDF scans. Its local code reader routes Wi-Fi setup, app sources and product barcodes to the corresponding Android or Telos screen. [Camera guide](docs/docs/user-guide/telos/camera/)
+
+<!-- /coderabbit-ai-generated:v1 -->

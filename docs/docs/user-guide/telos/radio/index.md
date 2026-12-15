@@ -120,7 +120,14 @@ station. Tap it again to stop.
 | File name | `<Station> - yyyy-MM-dd HH-mm.ext` |
 | While recording | A foreground notification with a timer and a **Stop** action. The elapsed time and the size so far are shown in the app |
 | Ending | If the stream drops, the storage is nearly full, or you tap **Stop**, what was captured so far is saved |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5c3743410d2ede26255f0465d59505c3217e5850af903b41af284ae231f75ae4 -->
+
+| Save failure | Radio reports the failure, removes the incomplete copy, and keeps the original capture in private app storage |
 | Too short | A recording under 1 KB saves nothing |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Recordings list | **Recordings** in the ⋮ menu of the Radio space opens a sheet with the saved files: open, share and delete (delete asks for confirmation) |
 
 ::: warning Closing the mini player does not stop a recording

@@ -23,6 +23,7 @@ class ClockAlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "dismiss") { stopSelf(); return START_NOT_STICKY }
+        handler.removeCallbacksAndMessages(null)
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("clock_alarms", getString(de.mm20.launcher2.i18n.R.string.clock_alarm), NotificationManager.IMPORTANCE_HIGH))
         val stop = PendingIntent.getService(this, 0, Intent(this, ClockAlarmService::class.java).setAction("dismiss"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -33,7 +34,7 @@ class ClockAlarmService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM).setOngoing(true)
             .addAction(0, getString(de.mm20.launcher2.i18n.R.string.clock_dismiss), stop).build())
         play(intent?.getStringExtra("uri").orEmpty(), fallback = false)
-        handler.postDelayed({ stopSelf() }, 10 * 60_000L)
+        handler.postDelayed({ stopSelf(startId) }, 10 * 60_000L)
         return START_NOT_STICKY
     }
     private fun play(uri: String, fallback: Boolean) {

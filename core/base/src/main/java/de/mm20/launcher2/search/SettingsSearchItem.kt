@@ -55,7 +55,7 @@ data class SettingsSearchItem(
             SettingsSearchSource.TelosApp -> 0xFF26A69A.toInt()
         }
         return StaticLauncherIcon(
-            foregroundLayer = TintedIconLayer(icon = drawable, scale = 0.62f, color = color),
+            foregroundLayer = TintedIconLayer(icon = drawable, scale = if (source == SettingsSearchSource.TelosApp) 1f else 0.62f, color = color),
             backgroundLayer = ColorLayer(color),
         )
     }

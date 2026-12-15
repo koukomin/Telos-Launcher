@@ -250,7 +250,7 @@ internal fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
                 Text(stringResource(I18nR.string.au22_stremio_no_streams), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 16.dp))
                 TextButton(onClick = { vm.retryStreams(state) }) { Text(stringResource(I18nR.string.hc_retry)) }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxWidth().height(420.dp)) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                     items(visibleStreams, key = { it.streamKey() + "#" + state.items.indexOf(it) }) { s ->
                         StreamRow(s, last = s.streamKey() == state.lastUsed, title = state.title) {
                             vm.play(context, s, state) { opened ->

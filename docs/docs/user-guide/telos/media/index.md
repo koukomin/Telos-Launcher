@@ -47,11 +47,15 @@ the video. The paused state expires after 30 minutes. Music and radio also pause
 
 ## Share
 
-Long-press an item to **Share** it: songs (the audio file), albums and artists (a title list), radio stations (see below), videos
-(a copy of the file, with a confirmation above 50 MB, or the link or magnet of a web video). Contacts (vCard), notes (text or a
-Markdown file), files from Telos Files (network and cloud files are downloaded first, with a warning above 50 MB; vault files cannot be
-shared), documents in the viewer, and installed apps (an APK, or an `.apks` archive for split apps) have Share in their long-press or
-overflow menus too. Files from Files, Viewer and Media use the same private share cache and temporary read grants.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:29cb34bc123b405035c62beb67388e9a99482f2e1b980663efbdbfa3961a08c4 -->
+
+Long-press a song in the track list or a local video to select it; tap or drag across more items. The selection bar offers cut, copy, delete and share. Accessible local files can be pasted in Telos Files. Video shares over 50 MB ask for confirmation. Use an item's overflow menu for its other actions.
+
+Albums and artists share a title list, and radio stations share a link (see below). Contacts, notes, Files, Viewer and installed apps also offer sharing. Network files from Files are downloaded first, with a warning above 50 MB; vault files cannot be shared. Files from Files, Viewer and Media use the same private share cache and temporary read grants.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Radio stations:** the shared text has the name, the address and a `telos-radio://add` link. If the receiver has Telos, opening it
 asks "Add station X to Telos Radio?" with the name and address editable. Nothing is played or fetched before the receiver confirms,
@@ -78,7 +82,13 @@ The TV space plays live channels from the open [iptv-org](https://github.com/ipt
 
 - **Favorites first:** once you have favorites, the TV home shows them (a large **Continue watching** card, the favorites grid, then recently watched and your own channels). **Browse** has everything else (search, categories, countries, extra sources); the last view you used is remembered. Category names are shown in the app language.
 - **Keep playing in the background:** in the TV overflow menu, **Playback** has the switch (off by default). Turning the screen off keeps the live stream playing (the video track stays selected so HLS/DASH is not torn down). Leaving the app while the screen is on pauses the channel unless this switch is on; with it on, playback continues after leaving the app, with a notification (logo, name, "Live TV", play/pause, stop), lock-screen and Bluetooth controls, and the video switched off while the app is in the background with the screen still on to save data; it stops after 5 minutes without playback. Android 13 and newer asks for the notification permission. The switch is part of the TV backup.
-- **Reconnecting:** when the connection to a stream is lost, Telos Radio, web videos and TV keep trying until it is back (offline they just wait, online they retry after 1, 2, 4, 8 and then every 15 seconds), unless you press stop or pause. For TV, nothing is marked as broken and the offline static is not shown while the device is offline; the failover to other streams applies only while online.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99a1f8b693870488b821057db2aa615cba445b278b03b18ca755cb18b8d79730 -->
+
+- **Reconnecting:** Radio and web video wait while offline and retry with increasing delays when online. TV also waits while offline. Once online, it retries a previously playing stream up to three times before trying other streams. A stable recovery restores the retry budget. Pause and Stop cancel pending playback and retries. While offline, TV does not mark streams as broken or show the offline static.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Telos Media destinations
 
@@ -218,7 +228,9 @@ menu opens the information and its visibility switch again.
 
 ## Account and audio implementation limits
 
-YouTube native session cookies are Keystore protected. Cached library data is bounded and scoped to the session; logout clears Telos credentials/library data and YouTube cookies without clearing unrelated Web app sessions. <!-- coderabbit-ai-generated:v1 -->
+YouTube native session cookies are Keystore protected. Cached library data is bounded and scoped to the session; logout clears Telos credentials/library data and YouTube cookies without clearing unrelated Web app sessions.
+
+<!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:5e4a4efd5a6ca38e0e214e406387f16fe981db423d6ba286d1b25d4f9c1b2b44 -->
 

@@ -14,8 +14,8 @@ internal object MmsMedia {
         val type = context.contentResolver.getType(uri) ?: "application/octet-stream"
         if (type.startsWith("image/")) image(context, uri, index)
         else {
-            val bytes = context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-            if (bytes.size > MAX_BYTES * 4) null else MmsPart(type, "media$index.${type.substringAfter('/')}", bytes)
+            val bytes = context.contentResolver.openInputStream(uri)!!.use { readMmsAttachment(it, MAX_BYTES * 4) }
+            bytes?.let { MmsPart(type, "media$index.${type.substringAfter('/')}", it) }
         }
     }.getOrNull()
 

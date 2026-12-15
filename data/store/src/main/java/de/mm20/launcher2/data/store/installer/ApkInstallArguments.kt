@@ -6,10 +6,11 @@ internal fun apkInstallArguments(
     userId: Int,
     preserveEnabled: Boolean,
     allowDowngrade: Boolean = false,
+    replaceExisting: Boolean = true,
 ): List<String> {
     require(bytes > 0 && userId >= 0)
     return buildList {
-        addAll(listOf("pm", "install", "-r", "--user", userId.toString()))
+        addAll(listOf("pm", "install", if (replaceExisting) "-r" else "-R", "--user", userId.toString()))
         if (allowDowngrade) add("-d")
         if (preserveEnabled) add("--skip-enable")
         addAll(listOf("-S", bytes.toString(), "-"))

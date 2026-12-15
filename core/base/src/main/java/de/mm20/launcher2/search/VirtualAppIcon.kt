@@ -7,18 +7,20 @@ import androidx.core.content.ContextCompat
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.icons.StaticIconLayer
 import de.mm20.launcher2.icons.StaticLauncherIcon
-import de.mm20.launcher2.icons.TransparentLayer
 
-/** Shared loaders for Telos virtual-app tiles. Callers keep their drawable and plate colors. */
+/** Builds a maskable launcher icon from an unmasked foreground and a solid background. */
+// INVARIANT: launcher tiles use a white foreground + opaque plate so IconShape can clip them.
+// Baked circular `_full` vectors stay Store/catalog assets only.
 object VirtualAppIcon {
-    fun disc(
+    fun adaptive(
         context: Context,
         @DrawableRes foreground: Int,
         backgroundColor: Int,
+        foregroundScale: Float = 1f,
     ): LauncherIcon? {
         val drawable = ContextCompat.getDrawable(context, foreground) ?: return null
         return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
+            foregroundLayer = StaticIconLayer(drawable, foregroundScale),
             backgroundLayer = StaticIconLayer(ColorDrawable(backgroundColor), 1f),
         )
     }
@@ -28,12 +30,8 @@ object VirtualAppIcon {
         domain: String,
         @DrawableRes fallback: Int,
     ): LauncherIcon? {
-        val res = TelosAppIcons.forDomain(domain) ?: fallback
-        val drawable = ContextCompat.getDrawable(context, res) ?: return null
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
-            backgroundLayer = TransparentLayer,
-        )
+        val res = TelosAppIcons.foreground(domain) ?: fallback
+        return adaptive(context, res, TelosAppAccents.argb(domain))
     }
 
     fun tileOnPlate(
@@ -42,11 +40,7 @@ object VirtualAppIcon {
         @DrawableRes fallback: Int,
         backgroundColor: Int,
     ): LauncherIcon? {
-        val res = TelosAppIcons.forDomain(domain) ?: fallback
-        val drawable = ContextCompat.getDrawable(context, res) ?: return null
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(drawable, 1f),
-            backgroundLayer = StaticIconLayer(ColorDrawable(backgroundColor), 1f),
-        )
+        val res = TelosAppIcons.foreground(domain) ?: fallback
+        return adaptive(context, res, backgroundColor)
     }
 }
