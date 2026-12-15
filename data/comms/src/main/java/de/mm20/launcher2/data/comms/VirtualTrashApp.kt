@@ -2,24 +2,16 @@ package de.mm20.launcher2.data.comms
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.os.Bundle
-import android.os.Process
-import android.os.UserHandle
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.search.Application
-import de.mm20.launcher2.search.NullSerializer
 import de.mm20.launcher2.search.ResultScore
-import de.mm20.launcher2.search.SavableSearchable
-import de.mm20.launcher2.search.SearchableSerializer
 import de.mm20.launcher2.search.VirtualAppProvider
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.search.VirtualAppIcon
 
-internal class VirtualTrashApp(context: Context) : Application {
+internal class VirtualTrashApp(context: Context) : VirtualSettingsApp(SettingsDeepLinkContract.ROUTE_TRASH) {
     override val key: String = "$Domain://trash"
     override val label: String = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
-    override val labelOverride: String? = null
     override val keywords: List<String> = de.mm20.launcher2.search.TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
     override val score: ResultScore = ResultScore.Unspecified
@@ -28,35 +20,8 @@ internal class VirtualTrashApp(context: Context) : Application {
         context.packageName,
         "de.mm20.launcher2.comms.VirtualTrashApp",
     )
-    override val isSuspended: Boolean = false
-    override val user: UserHandle = Process.myUserHandle()
-    override val versionName: String? = null
-
-    override val canUninstall: Boolean = false
-    override fun uninstall(context: Context) {}
-    override fun openAppDetails(context: Context) {}
-    override val canShareApk: Boolean = false
-
-    override fun overrideLabel(label: String): SavableSearchable = this
-
-    override fun launch(context: Context, options: Bundle?): Boolean {
-        return try {
-            val intent = Intent().apply {
-                setClassName(context.packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-                putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_TRASH)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(intent, options)
-            true
-        } catch (e: Exception) {
-            false
-        }
-    }
-
     override suspend fun loadIcon(context: Context, size: Int, themed: Boolean): LauncherIcon? =
         VirtualAppIcon.adaptive(context, de.mm20.launcher2.base.R.drawable.ic_app_trash_fg, 0xFFE53935.toInt())
-
-    override fun getSerializer(): SearchableSerializer = NullSerializer()
 
     companion object {
         const val Domain = "telos_trash_app"
