@@ -15,7 +15,6 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
-import de.mm20.launcher2.ui.R
 import java.util.Locale
 
 private data class SubtitleChoice(val key: String, val group: Tracks.Group, val index: Int,

@@ -4,7 +4,6 @@ import de.mm20.launcher2.base.R as BaseR
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import de.mm20.launcher2.ui.R
 
 /** A suggested website for a [WebAppPresetCategory]. Brand names are intentionally not translated. */
 data class WebAppPreset(val name: String, val url: String)

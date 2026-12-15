@@ -15,7 +15,6 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import de.mm20.launcher2.comms.media.windowAround
 import android.os.Build
-import android.util.Size
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,8 +59,6 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.media.video.EpisodeParser
 import de.mm20.launcher2.comms.media.video.ResumeStore
 import de.mm20.launcher2.comms.media.video.VideoItem
-import de.mm20.launcher2.comms.search.GreekText
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.component.dragSelectGrid
 import de.mm20.launcher2.ui.component.FileSelectionBar

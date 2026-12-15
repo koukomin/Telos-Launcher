@@ -33,7 +33,6 @@ import de.mm20.launcher2.comms.scrobble.LibreFm
 import de.mm20.launcher2.comms.scrobble.ListenBrainz
 import de.mm20.launcher2.comms.scrobble.ScrobbleConfig
 import de.mm20.launcher2.comms.scrobble.Scrobblers
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference

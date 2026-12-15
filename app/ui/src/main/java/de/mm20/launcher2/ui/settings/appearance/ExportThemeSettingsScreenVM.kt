@@ -15,7 +15,6 @@ import de.mm20.launcher2.themes.ThemeBundle
 import de.mm20.launcher2.themes.ThemeRepository
 import de.mm20.launcher2.themes.transparencies.Transparencies
 import de.mm20.launcher2.themes.typography.Typography
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map

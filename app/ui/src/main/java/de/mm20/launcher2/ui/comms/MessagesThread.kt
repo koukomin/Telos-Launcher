@@ -5,10 +5,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.ui.res.stringResource
-import android.Manifest
-import android.content.pm.PackageManager
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -16,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,20 +29,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Scaffold
-import de.mm20.launcher2.ui.component.TelosCyber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import de.mm20.launcher2.comms.repository.SpamRepository
-import de.mm20.launcher2.comms.sms.BlockedMessage
 import de.mm20.launcher2.comms.sms.BlockedMessages
 import de.mm20.launcher2.comms.sms.SmsSims
-import androidx.compose.material3.Button
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.res.painterResource
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.TelosSearchBar
@@ -65,20 +54,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import de.mm20.launcher2.comms.PhoneNumbers
-import de.mm20.launcher2.comms.privacy.HiddenContacts
-import de.mm20.launcher2.comms.privacy.PrivacySession
 import de.mm20.launcher2.comms.sms.SmsConversation
 import de.mm20.launcher2.comms.sms.SmsMessage
-import de.mm20.launcher2.comms.sms.SmsRole
 import de.mm20.launcher2.comms.sms.SmsStore
 import de.mm20.launcher2.comms.sms.SmsThreads
 import de.mm20.launcher2.preferences.comms.CommsSettings

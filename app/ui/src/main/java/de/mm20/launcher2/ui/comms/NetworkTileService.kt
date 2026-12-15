@@ -1,15 +1,12 @@
 package de.mm20.launcher2.ui.comms
 import de.mm20.launcher2.i18n.R as I18nR
 
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.base.containedScope
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import de.mm20.launcher2.comms.radio.CellularRadio
 import de.mm20.launcher2.preferences.comms.CommsSettings
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject

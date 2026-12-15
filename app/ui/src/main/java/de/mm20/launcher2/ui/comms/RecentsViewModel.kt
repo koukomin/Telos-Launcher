@@ -3,13 +3,11 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.appcompat.app.AppCompatActivity
 import de.mm20.launcher2.comms.model.CallLogEntry
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.comms.repository.CallLogRepository
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager

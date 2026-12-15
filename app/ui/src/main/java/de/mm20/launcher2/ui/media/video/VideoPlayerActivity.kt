@@ -1,10 +1,8 @@
 package de.mm20.launcher2.ui.media.video
 
-import android.app.PictureInPictureParams
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
-import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
