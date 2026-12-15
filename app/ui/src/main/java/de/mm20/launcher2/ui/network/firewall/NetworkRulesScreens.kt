@@ -197,7 +197,7 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
             de.mm20.launcher2.ui.component.TelosSearchBar(cq, { cq = it }, stringResource(I18nR.string.hc_search))
         }
         if (cq.isNotBlank() && shownDomains.isEmpty() && shownIps.isEmpty()) {
-            item { de.mm20.launcher2.ui.component.SearchEmptyState(cq.trim()) }
+            item { de.mm20.launcher2.ui.component.SearchEmptyState(cq.trim(), onClear = { cq = "" }) }
         }
         item {
             Text(

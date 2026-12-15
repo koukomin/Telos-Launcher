@@ -103,7 +103,7 @@ fun NetworkDnsScreen() {
             de.mm20.launcher2.ui.component.TelosSearchBar(dnsQuery, { dnsQuery = it }, stringResource(I18nR.string.hc_search), Modifier.padding(horizontal = 0.dp))
         }
         if (dnsQuery.isNotBlank() && visible.isEmpty()) {
-            item { de.mm20.launcher2.ui.component.SearchEmptyState(dnsQuery.trim()) }
+            item { de.mm20.launcher2.ui.component.SearchEmptyState(dnsQuery.trim(), onClear = { dnsQuery = "" }) }
         }
         item {
             Row(

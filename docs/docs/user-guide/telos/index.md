@@ -28,6 +28,26 @@ when you increase Android text size.
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:ee105c24e9ba2d3ed766e3563214a318e0cc213991269862d275314d63c6a970 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c208a8a18ecc9591cf5109e1fa4bbb801541602d0d4aca5b936550bdd50215db -->
+
+When a search has no matches in supported built-in app screens, **Clear** removes the query and keeps the current filter. The question-mark button on command strips lists their current actions by name; selecting an action runs it.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Apps that use the shared Telos header show status on a solid panel, where it is easier to read over
+your wallpaper. App hub tiles follow your theme and show longer descriptions across multiple lines
+when you increase Android text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:dcfcd5ee4f11a03660d03e859b7e5ecfa3d6833d23edb46e583c083d4a5ac3e8 -->
 
 [Contacts](./contacts/) opens the shared Android address book as its own app, with groups, duplicate review and optional online lookups.

@@ -42,6 +42,106 @@ Telos video wallpaper glass samples only the service’s own rendered surface wi
 The home clock, transparent resting search bar and dock page dots have no automatic rectangular contrast backing. Wallpaper-aware foreground selection still runs, while the search bar keeps its explicitly selected style and active surface. Other widget/app glass panels and their contrast policy are unchanged. This also removes the extra backing that appeared when wallpaper sampling was unavailable on Android 13 and newer.
 
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c033b645a687b68df3e6ad0c39f87e096a70b1dbb21ccb2ab2cf42356414391 -->
+
+## Virtual-app theming and interaction guidance
+
+Use this guidance with [the adaptive UI contract](./adaptive-ui.md) and
+[UI validation](./ui-validation.md). It applies to built-in app screens, including
+their standalone and embedded hosts. External app and web content keep their own UI.
+
+- **Identity and hierarchy:** Use the existing Material 3 Expressive
+  `LauncherTheme` and Cyber-Tech components. Make the screen title, its main action,
+  status and secondary actions easy to distinguish. Use neon, borders, dot-matrix
+  text and motion in the established chrome; keep dense lists, note and mail text,
+  viewfinders and playback content readable and appropriate to their purpose.
+- **Theme and contrast:** Respect the user's colors, shapes, typography, font and
+  animation choices. Use semantic surface and foreground pairs and the existing
+  wallpaper-aware compositing. Check normal text at 4.5:1 and meaningful controls
+  and icons at 3:1 against their actual composited backgrounds, including selected,
+  disabled, overlay and custom-theme states. Use a readable foreground when a neon
+  accent lacks contrast. Keep status and selection understandable without color alone.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:141a4353b5647ae113317ee3b5f851dfd1c92f58ced284756951302e41468ac8 -->
+
+- **Common controls and discovery:** Reuse `TelosCyberAppBarTitle`,
+  `TelosCommandHud`, `TelosTechPill`, shared navigation, preference and search
+  components where their semantics fit. Keep search expandable from its icon, with
+  accessible labels and tooltips for actions and scrolling when needed. Keep the
+  HUD's visible Help control: its labeled list invokes the same actions, indicates
+  selection and remains usable with large text and TalkBack.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3898a2076c8937416cbeb02b884fcd7bc3fbde8d93a938353e52576c0482efd1 -->
+
+- **Recovery:** Distinguish loading, empty, search-empty, error, permission and
+  disabled states. When the caller can reset a nonblank query, supply `onClear` to
+  `SearchEmptyState` without resetting unrelated filters. Offer a relevant retry or
+  permission action when available; retain existing alternatives and disable repeated
+  retry while an operation is running. Keep errors and progress understandable in text.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ead627cccfa3f03a61a479a494cac7f8e774a3432a4b8b47fef21c21dedbbd1b -->
+
+  Notes displays its existing last-attempt timestamp as a run, not as proof of a successful sync. Ermis timestamps are scoped to the account and folder, and are recorded only after a successful mailbox operation and cache write; optional timing metadata is stored separately outside backups.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+- **Adapt to the task:** Base one or two panes on available width and height after
+  insets and at the active font scale using `AdaptiveLayoutPolicy`. Let text wrap,
+  use 48dp minimum touch targets and scroll when needed. Keep critical actions
+  reachable, and apply system-bar, cutout and keyboard insets once. Preserve the
+  specialized interaction of the keypad, file workspace, editor, camera and player.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:24e22cfa20329cdeecaffcf6941ee6f75b56af334d04efa38217e7cbe40c34cf -->
+
+- **Preserve behavior and state:** Keep existing navigation, tab Back history,
+  app and tab locks, search, actions, selection, scroll position and unsaved drafts
+  through layout changes. Use existing state holders and `rememberVirtualTabHistory`
+  where applicable. Respect reduced motion and the selected border effect.
+- **Measure glass and motion:** Compare the same app interaction with relevant
+  wallpaper and animation settings on physical hardware, after warm-up and repeated
+  runs. Follow the [frame measurement protocol](../../dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+  Report timing and battery observations separately; compilation, emulators and
+  frame duration alone do not establish physical-device smoothness or power use.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- **Verify:** Test the changed entry points and states on Android in compact,
+  short landscape and expanded windows with large text, light/dark/custom themes,
+  wallpaper and keyboard conditions. Exercise screen reader labels, selection,
+  Back, draft retention and feature-specific actions. Record what was actually
+  observed and any states or hardware still untested.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8522dbcbec61e0bafca18f606468fb1b23b6aaba71d9744999a700b3144a274b -->
+
+### Existing theme and player contracts
+
+- A scoped `MaterialTheme` must provide `LocalContentColor` from its own
+  `onSurface`, so its text and icons inherit the matching foreground.
+- Mini players across Media, Radio, Music, TV and Stremio retain their shared
+  Cyber-Tech styling, playback status and full-surface touch controls. Pair their
+  text and controls with readable backgrounds and preserve playback behavior.
+- Use the existing Cyber-Tech icon system for navigation and controls when the
+  style is enabled. Follow [icon design](../../ICON_DESIGN.md) for launcher app
+  icons and respect the user's selected icon pack.
+
+See Google's [Material 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3),
+[adaptive layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts),
+and [Compose accessibility guidance](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Cyber-Tech chrome (virtual apps)
 
 Shared kit in `app/ui/.../component/TelosCyber.kt` and `TelosTechBorder.kt`:

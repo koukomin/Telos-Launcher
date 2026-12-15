@@ -50,6 +50,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -131,6 +132,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
     val backStack = LocalBackStack.current
     val scope = rememberCoroutineScope()
     val filesPrefs = remember { context.getSharedPreferences("telos_files", android.content.Context.MODE_PRIVATE) }
+    val (compactList, setCompactList) = de.mm20.launcher2.ui.component.rememberCompactList("files")
     var ftpPath by remember { mutableStateOf<String?>(null) }
     ftpPath?.let { path -> de.mm20.launcher2.ui.files.remote.FilesFtpServerDialog(path) { ftpPath = null } }
     var lockOnOpen by remember { mutableStateOf(filesPrefs.getBoolean("lock_on_open", false)) }
@@ -375,6 +377,8 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                                 onClick = { viewMenu = false; vm.updateViewMode(mode) },
                                             )
                                         }
+                                        HorizontalDivider()
+                                        de.mm20.launcher2.ui.component.ListDensityMenuItems(compactList) { value -> viewMenu = false; setCompactList(value) }
                                     }
                                 }
                                 if (action != FilesToolbarAction.View) {
@@ -431,6 +435,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                         if (vm.path != null) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_search_filters)) }, onClick = { menuOpen = false; searching = true; showSearchFilters = true })
                                         if (vm.path != null && !vm.rootMode && !RemotePath.isRemote(vm.path!!) && !ArchivePath.isArchive(vm.path!!) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(vm.path!!))
                                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_analyze)) }, onClick = { menuOpen = false; analysisPath = vm.path })
+                                        de.mm20.launcher2.ui.component.ListDensityMenuItems(compactList) { value -> menuOpen = false; setCompactList(value) }
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_sort_by_2)) }, onClick = { menuOpen = false; dialog = FilesDialog.Sort })
                                         DropdownMenuItem(text = { Text(if (vm.showHidden) stringResource(I18nR.string.hf_files_hide_hidden) else stringResource(I18nR.string.hf_files_show_hidden)) }, onClick = { menuOpen = false; vm.toggleHidden() })
                                         vm.path?.takeIf { de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it) }?.let { vp ->
@@ -493,12 +498,18 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                 val current = vm.path
                 when {
                     current == null -> HomePage(vm)
-                    vm.error != null -> ErrorPage(vm.error!!, rootMode = vm.rootMode, onRoot = { dialog = FilesDialog.EnableRoot })
+                    vm.error != null -> ErrorPage(
+                        vm.error!!,
+                        rootMode = vm.rootMode,
+                        retrying = vm.loading,
+                        onRetry = vm::reload,
+                        onRoot = { dialog = FilesDialog.EnableRoot },
+                    )
                     else -> Column(Modifier.fillMaxSize()) {
                         if (FileActions.isSystemPath(current, vm.rootMode)) RootBanner()
                         FolderFilmstrip(shown, vm.selection, vm::addToSelection, vm::toggleSelected) { onOpenEntry(it) }
                         if (shown.isEmpty() && !vm.loading) {
-                            if (vm.query.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(vm.query.trim(), Modifier.fillMaxSize())
+                            if (vm.query.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(vm.query.trim(), Modifier.fillMaxSize(), onClear = vm::clearSearch)
                             else EmptyPage(stringResource(I18nR.string.hf_files_folder_empty))
                         } else {
                             val unique = remember(shown) { shown.distinctBy { it.path } }
@@ -525,7 +536,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                 } else {
                                     LazyColumn(modifier = Modifier.dragSelectList(listState, unique.map { it.path }, vm::addToSelection), state = listState, contentPadding = PaddingValues(bottom = 96.dp)) {
                                         items(unique, key = { it.path }) { e ->
-                                            FileRow(e, e.path in vm.selection, vm.rootMode, { onOpenEntry(e) }, { vm.addToSelection(listOf(e.path)) }, fileDragSource(e, vm))
+                                            FileRow(e, e.path in vm.selection, vm.rootMode, { onOpenEntry(e) }, { vm.addToSelection(listOf(e.path)) }, fileDragSource(e, vm), compact = compactList)
                                         }
                                     }
                                 }

@@ -428,7 +428,7 @@ fun MusicScreen(
                     when {
                         loading -> MusicHomeSkeleton(reduceAnimations)
                         tracks.isEmpty() -> MusicEmptyState(stringResource(I18nR.string.hc_no_music_found_on_this_device), Modifier.fillMaxSize())
-                        filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query)
+                        filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
                         tab == 0 -> MusicHome(
                             allTracks = tracks,
                             tracks = homeTracks,

@@ -28,10 +28,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
-import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
+import de.mm20.launcher2.ui.media.LocalViewerLibraryHeader
+import de.mm20.launcher2.ui.media.MediaFilterButton
+import de.mm20.launcher2.ui.media.MediaLibraryFilters
+import de.mm20.launcher2.ui.media.MediaSearchAction
+import de.mm20.launcher2.ui.media.MediaSearchBar
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import androidx.compose.foundation.border
 import de.mm20.launcher2.ui.component.dragSelectGrid
@@ -344,87 +348,80 @@ fun PhotosScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            Row(
-                Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.statusBarsPadding()).padding(start = 20.dp, end = 12.dp, top = if (embedded) 0.dp else 12.dp, bottom = if (embedded) 0.dp else 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (album != null) {
-                    IconButton(onClick = { album = null }) {
-                        Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
+            val viewerHeader = LocalViewerLibraryHeader.current
+            if (viewerHeader != null) {
+                val backFromAlbum: (() -> Unit)? = if (album != null) ({ album = null }) else null
+                viewerHeader(
+                    album?.name ?: stringResource(I18nR.string.hc_photos),
+                    stringResource(I18nR.string.au_viewer_items, shown.size),
+                    backFromAlbum,
+                ) {
+                    if (hasPermission && items.isNotEmpty()) {
+                        MediaSearchAction(showSearchInput, query.isNotBlank()) {
+                            showSearchInput = !showSearchInput
+                            if (!showSearchInput) query = ""
+                        }
                     }
                 }
-                if (!embedded || album != null) {
-                    TelosCyberAppBarTitle(
-                        title = album?.name ?: stringResource(I18nR.string.hc_photos),
-                        status = stringResource(I18nR.string.au_viewer_items, shown.size),
-                        statusColor = TelosCyber.NeonCyan,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    Box(Modifier.weight(1f)) {
-                        TelosCyberSectionLabel(
-                            text = stringResource(I18nR.string.au_viewer_items, shown.size),
-                            accent = TelosCyber.NeonCyan,
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.statusBarsPadding()).padding(start = 20.dp, end = 12.dp, top = if (embedded) 0.dp else 12.dp, bottom = if (embedded) 0.dp else 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (album != null) {
+                        IconButton(onClick = { album = null }) {
+                            Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
+                        }
+                    }
+                    if (!embedded || album != null) {
+                        TelosCyberAppBarTitle(
+                            title = album?.name ?: stringResource(I18nR.string.hc_photos),
+                            status = stringResource(I18nR.string.au_viewer_items, shown.size),
+                            statusColor = TelosCyber.NeonCyan,
+                            modifier = Modifier.weight(1f),
                         )
+                    } else {
+                        Box(Modifier.weight(1f)) {
+                            TelosCyberSectionLabel(
+                                text = stringResource(I18nR.string.au_viewer_items, shown.size),
+                                accent = TelosCyber.NeonCyan,
+                            )
+                        }
                     }
-                }
-                IconButton(onClick = { showSearchInput = !showSearchInput }) {
-                    Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.ts_search))
+                    IconButton(onClick = { showSearchInput = !showSearchInput }) {
+                        Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.ts_search))
+                    }
                 }
             }
 
             if (hasPermission && items.isNotEmpty()) {
                 AnimatedVisibility(visible = showSearchInput) {
-                    de.mm20.launcher2.ui.media.MediaSearchBar(query, { query = it }, stringResource(I18nR.string.tsm_search_photos))
+                    MediaSearchBar(
+                        query,
+                        { query = it },
+                        stringResource(I18nR.string.tsm_search_photos),
+                        expanded = showSearchInput,
+                        onClose = { query = ""; showSearchInput = false },
+                    )
                 }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    item {
-                        TelosTechPill(
-                            text = stringResource(I18nR.string.photos_filter_all),
-                            isSelected = kind == MediaKind.All,
-                            onClick = { kind = MediaKind.All },
-                            accentColor = TelosCyber.NeonCyan,
-                        )
+                MediaLibraryFilters(Modifier.padding(horizontal = 8.dp)) {
+                    listOf(
+                        MediaKind.All to I18nR.string.photos_filter_all,
+                        MediaKind.Images to I18nR.string.photos_filter_images,
+                        MediaKind.Video to I18nR.string.photos_filter_video,
+                        MediaKind.Gif to I18nR.string.photos_filter_gif,
+                    ).forEach { (filter, label) ->
+                        MediaFilterButton(selected = kind == filter, onClick = { kind = filter }, label = stringResource(label))
                     }
-                    item {
-                        TelosTechPill(
-                            text = stringResource(I18nR.string.photos_filter_images),
-                            isSelected = kind == MediaKind.Images,
-                            onClick = { kind = MediaKind.Images },
-                            accentColor = TelosCyber.NeonGreen,
-                        )
-                    }
-                    item {
-                        TelosTechPill(
-                            text = stringResource(I18nR.string.photos_filter_video),
-                            isSelected = kind == MediaKind.Video,
-                            onClick = { kind = MediaKind.Video },
-                            accentColor = TelosCyber.NeonMagenta,
-                        )
-                    }
-                    item {
-                        TelosTechPill(
-                            text = stringResource(I18nR.string.photos_filter_gif),
-                            isSelected = kind == MediaKind.Gif,
-                            onClick = { kind = MediaKind.Gif },
-                            accentColor = TelosCyber.NeonOrange,
-                        )
-                    }
-                    item {
-                        TelosTechPill(
-                            text = stringResource(I18nR.string.photos_filter_folders),
-                            isSelected = tab == 1 && album == null,
-                            onClick = { tabHistory.select(1); album = null },
-                            accentColor = TelosCyber.NeonCyan,
-                        )
-                    }
+                    MediaFilterButton(
+                        selected = tab == 1 && album == null,
+                        onClick = { tabHistory.select(1); album = null },
+                        label = stringResource(I18nR.string.photos_filter_folders),
+                    )
                 }
             }
             if (hasPermission && query.isNotBlank() && shown.isEmpty()) {
-                de.mm20.launcher2.ui.component.SearchEmptyState(query)
+                de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             } else if (!hasPermission) {
                 Column(
                     Modifier.fillMaxSize().padding(32.dp),

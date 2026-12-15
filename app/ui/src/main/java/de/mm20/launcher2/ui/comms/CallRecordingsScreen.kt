@@ -70,6 +70,7 @@ fun CallRecordingsScreen() {
 fun CallRecordingsList(
     searchQuery: String? = null,
     embeddedSearch: Boolean = false,
+    onClearSearch: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var files by remember { mutableStateOf(emptyList<CallRecordingFile>()) }
@@ -109,7 +110,7 @@ fun CallRecordingsList(
             TelosSearchBar(recQuery, { recQuery = it }, stringResource(I18nR.string.tsp_search_call_recordings))
         }
         if (shownFiles.isEmpty() && query.isNotBlank()) {
-            SearchEmptyState(query)
+            SearchEmptyState(query, onClear = if (searchQuery == null) ({ recQuery = "" }) else onClearSearch)
         } else if (files.isEmpty()) {
             Text(stringResource(I18nR.string.hc_no_recordings_yet), modifier = Modifier.padding(16.dp))
         } else {

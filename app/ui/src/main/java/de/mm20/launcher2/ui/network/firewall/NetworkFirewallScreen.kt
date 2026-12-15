@@ -307,7 +307,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
         }
         }
         if (shown.isEmpty() && query.isNotBlank()) {
-            item { de.mm20.launcher2.ui.component.SearchEmptyState(query.trim()) }
+            item { de.mm20.launcher2.ui.component.SearchEmptyState(query.trim(), onClear = { query = "" }) }
         } else if (shown.isEmpty() && refreshing) {
             // the app list is read in the background: show progress instead of a false "no apps"
             item {

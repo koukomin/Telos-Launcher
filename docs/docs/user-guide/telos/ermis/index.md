@@ -7,7 +7,19 @@
 
 <!-- coderabbit-ai-generated-section:v1:4ca432ab4396c3809b0631545335180a7b1f2382d931fa12d92644cba178be1b -->
 
-Ermis reads and sends mail natively over IMAP and SMTP. Privacy Mailboxes provide separate shortcuts that open supported webmail in a browser.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0e76efd97049e199c7cb899efa1fb1b8d5aa283e556ce5aa0cf7895239509177 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5f552947ec2f52cbe0e728419b4e8eed58943cd7d4f306dcd301cf562b059421 -->
+
+Ermis reads and sends mail natively over IMAP and SMTP. Privacy Mailboxes provide separate shortcuts that open supported webmail in a browser. After a successful mailbox sync, Ermis shows its time for the selected account and folder. For All accounts, the oldest account time is shown once all accounts have synced. The mailbox list control switches between Compact and Comfort spacing independently of Files.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

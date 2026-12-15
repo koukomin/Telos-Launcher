@@ -8,6 +8,12 @@ files = Path("app/ui/build/outputs/androidTest-results").rglob("TEST-*.xml")
 cases = [case for path in files for case in ET.parse(path).getroot().iter("testcase")]
 expected = {
     "de.mm20.launcher2.ui.component.AdaptiveTelosIconTest": 1,
+    "de.mm20.launcher2.ui.component.SearchEmptyStateTest": 1,
+    "de.mm20.launcher2.ui.component.HudDiscoveryTest": 2,
+    "de.mm20.launcher2.ui.voice.VoicePermissionGuideTest": 1,
+    "de.mm20.launcher2.ui.files.ListDensityTest": 2,
+    "de.mm20.launcher2.ui.files.FileErrorPageTest": 1,
+    "de.mm20.launcher2.ui.component.TelosCommandHudAdaptiveTest": 2,
     "de.mm20.launcher2.ui.freeze.IslandIntentContractTest": 3,
     "de.mm20.launcher2.ui.system.ShizukuAuthorizationButtonTest": 1,
 }

@@ -260,6 +260,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 de.mm20.launcher2.ui.component.TelosCommandHud(
+                    pinnedActionsKey = "downloads",
                     searchQuery = query,
                     onSearchQueryChange = { query = it },
                     searchPlaceholder = stringResource(I18nR.string.dl_search),
@@ -308,7 +309,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                 SpeedHeader(tasks)
                 if (filter == Filter.Torrents) TorrentSpeedHeader(tasks)
                 if (visible.isEmpty() && query.isNotBlank() && tasks.isNotEmpty()) {
-                    SearchEmptyState(query)
+                    SearchEmptyState(query, onClear = { query = "" })
                 } else if (filter == Filter.Torrents && visible.isEmpty()) {
                     EmptyState(I18nR.string.dl_t_empty_title, I18nR.string.dl_t_empty_text)
                 } else if (visible.isEmpty()) {

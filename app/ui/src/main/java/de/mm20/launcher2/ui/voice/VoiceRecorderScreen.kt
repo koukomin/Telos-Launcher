@@ -2,6 +2,8 @@ package de.mm20.launcher2.ui.voice
 
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -53,6 +55,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -182,6 +186,23 @@ internal class VoicePlayer {
     }
 }
 
+@Composable
+internal fun VoiceMicrophonePermissionDialog(onDismiss: () -> Unit, onSettings: () -> Unit, onRequest: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.voice_title)) } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(I18nR.string.voice_permission_needed))
+                AppPermissionSettingsButton(onSettings)
+            }
+        },
+        confirmButton = { TextButton(onClick = onRequest) { Text(stringResource(I18nR.string.hc_allow)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
+}
+
 /**
  * Telos Voice Recorder. The layout follows the Sound Recorder of OxygenOS (big title, search,
  * menu, filter chips, the list, a red record button) and the look follows the Telos theme.
@@ -275,25 +296,40 @@ fun VoiceRecorderScreen() {
         }
     }
 
+    var showMicrophoneGuide by rememberSaveable { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            showMicrophoneGuide = false
+        }
+    }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result[Manifest.permission.RECORD_AUDIO] == true) {
             player.stop()
             VoiceRecorderService.startRecording(context)
         } else {
-            Toast.makeText(context, I18nR.string.voice_permission_needed, Toast.LENGTH_LONG).show()
+            showMicrophoneGuide = true
         }
     }
     fun startRecording() {
-        val needed = buildList {
-            add(Manifest.permission.RECORD_AUDIO)
-            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
-        }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             player.stop()
             VoiceRecorderService.startRecording(context)
         } else {
-            permissions.launch(needed.toTypedArray())
+            showMicrophoneGuide = true
         }
+    }
+    if (showMicrophoneGuide) {
+        VoiceMicrophonePermissionDialog(
+            onDismiss = { showMicrophoneGuide = false },
+            onSettings = { context.openPermissionSettings() },
+            onRequest = {
+                showMicrophoneGuide = false
+                permissions.launch(buildList {
+                    add(Manifest.permission.RECORD_AUDIO)
+                    if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+                }.toTypedArray())
+            },
+        )
     }
     LaunchedEffect(recorder.error) {
         val error = recorder.error ?: return@LaunchedEffect

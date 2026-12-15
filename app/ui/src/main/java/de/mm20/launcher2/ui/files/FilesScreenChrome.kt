@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -274,11 +275,17 @@ internal fun EmptyPage(text: String) {
 }
 
 @Composable
-internal fun ErrorPage(error: String, rootMode: Boolean, onRoot: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+internal fun ErrorPage(error: String, rootMode: Boolean, retrying: Boolean, onRetry: () -> Unit, onRoot: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
         Icon(painterResource(Icons.lock_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(48.dp))
         Text(error, Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!rootMode) TextButton(onClick = onRoot) { Text(stringResource(I18nR.string.hc_open_with_root_explorer)) }
+        TextButton(onClick = onRetry, enabled = !retrying) { Text(stringResource(I18nR.string.hc_retry)) }
+        if (retrying) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (!rootMode) TextButton(onClick = onRoot, enabled = !retrying) { Text(stringResource(I18nR.string.hc_open_with_root_explorer)) }
     }
 }
 
@@ -534,12 +541,12 @@ internal fun TypeTile(kind: FileKind, thumbnail: String?, selected: Boolean, siz
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun FileRow(e: FsEntry, selected: Boolean, rootMode: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FileRow(e: FsEntry, selected: Boolean, rootMode: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     Row(
-        modifier.fillMaxWidth()
+        modifier.fillMaxWidth().heightIn(min = 48.dp)
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else Color.Transparent)
             .clickable(onClick = onClick).semantics { this.onLongClick(action = { onLongClick(); true }) }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = if (compact) 4.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TypeTile(e.kind, if (e.kind == FileKind.Image && e.extension != "svg" && !RemotePath.isRemote(e.path) && !ArchivePath.isArchive(e.path) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(e.path)) e.path else null, selected)

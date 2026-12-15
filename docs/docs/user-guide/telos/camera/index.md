@@ -7,7 +7,13 @@
 
 <!-- coderabbit-ai-generated-section:v1:41e70277267c6414c0c2ae2343915685f88360c8c5841c68714e8edb0e5b4925 -->
 
-Camera opens a native Telos viewfinder. Photos and videos are captured inside Telos using CameraX. Its dark controls include a mode strip, zoom, camera switch, gallery and an orange photo shutter. The controls sit beside the preview in landscape and below it in portrait.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee4310eceb1b48cc44bcb0d8a76835b32f43f23745d7ead00a222cfec0c9070b -->
+
+Camera opens a native Telos viewfinder. Photos and videos are captured inside Telos using CameraX. Its dark controls include a mode strip, zoom, camera switch, gallery and an orange photo shutter. The controls sit beside the preview in landscape and below it in portrait. If camera access is denied, its permission screen offers Android app settings as well as the permission request.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

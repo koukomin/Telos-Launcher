@@ -35,8 +35,14 @@ has not been tried on many devices and carriers. Sending and receiving pictures 
 | Empty state | "No conversations. Your messages appear here." |
 | Back arrow | Returns to Recents |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09fd148977a8ffaed0ac301afcc91074037a834b781339143fd6ad71131aba4e -->
+
 If the SMS permissions are missing, the tab shows "Allow Telos to read and send text messages to see and answer
-them here." with an **Allow** button.
+them here." with an **Allow** button. The same screen can open Android app settings if access was denied.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### A conversation
 

@@ -1,6 +1,8 @@
 package de.mm20.launcher2.ui.comms
 
 import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -12,6 +14,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
@@ -186,6 +190,7 @@ fun MessagesScreen(
     initialNumber: String = "",
     initialBody: String = "",
     initialAttachments: List<String> = emptyList(),
+    onClearSearch: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val settings: CommsSettings = koinInject()
@@ -220,7 +225,7 @@ fun MessagesScreen(
 
     if (!granted) {
         Column(
-            Modifier.fillMaxSize().padding(32.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -232,6 +237,7 @@ fun MessagesScreen(
                 modifier = Modifier.padding(vertical = 12.dp),
             )
             Button(onClick = { if (!isDefault) requestSmsRole() else launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS)) }) { Text(stringResource(I18nR.string.hc_allow)) }
+            AppPermissionSettingsButton { context.openPermissionSettings() }
         }
         return
     }
@@ -365,7 +371,7 @@ fun MessagesScreen(
             }
         when {
             shown == null -> Box(Modifier.fillMaxSize())
-            shown.isEmpty() && listQuery.isNotBlank() -> SearchEmptyState(listQuery)
+            shown.isEmpty() && listQuery.isNotBlank() -> SearchEmptyState(listQuery, onClear = onClearSearch)
             shown.isEmpty() -> EmptyCommsTab(stringResource(I18nR.string.au_messages_no_conversations), stringResource(I18nR.string.au_messages_no_conversations_hint))
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 items(shown, key = { it.threadId.toString() + it.address }) { c ->

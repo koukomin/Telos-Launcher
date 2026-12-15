@@ -32,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -237,7 +238,7 @@ private fun SearchPill(
 
 /** Icon and "No results for “x”" message for an empty search result. */
 @Composable
-fun SearchEmptyState(query: String, modifier: Modifier = Modifier) {
+fun SearchEmptyState(query: String, modifier: Modifier = Modifier, onClear: (() -> Unit)? = null) {
     Column(
         modifier.fillMaxWidth().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -255,5 +256,10 @@ fun SearchEmptyState(query: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        if (query.isNotBlank() && onClear != null) {
+            TextButton(onClick = onClear) {
+                Text(stringResource(I18nR.string.ts_clear))
+            }
+        }
     }
 }

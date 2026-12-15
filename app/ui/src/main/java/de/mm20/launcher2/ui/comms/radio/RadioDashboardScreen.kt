@@ -263,7 +263,7 @@ private fun RadioDashboardContent(
                                 accent = if (isRadioPlaying) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
                             )
                             if (shownFavorites.isEmpty() && favorites.isNotEmpty() && collectionQuery.isNotBlank()) {
-                                de.mm20.launcher2.ui.component.SearchEmptyState(collectionQuery)
+                                de.mm20.launcher2.ui.component.SearchEmptyState(collectionQuery, onClear = { collectionQuery = "" })
                             }
                             if (favorites.isEmpty()) {
                                 RadioEmptyState(stringResource(I18nR.string.hc_no_stations_yet_search_for_a_station_add))

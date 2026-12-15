@@ -175,7 +175,13 @@ Privacy Shield (clients, freeze external Shizuku, banking cloak, clipboard) stay
 
 <!-- coderabbit-ai-generated-section:v1:abf91fcaa9691e9e586f176673bf6e28eb6d88bc3e7947e72ea590837398e7b2 -->
 
-The Watchdog summary and event list scroll together on small windows. The active filter stays selected after rotation.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2f077878137020e0ed0c301770b68d426870e7623d09a7ccccaca276035f771f -->
+
+The Watchdog summary and event list scroll together on small windows. The active filter stays selected after rotation. In the Watchdog, use Help and the stars to pin or unpin filters near the start of the strip. Freeze and ART Optimizer keep their own choices.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Where to change settings
 

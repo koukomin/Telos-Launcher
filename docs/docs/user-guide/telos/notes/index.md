@@ -49,7 +49,15 @@ When enough width and height are available, Notes keeps the list beside the edit
 
 Checklists are plain Markdown lines: `- [ ] item` and `- [x] done`. An empty note is not saved.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7d3db24e3170f5e39ea35798f4910c41e68713baa3c54f9b0b5657304809315f -->
+
 Back saves your edits. If you only read a note, closing it does not change its modification time. Undo after archiving restores the previous archive status and keeps any newer content.
+
+The header shows when sync is running and the time of its last run. A run may have failed or skipped work; check the result message for details.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

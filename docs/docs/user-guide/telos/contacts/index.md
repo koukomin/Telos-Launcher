@@ -16,7 +16,13 @@ Open **Contacts** (**Επαφές** in Greek) from the Telos drawer, launcher se
 
 <!-- coderabbit-ai-generated-section:v1:29d19338d429f0ea5a081cecdfd5f5cd35287f9445f8cd35b75f1198b8cb74cb -->
 
-Use **More → Google / microG sign-in** to open Android’s account setup. Enable Contacts sync for that account if your installed provider offers it. Telos reads the contacts Android has synchronized after you grant Contacts permission; it does not request a separate Google People API token.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:07c206146c8c96c0637e24b6c2a6c3888f27e7fef2d9a53da34b064bed1a12ba -->
+
+Use **More → Google / microG sign-in** to open Android’s account setup. Enable Contacts sync for that account if your installed provider offers it. Telos reads the contacts Android has synchronized after you grant Contacts permission; it does not request a separate Google People API token. If Contacts access is denied, the permission screen can open Android app settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

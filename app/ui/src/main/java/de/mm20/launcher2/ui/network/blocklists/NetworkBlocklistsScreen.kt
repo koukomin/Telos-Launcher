@@ -195,7 +195,7 @@ fun NetworkBlocklistsScreen() {
                 }
             }
             if (bq.isNotBlank() && groups.none { g -> groupHit(g) || g.lists.any { l -> listHit(g, l) } } && shownBypass.isEmpty()) {
-                item { de.mm20.launcher2.ui.component.SearchEmptyState(bq.trim()) }
+                item { de.mm20.launcher2.ui.component.SearchEmptyState(bq.trim(), onClear = { bq = "" }) }
             }
             item {
                 var confirmResetCounts by remember { mutableStateOf(false) }

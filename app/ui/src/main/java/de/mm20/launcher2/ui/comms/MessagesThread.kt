@@ -174,7 +174,7 @@ fun ThreadView(
             placeholder = stringResource(I18nR.string.tsp_search_in_conversation),
             autoFocus = true,
         )
-        if (searching && threadQuery.isNotBlank() && shownMessages.isEmpty()) SearchEmptyState(threadQuery, Modifier.weight(1f))
+        if (searching && threadQuery.isNotBlank() && shownMessages.isEmpty()) SearchEmptyState(threadQuery, Modifier.weight(1f), onClear = { threadQuery = "" })
         else LazyColumn(
             Modifier.weight(1f).fillMaxWidth(), state = listState,
             verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(12.dp),

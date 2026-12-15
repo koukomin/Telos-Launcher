@@ -44,7 +44,15 @@ Presets are bundles shipped with the app. A bundle can set colors, a layout, or 
 | Preset | What it changes |
 | --- | --- |
 | Telos | Glass transparencies, transparent search bar, drawer blur, glass widgets (listed first) |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db5fe5dbe6033279a319997210fc54476ec1cae37f845b704352d10da15df254 -->
+
+| Telos Mint | Colors: deep teal and mint in dark mode, with a matching light palette |
+| Telos Mint AMOLED | Colors: mint with pure black surfaces in dark mode |
 | AMOLED Black | Colors |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | AMOLED Red, Green, Yellow, Light Blue, Magenta, Orange | Colors: pure black, that accent, white type |
 | Cyberpunk | Colors |
 | Colorful Grid | Colors and layout |
@@ -52,7 +60,15 @@ Presets are bundles shipped with the app. A bundle can set colors, a layout, or 
 | Clean Grid | Layout |
 | Pixel-style | Layout |
 
-Open Settings > Appearance > **Presets** and tap one. It is applied **immediately**, without a
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9aaa392ffa0e425e50543772aa8c5f290219daf702fe3821f36a44b40a4da4d2 -->
+
+Select **Telos Mint** or **Telos Mint AMOLED** under Settings > Appearance > **Presets** or the color scheme picker. For the preview’s dark appearance, choose Dark mode; the AMOLED variant uses pure black surfaces in Dark mode. Existing transparency and wallpaper settings still apply.
+
+Open Settings > Appearance > **Presets** and tap one.
+
+<!-- /coderabbit-ai-generated:v1 --> It is applied **immediately**, without a
 confirmation step, and creates or updates the matching color, shape, typography, transparency or layout
 settings. A layout preset overwrites grid and home screen settings, so note your current values first if
 you want to return to them.

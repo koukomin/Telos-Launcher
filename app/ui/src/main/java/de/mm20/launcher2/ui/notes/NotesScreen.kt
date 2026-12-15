@@ -79,6 +79,7 @@ fun NotesScreen() {
     val filter by vm.filter.collectAsState()
     val label by vm.label.collectAsState()
     val syncing by vm.syncing.collectAsState()
+    val lastSyncRun by vm.lastSyncRun.collectAsState()
     val message by vm.message.collectAsState()
     // saved with the instance state, so that a rotation does not throw away the note that is being written
     var editing by rememberSaveable(stateSaver = noteSaver) { mutableStateOf<Note?>(null) }
@@ -160,7 +161,15 @@ fun NotesScreen() {
                             title = stringResource(when (filter) {
                                 NotesFilter.Notes -> I18nR.string.notes_title; NotesFilter.Archive -> I18nR.string.notes_archive; NotesFilter.Trash -> I18nR.string.notes_trash
                             }),
-                            status = stringResource(I18nR.string.notes_title),
+                            status = when {
+                                syncing -> stringResource(I18nR.string.au3_commsfreeze_syncing)
+                                lastSyncRun > 0 -> listOf(
+                                    stringResource(I18nR.string.notes_sync_settings),
+                                    stringResource(I18nR.string.hf_freeze_last_execution),
+                                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(lastSyncRun)),
+                                ).joinToString(" · ")
+                                else -> stringResource(I18nR.string.notes_title)
+                            },
                             statusColor = when (filter) {
                                 NotesFilter.Notes -> TelosCyber.NeonCyan
                                 NotesFilter.Archive -> TelosCyber.NeonOrange
@@ -225,7 +234,7 @@ fun NotesScreen() {
                     }
                 }
                 if (notes.isEmpty() && query.isNotBlank()) {
-                    SearchEmptyState(query)
+                    SearchEmptyState(query, onClear = { vm.query.value = "" })
                 } else if (notes.isEmpty()) {
                     de.mm20.launcher2.ui.kmp.SharedNotesHost(
                         text = "",

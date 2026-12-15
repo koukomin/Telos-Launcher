@@ -5,6 +5,44 @@ It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff2
 
 ## Implemented patterns
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:065cf923b0055bf5998c4082b3cb7288120bfdb55d6245547adb8a1d9ef0b8b4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c86115ac2427194d154e09db49a4e302a6012234aafef378edead58f25bb331 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4186505e5c6e215f7cc76cafe7b1c0422a53a344e42d1a7f3f959f08ca6d9aa6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c854ffb19e77dad01c9c8736f49fe8a86c030b52a1dfb7733b643e1ebc4f2cba -->
+
+The shared empty search state offers a clear action when its caller can reset the query, including Phone tabs and standalone Contacts. The command HUD offers a Help dialog with the current actions, while preserving the icon controls and their accessible labels. The Files error page offers retry and keeps the root option. The emulator suite selects these recovery and command tests and requires their results; actual execution must be reported separately. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:38486409d0ca947b704a2134a86d1589831b76890419ef69498519134b0fc6b4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a443c70bfe6df7b636f98dc0d9c47e14ce0d51e79684ddfeb2f85b85ff938fea -->
+
+Enabled command strips persist pinned action IDs per screen; the Help dialog can pin and unpin them without changing their callbacks. The pin-order instrumentation test is selected by the emulator suite; compilation is not device execution. Camera, Contacts and Messages offer app settings from their permission gates; Voice Recorder explains microphone access before requesting it. The permission-guide instrumentation test is selected for device execution. Files and Ermis persist list spacing separately; the selected density regression covers preference isolation and a compact Files row at enlarged text size. Actual Android execution is still required.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 See [Adaptive UI contract](./adaptive-ui) for the in-repo scope, component contracts, completion
 criteria and test matrix. Shared Material theme tokens remain the palette/type/shape source;
 no new production library or replacement design framework is introduced.
@@ -238,9 +276,35 @@ The embedded host also registers the freeze hub, statistics and Device Owner set
 
 Audio policy follow-up: System details now include translated focus/playback AppOps lists, with readback before displaying success. Parser tests cover Android shell defaults/history, wrong operation output, UID overrides and command injection. Physical root/Shizuku audio, OEM enforcement and changes to active playback remain unverified.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:03e36d5d6729e834347df1942edaf3082ebc924c61559e4ae7584aca9b4458ce -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a99499b957e0b5ef5f537966b2262f9a0148d17ec4ae29e76139d68545fe1e20 -->
+
 ## Media redesign follow-up
 
+The Telos Mint and Telos Mint AMOLED presets use the same mint accent with teal or black dark surfaces and matching light palettes. Preset parsing, palette contrast, selection and actual appearance across wallpaper, transparency and dark/light mode still require device validation.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Media and Viewer use `MediaLibraryHeader` for a tonal panel, source or tab navigation, and a scrollable action strip. In narrow windows with enough height, the actions move below the title. `MediaChromeTest` covers the Media source picker, search and overflow, plus Viewer tab selection and action reachability after a width and font-size change. The browser comparison is a mockup; device execution remains a separate check.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e8397e03fe14815bbe9338f7c19fd7830cd4c6e0c1f031e75ad1ffce0089cb0 -->
+
 New instrumentation covers the actual call termination target at font scale 2 in a short window, media card play/radio actions and Listen/Watch card screenshots in light/dark at font scales 1/2. Evidence is collected through MediaStore in Pictures/TelosUiValidation and survives test-APK uninstall. Full seven-source account/library/device screenshots remain unverified until reviewed. See media-redesign.md for feature inventory and non-visual limitations.
+
+`VideoTransportControlsTest` checks that playback stays centered for a single video and all
+queue positions at 220, 320 and 600 dp, with unavailable actions absent from the semantics tree.
+The test needs an Android device or emulator; the web design prototype is separate evidence.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The expanded YouTube Music player has portrait/landscape, font 1/2 screenshot fixtures and callback tests for previous/next, pause, stop and queue selection. These are UI/controller-wiring checks; they do not establish live YouTube playback or OEM call/Recents behavior. The first media-card test passed; the initial call-touch test failed because its preferences DI fixture was missing, and that setup was corrected before rerunning.
 

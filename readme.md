@@ -103,7 +103,14 @@ Telos is still a personal fork and a work in progress, shaped by what one person
 Telos combines a launcher and a set of built-in apps. The launcher inherits search, the home screen,
 widgets, icons and themes from Kvaesitso and extends them. The built-in apps run in the launcher
 process and can open from search or the app grid. You can switch them on and off in Telos Store.
-The video player can also run in its own process.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73b7797fc1128a543e0be06f0d5d0eab1134d5a7390d24ac629f9f96aaff59bb -->
+
+The video player can also run in its own process. Play/Pause stays centered at the beginning
+and end of the video queue.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The built-in apps share the Cyber-Tech visual style over a single frosted wallpaper surface.
 App headers show status on a solid Material panel. Hub tiles use your theme's shapes and colors,
@@ -343,7 +350,23 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:8357514898dae560faf710840340c66fd2f95649620189a2c31cc1faafb3abba -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b66a849d908bf81b14ca9401b89651c94a3667622b02951745be0a55f8db28cd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4bf5374b60c27b386fb436d57ad206f66eb64e485d801ebe62f09b3575ba0104 -->
+
 ### Recent Media and Store improvements
+
+- **Telos Mint** and **Telos Mint AMOLED** are built-in color themes inspired by the Media and Viewer preview. The AMOLED theme uses black surfaces in dark mode.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On wide windows, Notes can show the list beside the editor and Ermis can show the inbox beside an open message. Store and Downloads share a command strip that scrolls when its actions do not fit at full touch size.
 
@@ -983,6 +1006,38 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 [documentation](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/).
 
 ### Search inside the Telos apps
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:179b9e8ecfcbfba115915bd4efe67764192fd0c9b46d4e8f5513c6fa89966d6f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f8260bcc454dd34148f117a3b68c9417e0696bcf77e25785b6bd567c8c7c1213 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c2ad3ac5a74f9493320492d2b2dd8c641832e3604ba83dad4de8eb09c4af1a7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3388d9e67d339454d1f3e2ead9ee4ddadde9711dd5a924961bdd3be80321b3d1 -->
+
+When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one. When Files cannot open a folder, **Retry** tries it again while keeping the existing root access option. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9dc25c676d555afcb7f58923efa1c0766c3eda6e0ee8cd0f52afd2c9ae182663 -->
+
+In Store, Downloads, Watchdog, Freeze and ART Optimizer, the Help list can pin actions near the start of that screen’s strip. Camera, Contacts, Messages and Voice Recorder offer a route to Android app settings when access is needed.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Every Telos app has the same modern search bar (a rounded field with a clear button and room for filters), and each search is limited to what the app is about: Phone searches contacts, call history or messages, Video only videos, Music songs, albums and artists, Radio stations, Viewer pictures and documents, Files the files of the folder you are in, Store apps, Network its apps, DNS providers, rules and logs, and so on. Matching understands Greek with and without accents and the final sigma, and Greeklish in both directions (`giorgos`, `yiorgos` and `Γιώργος` find each other). Phone numbers match without spaces or dashes. The matching is deliberately loose, so occasional extra results are possible.
 
@@ -1815,6 +1870,35 @@ Some features are new and not tested on every device. This is what the project's
 
 - SIP: text messages, video and Bluetooth routing, and Android Telecom integration (SIP calls are
   handled by their own call screen for now)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:24b77957bf20da00a1109391c20d31994a90358d8a29675fa4456ab2349707d4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aebe803dd32799f53516fbc6f6186bab9aec80813b9e2ecc2521bbdaa199a7d6 -->
+
+To compare virtual-app frame timing on an Android device, see the
+[measurement protocol](docs/dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a485aa51072349e12a657e7039f801b77873604679edf2734705c9dd35f1ff8f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b6b21043bcc993a4aaaf35643735562dd0ccdee3fcb8e072272d0212a3a9bbbe -->
+
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. Files and Ermis offer separate Compact and Comfort list spacing choices.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Build
 

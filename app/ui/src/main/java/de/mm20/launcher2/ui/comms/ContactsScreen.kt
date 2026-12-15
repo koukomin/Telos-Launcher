@@ -1,6 +1,8 @@
 package de.mm20.launcher2.ui.comms
 
 import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -11,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -91,6 +95,7 @@ fun ContactsScreen(
     showLocalSearch: Boolean = true,
     showAddFab: Boolean = true,
     standalone: Boolean = false,
+    onClearSearch: (() -> Unit)? = null,
 ) {
     val viewModel: ContactsViewModel = viewModel()
     val permissionsManager: PermissionsManager = koinInject()
@@ -131,7 +136,7 @@ fun ContactsScreen(
     ) {
         if (!hasPermission) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(32.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -148,6 +153,7 @@ fun ContactsScreen(
                 }) {
                     Text(stringResource(I18nR.string.permission_grant))
                 }
+                AppPermissionSettingsButton { context.openPermissionSettings() }
             }
         } else {
 
@@ -239,7 +245,7 @@ fun ContactsScreen(
                 }
             }
             if (filtered.isEmpty() && query.isNotBlank()) {
-                SearchEmptyState(query)
+                SearchEmptyState(query, onClear = if (showLocalSearch) ({ localQuery = "" }) else onClearSearch)
             } else if (filtered.isEmpty()) {
                 EmptyCommsTab(
                     title = stringResource(I18nR.string.contacts_empty_title),
