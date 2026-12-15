@@ -19,6 +19,38 @@ Search compiles each query once and reuses its immutable matcher across items, w
 
 For search, compile `SearchBenchmark.kt` with `GreekText.kt` and `TelosSearch.kt`. The fixture compiles the query once per batch (the current matcher API) and asserts a stable score checksum.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6f2fec3f77f6ff7a3d6e3f6665f25701c4a9a7abc1058f47bab9d7d1fd1ee7d9 -->
+
+## Virtual-app frame measurements
+
+`tools/performance/virtual_app_frames.py` summarizes Android `gfxinfo framestats`
+for the app process. On a connected Android device, open the app and run:
+
+```sh
+python3 tools/performance/virtual_app_frames.py --package com.dimitris.telos.debug --refresh-rate 60 --seconds 20
+```
+
+Use the installed package name and the refresh rate actually used by the device.
+Add `--serial SERIAL` when more than one device is connected. The capture resets
+that package's gfxinfo counters, then asks you to interact with the screen during
+the measurement. For example, scroll the same virtual-app list before and after
+switching static/live wallpaper and border animation settings. Keep device, build,
+display settings, workload, thermal state and duration comparable; warm up first
+and repeat each scenario. To analyze a saved dump, use `--input PATH` instead of
+`--package`.
+
+The report contains the number of unflagged frames, the frame budget, p50/p95/p99
+frame durations and the number above that budget. It excludes flagged frames and
+unavailable timestamps. A duration above the selected budget is a comparison
+indicator, not proof of a dropped displayed frame. Results from an emulator are
+not a substitute for a physical device or a battery measurement. Use Android
+energy profiling on physical hardware for battery and thermal comparisons.
+Do not commit raw dumps containing device or app data.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Network and playback recovery
 
 TelosVpnService promotes itself immediately in onCreate before resolving controller state. START_STICKY, system VPN intents, package replacement and foreground entry restore persisted active intent; explicit Stop/revoke cancels it. Engine component teardown/startup is serialized; failures get three delayed retries, reset after a stable connection. Tor bootstrap is polled off the main thread and native startup errors are surfaced. Music/video services use network wake mode and WAKE_LOCK. Native torrent download flags must never be null: libtorrent4j ORs them into add_torrent_params unconditionally.

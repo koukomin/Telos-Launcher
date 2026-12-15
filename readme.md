@@ -1836,6 +1836,15 @@ Some features are new and not tested on every device. This is what the project's
 - SIP: text messages, video and Bluetooth routing, and Android Telecom integration (SIP calls are
   handled by their own call screen for now)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:24b77957bf20da00a1109391c20d31994a90358d8a29675fa4456ab2349707d4 -->
+
+To compare virtual-app frame timing on an Android device, see the
+[measurement protocol](docs/dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Build
 
 Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). It needs a JDK 21
