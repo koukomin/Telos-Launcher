@@ -47,7 +47,7 @@ fun RemotePhonebookSettings() {
     val syncedText: (Int) -> String = { resources.getString(I18nR.string.au3_commsfreeze_synced_count, it) }
     val failedText: (String) -> String = { resources.getString(I18nR.string.au3_commsfreeze_sync_failed, it) }
 
-    PreferenceCategory(title = stringResource(I18nR.string.hc_remote_phonebook_fritz_box)) {
+    RdPreferenceCategory(title = stringResource(I18nR.string.hc_remote_phonebook_fritz_box)) {
         SwitchPreference(
             title = stringResource(I18nR.string.hc_identify_callers_from_fritz_box),
             summary = stringResource(I18nR.string.hc_show_names_from_the_fritz_box_telephone),

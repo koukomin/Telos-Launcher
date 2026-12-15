@@ -74,7 +74,7 @@ fun SipSettings() {
         else -> stringResource(I18nR.string.au3_commsfreeze_sip_starting)
     }
 
-    PreferenceCategory(title = stringResource(I18nR.string.hc_sip_voip_account)) {
+    RdPreferenceCategory(title = stringResource(I18nR.string.hc_sip_voip_account)) {
         SwitchPreference(
             title = stringResource(I18nR.string.hc_use_sip_account),
             summary = stringResource(I18nR.string.hc_sip_keep_registered_summary, status),

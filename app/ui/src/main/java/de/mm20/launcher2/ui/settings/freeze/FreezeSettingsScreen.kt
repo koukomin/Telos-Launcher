@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.freeze
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -60,7 +61,7 @@ fun FreezeSettingsScreen() {
     val rootVm: FreezeSettingsScreenVM = viewModel()
     LaunchedEffect(Unit) { rootVm.enterFreezeManagement() }
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     val tabs: @Composable () -> Unit = { FreezeManagementTabs(tab) { tabHistory.select(it) } }
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     holder.SaveableStateProvider(tab) {

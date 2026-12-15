@@ -246,7 +246,9 @@ class WeatherUpdateWorker(
     override suspend fun doWork(): Result = updates.withLock { updateForecast() }
 
     private suspend fun updateForecast(): Result {
-        Log.d("WeatherUpdateWorker", "Requesting weather data")
+        if (android.util.Log.isLoggable("WeatherUpdateWorker", android.util.Log.DEBUG)) {
+            Log.d("WeatherUpdateWorker", "Requesting weather data")
+        }
         val settingsData = settings.first()
         val target = settingsData.forecastTarget
         if (target.provider == BreezyWeatherProvider.Id) return Result.success()

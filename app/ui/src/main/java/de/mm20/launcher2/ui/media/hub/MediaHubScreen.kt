@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.hub
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
@@ -226,7 +227,7 @@ fun MediaHubScreen(
 
     val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     var space by rememberSaveable { mutableStateOf(initialSpace) }
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(space) { space = it }
+    val tabHistory = rememberVirtualTabHistory(space) { space = it }
     // Deep links / search must apply a new space even when rememberSaveable already has a prior value.
     LaunchedEffect(initialSpace) {
         if (initialSpace.isNotBlank() && MediaSpace.entries.any { it.id == initialSpace }) {

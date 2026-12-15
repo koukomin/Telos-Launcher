@@ -419,7 +419,7 @@ private fun islandIcon(content: IslandContent): Int = when (content) {
 @Composable
 private fun islandSummary(content: IslandContent): String = when (content) {
     is IslandContent.Call -> stringResource(I18nR.string.dynamic_island_call)
-    is IslandContent.Timer -> formatRemaining(content.remainingMs)
+    is IslandContent.Timer -> de.mm20.launcher2.i18n.TelosFormatter.formatRemainingMmSs(content.remainingMs)
     is IslandContent.Media -> content.title ?: stringResource(I18nR.string.dynamic_island_media_playing)
     is IslandContent.Charging -> stringResource(I18nR.string.dynamic_island_charging_percent, content.level)
     is IslandContent.Flashlight -> stringResource(I18nR.string.telos_flashlight_app_label)
@@ -437,9 +437,4 @@ private fun islandDetail(content: IslandContent): String? = when (content) {
     else -> null
 }
 
-private fun formatRemaining(remainingMs: Long): String {
-    val totalSeconds = (remainingMs / 1000).coerceAtLeast(0)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return "%d:%02d".format(minutes, seconds)
-}
+

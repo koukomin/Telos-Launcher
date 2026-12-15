@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.apps
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -64,7 +65,7 @@ fun AppsScreen() {
     val context = LocalContext.current
     var currentTab by rememberPersistentUiState("apps.tab", 0)
     val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(currentTab) { currentTab = it }
+    val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
     var menu by remember { mutableStateOf(false) }
     var hudQuery by rememberSaveable { mutableStateOf("") }
     var profileFilter by rememberSaveable { mutableIntStateOf(-1) }

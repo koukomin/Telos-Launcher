@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.downloads
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -117,7 +118,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
     val blocked by manager.blockReason.collectAsState()
 
     var filter by rememberSaveable { mutableStateOf(Filter.All) }
-    val filterHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(filter) { filter = it }
+    val filterHistory = rememberVirtualTabHistory(filter) { filter = it }
     var query by rememberSaveable { mutableStateOf("") }
 
     val initialIsTorrent = initialUrls.isNotEmpty() && initialUrls.any { TorrentSources.containsTorrent(it) || it.startsWith("file:") }

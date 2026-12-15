@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network.nextdns
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -47,7 +48,7 @@ fun NextDnsScreen() {
     var key by remember { mutableStateOf("") }
     var settings by rememberSaveable { mutableStateOf(false) }
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("nextdns.tab", 0)
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(tab) { tab = it }
+    val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
     var query by rememberSaveable { mutableStateOf("") }
     var blockedOnly by rememberSaveable { mutableStateOf(false) }
     var editDomain by remember { mutableStateOf<String?>(null) }

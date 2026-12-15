@@ -32,4 +32,20 @@ object TelosFormatter {
         percentFormat.maximumFractionDigits = 1
         return percentFormat.format(ratio.coerceIn(0f, 1f))
     }
+
+    /** Elapsed uptime as `Xh Ym`. */
+    fun formatUptimeHoursMinutes(elapsedMs: Long): String {
+        val s = elapsedMs / 1000
+        val h = s / 3600
+        val m = (s % 3600) / 60
+        return "%dh %dm".format(h, m)
+    }
+
+    /** Remaining time as `M:SS`. */
+    fun formatRemainingMmSs(remainingMs: Long): String {
+        val totalSeconds = (remainingMs / 1000).coerceAtLeast(0)
+        val minutes = totalSeconds / 60
+        val seconds = totalSeconds % 60
+        return "%d:%02d".format(minutes, seconds)
+    }
 }

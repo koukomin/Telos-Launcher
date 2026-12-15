@@ -179,27 +179,16 @@ private fun de.mm20.launcher2.notifications.Notification.countdownRemainingMs():
     return remaining.takeIf { it > 0L }
 }
 
-private fun batteryCharging(context: Context): Flow<IslandContent.Charging?> = callbackFlow {
+private fun batteryCharging(context: Context): Flow<IslandContent.Charging?> {
     val batteryManager = context.getSystemService(BatteryManager::class.java)
-    if (batteryManager == null) {
-        trySendBlocking(null)
-        awaitClose {}
-        return@callbackFlow
-    }
+        ?: return flowOf(null)
     fun currentInfo(intent: Intent?): IslandContent.Charging? {
         val charging = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
             ?.let { it == BatteryManager.BATTERY_STATUS_CHARGING } ?: batteryManager.isCharging
         if (!charging) return null
         return IslandContent.Charging(batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))
     }
-    trySendBlocking(currentInfo(null))
-    val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            trySendBlocking(currentInfo(intent))
-        }
-    }
-    ContextCompat.registerReceiver(context, receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
-    awaitClose { context.unregisterReceiver(receiver) }
+    return islandBroadcastFlow(context, IntentFilter(Intent.ACTION_BATTERY_CHANGED), currentInfo(null), ::currentInfo)
 }
 
 private fun torchOn(context: Context): Flow<Boolean> = callbackFlow {
@@ -228,24 +217,15 @@ private fun nextAlarm(context: Context): Flow<IslandContent.Alarm?> = flow {
     }
 }
 
-private fun ringer(context: Context): Flow<IslandContent.Sound?> = callbackFlow {
+private fun ringer(context: Context): Flow<IslandContent.Sound?> {
     val audio = context.getSystemService(AudioManager::class.java)
-    fun current(): IslandContent.Sound? {
-        if (audio == null) return null
-        return when (audio.ringerMode) {
-            AudioManager.RINGER_MODE_SILENT -> IslandContent.Sound(silent = true)
-            AudioManager.RINGER_MODE_VIBRATE -> IslandContent.Sound(silent = false)
-            else -> null
-        }
+        ?: return flowOf(null)
+    fun current(): IslandContent.Sound? = when (audio.ringerMode) {
+        AudioManager.RINGER_MODE_SILENT -> IslandContent.Sound(silent = true)
+        AudioManager.RINGER_MODE_VIBRATE -> IslandContent.Sound(silent = false)
+        else -> null
     }
-    trySendBlocking(current())
-    val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            trySendBlocking(current())
-        }
-    }
-    ContextCompat.registerReceiver(context, receiver, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
-    awaitClose { context.unregisterReceiver(receiver) }
+    return islandBroadcastFlow(context, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION), current()) { current() }
 }
 
 private fun vpnActive(context: Context): Flow<Boolean> = callbackFlow {

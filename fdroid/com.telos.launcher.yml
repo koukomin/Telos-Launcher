@@ -18,5 +18,3 @@ Builds:
       - yes
     gradleProps:
       - fdroidBuild=true
-    rm:
-      - desktop-linux

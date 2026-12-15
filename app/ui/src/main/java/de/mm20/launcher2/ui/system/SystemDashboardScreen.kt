@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -128,7 +129,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
         )
     }
     var hubQuery by rememberSaveable { mutableStateOf("") }
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(currentTab) { currentTab = it }
+    val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
     val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
     androidx.compose.runtime.LaunchedEffect(initialTab) {
         if (initialTab.equals("apps", ignoreCase = true)) {
@@ -267,7 +268,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                     TelosDeviceHero(
                         modelLine = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
                         androidLine = "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT} · ${Build.HARDWARE}",
-                        uptime = stringResource(I18nR.string.telos_system_uptime, formatUptime(SystemClock.elapsedRealtime())),
+                        uptime = stringResource(I18nR.string.telos_system_uptime, de.mm20.launcher2.i18n.TelosFormatter.formatUptimeHoursMinutes(SystemClock.elapsedRealtime())),
                         ramLine = ramLine,
                         storageLine = storageLine,
                         batteryLine = null,
@@ -391,13 +392,6 @@ private fun GlassCard(content: @Composable () -> Unit) {
             .padding(de.mm20.launcher2.ui.layout.UiSpacing.Content),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) { content() }
-}
-
-private fun formatUptime(ms: Long): String {
-    val s = ms / 1000
-    val h = s / 3600
-    val m = (s % 3600) / 60
-    return "%dh %dm".format(h, m)
 }
 
 private fun readCpu(): Pair<Long, Long>? = runCatching {

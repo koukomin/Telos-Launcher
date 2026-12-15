@@ -61,7 +61,7 @@ freemarker = "2.3.35"
 httpclient = "4.5.14"
 commonsLang3 = "3.22.0"
 guava = "33.8.0"
-opentelemetry = "1.68.0"
+opentelemetry = "1.69.0"
 jsoup = "1.24.1"
 pdfbox-android = "2.0.27.0"
 zxing = "3.5.4"
@@ -202,7 +202,6 @@ coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
-leakcanary = { group = "com.squareup.leakcanary", name = "leakcanary", version = "2.10" }
 suncalc = { group = "org.shredzone.commons", name = "commons-suncalc", version = "3.11" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "jose4j" }

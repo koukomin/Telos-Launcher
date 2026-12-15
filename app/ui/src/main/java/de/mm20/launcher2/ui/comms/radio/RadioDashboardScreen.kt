@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms.radio
 
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -81,7 +82,7 @@ private fun RadioDashboardContent(
     val isRadioPlaying by playerViewModel.isPlaying.collectAsStateWithLifecycle()
 
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(selectedTabIndex) { selectedTabIndex = it }
+    val tabHistory = rememberVirtualTabHistory(selectedTabIndex) { selectedTabIndex = it }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var collectionQuery by rememberSaveable { mutableStateOf("") }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
