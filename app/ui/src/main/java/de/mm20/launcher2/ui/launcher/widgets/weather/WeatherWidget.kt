@@ -430,6 +430,9 @@ private fun CurrentWeatherDetails(
         val precipitation = forecast.precipitation
         val humidity = forecast.humidity
         val clouds = forecast.clouds
+        val uvIndex = forecast.uvIndex
+        val windSpeed = forecast.windSpeed
+        val windDirection = forecast.windDirection
         buildList<Triple<String, @Composable () -> Unit, String>> {
             if (
                 precipProbability != null && precipProbability >= 20 ||
@@ -480,7 +483,7 @@ private fun CurrentWeatherDetails(
                     )
                 )
             }
-            if (forecast.uvIndex != null && forecast.uvIndex!! >= 3) {
+            if (uvIndex != null && uvIndex >= 3) {
                 add(
                     Triple(
                         "uv",
@@ -493,19 +496,19 @@ private fun CurrentWeatherDetails(
                                 tint = MaterialTheme.colorScheme.secondary,
                             )
                         },
-                        resources.getString(I18nR.string.uv_index, forecast.uvIndex?.roundToInt())
+                        resources.getString(I18nR.string.uv_index, uvIndex.roundToInt())
                     )
 
                 )
             }
-            if (forecast.windSpeed != null && forecast.windSpeed!! >= 3) {
+            if (windSpeed != null && windSpeed >= 3) {
                 add(
                     Triple(
                         "wind",
                         @Composable {
-                            if (forecast.windDirection != null) {
+                            if (windDirection != null) {
                                 // windDirection is "fromDirection"; Wind (arrow) blows into opposite direction
-                                val angle by animateFloatAsState(forecast.windDirection!!.toFloat() + 180f)
+                                val angle by animateFloatAsState(windDirection.toFloat() + 180f)
                                 Icon(
                                     painter = painterResource(BaseR.drawable.navigation_20px),
                                     modifier = Modifier
@@ -525,7 +528,7 @@ private fun CurrentWeatherDetails(
                         },
                         formatSpeed(
                             context,
-                            forecast.windSpeed!!.toFloat(),
+                            windSpeed.toFloat(),
                             measurementSystem
                         )
                     )
