@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -130,7 +131,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
     }
     var hubQuery by rememberSaveable { mutableStateOf("") }
     val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
-    val tabDispatcher = de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher.current
+    val tabDispatcher = LocalVirtualTabBackDispatcher.current
     androidx.compose.runtime.LaunchedEffect(initialTab) {
         if (initialTab.equals("apps", ignoreCase = true)) {
             backStack.add(de.mm20.launcher2.ui.apps.AppsRoute)

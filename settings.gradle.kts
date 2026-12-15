@@ -47,41 +47,21 @@ val telosPluginCvePins = listOf(
     "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0",
 )
 
+val telosPluginCvePinByModule = telosPluginCvePins.associate { coord ->
+    val parts = coord.split(":")
+    (parts[0] to parts[1]) to parts[2]
+}
+
 gradle.beforeProject {
     buildscript.configurations.configureEach {
         resolutionStrategy {
             force(*telosPluginCvePins.toTypedArray())
             eachDependency {
-                when {
-                    requested.group == "com.google.guava" && requested.name == "guava" ->
-                        useVersion("33.8.0-jre")
-                    requested.group == "org.jsoup" && requested.name == "jsoup" ->
-                        useVersion("1.24.1")
-                    requested.group == "org.freemarker" && requested.name == "freemarker" ->
-                        useVersion("2.3.35")
-                    requested.group == "org.bouncycastle" ->
-                        useVersion("1.87")
-                    requested.group == "org.jdom" && requested.name == "jdom2" ->
-                        useVersion("2.0.6.1")
-                    requested.group == "org.apache.httpcomponents" && requested.name == "httpclient" ->
-                        useVersion("4.5.14")
-                    requested.group == "org.bitbucket.b_c" && requested.name == "jose4j" ->
-                        useVersion("0.9.7")
-                    requested.group == "org.apache.commons" && requested.name == "commons-lang3" ->
-                        useVersion("3.22.0")
-                    requested.group == "io.opentelemetry" &&
-                        requested.name in setOf("opentelemetry-api", "opentelemetry-context") ->
-                        useVersion("1.69.0")
-                    requested.group == "com.fasterxml.jackson.core" &&
-                        requested.name in setOf("jackson-core", "jackson-databind") ->
-                        useVersion("2.23.0")
-                    requested.group == "com.fasterxml.jackson.core" &&
-                        requested.name == "jackson-annotations" ->
-                        useVersion("2.23")
-                    requested.group == "com.fasterxml.jackson.dataformat" &&
-                        requested.name == "jackson-dataformat-yaml" ->
-                        useVersion("2.23.0")
+                if (requested.group == "org.bouncycastle") {
+                    useVersion("1.87")
+                    return@eachDependency
                 }
+                telosPluginCvePinByModule[requested.group to requested.name]?.let { useVersion(it) }
             }
         }
     }

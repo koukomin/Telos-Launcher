@@ -1,5 +1,5 @@
-# Telos Desktop JVM binaries are retired. Telos ships as an Android launcher only.
-# Jobs stay `if: false`. Manual dispatch is kept so the file history remains.
+# Telos Desktop JVM binaries are retired. The desktop-linux sources were removed.
+# Jobs stay `if: false`. Do not re-enable: paths below no longer exist.
 
 name: Desktop checks (retired)
 

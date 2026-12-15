@@ -243,7 +243,7 @@ object TelosArtOptimizer {
         val timeout = if (isCoreSystem) 15_000L else 60_000L
 
         val result = TelosShellEngine.execResult(cmd, timeoutMs = timeout)
-        Log.d(TAG, "Package $packageName compiled with profile $effectiveProfile, success=${result.isSuccess}")
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Package $packageName compiled with profile $effectiveProfile, success=${result.isSuccess}")
         CompilePackageOutcome(
             success = result.isSuccess,
             effectiveProfile = effectiveProfile,
