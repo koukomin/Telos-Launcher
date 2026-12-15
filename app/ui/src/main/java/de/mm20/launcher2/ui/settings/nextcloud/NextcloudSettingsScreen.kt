@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.nextcloud
 
+import de.mm20.launcher2.ui.settings.cloud.CloudFileSearchPreference
 import de.mm20.launcher2.ui.settings.cloud.CloudSignOutButton
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -33,7 +34,6 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
@@ -113,17 +113,10 @@ fun NextcloudSettingsScreen() {
 
             item {
                 PreferenceCategory {
-                    SwitchPreference(
-                        title = stringResource(I18nR.string.plugin_type_filesearch),
-                        summary = stringResource(
-                            I18nR.string.preference_search_cloud_summary,
-                            nextcloudUser!!.userName
-                        ),
-                        value = searchFiles == true,
-                        onValueChanged = {
-                            viewModel.setSearchFiles(it)
-                        },
-                        iconPadding = false,
+                    CloudFileSearchPreference(
+                        userName = nextcloudUser!!.userName,
+                        enabled = searchFiles == true,
+                        onEnabledChange = viewModel::setSearchFiles,
                     )
                 }
             }
