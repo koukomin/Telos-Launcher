@@ -32,18 +32,21 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-sealed class IslandContent {
-    data object Call : IslandContent()
-    data class Timer(val remainingMs: Long, val fromLocal: Boolean) : IslandContent()
-    data class Media(val title: String?, val artist: String?, val playing: Boolean) : IslandContent()
-    data class Charging(val level: Int) : IslandContent()
-    data object Flashlight : IslandContent()
-    data class Alarm(val triggerAt: Long) : IslandContent()
-    data class Sound(val silent: Boolean) : IslandContent()
-    data class Notice(val title: String, val count: Int) : IslandContent()
-    data class Calendar(val title: String, val startTime: Long) : IslandContent()
-    data object Vpn : IslandContent()
+/** Live overlay slot. Freeze "Island" is Oasis Feng work-profile, not this type. */
+sealed class DynamicIslandSlot {
+    data object Call : DynamicIslandSlot()
+    data class Timer(val remainingMs: Long, val fromLocal: Boolean) : DynamicIslandSlot()
+    data class Media(val title: String?, val artist: String?, val playing: Boolean) : DynamicIslandSlot()
+    data class Charging(val level: Int) : DynamicIslandSlot()
+    data object Flashlight : DynamicIslandSlot()
+    data class Alarm(val triggerAt: Long) : DynamicIslandSlot()
+    data class Sound(val silent: Boolean) : DynamicIslandSlot()
+    data class Notice(val title: String, val count: Int) : DynamicIslandSlot()
+    data class Calendar(val title: String, val startTime: Long) : DynamicIslandSlot()
+    data object Vpn : DynamicIslandSlot()
 }
+
+typealias IslandContent = DynamicIslandSlot
 
 /**
  * Highest score wins; null if nothing live. Sources follow Essentials Island plugins using
@@ -64,33 +67,33 @@ class DynamicIslandContentProvider(
         if (show) callStateProvider.isInCall else flowOf(false)
     }
 
-    private val timerFlow: Flow<IslandContent.Timer?> = settings.showTimer.flatMapLatest { show ->
+    private val timerFlow: Flow<DynamicIslandSlot.Timer?> = settings.showTimer.flatMapLatest { show ->
         if (!show) flowOf(null)
         else combine(timerManager.state, notificationRepository.notifications) { local, notices ->
             val fromLocal = local?.remainingMs
             val fromNotice = notices.mapNotNull { it.countdownRemainingMs() }.minOrNull()
             when {
                 fromLocal != null && (fromNotice == null || fromLocal <= fromNotice) ->
-                    IslandContent.Timer(fromLocal, fromLocal = true)
-                fromNotice != null -> IslandContent.Timer(fromNotice, fromLocal = false)
+                    DynamicIslandSlot.Timer(fromLocal, fromLocal = true)
+                fromNotice != null -> DynamicIslandSlot.Timer(fromNotice, fromLocal = false)
                 else -> null
             }
         }
     }
 
-    private val mediaFlow: Flow<IslandContent.Media?> = settings.showMedia.flatMapLatest { show ->
+    private val mediaFlow: Flow<DynamicIslandSlot.Media?> = settings.showMedia.flatMapLatest { show ->
         if (!show) flowOf(null)
         else combine(musicService.playbackState, musicService.title, musicService.artist) { state, title, artist ->
             when (state) {
                 PlaybackState.Stopped -> null
-                PlaybackState.Playing -> IslandContent.Media(title, artist, playing = true)
+                PlaybackState.Playing -> DynamicIslandSlot.Media(title, artist, playing = true)
                 PlaybackState.Paused ->
-                    if (title.isNullOrBlank()) null else IslandContent.Media(title, artist, playing = false)
+                    if (title.isNullOrBlank()) null else DynamicIslandSlot.Media(title, artist, playing = false)
             }
         }
     }
 
-    private val chargingFlow: Flow<IslandContent.Charging?> = settings.showCharging.flatMapLatest { show ->
+    private val chargingFlow: Flow<DynamicIslandSlot.Charging?> = settings.showCharging.flatMapLatest { show ->
         if (show) batteryCharging(context) else flowOf(null)
     }
 
@@ -98,27 +101,27 @@ class DynamicIslandContentProvider(
         if (show) torchOn(context) else flowOf(false)
     }
 
-    private val alarmFlow: Flow<IslandContent.Alarm?> = settings.showAlarm.flatMapLatest { show ->
+    private val alarmFlow: Flow<DynamicIslandSlot.Alarm?> = settings.showAlarm.flatMapLatest { show ->
         if (show) nextAlarm(context) else flowOf(null)
     }
 
-    private val soundFlow: Flow<IslandContent.Sound?> = settings.showSound.flatMapLatest { show ->
+    private val soundFlow: Flow<DynamicIslandSlot.Sound?> = settings.showSound.flatMapLatest { show ->
         if (show) ringer(context) else flowOf(null)
     }
 
-    private val noticeFlow: Flow<IslandContent.Notice?> = settings.showNotifications.flatMapLatest { show ->
+    private val noticeFlow: Flow<DynamicIslandSlot.Notice?> = settings.showNotifications.flatMapLatest { show ->
         if (!show) flowOf(null)
         else permissionsManager.hasPermission(PermissionGroup.Notifications).flatMapLatest { granted ->
             if (!granted) flowOf(null)
             else notificationRepository.notifications.map { list ->
                 val live = list.filter { it.canShowBadge && it.category != Notification.CATEGORY_TRANSPORT }
                 val newest = live.maxByOrNull { it.postTime } ?: return@map null
-                IslandContent.Notice(newest.title ?: newest.packageName, live.size)
+                DynamicIslandSlot.Notice(newest.title ?: newest.packageName, live.size)
             }
         }
     }
 
-    private val calendarFlow: Flow<IslandContent.Calendar?> = settings.showCalendar.flatMapLatest { show ->
+    private val calendarFlow: Flow<DynamicIslandSlot.Calendar?> = settings.showCalendar.flatMapLatest { show ->
         if (!show) flowOf(null)
         else permissionsManager.hasPermission(PermissionGroup.Calendar).flatMapLatest { granted ->
             if (!granted) flowOf(null)
@@ -126,7 +129,7 @@ class DynamicIslandContentProvider(
                 val now = System.currentTimeMillis()
                 val event = events.filter { !it.allDay && (it.startTime ?: 0L) in now..(now + 6 * 60 * 60 * 1000L) }
                     .minByOrNull { it.startTime ?: Long.MAX_VALUE } ?: return@map null
-                IslandContent.Calendar(event.label, event.startTime ?: now)
+                DynamicIslandSlot.Calendar(event.label, event.startTime ?: now)
             }
         }
     }
@@ -138,11 +141,11 @@ class DynamicIslandContentProvider(
     val content: Flow<IslandContent?> = combine(
         combine(callFlow, timerFlow, mediaFlow, chargingFlow, flashlightFlow) { call, timer, media, charging, torch ->
             listOfNotNull(
-                if (call) IslandContent.Call to CALL_SCORE else null,
+                if (call) DynamicIslandSlot.Call to CALL_SCORE else null,
                 timer?.let { it to TIMER_SCORE },
                 media?.let { it to if (it.playing) MEDIA_SCORE else MEDIA_PAUSED_SCORE },
                 charging?.let { it to CHARGING_SCORE },
-                if (torch) IslandContent.Flashlight to FLASHLIGHT_SCORE else null,
+                if (torch) DynamicIslandSlot.Flashlight to FLASHLIGHT_SCORE else null,
             )
         },
         combine(alarmFlow, soundFlow, noticeFlow, calendarFlow, vpnFlow) { alarm, sound, notice, calendar, vpn ->
@@ -151,7 +154,7 @@ class DynamicIslandContentProvider(
                 sound?.let { it to SOUND_SCORE },
                 notice?.let { it to NOTICE_SCORE },
                 calendar?.let { it to CALENDAR_SCORE },
-                if (vpn) IslandContent.Vpn to VPN_SCORE else null,
+                if (vpn) DynamicIslandSlot.Vpn to VPN_SCORE else null,
             )
         },
     ) { a, b -> (a + b).maxByOrNull { it.second }?.first }
@@ -179,14 +182,14 @@ private fun de.mm20.launcher2.notifications.Notification.countdownRemainingMs():
     return remaining.takeIf { it > 0L }
 }
 
-private fun batteryCharging(context: Context): Flow<IslandContent.Charging?> {
+private fun batteryCharging(context: Context): Flow<DynamicIslandSlot.Charging?> {
     val batteryManager = context.getSystemService(BatteryManager::class.java)
         ?: return flowOf(null)
-    fun currentInfo(intent: Intent?): IslandContent.Charging? {
+    fun currentInfo(intent: Intent?): DynamicIslandSlot.Charging? {
         val charging = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
             ?.let { it == BatteryManager.BATTERY_STATUS_CHARGING } ?: batteryManager.isCharging
         if (!charging) return null
-        return IslandContent.Charging(batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))
+        return DynamicIslandSlot.Charging(batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))
     }
     return islandBroadcastFlow(context, IntentFilter(Intent.ACTION_BATTERY_CHANGED), currentInfo(null), ::currentInfo)
 }
@@ -207,22 +210,22 @@ private fun torchOn(context: Context): Flow<Boolean> = callbackFlow {
     awaitClose { cameras.unregisterTorchCallback(callback) }
 }.distinctUntilChanged()
 
-private fun nextAlarm(context: Context): Flow<IslandContent.Alarm?> = flow {
+private fun nextAlarm(context: Context): Flow<DynamicIslandSlot.Alarm?> = flow {
     val alarms = context.getSystemService(AlarmManager::class.java)
     while (true) {
         val trigger = alarms?.nextAlarmClock?.triggerTime
         val soon = trigger?.takeIf { it - System.currentTimeMillis() in 1..(60 * 60 * 1000L) }
-        emit(soon?.let { IslandContent.Alarm(it) })
+        emit(soon?.let { DynamicIslandSlot.Alarm(it) })
         delay(15_000)
     }
 }
 
-private fun ringer(context: Context): Flow<IslandContent.Sound?> {
+private fun ringer(context: Context): Flow<DynamicIslandSlot.Sound?> {
     val audio = context.getSystemService(AudioManager::class.java)
         ?: return flowOf(null)
-    fun current(): IslandContent.Sound? = when (audio.ringerMode) {
-        AudioManager.RINGER_MODE_SILENT -> IslandContent.Sound(silent = true)
-        AudioManager.RINGER_MODE_VIBRATE -> IslandContent.Sound(silent = false)
+    fun current(): DynamicIslandSlot.Sound? = when (audio.ringerMode) {
+        AudioManager.RINGER_MODE_SILENT -> DynamicIslandSlot.Sound(silent = true)
+        AudioManager.RINGER_MODE_VIBRATE -> DynamicIslandSlot.Sound(silent = false)
         else -> null
     }
     return islandBroadcastFlow(context, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION), current()) { current() }
