@@ -327,7 +327,7 @@ fun ScreenRecorderScreen() {
                 item(key = "empty") { Text(stringResource(I18nR.string.screenrec_no_recordings), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp)) }
             } else {
                 item(key = "search") { TelosSearchBar(recQuery, { recQuery = it }, stringResource(I18nR.string.tsp_search_recordings)) }
-                if (shownRecordings.isEmpty() && recQuery.isNotBlank()) item(key = "search-empty") { SearchEmptyState(recQuery) }
+                if (shownRecordings.isEmpty() && recQuery.isNotBlank()) item(key = "search-empty") { SearchEmptyState(recQuery, onClear = { recQuery = "" }) }
                     items(shownRecordings, key = { it.uri.toString() }) { rec ->
                         RecordingRow(
                             rec,

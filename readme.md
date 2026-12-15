@@ -976,6 +976,14 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 ### Search inside the Telos apps
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:179b9e8ecfcbfba115915bd4efe67764192fd0c9b46d4e8f5513c6fa89966d6f -->
+
+When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Every Telos app has the same modern search bar (a rounded field with a clear button and room for filters), and each search is limited to what the app is about: Phone searches contacts, call history or messages, Video only videos, Music songs, albums and artists, Radio stations, Viewer pictures and documents, Files the files of the folder you are in, Store apps, Network its apps, DNS providers, rules and logs, and so on. Matching understands Greek with and without accents and the final sigma, and Greeklish in both directions (`giorgos`, `yiorgos` and `Γιώργος` find each other). Phone numbers match without spaces or dashes. The matching is deliberately loose, so occasional extra results are possible.
 
 <!-- coderabbit-ai-generated:v1 -->

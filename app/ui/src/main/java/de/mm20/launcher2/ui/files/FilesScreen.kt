@@ -511,7 +511,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                         if (FileActions.isSystemPath(current, vm.rootMode)) RootBanner()
                         FolderFilmstrip(shown, vm.selection, vm::addToSelection, vm::toggleSelected) { onOpenEntry(it) }
                         if (shown.isEmpty() && !vm.loading) {
-                            if (vm.query.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(vm.query.trim(), Modifier.fillMaxSize())
+                            if (vm.query.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(vm.query.trim(), Modifier.fillMaxSize(), onClear = vm::clearSearch)
                             else EmptyPage(stringResource(I18nR.string.hf_files_folder_empty))
                         } else {
                             val unique = remember(shown) { shown.distinctBy { it.path } }

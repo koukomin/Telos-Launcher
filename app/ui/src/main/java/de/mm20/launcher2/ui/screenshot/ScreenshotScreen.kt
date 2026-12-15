@@ -221,7 +221,7 @@ fun ScreenshotScreen() {
                     TelosSearchBar(shotQuery, { shotQuery = it }, stringResource(I18nR.string.tsp_search_screenshots), Modifier.padding(horizontal = 0.dp))
                 }
                 if (shownShots.isEmpty() && shotQuery.isNotBlank()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { SearchEmptyState(shotQuery) }
+                    item(span = { GridItemSpan(maxLineSpan) }) { SearchEmptyState(shotQuery, onClear = { shotQuery = "" }) }
                 }
             }
             items(shownShots, key = { it.uri.toString() }) { shot ->

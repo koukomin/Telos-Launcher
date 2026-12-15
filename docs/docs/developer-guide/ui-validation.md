@@ -5,6 +5,14 @@ It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff2
 
 ## Implemented patterns
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:065cf923b0055bf5998c4082b3cb7288120bfdb55d6245547adb8a1d9ef0b8b4 -->
+
+The shared empty search state offers a clear action when its caller can reset the query. The emulator suite selects the search recovery and shared command HUD tests and requires their results; actual execution must be reported separately.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 See [Adaptive UI contract](./adaptive-ui) for the in-repo scope, component contracts, completion
 criteria and test matrix. Shared Material theme tokens remain the palette/type/shape source;
 no new production library or replacement design framework is introduced.

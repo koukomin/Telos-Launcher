@@ -426,7 +426,7 @@ fun PhotosScreen(
                 }
             }
             if (hasPermission && query.isNotBlank() && shown.isEmpty()) {
-                de.mm20.launcher2.ui.component.SearchEmptyState(query)
+                de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             } else if (!hasPermission) {
                 Column(
                     Modifier.fillMaxSize().padding(32.dp),

@@ -225,7 +225,7 @@ fun NotesScreen() {
                     }
                 }
                 if (notes.isEmpty() && query.isNotBlank()) {
-                    SearchEmptyState(query)
+                    SearchEmptyState(query, onClear = { vm.query.value = "" })
                 } else if (notes.isEmpty()) {
                     de.mm20.launcher2.ui.kmp.SharedNotesHost(
                         text = "",

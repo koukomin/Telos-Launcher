@@ -644,7 +644,7 @@ internal fun DocumentsScreen(embedded: Boolean = false) {
                 } else if (hasAccess && shown.isEmpty()) {
                     item(key = "empty") {
                         if (query.isNotBlank()) {
-                            de.mm20.launcher2.ui.component.SearchEmptyState(query)
+                            de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
                         } else {
                             Column(
                                 Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 16.dp),

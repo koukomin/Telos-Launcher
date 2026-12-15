@@ -432,7 +432,7 @@ fun VideoScreen() {
         when {
             loading -> VideoSkeleton()
             items.isEmpty() -> VideoEmptyState(BaseR.drawable.movie_24px, stringResource(I18nR.string.au14_videoui_empty_title), stringResource(I18nR.string.hc_no_videos_found_on_this_device))
-            filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query)
+            filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             tab == 0 && query.isBlank() -> TintedHeader(null, Modifier.fillMaxSize()) {
                 VideoHome(items, continueWatching, movies, series, others, folders, metas, showContinue = true) { group = it }
             }

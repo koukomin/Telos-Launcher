@@ -215,7 +215,7 @@ internal fun AppsTab(
             },
         )
         if (rows.isEmpty() && query.isNotBlank()) {
-            de.mm20.launcher2.ui.component.SearchEmptyState(query.trim())
+            de.mm20.launcher2.ui.component.SearchEmptyState(query.trim(), onClear = { onQuery("") })
         } else if (rows.isEmpty()) {
             EmptyMessage(
                 if (totalCount == 0) stringResource(I18nR.string.hf_store_no_apps_yet) else stringResource(I18nR.string.hf_store_no_apps_match),
@@ -439,7 +439,7 @@ internal fun TelosAppsTab(disabled: Set<String>, onToggle: (TelosApp, Boolean) -
     }
     Column(Modifier.fillMaxSize()) {
     de.mm20.launcher2.ui.component.TelosSearchBar(tq, { tq = it }, stringResource(I18nR.string.hf_store_search))
-    if (shownApps.isEmpty()) de.mm20.launcher2.ui.component.SearchEmptyState(tq.trim())
+    if (shownApps.isEmpty()) de.mm20.launcher2.ui.component.SearchEmptyState(tq.trim(), onClear = { tq = "" })
     else LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxSize()) {
         item {
             Text(
@@ -675,7 +675,7 @@ internal fun InstalledAppsDialog(viewModel: StoreViewModel, onDismiss: () -> Uni
                 if (list == null) {
                     CircularProgressIndicator(Modifier.padding(16.dp))
                 } else {
-                    if (list.isEmpty() && iq.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(iq.trim())
+                    if (list.isEmpty() && iq.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(iq.trim(), onClear = { iq = "" })
                     else if (list.isEmpty()) Text(stringResource(I18nR.string.au_store_no_installed_candidates), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp))
                     else LazyColumn(Modifier.heightIn(max = 320.dp)) {
                         itemsIndexed(list, key = { index, app -> "${app.packageName}_$index" }) { _, app ->
