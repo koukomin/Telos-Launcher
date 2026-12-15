@@ -66,7 +66,6 @@ import de.mm20.launcher2.downloads.logic.MediaFormats
 import de.mm20.launcher2.downloads.logic.MediaInfo
 import de.mm20.launcher2.downloads.media.MediaRuntime
 import de.mm20.launcher2.search.WebAppShortcut
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
 import kotlinx.coroutines.launch

@@ -61,7 +61,6 @@ import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.downloads.logic.SeedRules
 import de.mm20.launcher2.downloads.logic.TorrentSourceKind
 import de.mm20.launcher2.downloads.logic.TorrentSources
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.launch
 
 internal val RATIO_CHOICES = listOf(0, 50, 100, 150, 200, 300, 500)
