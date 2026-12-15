@@ -2,3 +2,4 @@
 - Find command strip actions by name with the Help button.
 - Retry opening a folder from the Files error screen.
 - See the time of the last Notes sync run.
+- See when each Ermis mailbox last synced.

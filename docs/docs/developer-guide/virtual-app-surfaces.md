@@ -82,7 +82,13 @@ their standalone and embedded hosts. External app and web content keep their own
   `SearchEmptyState` without resetting unrelated filters. Offer a relevant retry or
   permission action when available; retain existing alternatives and disable repeated
   retry while an operation is running. Keep errors and progress understandable in text.
-  Notes displays its existing last-attempt timestamp as a run, not as proof of a successful sync.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ead627cccfa3f03a61a479a494cac7f8e774a3432a4b8b47fef21c21dedbbd1b -->
+
+  Notes displays its existing last-attempt timestamp as a run, not as proof of a successful sync. Ermis timestamps are scoped to the account and folder, and are recorded only after a successful mailbox operation and cache write; optional timing metadata is stored separately outside backups.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -1847,7 +1847,13 @@ Some features are new and not tested on every device. This is what the project's
 To compare virtual-app frame timing on an Android device, see the
 [measurement protocol](docs/dev-notes/runtime-performance.md#virtual-app-frame-measurements).
 
-Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a485aa51072349e12a657e7039f801b77873604679edf2734705c9dd35f1ff8f -->
+
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -32,6 +32,7 @@ class ErmisRepository private constructor(private val context: Context) {
     private val mutex = Mutex()
     private val ready = CompletableDeferred<Unit>()
     private val vault = ErmisVault(context)
+    private val syncTimesStore = ErmisSyncTimesStore(context)
     private val json = de.mm20.launcher2.serialization.Json.Lenient
     private var passwords = emptyMap<String,String>()
     private var uidValidity = emptyMap<String,Long>()
@@ -41,7 +42,7 @@ class ErmisRepository private constructor(private val context: Context) {
                 vault.read()?.let { json.decodeFromString<StoredMail>(it) }?.let {
                     passwords = it.passwords
                     uidValidity = it.uidValidity
-                    mutable.value = ErmisState(it.accounts, ErmisCachePolicy.bound(it.messages), drafts = it.drafts, folders = it.folders)
+                    mutable.value = ErmisState(it.accounts, ErmisCachePolicy.bound(it.messages), drafts = it.drafts, folders = it.folders, syncTimes = runCatching { syncTimesStore.read() }.getOrDefault(emptyMap()))
                 }
                 mutable.update { it.copy(loading = false) }
             } catch (e: Exception) { mutable.update { it.copy(loading = false, error = context.getString(de.mm20.launcher2.i18n.R.string.ermis_error_cache)) } }
@@ -187,12 +188,14 @@ class ErmisRepository private constructor(private val context: Context) {
             mutable.update { state -> state.copy(
                 messages = state.messages.filterNot { ErmisMailboxPolicy.matches(it, accountId, sourceName) || ErmisMailboxPolicy.matches(it, accountId, canonical) },
                 folders = state.folders.filterNot { it.accountId == accountId && it.id == sourceName },
+                syncTimes = state.syncTimes - ErmisSyncTimePolicy.key(accountId, sourceName) - ErmisSyncTimePolicy.key(accountId, canonical),
                 drafts = state.drafts.map { draft ->
                     val forward = draft.forwardSource
                     if (forward != null && forward.accountId == accountId && forward.folder == sourceName)
                         draft.copy(forwardSource = forward.copy(folder = canonical)) else draft
                 }) }
             persist()
+            runCatching { syncTimesStore.write(state.value.syncTimes) }
         } finally { store.close() }
     }
     internal suspend fun backupAccountMetadata(): List<ErmisAccount> {
@@ -222,19 +225,21 @@ class ErmisRepository private constructor(private val context: Context) {
         store(account, password).close()
         transport(account, password).close()
         passwords = if (account.googleAccount == null) passwords + (account.id to password) else passwords - account.id
-        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == account.id } + account.copy(needsReconnect = false)) }
-        persist(); ErmisWorker.schedule(context)
+        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == account.id } + account.copy(needsReconnect = false), syncTimes = ErmisSyncTimePolicy.removeAccount(it.syncTimes, account.id)) }
+        persist(); runCatching { syncTimesStore.write(state.value.syncTimes) }; ErmisWorker.schedule(context)
     }
     suspend fun removeAccount(id: String) = operation {
         passwords = passwords - id
         uidValidity = uidValidity.filterKeys { it != id && !it.startsWith("$id|") }
-        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == id }, messages = it.messages.filterNot { m -> m.accountId == id }, drafts = ErmisDraftPolicy.afterAccountRemoval(it.drafts, id), folders = it.folders.filterNot { f -> f.accountId == id }) }
+        mutable.update { it.copy(accounts = it.accounts.filterNot { a -> a.id == id }, messages = it.messages.filterNot { m -> m.accountId == id }, drafts = ErmisDraftPolicy.afterAccountRemoval(it.drafts, id), folders = it.folders.filterNot { f -> f.accountId == id }, syncTimes = ErmisSyncTimePolicy.removeAccount(it.syncTimes, id)) }
         persist()
+        runCatching { syncTimesStore.write(state.value.syncTimes) }
         if (state.value.accounts.isEmpty()) ErmisWorker.cancel(context)
     }
     suspend fun sync(accountId: String? = null, folder: String = "INBOX") = operation {
         val canonical = ErmisMailboxPolicy.folder(folder)
         require(accountId != null || canonical == "INBOX")
+        var syncTimes = state.value.syncTimes
         for (a in state.value.accounts.filter { !it.needsReconnect && (accountId == null || it.id == accountId) }) {
             mailbox(a, canonical, Folder.READ_ONLY) { mailbox, uids ->
                 checkValidity(a.id, canonical, uids, replaceChanged = true)
@@ -247,8 +252,12 @@ class ErmisRepository private constructor(private val context: Context) {
                     state.copy(messages = ErmisCachePolicy.bound(merged))
                 }
             }
+            syncTimes = ErmisSyncTimePolicy.record(syncTimes, a.id, canonical, System.currentTimeMillis())
         }
         persist()
+        // Sync timestamps are supplementary: failing to persist them must not fail mail sync.
+        runCatching { syncTimesStore.write(syncTimes) }
+        mutable.update { it.copy(syncTimes = syncTimes) }
     }
     /** Server-side sender/subject/body search, bounded to the most recent 5000 messages and 100 results. */
     suspend fun serverSearch(accountId: String, folder: String, query: String): List<ErmisMessage> = operation {

@@ -272,6 +272,18 @@ private fun ErmisMailbox() {
                         TelosTechPill(stringResource(I18nR.string.ermis_drafts), showingDrafts, { showingDrafts = true }, accentColor = TelosCyber.NeonMagenta)
                         TextButton(onClick = { task { repository.sync(accountId, mailboxId); serverResults = null } }, enabled = !state.loading && state.accounts.isNotEmpty()) { Text(stringResource(I18nR.string.ermis_sync)) }
                     }
+                    val selectedAccounts = if (accountId == null) state.accounts else state.accounts.filter { it.id == accountId }
+                    val lastSync = if (!showingDrafts && selectedAccounts.none { it.needsReconnect })
+                        de.mm20.launcher2.comms.ermis.ErmisSyncTimePolicy.lastForAccounts(state.syncTimes, selectedAccounts.map { it.id }, mailboxId)
+                    else null
+                    if (lastSync != null) {
+                        Text(
+                            stringResource(I18nR.string.au3_commsfreeze_last_sync,
+                                DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(lastSync))),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (state.accounts.isNotEmpty()) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(accountId == null, onClick = { selectAccount(null) }, label = { Text(stringResource(I18nR.string.ermis_all_accounts)) })
