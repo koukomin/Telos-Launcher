@@ -1509,4 +1509,5 @@
     <string name="privacy_watchdog_filter_screen_off">Solo pantalla apagada</string>
     <string name="privacy_watchdog_action_appops">Gestionar AppOps / info de la app</string>
     <string name="privacy_watchdog_action_firewall">Bloquear red</string>
+    <string name="notes_sync_resolution_info">A alteração mais recente é mantida; as edições não são combinadas.</string>
 </resources>
