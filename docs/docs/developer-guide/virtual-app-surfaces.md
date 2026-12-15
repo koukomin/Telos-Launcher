@@ -73,11 +73,18 @@ their standalone and embedded hosts. External app and web content keep their own
   accessible labels and tooltips for actions and scrolling when needed. Keep the
   HUD's visible Help control: its labeled list invokes the same actions, indicates
   selection and remains usable with large text and TalkBack.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3898a2076c8937416cbeb02b884fcd7bc3fbde8d93a938353e52576c0482efd1 -->
+
 - **Recovery:** Distinguish loading, empty, search-empty, error, permission and
   disabled states. When the caller can reset a nonblank query, supply `onClear` to
   `SearchEmptyState` without resetting unrelated filters. Offer a relevant retry or
   permission action when available; retain existing alternatives and disable repeated
   retry while an operation is running. Keep errors and progress understandable in text.
+  Notes displays its existing last-attempt timestamp as a run, not as proof of a successful sync.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 - **Adapt to the task:** Base one or two panes on available width and height after

@@ -1840,8 +1840,16 @@ Some features are new and not tested on every device. This is what the project's
 
 <!-- coderabbit-ai-generated-section:v1:24b77957bf20da00a1109391c20d31994a90358d8a29675fa4456ab2349707d4 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aebe803dd32799f53516fbc6f6186bab9aec80813b9e2ecc2521bbdaa199a7d6 -->
+
 To compare virtual-app frame timing on an Android device, see the
 [measurement protocol](docs/dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
