@@ -89,20 +89,13 @@ import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.ktx.toDp
 import de.mm20.launcher2.ui.launcher.widgets.external.AppWidgetHost
+import de.mm20.launcher2.ui.launcher.widgets.external.replaceAppWidget
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
 import de.mm20.launcher2.widgets.AppWidget
-import de.mm20.launcher2.widgets.AppsWidget
-import de.mm20.launcher2.widgets.AtAGlanceWidget
-import de.mm20.launcher2.widgets.BatteryWidget
 import de.mm20.launcher2.widgets.CalendarWidget
-import de.mm20.launcher2.widgets.FreezeWidget
-import de.mm20.launcher2.widgets.MusicWidget
-
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.RemindersWidget
-import de.mm20.launcher2.widgets.SystemWidget
-import de.mm20.launcher2.widgets.WeatherWidget
 import de.mm20.launcher2.widgets.Widget
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.map
@@ -156,26 +149,7 @@ fun ColumnScope.ConfigureAppWidget(
             expanded = replaceWidget,
             onDismiss = { replaceWidget = false },
             onWidgetSelected = {
-                val updatedWidget = when (it) {
-                    is AppWidget -> widget.copy(
-                        config = widget.config.copy(
-                            widgetId = it.config.widgetId
-                        )
-                    )
-
-                    is WeatherWidget -> it.copy(id = widget.id)
-                    is MusicWidget -> it.copy(id = widget.id)
-                    is CalendarWidget -> it.copy(id = widget.id)
-                    is AppsWidget -> it.copy(id = widget.id)
-                    is NotesWidget -> it.copy(id = widget.id)
-                    is BatteryWidget -> it.copy(id = widget.id)
-                    is SystemWidget -> it.copy(id = widget.id)
-                    is RemindersWidget -> it.copy(id = widget.id)
-                    is FreezeWidget -> it.copy(id = widget.id)
-                    is de.mm20.launcher2.widgets.PluginWidget -> it.copy(id = widget.id)
-                    is AtAGlanceWidget -> it.copy(id = widget.id)
-                    is de.mm20.launcher2.widgets.FitWidget -> it.copy(id = widget.id)
-                }
+                val updatedWidget = replaceAppWidget(widget, it)
                 onWidgetUpdated(updatedWidget)
                 replaceWidget = false
             }
