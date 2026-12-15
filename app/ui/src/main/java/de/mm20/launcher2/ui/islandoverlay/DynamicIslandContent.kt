@@ -67,24 +67,29 @@ class DynamicIslandContentProvider(
         if (show) callStateProvider.isInCall else flowOf(false)
     }
 
-    private val noticeTimerFlow: Flow<Long?> = notificationRepository.notifications
-        .map { notices -> notices.mapNotNull { it.countdownDeadlineMs() }.sorted() }
-        .distinctUntilChanged()
-        .flatMapLatest { deadlines ->
-            if (deadlines.isEmpty()) flowOf(null)
-            else flow {
-                while (true) {
-                    val now = System.currentTimeMillis()
-                    val nextDeadline = deadlines.firstOrNull { it > now }
-                    if (nextDeadline == null) {
-                        emit(null)
-                        break
+    private val noticeTimerFlow: Flow<Long?> = permissionsManager
+        .hasPermission(PermissionGroup.Notifications)
+        .flatMapLatest { granted ->
+            if (!granted) flowOf(null)
+            else notificationRepository.notifications
+                .map { notices -> notices.mapNotNull { it.countdownDeadlineMs() }.sorted() }
+                .distinctUntilChanged()
+                .flatMapLatest { deadlines ->
+                    if (deadlines.isEmpty()) flowOf(null)
+                    else flow {
+                        while (true) {
+                            val now = System.currentTimeMillis()
+                            val nextDeadline = deadlines.firstOrNull { it > now }
+                            if (nextDeadline == null) {
+                                emit(null)
+                                break
+                            }
+                            val remaining = nextDeadline - now
+                            emit(remaining)
+                            delay(minOf(1_000L, remaining))
+                        }
                     }
-                    val remaining = nextDeadline - now
-                    emit(remaining)
-                    delay(minOf(1_000L, remaining))
                 }
-            }
         }
 
     private val timerFlow: Flow<DynamicIslandSlot.Timer?> = settings.showTimer.flatMapLatest { show ->
@@ -220,10 +225,17 @@ class DynamicIslandContentProvider(
 }
 
 private fun de.mm20.launcher2.notifications.Notification.countdownDeadlineMs(): Long? {
+    if (!isClockTimerSource()) return null
     if (!extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)) return null
     val countdown = extras.getBoolean("android.chronometerCountDown", false)
     if (!countdown || whenMs <= 0L) return null
     return whenMs
+}
+
+private fun de.mm20.launcher2.notifications.Notification.isClockTimerSource(): Boolean {
+    if (category == Notification.CATEGORY_ALARM || category == "stopwatch") return true
+    val pkg = packageName.lowercase()
+    return pkg.contains("deskclock") || pkg.contains("clock") || pkg.contains("timer")
 }
 
 private fun batteryCharging(context: Context): Flow<DynamicIslandSlot.Charging?> {

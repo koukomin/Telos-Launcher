@@ -85,4 +85,10 @@ interface VirtualApplication : Application {
     override val canShareApk: Boolean get() = false
     override fun overrideLabel(label: String): SavableSearchable = this
     override fun getSerializer(): SearchableSerializer = VirtualAppSerializer()
+
+    /**
+     * Allows a virtual app to attach the computed search [score] or specialize its launch target
+     * (for example, opening a specific hub tab) based on the user's [query].
+     */
+    fun withSearchMatch(query: String, score: ResultScore): Application = this
 }

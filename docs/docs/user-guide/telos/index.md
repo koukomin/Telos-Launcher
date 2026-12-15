@@ -20,6 +20,12 @@ gallery, music, video and radio players, an app store and an app freezer.
 
 ## ✨ Built-in apps
 
+Apps that use the shared Telos header show status on a solid panel, where it is easier to read over
+your wallpaper. App hub tiles follow your theme and show longer descriptions across multiple lines
+when you increase Android text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:ee105c24e9ba2d3ed766e3563214a318e0cc213991269862d275314d63c6a970 -->

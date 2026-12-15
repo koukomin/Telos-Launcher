@@ -512,7 +512,7 @@
     <string name="telos_shizuku_pair_prompt_body">Type the 6-digit wireless ADB code here. Keep the Settings pairing dialog on screen; leaving it cancels the code.</string>
     <string name="telos_shizuku_running">Shizuku is running</string>
     <string name="telos_shizuku_stopped">Shizuku is not running</string>
-    <string name="telos_shizuku_card_start">Start</string>
+    <string name="telos_shizuku_card_start">Запуск</string>
     <string name="telos_shizuku_card_stop">Stop</string>
     <string name="telos_shizuku_card_restart">Restart</string>
     <string name="telos_shizuku_usb">USB debugging</string>

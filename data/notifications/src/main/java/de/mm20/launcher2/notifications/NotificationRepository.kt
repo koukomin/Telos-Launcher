@@ -1,15 +1,11 @@
 package de.mm20.launcher2.notifications
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 
 class NotificationRepository {
-    private val scope = CoroutineScope(Job() + Dispatchers.Default)
-
     private val _notifications: MutableStateFlow<List<Notification>> = MutableStateFlow(
         emptyList()
     )
@@ -22,12 +18,20 @@ class NotificationRepository {
 
     internal fun getNotifications(): List<Notification> = _notifications.value
 
+    internal fun updateNotifications(transform: (List<Notification>) -> List<Notification>) {
+        _notifications.update(transform)
+    }
+
     internal fun onNotificationPosted(notification: Notification) {
-        _notifications.value = _notifications.value.filter { !isEqual(it, notification) } + notification
+        _notifications.update { current ->
+            current.filter { !isEqual(it, notification) } + notification
+        }
     }
 
     internal fun onNotificationRemoved(key: String) {
-        _notifications.value = _notifications.value.filter { it.key != key }
+        _notifications.update { current ->
+            current.filter { it.key != key }
+        }
     }
 
     private fun isEqual(

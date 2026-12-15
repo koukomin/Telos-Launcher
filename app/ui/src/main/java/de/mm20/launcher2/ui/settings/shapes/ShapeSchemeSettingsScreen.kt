@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.shapes
+import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -22,9 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -33,7 +32,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -98,26 +96,11 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
     var editName by remember { mutableStateOf(false) }
 
     if (editName) {
-        var name by remember(theme) { mutableStateOf(theme?.name ?: "") }
-        AlertDialog(
-            onDismissRequest = { editName = false },
-            text = {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.updateShapes(theme!!.copy(name = name))
-                        editName = false
-                    }
-                ) {
-                    Text(stringResource(I18nR.string.save))
-                }
-            }
+        ThemeNameDialog(
+            themeKey = theme,
+            initialName = theme?.name ?: "",
+            onDismiss = { editName = false },
+            onSave = { name -> viewModel.updateShapes(theme!!.copy(name = name)) },
         )
     }
 

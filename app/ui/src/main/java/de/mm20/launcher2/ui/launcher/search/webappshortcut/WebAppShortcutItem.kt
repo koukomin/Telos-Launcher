@@ -18,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,8 +36,8 @@ import de.mm20.launcher2.ui.component.Toolbar
 import de.mm20.launcher2.ui.component.ToolbarAction
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.search.common.SearchableItemVM
+import de.mm20.launcher2.ui.launcher.search.common.favoriteToolbarAction
 import de.mm20.launcher2.ui.launcher.search.listItemViewModel
-import de.mm20.launcher2.ui.locals.LocalFavoritesEnabled
 import de.mm20.launcher2.ui.locals.LocalGridSettings
 import de.mm20.launcher2.ui.settings.webapps.EditWebAppShortcutSheet
 import de.mm20.launcher2.ui.webappspanel.WebAppsPanelManager
@@ -81,28 +80,7 @@ fun WebAppShortcutItem(
 
         val toolbarActions = mutableListOf<ToolbarAction>()
 
-        if (LocalFavoritesEnabled.current) {
-            val isPinned by viewModel.isPinned.collectAsState(false)
-            val favAction = if (isPinned) {
-                DefaultToolbarAction(
-                    label = stringResource(I18nR.string.menu_favorites_unpin),
-                    icon = BaseR.drawable.star_24px_filled,
-                    action = {
-                        viewModel.unpin()
-                        onBack?.invoke()
-                    }
-                )
-            } else {
-                DefaultToolbarAction(
-                    label = stringResource(I18nR.string.menu_favorites_pin),
-                    icon = BaseR.drawable.star_24px,
-                    action = {
-                        viewModel.pin()
-                        onBack?.invoke()
-                    })
-            }
-            toolbarActions.add(favAction)
-        }
+        favoriteToolbarAction(viewModel, onBack)?.let { toolbarActions.add(it) }
 
         var showEditSheet by remember { mutableStateOf(false) }
         toolbarActions.add(
