@@ -5,6 +5,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import de.mm20.launcher2.preferences.SystemBarColors
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -73,47 +74,20 @@ fun WallpaperLibraryScreen(appendVideo: Boolean = false) {
     val viewModel: WallpaperSettingsScreenVM = viewModel()
     val context = LocalContext.current
     val backStack = LocalBackStack.current
-    val setResultToast: (Boolean) -> Unit = { ok ->
-        Toast.makeText(
-            context,
-            if (ok) I18nR.string.wallpaper_set_success else I18nR.string.wallpaper_set_failure,
-            Toast.LENGTH_SHORT,
-        ).show()
-    }
+    val setResultToast: (Boolean) -> Unit = { showWallpaperResult(context, it) }
+
     fun activateVideoIfNeeded(ok: Boolean) {
-        if (ok && !viewModel.isVideoWallpaperActive) {
-            context.tryStartActivity(viewModel.getActivationIntent())
-        } else {
-            setResultToast(ok)
-        }
+        activateVideoWallpaperIfNeeded(context, viewModel, ok)
         if (ok) backStack.removeLastOrNull()
     }
     var pendingImageUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     pendingImageUri?.let { uri ->
-        AlertDialog(
-            onDismissRequest = { pendingImageUri = null },
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.wallpaper_target_dialog_title))  } },
-            text = {
-                Column {
-                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
-                        viewModel.setStaticWallpaper(uri, StaticWallpaperTarget.Home, setResultToast)
-                        pendingImageUri = null
-                        backStack.removeLastOrNull()
-                    }) { Text(stringResource(I18nR.string.preference_wallpaper_set_home)) }
-                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
-                        viewModel.setStaticWallpaper(uri, StaticWallpaperTarget.Lock, setResultToast)
-                        pendingImageUri = null
-                        backStack.removeLastOrNull()
-                    }) { Text(stringResource(I18nR.string.preference_wallpaper_set_lock)) }
-                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
-                        viewModel.setStaticWallpaper(uri, StaticWallpaperTarget.Both, setResultToast)
-                        pendingImageUri = null
-                        backStack.removeLastOrNull()
-                    }) { Text(stringResource(I18nR.string.preference_wallpaper_set_both)) }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { pendingImageUri = null }) { Text(stringResource(android.R.string.cancel)) }
+        WallpaperTargetDialog(
+            onDismiss = { pendingImageUri = null },
+            onSelect = { target ->
+                viewModel.setStaticWallpaper(uri, target, setResultToast)
+                pendingImageUri = null
+                backStack.removeLastOrNull()
             },
         )
     }
@@ -158,20 +132,10 @@ fun WallpaperSettingsScreen() {
     val dayPath by viewModel.dayPath.collectAsStateWithLifecycle()
     val nightPath by viewModel.nightPath.collectAsStateWithLifecycle()
 
-    val setResultToast: (Boolean) -> Unit = { ok ->
-        Toast.makeText(
-            context,
-            if (ok) I18nR.string.wallpaper_set_success else I18nR.string.wallpaper_set_failure,
-            Toast.LENGTH_SHORT,
-        ).show()
-    }
+    val setResultToast: (Boolean) -> Unit = { showWallpaperResult(context, it) }
 
     fun activateVideoIfNeeded(ok: Boolean) {
-        if (ok && !viewModel.isVideoWallpaperActive) {
-            context.tryStartActivity(viewModel.getActivationIntent())
-        } else {
-            setResultToast(ok)
-        }
+        activateVideoWallpaperIfNeeded(context, viewModel, ok)
     }
 
     var pendingImageUri by rememberSaveable { mutableStateOf<Uri?>(null) }
@@ -185,44 +149,11 @@ fun WallpaperSettingsScreen() {
     }
 
     pendingImageUri?.let { uri ->
-        AlertDialog(
-            onDismissRequest = { pendingImageUri = null },
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.wallpaper_target_dialog_title))  } },
-            text = {
-                Column {
-                    TextButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            viewModel.setStaticWallpaper(uri, StaticWallpaperTarget.Home, setResultToast)
-                            pendingImageUri = null
-                        },
-                    ) {
-                        Text(stringResource(I18nR.string.preference_wallpaper_set_home))
-                    }
-                    TextButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            viewModel.setStaticWallpaper(uri, StaticWallpaperTarget.Lock, setResultToast)
-                            pendingImageUri = null
-                        },
-                    ) {
-                        Text(stringResource(I18nR.string.preference_wallpaper_set_lock))
-                    }
-                    TextButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            viewModel.setStaticWallpaper(uri, StaticWallpaperTarget.Both, setResultToast)
-                            pendingImageUri = null
-                        },
-                    ) {
-                        Text(stringResource(I18nR.string.preference_wallpaper_set_both))
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { pendingImageUri = null }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
+        WallpaperTargetDialog(
+            onDismiss = { pendingImageUri = null },
+            onSelect = { target ->
+                viewModel.setStaticWallpaper(uri, target, setResultToast)
+                pendingImageUri = null
             },
         )
     }
@@ -511,4 +442,51 @@ fun WallpaperSettingsScreen() {
             }
         }
     }
+}
+
+private fun showWallpaperResult(context: Context, ok: Boolean) {
+    Toast.makeText(
+        context,
+        if (ok) I18nR.string.wallpaper_set_success else I18nR.string.wallpaper_set_failure,
+        Toast.LENGTH_SHORT,
+    ).show()
+}
+
+private fun activateVideoWallpaperIfNeeded(
+    context: Context,
+    viewModel: WallpaperSettingsScreenVM,
+    ok: Boolean,
+) {
+    if (ok && !viewModel.isVideoWallpaperActive) {
+        context.tryStartActivity(viewModel.getActivationIntent())
+    } else {
+        showWallpaperResult(context, ok)
+    }
+}
+
+@Composable
+private fun WallpaperTargetDialog(
+    onDismiss: () -> Unit,
+    onSelect: (StaticWallpaperTarget) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.wallpaper_target_dialog_title)) } },
+        text = {
+            Column {
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { onSelect(StaticWallpaperTarget.Home) }) {
+                    Text(stringResource(I18nR.string.preference_wallpaper_set_home))
+                }
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { onSelect(StaticWallpaperTarget.Lock) }) {
+                    Text(stringResource(I18nR.string.preference_wallpaper_set_lock))
+                }
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { onSelect(StaticWallpaperTarget.Both) }) {
+                    Text(stringResource(I18nR.string.preference_wallpaper_set_both))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+        },
+    )
 }
