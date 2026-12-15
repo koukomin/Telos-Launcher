@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
@@ -34,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +50,8 @@ import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.TelosSearchTopBar
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
+import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.text.DateFormat
@@ -80,6 +84,10 @@ fun NotesScreen() {
     var editing by rememberSaveable(stateSaver = noteSaver) { mutableStateOf<Note?>(null) }
     var edited by rememberSaveable { mutableStateOf(false) }
     fun openEditor(note: Note, changed: Boolean = false) {
+        // The list stays interactive beside the editor. Selecting the current note
+        // keeps its draft; selecting another follows the normal save-on-close rule.
+        if (editing?.id == note.id) return
+        noteToSaveOnClose(editing, edited)?.let { vm.save(it) }
         edited = changed
         editing = note
     }
@@ -92,6 +100,7 @@ fun NotesScreen() {
     var menu by remember { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     val snack = remember { SnackbarHostState() }
+    val gridState = rememberLazyStaggeredGridState()
     val scope = rememberCoroutineScope()
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) vm.import(it) }
@@ -118,32 +127,27 @@ fun NotesScreen() {
         }
     }
 
-    de.mm20.launcher2.ui.component.VirtualAppWindow {
-    Box(Modifier.fillMaxSize().systemBarsPadding()) {
-        val e = editing
-        if (e != null) {
-            NoteEditor(e, labels, onChange = {
-                if (it != editing) {
-                    editing = it
-                    edited = true
-                }
-            }, onClose = ::closeEditor,
-                onArchive = {
-                    val draft = editing ?: e
-                    if (edited) vm.save(draft.copy(archived = !draft.archived))
-                    else if (!draft.isEmpty) scope.launch {
-                        vm.setArchived(draft.id, draft.archived, !draft.archived)
-                    }
-                    editing = null
-                    edited = false
-                },
-                onTrash = { vm.trash(e); editing = null })
-        } else Scaffold(
+    @Composable
+    fun NotesList(modifier: Modifier, expanded: Boolean) {
+        Scaffold(
+            modifier = modifier,
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snack) },
             floatingActionButton = {
-                if (filter == NotesFilter.Notes) FloatingActionButton(onClick = { openEditor(Note(labels = listOfNotNull(label))) }) {
-                    Icon(painterResource(BaseR.drawable.add_24px), stringResource(I18nR.string.notes_new))
+                if (filter == NotesFilter.Notes && editing == null) {
+                    val newNote = { openEditor(Note(labels = listOfNotNull(label))) }
+                    val title = stringResource(I18nR.string.notes_new)
+                    if (expanded) {
+                        ExtendedFloatingActionButton(
+                            onClick = newNote,
+                            icon = { Icon(painterResource(BaseR.drawable.add_24px), null) },
+                            text = { Text(title) },
+                        )
+                    } else {
+                        FloatingActionButton(onClick = newNote) {
+                            Icon(painterResource(BaseR.drawable.add_24px), title)
+                        }
+                    }
                 }
             },
         ) { pad ->
@@ -196,8 +200,16 @@ fun NotesScreen() {
                                 },
                             )
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_import)) }, onClick = { menu = false; importer.launch(arrayOf("*/*")) })
-                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_archive)) }, onClick = { menu = false; vm.filter.value = NotesFilter.Archive })
-                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_trash)) }, onClick = { menu = false; vm.filter.value = NotesFilter.Trash })
+                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_archive)) }, onClick = {
+                                menu = false
+                                closeEditor()
+                                vm.filter.value = NotesFilter.Archive
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_trash)) }, onClick = {
+                                menu = false
+                                closeEditor()
+                                vm.filter.value = NotesFilter.Trash
+                            })
                             if (filter == NotesFilter.Trash) DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_empty_trash)) }, onClick = { menu = false; vm.emptyTrash() })
                         }
                     }
@@ -221,7 +233,8 @@ fun NotesScreen() {
                         modifier = Modifier.fillMaxSize().padding(16.dp),
                     )
                 } else LazyVerticalStaggeredGrid(
-                    StaggeredGridCells.Adaptive(160.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale), Modifier.fillMaxSize(),
+                    StaggeredGridCells.Adaptive(160.dp * LocalDensity.current.fontScale), Modifier.fillMaxSize(),
+                    state = gridState,
                     contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalItemSpacing = 8.dp,
                 ) {
                     items(notes, key = { it.id }) { n ->
@@ -265,8 +278,52 @@ fun NotesScreen() {
                 }
             }
         }
-        if (showSync) SyncDialog(vm) { showSync = false }
     }
+
+    de.mm20.launcher2.ui.component.VirtualAppWindow {
+        BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
+            // The draft and list position live above both layouts. Measuring after the
+            // insets keeps the second pane out of small windows with the keyboard open.
+            val expanded = AdaptiveLayoutPolicy.sideBySide(
+                (maxWidth - UiSpacing.Content * 2).value,
+                maxHeight.value,
+                LocalDensity.current.fontScale,
+            )
+            val draft = editing
+            Row(
+                Modifier.fillMaxSize().then(
+                    if (expanded && draft != null) Modifier.padding(horizontal = UiSpacing.Content) else Modifier,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(if (expanded) UiSpacing.Gap else 0.dp),
+            ) {
+                if (expanded || draft == null) {
+                    NotesList(Modifier.weight(1f), expanded)
+                }
+                if (draft != null) {
+                    Box(Modifier.weight(1f).fillMaxHeight().then(
+                        if (expanded) Modifier.clip(MaterialTheme.shapes.large) else Modifier,
+                    )) {
+                        NoteEditor(draft, labels, onChange = {
+                            if (it != editing) {
+                                editing = it
+                                edited = true
+                            }
+                        }, onClose = ::closeEditor,
+                            onArchive = {
+                                val current = editing ?: draft
+                                if (edited) vm.save(current.copy(archived = !current.archived))
+                                else if (!current.isEmpty) scope.launch {
+                                    vm.setArchived(current.id, current.archived, !current.archived)
+                                }
+                                editing = null
+                                edited = false
+                            },
+                            onTrash = { vm.trash(draft); editing = null; edited = false })
+                    }
+                }
+            }
+            if (showSync) SyncDialog(vm) { showSync = false }
+        }
     }
 }
 
@@ -296,10 +353,10 @@ private fun NoteCard(n: Note, onClick: () -> Unit, onLong: () -> Unit, trash: Bo
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Unit, onClose: () -> Unit, onArchive: () -> Unit, onTrash: () -> Unit) {
-    val bg = noteColor(note.color, MaterialTheme.colorScheme.surface)
+    val bg = noteColor(note.color, MaterialTheme.colorScheme.surfaceContainerLow)
     val fg = if (note.color == 0) MaterialTheme.colorScheme.onSurface else Color.Black
-    var colors by remember { mutableStateOf(false) }
-    var labelDialog by remember { mutableStateOf(false) }
+    var colors by rememberSaveable(note.id) { mutableStateOf(false) }
+    var labelDialog by rememberSaveable(note.id) { mutableStateOf(false) }
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().background(bg).imePadding()) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -350,7 +407,7 @@ private fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Uni
         )
     }
     if (labelDialog) {
-        var text by remember { mutableStateOf(note.labels.joinToString(", ")) }
+        var text by rememberSaveable(note.id) { mutableStateOf(note.labels.joinToString(", ")) }
         AlertDialog(
             onDismissRequest = { labelDialog = false },
         containerColor = virtualAppPopup(),

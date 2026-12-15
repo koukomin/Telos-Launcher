@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,15 +40,16 @@ fun TelosCyberIcon(
     accentColor: Color = TelosCyber.NeonCyan,
     iconSize: Dp = 24.dp,
     showIndicator: Boolean = true,
+    foregroundColor: Color? = null,
 ) {
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 1.12f else 1.0f,
-        animationSpec = tween<Float>(durationMillis = 200),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "cyberIconScale",
     )
     val animatedAccent by animateColorAsState(
         targetValue = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(durationMillis = 200),
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "cyberIconColor",
     )
 
@@ -85,7 +85,7 @@ fun TelosCyberIcon(
             Icon(
                 painter = painter,
                 contentDescription = contentDescription,
-                tint = animatedAccent,
+                tint = foregroundColor ?: animatedAccent,
                 modifier = Modifier
                     .size(iconSize)
                     .scale(scale),

@@ -16,6 +16,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.luminance
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import android.accounts.AccountManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +56,8 @@ import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
+import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.text.DateFormat
@@ -194,99 +198,161 @@ private fun ErmisMailbox() {
             onDismiss = { showFontDialog = false }
         )
     }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        topBar = {
-            ErmisMailboxHeader(
-                mailbox = mailboxId,
-                query = query,
-                onQueryChange = { query = it; serverResults = null },
-                onBack = { backStack.removeLastOrNull() },
-                onFontSize = { showFontDialog = true },
-                onAccounts = { accounts = true },
-                modifier = Modifier.statusBarsPadding(),
-            )
-        },
-        floatingActionButton = { if (state.accounts.isNotEmpty()) ExtendedFloatingActionButton(
-            onClick = { editingDraft = null; reply = null; replyAll = false; forwarding = null; composing = true }, icon = { Icon(painterResource(BaseR.drawable.edit_24px), null) },
-            text = { Text(stringResource(I18nR.string.ermis_compose)) }) }
-    ) { padding ->
-      LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        item {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TelosTechPill(stringResource(I18nR.string.ermis_inbox), !starred && !showingDrafts && mailboxId == "INBOX", { starred = false; showingDrafts = false; mailboxId = "INBOX"; serverResults = null; task { repository.sync(accountId) } }, accentColor = TelosCyber.NeonCyan)
-                    TelosTechPill(stringResource(I18nR.string.ermis_starred), starred && !showingDrafts, { starred = true; showingDrafts = false }, accentColor = TelosCyber.NeonOrange)
-                    TelosTechPill(stringResource(I18nR.string.ermis_drafts), showingDrafts, { showingDrafts = true }, accentColor = TelosCyber.NeonMagenta)
-                    TextButton(onClick = { task { repository.sync(accountId, mailboxId); serverResults = null } }, enabled = !state.loading && state.accounts.isNotEmpty()) { Text(stringResource(I18nR.string.ermis_sync)) }
+    @Composable
+    fun MessageDetail(inline: Boolean, modifier: Modifier = Modifier) {
+        val message = selected ?: return
+        BackHandler(enabled = inline) { selected = null }
+
+        val messageFolders = remember(state.folders, message.accountId) {
+            state.folders.filter { it.accountId == message.accountId }
+        }
+        fun isSelected(expected: ErmisMessage): Boolean = selected?.let {
+            it.accountId == expected.accountId && it.folder == expected.folder && it.uid == expected.uid
+        } == true
+
+        MessageDialog(
+            message,
+            conversation = selectedConversation,
+            inline = inline,
+            modifier = modifier,
+            folders = messageFolders,
+            onSelect = { other ->
+                selected = other
+                task {
+                    val loaded = repository.loadMessage(other.accountId, other.uid, other.folder) ?: other
+                    if (isSelected(other)) selected = loaded
                 }
-                if (state.accounts.isNotEmpty()) {
+            },
+            onDismiss = { selected = null },
+            onReply = { editingDraft = null; replyAll = false; forwarding = null; reply = message; selected = null; composing = true },
+            onReplyAll = { editingDraft = null; replyAll = true; forwarding = null; reply = message; selected = null; composing = true },
+            onForward = { task {
+                val source = repository.forwardSource(message.accountId, message.folder, message.uid)
+                editingDraft = null; replyAll = false; forwarding = source; reply = message; selected = null; composing = true
+            } },
+            onMarkUnread = { task {
+                repository.setRead(message.accountId, message.uid, false, message.folder)
+                if (isSelected(message)) selected = null
+            } },
+            onMove = { target -> moveTarget = message to target },
+            onMoveAny = { moving = message; task { repository.loadFolders(message.accountId) } },
+            onSaveNote = { value -> task {
+                repository.saveNote(message.accountId, message.uid, value, message.folder)
+                if (isSelected(message)) selected = selected?.copy(note = value)
+            } },
+            onDownload = { attachment, uri -> task {
+                repository.downloadAttachment(message.accountId, message.uid, attachment.index, uri, message.folder)
+            } },
+        )
+    }
+
+    @Composable
+    fun MailboxList(modifier: Modifier) {
+        Scaffold(modifier = modifier, containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            topBar = {
+                ErmisMailboxHeader(
+                    mailbox = mailboxId,
+                    query = query,
+                    onQueryChange = { query = it; serverResults = null },
+                    onBack = { backStack.removeLastOrNull() },
+                    onFontSize = { showFontDialog = true },
+                    onAccounts = { accounts = true },
+                )
+            },
+            floatingActionButton = { if (state.accounts.isNotEmpty()) ExtendedFloatingActionButton(
+                onClick = { editingDraft = null; reply = null; replyAll = false; forwarding = null; composing = true }, icon = { Icon(painterResource(BaseR.drawable.edit_24px), null) },
+                text = { Text(stringResource(I18nR.string.ermis_compose)) }) }
+        ) { padding ->
+          LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            item {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(accountId == null, onClick = { selectAccount(null) }, label = { Text(stringResource(I18nR.string.ermis_all_accounts)) })
-                        state.accounts.forEach { account -> FilterChip(accountId == account.id, onClick = { selectAccount(account.id) }, label = { Text(account.email) }) }
+                        TelosTechPill(stringResource(I18nR.string.ermis_inbox), !starred && !showingDrafts && mailboxId == "INBOX", { starred = false; showingDrafts = false; mailboxId = "INBOX"; serverResults = null; task { repository.sync(accountId) } }, accentColor = TelosCyber.NeonCyan)
+                        TelosTechPill(stringResource(I18nR.string.ermis_starred), starred && !showingDrafts, { starred = true; showingDrafts = false }, accentColor = TelosCyber.NeonOrange)
+                        TelosTechPill(stringResource(I18nR.string.ermis_drafts), showingDrafts, { showingDrafts = true }, accentColor = TelosCyber.NeonMagenta)
+                        TextButton(onClick = { task { repository.sync(accountId, mailboxId); serverResults = null } }, enabled = !state.loading && state.accounts.isNotEmpty()) { Text(stringResource(I18nR.string.ermis_sync)) }
                     }
-                }
-                if (state.accounts.isNotEmpty()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(enabled = !state.loading, onClick = { foldersOpen = true; accountId?.let { id -> task { repository.loadFolders(id) } } }) { Text(stringResource(I18nR.string.ermis_folders)) }
-                        if (accountId != null && query.isNotBlank()) TextButton(enabled = !state.loading, onClick = {
-                            val id = accountId ?: return@TextButton
-                            val searchedFolder = mailboxId
-                            val searchedQuery = query
-                            task {
-                                val matches = repository.serverSearch(id, searchedFolder, searchedQuery).map { it.uid }.toSet()
-                                if (accountId == id && mailboxId == searchedFolder && query == searchedQuery) serverResults = matches
-                            }
-                        }) { Text(stringResource(I18nR.string.ermis_search_server)) }
-                        if (serverResults != null) FilterChip(true, onClick = { serverResults = null }, label = { Text(stringResource(I18nR.string.ermis_show_folder)) })
+                    if (state.accounts.isNotEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(accountId == null, onClick = { selectAccount(null) }, label = { Text(stringResource(I18nR.string.ermis_all_accounts)) })
+                            state.accounts.forEach { account -> FilterChip(accountId == account.id, onClick = { selectAccount(account.id) }, label = { Text(account.email) }) }
+                        }
                     }
-                    if (!showingDrafts) Text(if (serverResults == null) mailboxId else stringResource(I18nR.string.ermis_server_results), style = MaterialTheme.typography.labelLarge)
-                    if (accountId != null && query.isNotBlank()) Text(stringResource(I18nR.string.ermis_search_server_help), style = MaterialTheme.typography.bodySmall)
-                }
-                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            }
-        }
-        if (state.accounts.isEmpty()) item {
-            ElevatedCard(modifier = Modifier.fillMaxWidth().padding(16.dp), onClick = { adding = true }) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(I18nR.string.ermis_add_account), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(I18nR.string.ermis_native_intro))
-                }
-            }
-        }
-        if (!showingDrafts && visible.isEmpty() && state.accounts.isNotEmpty() && !state.loading) item { Text(stringResource(I18nR.string.ermis_empty), Modifier.padding(24.dp)) }
-        if (showingDrafts) items(visibleDrafts, key = { "draft:${it.id}" }) { draft ->
-            ListItem(headlineContent = { Text(draft.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) },
-                supportingContent = { Text(draft.to.ifBlank { draft.cc.ifBlank { draft.bcc } } + "\n" + draft.body.take(160), maxLines = 3) },
-                leadingContent = { Icon(painterResource(BaseR.drawable.draft_24px), null) },
-                trailingContent = { IconButton(onClick = { task { repository.deleteDraft(draft.id) } }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.ermis_remove)) } },
-                modifier = Modifier.clickable { editingDraft = draft; reply = null; replyAll = false; forwarding = draft.forwardSource; composing = true })
-        }
-        if (!showingDrafts) items(conversations, key = { "${it.first().accountId}:${it.first().folder}:${it.first().uid}" }) { conversation ->
-            val message = conversation.first()
-            Card(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
-                    .telosTechSurface(borderColor = TelosCyber.accentFor(message.uid.hashCode()), shape = MaterialTheme.shapes.medium),
-                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            ) {
-                Row(Modifier.fillMaxWidth().clickable {
-                    selected = message
-                    task { val loaded = repository.loadMessage(message.accountId, message.uid, message.folder) ?: message; if (selected?.accountId == message.accountId && selected?.folder == message.folder && selected?.uid == message.uid) selected = loaded; repository.loadFolders(message.accountId) }
-                }.padding(14.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) { Text(message.from.firstOrNull()?.uppercase() ?: "@") }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(message.from, fontWeight = if (message.read) FontWeight.Normal else FontWeight.Bold)
-                        Text(message.subject.ifBlank { context.getString(I18nR.string.ermis_no_subject) }, style = MaterialTheme.typography.titleMedium, fontWeight = if (message.read) FontWeight.Normal else FontWeight.SemiBold)
-                        Text(message.preview, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
-                        Text(dateFormatter.format(Date(message.date)), style = MaterialTheme.typography.labelSmall)
-                        if (conversation.size > 1) Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size), style = MaterialTheme.typography.labelSmall)
+                    if (state.accounts.isNotEmpty()) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(enabled = !state.loading, onClick = { foldersOpen = true; accountId?.let { id -> task { repository.loadFolders(id) } } }) { Text(stringResource(I18nR.string.ermis_folders)) }
+                            if (accountId != null && query.isNotBlank()) TextButton(enabled = !state.loading, onClick = {
+                                val id = accountId ?: return@TextButton
+                                val searchedFolder = mailboxId
+                                val searchedQuery = query
+                                task {
+                                    val matches = repository.serverSearch(id, searchedFolder, searchedQuery).map { it.uid }.toSet()
+                                    if (accountId == id && mailboxId == searchedFolder && query == searchedQuery) serverResults = matches
+                                }
+                            }) { Text(stringResource(I18nR.string.ermis_search_server)) }
+                            if (serverResults != null) FilterChip(true, onClick = { serverResults = null }, label = { Text(stringResource(I18nR.string.ermis_show_folder)) })
+                        }
+                        if (!showingDrafts) Text(if (serverResults == null) mailboxId else stringResource(I18nR.string.ermis_server_results), style = MaterialTheme.typography.labelLarge)
+                        if (accountId != null && query.isNotBlank()) Text(stringResource(I18nR.string.ermis_search_server_help), style = MaterialTheme.typography.bodySmall)
                     }
-                    IconToggleButton(checked = message.starred, onCheckedChange = { task { repository.star(message.accountId, message.uid, it, message.folder) } }) { Icon(painterResource(BaseR.drawable.star_24px), stringResource(I18nR.string.ermis_starred), tint = if (message.starred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline) }
+                    if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
             }
+            if (state.accounts.isEmpty()) item {
+                ElevatedCard(modifier = Modifier.fillMaxWidth().padding(16.dp), onClick = { adding = true }) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(I18nR.string.ermis_add_account), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(I18nR.string.ermis_native_intro))
+                    }
+                }
+            }
+            if (!showingDrafts && visible.isEmpty() && state.accounts.isNotEmpty() && !state.loading) item { Text(stringResource(I18nR.string.ermis_empty), Modifier.padding(24.dp)) }
+            if (showingDrafts) items(visibleDrafts, key = { "draft:${it.id}" }) { draft ->
+                ListItem(headlineContent = { Text(draft.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) },
+                    supportingContent = { Text(draft.to.ifBlank { draft.cc.ifBlank { draft.bcc } } + "\n" + draft.body.take(160), maxLines = 3) },
+                    leadingContent = { Icon(painterResource(BaseR.drawable.draft_24px), null) },
+                    trailingContent = { IconButton(onClick = { task { repository.deleteDraft(draft.id) } }) { Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.ermis_remove)) } },
+                    modifier = Modifier.clickable { editingDraft = draft; reply = null; replyAll = false; forwarding = draft.forwardSource; composing = true })
+            }
+            if (!showingDrafts) items(conversations, key = { "${it.first().accountId}:${it.first().folder}:${it.first().uid}" }) { conversation ->
+                val message = conversation.first()
+                Card(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .telosTechSurface(borderColor = TelosCyber.accentFor(message.uid.hashCode()), shape = MaterialTheme.shapes.medium),
+                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                ) {
+                    Row(Modifier.fillMaxWidth().clickable {
+                        selected = message
+                        task { val loaded = repository.loadMessage(message.accountId, message.uid, message.folder) ?: message; if (selected?.accountId == message.accountId && selected?.folder == message.folder && selected?.uid == message.uid) selected = loaded; repository.loadFolders(message.accountId) }
+                    }.padding(14.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) { Text(message.from.firstOrNull()?.uppercase() ?: "@") }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(message.from, fontWeight = if (message.read) FontWeight.Normal else FontWeight.Bold)
+                            Text(message.subject.ifBlank { context.getString(I18nR.string.ermis_no_subject) }, style = MaterialTheme.typography.titleMedium, fontWeight = if (message.read) FontWeight.Normal else FontWeight.SemiBold)
+                            Text(message.preview, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                            Text(dateFormatter.format(Date(message.date)), style = MaterialTheme.typography.labelSmall)
+                            if (conversation.size > 1) Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size), style = MaterialTheme.typography.labelSmall)
+                        }
+                        IconToggleButton(checked = message.starred, onCheckedChange = { task { repository.star(message.accountId, message.uid, it, message.folder) } }) { Icon(painterResource(BaseR.drawable.star_24px), stringResource(I18nR.string.ermis_starred), tint = if (message.starred) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline) }
+                    }
+                }
+            }
+          }
         }
-      }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding()) {
+        val showPane = selected != null && AdaptiveLayoutPolicy.sideBySide(
+            (maxWidth - UiSpacing.Content * 2).value,
+            maxHeight.value,
+            LocalDensity.current.fontScale,
+        )
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(if (showPane) UiSpacing.Gap else 0.dp)) {
+            MailboxList(Modifier.weight(1f))
+            MessageDetail(showPane, if (showPane) Modifier.weight(1f).padding(end = UiSpacing.Content) else Modifier)
+        }
     }
     if (accounts) AlertDialog(onDismissRequest = { accounts = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_accounts))  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -342,23 +408,6 @@ private fun ErmisMailbox() {
                 error = sentWarning
             } finally { finished() }
         } })
-    selected?.let { message ->
-        val messageFolders = remember(state.folders, message.accountId) { state.folders.filter { it.accountId == message.accountId } }
-        MessageDialog(message, conversation = selectedConversation,
-        folders = messageFolders,
-        onSelect = { other -> selected = other; task { val loaded = repository.loadMessage(other.accountId, other.uid, other.folder) ?: other; if (selected?.accountId == other.accountId && selected?.folder == other.folder && selected?.uid == other.uid) selected = loaded } },
-        onDismiss = { selected = null },
-        onReply = { editingDraft = null; replyAll = false; forwarding = null; reply = message; selected = null; composing = true },
-        onReplyAll = { editingDraft = null; replyAll = true; forwarding = null; reply = message; selected = null; composing = true },
-        onForward = { task {
-            val source = repository.forwardSource(message.accountId, message.folder, message.uid)
-            editingDraft = null; replyAll = false; forwarding = source; reply = message; selected = null; composing = true
-        } },
-        onMarkUnread = { task { repository.setRead(message.accountId, message.uid, false, message.folder); selected = null } },
-        onMove = { target -> moveTarget = message to target },
-        onMoveAny = { moving = message; task { repository.loadFolders(message.accountId) } },
-        onSaveNote = { task { repository.saveNote(message.accountId, message.uid, it, message.folder); selected = selected?.copy(note = it) } },
-        onDownload = { attachment, uri -> task { repository.downloadAttachment(message.accountId, message.uid, attachment.index, uri, message.folder) } }) }
     if (foldersOpen) AlertDialog(onDismissRequest = { foldersOpen = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_folders))  } }, text = {
         LazyColumn(Modifier.heightIn(max = 480.dp)) {
             if (accountId == null) {
@@ -604,11 +653,13 @@ internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?
 }
 
 @Composable
-private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage>, folders: List<ErmisFolder>, onSelect: (ErmisMessage) -> Unit, onDismiss: () -> Unit, onReply: () -> Unit, onReplyAll: () -> Unit, onForward: () -> Unit, onMarkUnread: () -> Unit, onMove: (ErmisFolder) -> Unit, onMoveAny: () -> Unit, onSaveNote: (String) -> Unit, onDownload: (ErmisAttachment, Uri) -> Unit) {
+private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage>, folders: List<ErmisFolder>, onSelect: (ErmisMessage) -> Unit, onDismiss: () -> Unit, onReply: () -> Unit, onReplyAll: () -> Unit, onForward: () -> Unit, onMarkUnread: () -> Unit, onMove: (ErmisFolder) -> Unit, onMoveAny: () -> Unit, onSaveNote: (String) -> Unit, onDownload: (ErmisAttachment, Uri) -> Unit, inline: Boolean, modifier: Modifier) {
     val scope = rememberCoroutineScope()
     var conversationOpen by remember { mutableStateOf(false) }
     var showHtml by remember(message.accountId, message.folder, message.uid, message.html) { mutableStateOf(message.html.isNotBlank()) }
-    val htmlHeight = (LocalConfiguration.current.screenHeightDp * .6f).coerceIn(180f, 640f).dp
+    var summary by remember(message.accountId, message.folder, message.uid) { mutableStateOf<String?>(null) }
+    var summarizing by remember(message.accountId, message.folder, message.uid) { mutableStateOf(false) }
+    val messageScroll = key(message.accountId, message.folder, message.uid) { rememberScrollState() }
     val moveActions = remember(folders, message.folder) {
         listOfNotNull(
             (folders.firstOrNull { it.role == ErmisFolderRole.ARCHIVE } ?: folders.firstOrNull { it.role == ErmisFolderRole.ALL })?.let { I18nR.string.ermis_archive to it },
@@ -619,16 +670,21 @@ private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage
     var note by remember(message.accountId, message.folder, message.uid, message.note) { mutableStateOf(message.note) }
     var attachment by remember { mutableStateOf<ErmisAttachment?>(null) }
     val download = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri -> if (uri != null) attachment?.let { onDownload(it, uri) } }
-    MailPage(onDismiss, title = message.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }, action = { TextButton(onClick = onReply) { Text(stringResource(I18nR.string.ermis_reply)) } }) {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    MailPage(
+        onDismiss,
+        title = message.subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) },
+        action = { TextButton(onClick = onReply) { Text(stringResource(I18nR.string.ermis_reply)) } },
+        inline = inline,
+        modifier = modifier,
+    ) {
+      BoxWithConstraints(Modifier.fillMaxSize()) {
+        val htmlHeight = (maxHeight * 0.6f).coerceIn(180.dp, 640.dp)
+        Column(Modifier.verticalScroll(messageScroll), verticalArrangement = Arrangement.spacedBy(UiSpacing.Content)) {
             if (conversation.size > 1) {
                 TextButton(onClick = { conversationOpen = true }) { Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size)) }
             }
             Text(message.from, style = MaterialTheme.typography.titleMedium)
             
-            var summary by remember { mutableStateOf<String?>(null) }
-            var summarizing by remember { mutableStateOf(false) }
-
             if (summary != null) {
                 Surface(
                     color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -682,6 +738,7 @@ private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage
             OutlinedTextField(note, { note = it }, label = { Text(stringResource(I18nR.string.ermis_note)) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
             TextButton(onClick = { onSaveNote(note) }) { Text(stringResource(I18nR.string.ermis_note_save)) }
         }
+      }
     }
     if (conversationOpen) AlertDialog(onDismissRequest = { conversationOpen = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size))  } }, text = {
         LazyColumn(Modifier.heightIn(max = 480.dp)) { items(conversation, key = { "${it.accountId}:${it.folder}:${it.uid}" }) { other ->
@@ -692,27 +749,64 @@ private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage
 }
 
 @Composable
-private fun MailPage(onDismiss: () -> Unit, title: String, action: @Composable () -> Unit, content: @Composable () -> Unit) {
-    val isWide = LocalConfiguration.current.screenWidthDp >= 600
+private fun MailPage(
+    onDismiss: () -> Unit,
+    title: String,
+    action: @Composable () -> Unit,
+    inline: Boolean = false,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (inline) {
+        MailPageSurface(modifier.fillMaxHeight(), MaterialTheme.shapes.large, onDismiss, title, action, content)
+        return
+    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         CompositionLocalProvider(de.mm20.launcher2.ui.component.LocalGlassSurface provides false) {
             de.mm20.launcher2.ui.component.VirtualAppTheme {
-                Surface(
-                    modifier = if (isWide) Modifier.fillMaxWidth(0.75f).fillMaxHeight(0.88f) else Modifier.fillMaxSize(),
-                    shape = if (isWide) RoundedCornerShape(28.dp) else androidx.compose.ui.graphics.RectangleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f),
-                    tonalElevation = 6.dp
-                ) {
-                    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, topBar = {
-                        Row(Modifier.statusBarsPadding().fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = onDismiss) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_close)) }
-                            Text(title, Modifier.weight(1f), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-                            action()
-                        }
-                    }) { padding ->
-                        Box(Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal = 20.dp)) { content() }
-                    }
+                BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val wide = AdaptiveLayoutPolicy.sideBySide(maxWidth.value, maxHeight.value, LocalDensity.current.fontScale)
+                    MailPageSurface(
+                        modifier = if (wide) Modifier.fillMaxWidth(0.75f).fillMaxHeight(0.88f) else Modifier.fillMaxSize(),
+                        shape = if (wide) MaterialTheme.shapes.extraLarge else androidx.compose.ui.graphics.RectangleShape,
+                        onDismiss = onDismiss,
+                        title = title,
+                        action = action,
+                        content = content,
+                    )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MailPageSurface(
+    modifier: Modifier,
+    shape: androidx.compose.ui.graphics.Shape,
+    onDismiss: () -> Unit,
+    title: String,
+    action: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val container = MaterialTheme.colorScheme.surfaceContainerHigh
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = container,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Scaffold(containerColor = container, topBar = {
+            Row(Modifier.statusBarsPadding().fillMaxWidth().padding(UiSpacing.Small), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onDismiss) {
+                    Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_close))
+                }
+                Text(title, Modifier.weight(1f), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                action()
+            }
+        }) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().padding(horizontal = UiSpacing.Content)) {
+                content()
             }
         }
     }

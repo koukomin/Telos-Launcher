@@ -79,8 +79,9 @@ fun TelosCyberAppBarTitle(
     status: String? = null,
     statusColor: Color = TelosCyber.NeonCyan,
     modifier: Modifier = Modifier,
+    titleColor: Color? = null,
 ) {
-    val wallpaper = if (LocalOnWallpaper.current) rememberWallpaperContentStyle(backing = false) else null
+    val wallpaper = if (titleColor == null && LocalOnWallpaper.current) rememberWallpaperContentStyle(backing = false) else null
     TelosCyberHeading(modifier.then(wallpaper?.modifier ?: Modifier)) {
         Column {
             Text(
@@ -89,7 +90,7 @@ fun TelosCyberAppBarTitle(
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = wallpaper?.color ?: LocalContentColor.current,
+                color = titleColor ?: wallpaper?.color ?: LocalContentColor.current,
             )
             if (!status.isNullOrBlank()) {
                 val statusBackground = MaterialTheme.colorScheme.surfaceContainerHigh
