@@ -66,7 +66,6 @@ android {
             optIn.add("androidx.compose.ui.text.ExperimentalTextApi")
             optIn.add("androidx.compose.ui.unit.ExperimentalUnitApi")
             optIn.add("androidx.compose.foundation.layout.ExperimentalLayoutApi")
-            optIn.add("androidx.compose.material.ExperimentalMaterialApi")
             optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
             optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
             optIn.add("androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi")
