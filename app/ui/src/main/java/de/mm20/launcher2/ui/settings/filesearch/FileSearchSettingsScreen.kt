@@ -22,7 +22,6 @@ import de.mm20.launcher2.accounts.AccountType
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.plugin.PluginState
 import de.mm20.launcher2.ui.settings.plugins.SearchPluginSetupPreference
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory

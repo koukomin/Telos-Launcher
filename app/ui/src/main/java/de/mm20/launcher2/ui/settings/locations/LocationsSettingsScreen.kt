@@ -1,10 +1,6 @@
 package de.mm20.launcher2.ui.settings.locations
 import de.mm20.launcher2.i18n.R as I18nR
 
-import android.content.Context
-import android.icu.number.NumberFormatter
-import android.icu.util.Measure
-import android.icu.util.MeasureUnit
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -20,12 +16,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.plugin.PluginState
 import de.mm20.launcher2.ui.settings.plugins.SearchPluginSetupPreference
-import de.mm20.launcher2.preferences.MeasurementSystem
 import de.mm20.launcher2.preferences.search.LocationSearchSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
