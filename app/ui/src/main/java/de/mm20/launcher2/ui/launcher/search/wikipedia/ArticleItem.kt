@@ -42,9 +42,9 @@ import de.mm20.launcher2.ui.component.Toolbar
 import de.mm20.launcher2.ui.component.ToolbarAction
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.search.common.SearchableItemVM
+import de.mm20.launcher2.ui.launcher.search.common.favoriteToolbarAction
 import de.mm20.launcher2.ui.launcher.search.listItemViewModel
 import de.mm20.launcher2.ui.launcher.sheets.LocalBottomSheetManager
-import de.mm20.launcher2.ui.locals.LocalFavoritesEnabled
 import de.mm20.launcher2.ui.locals.LocalGridSettings
 
 @Composable
@@ -204,28 +204,7 @@ fun ArticleItem(
 
                     val toolbarActions = mutableListOf<ToolbarAction>()
 
-                    if (LocalFavoritesEnabled.current) {
-                        val isPinned by viewModel.isPinned.collectAsState(false)
-                        val favAction = if (isPinned) {
-                            DefaultToolbarAction(
-                                label = stringResource(I18nR.string.menu_favorites_unpin),
-                                icon = BaseR.drawable.star_24px_filled,
-                                action = {
-                                    viewModel.unpin()
-                                    onBack?.invoke()
-                                }
-                            )
-                        } else {
-                            DefaultToolbarAction(
-                                label = stringResource(I18nR.string.menu_favorites_pin),
-                                icon = BaseR.drawable.star_24px,
-                                action = {
-                                    viewModel.pin()
-                                    onBack?.invoke()
-                                })
-                        }
-                        toolbarActions.add(favAction)
-                    }
+                    favoriteToolbarAction(viewModel, onBack)?.let { toolbarActions.add(it) }
 
                     toolbarActions.add(
                         DefaultToolbarAction(
