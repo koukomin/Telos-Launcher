@@ -10,6 +10,8 @@ expected = {
     "de.mm20.launcher2.ui.component.AdaptiveTelosIconTest": 1,
     "de.mm20.launcher2.ui.component.SearchEmptyStateTest": 1,
     "de.mm20.launcher2.ui.component.HudDiscoveryTest": 3,
+    "de.mm20.launcher2.ui.ermis.ErmisComposeSubmissionTest": 3,
+    "de.mm20.launcher2.ui.notes.NotesSyncStatusTest": 1,
     "de.mm20.launcher2.ui.voice.VoicePermissionGuideTest": 1,
     "de.mm20.launcher2.ui.files.ListDensityTest": 2,
     "de.mm20.launcher2.ui.store.StoreDensityHudTest": 1,

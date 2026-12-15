@@ -134,7 +134,13 @@ Move to folder chooses another existing folder within the same account and asks 
 
 Use the Save icon in Compose to keep a draft in the encrypted local vault. The Drafts filter opens saved drafts for editing or deletion. Closing an edited composition asks whether to save, discard or continue editing. Drafts support incomplete recipient text, but sending validates every recipient and header. Up to 25 drafts are stored, with a 200 KB UTF-8 message-body limit and a 4 MB total draft budget; limits reject the operation instead of silently removing older work.
 
-Draft attachments retain Android document-read permission. Providers that refuse persistent access may be used for immediate sending, but the draft cannot be saved with those attachments. If an attachment is removed or permission is revoked, sending fails before SMTP rather than sending an incomplete message. Drafts are local and are not yet synchronized to the Gmail Drafts folder. Saving is explicit; unfinished unsaved compositions are not a guaranteed process-death backup.
+Draft attachments retain Android document-read permission. Providers that refuse persistent access may be used for immediate sending, but the draft cannot be saved with those attachments. If an attachment is removed or permission is revoked, sending fails before SMTP rather than sending an incomplete message. Drafts are local and are not yet synchronized to the Gmail Drafts folder. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:10ce6771dff515e283ed4e0e0666d64fb59bffe16efd2dab95a5f97e8d8c4463 -->
+
+Saving is explicit by default. In Compose, turn on **Drafts · Automatic** for the current draft to save edits to the encrypted local vault after a short pause. After an interruption, open **Drafts** to recover the last completed save. The existing draft limits and attachment requirements still apply. The last keystrokes may be lost if Android stops Ermis before the save finishes.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Gmail feature coverage
 

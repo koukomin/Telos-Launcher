@@ -424,6 +424,7 @@ private fun ErmisMailbox() {
     fun closeComposer() { composing = false; reply = null; editingDraft = null; forwarding = null; replyAll = false }
     if (composing) ComposeDialog(state.accounts, accountId, reply, replyAll, forwarding, editingDraft, state.loading,
         onDismiss = { closeComposer() },
+        onAutosave = { id, draft -> repository.saveDraft(id, draft); Unit },
         onSave = { id, draft, finished -> task { try { repository.saveDraft(id, draft); closeComposer() } finally { finished() } } },
         onDiscard = { id, finished -> task { try { repository.deleteDraft(id); closeComposer() } finally { finished() } } },
         onSend = { id, draft, finished -> task {
@@ -571,7 +572,7 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
 }
 
 @Composable
-internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?, reply: ErmisMessage?, replyAll: Boolean, forwarding: ErmisForwardSource?, saved: ErmisSavedDraft?, busy: Boolean, onDismiss: () -> Unit, onSave: (String, ErmisDraft, () -> Unit) -> Unit, onDiscard: (String, () -> Unit) -> Unit, onSend: (String, ErmisDraft, () -> Unit) -> Unit) {
+internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?, reply: ErmisMessage?, replyAll: Boolean, forwarding: ErmisForwardSource?, saved: ErmisSavedDraft?, busy: Boolean, onDismiss: () -> Unit, onSave: (String, ErmisDraft, () -> Unit) -> Unit, onDiscard: (String, () -> Unit) -> Unit, onSend: (String, ErmisDraft, () -> Unit) -> Unit, onAutosave: (suspend (String, ErmisDraft) -> Unit)? = null) {
     val context = LocalContext.current
     val recipients = remember(reply, replyAll, accounts, forwarding) {
         if (reply == null || forwarding != null) ErmisReplyRecipients("", "")
@@ -592,7 +593,8 @@ internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?
     // INVARIANT: A submission owns its snapshot until completion; no later edits may be silently discarded.
     var submitting by remember { mutableStateOf(false) }
     val editingEnabled = !busy && !submitting
-    val canSubmit = editingEnabled && !contactLoading && !cloudUploading
+    var autosaving by remember { mutableStateOf(false) }
+    val canSubmit = editingEnabled && !contactLoading && !cloudUploading && !autosaving
     val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data
         if (result.resultCode == android.app.Activity.RESULT_OK && uri != null) {
@@ -616,20 +618,59 @@ internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?
     }
     fun currentDraft() = ErmisDraft(account!!, to.trim(), subject, body, attachments,
         saved?.inReplyTo ?: reply?.messageId?.takeIf { forwarding == null }, saved?.references ?: if (forwarding != null) emptyList() else (reply?.references.orEmpty() + listOfNotNull(reply?.messageId)).distinct(), cc = cc.trim(), bcc = bcc.trim(), forwardSource = original)
-    fun save() { if (busy || submitting || contactLoading || cloudUploading) return; submitting = true; onSave(draftId, currentDraft()) { submitting = false } }
-    fun send() { if (busy || submitting || contactLoading || cloudUploading) return; submitting = true; onSend(draftId, currentDraft()) { submitting = false } }
-    fun discard() { if (busy || submitting || contactLoading || cloudUploading) return; submitting = true; onDiscard(draftId) { submitting = false } }
+    var autosave by rememberSaveable { mutableStateOf(false) }
+    var autosaveFailed by remember { mutableStateOf(false) }
+    var autosaveExists by rememberSaveable { mutableStateOf(false) }
+    val snapshot = account?.let { currentDraft() }
+    var savedSnapshot by remember { mutableStateOf(snapshot) }
+    val autosaveAction by rememberUpdatedState(onAutosave)
+    val repositoryBusy by rememberUpdatedState(busy)
+    LaunchedEffect(autosave, snapshot, submitting, contactLoading, cloudUploading) {
+        val action = autosaveAction ?: return@LaunchedEffect
+        if (!autosave || snapshot == null || snapshot == savedSnapshot || submitting || contactLoading || cloudUploading) return@LaunchedEffect
+        kotlinx.coroutines.delay(1_200)
+        snapshotFlow { repositoryBusy }.first { !it }
+        autosaving = true
+        try {
+            action(draftId, snapshot)
+            autosaveExists = true
+            savedSnapshot = snapshot
+            autosaveFailed = false
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            autosaveFailed = true
+        } finally {
+            autosaving = false
+        }
+    }
+    fun save() { if (!canSubmit) return; submitting = true; onSave(draftId, currentDraft()) { submitting = false } }
+    fun send() { if (!canSubmit) return; submitting = true; onSend(draftId, currentDraft()) { submitting = false } }
+    fun discard() { if (!canSubmit) return; submitting = true; onDiscard(draftId) { submitting = false } }
     fun requestClose() {
         val changed = if (saved != null) account != saved.accountId || to != saved.to || subject != saved.subject || body != saved.body || cc != saved.cc || bcc != saved.bcc || attachments.map { it.toString() } != saved.attachmentUris || original != saved.forwardSource
             else to.isNotBlank() || subject.isNotBlank() || body.isNotBlank() || cc.isNotBlank() || bcc.isNotBlank() || attachments.isNotEmpty() || original != null
-        if (changed) confirmClose = true else onDismiss()
+        if (changed || autosaveExists) confirmClose = true else onDismiss()
     }
-    MailPage(onDismiss = { if (!busy && !submitting && !contactLoading && !cloudUploading) requestClose() }, title = stringResource(I18nR.string.ermis_compose), action = {
+    MailPage(onDismiss = { if (canSubmit) requestClose() }, title = stringResource(I18nR.string.ermis_compose), action = {
         IconButton(enabled = canSubmit && account != null, onClick = ::save) { Icon(painterResource(BaseR.drawable.save_24px), stringResource(I18nR.string.hc_save)) }
         TextButton(enabled = canSubmit && account != null && listOf(to, cc, bcc).any { it.contains('@') }, onClick = ::send) { Text(stringResource(I18nR.string.ermis_send)) }
     }) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             FlowRow { accounts.forEach { a -> FilterChip(account == a.id, enabled = editingEnabled, onClick = { account = a.id }, label = { Text(a.email) }) } }
+            if (onAutosave != null) {
+                androidx.compose.material3.FilterChip(
+                    selected = autosave,
+                    onClick = { autosave = !autosave; autosaveFailed = false },
+                    enabled = canSubmit,
+                    label = { Text(stringResource(I18nR.string.ermis_drafts) + " · " +
+                        stringResource(I18nR.string.wallpaper_content_auto)) },
+                )
+                if (autosave && autosaveFailed) Text(
+                    stringResource(I18nR.string.ermis_operation_failed),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             OutlinedTextField(to, { to = it }, enabled = editingEnabled, label = { Text(stringResource(I18nR.string.ermis_to)) }, modifier = Modifier.fillMaxWidth(),
                 trailingIcon = { IconButton(enabled = editingEnabled && !contactLoading, onClick = { runCatching { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Email.CONTENT_URI)) }.onFailure { contactError = true } }) {
                     Icon(painterResource(BaseR.drawable.person_24px), stringResource(I18nR.string.tsp_search_contacts))

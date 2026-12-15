@@ -116,8 +116,13 @@ their standalone and embedded hosts. External app and web content keep their own
 - **Verify:** Test the changed entry points and states on Android in compact,
   short landscape and expanded windows with large text, light/dark/custom themes,
   wallpaper and keyboard conditions. Exercise screen reader labels, selection,
-  Back, draft retention and feature-specific actions. Record what was actually
-  observed and any states or hardware still untested.
+  Back, draft retention and feature-specific actions. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:addc11dfd139fbc847204360364ecd80788f092048259a77c9563c751920a890 -->
+
+Record what was actually observed and any states or hardware still untested. Use distinct icons for shared settings and source actions when they share one toolbar. Keep pinned actions and density preferences scoped to their list. For sync, preserve the last confirmed success when a later run fails. Any automatic draft recovery must be opt-in and use the existing encrypted draft store.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

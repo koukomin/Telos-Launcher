@@ -37,7 +37,13 @@ Enabled command strips persist pinned action IDs per screen; the Help dialog can
 
 <!-- coderabbit-ai-generated-section:v1:908cd8517f6a0c34aa527cf1ff88f31e7c481b55469f6a1da0dc4c365207ac99 -->
 
-Files, Ermis, Store and Downloads persist list spacing separately. Selected density regressions cover preference isolation, a compact Files row at enlarged text size and the Store toggle. Actual Android execution is still required.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3843f9a9731504e830960af994cb8866961b49175420b39ba12427226db8fea7 -->
+
+Files, Ermis, Store, Downloads, Phone Recents, and each Contacts entry point persist list spacing separately. On Android, verify on a narrow phone with large text and TalkBack that pin, density and call controls stay reachable and that Back retains the active filter. In Stremio, open the Media settings gear and the source menu independently. For Ermis, enable Drafts · Automatic, wait for a save, terminate and relaunch the app, and recover the draft; also verify that an opt-out edit is not autosaved. For Notes, run a successful sync followed by an unavailable destination and confirm the successful timestamp is retained. The emulator suite selects Notes and Ermis regressions; confirm actual device results before marking this matrix complete.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Notes sync settings explain the existing latest-change rule; no synchronization conflict behavior is changed.
 

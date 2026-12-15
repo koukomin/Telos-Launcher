@@ -394,7 +394,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:f0fb70db798915312107bf0291e3eabbda3752146d74af99530423411c6ada81 -->
 
-Notes can pin common actions beneath its header; Ermis can pin mailbox actions, and Video can pin library actions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a82062e8ff37401a925f4ac363b9a22e234b575fe9cd26e135ed09f1dee4df07 -->
+
+Notes shows its last successful sync separately from a failed attempt. Ermis offers opt-in encrypted draft autosave. Notes, Ermis, Video, Contacts and Phone Recents support pinned actions; Contacts and Recents also offer compact list spacing. The Media settings gear distinguishes shared settings from Stremio actions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

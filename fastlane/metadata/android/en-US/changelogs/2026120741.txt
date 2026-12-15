@@ -1,7 +1,6 @@
-- Media: clearer scan and search errors, improved Continue Watching and subtitle shortcuts.
-- Viewer: resume PDF/comic pages, timed photo playback and PNG editing.
-- Optional profile-specific Stremio library and watch-history backup.
-- Store and Downloads list spacing; Notes action shortcuts.
-- Music, Video and Photos offer permission settings after denial.
-- Pin common mailbox actions in Ermis.
-- Pin Video library actions.
+- Media: clearer library errors, Continue Watching, subtitle controls, and a gear for shared settings.
+- Viewer: resume PDFs/comics, slideshows and PNG export.
+- Optional Stremio profile backup.
+- Compact lists in Store, Downloads, Phone and Contacts.
+- Pin actions in Notes, Ermis, Video, Phone and Contacts.
+- Media permission recovery, Notes sync status and Ermis draft autosave.
