@@ -22,7 +22,15 @@ one file per note, in the private storage of Telos. Nothing leaves the phone unl
 
 To use your Google account’s notes, open **More → Google Keep**. This opens Google Keep outside Telos. To use a copy in Telos Notes, import a Google Takeout export. The [Google Keep API](https://developers.google.com/workspace/keep/api/guides) is intended for enterprise administration and does not provide consumer Keep synchronization for this launcher.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f6927ba96819d68bb1ba775b85fa7eeb4b3cebb7c94c5c02106935380ffd40e2 -->
+
 ## Writing notes
+
+When enough width and height are available, Notes keeps the list beside the editor. Selecting a different note saves the current draft the same way Back does. The editor and list fit into one pane in a smaller window.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

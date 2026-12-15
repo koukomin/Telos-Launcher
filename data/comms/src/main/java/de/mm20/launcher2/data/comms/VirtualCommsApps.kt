@@ -960,27 +960,40 @@ internal class VirtualNetworkApp(private val context: Context) : VirtualApplicat
     }
 }
 
-internal class VirtualSystemApp(private val context: Context) : VirtualApplication {
+internal class VirtualSystemApp(
+    private val context: Context,
+    private val initialTab: String? = null,
+    override val score: ResultScore = ResultScore.Unspecified,
+) : VirtualApplication {
 
     override val key: String = "$Domain://system"
     override val label: String get() = de.mm20.launcher2.search.TelosAppLabels.forDomain(context, Domain)
     override val keywords: List<String> = TelosAppKeywords.forDomain(Domain)
     override val domain: String = Domain
-    override val score: ResultScore = ResultScore.Unspecified
 
     override val componentName: ComponentName = ComponentName(
         context.packageName,
         "de.mm20.launcher2.comms.VirtualSystemApp",
     )
 
-
-
+    override fun withSearchMatch(query: String, score: ResultScore): Application {
+        val targetTab = if (TelosAppKeywords.matchesShizukuQuery(query)) "shizuku" else null
+        return VirtualSystemApp(context, initialTab = targetTab, score = score)
+    }
 
     override fun launch(context: Context, options: Bundle?): Boolean {
         return try {
             val intent = Intent().apply {
                 setClassName(context.packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-                putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_SYSTEM)
+                val route = if (initialTab == "shizuku") {
+                    SettingsDeepLinkContract.ROUTE_SYSTEM_SHIZUKU
+                } else {
+                    SettingsDeepLinkContract.ROUTE_SYSTEM
+                }
+                putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, route)
+                if (!initialTab.isNullOrBlank()) {
+                    putExtra(SettingsDeepLinkContract.EXTRA_SYSTEM_TAB, initialTab)
+                }
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent, options)

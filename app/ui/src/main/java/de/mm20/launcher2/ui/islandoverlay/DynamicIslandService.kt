@@ -223,7 +223,7 @@ class DynamicIslandService : Service(), SavedStateRegistryOwner {
 
     companion object {
         private const val CHANNEL_ID = "dynamic_island"
-        private const val NOTIFICATION_ID = 4821
+        internal const val NOTIFICATION_ID = 4821
         private const val TOP_MARGIN_PX = 48
     }
 }
@@ -357,8 +357,17 @@ private fun ExpandedPill(
                     IconButton(onClick = {
                         runCatching {
                             val cameras = context.getSystemService(android.hardware.camera2.CameraManager::class.java)
-                            val id = cameras?.cameraIdList?.firstOrNull() ?: return@IconButton
-                            cameras.setTorchMode(id, false)
+                                ?: return@IconButton
+                            cameras.cameraIdList
+                                .filter { id ->
+                                    runCatching {
+                                        cameras.getCameraCharacteristics(id)
+                                            .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                                    }.getOrDefault(false)
+                                }
+                                .forEach { id ->
+                                    runCatching { cameras.setTorchMode(id, false) }
+                                }
                         }
                     }) {
                         Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
@@ -388,12 +397,14 @@ private fun ExpandedPill(
             }
 
             is DynamicIslandSlot.Timer -> {
-                Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    IconButton(onClick = onTimerCancel) {
-                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+                if (content.fromLocal) {
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        IconButton(onClick = onTimerCancel) {
+                            Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = Color.White)
+                        }
                     }
                 }
             }

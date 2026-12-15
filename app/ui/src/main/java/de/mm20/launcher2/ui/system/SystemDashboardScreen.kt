@@ -102,13 +102,21 @@ import java.io.File
 import kotlin.math.sin
 
 @Serializable
-data class SystemDashboardRoute(val tab: String = "") : NavKey
+data class SystemDashboardRoute(val tab: String = "", val requestId: Long = 0L) : NavKey
+
+internal fun systemTabIndex(tab: String): Int = when (tab.lowercase()) {
+    "tweaks" -> 1
+    "shield", "privacy", "security" -> 2
+    "shizuku" -> 3
+    "battery" -> 4
+    else -> 0
+}
 
 internal data class ProcRow(val pid: Int, val name: String, val ramKb: Long?)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SystemDashboardScreen(initialTab: String = "") {
+fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
     val context = LocalContext.current
     val backStack = LocalBackStack.current
     val scheme = MaterialTheme.colorScheme
@@ -119,22 +127,19 @@ fun SystemDashboardScreen(initialTab: String = "") {
     val uiSettings: UiSettings = koinInject()
     val systemWidgetOn by uiSettings.systemWidgetEnabled.collectAsState(false)
     var currentTab by androidx.compose.runtime.saveable.rememberSaveable {
-        mutableStateOf(
-            when (initialTab.lowercase()) {
-                "tweaks" -> 1
-                "shield", "privacy", "security" -> 2
-                "shizuku" -> 3
-                "battery" -> 4
-                else -> 0
-            }
-        )
+        mutableStateOf(systemTabIndex(initialTab))
     }
+    var appliedRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
     var hubQuery by rememberSaveable { mutableStateOf("") }
     val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
     val tabDispatcher = LocalVirtualTabBackDispatcher.current
-    androidx.compose.runtime.LaunchedEffect(initialTab) {
+    androidx.compose.runtime.LaunchedEffect(initialTab, requestId) {
+        if (appliedRequestId == requestId) return@LaunchedEffect
+        appliedRequestId = requestId
         if (initialTab.equals("apps", ignoreCase = true)) {
             backStack.add(de.mm20.launcher2.ui.apps.AppsRoute)
+        } else if (initialTab.isNotBlank()) {
+            currentTab = systemTabIndex(initialTab)
         }
     }
     val pulse = rememberInfiniteTransition(label = "sysPulse")
@@ -299,7 +304,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 }
                 item {
                     val power = listOf(
-                        TelosHubFeature("battery", stringResource(I18nR.string.battery_tab), stringResource(I18nR.string.hc_system_widget_enable_summary), "battery power sleep", BaseR.drawable.battery_6_bar_24px, TelosCyber.NeonOrange) { tabHistory.select(4) },
+                        TelosHubFeature("battery", stringResource(I18nR.string.battery_tab), stringResource(I18nR.string.battery_master_summary), "battery power sleep", BaseR.drawable.battery_6_bar_24px, TelosCyber.NeonOrange) { tabHistory.select(4) },
                     )
                     TelosFeatureSection(stringResource(I18nR.string.battery_tab), power, hubQuery, TelosCyber.NeonOrange)
                 }
@@ -313,7 +318,7 @@ fun SystemDashboardScreen(initialTab: String = "") {
                 }
                 item {
                     val tools = listOf(
-                        TelosHubFeature("apps", stringResource(I18nR.string.preference_screen_freeze), stringResource(I18nR.string.telos_apps_help_desc), "freeze appops art", BaseR.drawable.apps_24px, TelosCyber.NeonGreen) { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
+                        TelosHubFeature("apps", stringResource(I18nR.string.hc_apps), stringResource(I18nR.string.telos_apps_help_desc), "apps freeze appops art firewall", BaseR.drawable.apps_24px, TelosCyber.NeonGreen) { backStack.add(de.mm20.launcher2.ui.apps.AppsRoute) },
                         TelosHubFeature("network", stringResource(I18nR.string.net_hub_title), stringResource(I18nR.string.telos_network_help_desc), "vpn dns firewall", BaseR.drawable.wifi_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.network.NetworkRoute) },
                         TelosHubFeature("flashlight", stringResource(I18nR.string.telos_flashlight_app_label), stringResource(I18nR.string.command_palette_flashlight_sub), "torch light", BaseR.drawable.light_mode_24px, TelosCyber.NeonOrange) { backStack.add(de.mm20.launcher2.ui.tools.FlashlightRoute) },
                         TelosHubFeature("keyboard", stringResource(I18nR.string.settings_keyboard), stringResource(I18nR.string.keyboard_enable_summary), "ime haptic", BaseR.drawable.settings_24px, TelosCyber.NeonMagenta) { backStack.add(de.mm20.launcher2.ui.keyboard.TelosKeyboardRoute) },

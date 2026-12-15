@@ -88,9 +88,17 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsActivity.ROUTE_NETWORK -> de.mm20.launcher2.ui.network.NetworkRoute
         SettingsDeepLinkContract.ROUTE_NETWORK_SPEED_TEST -> de.mm20.launcher2.ui.network.NetworkSpeedTestRoute
         SettingsDeepLinkContract.ROUTE_NETWORK_PRIVATE_DNS -> de.mm20.launcher2.ui.network.PrivateDnsRoute
-        SettingsDeepLinkContract.ROUTE_SYSTEM, "settings/advanced" -> de.mm20.launcher2.ui.system.SystemDashboardRoute(
-            intent.getStringExtra(SettingsDeepLinkContract.EXTRA_SYSTEM_TAB).orEmpty(),
+        SettingsDeepLinkContract.ROUTE_SYSTEM_SHIZUKU -> de.mm20.launcher2.ui.system.SystemDashboardRoute(
+            tab = "shizuku",
+            requestId = System.nanoTime(),
         )
+        SettingsDeepLinkContract.ROUTE_SYSTEM, "settings/advanced" -> {
+            val tab = intent.getStringExtra(SettingsDeepLinkContract.EXTRA_SYSTEM_TAB).orEmpty()
+            de.mm20.launcher2.ui.system.SystemDashboardRoute(
+                tab = tab,
+                requestId = if (tab.isNotBlank()) System.nanoTime() else 0L,
+            )
+        }
         SettingsDeepLinkContract.ROUTE_APPS, "settings/apps" -> de.mm20.launcher2.ui.apps.AppsRoute
         SettingsDeepLinkContract.ROUTE_WEATHER ->
             if (intent.getBooleanExtra(SettingsDeepLinkContract.EXTRA_WEATHER_RADAR, false))

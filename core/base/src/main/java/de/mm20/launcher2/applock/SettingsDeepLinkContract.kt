@@ -66,6 +66,8 @@ object SettingsDeepLinkContract {
     const val ROUTE_NETWORK_SPEED_TEST = "settings/network/speedtest"
     const val ROUTE_NETWORK_PRIVATE_DNS = "settings/network/private_dns"
     const val ROUTE_SYSTEM = "settings/system"
+    /** Opens Telos System directly on the Shizuku tab. */
+    const val ROUTE_SYSTEM_SHIZUKU = "settings/system/shizuku"
     /** Applications: freeze, AppOps, Network firewall rules, ART/dex. */
     const val ROUTE_APPS = "settings/apps"
     /** Optional System tab: `shield`, `shizuku`, `tweaks`, `battery`. Empty opens the dashboard. `apps` redirects to [ROUTE_APPS]. */
@@ -90,7 +92,7 @@ object SettingsDeepLinkContract {
         ROUTE_FILES -> "files"
         ROUTE_STORE -> "store"
         ROUTE_NETWORK, ROUTE_NETWORK_SPEED_TEST, ROUTE_NETWORK_PRIVATE_DNS -> "network"
-        ROUTE_SYSTEM -> "system"
+        ROUTE_SYSTEM, ROUTE_SYSTEM_SHIZUKU -> "system"
         ROUTE_APPS -> "apps"
         ROUTE_WEATHER -> "weather"
         ROUTE_TRASH -> "trash"

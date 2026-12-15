@@ -40,14 +40,15 @@ class TelosAdbPairingService : Service() {
         super.onCreate()
         scope.launch {
             TelosShizukuHost.status.collect { state ->
-                when (state.pairing.phase) {
-                    TelosShizukuHost.PairingPhase.Done -> {
+                when {
+                    state.running || state.pairing.phase == TelosShizukuHost.PairingPhase.Done -> {
                         stopSearch()
+                        TelosShizukuHost.stopPairingWait()
                         stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelf()
                     }
-                    TelosShizukuHost.PairingPhase.Working -> show(workingNotification())
-                    TelosShizukuHost.PairingPhase.Failed -> {
+                    state.pairing.phase == TelosShizukuHost.PairingPhase.Working -> show(workingNotification())
+                    state.pairing.phase == TelosShizukuHost.PairingPhase.Failed -> {
                         show(failNotification(state.lastLog))
                     }
                     else -> Unit

@@ -302,7 +302,12 @@ fun CameraScreen() {
     }
     Scaffold(containerColor = Color.Black, contentColor = Color.White, topBar = {
         TopAppBar(
-            title = {},
+            title = {
+                TelosCyberAppBarTitle(
+                    title = stringResource(I18nR.string.camera_title),
+                    titleColor = Color.White,
+                )
+            },
             navigationIcon = {
             if (backStack.size > 1) {
                 IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }

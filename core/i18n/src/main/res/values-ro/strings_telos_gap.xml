@@ -6,7 +6,7 @@
     <string name="tweaks_persist_boot_sum">Si un ajuste está activo y funciona, Telos lo vuelve a aplicar tras cada reinicio (hace falta Root o Shizuku)</string>
     <string name="telos_shizuku_running">Shizuku está en ejecución</string>
     <string name="telos_shizuku_stopped">Shizuku no está en ejecución</string>
-    <string name="telos_shizuku_card_start">Iniciar</string>
+    <string name="telos_shizuku_card_start">Pornire</string>
     <string name="telos_shizuku_card_stop">Detener</string>
     <string name="telos_shizuku_card_restart">Reiniciar</string>
     <string name="telos_shizuku_usb">Depuración USB</string>

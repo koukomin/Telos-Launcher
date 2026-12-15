@@ -10,7 +10,7 @@
     <string name="telos_shizuku_open_devopts">Abrir opciones de desarrollador</string>
     <string name="telos_shizuku_settings">Ajustes del servidor</string>
     <string name="telos_shizuku_autostart_summary">Inicia el servidor Shizuku de Telos al arranque y lo reinicia si se detiene</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Laboratori</string>
     <string name="telos_shizuku_reboot">Reiniciar</string>
     <string name="telos_shizuku_recovery">Reiniciar en recovery</string>
     <string name="telos_shizuku_screen_off">Apagar pantalla</string>
@@ -21,8 +21,8 @@
     <string name="telos_shizuku_watchdog_title">Servidor Shizuku de Telos</string>
     <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: tap Start with root.\nWireless (no PC after the first pair): enable the Telos pairing accessibility service, open Developer options → Wireless debugging → Pair device with pairing code. Telos reads the 6-digit code from that Settings dialog only.\nComputer: USB debugging on, then run the adb command below (paths are for this install).</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Copia l’ordre adb</string>
+    <string name="telos_shizuku_copied">Copiat</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Codi d’aparellament</string>
@@ -46,4 +46,13 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Activa les opcions per a desenvolupadors</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Obre Quant al telèfon.\n2. Toca Número de compilació 7 vegades fins que vegis «Ara ets desenvolupador!».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Obre Quant al telèfon → Informació del programari.\n2. Toca Número de compilació 7 vegades fins que vegis «S’ha activat el mode de desenvolupador».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Obre Quant al telèfon.\n2. Toca Versió del SO (o Versió de MIUI) 7 vegades fins que vegis «Ara ets desenvolupador!».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Obre Quant al dispositiu → Versió.\n2. Toca Número de compilació 7 vegades fins que vegis «Ara ets en mode de desenvolupador!».\n3. Torna a Telos i toca Inicia.</string>
+    <string name="telos_shizuku_devopts_open_about">Obre Quant al telèfon</string>
+    <string name="telos_shizuku_setup_title">Configuració</string>
+    <string name="telos_shizuku_enable_a11y_optional">Llegeix el codi d’aparellament automàticament (opcional)</string>
+    <string name="telos_shizuku_usb_show_cmd">Mostra l’ordre USB ADB</string>
 </resources>

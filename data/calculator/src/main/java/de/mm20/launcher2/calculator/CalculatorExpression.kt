@@ -21,7 +21,6 @@ internal object CalculatorExpression {
         "\\b(?:${functionNames.joinToString("|")})\\b",
         RegexOption.IGNORE_CASE,
     )
-    private val factorialRegex = Regex("""(\d+(?:\.\d+)?)!""")
     private val piRegex = Regex("""\bpi\b""", RegexOption.IGNORE_CASE)
     private val eulerRegex = Regex("""(?<![0-9.])\be\b(?![0-9.])""", RegexOption.IGNORE_CASE)
 
@@ -29,15 +28,20 @@ internal object CalculatorExpression {
         val rewritten = rewrite(query)
         return runCatching {
             val result = Expression(rewritten).evaluate()
-            if (!result.isNumberValue) return@runCatching null
-            result.numberValue.toDouble().takeUnless { it.isNaN() || it.isInfinite() }
+            when {
+                result.isNumberValue ->
+                    result.numberValue.toDouble().takeUnless { it.isNaN() || it.isInfinite() }
+                result.isBooleanValue ->
+                    if (result.booleanValue == true) 1.0 else 0.0
+                else -> null
+            }
         }.getOrNull()
     }
 
     internal fun rewrite(query: String): String {
         var s = query.trim()
         s = rewriteTwoArgLog(s)
-        s = factorialRegex.replace(s) { "FACT(${it.groupValues[1]})" }
+        s = rewriteFactorials(s)
         s = piRegex.replace(s, "PI")
         s = eulerRegex.replace(s, "E")
         s = functionRegex.replace(s) { match ->
@@ -56,6 +60,68 @@ internal object CalculatorExpression {
             }
         }
         return s
+    }
+
+    /** Rewrites postfix factorial (`5!`, `(2+3)!`, `3!!`) to `FACT(...)` without breaking `!=` or prefix `!`. */
+    private fun rewriteFactorials(input: String): String {
+        val out = StringBuilder(input.length)
+        var i = 0
+        while (i < input.length) {
+            val ch = input[i]
+            if (ch != '!' || (i + 1 < input.length && input[i + 1] == '=')) {
+                out.append(ch)
+                i++
+                continue
+            }
+            val start = findFactorialOperandStart(out)
+            if (start != null) {
+                val operand = out.substring(start)
+                out.setLength(start)
+                out.append("FACT(").append(operand).append(')')
+            } else {
+                out.append(ch)
+            }
+            i++
+        }
+        return out.toString()
+    }
+
+    private fun findFactorialOperandStart(buf: StringBuilder): Int? {
+        if (buf.isEmpty()) return null
+        val last = buf[buf.length - 1]
+        if (last == ')') {
+            var depth = 0
+            var open = -1
+            for (idx in buf.length - 1 downTo 0) {
+                when (buf[idx]) {
+                    ')' -> depth++
+                    '(' -> {
+                        depth--
+                        if (depth == 0) {
+                            open = idx
+                            break
+                        }
+                    }
+                }
+            }
+            if (open < 0) return null
+            var start = open
+            while (start > 0 && (buf[start - 1].isLetterOrDigit() || buf[start - 1] == '_')) {
+                start--
+            }
+            return start
+        }
+        if (last.isDigit()) {
+            var start = buf.length - 1
+            while (start > 0 && (buf[start - 1].isDigit() || buf[start - 1] == '.')) {
+                start--
+            }
+            if (start > 0 && (buf[start - 1].isLetter() || buf[start - 1] == '_')) {
+                return null
+            }
+            return start
+        }
+        return null
     }
 
     /** mXparser `log(base, value)` → `LOG(value)/LOG(base)`. One-arg `log(x)` stays natural log. */
@@ -82,10 +148,12 @@ internal object CalculatorExpression {
             val inside = input.substring(j + 1, close)
             val args = splitTopLevel(inside)
             if (args.size == 2) {
-                out.append("(LOG(").append(args[1].trim()).append(")/LOG(")
-                    .append(args[0].trim()).append("))")
+                val base = rewriteTwoArgLog(args[0].trim())
+                val value = rewriteTwoArgLog(args[1].trim())
+                out.append("(LOG(").append(value).append(")/LOG(")
+                    .append(base).append("))")
             } else {
-                out.append("LOG(").append(inside).append(')')
+                out.append("LOG(").append(rewriteTwoArgLog(inside)).append(')')
             }
             i = close + 1
         }

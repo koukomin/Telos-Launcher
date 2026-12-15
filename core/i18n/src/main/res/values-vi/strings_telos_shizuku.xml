@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">Máy chủ tích hợp: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">Start with wireless debugging</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">Dừng máy chủ</string>
+    <string name="telos_shizuku_open_devopts">Mở tùy chọn nhà phát triển</string>
+    <string name="telos_shizuku_settings">Cài đặt máy chủ</string>
+    <string name="telos_shizuku_autostart_summary">Khởi động máy chủ Telos Shizuku khi khởi động máy và khởi động lại nếu bị dừng</string>
+    <string name="telos_shizuku_labs">Thử nghiệm</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">Trình bao</string>
+    <string name="telos_shizuku_run">Chạy</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
     <string name="telos_shizuku_howto_body">Root: tap Start with root.\nWireless (no PC after the first pair): enable the Telos pairing accessibility service, open Developer options → Wireless debugging → Pair device with pairing code. Telos reads the 6-digit code from that Settings dialog only.\nComputer: USB debugging on, then run the adb command below (paths are for this install).</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Sao chép lệnh adb</string>
+    <string name="telos_shizuku_copied">Đã sao chép</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Mã ghép nối</string>
@@ -46,4 +46,13 @@
     <string name="telos_shizuku_diag_grant">Status: server running — grant WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: start the server from Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku auto-start is on.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Bật tùy chọn cho nhà phát triển</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Mở Giới thiệu về điện thoại.\n2. Chạm vào Số bản dựng 7 lần cho đến khi thấy “Bạn đã là nhà phát triển!”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Mở Thông tin điện thoại → Thông tin phần mềm.\n2. Chạm vào Số hiệu bản tạo 7 lần cho đến khi thấy “Chế độ nhà phát triển đã được bật”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Mở Giới thiệu về điện thoại.\n2. Chạm vào Phiên bản HĐH (hoặc Phiên bản MIUI) 7 lần cho đến khi thấy “Bạn đã là nhà phát triển!”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Mở Giới thiệu về thiết bị → Phiên bản.\n2. Chạm vào Số bản dựng 7 lần cho đến khi thấy “Bạn hiện đang ở chế độ nhà phát triển!”.\n3. Quay lại Telos và chạm Bắt đầu.</string>
+    <string name="telos_shizuku_devopts_open_about">Mở Giới thiệu về điện thoại</string>
+    <string name="telos_shizuku_setup_title">Thiết lập</string>
+    <string name="telos_shizuku_enable_a11y_optional">Tự động đọc mã ghép nối (tùy chọn)</string>
+    <string name="telos_shizuku_usb_show_cmd">Hiện lệnh USB ADB</string>
 </resources>

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">Vstavaný server: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">Otvoriť bezdrôtové ladenie</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">Zastaviť server</string>
+    <string name="telos_shizuku_open_devopts">Otvoriť možnosti pre vývojárov</string>
+    <string name="telos_shizuku_settings">Nastavenia servera</string>
+    <string name="telos_shizuku_autostart_summary">Spustiť server Telos Shizuku pri štarte a reštartovať ho pri ukončení</string>
+    <string name="telos_shizuku_labs">Experimenty</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">Príkazový riadok</string>
+    <string name="telos_shizuku_run">Spustiť</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
@@ -24,8 +24,8 @@
 Bezdrôtovo: zapnite prístupnosť párovania, klepnite na Čakať na kód, potom Možnosti pre vývojárov → Bezdrôtové ladenie → Spárovať zariadenie kódom. Zostaňte v tom dialógu. Telos prečíta 6-miestny kód a zobrazí plávajúce pole a oznámenie, aby ste ho zadali bez opustenia Nastavení (odchod kód zruší).
 Počítač: ladenie USB a príkaz adb nižšie.</string>
     <string name="telos_shizuku_pair_prompt_body">Zadajte sem 6-miestny kód bezdrôtového ADB. Nechajte dialóg párovania v Nastaveniach na obrazovke; odchod kód zruší.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopírovať príkaz adb</string>
+    <string name="telos_shizuku_copied">Skopírované</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Párovací kód</string>
@@ -49,4 +49,13 @@ Počítač: ladenie USB a príkaz adb nižšie.</string>
     <string name="telos_shizuku_diag_grant">Stav: server beží — udeľte WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Stav: spustite server v Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Automatické spustenie Shizuku je zapnuté.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Zapnite možnosti pre vývojárov</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Otvorte Informácie o telefóne.\n2. Klepnite 7× na Číslo zostavy, kým sa nezobrazí „Teraz ste vývojár!“.\n3. Vráťte sa do Telosu a klepnite na Spustiť.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Otvorte Informácie o telefóne → Informácie o softvéri.\n2. Klepnite 7× na Číslo zostavy, kým sa nezobrazí „Režim vývojára bol zapnutý“.\n3. Vráťte sa do Telosu a klepnite na Spustiť.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Otvorte Informácie o telefóne.\n2. Klepnite 7× na Verzia OS (alebo Verzia MIUI), kým sa nezobrazí „Teraz ste vývojár!“.\n3. Vráťte sa do Telosu a klepnite na Spustiť.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Otvorte Informácie o zariadení → Verzia.\n2. Klepnite 7× na Číslo zostavy, kým sa nezobrazí „Teraz ste v režime pre vývojárov!“.\n3. Vráťte sa do Telosu a klepnite na Spustiť.</string>
+    <string name="telos_shizuku_devopts_open_about">Otvoriť Informácie o telefóne</string>
+    <string name="telos_shizuku_setup_title">Nastavenie</string>
+    <string name="telos_shizuku_enable_a11y_optional">Automaticky čítať párovací kód (voliteľné)</string>
+    <string name="telos_shizuku_usb_show_cmd">Zobraziť príkaz USB ADB</string>
 </resources>

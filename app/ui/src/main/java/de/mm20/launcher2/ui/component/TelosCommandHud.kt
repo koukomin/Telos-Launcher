@@ -8,19 +8,20 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,11 +34,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.mm20.launcher2.ui.layout.UiSpacing
 
 /**
  * Compact Cyber-Tech command strip: search stays an icon until opened, filters and
@@ -75,59 +79,78 @@ fun TelosCommandHud(
                 TelosSearchBar(searchQuery, onSearchQueryChange, searchPlaceholder)
             }
         }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .telosTechCard(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(18.dp), alpha = 0.7f)
-                .then(if (fitWidth) Modifier else Modifier.horizontalScroll(rememberScrollState()))
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        val colors = MaterialTheme.colorScheme
+        val plate = TelosSurfaceTokens.cardOpaque()
+        val canSearch = onSearchQueryChange != null && searchQuery != null
+        val count = actions.size + if (canSearch) 1 else 0
+        val gap = 4.dp
+        val scroll = rememberScrollState()
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().telosTechCard(
+                shape = MaterialTheme.shapes.large,
+                alpha = 0.7f,
+                backgroundColor = plate,
+            ).padding(horizontal = UiSpacing.Small),
         ) {
-            if (onSearchQueryChange != null) {
-                Box(if (fitWidth) Modifier.weight(1f) else Modifier, contentAlignment = Alignment.Center) {
-                TelosHudIcon(
-                    selected = searching,
-                    onClick = {
-                        searchOpen = !searching
-                        if (searching) onSearchQueryChange("")
-                    },
-                    icon = BaseR.drawable.search_24px,
-                    label = searchPlaceholder,
-                    accent = TelosCyber.NeonCyan,
-                )
+            // Fill evenly only when each action has its full target and badges have room.
+            val distribute = fitWidth && maxWidth >= UiSpacing.TouchTarget * count +
+                gap * (count - 1).coerceAtLeast(0) + UiSpacing.Small * actions.count { !it.badge.isNullOrBlank() }
+            Row(
+                Modifier.fillMaxWidth().then(if (distribute) Modifier else Modifier.horizontalScroll(scroll)),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (distribute) Arrangement.SpaceEvenly else Arrangement.spacedBy(gap),
+            ) {
+                if (onSearchQueryChange != null && searchQuery != null) {
+                    Box(contentAlignment = Alignment.Center) {
+                        TelosHudIcon(
+                            selected = searching,
+                            onClick = {
+                                searchOpen = !searching
+                                if (searching) onSearchQueryChange("")
+                            },
+                            icon = BaseR.drawable.search_24px,
+                            label = searchPlaceholder,
+                        )
+                    }
                 }
-            }
-            actions.forEach { action ->
-                val button = @Composable {
-                    TelosHudIcon(
-                        selected = action.selected,
-                        onClick = action.onClick,
-                        icon = action.icon,
-                        label = action.label,
-                        accent = action.accent,
-                    )
-                }
-                Box(if (fitWidth) Modifier.weight(1f) else Modifier, contentAlignment = Alignment.Center) {
-                val badge = action.badge
-                if (badge.isNullOrBlank()) button()
-                else BadgedBox(
-                    badge = {
-                        Badge(containerColor = action.accent, contentColor = MaterialTheme.colorScheme.onPrimary) {
-                            Text(badge, style = MaterialTheme.typography.labelSmall)
-                        }
-                    },
-                    modifier = if (fitWidth) Modifier else Modifier.padding(end = 8.dp),
-                ) { button() }
+                actions.forEach { action ->
+                    val button = @Composable {
+                        TelosHudIcon(
+                            selected = action.selected,
+                            onClick = action.onClick,
+                            icon = action.icon,
+                            label = action.label,
+                            accent = action.accent,
+                        )
+                    }
+                    val badge = action.badge
+                    Box(contentAlignment = Alignment.Center) {
+                        if (badge.isNullOrBlank()) button()
+                        else BadgedBox(
+                            badge = {
+                                Badge(
+                                    containerColor = action.accent,
+                                    contentColor = readableTechTextColor(action.accent, colors.onPrimary),
+                                ) {
+                                    Text(badge, style = MaterialTheme.typography.labelSmall)
+                                }
+                            },
+                            modifier = Modifier.padding(end = UiSpacing.Small),
+                        ) { button() }
+                    }
                 }
             }
         }
         if (!status.isNullOrBlank()) {
             TelosDotMatrixText(
                 text = status,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .background(plate, MaterialTheme.shapes.small)
+                    .padding(horizontal = UiSpacing.Small, vertical = 4.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = readableTechTextColor(plate, colors.onSurfaceVariant, colors.onSurface),
             )
         }
     }
@@ -142,21 +165,31 @@ fun TelosHudIcon(
     label: String,
     accent: Color = TelosCyber.NeonCyan,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val container = if (selected) colors.secondaryContainer else TelosSurfaceTokens.cardOpaque()
+    val foreground = if (selected) {
+        readableTechTextColor(container, accent, colors.onSecondaryContainer)
+    } else {
+        readableTechTextColor(container, colors.onSurfaceVariant, colors.onSurface)
+    }
     Tooltip(tooltipText = label) {
         IconButton(
             onClick = onClick,
             modifier = Modifier
-                .size(48.dp)
+                .size(UiSpacing.TouchTarget)
+                .background(container, CircleShape)
                 .semantics {
                     contentDescription = label
                     this.selected = selected
                 },
         ) {
-            Icon(
-                painterResource(icon),
+            TelosCyberIcon(
+                painter = painterResource(icon),
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                isSelected = selected,
+                accentColor = accent,
+                iconSize = 22.dp,
+                foregroundColor = foreground,
             )
         }
     }

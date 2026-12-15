@@ -47,7 +47,19 @@ from JitPack while resolving the existing Tesseract4Android dependency. The
 release security gate also needs GitHub integration access to the three alert
 endpoints, which returned HTTP 403.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f09670a055c32093e95c6609009461d6697f0d82e1cac12c3a9a3342ca95c54b -->
+
 ## 📍 Active State
+
+### Virtual app design rollout
+
+Shared Cyber-Tech chrome uses readable theme foregrounds for status, hub text, selected controls, and command badges. Notes and the Ermis reader use the existing width, height and font policy for two panes; compact layouts keep their normal editor and reader flows. When the command strip runs out of room, it lets users scroll instead of shrinking the buttons.
+
+Physical Android verification is still open for standalone and embedded navigation, Back order, app locks, keyboard and draft interactions, wallpaper contrast, and camera or playback controls. Run the adaptive HUD instrumentation test on a device before marking the visual rollout complete.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Date/Time**: `2026-12-03`
 - **Current Branch**: `release` (synced with `main` at `146e4cef4`)

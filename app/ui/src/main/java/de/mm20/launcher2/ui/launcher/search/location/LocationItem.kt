@@ -91,9 +91,9 @@ import de.mm20.launcher2.ui.component.ToolbarAction
 import de.mm20.launcher2.ui.ktx.blendIntoViewScale
 import de.mm20.launcher2.ui.ktx.toComposeColor
 import de.mm20.launcher2.ui.launcher.search.common.SearchableItemVM
+import de.mm20.launcher2.ui.launcher.search.common.favoriteToolbarAction
 import de.mm20.launcher2.ui.launcher.search.listItemViewModel
 import de.mm20.launcher2.ui.launcher.sheets.LocalBottomSheetManager
-import de.mm20.launcher2.ui.locals.LocalFavoritesEnabled
 import de.mm20.launcher2.ui.locals.LocalGridSettings
 import de.mm20.launcher2.ui.modifier.scale
 import de.mm20.launcher2.ui.utils.formatDistance
@@ -515,26 +515,7 @@ fun LocationItem(
 
                     val toolbarActions = mutableListOf<ToolbarAction>()
 
-                    if (LocalFavoritesEnabled.current) {
-                        val isPinned by viewModel.isPinned.collectAsState(false)
-                        val favAction = if (isPinned) {
-                            DefaultToolbarAction(
-                                label = stringResource(I18nR.string.menu_favorites_unpin),
-                                icon = BaseR.drawable.star_24px_filled,
-                                action = {
-                                    viewModel.unpin()
-                                }
-                            )
-                        } else {
-                            DefaultToolbarAction(
-                                label = stringResource(I18nR.string.menu_favorites_pin),
-                                icon = BaseR.drawable.star_24px,
-                                action = {
-                                    viewModel.pin()
-                                })
-                        }
-                        toolbarActions.add(favAction)
-                    }
+                    favoriteToolbarAction(viewModel)?.let { toolbarActions.add(it) }
 
                     toolbarActions += DefaultToolbarAction(
                         label = stringResource(id = I18nR.string.menu_map),

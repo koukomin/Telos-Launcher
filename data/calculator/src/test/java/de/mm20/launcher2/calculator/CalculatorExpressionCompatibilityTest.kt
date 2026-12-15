@@ -13,7 +13,16 @@ class CalculatorExpressionCompatibilityTest {
             "sqrt(81)" to 9.0,
             "sin(pi/2)" to 1.0,
             "log(10,100)" to 2.0,
+            "log(10,log(2,1024))" to 1.0,
             "5!" to 120.0,
+            "(2+3)!" to 120.0,
+            "((1+2))!" to 6.0,
+            "3!!" to 720.0,
+            "2>1" to 1.0,
+            "1>2" to 0.0,
+            "5!=4" to 1.0,
+            "5!=5" to 0.0,
+            "if(5!=4,10,20)" to 10.0,
             "max(1,2,3)" to 3.0,
         )
         examples.forEach { (input, expected) ->

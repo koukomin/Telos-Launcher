@@ -4,7 +4,6 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.ui.ktx.toPixels
-import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -58,18 +56,7 @@ fun DigitalClock1(
         Locale.getDefault()
     )
 
-    val color = if (useThemeColor) {
-        if (!darkColors) {
-            if (LocalDarkTheme.current) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.primaryContainer
-        } else {
-            if (LocalDarkTheme.current) MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.primary
-        }
-    }
-    else {
-        LocalContentColor.current
-    }
+    val color = clockForegroundColor(useThemeColor, darkColors)
 
     val formattedString = format.format(time)
 

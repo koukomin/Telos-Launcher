@@ -6,7 +6,7 @@
     <string name="tweaks_persist_boot_sum">Если настройка включена и работает, Telos применяет её снова после каждой перезагрузки (нужен Root или Shizuku)</string>
     <string name="telos_shizuku_running">Shizuku запущено</string>
     <string name="telos_shizuku_stopped">Shizuku не запущено</string>
-    <string name="telos_shizuku_card_start">Запустить</string>
+    <string name="telos_shizuku_card_start">Запуск</string>
     <string name="telos_shizuku_card_stop">Остановить</string>
     <string name="telos_shizuku_card_restart">Перезапустить</string>
     <string name="telos_shizuku_usb">Отладка по USB</string>

@@ -392,7 +392,7 @@ open class SettingsActivity : BaseActivity() {
                 de.mm20.launcher2.ui.network.logs.NetworkLogsScreen()
             }
             entry<de.mm20.launcher2.ui.system.SystemDashboardRoute> {
-                de.mm20.launcher2.ui.system.SystemDashboardScreen(it.tab)
+                de.mm20.launcher2.ui.system.SystemDashboardScreen(it.tab, it.requestId)
             }
             entry<de.mm20.launcher2.ui.apps.AppsRoute> {
                 de.mm20.launcher2.ui.apps.AppsScreen()
@@ -857,7 +857,7 @@ open class SettingsActivity : BaseActivity() {
             ROUTE_FILES -> "telos_files_app"
             ROUTE_NETWORK, SettingsDeepLinkContract.ROUTE_NETWORK_SPEED_TEST,
             SettingsDeepLinkContract.ROUTE_NETWORK_PRIVATE_DNS -> "telos_network_app"
-            SettingsDeepLinkContract.ROUTE_SYSTEM, ROUTE_SECURITY_HUB -> "telos_system_app"
+            SettingsDeepLinkContract.ROUTE_SYSTEM, SettingsDeepLinkContract.ROUTE_SYSTEM_SHIZUKU, ROUTE_SECURITY_HUB -> "telos_system_app"
             SettingsDeepLinkContract.ROUTE_APPS -> "telos_apps_app"
             SettingsDeepLinkContract.ROUTE_WEATHER -> "telos_weather_app"
             SettingsDeepLinkContract.ROUTE_SYNC -> "telos_sync_app"

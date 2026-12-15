@@ -6,7 +6,7 @@
     <string name="tweaks_persist_boot_sum">Když je úprava zapnutá a funguje, Telos ji po každém restartu znovu použije (Root nebo Shizuku)</string>
     <string name="telos_shizuku_running">Shizuku běží</string>
     <string name="telos_shizuku_stopped">Shizuku neběží</string>
-    <string name="telos_shizuku_card_start">Spustit</string>
+    <string name="telos_shizuku_card_start">Pokreni</string>
     <string name="telos_shizuku_card_stop">Zastavit</string>
     <string name="telos_shizuku_card_restart">Restartovat</string>
     <string name="telos_shizuku_usb">Ladění USB</string>
