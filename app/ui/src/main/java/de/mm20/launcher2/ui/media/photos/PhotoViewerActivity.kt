@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.photos
 
+import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -70,14 +71,6 @@ import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-private fun formatDurationMs(ms: Long): String {
-    val total = ms / 1000
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
-}
 
 /** Full screen photo viewer with pinch zoom, EXIF editor and metadata-free sharing. */
 class PhotoViewerActivity : BaseActivity() {
@@ -285,7 +278,7 @@ private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
                 }
 
                 Text(
-                    text = formatDurationMs(currentPositionMs),
+                    text = formatRecordingDuration(currentPositionMs),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
@@ -307,7 +300,7 @@ private fun PagerVideo(uri: Uri, onTap: () -> Unit) {
                 )
 
                 Text(
-                    text = formatDurationMs(durationMs),
+                    text = formatRecordingDuration(durationMs),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White.copy(alpha = 0.8f)
                 )

@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import androidx.compose.runtime.saveable.rememberSaveable
+import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.FileSelectionBar
@@ -106,14 +107,6 @@ data object ScreenRecorderRoute : NavKey
 data object ScreenRecorderSettingsRoute : NavKey
 
 private data class ScreenRecording(val uri: Uri, val name: String, val modified: Long, val durationMs: Long, val size: Long)
-
-private fun formatDuration(ms: Long): String {
-    val total = ms / 1000
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
-}
 
 private fun queryRecordings(context: Context): List<ScreenRecording> {
     val result = mutableListOf<ScreenRecording>()
@@ -296,7 +289,7 @@ fun ScreenRecorderScreen() {
                             fontSize = 11.sp,
                             color = if (state.status == ScreenRecStatus.Paused) TelosCyber.NeonOrange else TelosCyber.NeonMagenta,
                         )
-                        Text(formatDuration(state.elapsedMs), fontSize = 44.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
+                        Text(formatRecordingDuration(state.elapsedMs), fontSize = 44.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp), maxLines = 1, softWrap = false)
                         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { ScreenRecorderService.togglePause(context) },
@@ -406,7 +399,7 @@ private fun RecordingRow(
         }
         Column(Modifier.weight(1f)) {
             Text(rec.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val duration = if (rec.durationMs > 0) formatDuration(rec.durationMs) + " · " else ""
+            val duration = if (rec.durationMs > 0) formatRecordingDuration(rec.durationMs) + " · " else ""
             Text(
                 duration + format.format(Date(rec.modified)) + " · " + android.text.format.Formatter.formatShortFileSize(context, rec.size),
                 style = MaterialTheme.typography.bodySmall,

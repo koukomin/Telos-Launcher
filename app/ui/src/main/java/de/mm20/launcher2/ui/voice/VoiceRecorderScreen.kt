@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.voice
 
+import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -139,14 +140,6 @@ private data class RecordingItem(
     val mime: String,
     val voice: VoiceRecording? = null,
 )
-
-private fun formatDuration(ms: Long): String {
-    val total = ms / 1000
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
-}
 
 /** Plays one recording at a time, through the loudspeaker or the earpiece */
 private class VoicePlayer {
@@ -746,7 +739,7 @@ private fun RecordingRow(
             }
             Column(Modifier.weight(1f)) {
                 Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val duration = if (item.durationMs > 0) formatDuration(item.durationMs) + " · " else ""
+                val duration = if (item.durationMs > 0) formatRecordingDuration(item.durationMs) + " · " else ""
                 Text(
                     duration + format.format(Date(item.modified)),
                     style = MaterialTheme.typography.bodySmall,
@@ -774,14 +767,14 @@ private fun RecordingRow(
         }
         if (selected) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(formatDuration(player.positionMs), style = MaterialTheme.typography.labelSmall)
+                Text(formatRecordingDuration(player.positionMs), style = MaterialTheme.typography.labelSmall)
                 Slider(
                     value = player.positionMs.toFloat(),
                     onValueChange = { player.seekTo(it.toLong()) },
                     valueRange = 0f..max(1f, player.durationMs.toFloat()),
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                 )
-                Text(formatDuration(player.durationMs), style = MaterialTheme.typography.labelSmall)
+                Text(formatRecordingDuration(player.durationMs), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -817,12 +810,12 @@ private fun RecordingPage(state: VoiceRecorderState, onPauseResume: () -> Unit, 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TelosDotMatrixText(
-            formatDuration(state.elapsedMs),
+            formatRecordingDuration(state.elapsedMs),
             fontSize = 14.sp,
             color = neonMagenta,
             modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
         )
-        Text(formatDuration(state.elapsedMs), fontSize = 64.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()), maxLines = 1, softWrap = false)
+        Text(formatRecordingDuration(state.elapsedMs), fontSize = 64.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()), maxLines = 1, softWrap = false)
         Waveform(state.amplitudes, Modifier.fillMaxWidth().heightIn(min = 72.dp, max = 120.dp))
         Spacer(Modifier.height(if (compact) 16.dp else 32.dp))
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
