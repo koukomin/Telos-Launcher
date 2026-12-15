@@ -99,6 +99,11 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     val resolving by vm.resolving.collectAsStateWithLifecycle()
     val buffering by vm.buffering.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val failedSearch by vm.failedSearch.collectAsStateWithLifecycle()
+    val searchError = stringResource(I18nR.string.telos_youtube_search_failed)
+    val visibleMessage = message?.takeUnless {
+        it == searchError && failedSearch != null && failedSearch?.matches(query, music) == false
+    }
     val controller by vm.controller.collectAsStateWithLifecycle()
     val now by vm.nowPlaying.collectAsStateWithLifecycle()
 
@@ -416,9 +421,28 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                         )
                     }
 
-                    message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    visibleMessage?.let { error ->
+                        val request = failedSearch
+                        val canRetry = request != null && request.matches(query, music) &&
+                            error == stringResource(I18nR.string.telos_youtube_search_failed)
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(error, style = MaterialTheme.typography.bodyMedium)
+                                if (canRetry && request != null) {
+                                    OutlinedButton(onClick = { vm.retrySearch(context, request) }, enabled = !searching) {
+                                        Text(stringResource(I18nR.string.hc_retry))
+                                    }
+                                }
+                            }
+                        }
+                    }
 
-                    if (entries.isEmpty() && !searching) {
+                    if (entries.isEmpty() && !searching && visibleMessage == null) {
                         Text(
                             stringResource(I18nR.string.telos_youtube_intro),
                             style = MaterialTheme.typography.bodyLarge,

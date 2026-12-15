@@ -22,6 +22,11 @@ import org.koin.core.component.inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+internal data class FailedYouTubeSearch(val query: String, val music: Boolean)
+
+internal fun FailedYouTubeSearch.matches(query: String, music: Boolean): Boolean =
+    this.music == music && this.query == query.trim()
+
 class YouTubeViewModel : ViewModel(), KoinComponent {
     private val repository: YouTubeRepository by inject()
     val library: YouTubeLibrary by inject()
@@ -29,6 +34,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     val searching = MutableStateFlow(false)
     val resolving = MutableStateFlow(false)
     val message = MutableStateFlow<String?>(null)
+    internal val failedSearch = MutableStateFlow<FailedYouTubeSearch?>(null)
     val controller = MutableStateFlow<MediaController?>(null)
     val nowPlaying = MutableStateFlow<MediaItem?>(null)
     val playing = MutableStateFlow(false)
@@ -48,7 +54,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
             )
             buffering.value = player.playbackState == Player.STATE_BUFFERING
         }
-        override fun onPlayerError(error: PlaybackException) { message.value = playbackErrorMessage }
+        override fun onPlayerError(error: PlaybackException) { failedSearch.value = null; message.value = playbackErrorMessage }
     }
     fun openLink(context: Context, url: String, music: Boolean, autoplay: Boolean = true) {
         val parsed = de.mm20.launcher2.comms.youtube.flow.parseYouTubeLink(url)
@@ -60,7 +66,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
                 searchJob?.cancel()
                 searchJob = viewModelScope.launch {
                     searching.value = true
-                    message.value = null
+                    message.value = null; failedSearch.value = null
                     try {
                         val entries = repository.search(url, music)
                         results.value = results.value + (music to entries)
@@ -78,15 +84,24 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
 
     fun search(context: Context, query: String, music: Boolean) {
         if (query.isBlank()) return
+        val request = FailedYouTubeSearch(query.trim(), music)
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            searching.value = true; message.value = null
-            try { results.value = results.value + (music to repository.search(query.trim(), music)) }
+            searching.value = true; message.value = null; failedSearch.value = null
+            try { results.value = results.value + (music to repository.search(request.query, music)) }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { message.value = context.getString(I18nR.string.telos_youtube_search_failed) }
+            catch (_: Exception) {
+                failedSearch.value = request
+                message.value = context.getString(I18nR.string.telos_youtube_search_failed)
+            }
             finally { searching.value = false }
         }
     }
+
+    internal fun retrySearch(context: Context, request: FailedYouTubeSearch) {
+        if (failedSearch.value == request) search(context, request.query, request.music)
+    }
+
     private suspend fun connect(context: Context): MediaController {
         controller.value?.let { return it }
         connectJob?.let { return it.await() }
@@ -145,7 +160,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             searching.value = true
-            message.value = null
+            message.value = null; failedSearch.value = null
             try {
                 val pair = repository.fetchPlaylist(url)
                 selectedPlaylistTracks.value = pair
@@ -180,7 +195,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             if (results.value[music].isNullOrEmpty()) searching.value = true
-            message.value = null
+            message.value = null; failedSearch.value = null
             try {
                 val fresh = if (music) repository.fetchMusicHome() else repository.fetchHomeFeed()
                 results.value = results.value + (music to fresh)
@@ -205,7 +220,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     fun play(context: Context, entry: YouTubeEntry, music: Boolean, tracks: List<YouTubeEntry> = listOf(entry)) {
         playJob?.cancel()
         playJob = viewModelScope.launch {
-            resolving.value = true; message.value = null
+            resolving.value = true; message.value = null; failedSearch.value = null
             try {
                 val playback = repository.resolve(entry, music)
                 val c = connect(context)
@@ -228,7 +243,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     fun loadOnlinePlaylist(context: Context, url: String) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            searching.value = true; message.value = null
+            searching.value = true; message.value = null; failedSearch.value = null
             try {
                 val pair = repository.fetchPlaylist(url)
                 results.value = results.value + (true to pair.second)
@@ -261,7 +276,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     fun artistRadio(context: Context, entry: YouTubeEntry) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            searching.value = true; message.value = null
+            searching.value = true; message.value = null; failedSearch.value = null
             try {
                 val tracks = repository.artistRadio(entry)
                 results.value = results.value + (true to tracks)
@@ -275,7 +290,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     fun moodRadio(context: Context, entry: YouTubeEntry, mood: String) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            searching.value = true; message.value = null
+            searching.value = true; message.value = null; failedSearch.value = null
             try {
                 val tracks = repository.search("${entry.artist} $mood music", true)
                 results.value = results.value + (true to tracks)
