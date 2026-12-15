@@ -1,8 +1,6 @@
 package de.mm20.launcher2.ui.settings.locations
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.base.R as BaseR
 
-import android.app.PendingIntent
 import android.content.Context
 import android.icu.number.NumberFormatter
 import android.icu.util.Measure
@@ -22,14 +20,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
-import de.mm20.launcher2.ktx.sendWithBackgroundPermission
 import de.mm20.launcher2.plugin.PluginState
+import de.mm20.launcher2.ui.settings.plugins.SearchPluginSetupPreference
 import de.mm20.launcher2.preferences.MeasurementSystem
 import de.mm20.launcher2.preferences.search.LocationSearchSettings
 import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
@@ -83,22 +79,7 @@ fun LocationsSettingsScreen() {
                 )
                 for (plugin in plugins) {
                     val state = plugin.state
-                    GuardedPreference(
-                        locked = state is PluginState.SetupRequired,
-                        onUnlock = {
-                            try {
-                                (state as PluginState.SetupRequired).setupActivity.sendWithBackgroundPermission(
-                                    context
-                                )
-                            } catch (e: PendingIntent.CanceledException) {
-                                CrashReporter.logException(e)
-                            }
-                        },
-                        description = (state as? PluginState.SetupRequired)?.message
-                            ?: stringResource(id = I18nR.string.plugin_state_setup_required),
-                        icon = BaseR.drawable.error_24px,
-                        unlockLabel = stringResource(id = I18nR.string.plugin_action_setup),
-                    ) {
+                    SearchPluginSetupPreference(state, context) {
                         SwitchPreference(
                             title = plugin.plugin.label,
                             enabled = enabledPlugins != null && state is PluginState.Ready,
