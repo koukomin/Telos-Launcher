@@ -495,6 +495,7 @@ private fun HubToolbar(
         title = stringResource(current.label),
         status = stringResource(current.groupLabel),
         sourceIcon = current.icon,
+        settingsIcon = if (current == MediaSpace.Stremio) BaseR.drawable.settings_24px else BaseR.drawable.more_vert_24px,
         onBack = onBack,
         onOpenSources = { menu = true },
         actions = actions,

@@ -9,7 +9,19 @@ Telos Media combines local music, radio, YouTube Music, local video, YouTube, TV
 
 <!-- coderabbit-ai-generated-section:v1:a489a34c866b0388da03965efbd7dca9396e9dc0d82e8b47c40bab9ce9c410ce -->
 
-The active source, its actions and Media settings sit in the same rounded header style as Telos Viewer. Tap the source icon and arrow to choose another source.
+The active source, its actions and Media settings sit in the same rounded header style as Telos Viewer. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:628deccce262683033eee44a1548a8915b01623efb8e2fd7b51b45cd69bb6b33 -->
+
+Tap the source icon and arrow to choose another source. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1bb40d49245185e1a2144ee1dff1ab730b59c525e5af99bc560787148b974314 -->
+
+In Stremio, the gear opens shared Media settings and the three-dot menu opens Stremio actions.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Switching spaces
 
