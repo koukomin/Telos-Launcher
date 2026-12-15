@@ -9,7 +9,6 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
@@ -64,7 +63,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
@@ -83,13 +81,10 @@ import de.mm20.launcher2.downloads.engine.TorrentController
 import de.mm20.launcher2.downloads.logic.TorrentSources
 import de.mm20.launcher2.downloads.logic.BlockReason
 import de.mm20.launcher2.downloads.logic.Formatting
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.media.MediaFrame
-import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
-import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import org.koin.compose.koinInject
@@ -185,18 +180,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
             }
         )
     }
-    val categoryLabels = DownloadCategory.entries.associateWith { c ->
-        stringResource(
-            when (c) {
-                DownloadCategory.Video -> I18nR.string.dl_category_video
-                DownloadCategory.Audio -> I18nR.string.dl_category_audio
-                DownloadCategory.Documents -> I18nR.string.dl_category_documents
-                DownloadCategory.Archives -> I18nR.string.dl_category_archives
-                DownloadCategory.Programs -> I18nR.string.dl_category_programs
-                DownloadCategory.Other -> I18nR.string.dl_category_other
-            }
-        )
-    }
+    val categoryLabels = DownloadCategory.entries.associateWith { categoryLabel(it) }
     val visible by remember(tasks, filter, query) {
         derivedStateOf {
             tasks.filter { filter.matches(it) }
