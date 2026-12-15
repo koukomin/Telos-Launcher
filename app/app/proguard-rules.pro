@@ -2,7 +2,7 @@
 -repackageclasses ''
 -allowaccessmodification
 
-# Preserve Shizuku internal methods accessed via reflection by SmartFreezeService and TelosShellEngine
+# Preserve Shizuku internal methods accessed via reflection by TelosShellEngine
 -keep class rikka.shizuku.** { *; }
 -keep class moe.shizuku.** { *; }
 -keep class rikka.rish.** { *; }
