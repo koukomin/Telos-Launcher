@@ -2632,4 +2632,5 @@
     <string name="privacy_watchdog_filter_screen_off">Nur Bildschirm aus</string>
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
+    <string name="notes_sync_resolution_info">Запазва се най-новата промяна; редакциите не се обединяват.</string>
 </resources>

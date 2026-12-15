@@ -77,4 +77,5 @@
     <string name="wallpaper_set_night">Ορισμός για νύχτα</string>
     <string name="wallpaper_day_selected">Ταπετσαρία μέρας</string>
     <string name="wallpaper_night_selected">Ταπετσαρία νύχτας</string>
+    <string name="notes_sync_resolution_info">Διατηρείται η πιο πρόσφατη αλλαγή· οι επεξεργασίες δεν συγχωνεύονται.</string>
 </resources>

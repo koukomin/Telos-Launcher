@@ -1867,7 +1867,13 @@ To compare virtual-app frame timing on an Android device, see the
 
 <!-- coderabbit-ai-generated-section:v1:b6b21043bcc993a4aaaf35643735562dd0ccdee3fcb8e072272d0212a3a9bbbe -->
 
-Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. Files and Ermis offer separate Compact and Comfort list spacing choices.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af7dc09be4327da4b092306059a0542c2cfb795f416fb9fcd24401f6f8e49222 -->
+
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. Files and Ermis offer separate Compact and Comfort list spacing choices. Notes sync settings also explain the latest-change conflict rule.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -455,6 +455,7 @@ private fun SyncDialog(vm: NotesViewModel, onDismiss: () -> Unit) {
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.notes_sync_settings))  } },
         text = {
             Column(Modifier.verticalScrollCompat(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(I18nR.string.notes_sync_resolution_info), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(I18nR.string.notes_sync_folder), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(I18nR.string.notes_sync_folder_desc), style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
