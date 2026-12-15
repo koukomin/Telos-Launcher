@@ -42,6 +42,25 @@ Telos is exclusively an Android Launcher. Desktop (Windows/Linux/JVM) build work
 
 ## Working in this repository
 
+## File map (open 1–2 files, then stop)
+
+| Area | Open |
+| --- | --- |
+| Locate any feature | `python3 tools/ai-cli.py locate <name>` then `.artifacts/CONTEXT_MAP.json` |
+| Home / search / dock | `app/ui/.../launcher/` |
+| Weather | `data/weather/`, `app/ui/.../weather/`, `app/ui/.../widgets/weather/` |
+| Files / thumbs | `data/files/`, `app/ui/.../files/` |
+| Calculator | `data/calculator/CalculatorExpression.kt` (EvalEx) |
+| Island overlay | `app/ui/.../islandoverlay/` |
+| System hub | `app/ui/.../system/SystemDashboardScreen.kt` |
+| Shizuku / freeze | `libs/shizuku-next/`, `services/freeze/` |
+| Network / Tor | `services/network/` |
+| DI | module `Module.kt` next to the class |
+| Strings | `core/i18n/src/main/res/values/` then `values-el` |
+| Invariants | `.artifacts/SUBSYSTEM_INVARIANTS.md` |
+
+Do not scan the whole tree. Prefer `grep` + bounded reads.
+
 - Use `.artifacts/CONTEXT_MAP.json` to locate the feature and its entry points. Read `.artifacts/COMPONENT_REGISTRY.md` when looking for existing reusable behavior. Read `.artifacts/SUBSYSTEM_INVARIANTS.md` for subsystem and OEM-specific edge cases.
 - Keep each change scoped to the affected flow. Record durable decisions or known blockers in `.artifacts/SESSION_TRACKER.md`.
 - Extract shared behavior when there are concrete callers with matching semantics. Migrate the callers and remove the replaced implementation in the same change. Split files along responsibilities.
