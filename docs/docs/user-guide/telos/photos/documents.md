@@ -34,8 +34,15 @@ when the sender gives a generic type.
 | RTF | Extracted text |
 | EPUB | Readable text with larger/smaller type, serif or sans, and a night theme (remembered on the device) |
 
-Recognised text and code extensions: `txt md markdown csv tsv log json xml html htm yml yaml ini conf prop
-properties kt java py js css sh c cpp h rs go toml sql gradle srt vtt ass gpx kml tex bat`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:40ed42855f639410a940eeb00f0b91950073e71ba6e3a1ab32c3a06388952022 -->
+
+PDF and comic reading positions are remembered locally per document URI and restored when the same document is opened again. A saved page is limited to the pages available in the current file.
+
+Recognised text and code extensions: `txt md markdown csv tsv log json xml html htm yml yaml ini conf prop properties kt java py js css sh c cpp h rs go toml sql gradle srt vtt ass gpx kml tex bat`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: info Layout is not reproduced
 Text, structure, tables and pictures are shown. Fonts, page layout and slide design are not reproduced. Old binary

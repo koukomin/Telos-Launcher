@@ -28,10 +28,12 @@ fun StreamItem.streamKey(): String = "$addonName|${url ?: infoHash ?: ytId ?: ex
 
 /** Account-scoped local mirror. All file IO and mutations are serialized off Main. */
 class StremioLibrary(context: Context) {
+    data class BackupScope internal constructor(internal val fileName: String, internal val session: String, val profile: String?, val signedIn: Boolean)
     private val app = context.applicationContext
     private val mutex = Mutex()
     private var file = File(app.filesDir, "stremio_library.json")
     private var activeSession = "anonymous"
+    private var activeAccount: String? = null
     private var writable = true
     private val ready = CompletableDeferred<Unit>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -49,6 +51,7 @@ class StremioLibrary(context: Context) {
                     val prefs = app.getSharedPreferences("stremio_account", Context.MODE_PRIVATE)
                     val email = prefs.getString("email", null)
                     val local = StremioLocalProfiles.accountKey(StremioLocalProfiles(app).active())
+                    activeAccount = email ?: local
                     activeSession = prefs.getString("playback_session", if (email == null) "anonymous" else "legacy").orEmpty()
                     val target = accountFile(email ?: local)
                     // Migrate only into the already signed-in account. Never upload an anonymous/other account's library on login.
@@ -83,6 +86,7 @@ class StremioLibrary(context: Context) {
                 }
             }
             activeSession = session
+            activeAccount = email
         }
     }
 
@@ -141,6 +145,41 @@ class StremioLibrary(context: Context) {
             check(writable) { "Stremio library could not be loaded" }
             val saved = _library.value; val watching = _watching.value; val pending = _pending.value
             try { block(); save() } catch (error: Throwable) { _library.value = saved; _watching.value = watching; _pending.value = pending; throw error }
+        }
+    }
+
+    /** Capture the profile before opening a document picker, and reject a later account switch. */
+    suspend fun backupScope(): BackupScope = withContext(Dispatchers.IO) {
+        ready.await()
+        mutex.withLock { check(writable); currentBackupScope() }
+    }
+
+    private fun currentBackupScope() = BackupScope(file.name, activeSession,
+        activeAccount?.removePrefix(StremioLocalProfiles.ACCOUNT_PREFIX), StremioBackup.isSignedIn(activeAccount, activeSession))
+
+    suspend fun exportBackup(scope: BackupScope): ByteArray = withContext(Dispatchers.IO) {
+        ready.await()
+        mutex.withLock {
+            check(writable && scope == currentBackupScope())
+            StremioBackup.encode(_library.value, _watching.value)
+        }
+    }
+
+    /** Merge only into the selected profile. Existing account sync may later upload its local state. */
+    suspend fun importBackup(scope: BackupScope, bytes: ByteArray) {
+        val contents = withContext(Dispatchers.IO) { StremioBackup.decode(bytes) }
+        mutate {
+            check(scope == currentBackupScope())
+            val mergedLibrary = (_library.value + contents.library).distinctBy { it.type to it.id }
+            check(mergedLibrary.size <= 10_000)
+            _library.value = mergedLibrary.sortedByDescending { it.addedAt }
+            val existing = _watching.value.associateBy { it.type to it.id }
+            _watching.value = (_watching.value + contents.watching.map { incoming ->
+                val old = existing[incoming.type to incoming.id]
+                if (old != null && old.watchedAt >= incoming.watchedAt) old
+                else incoming.copy(poster = old?.poster, stream = old?.stream?.takeIf { old.videoId == incoming.videoId })
+            }).groupBy { it.type to it.id }.values.map { group -> group.maxBy { it.watchedAt } }
+                .sortedByDescending { it.watchedAt }.take(MAX_HISTORY)
         }
     }
 

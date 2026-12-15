@@ -69,6 +69,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -123,9 +124,20 @@ import androidx.compose.material3.TopAppBarDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.filter
 import java.io.File
 
 private const val TEXT_EDIT_LIMIT = 2 * 1024 * 1024
+
+/** Page positions are local to the document URI; the URI itself is not stored in preferences. */
+private object ReadingPosition {
+    private fun key(uri: Uri): String = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(uri.toString().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 255) }
+    fun read(context: Context, uri: Uri): Int = context.getSharedPreferences("viewer_reading_position", Context.MODE_PRIVATE).getInt(key(uri), 0)
+    fun write(context: Context, uri: Uri, page: Int) {
+        context.getSharedPreferences("viewer_reading_position", Context.MODE_PRIVATE).edit().putInt(key(uri), page).apply()
+    }
+}
 
 /**
  * Telos Viewer as a viewer for documents: PDF pages (with search and page jump), text files (that can be edited), and
@@ -241,6 +253,15 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     var textUndo by remember { mutableStateOf(false) }
     val pdfList = rememberLazyListState()
     var searcher by remember { mutableStateOf<PdfTextSearch?>(null) }
+
+    LaunchedEffect(state, curUri) {
+        val pdf = (state as? DocState.Pdf)?.doc ?: return@LaunchedEffect
+        if (pdf.count <= 0) return@LaunchedEffect
+        pdfList.scrollToItem(ReadingPosition.read(context, curUri).coerceIn(0, pdf.count - 1))
+        snapshotFlow { pdfList.firstVisibleItemIndex to pdfList.layoutInfo.totalItemsCount }
+            .filter { it.second > 0 }
+            .collect { (page, _) -> ReadingPosition.write(context, curUri, page.coerceIn(0, pdf.count - 1)) }
+    }
 
     // Save-as: one launcher, the mime type and what happens with the chosen location are set before it starts
     var saveMime by remember { mutableStateOf("*/*") }
@@ -503,7 +524,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 DocState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 is DocState.Failed -> Text(s.message, Modifier.align(Alignment.Center).padding(32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 is DocState.Pdf -> PdfView(s.doc, pdfList, night = pdfNight, highlight = highlightMode, fileKey = curUri.toString())
-                is DocState.Comic -> ComicView(s.pages)
+                is DocState.Comic -> ComicView(s.pages, curUri)
                 is DocState.Graphic -> GraphicView(s)
                 is DocState.Blocks -> BlocksView(s.items, if (DocumentTypes.ext(curName) == "epub") epubStyle else null)
                 is DocState.BigText -> BigTextView(s.big)
@@ -925,8 +946,13 @@ private fun PdfPage(
 }
 
 @Composable
-private fun ComicView(pages: List<File>) {
-    val pager = rememberPagerState { pages.size }
+private fun ComicView(pages: List<File>, uri: Uri) {
+    val context = LocalContext.current
+    val initialPage = remember(uri, pages.size) { ReadingPosition.read(context, uri).coerceIn(0, (pages.size - 1).coerceAtLeast(0)) }
+    val pager = rememberPagerState(initialPage = initialPage) { pages.size }
+    LaunchedEffect(uri, pager) {
+        snapshotFlow { pager.settledPage }.collect { page -> ReadingPosition.write(context, uri, page) }
+    }
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { i ->
             AsyncImage(

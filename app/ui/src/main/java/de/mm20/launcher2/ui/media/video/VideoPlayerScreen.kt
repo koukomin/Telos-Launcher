@@ -832,7 +832,6 @@ private fun PlayerContent(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .focusable()
             .onKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) {
                     val duration = player.duration.coerceAtLeast(1L)
@@ -854,8 +853,8 @@ private fun PlayerContent(
                         Key.X -> changeDelay(subDelay + 100L)
                         Key.A -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume - 1).coerceAtLeast(0), 0)
                         Key.Pound -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume + 1).coerceAtMost(maxVolume), 0)
-                        Key.S -> { /* TODO Subtitle switch */ }
-                        Key.J -> { /* TODO Subtitle switch */ }
+                        Key.S -> cycleSubtitle(player, 1)
+                        Key.J -> cycleSubtitle(player, -1)
                         Key.F -> playerView?.resizeMode = if (playerView?.resizeMode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
                         Key.O -> showMenu = !showMenu
                         Key.Spacebar -> if (player.isPlaying) player.pause() else player.play()
@@ -864,6 +863,7 @@ private fun PlayerContent(
                     true
                 } else false
             }
+            .focusable()
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),

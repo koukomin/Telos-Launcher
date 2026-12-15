@@ -364,7 +364,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 ### Recent Media and Store improvements
 
-- Media offers a shared Video and Stremio Continue Watching shelf, a source picker search for local media and opt-in online providers, and retry actions for failed YouTube searches and video playback. Locked sources are excluded from shared results.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:356f0a2f99f9ab55bfe74cbacd644779d8f272e08883aa48702f92f866981244 -->
+
+- Media offers a shared Video and Stremio Continue Watching shelf ordered by last watched time, a source picker search with additional results and retry actions, and an optional profile-specific Stremio library and history export. Locked sources are excluded from shared results. Viewer remembers PDF and comic pages, offers timed photo playback and PNG photo copies, and retains previous scan results when a scan fails.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

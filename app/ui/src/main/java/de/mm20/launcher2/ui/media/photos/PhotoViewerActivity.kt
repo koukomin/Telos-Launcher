@@ -322,6 +322,58 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
     var showOcr by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
+    var slideshowSettings by remember { mutableStateOf(false) }
+    var slideshowRequested by remember { mutableStateOf(false) }
+    var slideshow by remember { mutableStateOf(false) }
+    var slideSeconds by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(5) }
+    var slideShuffle by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val photoPages by produceState<List<Int>>(emptyList(), uris, slideshowRequested) {
+        value = if (!slideshowRequested) emptyList() else withContext(Dispatchers.IO) {
+            uris.indices.filter { index ->
+                runCatching { !context.contentResolver.getType(uris[index]).orEmpty().startsWith("video/") }.getOrDefault(false)
+            }
+        }
+    }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) slideshow = false
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(slideshow, slideSeconds, slideShuffle, photoPages, pager.settledPage) {
+        if (slideshow && photoPages.size > 1) {
+            delay(slideSeconds * 1000L)
+            val next = if (slideShuffle) photoPages.filter { it != pager.currentPage }.random()
+            else photoPages.firstOrNull { it > pager.currentPage } ?: photoPages.first()
+            pager.animateScrollToPage(next)
+        }
+    }
+    if (slideshowSettings) AlertDialog(
+        onDismissRequest = { slideshowSettings = false },
+        title = { Text(stringResource(I18nR.string.hc_photos) + " · " + stringResource(I18nR.string.music_widget_play)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(I18nR.string.hc_delay_seconds))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(3, 5, 10).forEach { seconds ->
+                        FilterChip(selected = slideSeconds == seconds, onClick = { slideSeconds = seconds }, label = { Text(stringResource(I18nR.string.au_capture_seconds, seconds)) })
+                    }
+                }
+                Row(Modifier.fillMaxWidth().clickable { slideShuffle = !slideShuffle }, verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = slideShuffle, onCheckedChange = { slideShuffle = it })
+                    Text(stringResource(I18nR.string.hc_shuffle))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = photoPages.size > 1 || slideshow, onClick = { slideshow = !slideshow; slideshowSettings = false }) {
+                Text(stringResource(if (slideshow) I18nR.string.music_widget_pause else I18nR.string.music_widget_play))
+            }
+        },
+        dismissButton = { TextButton(onClick = { slideshowSettings = false }) { Text(stringResource(I18nR.string.hc_close)) } },
+    )
     var starred by remember { mutableStateOf(false) }
     var wallpaperTagged by remember { mutableStateOf(false) }
     var wallpaperUri by remember { mutableStateOf<Uri?>(null) }
@@ -417,6 +469,10 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more), tint = onWhite)
                     }
                     DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.hc_photos) + " · " + stringResource(if (slideshow) I18nR.string.music_widget_pause else I18nR.string.music_widget_play)) },
+                            onClick = { more = false; slideshowRequested = true; slideshowSettings = true },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.viewer_set_wallpaper)) },
                             onClick = {
