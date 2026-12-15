@@ -1,15 +1,10 @@
 package de.mm20.launcher2.ui.settings.webapps
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.mutableStateOf
-import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import coil.imageLoader
-import coil.request.ImageRequest
-import coil.size.Scale
 import de.mm20.launcher2.data.customattrs.CustomIcon
 import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.ui.GestureSettings
@@ -28,7 +23,6 @@ import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.io.File
-import java.io.FileOutputStream
 import java.util.UUID
 
 
@@ -368,20 +362,7 @@ class WebAppsSettingsScreenVM : ViewModel(), KoinComponent {
         return webAppShortcutRepository.findFavicon(url)
     }
 
-    suspend fun importIcon(uri: Uri, sizePx: Int): String? = withContext(Dispatchers.IO) {
-        val file = File(context.filesDir, "webappshortcut_${UUID.randomUUID()}")
-        val request = ImageRequest.Builder(context)
-            .data(uri)
-            .size(sizePx)
-            .scale(Scale.FIT)
-            .build()
-        val drawable = context.imageLoader.execute(request).drawable ?: return@withContext null
-        val bitmap = drawable.toBitmap()
-        FileOutputStream(file).use {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-        file.absolutePath
-    }
+    suspend fun importIcon(uri: Uri, sizePx: Int): String? = panelManager.importIcon(uri, sizePx)
 
     suspend fun exportIconPackIcon(customIcon: CustomIcon?, sizePx: Int): String? =
         panelManager.exportIconPackIcon(customIcon, sizePx)

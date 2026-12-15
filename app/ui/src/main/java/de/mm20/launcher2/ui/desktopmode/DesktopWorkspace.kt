@@ -5,7 +5,6 @@ import de.mm20.launcher2.base.R as BaseR
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
-import android.graphics.Rect
 import android.os.Build
 import android.view.Display
 import android.view.WindowManager
@@ -13,7 +12,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -51,7 +49,6 @@ import de.mm20.launcher2.ui.common.SearchablePicker
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.settings.SettingsActivity
-import kotlinx.coroutines.flow.emptyFlow
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -268,21 +265,9 @@ private fun launchOnDisplay(context: Context, app: Application, freeformActive: 
         launchDisplayId = displayId
     }
     if (freeformActive) {
-        options.launchBounds = nextFreeformBounds(context)
+        options.launchBounds = freeformBounds(context, freeformLaunchCount++)
     }
     app.launch(context, options.toBundle())
-}
-
-private fun nextFreeformBounds(context: Context): Rect {
-    val metrics = context.resources.displayMetrics
-    val width = (metrics.widthPixels * 0.6f).toInt()
-    val height = (metrics.heightPixels * 0.65f).toInt()
-    val stepPx = (32 * metrics.density).toInt()
-    val step = (freeformLaunchCount % 6) + 1
-    freeformLaunchCount++
-    val left = stepPx * step
-    val top = stepPx * step
-    return Rect(left, top, left + width, top + height)
 }
 
 private fun Context.displayIdCompat(): Int {

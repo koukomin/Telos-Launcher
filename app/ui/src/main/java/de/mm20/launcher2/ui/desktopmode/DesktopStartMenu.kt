@@ -5,7 +5,6 @@ import de.mm20.launcher2.base.R as BaseR
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
-import android.graphics.Rect
 import android.os.Build
 import android.view.Display
 import android.view.WindowManager
@@ -254,21 +253,9 @@ private fun launchOnDisplay(context: Context, app: Application, freeformActive: 
         launchDisplayId = displayId
     }
     if (freeformActive) {
-        options.setLaunchBounds(nextFreeformBounds(context))
+        options.setLaunchBounds(freeformBounds(context, freeformLaunchCount++))
     }
     app.launch(context, options.toBundle())
-}
-
-private fun nextFreeformBounds(context: Context): Rect {
-    val metrics = context.resources.displayMetrics
-    val width = (metrics.widthPixels * 0.6f).toInt()
-    val height = (metrics.heightPixels * 0.65f).toInt()
-    val stepPx = (32 * metrics.density).toInt()
-    val step = (freeformLaunchCount % 6) + 1
-    freeformLaunchCount++
-    val left = stepPx * step
-    val top = stepPx * step
-    return Rect(left, top, left + width, top + height)
 }
 
 private fun Context.displayIdCompat(): Int {
