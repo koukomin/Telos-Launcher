@@ -30,6 +30,19 @@ enum class WeatherAlertType(val key: String) {
     Uv("uv"),
 }
 
+val WeatherAlertType.titleResource: Int
+    get() = when (this) {
+        WeatherAlertType.Rain -> I18nR.string.weather_alert_rain
+        WeatherAlertType.HeavyRain -> I18nR.string.weather_alert_heavy_rain
+        WeatherAlertType.Snow -> I18nR.string.weather_alert_snow
+        WeatherAlertType.Thunder -> I18nR.string.weather_alert_thunder
+        WeatherAlertType.Heat -> I18nR.string.weather_alert_heat
+        WeatherAlertType.Frost -> I18nR.string.weather_alert_frost
+        WeatherAlertType.Wind -> I18nR.string.weather_alert_wind
+        WeatherAlertType.Uv -> I18nR.string.weather_alert_uv
+    }
+
+
 /**
  * One kind of severe weather that the forecast expects.
  * [value] is the strongest value in the checked hours: the chance of rain in percent, the rain in
@@ -161,7 +174,7 @@ class WeatherAlertManager(
             )
         }
         val system = settings.measurementSystem.first()
-        val title = context.getString(titleRes(alert.type))
+        val title = context.getString(alert.type.titleResource)
         val text = buildText(alert, now, system)
         val notificationId = NOTIFICATION_BASE + alert.type.ordinal + if (test) 100 else 0
         val open = weatherNotificationIntent(context, notificationId)
@@ -181,16 +194,6 @@ class WeatherAlertManager(
         return true
     }
 
-    private fun titleRes(type: WeatherAlertType) = when (type) {
-        WeatherAlertType.Rain -> I18nR.string.weather_alert_rain
-        WeatherAlertType.HeavyRain -> I18nR.string.weather_alert_heavy_rain
-        WeatherAlertType.Snow -> I18nR.string.weather_alert_snow
-        WeatherAlertType.Thunder -> I18nR.string.weather_alert_thunder
-        WeatherAlertType.Heat -> I18nR.string.weather_alert_heat
-        WeatherAlertType.Frost -> I18nR.string.weather_alert_frost
-        WeatherAlertType.Wind -> I18nR.string.weather_alert_wind
-        WeatherAlertType.Uv -> I18nR.string.weather_alert_uv
-    }
 
     private fun buildText(alert: WeatherAlert, now: Long, system: MeasurementSystem): String {
         val imperial = system == MeasurementSystem.UnitedStates ||

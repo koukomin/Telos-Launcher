@@ -71,6 +71,7 @@ object SettingsDeepLinkContract {
     /** Optional System tab: `shield`, `shizuku`, `tweaks`, `battery`. Empty opens the dashboard. `apps` redirects to [ROUTE_APPS]. */
     const val EXTRA_SYSTEM_TAB = "de.mm20.launcher2.settings.SYSTEM_TAB"
     const val ROUTE_WEATHER = "settings/weather"
+    const val EXTRA_WEATHER_RADAR = "de.mm20.launcher2.settings.WEATHER_RADAR"
     const val ROUTE_TRASH = "settings/trash"
     const val ROUTE_SYNC = "settings/sync"
     const val ROUTE_BACKUP = "settings/backup"

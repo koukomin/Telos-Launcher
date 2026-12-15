@@ -119,4 +119,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Päiväennuste</string>
+    <string name="weather_dashboard_dew">Kastepiste</string>
+    <string name="weather_dashboard_probability">Sateen todennäköisyys</string>
+    <string name="weather_dashboard_radar">Säätutka</string>
+    <string name="weather_dashboard_radar_open">Avaa Windyssä</string>
+    <string name="weather_dashboard_pollen">Siitepöly</string>
+    <string name="weather_dashboard_pollen_value">%1$s hiukkasta/m³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% valaistu</string>
+    <string name="weather_dashboard_moonrise">Kuun nousu</string>
+    <string name="weather_dashboard_moonset">Kuun lasku</string>
+    <string name="weather_dashboard_full_moon">Seuraava täysikuu</string>
+    <string name="weather_dashboard_new_moon">Seuraava uusikuu</string>
+    <string name="weather_dashboard_wind_from">Suunnasta %1$d°</string>
+    <string name="weather_dashboard_gusts">Puuskat</string>
+    <string name="weather_sound_crickets">Sirkat</string>
+    <string name="weather_dashboard_no_advisories">Ei voimassa olevia varoituksia</string>
+    <string name="weather_nearby_photos">Lähialueen kuvat</string>
+    <string name="weather_storm_tracks">Trooppisten myrskyjen reitit</string>
+    <string name="weather_no_active_storms">Ei aktiivisia trooppisia myrskyjä</string>
+    <string name="weather_flat_icons">Tasaiset sääkuvakkeet</string>
 </resources>

@@ -3,28 +3,39 @@ package de.mm20.launcher2.ui.weather
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 
+import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import coil.request.CachePolicy
+import coil.request.ImageRequest
+import de.mm20.launcher2.ui.common.share.ShareActions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,18 +44,22 @@ import de.mm20.launcher2.preferences.MeasurementSystem
 import de.mm20.launcher2.preferences.WeatherSavedLocation
 import de.mm20.launcher2.preferences.weather.WeatherLocation
 import de.mm20.launcher2.ui.common.WeatherLocationSearchDialog
-import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
+import de.mm20.launcher2.ui.component.TelosCyberIcon
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.settings.weather.WeatherIntegrationSettingsRoute
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.VirtualAppWindow
-import de.mm20.launcher2.ui.component.telosTechSurface
-import de.mm20.launcher2.ui.component.weather.AnimatedWeatherIcon
+import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.weather.WeatherIcon as UIWeatherIcon
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.weather.DailyForecast
 import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.weather.SoundscapeType
 import de.mm20.launcher2.weather.WeatherSoundscapes
+import de.mm20.launcher2.weather.openmeteo.WeatherDashboardData
+import de.mm20.launcher2.weather.openmeteo.loadWeatherDashboard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -53,18 +68,26 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen() {
+fun WeatherScreen(startWithRadar: Boolean = false) {
     val vm: WeatherViewModel = viewModel()
     val context = LocalContext.current
+    val flatIcons by vm.flatIcons.collectAsStateWithLifecycle(false)
     val backStack = LocalBackStack.current
     val location by vm.location.collectAsStateWithLifecycle()
     val savedLocations by vm.savedLocations.collectAsStateWithLifecycle()
     val canRefresh by vm.canRefresh.collectAsStateWithLifecycle()
     val forecasts by vm.forecasts.collectAsStateWithLifecycle()
-    val dailyForecasts by vm.dailyForecasts.collectAsStateWithLifecycle()
+    val storedDaily by vm.dailyForecasts.collectAsStateWithLifecycle()
+    val alertConfig by vm.alertConfig.collectAsStateWithLifecycle(initialValue = null)
     val unitSystem by vm.measurementSystem.collectAsStateWithLifecycle()
+    val dashboardLocation by vm.dashboardLocation.collectAsStateWithLifecycle()
 
-    var showLocationSearch by remember { mutableStateOf(false) }
+    var showLocationSearch by rememberSaveable { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    var showRadar by rememberSaveable(startWithRadar) { mutableStateOf(startWithRadar) }
+    var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedDayLocation by rememberSaveable { mutableStateOf<String?>(null) }
+    var refreshDetails by remember { mutableIntStateOf(0) }
     var showFontDialog by remember { mutableStateOf(false) }
 
     if (showLocationSearch) {
@@ -95,98 +118,310 @@ fun WeatherScreen() {
         onUnlocked = { authGateUnlocked = true },
         onCancelled = { (context as? android.app.Activity)?.finish() }
     ) {
-        VirtualAppWindow {
-
-        val currentForecast = forecasts.firstOrNull()
-        val locationName = currentForecast?.location?.takeIf(String::isNotBlank) ?: location?.name
-        val title = locationName ?: stringResource(I18nR.string.widget_name_weather)
-
-        Box(Modifier.fillMaxSize()) {
-        de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
-            kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
-                currentForecast?.icon,
-                currentForecast?.night == true,
-                currentForecast?.condition.orEmpty(),
-            ),
-            modifier = Modifier.fillMaxSize(),
-        )
-        LaunchedEffect(Unit) {
-            de.mm20.launcher2.weather.WeatherSoundscapes.stop()
-        }
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                CenterAlignedTopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                    title = {
-                        TelosCyberAppBarTitle(
-                            title = title,
-                            statusColor = TelosCyber.NeonCyan,
-                            modifier = Modifier.clickable { showLocationSearch = true },
-                        )
-                    },
-                    navigationIcon = {
-                        if (backStack.size > 1) {
-                            IconButton(onClick = { backStack.removeLastOrNull() }) {
-                                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
-                            }
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = { showLocationSearch = true }) {
-                            Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.hc_search))
-                        }
-                        IconButton(onClick = vm::refresh, enabled = canRefresh) {
-                            Icon(painterResource(BaseR.drawable.settings_backup_restore_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
-                        }
-                        IconButton(onClick = { showFontDialog = true }) {
-                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
+        WeatherWindow(flatIcons) {
+            val currentForecast = forecasts.firstOrNull()
+            val locationName = currentForecast?.location?.takeIf(String::isNotBlank) ?: location?.name
+            val title = locationName ?: stringResource(I18nR.string.widget_name_weather)
+            val isImperial = unitSystem == MeasurementSystem.UnitedStates
+            val scope = rememberCoroutineScope()
+            var photoRevision by remember { mutableIntStateOf(0) }
+            var hasPhoto by remember { mutableStateOf(false) }
+            var editingPhoto by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { hasPhoto = hasWeatherPhoto(context) }
+            val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null) {
+                    scope.launch {
+                        editingPhoto = true
+                        try {
+                            storeWeatherPhoto(context, uri)
+                            hasPhoto = true
+                            photoRevision++
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_SHORT).show()
+                        } finally {
+                            editingPhoto = false
                         }
                     }
-                )
+                }
             }
-        ) { padding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Favorite Saved Locations Chip Row
-                WeatherLocationFavoritesRow(
-                    currentLocationName = locationName,
-                    savedLocations = savedLocations,
-                    onSelectLocation = { loc ->
-                        vm.setLocation(WeatherLocation.LatLon(loc.name, loc.lat, loc.lon))
+            val dailyForecasts = remember(currentForecast, storedDaily) {
+                storedDaily.takeIf { all ->
+                    val first = all.firstOrNull()?.hourlyForecasts?.firstOrNull()
+                    first?.updateTime == currentForecast?.updateTime && first?.location == currentForecast?.location
+                }.orEmpty()
+            }
+            val alerts = remember(dailyForecasts, alertConfig) {
+                alertConfig?.let { config ->
+                    de.mm20.launcher2.weather.WeatherAlertEvaluator.evaluate(
+                        dailyForecasts.flatMap { it.hourlyForecasts }, config, System.currentTimeMillis()
+                    )
+                }.orEmpty()
+            }
+            val target = dashboardLocation?.takeIf { it.forecast == currentForecast }
+            if (showRadar) WeatherRadarDialog(target?.coordinates) { showRadar = false }
+            val supplementalPoint = target?.takeIf { it.openMeteo }?.coordinates
+            val extra = key(supplementalPoint) {
+                val data by produceState<WeatherDashboardData?>(null, refreshDetails) {
+                    if (supplementalPoint != null) {
+                        value = withContext(Dispatchers.IO) {
+                            loadWeatherDashboard(supplementalPoint.lat, supplementalPoint.lon)
+                        }
+                    }
+                }
+                data
+            }
+            val day = remember(dailyForecasts, selectedDay, selectedDayLocation, locationName) {
+                dailyForecasts.firstOrNull { it.timestamp == selectedDay && selectedDayLocation == locationName }
+            }
+            if (day != null) {
+                AlertDialog(
+                    onDismissRequest = { selectedDay = null },
+                    title = { Text(weatherDate(day.timestamp, "EEEE, d MMM")) },
+                    text = { HourlyForecastStrip(day.hourlyForecasts, isImperial) },
+                    confirmButton = {
+                        TextButton(onClick = { selectedDay = null }) { Text(stringResource(I18nR.string.hc_close)) }
                     },
-                    onAddLocation = { showLocationSearch = true }
+                    containerColor = virtualAppPopup(),
                 )
+            }
 
-                if (currentForecast == null) {
-                    Text(stringResource(I18nR.string.weather_no_data))
-                } else {
-                    TodayHeroCard(currentForecast, forecasts, title, unitSystem)
-                    WeatherMetricsGrid(currentForecast)
-                }
-
-                // Relaxing Weather Ambient Soundscapes
-                WeatherSoundscapeCard()
-
-                // Hourly Forecast Strip
-                if (forecasts.isNotEmpty()) {
-                    HourlyForecastCard(forecasts.take(24), unitSystem)
-                }
-
-                // Daily 14-Day Forecast Range List
-                if (dailyForecasts.isNotEmpty()) {
-                    DailyForecastCard(dailyForecasts.take(14), unitSystem)
+            Box(Modifier.fillMaxSize()) {
+                var soundscape by remember { mutableStateOf(SoundscapeType.None) }
+                LaunchedEffect(Unit) { WeatherSoundscapes.stop() }
+                Scaffold(
+                    containerColor = Color.Transparent,
+                    topBar = {
+                        TopAppBar(
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            ),
+                            title = { Text(stringResource(I18nR.string.widget_name_weather)) },
+                            navigationIcon = {
+                                if (backStack.size > 1) {
+                                    WeatherAction(BaseR.drawable.arrow_back_24px, I18nR.string.hc_back) {
+                                        backStack.removeLastOrNull()
+                                    }
+                                }
+                            },
+                            actions = {
+                                WeatherAction(BaseR.drawable.search_24px, I18nR.string.hc_search) {
+                                    showLocationSearch = true
+                                }
+                                WeatherAction(BaseR.drawable.share_24px, I18nR.string.search_action_share, currentForecast != null) {
+                                    if (currentForecast != null) {
+                                        val degrees = if (isImperial) "F" else "C"
+                                        val temp = formatTemp(currentForecast.temperature - 273.15, isImperial)
+                                        runCatching {
+                                            context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, "$title · $temp$degrees · ${currentForecast.condition}")
+                                            }, null))
+                                        }.onFailure {
+                                            Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                                Box {
+                                    WeatherAction(BaseR.drawable.settings_24px, I18nR.string.hc_settings) {
+                                        showSettings = true
+                                    }
+                                    DropdownMenu(
+                                        expanded = showSettings,
+                                        onDismissRequest = { showSettings = false },
+                                        containerColor = virtualAppPopup(),
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.hc_refresh)) },
+                                            enabled = canRefresh,
+                                            onClick = {
+                                                showSettings = false
+                                                vm.refresh()
+                                                refreshDetails++
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.preference_weather_provider)) },
+                                            onClick = {
+                                                showSettings = false
+                                                backStack.add(WeatherIntegrationSettingsRoute)
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.desktop_mode_wallpaper_choose_image)) },
+                                            enabled = !editingPhoto,
+                                            onClick = {
+                                                showSettings = false
+                                                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                            },
+                                        )
+                                        if (hasPhoto) {
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(I18nR.string.intruder_photo_delete)) },
+                                                enabled = !editingPhoto,
+                                                onClick = {
+                                                    showSettings = false
+                                                    scope.launch {
+                                                        clearWeatherPhoto(context)
+                                                        hasPhoto = false
+                                                    }
+                                                },
+                                            )
+                                            if (!isLocked && currentForecast != null) {
+                                                DropdownMenuItem(
+                                                    text = { Text(stringResource(I18nR.string.notes_share_image)) },
+                                                    enabled = !editingPhoto,
+                                                    onClick = {
+                                                        showSettings = false
+                                                        val temp = formatTemp(currentForecast.temperature - 273.15, isImperial)
+                                                        val unit = if (isImperial) "F" else "C"
+                                                        scope.launch {
+                                                            val shared = withContext(Dispatchers.IO) {
+                                                                ShareActions.shareFile(
+                                                                    context, weatherPhotoFile(context),
+                                                                    mime = "image/jpeg",
+                                                                    text = "$title · $temp$unit · ${currentForecast.condition}",
+                                                                )
+                                                            }
+                                                            if (!shared) Toast.makeText(
+                                                                context, I18nR.string.hc_failed_try_again, Toast.LENGTH_SHORT,
+                                                            ).show()
+                                                        }
+                                                    },
+                                                )
+                                            }
+                                        }
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.weather_flat_icons)) },
+                                            trailingIcon = { Checkbox(checked = flatIcons, onCheckedChange = null) },
+                                            onClick = { vm.setFlatIcons(!flatIcons) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.per_app_font_size)) },
+                                            onClick = { showSettings = false; showFontDialog = true },
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    },
+                ) { padding ->
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        item("locations") {
+                            WeatherLocationFavoritesRow(
+                                currentLocationName = locationName,
+                                savedLocations = savedLocations,
+                                onSelectLocation = { vm.setLocation(WeatherLocation.LatLon(it.name, it.lat, it.lon)) },
+                                onAddLocation = { showLocationSearch = true },
+                            )
+                        }
+                        if (currentForecast == null) {
+                            item("empty") { Text(stringResource(I18nR.string.weather_no_data)) }
+                        } else {
+                            item("current") {
+                                val fixed = (location as? WeatherLocation.LatLon)
+                                    ?.takeIf { it.name == locationName }
+                                val saved = fixed != null && savedLocations.any { it.name == fixed.name }
+                                CurrentWeatherCard(
+                                    currentForecast, dailyForecasts.firstOrNull(), title, isImperial,
+                                    photoRevision.takeIf { hasPhoto },
+                                ) {
+                                    if (fixed != null) {
+                                        val label = stringResource(if (saved) I18nR.string.hc_remove else I18nR.string.hc_add_to_favorites)
+                                        IconToggleButton(checked = saved, onCheckedChange = { add ->
+                                            if (add) vm.addSavedLocation(fixed.name, fixed.lat, fixed.lon)
+                                            else vm.removeSavedLocation(fixed.name)
+                                        }) {
+                                            TelosCyberIcon(
+                                                painterResource(if (saved) BaseR.drawable.star_24px_filled else BaseR.drawable.star_24px_outlined),
+                                                label, saved, accentColor = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            if (alerts.isNotEmpty()) {
+                                item("alerts") { ForecastAlertsSection(alerts) }
+                            }
+                            item("hourly") {
+                                WeatherSection(I18nR.string.weather_section_hourly) {
+                                    val hourly = remember(forecasts) { forecasts.take(24) }
+                                    HourlyForecastStrip(hourly, isImperial)
+                                }
+                            }
+                            item("details") { WeatherMetricsGrid(currentForecast, extra?.conditions, isImperial) }
+                            if (dailyForecasts.isNotEmpty()) {
+                                item("daily") {
+                                    DailyForecastCard(dailyForecasts, isImperial) {
+                                        selectedDayLocation = locationName
+                                        selectedDay = it
+                                    }
+                                }
+                            }
+                            item("precipitation") { PrecipitationChart(forecasts) }
+                            if (extra != null) {
+                                item("next-hour") { NextHourPrecipitation(extra.nextHour, isImperial) }
+                                item("air") { extra.air?.let { AirQualitySection(it) } }
+                                item("sky") { extra.sky?.let { SkySection(it) } }
+                            }
+                            item("wind") { WindSection(currentForecast, extra?.conditions, isImperial) }
+                            item("radar") {
+                                WeatherSection(I18nR.string.weather_dashboard_radar) {
+                                    OutlinedButton(
+                                        onClick = { showRadar = true },
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                    ) {
+                                        Icon(painterResource(BaseR.drawable.public_24px), contentDescription = null)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(I18nR.string.hc_open))
+                                    }
+                                }
+                            }
+                            item("official-advisories") { WeatherAdvisoriesSection(target?.coordinates) }
+                            target?.coordinates?.let { point -> item("location-photos") { WeatherLocationPhotos(point) } }
+                            item("source") {
+                                Text(currentForecast.provider, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                        item("soundscapes") {
+                            WeatherSoundscapeCard(soundscape) { choice ->
+                                if (choice == SoundscapeType.None || choice == soundscape) {
+                                    WeatherSoundscapes.stop()
+                                    soundscape = SoundscapeType.None
+                                } else {
+                                    WeatherSoundscapes.play(choice)
+                                    soundscape = choice
+                                }
+                            }
+                        }
+                    }
                 }
             }
-        }
         }
     }
+}
+
+@Composable
+private fun WeatherWindow(flatIcons: Boolean, content: @Composable () -> Unit) {
+    VirtualAppWindow {
+        CompositionLocalProvider(LocalFlatWeatherIcons provides flatIcons, content = content)
+    }
+}
+
+@Composable
+private fun WeatherAction(icon: Int, label: Int, enabled: Boolean = true, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled) {
+        if (enabled) {
+            TelosCyberIcon(painterResource(icon), stringResource(label), isSelected = false)
+        } else {
+            Icon(painterResource(icon), stringResource(label))
+        }
     }
 }
 
@@ -197,131 +432,54 @@ private fun WeatherLocationFavoritesRow(
     onSelectLocation: (WeatherSavedLocation) -> Unit,
     onAddLocation: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+    val allCities = remember(savedLocations) { (savedLocations + suggestedCities).distinctBy { it.name } }
+    LazyRow(
+        modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        val defaultCities = listOf(
-            WeatherSavedLocation("Αθήνα", 37.9838, 23.7275),
-            WeatherSavedLocation("Ναύπλιο", 37.5673, 22.8016),
-            WeatherSavedLocation("Θεσσαλονίκη", 40.6401, 22.9444),
-            WeatherSavedLocation("Χανιά", 35.5138, 24.0180)
-        )
-        val allCities = listOf(defaultCities, savedLocations).flatten().distinctBy { it.name }
-
-        allCities.forEach { city ->
-            val selected = city.name.equals(currentLocationName, ignoreCase = true)
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (selected) TelosCyber.NeonCyan.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = if (selected) BorderStroke(1.2.dp, TelosCyber.NeonCyan) else null,
-                modifier = Modifier.clickable { onSelectLocation(city) }
-            ) {
-                Text(
-                    text = city.name,
-                    fontSize = 12.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (selected) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-            }
-        }
-
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(30.dp).clickable { onAddLocation() }
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text("+", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
+        item("search") { WeatherAction(BaseR.drawable.add_24px, I18nR.string.weather_widget_set_location, onClick = onAddLocation) }
+        items(allCities, key = { "city:${it.name}" }) { city ->
+            FilterChip(
+                selected = city.name.equals(currentLocationName, ignoreCase = true),
+                onClick = { onSelectLocation(city) },
+                label = { Text(city.name) },
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
         }
     }
+
 }
 
+private val suggestedCities = listOf(
+    WeatherSavedLocation("Αθήνα", 37.9838, 23.7275),
+    WeatherSavedLocation("Ναύπλιο", 37.5673, 22.8016),
+    WeatherSavedLocation("Θεσσαλονίκη", 40.6401, 22.9444),
+    WeatherSavedLocation("Χανιά", 35.5138, 24.0180),
+)
+
 @Composable
-private fun WeatherSoundscapeCard() {
-    var playingType by remember { mutableStateOf(WeatherSoundscapes.activeType) }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonMagenta, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TelosDotMatrixText("WEATHER SOUNDSCAPES", fontSize = 11.sp, color = TelosCyber.NeonMagenta)
-                if (playingType != SoundscapeType.None) {
-                    TextButton(onClick = {
-                        WeatherSoundscapes.stop()
-                        playingType = SoundscapeType.None
-                    }) {
-                        Text("Stop Audio", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-                    }
-                }
+private fun WeatherSoundscapeCard(playingType: SoundscapeType, select: (SoundscapeType) -> Unit) {
+    WeatherSection(I18nR.string.weather_section_soundscapes) {
+        if (playingType != SoundscapeType.None) {
+            TextButton(onClick = { select(SoundscapeType.None) }) {
+                Text(stringResource(I18nR.string.hc_stop))
             }
-
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SoundscapeChip("🌧️ Soft Rain", SoundscapeType.SoftRain, playingType, Modifier.weight(1f)) {
-                    if (playingType == SoundscapeType.SoftRain) {
-                        WeatherSoundscapes.stop()
-                        playingType = SoundscapeType.None
-                    } else {
-                        WeatherSoundscapes.play(SoundscapeType.SoftRain)
-                        playingType = SoundscapeType.SoftRain
-                    }
-                }
-
-                SoundscapeChip("🌩️ Storm", SoundscapeType.Thunderstorm, playingType, Modifier.weight(1f)) {
-                    if (playingType == SoundscapeType.Thunderstorm) {
-                        WeatherSoundscapes.stop()
-                        playingType = SoundscapeType.None
-                    } else {
-                        WeatherSoundscapes.play(SoundscapeType.Thunderstorm)
-                        playingType = SoundscapeType.Thunderstorm
-                    }
-                }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SoundscapeChip(stringResource(I18nR.string.weather_sound_soft_rain), SoundscapeType.SoftRain, playingType, Modifier.weight(1f)) {
+                select(SoundscapeType.SoftRain)
             }
-
-            Spacer(Modifier.height(6.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SoundscapeChip("🌊 Waves", SoundscapeType.OceanWaves, playingType, Modifier.weight(1f)) {
-                    if (playingType == SoundscapeType.OceanWaves) {
-                        WeatherSoundscapes.stop()
-                        playingType = SoundscapeType.None
-                    } else {
-                        WeatherSoundscapes.play(SoundscapeType.OceanWaves)
-                        playingType = SoundscapeType.OceanWaves
-                    }
-                }
-
-                SoundscapeChip("🦗 Crickets", SoundscapeType.NightCrickets, playingType, Modifier.weight(1f)) {
-                    if (playingType == SoundscapeType.NightCrickets) {
-                        WeatherSoundscapes.stop()
-                        playingType = SoundscapeType.None
-                    } else {
-                        WeatherSoundscapes.play(SoundscapeType.NightCrickets)
-                        playingType = SoundscapeType.NightCrickets
-                    }
-                }
+            SoundscapeChip(stringResource(I18nR.string.weather_condition_thunderstorm), SoundscapeType.Thunderstorm, playingType, Modifier.weight(1f)) {
+                select(SoundscapeType.Thunderstorm)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SoundscapeChip(stringResource(I18nR.string.weather_sound_waves), SoundscapeType.OceanWaves, playingType, Modifier.weight(1f)) {
+                select(SoundscapeType.OceanWaves)
+            }
+            SoundscapeChip(stringResource(I18nR.string.weather_sound_crickets), SoundscapeType.NightCrickets, playingType, Modifier.weight(1f)) {
+                select(SoundscapeType.NightCrickets)
             }
         }
     }
@@ -338,10 +496,12 @@ private fun SoundscapeChip(
     val selected = activeType == type
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.medium)
             .clickable { onClick() },
-        color = if (selected) TelosCyber.NeonMagenta.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = if (selected) BorderStroke(1.2.dp, TelosCyber.NeonMagenta) else null
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
     ) {
         Box(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 10.dp),
@@ -350,369 +510,176 @@ private fun SoundscapeChip(
             Text(
                 text = title,
                 fontSize = 11.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) TelosCyber.NeonMagenta else MaterialTheme.colorScheme.onSurface
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
             )
         }
     }
 }
 
 @Composable
-private fun TodayHeroCard(
+private fun CurrentWeatherCard(
     forecast: Forecast,
-    allForecasts: List<Forecast>,
+    day: DailyForecast?,
     locationName: String,
-    unitSystem: MeasurementSystem
+    imperial: Boolean,
+    photoRevision: Int?,
+    favorite: @Composable () -> Unit,
 ) {
-    val isImperial = unitSystem == MeasurementSystem.UnitedStates
-    val tempC = forecast.temperature - 273.15
-    val tempStr = formatTemp(tempC, isImperial)
-
-    val todayForecasts = allForecasts.take(24)
-    val minC = todayForecasts.minOfOrNull { it.temperature - 273.15 } ?: tempC
-    val maxC = todayForecasts.maxOfOrNull { it.temperature - 273.15 } ?: tempC
-    val minMaxStr = "${formatTemp(maxC, isImperial)} / ${formatTemp(minC, isImperial)}"
-
-    val icon = forecast.toUIWeatherIcon()
-    val conditionText = forecast.condition
-
-    val dateFormat = remember { DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()) }
-    val dateStr = try {
-        Instant.ofEpochMilli(forecast.timestamp)
-            .atZone(ZoneId.systemDefault())
-            .format(dateFormat)
-            .uppercase(Locale.getDefault())
-    } catch (e: Exception) {
-        "—"
-    }
-
-    val windLabel = stringResource(I18nR.string.weather_metric_wind)
-    val precipitationLabel = stringResource(I18nR.string.weather_forecast_precipitation)
-    val summaryText = listOfNotNull(
-        conditionText,
-        forecast.windSpeed?.let { "$windLabel: ${formatWind(it, isImperial)}" },
-        forecast.precipProbability?.let { "$precipitationLabel: $it%" },
-        forecast.precipitation?.let { String.format(Locale.getDefault(), "%.2f mm", it) }
-    ).joinToString(" · ")
-
+    val min = day?.minTemp ?: forecast.minTemp
+    val max = day?.maxTemp ?: forecast.maxTemp
+    val accent = MaterialTheme.colorScheme.primary
+    val shape = MaterialTheme.shapes.large
+    val container = MaterialTheme.colorScheme.surfaceContainer
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(28.dp)),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+        modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth().telosTechCard(
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            shape = shape, alpha = 1f, borderWidth = 1.dp, backgroundColor = container, iridescent = false,
+        ),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
+        Box(
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
         ) {
-            // Header Row: Big Temp + Range & Date + Icon
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = tempStr,
-                            fontSize = 68.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            lineHeight = 68.sp
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Text(
-                            text = minMaxStr,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Light,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
-                    }
-
-                    Text(
-                        text = dateStr,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = TelosCyber.NeonCyan,
-                        letterSpacing = 1.2.sp
+            de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
+                kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
+                    forecast.icon, forecast.night, forecast.condition,
+                ),
+                modifier = Modifier.matchParentSize(),
+                accent = MaterialTheme.colorScheme.primary,
+            )
+            WeatherArtwork(forecast.toUIWeatherIcon(), forecast.night, Modifier.size(172.dp).padding(12.dp))
+            if (photoRevision != null) {
+                val context = LocalContext.current
+                key(photoRevision) {
+                    AsyncImage(
+                        model = remember(context) {
+                            ImageRequest.Builder(context)
+                                .data(weatherPhotoFile(context))
+                                .memoryCachePolicy(CachePolicy.DISABLED)
+                                .diskCachePolicy(CachePolicy.DISABLED)
+                                .build()
+                        },
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize(),
                     )
-
-                    Spacer(Modifier.height(4.dp))
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = locationName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Icon(
-                            painter = painterResource(BaseR.drawable.location_on_24px),
-                            contentDescription = null,
-                            tint = TelosCyber.NeonCyan,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
                 }
-
-                WeatherArtwork(icon = icon, night = forecast.night, modifier = Modifier.size(84.dp))
             }
-
-            Spacer(Modifier.height(12.dp))
-
+        }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = conditionText,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                text = formatTemp(forecast.temperature - 273.15, imperial),
+                style = MaterialTheme.typography.displayLarge,
+                fontWeight = FontWeight.Light,
             )
-
-            Spacer(Modifier.height(4.dp))
-
-            Text(
-                text = summaryText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 20.sp
-            )
+            if (min != null && max != null) {
+                Text(
+                    "${formatTemp(max - 273.15, imperial)} / ${formatTemp(min - 273.15, imperial)}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(weatherDate(forecast.timestamp, "EEE, d MMM"), style = MaterialTheme.typography.labelLarge, color = accent)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(locationName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                favorite()
+            }
+            Text(forecast.condition, style = MaterialTheme.typography.bodyLarge)
+            forecast.precipitation?.let {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(I18nR.string.weather_forecast_precipitation), style = MaterialTheme.typography.bodyMedium)
+                    Text(precipitationAmount(it, imperial), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun WeatherMetricsGrid(
-    forecast: Forecast,
-) {
-    val metrics = listOfNotNull(
-        forecast.humidity?.let { Triple(I18nR.string.weather_metric_humidity_rel, "${it.roundToInt()}%", BaseR.drawable.humidity_percentage_20px) },
-        forecast.uvIndex?.let { Triple(I18nR.string.weather_metric_uv, it.roundToInt().toString(), BaseR.drawable.light_mode_24px) },
-        forecast.pressure?.let { Triple(I18nR.string.weather_metric_pressure, "${it.roundToInt()} hPa", BaseR.drawable.speed_24px) },
-    )
-    if (metrics.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(I18nR.string.weather_section_details))
-        metrics.forEach { (label, value, icon) ->
-            MetricTile(stringResource(label), value, icon, Modifier.fillMaxWidth())
-        }
-    }
-}
-
-@Composable
-private fun MetricTile(
-    title: String,
-    value: String,
-    iconRes: Int,
-    modifier: Modifier = Modifier
-) {
+internal fun WeatherSection(title: Int, content: @Composable ColumnScope.() -> Unit) {
+    val shape = MaterialTheme.shapes.large
+    val container = MaterialTheme.colorScheme.surfaceContainer
     Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+        modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth().telosTechCard(
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            shape = shape, alpha = 1f, borderWidth = 1.dp, backgroundColor = container, iridescent = false,
+        ),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                painterResource(iconRes),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TelosDotMatrixText(stringResource(title), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+            content()
         }
     }
 }
 
 @Composable
-private fun HourlyForecastCard(
-    forecasts: List<Forecast>,
-    unitSystem: MeasurementSystem
-) {
-    val isImperial = unitSystem == MeasurementSystem.UnitedStates
-    val timeFormat = remember { DateTimeFormatter.ofPattern("HH:mm") }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonCyan, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            TelosDotMatrixText(
-                stringResource(I18nR.string.weather_section_hourly),
-                fontSize = 11.sp,
-                color = TelosCyber.NeonCyan
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+private fun HourlyForecastStrip(forecasts: List<Forecast>, imperial: Boolean) {
+    val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        items(forecasts) { item ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.widthIn(min = 54.dp),
             ) {
-                forecasts.forEach { item ->
-                    val hourText = try {
-                        Instant.ofEpochMilli(item.timestamp).atZone(ZoneId.systemDefault()).format(timeFormat)
-                    } catch (e: Exception) {
-                        "—"
-                    }
-                    val itemC = item.temperature - 273.15
-                    val precip = item.precipProbability ?: 0
-                    val windStr = item.windSpeed?.let { formatWind(it, isImperial) } ?: "—"
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.width(60.dp)
-                    ) {
-                        Text(
-                            text = formatTemp(itemC, isImperial),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (precip > 0) {
-                            Text(
-                                text = "$precip%",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TelosCyber.NeonCyan,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        } else {
-                            Spacer(Modifier.height(14.dp))
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        WeatherArtwork(icon = item.toUIWeatherIcon(), night = item.night, modifier = Modifier.size(32.dp))
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = windStr,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 10.sp
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            hourText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
+                Text(formatTemp(item.temperature - 273.15, imperial), fontWeight = FontWeight.SemiBold)
+                Text(item.precipProbability?.let { "$it%" } ?: "—", color = MaterialTheme.colorScheme.primary)
+                WeatherArtwork(item.toUIWeatherIcon(), item.night, Modifier.size(36.dp), item.condition)
+                Text(item.windSpeed?.let { formatWind(it, imperial) } ?: "—", style = MaterialTheme.typography.labelMedium)
+                Text(weatherDate(item.timestamp, if (is24h) "HH:mm" else "h:mm a"), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
 }
 
 @Composable
-private fun DailyForecastCard(
-    dailyForecasts: List<DailyForecast>,
-    unitSystem: MeasurementSystem
-) {
-    val isImperial = unitSystem == MeasurementSystem.UnitedStates
-    val dayFormat = remember { DateTimeFormatter.ofPattern("EEE, d MMM") }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .telosTechSurface(borderColor = TelosCyber.NeonGreen, shape = RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            TelosDotMatrixText(
-                stringResource(I18nR.string.weather_section_daily),
-                fontSize = 11.sp,
-                color = TelosCyber.NeonGreen
-            )
-            Spacer(Modifier.height(10.dp))
-            dailyForecasts.forEach { day ->
-                val dayLabel = try {
-                    Instant.ofEpochMilli(day.timestamp).atZone(ZoneId.systemDefault()).format(dayFormat)
-                } catch (e: Exception) {
-                    "Day"
-                }
-                val minC = day.minTemp - 273.15
-                val maxC = day.maxTemp - 273.15
-                val precip = day.hourlyForecasts.mapNotNull { it.precipProbability }.maxOrNull() ?: 0
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+private fun DailyForecastCard(daily: List<DailyForecast>, imperial: Boolean, onSelect: (Long) -> Unit) {
+    val low = remember(daily) { daily.minOf { it.minTemp } }
+    val span = remember(daily) { (daily.maxOf { it.maxTemp } - low).coerceAtLeast(1.0) }
+    WeatherSection(I18nR.string.weather_dashboard_daily) {
+        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            items(daily, key = { it.timestamp }) { day ->
+                val probability = remember(day) { day.hourlyForecasts.mapNotNull { it.precipProbability }.maxOrNull() }
+                val high = ((day.maxTemp - low) / span).toFloat()
+                val lowFraction = ((day.minTemp - low) / span).toFloat()
+                val track = MaterialTheme.colorScheme.surfaceContainerHighest
+                val ink = MaterialTheme.colorScheme.tertiary
+                Column(
+                    Modifier.widthIn(min = 54.dp).clip(MaterialTheme.shapes.small)
+                        .clickable { onSelect(day.timestamp) }.padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        text = dayLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.width(100.dp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    WeatherArtwork(icon = dayToUIWeatherIcon(day.icon), night = false, modifier = Modifier.size(32.dp))
-                    Spacer(Modifier.width(6.dp))
-                    if (precip > 0) {
-                        Text(
-                            text = "$precip%",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TelosCyber.NeonCyan,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(36.dp)
+                    Text(formatTemp(day.maxTemp - 273.15, imperial))
+                    androidx.compose.foundation.Canvas(Modifier.size(width = 8.dp, height = 54.dp)) {
+                        val x = size.width / 2
+                        drawLine(track, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), size.width / 2)
+                        drawLine(
+                            ink, androidx.compose.ui.geometry.Offset(x, size.height * (1f - high)),
+                            androidx.compose.ui.geometry.Offset(x, size.height * (1f - lowFraction)),
+                            strokeWidth = size.width / 2, cap = androidx.compose.ui.graphics.StrokeCap.Round,
                         )
-                    } else {
-                        Spacer(Modifier.width(36.dp))
                     }
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = formatTemp(minC, isImperial),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    // Gradient Temperature Bar
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(6.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(
-                                        Color(0xFF3B82F6),
-                                        Color(0xFFEF4444)
-                                    )
-                                )
-                            )
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = formatTemp(maxC, isImperial),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(formatTemp(day.minTemp - 273.15, imperial), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(probability?.let { "$it%" } ?: "—", color = MaterialTheme.colorScheme.primary)
+                    WeatherArtwork(dayToUIWeatherIcon(day.icon), false, Modifier.size(36.dp))
+                    Text(weatherDate(day.timestamp, "EEE d"), textAlign = TextAlign.Center)
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun weatherDate(timestamp: Long, pattern: String): String {
+    val configuration = LocalConfiguration.current
+    val locale = configuration.locales[0]
+    return remember(timestamp, pattern, locale) {
+        Instant.ofEpochMilli(timestamp).atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern(pattern, locale))
     }
 }
 
@@ -738,11 +705,11 @@ private fun dayToUIWeatherIcon(icon: Int): UIWeatherIcon = when (icon) {
     else -> UIWeatherIcon.PartlyCloudy
 }
 
-private fun formatWind(metersPerSecond: Double, imperial: Boolean): String =
+internal fun formatWind(metersPerSecond: Double, imperial: Boolean): String =
     if (imperial) "${(metersPerSecond * 2.23694).roundToInt()} mph"
     else "${(metersPerSecond * 3.6).roundToInt()} km/h"
 
-private fun formatTemp(celsius: Double, imperial: Boolean): String {
+internal fun formatTemp(celsius: Double, imperial: Boolean): String {
     return if (imperial) {
         "${((celsius * 9 / 5) + 32).roundToInt()}°"
     } else {

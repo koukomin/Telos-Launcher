@@ -127,4 +127,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">日別予報</string>
+    <string name="weather_dashboard_dew">露点</string>
+    <string name="weather_dashboard_probability">降水確率</string>
+    <string name="weather_dashboard_radar">気象レーダー</string>
+    <string name="weather_dashboard_radar_open">Windy で開く</string>
+    <string name="weather_dashboard_pollen">花粉</string>
+    <string name="weather_dashboard_pollen_value">%1$s 粒/m³</string>
+    <string name="weather_dashboard_moon_light">輝面比 %1$d%%</string>
+    <string name="weather_dashboard_moonrise">月の出</string>
+    <string name="weather_dashboard_moonset">月の入り</string>
+    <string name="weather_dashboard_full_moon">次の満月</string>
+    <string name="weather_dashboard_new_moon">次の新月</string>
+    <string name="weather_dashboard_wind_from">風向 %1$d°</string>
+    <string name="weather_dashboard_gusts">突風</string>
+    <string name="weather_sound_crickets">コオロギ</string>
+    <string name="weather_dashboard_no_advisories">発表中の気象警報はありません</string>
+    <string name="weather_nearby_photos">周辺の写真</string>
+    <string name="weather_storm_tracks">熱帯低気圧の進路</string>
+    <string name="weather_no_active_storms">活動中の熱帯低気圧はありません</string>
+    <string name="weather_flat_icons">フラットな天気アイコン</string>
 </resources>

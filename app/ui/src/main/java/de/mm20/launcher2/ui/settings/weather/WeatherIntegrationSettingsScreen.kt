@@ -179,6 +179,39 @@ fun WeatherIntegrationSettingsScreen() {
             }
         }
         item {
+            val dailyTime by viewModel.dailyNotificationMinute.collectAsStateWithLifecycle(null)
+            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+            val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+            val timeText = dailyTime?.let {
+                java.time.LocalTime.of(it / 60, it % 60).format(
+                    java.time.format.DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a")
+                )
+            }
+            PreferenceCategory {
+                SwitchPreference(
+                    title = stringResource(I18nR.string.weather_dashboard_daily),
+                    summary = stringResource(I18nR.string.cal_repeat_daily),
+                    value = dailyTime != null,
+                    onValueChanged = { on ->
+                        viewModel.setDailyNotificationMinute(context.applicationContext, if (on) 8 * 60 else null)
+                        if (on && Build.VERSION.SDK_INT >= 33 &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        ) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                )
+                dailyTime?.let { minute ->
+                    Preference(
+                        title = timeText.orEmpty(),
+                        onClick = {
+                            android.app.TimePickerDialog(context, { _, hour, min ->
+                                viewModel.setDailyNotificationMinute(context.applicationContext, hour * 60 + min)
+                            }, minute / 60, minute % 60, is24Hour).show()
+                        },
+                    )
+                }
+            }
+        }
+        item {
             val alerts by viewModel.alerts.collectAsState()
             val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_weather_alerts)) {

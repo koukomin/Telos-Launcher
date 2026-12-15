@@ -12,6 +12,8 @@ import java.util.UUID
 data class WeatherWidgetConfig(
     val showForecast: Boolean = true,
     val height: Int? = null,
+    val showPrecipitationChart: Boolean = false,
+    val showRadarShortcut: Boolean = false,
 )
 
 data class WeatherWidget(

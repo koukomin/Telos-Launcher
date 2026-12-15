@@ -714,7 +714,29 @@ Integrations are under **Settings > Integrations**, plugins under **Settings > A
 
 Refreshing in Telos Weather keeps the last forecast while it waits for new data. Breezy Weather sends its own updates. Tapping a weather alert opens Weather.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:015a53b2ff6eb8890eefa79731fb3abe5cfd51c80653ec23a1526c1dc9122487 -->
+
 **Weather providers:** Open-Meteo (default) and Bright Sky always; OpenWeatherMap and MET Norway only in builds that ship their keys; Breezy Weather when installed; any weather plugin. Automatic or manual location, measurement system (system, metric, UK, US).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb55fbae1a7795faa9d39475ef9bc4cc07f3878ea317c7f2d77b2c9366dca5f4 -->
+
+**Weather dashboard:** Current conditions, favorites, text sharing, a scrollable hourly forecast, daily temperature ranges, a precipitation chart and forecast alerts. Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:887346f6164d50aa9b999130598539faeb62f9e30ed3d886d3e356e587961cfb -->
+
+Weather also supports a local dashboard photo, photo sharing, a daily notification at a chosen time, a precipitation chart in the launcher widget, and official US National Weather Service forecasts and advisories. Separate ECMWF, UK Met Office and Météo-France models are available through Open-Meteo. Weather also offers credited nearby photos from Wikimedia Commons, NOAA tropical storm tracks, flat condition icons, a radar shortcut in the widget, and NOAA GFS, DWD ICON, JMA, and ECCC GEM forecasts through Open-Meteo.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

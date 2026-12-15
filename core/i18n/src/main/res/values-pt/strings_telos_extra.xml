@@ -127,4 +127,24 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="weather_dashboard_daily">Previsão diária</string>
+    <string name="weather_dashboard_dew">Ponto de orvalho</string>
+    <string name="weather_dashboard_probability">Probabilidade de precipitação</string>
+    <string name="weather_dashboard_radar">Radar meteorológico</string>
+    <string name="weather_dashboard_radar_open">Abrir no Windy</string>
+    <string name="weather_dashboard_pollen">Pólen</string>
+    <string name="weather_dashboard_pollen_value">%1$s grãos/m³</string>
+    <string name="weather_dashboard_moon_light">%1$d%% iluminada</string>
+    <string name="weather_dashboard_moonrise">Nascer da Lua</string>
+    <string name="weather_dashboard_moonset">Pôr da Lua</string>
+    <string name="weather_dashboard_full_moon">Próxima lua cheia</string>
+    <string name="weather_dashboard_new_moon">Próxima lua nova</string>
+    <string name="weather_dashboard_wind_from">De %1$d°</string>
+    <string name="weather_dashboard_gusts">Rajadas</string>
+    <string name="weather_sound_crickets">Grilos</string>
+    <string name="weather_dashboard_no_advisories">Nenhum aviso ativo</string>
+    <string name="weather_nearby_photos">Fotografias da zona</string>
+    <string name="weather_storm_tracks">Trajetórias de tempestades tropicais</string>
+    <string name="weather_no_active_storms">Sem tempestades tropicais ativas</string>
+    <string name="weather_flat_icons">Ícones de meteorologia planos</string>
 </resources>

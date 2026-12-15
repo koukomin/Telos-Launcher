@@ -399,6 +399,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.weather.WeatherRoute> {
                 de.mm20.launcher2.ui.weather.WeatherScreen()
             }
+            entry<de.mm20.launcher2.ui.weather.WeatherRadarEntryRoute> {
+                de.mm20.launcher2.ui.weather.WeatherScreen(startWithRadar = true)
+            }
             entry<de.mm20.launcher2.ui.trash.TrashUnlockRoute> {
                 de.mm20.launcher2.ui.trash.TrashUnlockScreen()
             }
