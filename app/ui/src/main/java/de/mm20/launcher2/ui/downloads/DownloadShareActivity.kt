@@ -9,7 +9,6 @@ import android.widget.Toast
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.downloads.logic.LinkParser
 import de.mm20.launcher2.downloads.logic.TorrentSources
-import de.mm20.launcher2.ui.R
 import java.io.File
 
 /**

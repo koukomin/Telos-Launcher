@@ -7,7 +7,6 @@ import androidx.core.content.getSystemService
 import de.mm20.launcher2.icons.*
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SavableSearchable
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class IconPackIconProvider(

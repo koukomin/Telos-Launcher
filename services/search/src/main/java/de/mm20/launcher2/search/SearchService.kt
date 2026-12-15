@@ -1,6 +1,5 @@
 package de.mm20.launcher2.search
 
-import android.util.Log
 import de.mm20.launcher2.calculator.CalculatorRepository
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.data.customattrs.utils.withCustomLabels

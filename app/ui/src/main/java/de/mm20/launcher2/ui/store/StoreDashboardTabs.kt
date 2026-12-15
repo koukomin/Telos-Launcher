@@ -9,7 +9,6 @@ import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -32,17 +31,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -74,8 +67,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.store.catalog.RecommendedApp
 import de.mm20.launcher2.store.catalog.RecommendedApps
 import de.mm20.launcher2.store.catalog.RecommendedCategory
@@ -84,11 +75,7 @@ import de.mm20.launcher2.store.catalog.TelosApps
 import de.mm20.launcher2.store.model.projectPageUrl
 import de.mm20.launcher2.store.parser.StoreUrlParser
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosTechPill
-import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.media.MediaFrame
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 
 /**
  * INVARIANT: Telos Store apps in StoreDashboardScreen must always remain sorted alphabetically via .sortedBy { it.localizedName(...) }.

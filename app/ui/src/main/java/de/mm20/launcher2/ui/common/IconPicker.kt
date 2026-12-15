@@ -43,7 +43,6 @@ import coil.compose.AsyncImage
 import de.mm20.launcher2.data.customattrs.CustomIcon
 import de.mm20.launcher2.icons.IconPack
 import de.mm20.launcher2.search.SavableSearchable
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.sheets.IconPreview
 import de.mm20.launcher2.ui.launcher.sheets.Separator

@@ -2,8 +2,6 @@ package de.mm20.launcher2.ui.settings.calendarsearch
 
 import androidx.lifecycle.ViewModel
 import de.mm20.launcher2.calendar.CalendarRepository
-import de.mm20.launcher2.permissions.PermissionGroup
-import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.plugins.PluginService
 import de.mm20.launcher2.preferences.search.CalendarSearchSettings
 import kotlinx.coroutines.flow.MutableStateFlow

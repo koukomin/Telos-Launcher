@@ -25,9 +25,7 @@ import android.telephony.TelephonyManager
 import androidx.core.app.NotificationCompat
 import de.mm20.launcher2.comms.remote.SecretBox
 import de.mm20.launcher2.preferences.comms.CommsSettings
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

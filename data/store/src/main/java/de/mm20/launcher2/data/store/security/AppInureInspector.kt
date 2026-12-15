@@ -2,7 +2,6 @@ package de.mm20.launcher2.data.store.security
 
 import android.content.Context
 import android.content.pm.PackageManager
-import java.io.File
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.security.cert.CertificateFactory

@@ -1,6 +1,5 @@
 package de.mm20.launcher2.comms.gestures
 
-import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorManager
 import kotlin.math.abs

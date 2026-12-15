@@ -15,7 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import de.mm20.launcher2.comms.files.TelosTrash
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.*
 import org.koin.compose.koinInject
 import java.io.File

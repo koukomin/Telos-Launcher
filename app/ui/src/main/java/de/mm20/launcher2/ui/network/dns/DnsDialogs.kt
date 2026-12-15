@@ -32,7 +32,6 @@ import de.mm20.launcher2.network.api.DnsServer
 import de.mm20.launcher2.network.api.InsecureDnsUrlException
 import de.mm20.launcher2.network.impl.dns.DnsCatalog
 import de.mm20.launcher2.network.impl.dns.NextDns
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.launch
 
 private val FORM_KINDS = listOf(

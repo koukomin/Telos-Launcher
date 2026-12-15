@@ -25,7 +25,6 @@ import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.youtube.YouTubeEntry
 import de.mm20.launcher2.comms.youtube.YouTubePlayerService
 import de.mm20.launcher2.comms.youtube.YouTubeQueue
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.utils.formatVideoDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

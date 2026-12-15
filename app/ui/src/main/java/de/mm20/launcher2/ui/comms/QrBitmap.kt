@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
-import de.mm20.launcher2.ui.R
 
 @Composable
 internal fun ContactQrImage(payload: String, modifier: Modifier = Modifier) {

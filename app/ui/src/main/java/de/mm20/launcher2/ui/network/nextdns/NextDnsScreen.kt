@@ -26,7 +26,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.network.nextdns.NextDnsErrorKind
-import de.mm20.launcher2.network.nextdns.NextDnsBooleanSetting
 import de.mm20.launcher2.network.nextdns.NextDnsSettingsPage
 import de.mm20.launcher2.network.nextdns.NextDnsSettingsValues
 import de.mm20.launcher2.network.nextdns.NextDnsAnalyticsMetric

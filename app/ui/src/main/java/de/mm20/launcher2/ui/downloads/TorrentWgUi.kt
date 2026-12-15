@@ -8,7 +8,6 @@ import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.downloads.TorrentRoute
 import de.mm20.launcher2.network.api.LocalProxyBlock
 import de.mm20.launcher2.network.api.WireguardController
-import de.mm20.launcher2.ui.R
 import org.koin.compose.koinInject
 
 /** One line that tells how torrents connect when a Telos Network WireGuard proxy is chosen; null for other routes */

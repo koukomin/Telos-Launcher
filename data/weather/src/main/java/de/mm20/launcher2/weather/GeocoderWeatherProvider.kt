@@ -7,7 +7,6 @@ import de.mm20.launcher2.ktx.formatToString
 import de.mm20.launcher2.preferences.weather.WeatherLocation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.IOException
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 

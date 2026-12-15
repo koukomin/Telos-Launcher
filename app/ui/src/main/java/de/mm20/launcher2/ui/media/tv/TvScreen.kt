@@ -89,7 +89,6 @@ import de.mm20.launcher2.comms.tv.TvChannel
 import de.mm20.launcher2.comms.tv.TvIndex
 import de.mm20.launcher2.comms.tv.TvSaveResult
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.media.MediaFrame
 import de.mm20.launcher2.ui.media.MediaSearchBar

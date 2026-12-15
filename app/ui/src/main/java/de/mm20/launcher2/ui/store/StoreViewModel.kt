@@ -20,7 +20,6 @@ import de.mm20.launcher2.store.parser.StoreUrlParser
 import de.mm20.launcher2.store.repository.StoreRepository
 import de.mm20.launcher2.store.updater.StoreTools
 import de.mm20.launcher2.store.updater.StoreUpdater
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.freeze.AutoFreezeController
 import de.mm20.launcher2.freeze.FreezeManager
 import kotlinx.coroutines.Dispatchers

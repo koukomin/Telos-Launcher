@@ -24,7 +24,6 @@ import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
-import de.mm20.launcher2.ui.R
 import java.io.File
 
 /** What a tool needs as input. */

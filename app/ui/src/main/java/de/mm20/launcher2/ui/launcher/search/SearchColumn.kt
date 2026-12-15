@@ -42,7 +42,6 @@ import de.mm20.launcher2.search.File
 import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.search.Website
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.launcher.search.appmanagement.FossUpdateResults
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults

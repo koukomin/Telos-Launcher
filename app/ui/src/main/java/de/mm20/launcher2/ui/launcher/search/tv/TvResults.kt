@@ -32,7 +32,6 @@ import coil.compose.AsyncImage
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.comms.tv.TvChannel
 import de.mm20.launcher2.comms.tv.TvIndex
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.search.common.list.ListItemSurface
 
 /**

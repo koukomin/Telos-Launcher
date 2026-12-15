@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.applications.AppRepository
 import de.mm20.launcher2.preferences.weather.WeatherSettings
-import de.mm20.launcher2.weather.WeatherRepository
 import de.mm20.launcher2.weather.breezy.BreezyWeatherProvider
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first

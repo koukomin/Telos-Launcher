@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.plugin.contracts.WidgetPluginContract
 import de.mm20.launcher2.plugin.data.withColumns
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.widgets.PluginWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

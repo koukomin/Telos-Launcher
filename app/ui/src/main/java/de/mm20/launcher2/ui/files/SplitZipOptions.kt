@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.R
 
 /** null means a regular ZIP; the split length is entered in whole MiB to avoid fractional ambiguity. */
 internal fun splitZipBytes(enabled: Boolean, sizeMiB: String): Long? = if (!enabled) null else

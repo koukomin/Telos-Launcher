@@ -136,7 +136,6 @@ class SignatureGeneratorTest {
 
         val signature = SignatureGenerator.makeSignature(audio)
         val counts = signature.peaksByBand.map { it.size }
-        println("peaks per band for a 1 kHz tone: $counts")
 
         assertTrue("no peaks found for a 1 kHz tone", counts.sum() > 0)
         assertEquals(
@@ -166,7 +165,6 @@ class SignatureGeneratorTest {
         assertTrue("signature should be a shazam sig data uri", uri.startsWith(DATA_URI_PREFIX))
 
         val peaks = signature.peaksByBand.sumOf { it.size }
-        println("synthetic 3s: $peaks peaks, ${uri.length} chars of data uri")
         assertTrue("expected some peaks from a tonal input", peaks > 0)
     }
 

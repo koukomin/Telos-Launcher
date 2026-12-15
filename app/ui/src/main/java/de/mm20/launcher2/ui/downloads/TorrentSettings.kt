@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.downloads
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.blocklist.BlockListKind
 import de.mm20.launcher2.comms.media.video.torrent.TorrentEncryption
 import de.mm20.launcher2.comms.media.video.torrent.TorrentSession
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.BlockListsSection
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreferenceItem

@@ -1,8 +1,8 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.media.MediaTabButton
 import de.mm20.launcher2.ui.utils.formatVideoDuration
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
-import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -15,7 +15,6 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import de.mm20.launcher2.comms.media.windowAround
 import android.os.Build
-import android.util.Size
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,8 +59,6 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.media.video.EpisodeParser
 import de.mm20.launcher2.comms.media.video.ResumeStore
 import de.mm20.launcher2.comms.media.video.VideoItem
-import de.mm20.launcher2.comms.search.GreekText
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.component.dragSelectGrid
 import de.mm20.launcher2.ui.component.FileSelectionBar
@@ -493,47 +490,15 @@ private fun CyberTechVideoTabStrip(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         tabs.forEach { (index, iconRes, labelRes) ->
-            val isSelected = selectedTab == index
-            val accent = de.mm20.launcher2.ui.component.TelosCyber.accentFor(index)
-            val borderColor = if (isSelected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-            val containerColor = if (isSelected) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
-            val shape = RoundedCornerShape(12.dp)
-
-            Box(
-                modifier = Modifier
-                    .clip(shape)
-                    .background(containerColor)
-                    .telosTechCard(
-                        borderColor = borderColor,
-                        shape = shape,
-                        borderWidth = if (isSelected) 2.dp else 1.dp,
-                        alpha = if (isSelected) 0.9f else 0.4f,
-                    )
-                    .clickable { onTabSelected(index) }
-                    .padding(vertical = 8.dp, horizontal = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = stringResource(labelRes),
-                        modifier = Modifier.size(20.dp),
-                        tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(labelRes),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            MediaTabButton(
+                index = index,
+                iconRes = iconRes,
+                labelRes = labelRes,
+                selected = selectedTab == index,
+                selectedBorderWidth = 2.dp,
+                horizontalPadding = 14.dp,
+                verticalPadding = 8.dp,
+            ) { onTabSelected(index) }
         }
     }
 }

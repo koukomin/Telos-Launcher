@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.theme.typography.fontfamily
 
 import android.content.Context
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.*
 
 fun getDeviceHeadlineFontFamily(context: Context): FontFamily {

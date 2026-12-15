@@ -3,7 +3,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
@@ -26,7 +25,6 @@ import de.mm20.launcher2.network.tor.TorStatus
 import de.mm20.launcher2.network.web3.Web3Names
 import de.mm20.launcher2.network.web3.Web3Resolution
 import de.mm20.launcher2.network.web3.Web3Resolver
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.*
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.CancellationException

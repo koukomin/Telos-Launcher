@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.component.view
 
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

@@ -37,7 +37,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.android.getKoin
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme

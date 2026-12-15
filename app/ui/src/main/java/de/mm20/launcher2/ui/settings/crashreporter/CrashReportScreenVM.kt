@@ -11,7 +11,6 @@ import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.crashreporter.CrashReport
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow

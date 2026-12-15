@@ -10,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.themes.ThemeRepository
 import de.mm20.launcher2.themes.shapes.Shapes
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.flow.Flow
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject

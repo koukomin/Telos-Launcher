@@ -14,7 +14,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import de.mm20.launcher2.globalactions.GlobalActionsService
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.completeImageExport
 import de.mm20.launcher2.ui.common.share.ShareActions
 import kotlinx.coroutines.CoroutineScope

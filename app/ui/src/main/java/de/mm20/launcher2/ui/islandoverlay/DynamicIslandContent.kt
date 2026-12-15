@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.islandoverlay
 
 import android.app.AlarmManager
 import android.app.Notification
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -12,7 +11,6 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
-import androidx.core.content.ContextCompat
 import de.mm20.launcher2.calendar.CalendarRepository
 import de.mm20.launcher2.music.MusicService
 import de.mm20.launcher2.music.PlaybackState

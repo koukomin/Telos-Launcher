@@ -5,7 +5,6 @@ import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
 import de.mm20.launcher2.comms.scrobble.LastFm
-import de.mm20.launcher2.ui.R
 import kotlin.concurrent.thread
 
 /**

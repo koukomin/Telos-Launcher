@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.webapp
 
-import android.net.Uri
 import androidx.core.net.toUri
 
 /**

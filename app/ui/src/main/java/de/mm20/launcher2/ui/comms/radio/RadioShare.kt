@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import de.mm20.launcher2.comms.model.RadioStation
-import de.mm20.launcher2.ui.R
 
 /** A station that came in from outside (share text, deep link or stream link), not yet confirmed by the user */
 data class RadioCandidate(val name: String, val url: String, val logo: String)

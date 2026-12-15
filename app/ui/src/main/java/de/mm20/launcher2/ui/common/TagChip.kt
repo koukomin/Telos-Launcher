@@ -43,7 +43,6 @@ import de.mm20.launcher2.icons.VectorLayer
 import de.mm20.launcher2.search.Tag
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.ktx.toPixels
-import de.mm20.launcher2.ui.R
 import org.koin.compose.koinInject
 
 @Composable

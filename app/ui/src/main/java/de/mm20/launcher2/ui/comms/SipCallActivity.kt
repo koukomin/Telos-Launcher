@@ -26,7 +26,6 @@ import de.mm20.launcher2.comms.sip.SipAudio
 import de.mm20.launcher2.comms.sip.SipCallState
 import de.mm20.launcher2.comms.sip.SipEngine
 import de.mm20.launcher2.comms.sip.SipUri
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.theme.LauncherTheme

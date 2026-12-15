@@ -1,6 +1,5 @@
 package de.mm20.launcher2.comms.privacy
 
-import de.mm20.launcher2.comms.PhoneNumbers
 import de.mm20.launcher2.comms.model.DialerContact
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

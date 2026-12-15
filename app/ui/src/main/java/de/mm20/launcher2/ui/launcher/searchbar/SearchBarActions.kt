@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.preferences.ui.AgentSettings
 import de.mm20.launcher2.searchactions.actions.SearchAction
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.agents.AgentCatalog
 import de.mm20.launcher2.ui.agents.AgentLauncher
 import org.koin.compose.koinInject

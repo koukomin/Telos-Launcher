@@ -19,7 +19,6 @@ import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.helper.ArchiveFormats
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.files.remote.ConnectionStore
 import de.mm20.launcher2.ui.files.remote.RemoteConnection
 import de.mm20.launcher2.ui.files.remote.RemotePath

@@ -48,7 +48,6 @@ import de.mm20.launcher2.comms.media.video.VideoItem
 import kotlin.collections.*
 import de.mm20.launcher2.comms.media.video.VideoMeta
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragSelectList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
