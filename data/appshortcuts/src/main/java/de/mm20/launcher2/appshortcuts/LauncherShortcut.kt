@@ -15,7 +15,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.base.R
 import de.mm20.launcher2.crashreporter.CrashReporter
+import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.LauncherIcon
+import de.mm20.launcher2.icons.StaticLauncherIcon
+import de.mm20.launcher2.icons.TintedIconLayer
 import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.search.AppShortcut
 import de.mm20.launcher2.search.ResultScore
