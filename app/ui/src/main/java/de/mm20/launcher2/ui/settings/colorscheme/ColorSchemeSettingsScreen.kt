@@ -56,6 +56,7 @@ import de.mm20.launcher2.icons.ColorLayer
 import de.mm20.launcher2.icons.StaticLauncherIcon
 import de.mm20.launcher2.icons.TintedIconLayer
 import de.mm20.launcher2.serialization.UUIDSerializer
+import de.mm20.launcher2.themes.colors.ColorScheme as ThemeColorScheme
 import de.mm20.launcher2.themes.colors.DefaultDarkColorScheme
 import de.mm20.launcher2.themes.colors.DefaultLightColorScheme
 import de.mm20.launcher2.themes.colors.merge
@@ -87,6 +88,17 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
     ) { viewModel.getTheme(themeId) }.collectAsStateWithLifecycle(null)
 
     var previewDarkTheme by remember(dark) { mutableStateOf(dark) }
+
+    fun updatePreviewColorScheme(update: ThemeColorScheme.() -> ThemeColorScheme) {
+        viewModel.updateTheme(
+            if (previewDarkTheme) {
+                theme!!.copy(darkColorScheme = theme!!.darkColorScheme.update())
+            } else {
+                theme!!.copy(lightColorScheme = theme!!.lightColorScheme.update())
+            }
+        )
+    }
+
     val previewColorScheme =
         theme?.let { if (previewDarkTheme) darkColorSchemeOf(it) else lightColorSchemeOf(it) }
 
@@ -140,92 +152,28 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_primary),
                         value = selectedColorScheme.primary,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            primary = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            primary = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(primary = it) } },
                         defaultValue = selectedDefaultScheme.primary,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_primary),
                         value = selectedColorScheme.onPrimary,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onPrimary = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onPrimary = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onPrimary = it) } },
                         defaultValue = selectedDefaultScheme.onPrimary,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_primary_container),
                         value = selectedColorScheme.primaryContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            primaryContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            primaryContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(primaryContainer = it) } },
                         defaultValue = selectedDefaultScheme.primaryContainer,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_primary_container),
                         value = selectedColorScheme.onPrimaryContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onPrimaryContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onPrimaryContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onPrimaryContainer = it) } },
                         defaultValue = selectedDefaultScheme.onPrimaryContainer,
                     )
 
@@ -281,92 +229,28 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_secondary),
                         value = selectedColorScheme.secondary,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            secondary = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            secondary = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(secondary = it) } },
                         defaultValue = selectedDefaultScheme.secondary,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_secondary),
                         value = selectedColorScheme.onSecondary,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onSecondary = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onSecondary = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onSecondary = it) } },
                         defaultValue = selectedDefaultScheme.onSecondary,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_secondary_container),
                         value = selectedColorScheme.secondaryContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            secondaryContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            secondaryContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(secondaryContainer = it) } },
                         defaultValue = selectedDefaultScheme.secondaryContainer,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_secondary_container),
                         value = selectedColorScheme.onSecondaryContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onSecondaryContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onSecondaryContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onSecondaryContainer = it) } },
                         defaultValue = selectedDefaultScheme.onSecondaryContainer,
                     )
                 },
@@ -415,92 +299,28 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_tertiary),
                         value = selectedColorScheme.tertiary,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            tertiary = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            tertiary = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(tertiary = it) } },
                         defaultValue = selectedDefaultScheme.tertiary,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_tertiary),
                         value = selectedColorScheme.onTertiary,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onTertiary = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onTertiary = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onTertiary = it) } },
                         defaultValue = selectedDefaultScheme.onTertiary,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_tertiary_container),
                         value = selectedColorScheme.tertiaryContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            tertiaryContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            tertiaryContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(tertiaryContainer = it) } },
                         defaultValue = selectedDefaultScheme.tertiaryContainer,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_tertiary_container),
                         value = selectedColorScheme.onTertiaryContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onTertiaryContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onTertiaryContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onTertiaryContainer = it) } },
                         defaultValue = selectedDefaultScheme.onTertiaryContainer,
                     )
                 },
@@ -522,92 +342,28 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_dim),
                         value = selectedColorScheme.surfaceDim,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceDim = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceDim = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceDim = it) } },
                         defaultValue = selectedDefaultScheme.surfaceDim,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface),
                         value = selectedColorScheme.surface,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surface = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surface = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surface = it) } },
                         defaultValue = selectedDefaultScheme.surface,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_bright),
                         value = selectedColorScheme.surfaceBright,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceBright = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceBright = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceBright = it) } },
                         defaultValue = selectedDefaultScheme.surfaceBright,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_tint),
                         value = selectedColorScheme.surfaceTint,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceTint = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceTint = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceTint = it) } },
                         defaultValue = selectedDefaultScheme.surfaceTint,
                     )
                 },
@@ -634,138 +390,42 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_container_lowest),
                         value = selectedColorScheme.surfaceContainerLowest,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceContainerLowest = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceContainerLowest = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceContainerLowest = it) } },
                         defaultValue = selectedDefaultScheme.surfaceContainerLowest,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_container_low),
                         value = selectedColorScheme.surfaceContainerLow,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceContainerLow = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceContainerLow = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceContainerLow = it) } },
                         defaultValue = selectedDefaultScheme.surfaceContainerLow,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_container),
                         value = selectedColorScheme.surfaceContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceContainer = it) } },
                         defaultValue = selectedDefaultScheme.surfaceContainer,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_container_high),
                         value = selectedColorScheme.surfaceContainerHigh,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceContainerHigh = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceContainerHigh = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceContainerHigh = it) } },
                         defaultValue = selectedDefaultScheme.surfaceContainerHigh,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_container_highest),
                         value = selectedColorScheme.surfaceContainerHighest,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceContainerHighest = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceContainerHighest = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceContainerHighest = it) } },
                         defaultValue = selectedDefaultScheme.surfaceContainerHighest,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_surface_variant),
                         value = selectedColorScheme.surfaceVariant,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            surfaceVariant = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            surfaceVariant = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(surfaceVariant = it) } },
                         defaultValue = selectedDefaultScheme.surfaceVariant,
                     )
                 },
@@ -798,23 +458,7 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_on_surface),
                         value = selectedColorScheme.onSurface,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onSurface = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onSurface = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onSurface = it) } },
                         defaultValue = selectedDefaultScheme.onSurface,
                     )
 
@@ -823,23 +467,7 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_on_surface_variant),
                         value = selectedColorScheme.onSurfaceVariant,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onSurfaceVariant = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onSurfaceVariant = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onSurfaceVariant = it) } },
                         defaultValue = selectedDefaultScheme.onSurfaceVariant,
                     )
 
@@ -847,23 +475,7 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_on_background),
                         value = selectedColorScheme.onBackground,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onBackground = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onBackground = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onBackground = it) } },
                         defaultValue = selectedDefaultScheme.onSurfaceVariant,
                     )
                 },
@@ -913,46 +525,14 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_outline),
                         value = selectedColorScheme.outline,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            outline = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            outline = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(outline = it) } },
                         defaultValue = selectedDefaultScheme.outline,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_outline_variant),
                         value = selectedColorScheme.outlineVariant,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            outlineVariant = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            outlineVariant = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(outlineVariant = it) } },
                         defaultValue = selectedDefaultScheme.outlineVariant,
                     )
                 },
@@ -1003,92 +583,28 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_error),
                         value = selectedColorScheme.error,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            error = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            error = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(error = it) } },
                         defaultValue = selectedDefaultScheme.error,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_error),
                         value = selectedColorScheme.onError,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onError = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onError = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onError = it) } },
                         defaultValue = selectedDefaultScheme.onError,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_error_container),
                         value = selectedColorScheme.errorContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            errorContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            errorContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(errorContainer = it) } },
                         defaultValue = selectedDefaultScheme.errorContainer,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_on_error_container),
                         value = selectedColorScheme.onErrorContainer,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            onErrorContainer = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            onErrorContainer = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(onErrorContainer = it) } },
                         defaultValue = selectedDefaultScheme.onErrorContainer,
                     )
                 },
@@ -1113,69 +629,21 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                         title = stringResource(I18nR.string.au3_appearance_cs_inverse_surface),
                         value = selectedColorScheme.inverseSurface,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            inverseSurface = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            inverseSurface = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(inverseSurface = it) } },
                         defaultValue = selectedDefaultScheme.inverseSurface,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_inverse_surface),
                         value = selectedColorScheme.inverseOnSurface,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            inverseOnSurface = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            inverseOnSurface = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(inverseOnSurface = it) } },
                         defaultValue = selectedDefaultScheme.inverseOnSurface,
                     )
                     ThemeColorPreference(
                         title = stringResource(I18nR.string.au3_appearance_cs_inverse_primary),
                         value = selectedColorScheme.inversePrimary,
                         corePalette = mergedCorePalette,
-                        onValueChange = {
-                            viewModel.updateTheme(
-                                if (previewDarkTheme) {
-                                    theme!!.copy(
-                                        darkColorScheme = theme!!.darkColorScheme.copy(
-                                            inversePrimary = it
-                                        )
-                                    )
-                                } else {
-                                    theme!!.copy(
-                                        lightColorScheme = theme!!.lightColorScheme.copy(
-                                            inversePrimary = it
-                                        )
-                                    )
-                                }
-                            )
-                        },
+                        onValueChange = { updatePreviewColorScheme { copy(inversePrimary = it) } },
                         defaultValue = selectedDefaultScheme.inversePrimary,
                     )
                 },
