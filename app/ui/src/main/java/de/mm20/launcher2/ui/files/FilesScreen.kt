@@ -111,6 +111,7 @@ import org.koin.compose.koinInject
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.virtualAppSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.launch
@@ -370,7 +371,11 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                             contentDescription = stringResource(I18nR.string.au22_files_view_mode),
                                         )
                                     }
-                                    DropdownMenu(expanded = viewMenu, onDismissRequest = { viewMenu = false }) {
+                                    DropdownMenu(
+                                        expanded = viewMenu,
+                                        onDismissRequest = { viewMenu = false },
+                                        containerColor = virtualAppPopup(),
+                                    ) {
                                         listOf(
                                             Triple(0, I18nR.string.au22_files_view_list, Icons.table_rows_24px),
                                             Triple(1, I18nR.string.au22_files_view_grid_medium, Icons.apps_24px),
@@ -408,7 +413,11 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                                     IconButton(onClick = { menuOpen = true }) {
                                         Icon(painterResource(Icons.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                                     }
-                                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenu(
+                                        expanded = menuOpen,
+                                        onDismissRequest = { menuOpen = false },
+                                        containerColor = virtualAppPopup(),
+                                    ) {
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_collections)) }, onClick = { menuOpen = false; showCollections = true })
                                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_apps)) }, onClick = { menuOpen = false; showApps = true })
                                         vm.path?.takeIf { !vm.rootMode && !RemotePath.isRemote(it) && !ArchivePath.isArchive(it) && !de.mm20.launcher2.ui.files.vault.VaultPath.isVault(it) }?.let { folder ->

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">Inbyggd server: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">Öppna trådlös felsökning</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">Stoppa server</string>
+    <string name="telos_shizuku_open_devopts">Öppna utvecklaralternativ</string>
+    <string name="telos_shizuku_settings">Serverinställningar</string>
+    <string name="telos_shizuku_autostart_summary">Starta Telos Shizuku-servern vid uppstart och starta om den om den stoppas</string>
+    <string name="telos_shizuku_labs">Experiment</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">Kommandorad</string>
+    <string name="telos_shizuku_run">Kör</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
@@ -24,8 +24,8 @@
 Trådlöst: aktivera parningstillgänglighet, tryck på Vänta på parningskod, sedan Utvecklaralternativ → Trådlös felsökning → Para enhet med kod. Stanna i den dialogrutan. Telos läser den 6-siffriga koden och visar ett flytande fält plus en avisering så du kan skriva den utan att lämna Inställningar (att lämna avbryter koden).
 Dator: USB-felsökning och adb-kommandot nedan.</string>
     <string name="telos_shizuku_pair_prompt_body">Skriv den 6-siffriga trådlösa ADB-koden här. Håll parningsdialogrutan i Inställningar synlig; att lämna avbryter koden.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopiera adb-kommando</string>
+    <string name="telos_shizuku_copied">Kopierat</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Parkopplingskod</string>
@@ -49,4 +49,13 @@ Dator: USB-felsökning och adb-kommandot nedan.</string>
     <string name="telos_shizuku_diag_grant">Status: servern körs — bevilja WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Status: starta servern från Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku autostart är på.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Aktivera utvecklaralternativ</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Öppna Om telefonen.\n2. Tryck på Version (Build-nummer) 7 gånger tills du ser ”Nu är du utvecklare!”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Öppna Om telefonen → Programvaruinformation.\n2. Tryck på Kompileringnummer 7 gånger tills du ser ”Utvecklarläget har aktiverats”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Öppna Om telefonen.\n2. Tryck på OS-version (eller MIUI-version) 7 gånger tills du ser ”Nu är du utvecklare!”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Öppna Om enheten → Version.\n2. Tryck på Build-nummer 7 gånger tills du ser ”Du är nu i utvecklarläge!”.\n3. Gå tillbaka till Telos och tryck på Starta.</string>
+    <string name="telos_shizuku_devopts_open_about">Öppna Om telefonen</string>
+    <string name="telos_shizuku_setup_title">Konfiguration</string>
+    <string name="telos_shizuku_enable_a11y_optional">Läs parkopplingskoden automatiskt (valfritt)</string>
+    <string name="telos_shizuku_usb_show_cmd">Visa USB ADB-kommando</string>
 </resources>

@@ -66,7 +66,6 @@ import de.mm20.launcher2.downloads.logic.MediaFormats
 import de.mm20.launcher2.downloads.logic.MediaInfo
 import de.mm20.launcher2.downloads.media.MediaRuntime
 import de.mm20.launcher2.search.WebAppShortcut
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
 import kotlinx.coroutines.launch
@@ -241,19 +240,7 @@ internal fun AddMediaSheet(initialUrl: String, manager: DownloadManager, onDismi
             if (hasCookies) SwitchRow(useCookies, { useCookies = it }, I18nR.string.dl_m_use_cookies)
             MediaCookieControls(runtime, link, onChanged = { cookiesVersion++; if (runtime.hasCookies) useCookies = true })
 
-            Text(stringResource(I18nR.string.dl_folder), style = MaterialTheme.typography.labelLarge)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(BaseR.drawable.folder_24px), null, Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    folder?.let { Uri.parse(it).lastPathSegment?.substringAfterLast(':') ?: it }
-                        ?: settings.defaultFolder.takeIf { it.isNotEmpty() }?.let { Uri.parse(it).lastPathSegment?.substringAfterLast(':') }
-                        ?: stringResource(I18nR.string.dl_folder_default),
-                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1,
-                )
-                TextButton(onClick = { folderPicker.launch(null) }) { Text(stringResource(I18nR.string.dl_folder_choose)) }
-                if (folder != null) TextButton(onClick = { folder = null }) { Text(stringResource(I18nR.string.dl_reset)) }
-            }
+            DownloadFolderSelector(folder, settings.defaultFolder, { folderPicker.launch(null) }, { folder = null })
 
             Text(stringResource(I18nR.string.dl_m_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 

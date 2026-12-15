@@ -32,7 +32,15 @@ Available updates sit at the top of the Apps list (and of the Play tab). If a ne
 build is among them, it is the first row. Automatic checks notify about Telos updates but do not
 install them; manual **Update all** runs Telos after the other tracked apps.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e2442a99ac4e0af7ec716622f75004b9553096358fd4717dadfb4da63686d85 -->
+
 ## How to open it
+
+Search, filters, and batch actions share the Store command strip. On a narrow window, scroll the strip sideways to reach more actions. Press and hold an icon to see its label.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | From | What opens |
 | --- | --- |

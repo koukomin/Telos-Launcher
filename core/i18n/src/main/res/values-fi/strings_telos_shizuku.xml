@@ -10,7 +10,7 @@
     <string name="telos_shizuku_open_devopts">Avaa kehittäjäasetukset</string>
     <string name="telos_shizuku_settings">Palvelimen asetukset</string>
     <string name="telos_shizuku_autostart_summary">Käynnistää Teloksen Shizuku-palvelimen käynnistyksessä ja uudelleen, jos se pysähtyy</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_labs">Kokeilut</string>
     <string name="telos_shizuku_reboot">Käynnistä uudelleen</string>
     <string name="telos_shizuku_recovery">Käynnistä recoveryyn</string>
     <string name="telos_shizuku_screen_off">Sammuta näyttö</string>
@@ -24,8 +24,8 @@
 Langaton: ota pariliitoksen esteettömyys käyttöön, napauta Odota pariliitoskoodia, sitten Kehittäjäasetukset → Langaton virheenkorjaus → Liitä laite koodilla. Pysy siinä valintaikkunassa. Telos lukee 6-numeroisen koodin ja näyttää kelluvan kentän sekä ilmoituksen, jotta voit kirjoittaa sen poistumatta Asetuksista (poistuminen peruuttaa koodin).
 Tietokone: USB-virheenkorjaus ja alla oleva adb-komento.</string>
     <string name="telos_shizuku_pair_prompt_body">Kirjoita 6-numeroinen langaton ADB-koodi tähän. Pidä Asetusten pariliitosikkuna näytöllä; poistuminen peruuttaa koodin.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopioi adb-komento</string>
+    <string name="telos_shizuku_copied">Kopioitu</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Pariliitoskoodi</string>
@@ -49,4 +49,13 @@ Tietokone: USB-virheenkorjaus ja alla oleva adb-komento.</string>
     <string name="telos_shizuku_diag_grant">Tila: palvelin käynnissä — myönnä WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Tila: käynnistä palvelin kohdasta Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizukun automaattinen käynnistys on päällä.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Ota kehittäjäasetukset käyttöön</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Avaa Tietoja puhelimesta.\n2. Napauta Koontiversio-kohtaa 7 kertaa, kunnes näet ”Olet nyt kehittäjä!”.\n3. Palaa Telosiin ja napauta Käynnistä.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Avaa Tietoja puhelimesta → Ohjelmistotiedot.\n2. Napauta Koontiversio-kohtaa 7 kertaa, kunnes näet ”Kehittäjätila on otettu käyttöön”.\n3. Palaa Telosiin ja napauta Käynnistä.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Avaa Tietoja puhelimesta.\n2. Napauta Käyttöjärjestelmäversio-kohtaa (tai MIUI-versio) 7 kertaa, kunnes näet ”Olet nyt kehittäjä!”.\n3. Palaa Telosiin ja napauta Käynnistä.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Avaa Tietoja laitteesta → Versio.\n2. Napauta Koontiversio-kohtaa 7 kertaa, kunnes näet ”Olet nyt kehittäjätilassa!”.\n3. Palaa Telosiin ja napauta Käynnistä.</string>
+    <string name="telos_shizuku_devopts_open_about">Avaa Tietoja puhelimesta</string>
+    <string name="telos_shizuku_setup_title">Käyttöönotto</string>
+    <string name="telos_shizuku_enable_a11y_optional">Lue pariliitoskoodi automaattisesti (valinnainen)</string>
+    <string name="telos_shizuku_usb_show_cmd">Näytä USB ADB -komento</string>
 </resources>

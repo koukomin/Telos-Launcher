@@ -81,10 +81,10 @@ An update that leaves the built-in Shizuku code unchanged keeps the server runni
 
 There is no AI. Telos copies Shizuku-Next: stay on the system pairing dialog (leaving it cancels the code). Accessibility reads the 6 digits and pairs. The system notification reply lets you type the code without leaving Settings; Telos creates no floating input window.
 
-1. Telos System → Shizuku → enable pairing accessibility, then **Wait for pairing code** (or **Open wireless debugging**).
-2. In system Settings, **Pair device with pairing code**. Keep that dialog on screen.
-3. Telos reads the 6-digit code automatically. If it does not, use the reply action in the Telos notification.
-4. Grant the Shizuku permission when asked, then **Start server**.
+1. Open Telos System → Shizuku and tap **Start** (on non-root Android 11+ devices). If Developer options are off, follow the on-screen OEM 7-tap guide to enable them, then return to Telos and tap **Start** again (optionally enable pairing accessibility in the Setup card so Telos reads the code automatically).
+2. In system Settings, open **Wireless debugging** → **Pair device with pairing code**. Keep that dialog on screen.
+3. Telos reads the 6-digit code automatically when pairing accessibility is enabled; otherwise tap **Enter code** in the Telos notification to submit it manually.
+4. Grant the Shizuku permission when asked.
 5. Turn on **Autostart** to retry startup after unlock/opening Telos. After reboot, enable Wireless debugging and approve the Wi-Fi network if Android asks. Pairing is not needed again unless its saved key is revoked. After a successful wireless start, wireless debugging is turned off by default so the Wi-Fi allow prompt stays away.
 
 Manual fallback: type the 6-digit code on a computer with `adb pair IP:PORT`.
@@ -117,6 +117,14 @@ not run at locked boot. The watchdog stops when Autostart is off and backs off f
 Root starts do not need wireless debugging. Without root, enable Wireless debugging and approve
 the current Wi-Fi after reboot; Telos reconnects using the saved pairing identity. Telos does not
 silently enable this Android setting. See [startup requirements](/docs/developer-guide/startup-scripts).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:88fdb08bf7ac17168ca313bd697b67adc02f709114b1eb39e12cc3f6058e5e65 -->
+
+Automation apps may send `de.mm20.launcher2.action.SHIZUKU_START` and `de.mm20.launcher2.action.SHIZUKU_STOP`. The former `de.mm20.launcher2.action.SHIZUKU_EXEC_SHELL` broadcast no longer runs commands, including when sent explicitly.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

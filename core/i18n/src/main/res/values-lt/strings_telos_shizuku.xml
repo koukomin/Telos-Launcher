@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">Integruotas serveris: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">Atidaryti belaidį derinimą</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">Sustabdyti serverį</string>
+    <string name="telos_shizuku_open_devopts">Atidaryti kūrėjo parinktis</string>
+    <string name="telos_shizuku_settings">Serverio nustatymai</string>
+    <string name="telos_shizuku_autostart_summary">Paleisti „Telos Shizuku“ serverį įjungus ir paleisti iš naujo, jei jis sustoja</string>
+    <string name="telos_shizuku_labs">Laboratorija</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">Apvalkalas</string>
+    <string name="telos_shizuku_run">Vykdyti</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
@@ -24,8 +24,8 @@
 Belaidis: įjunkite susiejimo pritaikymą neįgaliesiems, bakstelėkite Laukite kodo, tada Kūrėjo parinktys → Belaidis derinimas → Susieti įrenginį kodu. Likite tame dialogo lange. Telos nuskaito 6 skaitmenų kodą ir rodo slankųjį lauką bei pranešimą, kad įvestumėte jo neišeidami iš Nustatymų (išėjimas atšaukia kodą).
 Kompiuteris: USB derinimas ir adb komanda žemiau.</string>
     <string name="telos_shizuku_pair_prompt_body">Įveskite čia 6 skaitmenų belaidžio ADB kodą. Palikite Nustatymų susiejimo langą ekrane; išėjimas atšaukia kodą.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">Kopijuoti adb komandą</string>
+    <string name="telos_shizuku_copied">Nukopijuota</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">Susiejimo kodas</string>
@@ -49,4 +49,13 @@ Kompiuteris: USB derinimas ir adb komanda žemiau.</string>
     <string name="telos_shizuku_diag_grant">Būsena: serveris veikia — suteikite WRITE_SECURE_SETTINGS</string>
     <string name="telos_shizuku_diag_start">Būsena: paleiskite serverį skiltyje Telos System → Shizuku</string>
     <string name="telos_shizuku_autostart_ok">Shizuku automatinis paleidimas įjungtas.</string>
+    <string name="telos_shizuku_devopts_dialog_title">Įjungti kūrėjo parinktis</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. Atidarykite Apie telefoną.\n2. 7 kartus palieskite Versijos numeris, kol pamatysite „Dabar esate kūrėjas!“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. Atidarykite Apie telefoną → Programinės įrangos informacija.\n2. 7 kartus palieskite Versijos numeris, kol pamatysite „Kūrėjo režimas įjungtas“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. Atidarykite Apie telefoną.\n2. 7 kartus palieskite OS versija (arba MIUI versija), kol pamatysite „Dabar esate kūrėjas!“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. Atidarykite Apie įrenginį → Versija.\n2. 7 kartus palieskite Versijos numeris, kol pamatysite „Dabar esate kūrėjo režime!“.\n3. Grįžkite į Telos ir palieskite Pradėti.</string>
+    <string name="telos_shizuku_devopts_open_about">Atidaryti Apie telefoną</string>
+    <string name="telos_shizuku_setup_title">Sąranka</string>
+    <string name="telos_shizuku_enable_a11y_optional">Automatiškai nuskaityti susiejimo kodą (pasirinktinai)</string>
+    <string name="telos_shizuku_usb_show_cmd">Rodyti USB ADB komandą</string>
 </resources>

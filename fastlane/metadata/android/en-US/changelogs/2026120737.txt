@@ -1,0 +1,4 @@
+- Streamlined Shizuku Start with smart root/wireless ADB fallback, localized OEM 7-tap Developer options guide, and auto-hiding setup steps.
+- Searching "shizuku" in Telos Search now surfaces Telos System and opens directly to the Shizuku tab.
+- Clearer headers, status labels, and selected controls across Telos apps, plus adaptive split layouts for Notes and Ermis.
+- Notification listener concurrency hardening, Material 3 cleanup, and codebase audit refactors.

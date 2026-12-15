@@ -35,7 +35,26 @@ for a route or claim that an external application was updated.
 
 Assistant/island/floating overlays are launcher capabilities, not additional standalone app modules.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:79f096139f78dcc4679a534f98b8b22e563931f2923794f96f5b9c0e8d70ab2d -->
+
 ## Reuse the existing foundations
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:00549b1a11b37d22c23fb78eb0fedcfa884a1a60c34d3d1b1fab65cc687f9f31 -->
+
+Shared Cyber-Tech headers expose their title as a heading and place the status on an opaque Material
+container. Hub tiles and stat chips use the user's theme shapes and the shared spacing. Keep the neon
+accent if it meets text contrast on the actual fill; otherwise use a readable theme foreground. Hub
+descriptions wrap and grow so text size does not hide the value.
+
+Notes and the Ermis reader use the same side-by-side threshold as Files. Keep the editing and selection state outside the pane layout and prefer one pane when either dimension is too small. Ermis compose remains a dialog. Shared command strips only distribute actions when the available width fits the controls and badges; otherwise they scroll horizontally. Status announcements are polite so they do not interrupt TalkBack while it is reading a control.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 List dashboards (Store, Downloads, Freeze, ART Optimizer, and new apps like them) use
 `TelosCommandHud`: icon search, icon filters with long-press labels, badge counts, and

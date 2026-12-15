@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="telos_shizuku_title">Shizuku</string>
-    <string name="telos_shizuku_status">Builtin server: %1$s • UID %2$d</string>
+    <string name="telos_shizuku_status">내장 서버: %1$s • UID %2$d</string>
     <string name="telos_shizuku_starter">Starter: %1$s</string>
     <string name="telos_shizuku_start">Start server</string>
     <string name="telos_shizuku_start_root">Start with root</string>
     <string name="telos_shizuku_start_wireless">무선 디버깅 열기</string>
-    <string name="telos_shizuku_stop">Stop server</string>
-    <string name="telos_shizuku_open_devopts">Open developer options</string>
-    <string name="telos_shizuku_settings">Server settings</string>
-    <string name="telos_shizuku_autostart_summary">Start the Telos Shizuku server on boot and restart it if it dies</string>
-    <string name="telos_shizuku_labs">Labs</string>
+    <string name="telos_shizuku_stop">서버 중지</string>
+    <string name="telos_shizuku_open_devopts">개발자 옵션 열기</string>
+    <string name="telos_shizuku_settings">서버 설정</string>
+    <string name="telos_shizuku_autostart_summary">부팅 시 Telos Shizuku 서버를 시작하고 중지되면 다시 시작합니다</string>
+    <string name="telos_shizuku_labs">실험실</string>
     <string name="telos_shizuku_reboot">Reboot</string>
     <string name="telos_shizuku_recovery">Reboot to recovery</string>
     <string name="telos_shizuku_screen_off">Turn screen off</string>
     <string name="telos_shizuku_density_reset">Reset display density</string>
-    <string name="telos_shizuku_shell">Shell</string>
-    <string name="telos_shizuku_run">Run</string>
+    <string name="telos_shizuku_shell">셸</string>
+    <string name="telos_shizuku_run">실행</string>
     <string name="telos_shizuku_watchdog_channel">Shizuku watchdog</string>
     <string name="telos_shizuku_watchdog_title">Telos Shizuku server</string>
     <string name="telos_shizuku_howto_title">How to start</string>
@@ -24,8 +24,8 @@
 무선: 페어링 접근성을 켜고 페어링 코드 대기를 누른 다음 개발자 옵션 → 무선 디버깅 → 페어링 코드로 기기 페어링. 그 대화상자에 머무르세요. Telos가 6자리 코드를 읽고 설정을 떠나지 않고 입력할 수 있도록 떠 있는 필드와 알림을 표시합니다(떠나면 코드가 취소됩니다).
 컴퓨터: USB 디버깅을 켠 다음 아래 adb 명령을 실행.</string>
     <string name="telos_shizuku_pair_prompt_body">여기에 6자리 무선 ADB 코드를 입력하세요. 설정의 페어링 대화상자를 화면에 유지하세요. 떠나면 코드가 취소됩니다.</string>
-    <string name="telos_shizuku_copy_adb">Copy adb command</string>
-    <string name="telos_shizuku_copied">Copied</string>
+    <string name="telos_shizuku_copy_adb">adb 명령 복사</string>
+    <string name="telos_shizuku_copied">복사됨</string>
     <string name="telos_shizuku_enable_a11y">Enable pairing accessibility</string>
     <string name="telos_shizuku_code_seen">Pairing code %1$s · port %2$s</string>
     <string name="telos_shizuku_pair_title">페어링 코드</string>
@@ -49,4 +49,13 @@
     <string name="telos_shizuku_diag_grant">상태: 서버 실행 중 — WRITE_SECURE_SETTINGS 부여</string>
     <string name="telos_shizuku_diag_start">상태: Telos System → Shizuku에서 서버 시작</string>
     <string name="telos_shizuku_autostart_ok">Shizuku 자동 시작이 켜져 있습니다.</string>
+    <string name="telos_shizuku_devopts_dialog_title">개발자 옵션 사용 설정</string>
+    <string name="telos_shizuku_devopts_steps_generic">1. 휴대전화 정보를 엽니다.\n2. “개발자가 되었습니다!”가 표시될 때까지 빌드 번호를 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_steps_samsung">1. 휴대전화 정보 → 소프트웨어 정보를 엽니다.\n2. “개발자 모드를 켰습니다”가 표시될 때까지 빌드 번호를 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_steps_xiaomi">1. 휴대전화 정보를 엽니다.\n2. “개발자가 되었습니다!”가 표시될 때까지 OS 버전(또는 MIUI 버전)을 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_steps_oplus">1. 기기 정보 → 버전을 엽니다.\n2. “개발자 모드가 활성화되었습니다!”가 표시될 때까지 빌드 번호를 7번 탭합니다.\n3. Telos로 돌아와 시작을 탭합니다.</string>
+    <string name="telos_shizuku_devopts_open_about">휴대전화 정보 열기</string>
+    <string name="telos_shizuku_setup_title">설정</string>
+    <string name="telos_shizuku_enable_a11y_optional">페어링 코드 자동 읽기 (선택 사항)</string>
+    <string name="telos_shizuku_usb_show_cmd">USB ADB 명령 보기</string>
 </resources>

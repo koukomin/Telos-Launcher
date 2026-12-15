@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.fit
 
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
-import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import androidx.compose.foundation.clickable
@@ -434,7 +433,6 @@ private fun CycleTrackerCard(
     }
 }
 
-
 @Composable
 private fun MetricRow(icon: String, label: String, value: String) {
     Row(
@@ -448,3 +446,4 @@ private fun MetricRow(icon: String, label: String, value: String) {
         }
     }
 }
+
