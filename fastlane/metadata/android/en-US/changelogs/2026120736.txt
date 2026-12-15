@@ -1,0 +1,1 @@
+System Your Android hub with search and feature cards. Dynamic Island can show timers, media, charging, flashlight, alarms, silent/vibrate, VPN, and optional notifications and calendar. Search calculator uses EvalEx. Notifications and calendar stay off until you enable them.
