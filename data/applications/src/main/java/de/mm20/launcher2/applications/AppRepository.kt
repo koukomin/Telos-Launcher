@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
@@ -323,17 +322,6 @@ internal class AppRepositoryImpl(
         }
 
         return apps
-    }
-
-
-    private fun getApplication(
-        launcherActivityInfo: LauncherActivityInfo
-    ): LauncherApp? {
-        if (launcherActivityInfo.applicationInfo.packageName == context.packageName && !context.packageName.endsWith(
-                ".debug"
-            )
-        ) return null
-        return LauncherApp(context, launcherActivityInfo)
     }
 
     /** Packages with several launcher aliases keep the one Android currently resolves. */

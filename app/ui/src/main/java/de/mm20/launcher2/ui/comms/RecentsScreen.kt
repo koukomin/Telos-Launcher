@@ -523,17 +523,6 @@ private fun dayKey(timestamp: Long): Long {
     return cal.timeInMillis
 }
 
-@Composable
-private fun formatDayHeader(day: Long): String {
-    val today = dayKey(System.currentTimeMillis())
-    val yesterday = today - 24L * 60 * 60 * 1000
-    return when (day) {
-        today -> stringResource(I18nR.string.comms_today)
-        yesterday -> stringResource(I18nR.string.comms_yesterday)
-        else -> SimpleDateFormat("d MMMM yyyy", Locale.getDefault()).format(Date(day))
-    }
-}
-
 private fun formatRowDate(timestamp: Long): String {
     val pattern = if (dayKey(timestamp) == dayKey(System.currentTimeMillis())) "HH:mm" else "dd.MM"
     return SimpleDateFormat(pattern, Locale.getDefault()).format(Date(timestamp))

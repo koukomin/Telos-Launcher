@@ -440,14 +440,6 @@ private fun CycleTrackerCard(
 }
 
 @Composable
-private fun MacroBadge(label: String, value: String, color: Color) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = color)
-        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
 private fun MetricRow(icon: String, label: String, value: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
