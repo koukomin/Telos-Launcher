@@ -42,11 +42,11 @@ def inventory(base):
     locales = {}
     for directory in directories:
         locale = directory.name.removeprefix('values-')
-        localized, old_localized = {}, {}
         core_localized = records(directory.glob('*.xml'),lambda p:p.read_text())
+        localized, old_localized = {}, {}
         for module,root in RESOURCE_MODULES.items():
             path = locale_directory(root,locale)
-            localized.update(records(path.glob('*.xml'),lambda p:p.read_text()))
+            localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
         stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
         missing = sorted((keys - localized.keys()) | stale)
