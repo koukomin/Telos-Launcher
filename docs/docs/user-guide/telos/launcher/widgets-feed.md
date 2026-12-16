@@ -146,3 +146,12 @@ gesture opens, for example showing a work page during office hours.
 - Plugin widgets are read-only lists. They cannot draw custom layouts.
 - Android widgets depend on the app that provides them.
 - The feed needs a non-release build and a third party provider.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:405b44c65736e75c7bd3a1317e26a4dcfd5e5881f281c5131d44250f82a88ed9 -->
+
+At a Glance reevaluates time-sensitive calendar ranking once a minute while an event is present. When there is no calendar candidate, it does not run that minute timer; weather and battery changes continue to update the widget.
+
+<!-- /coderabbit-ai-generated:v1 -->
