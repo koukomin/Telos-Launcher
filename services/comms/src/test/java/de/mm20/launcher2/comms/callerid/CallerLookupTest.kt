@@ -42,4 +42,26 @@ class CallerLookupTest {
         assertNull(CallerLookup(MutableStateFlow(true), client).lookup("2100000000"))
         assertEquals(1, requests.get())
     }
+
+    @Test fun pageWithoutNameOrCredibleSpamHasNoIdentification() = runBlocking {
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body("<h1>Αριθμός τηλεφώνου: 2100000000</h1>".toResponseBody()).build()
+        }.build()
+        val lookup = CallerLookup(MutableStateFlow(true), client)
+        assertNull(lookup.lookup("2100000000"))
+        assertTrue(lookup.results.value.isEmpty())
+    }
+
+    @Test fun disablingLookupWhileRequestIsRunningDiscardsResponse() = runBlocking {
+        val enabled = MutableStateFlow(true)
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            enabled.value = false
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body("<h1>Αριθμός τηλεφώνου: 2100000000</h1><h3>Test business</h3><p>Αυτός ο τίτλος γράφτηκε από τον χρήστη</p>".toResponseBody()).build()
+        }.build()
+        val lookup = CallerLookup(enabled, client)
+        assertNull(lookup.lookup("2100000000"))
+        assertTrue(lookup.results.value.isEmpty())
+    }
 }

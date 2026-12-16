@@ -178,7 +178,21 @@ Calls show a large contact photograph without cropping the original; initials ap
 
 Hide Contact protects every listed number, including +30, 0030 and Greek national forms. Contacts hidden by older releases also protect the remaining numbers in history. Existing hide-from-history and authenticated-unlock settings still apply. The toolbar trash beside overflow deletes the contact; use the labelled overflow action to clear its call history.
 
-Online caller identification is optional: enable it in Phone settings → caller identification/privacy, or in an unknown number’s details. It currently uses Greek community pages from white-pages.gr; a result is a suggestion, not a verified identity, and links to its source. No result is guaranteed for an unlisted number or an unavailable provider. Saved and hidden callers are excluded from automatic online lookup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:272cdf6506da94d0ea2777910f7c96ab7f3257c8cf065ca6fd0c30d8b6b2ab8b -->
+
+Enable **Online caller identification** under **Phone settings → Caller identification & blocking** or in an unknown number’s details. Telos uses white-pages.gr for eligible Greek numbers and checks public, unsaved incoming callers while the phone is ringing. A community name is shown as a suggestion with its source. An unlisted number, an unavailable directory or a result without a usable name or spam rating leaves the caller unidentified.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c08a649fdee63e6bf8da94c53926604ecc7f336987383dcaddfee436aecfb4c5 -->
+
+On supported Android versions, go to **Caller identification & blocking → Default apps → Caller ID and spam app**. You can choose an installed provider such as [Truecaller](https://support.truecaller.com/support/solutions/articles/81000401463-caller-id-and-spam-protection) and leave Telos selected as **Phone app**. [Android](https://developer.android.com/reference/android/telecom/CallScreeningService) gives the screening role to one app at a time. The chosen app provides its own caller alerts and screening. Telos does not import the provider's names, and the built-in community lookup has a separate setting.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Deleting a contact requests Android write permission when needed, keeps the confirmation open if deletion fails, and returns from the deleted contact on success. Read-only contacts may still require changes in their source account.
 

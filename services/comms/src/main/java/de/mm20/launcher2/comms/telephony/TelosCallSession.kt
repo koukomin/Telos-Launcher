@@ -6,6 +6,7 @@ import android.os.Looper
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
+import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -123,6 +124,16 @@ object TelosCallSession {
             bluetooth = route == CallAudioState.ROUTE_BLUETOOTH,
             muted = audioState.isMuted,
         )
+    }
+
+    /** Only a public, incoming handle can be sent to the optional community directory. */
+    internal fun canStartCallerLookup(number: String): Boolean = calls.any { call ->
+        val details = call.details ?: return@any false
+        val handle = details.handle
+        stateOf(call) == Call.STATE_RINGING &&
+            details.handlePresentation == TelecomManager.PRESENTATION_ALLOWED &&
+            handle?.scheme == "tel" && handle.schemeSpecificPart == number &&
+            details.callerDisplayName.isNullOrBlank()
     }
 
     fun setIdentity(number: String, identity: CallerIdentity) {
