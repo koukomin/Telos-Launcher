@@ -69,7 +69,15 @@ Physical Android verification is still open for standalone and embedded navigati
 
 ---
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7388ec1d6f2ab488067ee54c743af0e38346005de3d1a8670e6e33efa3e39d0 -->
+
 ## ⏳ Open TODOs
+
+- Phone and Messages: run the visual, font and theme matrix on Android, exercise call-log deletion and incoming calls, and test SMS/MMS send and receive with real carriers and dual SIM. Evaluate tellows partner terms and Greek API coverage; RCS needs a supported consumer client integration. See [communications evaluation](../docs/docs/developer-guide/communications-evaluation.md).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
