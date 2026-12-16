@@ -4,7 +4,7 @@ import os
 import re
 import sys
 
-from resource_catalog import RESOURCE_ROOT, escape_translation
+from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation
 
 loc=sys.argv[1]
 OUT=sys.argv[2] if len(sys.argv)>2 else 'strings_telos_translations.xml'  # pass another file name to add a batch without replacing the earlier one
@@ -30,5 +30,5 @@ if plr:
         pl.append('    </plurals>')
 d=os.path.join(RESOURCE_ROOT,'values-'+loc)
 os.makedirs(d, exist_ok=True)
-open(f'{d}/{OUT}','w').write("<?xml version='1.0' encoding='utf-8'?>\n<resources>\n"+'\n'.join(out+pl)+"\n</resources>\n")
+open(f'{d}/{OUT}','w').write(RESOURCE_HEADER+'\n'+'\n'.join(out+pl)+'\n'+RESOURCE_END+'\n')
 print(loc,'written',len(out),'skipped(placeholder mismatch)',bad[:10],len(bad),'missing',len(src)-len(out)-len(bad))

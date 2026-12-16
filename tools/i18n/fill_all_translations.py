@@ -2,7 +2,7 @@ import os
 import glob
 import xml.etree.ElementTree as ET
 
-from resource_catalog import RESOURCE_ROOT, escape_translation
+from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation
 
 # Master translation dictionary for all missing keys per locale
 TRANSLATIONS = {
@@ -1687,24 +1687,20 @@ def main():
         if not items_to_add:
             continue
 
-        lines = []
+        prefix = RESOURCE_HEADER
         if os.path.exists(target_xml):
             with open(target_xml, 'r', encoding='utf-8') as f:
                 content = f.read().strip()
-            if content.endswith('</resources>'):
-                content = content[:-12].rstrip()
-                lines = [content]
-            else:
-                lines = ["<?xml version='1.0' encoding='utf-8'?>\n<resources>"]
-        else:
-            lines = ["<?xml version='1.0' encoding='utf-8'?>\n<resources>"]
+            if content.endswith(RESOURCE_END):
+                prefix = content.removesuffix(RESOURCE_END).rstrip()
+        lines = [prefix]
 
         for k, v in items_to_add:
             text = escape_translation(v, preserve_markup='<' in v)
             lines.append(f'    <string name="{k}">{text}</string>')
             added_strings_count += 1
 
-        lines.append('</resources>\n')
+        lines.append(RESOURCE_END + '\n')
 
         with open(target_xml, 'w', encoding='utf-8') as f:
             f.write('\n'.join(lines))
