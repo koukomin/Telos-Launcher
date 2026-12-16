@@ -47,7 +47,13 @@ and removes it from the "Open with" and share menus.
 
 <!-- coderabbit-ai-generated-section:v1:541545d027e7cb136f87ed3c1d84d603ad2822b793cce71862e027c1b5dcc19b -->
 
-Photos and Documents use the same rounded header style as Telos Media. Tap a tab to switch libraries. The search icon opens the search field; Documents also has Sort and Open file in the header. If photo access was denied, the Photos permission screen can open Android app settings. Returning after a permission change refreshes the gallery.
+Photos and Documents use the same rounded header style as Telos Media. Tap a tab to switch libraries. The search icon opens the search field; Documents also has Sort and Open file in the header. If photo access was denied, the Photos permission screen can open Android app settings. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:49d7a461b3a956a6c777243a406d1099e6376aaf631315df010fc7dcdaf20aa3 -->
+
+Returning after a permission change refreshes the gallery. If Android grants access to only photos or only videos, the gallery opens with the available items, including after reopening Viewer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

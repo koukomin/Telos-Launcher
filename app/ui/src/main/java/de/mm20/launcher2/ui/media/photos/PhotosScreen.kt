@@ -224,22 +224,15 @@ fun PhotosScreen(
         ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
     }
     var lastPermissions by remember { mutableStateOf(permissionSnapshot()) }
-    var hasPermission by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
-    }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+    val hasPermission = lastPermissions.any { it }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         lastPermissions = permissionSnapshot()
-        hasPermission = granted.values.any { it }
-        if (hasPermission) viewModel.load(context)
     }
-    LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        val currentPermissions = permissionSnapshot()
-        if (currentPermissions != lastPermissions) {
-            lastPermissions = currentPermissions
-            hasPermission = currentPermissions.any { it }
-            if (hasPermission) viewModel.load(context)
-        }
+        lastPermissions = permissionSnapshot()
+    }
+    LaunchedEffect(lastPermissions) {
+        if (lastPermissions.any { it }) viewModel.load(context)
     }
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("photos.tab", 0)
