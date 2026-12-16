@@ -277,27 +277,11 @@ fun CustomizeWebSearch(viewModel: EditSearchActionSheetVM) {
     ) {
 
         if (searchAction != null && searchAction is CustomWebsearchActionBuilder) {
-            Row(
+            SearchActionIdentityFields(
+                viewModel = viewModel,
+                label = searchAction!!.label,
                 modifier = Modifier.padding(bottom = 16.dp),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                SearchActionIconTile(onClick = {
-                    viewModel.openIconPicker()
-                }) {
-                    SearchActionIcon(
-                        builder = searchAction!!, size = 24.dp
-                    )
-                }
-                OutlinedTextField(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp),
-                    value = searchAction!!.label,
-                    onValueChange = { viewModel.setLabel(it) },
-                    label = { Text(stringResource(I18nR.string.search_action_label)) },
-                    singleLine = true,
-                )
-            }
+            )
 
             val placeholderBackground = MaterialTheme.colorScheme.tertiary
             val placeholderColor = MaterialTheme.colorScheme.onTertiary
@@ -419,27 +403,11 @@ fun CustomizeAppSearch(viewModel: EditSearchActionSheetVM) {
 
         if (searchAction != null) {
 
-            Row(
+            SearchActionIdentityFields(
+                viewModel = viewModel,
+                label = searchAction!!.label,
                 modifier = Modifier.padding(bottom = 16.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                SearchActionIconTile(onClick = {
-                    viewModel.openIconPicker()
-                }) {
-                    SearchActionIcon(
-                        builder = searchAction!!, size = 24.dp
-                    )
-                }
-                OutlinedTextField(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp),
-                    value = searchAction!!.label,
-                    onValueChange = { viewModel.setLabel(it) },
-                    label = { Text(stringResource(I18nR.string.search_action_label)) },
-                    singleLine = true,
-                )
-            }
+            )
 
             var showAppDropdown by remember { mutableStateOf(false) }
             Box(
@@ -542,26 +510,10 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.Bottom
-        ) {
-            SearchActionIconTile(onClick = {
-                viewModel.openIconPicker()
-            }) {
-                SearchActionIcon(
-                    builder = searchAction!!, size = 24.dp
-                )
-            }
-            OutlinedTextField(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp),
-                value = action.label,
-                onValueChange = { viewModel.setLabel(it) },
-                label = { Text(stringResource(I18nR.string.search_action_label)) },
-                singleLine = true,
-            )
-        }
+        SearchActionIdentityFields(
+            viewModel = viewModel,
+            label = action.label,
+        )
 
         Text(
             text = stringResource(I18nR.string.au3_searchset_intent_query),
@@ -757,5 +709,34 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
         AnimatedVisibility(showAdvanced) {
             IntentExtrasEditor(viewModel)
         }
+    }
+}
+
+@Composable
+private fun SearchActionIdentityFields(
+    viewModel: EditSearchActionSheetVM,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        SearchActionIconTile(onClick = {
+            viewModel.openIconPicker()
+        }) {
+            SearchActionIcon(
+                builder = viewModel.searchAction.value!!, size = 24.dp
+            )
+        }
+        OutlinedTextField(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 16.dp),
+            value = label,
+            onValueChange = { viewModel.setLabel(it) },
+            label = { Text(stringResource(I18nR.string.search_action_label)) },
+            singleLine = true,
+        )
     }
 }
