@@ -8,11 +8,12 @@ import android.content.Intent
 class CallActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.getStringExtra("call_action")
-        if (!callActionAllowed(TelosCallSession.ui.value, intent.getLongExtra("call_token", 0), action)) return
+        val token = intent.getLongExtra("call_token", 0)
+        if (!callActionAllowed(TelosCallSession.ui.value, token, action)) return
         when (action) {
             "answer" -> TelosCallSession.answer()
             "reject" -> TelosCallSession.reject()
-            "hangup" -> TelosCallSession.hangup()
+            "hangup" -> TelosCallSession.hangup(token)
         }
     }
 }

@@ -43,6 +43,7 @@ import coil.request.ImageRequest
 import de.mm20.launcher2.comms.recording.CallAudioRecorder
 import de.mm20.launcher2.comms.recording.RecordingCoordinator
 import de.mm20.launcher2.comms.recording.RecordingQuality
+import de.mm20.launcher2.comms.telephony.CallEndResult
 import de.mm20.launcher2.comms.telephony.InCallUiState
 import de.mm20.launcher2.comms.telephony.TelosCallSession
 import de.mm20.launcher2.ktx.tryStartActivity
@@ -62,7 +63,7 @@ fun CallScreen(
     onFinished: () -> Unit,
     onTerminationBounds: (androidx.compose.ui.geometry.Rect?) -> Unit = {},
     stateSource: kotlinx.coroutines.flow.StateFlow<InCallUiState> = TelosCallSession.ui,
-    onHangup: () -> Unit = { TelosCallSession.hangup() },
+    onHangup: (() -> Unit)? = null,
 ) {
     val state by stateSource.collectAsStateWithLifecycle()
     DisposableEffect(state.incoming) { onDispose { onTerminationBounds(null) } }
@@ -112,7 +113,16 @@ fun CallScreen(
         state.active -> formatElapsed(elapsed)
         else -> ""
     }
-    CallScreenContent(publicState, displayName, status, onHangup, onTerminationBounds,
+    val displayedToken = publicState.actionToken
+    val endDisplayedCall = onHangup ?: {
+        val feedback = when (TelosCallSession.hangup(displayedToken)) {
+            CallEndResult.REQUESTED -> null
+            CallEndResult.ALREADY_ENDED -> I18nR.string.au_phoneb_call_ended
+            CallEndResult.UNAVAILABLE -> I18nR.string.comms_end_call_unavailable
+        }
+        if (feedback != null) android.widget.Toast.makeText(context, feedback, android.widget.Toast.LENGTH_SHORT).show()
+    }
+    CallScreenContent(publicState, displayName, status, endDisplayedCall, onTerminationBounds,
         incomingActions = { IncomingCallActions(rejectSms, answerStyle, onTerminationBounds) },
         activeControls = {
             if (showKeypad) {

@@ -158,10 +158,7 @@ object TelosCallSession {
         }
     }
 
-    fun reject() = hangup()
-
-    fun hangup() {
-        // Re-resolve against live Telecom calls rather than a cached/disconnected primary.
+    fun reject() {
         val selected = pickPrimary() ?: return
         val current = selected.parent ?: selected
         try {
