@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Manual CI-only translation. Never writes directly into the repository resources."""
 import hashlib, json, os, pathlib, re, xml.etree.ElementTree as ET
+from android_resources import FORMAT_TOKEN_PATTERN
+
 MODEL='google/madlad400-3b-mt'
 REVISION='fa184c675da0b5c9e1c8694fccd4e12e2d422094'
 OUTPUT=pathlib.Path('translation-artifact')
-TOKEN=re.compile(r'@[a-zA-Z][\w:.]*/[A-Za-z0-9_]+|<[^>]+>|AppOpsNext|Shizuku|WireGuard|SOCKS5|HTTP CONNECT|UID|DNSCrypt|IPv4|IPv6|ODoH|DoH|TCP|UDP|DNS|RPN|%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\{(?:name|ext|n(?::\d+)?)\}|\\[ntr\'"\\]|YouTube Music|YouTube|Stremio Fork|Stremio|Telos|Trakt(?:\.tv)?|Obtainium|IMDb|APK|KiB|YYYY-MM-DD|https?://[^\s<>]+')
+TOKEN = re.compile(
+    r'@[a-zA-Z][\w:.]*/[A-Za-z0-9_]+|<[^>]+>|AppOpsNext|Shizuku|WireGuard|SOCKS5|HTTP CONNECT|UID|DNSCrypt|IPv4|IPv6|ODoH|DoH|TCP|UDP|DNS|RPN|'
+    + FORMAT_TOKEN_PATTERN
+    + r'|\\[ntr\'"\\]|YouTube Music|YouTube|Stremio Fork|Stremio|Telos|Trakt(?:\.tv)?|Obtainium|IMDb|APK|KiB|YYYY-MM-DD|https?://[^\s<>]+'
+)
 LANG={'in':'id','iw':'he','nb-rNO':'no','pt-rBR':'pt','zh-rCN':'zh','zh-rTW':'zh'}
 
 def protect(text):
