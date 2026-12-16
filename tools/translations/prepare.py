@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+from android_resources import locale_folder
+
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
 RES = pathlib.Path('core/i18n/src/main/res')
 APP_OPS_RES = pathlib.Path('libs/appops-next/src/main/res')
@@ -21,9 +23,7 @@ def previous(directory, base):
     return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
 
 def locale_directory(root, locale):
-    if root == APP_OPS_RES and locale in {'zh-rCN','zh-rTW'}:
-        return root / ('values-b+zh+Hans' if locale == 'zh-rCN' else 'values-b+zh+Hant')
-    return root / ('values-' + locale)
+    return root / locale_folder(locale, appops=root == APP_OPS_RES)
 
 def inventory(base):
     current, old, core_sources = {}, {}, {}

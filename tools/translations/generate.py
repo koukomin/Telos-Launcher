@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Manual CI-only translation. Never writes directly into the repository resources."""
 import hashlib, json, os, pathlib, re, xml.etree.ElementTree as ET
-from android_resources import FORMAT_TOKEN_PATTERN
+from android_resources import FORMAT_TOKEN_PATTERN, locale_folder
 
 MODEL='google/madlad400-3b-mt'
 REVISION='fa184c675da0b5c9e1c8694fccd4e12e2d422094'
@@ -89,7 +89,7 @@ def main():
                 failures.append({'locale':locale,'key':name,'error':str(error)})
         for module,root in roots.items():
             ET.indent(root)
-            folder=('values-b+zh+Hans' if locale=='zh-rCN' else 'values-b+zh+Hant') if module=='appops' and locale in {'zh-rCN','zh-rTW'} else 'values-'+locale
+            folder = locale_folder(locale, appops=module == 'appops')
             path=OUTPUT/('appops-res' if module=='appops' else 'res')/folder/'strings_telos_remaining.xml';path.parent.mkdir(parents=True,exist_ok=True)
             ET.ElementTree(root).write(path,encoding='utf-8',xml_declaration=True)
         print(locale,translated,'/',len(records),flush=True)
