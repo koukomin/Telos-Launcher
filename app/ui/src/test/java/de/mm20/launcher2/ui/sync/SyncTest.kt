@@ -141,6 +141,11 @@ class SyncTest {
         assertEquals("fixture:", cli.call("listremotes").checked().trim())
         val from = temp.newFolder("from")
         val to = temp.newFolder("to")
+        File(to, "Albums").mkdir()
+        File(to, ".telos_kados").mkdir()
+        assertEquals(listOf("Albums"), cli.directories(to.path))
+        File(to, "Albums").delete()
+        File(to, ".telos_kados").delete()
         val sync = job.copy(local = from.path, remote = to.path, versioningEnabled = true, mirror = true)
         sync.protectFolders()
         listOf(".telos_versions", ".telos_kados").forEach { assertTrue(File(temp.root, "$it/.nomedia").isFile) }

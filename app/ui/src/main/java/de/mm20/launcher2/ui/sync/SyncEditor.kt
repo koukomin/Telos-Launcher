@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,6 +19,9 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun Strip(content: @Composable RowScope.() -> Unit) {
@@ -71,6 +75,7 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
     var folderTarget by remember { mutableStateOf(false) }
     var folderError by remember { mutableStateOf(false) }
     var attemptedSave by remember { mutableStateOf(false) }
+    var browsingRemote by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -89,6 +94,8 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         Field("Destination · remote:folder or /path", job.remote) { job = job.copy(remote = it) }
         if (job.provider == "local" || job.remote.startsWith('/')) {
             OutlinedButton({ folderTarget = true; picker.launch(null) }) { Text(stringResource(I18nR.string.hc_browse)) }
+        } else if (job.remote.substringBefore(':') in remotes && ':' in job.remote) {
+            OutlinedButton({ browsingRemote = true }) { Text(stringResource(I18nR.string.hc_browse)) }
         }
         if (folderError) Text("Choose a folder on device storage.", color = MaterialTheme.colorScheme.error)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -156,4 +163,49 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
     val valid = runCatching { job.validate() }.isSuccess
     if (attemptedSave && !valid) Text("Check the job name, distinct folders, and advanced settings.", color = MaterialTheme.colorScheme.error)
     Button({ attemptedSave = true; if (valid) save(job) }) { Text(stringResource(I18nR.string.hc_save)) }
+    if (browsingRemote) {
+        RemoteFolderPicker(job.remote.substringBefore(':')) { path ->
+            browsingRemote = false
+            if (path != null) job = job.copy(remote = path)
+        }
+    }
+}
+
+@Composable
+private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
+    val context = LocalContext.current
+    var path by remember(remote) { mutableStateOf("$remote:") }
+    var directories by remember { mutableStateOf<List<String>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(path, attempt) {
+        directories = null
+        failed = false
+        try {
+            directories = withContext(Dispatchers.IO) {
+                SyncStore.lock.withLock { AndroidCli(context).apply { detect() }.directories(path) }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { failed = true }
+    }
+    AlertDialog(
+        onDismissRequest = { close(null) }, containerColor = virtualAppPopup(),
+        title = { Text(stringResource(I18nR.string.pdft_save_choose_folder)) },
+        text = {
+            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                Text(path, style = MaterialTheme.typography.bodySmall)
+                if (path != "$remote:") TextButton({
+                    val folder = path.substringAfter(':')
+                    path = "$remote:" + if ('/' in folder) folder.substringBeforeLast('/') else ""
+                }) { Text("↑") }
+                if (failed) TextButton({ attempt++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+                else if (directories == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                else directories.orEmpty().forEach { name ->
+                    TextButton({ path = path.trimEnd('/') + (if (path.endsWith(':')) "" else "/") + name }) { Text(name) }
+                }
+            }
+        },
+        confirmButton = { TextButton({ close(path) }, enabled = path != "$remote:" && !failed && directories != null) { Text(stringResource(I18nR.string.hc_save)) } },
+        dismissButton = { TextButton({ close(null) }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
 }

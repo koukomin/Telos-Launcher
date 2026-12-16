@@ -80,6 +80,15 @@ internal fun Cli.stat(path: String): Long? {
     return row.getLong("Size").coerceAtLeast(0)
 }
 
+internal fun Cli.directories(path: String): List<String> {
+    val result = call("lsjson", path, "--dirs-only", "--no-modtime", "--no-mimetype")
+    val list = JSONArray(result.checked())
+    return (0 until list.length()).map { list.getJSONObject(it).getString("Name") }.filter { name ->
+        name.isNotBlank() && name !in setOf(".", "..", ".telos_kados", ".telos_versions") &&
+            '/' !in name && '\\' !in name && name.none { it.isISOControl() }
+    }.sortedWith(String.CASE_INSENSITIVE_ORDER)
+}
+
 internal class History(
     private val cli: Cli,
     private val beforeMove: (HistoryItem) -> Unit = {},
