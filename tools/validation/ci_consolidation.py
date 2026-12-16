@@ -1,6 +1,5 @@
 import os
 import glob
-import re
 
 from ci_action_pins import pin_workflow_actions
 

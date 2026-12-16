@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from android_resources import FORMAT_TOKEN_PATTERN
-from prepare import RES, RESOURCE_MODULES, inventory, records, BASE
+from prepare import RESOURCE_MODULES, inventory, records, BASE
 
 TOKEN = re.compile(FORMAT_TOKEN_PATTERN)
 
