@@ -18,7 +18,7 @@ import kotlinx.coroutines.*
 @Composable
 internal fun RemoteGallery(extra: Map<String, String>, select: (String) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    TelosCommandHud(emptyList(), searchQuery = query, onSearchQueryChange = { query = it }, searchPlaceholder = "Search remotes")
+    TelosCommandHud(emptyList(), searchQuery = query, onSearchQueryChange = { query = it }, searchPlaceholder = stringResource(I18nR.string.hc_search))
     val known = gallery.values.flatMap { it.keys }.toSet()
     val categories = (gallery + (stringResource(I18nR.string.hc_more) to extra.filterKeys { it !in known }))
         .mapValues { (_, entries) -> entries.filter { (key, name) -> key.contains(query.trim(), true) || name.contains(query.trim(), true) } }
@@ -77,7 +77,7 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
                 try { token = RemoteTools(context).authorize(type); auth = "✓" }
                 catch (e: CancellationException) { throw e }
                 catch (_: Exception) { auth = "⚠" }
-            } }, enabled = auth != "…") { Text("Connect $type $auth") }
+            } }, enabled = auth != "…") { Text("${stringResource(I18nR.string.ermis_connect)} $type $auth") }
     }
     fields.forEach { field ->
         Field(stringResource(field.label), values[field.key].orEmpty(), secret = field.secret) { values[field.key] = it }
@@ -89,11 +89,11 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
     val input = runCatching { providerOptions(fields, values, options) }.getOrNull()
     val valid = name.matches(Regex("[a-zA-Z][a-zA-Z0-9_-]{1,63}")) && input != null &&
         (!vault || password.length >= 10) && (token.isBlank() || options.lineSequence().none { it.substringBefore('=').trim() == "token" })
-    if (attempted && !valid) Text("Check the remote name and required fields.", color = MaterialTheme.colorScheme.error)
+    if (attempted && !valid) Text(stringResource(I18nR.string.tsync_error_input), color = MaterialTheme.colorScheme.error)
     Button({
         attempted = true
         if (valid) save(name, input!! + if (token.isBlank()) "" else "\ntoken=$token", password.takeIf { vault })
     }) {
-        Text("Create remote")
+        Text(stringResource(I18nR.string.hf_files_create))
     }
 }

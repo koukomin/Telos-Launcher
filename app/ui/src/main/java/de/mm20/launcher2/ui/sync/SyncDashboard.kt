@@ -112,12 +112,12 @@ internal fun SyncDashboard() {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (page != Page.HOME) IconButton(::back) {
-                SyncIcon(BaseR.drawable.arrow_back_24px, stringResource(I18nR.string.hc_cancel))
+                SyncIcon(BaseR.drawable.arrow_back_24px, stringResource(I18nR.string.hc_back))
             }
             val title = when (page) {
                 Page.HOME -> "Telos Sync"
-                Page.GALLERY, Page.REMOTE -> "Remotes"
-                Page.JOB -> if (editing.name.isBlank()) "+ Sync job" else editing.name
+                Page.GALLERY, Page.REMOTE -> stringResource(I18nR.string.hc_cloud_and_network_storage)
+                Page.JOB -> if (editing.name.isBlank()) "+ " + stringResource(I18nR.string.ermis_sync) else editing.name
                 Page.HISTORY -> stringResource(I18nR.string.hf_store_versions)
                 Page.SETUP -> stringResource(I18nR.string.hc_settings)
                 Page.DESKTOP -> stringResource(I18nR.string.desktop_settings_desktop)
@@ -152,13 +152,13 @@ internal fun SyncDashboard() {
                             }
                             TelosTechPill(mode, true, { scope.syncAction(context) { AndroidCli(context).update() } })
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button({ editing = SyncJob(); page = Page.JOB }) { Text("+ Sync job") }
-                                OutlinedButton({ page = Page.GALLERY }) { Text("Remotes") }
+                                Button({ editing = SyncJob(); page = Page.JOB }) { Text("+ " + stringResource(I18nR.string.ermis_sync)) }
+                                OutlinedButton({ page = Page.GALLERY }) { Text(stringResource(I18nR.string.hc_cloud_and_network_storage)) }
                             }
                         }
                         if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
                             TextButton({ context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                Uri.parse("package:${context.packageName}"))) }) { Text("Allow file access") }
+                                Uri.parse("package:${context.packageName}"))) }) { Text(stringResource(I18nR.string.hc_allow_access) + " · " + stringResource(I18nR.string.pdft_files)) }
                         }
                         if (running == null && mode.contains("—")) Text("rclone unavailable for this device", color = MaterialTheme.colorScheme.error)
                         if (setup?.jobs?.isEmpty() == true) {
@@ -183,8 +183,8 @@ internal fun SyncDashboard() {
                     }
                     Page.GALLERY -> {
                         LaunchedEffect(Unit) { backends = withContext(Dispatchers.IO) { runCatching { RemoteTools(context).backends() }.getOrDefault(emptyMap()) } }
-                        Field("Config password (if encrypted)", configPass, true) { configPass = it }
-                        OutlinedButton({ import.launch(arrayOf("*/*")) }) { Text("Import rclone.conf") }
+                        Field(stringResource(I18nR.string.hc_password), configPass, true) { configPass = it }
+                        OutlinedButton({ import.launch(arrayOf("*/*")) }) { Text(stringResource(I18nR.string.action_import) + " rclone.conf") }
                         RemoteGallery(backends) { type ->
                             provider = type
                             if (type == "local") { editing = SyncJob(provider = type); page = Page.JOB } else page = Page.REMOTE
@@ -212,8 +212,8 @@ internal fun SyncDashboard() {
                         when {
                             current != null && previewWork?.state == WorkInfo.State.SUCCEEDED -> {
                                 Text(current.summary.toString(), style = MaterialTheme.typography.headlineSmall)
-                                if (editing.direction == Direction.BOTH) Text("Local ⇄ Cloud", style = MaterialTheme.typography.labelMedium)
-                                else Text(if (editing.direction == Direction.UPLOAD) "Local ➔ Cloud" else "Cloud ➔ Local", style = MaterialTheme.typography.labelMedium)
+                                if (editing.direction == Direction.BOTH) Text(syncDirectionLabel(Direction.BOTH), style = MaterialTheme.typography.labelMedium)
+                                else Text(syncDirectionLabel(editing.direction), style = MaterialTheme.typography.labelMedium)
                                 Text("Files may change after this preview.", style = MaterialTheme.typography.bodySmall)
                                 current.entries.forEach { entry ->
                                     val marker = when (entry.action) {
@@ -250,7 +250,7 @@ internal fun SyncDashboard() {
                         RetentionPicker(global) { global = it }
                         Button({ persist { global?.expires(0); it.copy(global = global) } }) { Text(stringResource(I18nR.string.hc_save)) }
                         TelosCyberSectionLabel(stringResource(I18nR.string.hc_encrypted_backup))
-                        Field("Password · 10+ characters", password, true) { password = it }
+                        Field(stringResource(I18nR.string.hc_password) + " · 10+", password, true) { password = it }
                         Text("Import replaces jobs and remotes. Restore items in Kados first.")
                         Strip {
                             OutlinedButton({ export.launch("TelosSync.bin") }, enabled = password.length >= 10) { Text(stringResource(I18nR.string.hc_export)) }

@@ -36,8 +36,8 @@ internal fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (selectedTab == null) SyncHistoryTabs(tab, false) { ownTab = it }
         LaunchedEffect(Unit) { scope.syncAction(context) {} }
-        TelosCommandHud(emptyList(), searchQuery = query, onSearchQueryChange = { query = it }, searchPlaceholder = "Job or file")
-        Strip { listOf("All", "Local", "Cloud", "Auto sync", "Manual").forEachIndexed { i, label ->
+        TelosCommandHud(emptyList(), searchQuery = query, onSearchQueryChange = { query = it }, searchPlaceholder = stringResource(I18nR.string.hc_search))
+        Strip { listOf(stringResource(I18nR.string.net_dns_filter_all), stringResource(I18nR.string.preference_search_localfiles), stringResource(I18nR.string.au_files_cloud_default_name), stringResource(I18nR.string.dl_category_auto), "Manual").forEachIndexed { i, label ->
             TelosTechPill(label, filter == i, { filter = i })
         } }
         val groups = setup?.items.orEmpty().filter {
@@ -81,7 +81,7 @@ internal fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
     }
     conflict?.let { item ->
         AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { conflict = null }, title = { Text("File already exists") }, text = { Text(item.original) },
-            confirmButton = { TextButton({ restore(item, false, true) }) { Text("Overwrite") } },
+            confirmButton = { TextButton({ restore(item, false, true) }) { Text(stringResource(I18nR.string.widget_action_replace)) } },
             dismissButton = { TextButton({ restore(item, true) }) { Text("Keep both") } })
     }
 }

@@ -16,6 +16,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import de.mm20.launcher2.i18n.R as I18nR
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -48,7 +50,7 @@ class SyncUiTest {
                 }
             }
         }
-        compose.onNodeWithContentDescription("Search remotes").performClick()
+        compose.onNodeWithContentDescription(InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hc_search)).performClick()
         compose.onNode(hasSetTextAction()).performTextInput("intern")
         compose.onNodeWithText("Google Drive").assertDoesNotExist()
         compose.onNodeWithText("Internxt", substring = true).performScrollTo().performClick()
@@ -88,11 +90,13 @@ class SyncUiTest {
                 Column(Modifier.verticalScroll(rememberScrollState())) { JobEditor(job, emptyList()) {} }
             }
         }
-        compose.onNodeWithText("File versioning").assertDoesNotExist()
-        compose.onNodeWithText("Advanced settings", substring = true).performScrollTo().performClick()
-        compose.onNodeWithText("File versioning").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.pdft_files) + " · " + InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hf_store_versions)).assertDoesNotExist()
+        compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.websearch_dialog_advanced), substring = true).performScrollTo().performClick()
+        compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.pdft_files) + " · " + InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hf_store_versions)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Max versions").assertDoesNotExist()
-        compose.onNode(isToggleable() and hasAnySibling(hasText("File versioning"))).performClick()
+        val versioning = InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.pdft_files) + " · " +
+            InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hf_store_versions)
+        compose.onNode(isToggleable() and hasAnySibling(hasText(versioning))).performClick()
         compose.onNodeWithText("Max versions").performScrollTo().assertIsDisplayed()
     }
 }

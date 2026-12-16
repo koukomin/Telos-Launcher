@@ -97,9 +97,10 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         } else if (job.remote.substringBefore(':') in remotes && ':' in job.remote) {
             OutlinedButton({ browsingRemote = true }) { Text(stringResource(I18nR.string.hc_browse)) }
         }
-        if (folderError) Text("Choose a folder on device storage.", color = MaterialTheme.colorScheme.error)
+        if (folderError) Text(stringResource(I18nR.string.pdft_save_choose_folder), color = MaterialTheme.colorScheme.error)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Local ➔ Cloud", "Cloud ➔ Local", "Local ⇄ Cloud").forEachIndexed { i, label ->
+            Direction.entries.forEachIndexed { i, direction ->
+                val label = syncDirectionLabel(direction)
                 TelosTechPill(label, job.direction.ordinal == i, { job = job.copy(direction = Direction.entries[i]) })
             }
         }
@@ -111,8 +112,8 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         } }
     } else Toggle("Mirror · off for safe copy", job.mirror) { job = job.copy(mirror = it) }
     if (job.mirror || job.direction == Direction.BOTH) Text("Files missing on one side may be deleted on the other. Preview before syncing.", color = MaterialTheme.colorScheme.error)
-    Toggle("Daily sync", job.daily) { job = job.copy(daily = it) }
-    OutlinedButton({ advanced = !advanced }, Modifier.fillMaxWidth()) { Text("Advanced settings ${if (advanced) "−" else "+"}") }
+    Toggle(stringResource(I18nR.string.hf_store_daily) + " · " + stringResource(I18nR.string.ermis_sync), job.daily) { job = job.copy(daily = it) }
+    OutlinedButton({ advanced = !advanced }, Modifier.fillMaxWidth()) { Text(stringResource(I18nR.string.websearch_dialog_advanced) + if (advanced) " −" else " +") }
     if (advanced) {
         listOf("Bandwidth (MiB/s · 0 unlimited)" to job.bandwidth, "Transfers" to job.transfers, "Checkers" to job.checkers).forEachIndexed { i, (label, value) ->
             Text("$label · $value")
@@ -143,11 +144,11 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         } }
         var pattern by remember { mutableStateOf("") }
         Field("Custom filter · *.ext", pattern) { pattern = it }
-        TextButton({ job = job.copy(excludes = job.excludes + pattern); pattern = "" }, enabled = pattern.isNotBlank()) { Text("+ Filter") }
+        TextButton({ job = job.copy(excludes = job.excludes + pattern); pattern = "" }, enabled = pattern.isNotBlank()) { Text("+ " + stringResource(I18nR.string.hc_filter)) }
         Field("Maximum deletions %", job.maxDelete.takeIf { it >= 0 }?.toString().orEmpty()) { job = job.copy(maxDelete = it.toIntOrNull() ?: -1) }
         RetentionPicker(job.retention) { job = job.copy(retention = it) }
         Field("Kados quota · MiB (oldest removed first)", job.quotaMb?.toString().orEmpty()) { job = job.copy(quotaMb = it.toLongOrNull()) }
-        Toggle("File versioning", job.versioningEnabled) { job = job.copy(versioningEnabled = it) }
+        Toggle(stringResource(I18nR.string.pdft_files) + " · " + stringResource(I18nR.string.hf_store_versions), job.versioningEnabled) { job = job.copy(versioningEnabled = it) }
         if (job.versioningEnabled) {
             Strip { listOf(3, 5, 10).forEach { n -> TelosTechPill("$n", job.maxVersions == n, { job = job.copy(maxVersions = n) }) } }
             Field("Max versions", job.maxVersions.takeIf { it > 0 }?.toString().orEmpty()) { job = job.copy(maxVersions = it.toIntOrNull() ?: 0) }
@@ -161,7 +162,7 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         }.getOrDefault("Check paths, flags and limits"))
     }
     val valid = runCatching { job.validate() }.isSuccess
-    if (attemptedSave && !valid) Text("Check the job name, distinct folders, and advanced settings.", color = MaterialTheme.colorScheme.error)
+    if (attemptedSave && !valid) Text(stringResource(I18nR.string.tsync_error_input), color = MaterialTheme.colorScheme.error)
     Button({ attemptedSave = true; if (valid) save(job) }) { Text(stringResource(I18nR.string.hc_save)) }
     if (browsingRemote) {
         RemoteFolderPicker(job.remote.substringBefore(':')) { path ->
@@ -211,4 +212,15 @@ private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
         confirmButton = { TextButton({ close(path) }, enabled = path != "$remote:" && failure == null && directories != null) { Text(stringResource(I18nR.string.hc_save)) } },
         dismissButton = { TextButton({ close(null) }) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
+}
+
+@Composable
+internal fun syncDirectionLabel(direction: Direction): String {
+    val local = stringResource(I18nR.string.preference_search_localfiles)
+    val cloud = stringResource(I18nR.string.au_files_cloud_default_name)
+    return when (direction) {
+        Direction.UPLOAD -> "$local ➔ $cloud"
+        Direction.DOWNLOAD -> "$cloud ➔ $local"
+        Direction.BOTH -> "$local ⇄ $cloud"
+    }
 }
