@@ -16,6 +16,37 @@ internal val gallery = linkedMapOf(
     "Special" to linkedMapOf("crypt" to "Encrypted vault", "local" to "Local folder"),
 )
 internal val oauthProviders = setOf("drive", "dropbox", "onedrive", "pcloud")
+internal data class ProviderField(val key: String, val label: Int, val secret: Boolean = false, val required: Boolean = false)
+internal fun providerFields(type: String): List<ProviderField> {
+    val user = ProviderField("user", de.mm20.launcher2.i18n.R.string.hc_user, required = true)
+    val password = ProviderField("pass", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true)
+    val host = ProviderField("host", de.mm20.launcher2.i18n.R.string.desktop_sandbox_tier_host, required = true)
+    return when (type) {
+        "internxt" -> listOf(ProviderField("email", de.mm20.launcher2.i18n.R.string.ermis_email, required = true), password)
+        "mega" -> listOf(user, password)
+        "protondrive" -> listOf(ProviderField("username", de.mm20.launcher2.i18n.R.string.keepass_entry_username, required = true),
+            ProviderField("password", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
+        "webdav" -> listOf(ProviderField("url", de.mm20.launcher2.i18n.R.string.hc_server, required = true), user.copy(required = false), password.copy(required = false))
+        "sftp", "smb" -> listOf(host, user.copy(required = false), password.copy(required = false), ProviderField("port", de.mm20.launcher2.i18n.R.string.dl_proxy_port))
+        "b2" -> listOf(ProviderField("account", de.mm20.launcher2.i18n.R.string.hc_account, required = true),
+            ProviderField("key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
+        else -> emptyList()
+    }
+}
+
+internal fun providerOptions(fields: List<ProviderField>, values: Map<String, String>, extra: String): String {
+    val lines = fields.mapNotNull { field ->
+        val value = values[field.key].orEmpty()
+        require(!field.required || value.isNotBlank())
+        require('\n' !in value && '\r' !in value)
+        if (field.key == "port" && value.isNotBlank()) require(value.toIntOrNull()?.let { it in 1..65535 } == true)
+        if (field.key == "url" && value.isNotBlank()) require(value.startsWith("https://"))
+        if (value.isBlank()) null else "${field.key}=$value"
+    }
+    val reserved = fields.map { it.key }.toSet()
+    require(extra.lineSequence().filter(String::isNotBlank).none { it.substringBefore('=').trim().lowercase() in reserved })
+    return (lines + extra.lineSequence().filter(String::isNotBlank)).joinToString("\n")
+}
 internal fun providerMark(type: String) = when (type) {
     "internxt" -> "I⁕"
     "crypt" -> "◈"

@@ -63,40 +63,37 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
     var token by remember { mutableStateOf("") }
     var vault by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var pass by remember { mutableStateOf("") }
+    val fields = remember(type) { providerFields(type) }
+    val values = remember(type) { mutableStateMapOf<String, String>() }
+    var advanced by remember(type) { mutableStateOf(fields.isEmpty() && type !in oauthProviders) }
+    var attempted by remember { mutableStateOf(false) }
     var auth by remember { mutableStateOf("") }
     TelosCyberSectionLabel("${providerMark(type)} · $type")
-    Field("Remote name", name) { name = it }
-    if (type == "internxt") {
-        Field("Internxt email", email) { email = it }
-        Field(stringResource(I18nR.string.hc_password), pass, secret = true) { pass = it }
-        Text("Size-only comparison can miss same-size edits.")
-    } else {
-        if (type in oauthProviders) {
+    Field(stringResource(I18nR.string.nwg_name), name) { name = it }
+    if (type == "internxt") Text("Size-only comparison can miss same-size edits.")
+    if (type in oauthProviders) {
             Button({ scope.launch {
                 auth = "…"
                 try { token = RemoteTools(context).authorize(type); auth = "✓" }
                 catch (e: CancellationException) { throw e }
                 catch (_: Exception) { auth = "⚠" }
             } }, enabled = auth != "…") { Text("Connect $type $auth") }
-        }
-        val hint = when (type) {
-            "webdav" -> "url=https://… · vendor=nextcloud · user=… · pass=…"
-            "crypt" -> "remote=base:folder · password=…"
-            "sftp", "smb" -> "host=… · user=… · pass=…"
-            "onedrive" -> "drive_id=… · drive_type=personal"
-            else -> "key=value"
-        }
-        Text("$hint · one per line")
-        Field("rclone options", options, secret = true, lines = 3) { options = it }
     }
+    fields.forEach { field ->
+        Field(stringResource(field.label), values[field.key].orEmpty(), secret = field.secret) { values[field.key] = it }
+    }
+    TextButton({ advanced = !advanced }) { Text(stringResource(I18nR.string.websearch_dialog_advanced)) }
+    if (advanced) Field("rclone options · key=value", options, secret = true, lines = 3) { options = it }
     if (type != "crypt") Toggle("Zero-knowledge encryption", vault) { vault = it }
     if (vault) Field("Vault password · 10+ characters", password, true) { password = it }
+    val input = runCatching { providerOptions(fields, values, options) }.getOrNull()
+    val valid = name.matches(Regex("[a-zA-Z][a-zA-Z0-9_-]{1,63}")) && input != null &&
+        (!vault || password.length >= 10) && (token.isBlank() || options.lineSequence().none { it.substringBefore('=').trim() == "token" })
+    if (attempted && !valid) Text("Check the remote name and required fields.", color = MaterialTheme.colorScheme.error)
     Button({
-        val fields = if (type == "internxt") "email=$email\npass=$pass" else options
-        save(name, fields + if (token.isBlank()) "" else "\ntoken=$token", password.takeIf { vault })
-    }, enabled = name.isNotBlank() && (!vault || password.length >= 10) && (type != "internxt" || (email.isNotBlank() && pass.isNotBlank()))) {
+        attempted = true
+        if (valid) save(name, input!! + if (token.isBlank()) "" else "\ntoken=$token", password.takeIf { vault })
+    }) {
         Text("Create remote")
     }
 }
