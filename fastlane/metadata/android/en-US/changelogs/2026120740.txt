@@ -1,0 +1,2 @@
+- Telos apps send links to one Downloads task. Sending the same link again reopens confirmation.
+- Screen Recorder and Viewer use Telos Video and honor its separate process setting.

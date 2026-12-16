@@ -1454,7 +1454,15 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 **Status and limitations:** month and agenda only (no week or day grid), no guests or tasks, repeating events are edited as a whole series, Telos does not log in to Google or CalDAV itself.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
+
 ### Telos Downloads
+
+Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

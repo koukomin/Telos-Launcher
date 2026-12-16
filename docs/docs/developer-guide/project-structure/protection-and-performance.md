@@ -5,7 +5,17 @@ inside the launcher process. That is cheap, but it also means a bug in one of th
 whole launcher down. This page describes what Telos does about that, and how it keeps these apps
 from using memory and CPU while they are not in use.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dff63f69cf8602e86bc0a7fa486bf4bf962e8737e75081ec9c1282459ad2d393 -->
+
+## App handoffs
+
+Use the existing virtual app Intent contract for navigation between Telos apps. Downloads keeps one task for all senders. Its request ID distinguishes a new handoff from a restored route and does not change the task identity. File Manager, Viewer and Screen Recorder use Media's video launch helpers for local playback. Keep Android intents from outside Telos on their existing public entry points.
+
 ## Crash guard
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Code: `core/base/.../base/VirtualAppGuard.kt`, wired up in `LauncherApplication`.
 

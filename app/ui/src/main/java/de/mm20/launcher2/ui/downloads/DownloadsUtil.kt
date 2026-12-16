@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
-import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.downloads.DownloadCategory
 import de.mm20.launcher2.downloads.DownloadState
 import de.mm20.launcher2.downloads.DownloadTask
@@ -123,16 +122,4 @@ internal fun copyLink(context: Context, link: String) {
     val cm = context.getSystemService(ClipboardManager::class.java)
     cm.setPrimaryClip(android.content.ClipData.newPlainText("link", link))
     Toast.makeText(context, I18nR.string.dl_link_copied, Toast.LENGTH_SHORT).show()
-}
-
-internal fun openInTelosDownloads(context: Context, url: String) =
-    openInTelosDownloads(context, listOf(url))
-
-/** Hands links to the existing Downloads task for confirmation. */
-internal fun openInTelosDownloads(context: Context, urls: List<String>) {
-    context.startActivity(
-        SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_DOWNLOADS)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
-            .putStringArrayListExtra(SettingsDeepLinkContract.EXTRA_DOWNLOAD_URLS, ArrayList(urls)),
-    )
 }

@@ -19,6 +19,10 @@ import java.io.File
 class DownloadShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            finish()
+            return
+        }
         val text = when (intent?.action) {
             Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
             Intent.ACTION_VIEW -> intent.dataString.orEmpty()

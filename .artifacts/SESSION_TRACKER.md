@@ -6,7 +6,17 @@
 
 > **Purpose**: Active state tracking for AI agents. Historical completed tasks are archived in [.artifacts/SESSION_ARCHIVE.md](SESSION_ARCHIVE.md).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f571a8e87b15658c8e5b7e337f67a6cbd93b5498d3669bb64b6e56b41a677d0b -->
+
+## Telos app handoffs
+
+Downloads uses its existing virtual task for share and internal links. Repeating a handoff uses a fresh navigation request; rotating preserves the existing navigation state. Media owns video launch intents shared by Files, Viewer and Screen Recorder. Verify same-link delivery to a warm Downloads task and recording playback with both process settings on an Android device.
+
 ## Weather dashboard follow-up
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
