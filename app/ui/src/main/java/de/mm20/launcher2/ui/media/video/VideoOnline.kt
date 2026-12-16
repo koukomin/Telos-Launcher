@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.media.video.VideoServices
 import kotlinx.coroutines.launch
 import de.mm20.launcher2.comms.media.video.VideoServicesConfig
+import de.mm20.launcher2.downloads.logic.TorrentSources
+import de.mm20.launcher2.ui.downloads.openInTelosDownloads
 
 /** Opens the player with a web address, a magnet link or a .torrent file. */
 internal fun openSource(context: Context, source: String, torrentFile: Boolean = false) {
@@ -87,17 +89,9 @@ internal fun OpenSourceDialog(onDismiss: () -> Unit) {
                     TextButton(onClick = { torrentPicker.launch(arrayOf("*/*")) }) { Text(stringResource(I18nR.string.hc_choose_torrent_file)) }
                 }
                 // magnet links and .torrent addresses can also be kept and seeded by Telos Downloads
-                if (de.mm20.launcher2.downloads.logic.TorrentSources.containsTorrent(text)) {
+                if (TorrentSources.containsTorrent(text)) {
                     TextButton(onClick = {
-                        context.startActivity(
-                            Intent().setClassName(context.packageName, de.mm20.launcher2.applock.SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-                                .putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_ROUTE, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_DOWNLOADS)
-                                .putStringArrayListExtra(
-                                    de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_DOWNLOAD_URLS,
-                                    ArrayList(de.mm20.launcher2.downloads.logic.TorrentSources.extract(text)),
-                                )
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
+                        openInTelosDownloads(context, TorrentSources.extract(text))
                         onDismiss()
                     }) { Text(stringResource(I18nR.string.dl_t_download_in_downloads)) }
                 }
