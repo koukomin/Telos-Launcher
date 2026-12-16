@@ -17,7 +17,13 @@ Tap the source icon and arrow to choose another source. <!-- coderabbit-ai-gener
 
 <!-- coderabbit-ai-generated-section:v1:1bb40d49245185e1a2144ee1dff1ab730b59c525e5af99bc560787148b974314 -->
 
-In Stremio, the gear opens shared Media settings and the three-dot menu opens Stremio actions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6c20be2aa607852fa5dfad5dceee65d62550310748a04a4d2cfcdab1a10538ec -->
+
+In Radio, TV, Video, and Stremio, the gear opens shared Media settings and the three-dot menu opens actions for the current source.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
