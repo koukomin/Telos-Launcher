@@ -68,13 +68,29 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
     var job by remember(initial) { mutableStateOf(initial) }
     var advanced by remember { mutableStateOf(false) }
     var command by remember { mutableStateOf(false) }
+    var folderTarget by remember { mutableStateOf(false) }
+    var folderError by remember { mutableStateOf(false) }
+    var attemptedSave by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            val folder = resolveDocumentTree(context, uri)
+            folderError = folder == null
+            if (folder != null) job = if (folderTarget) job.copy(remote = folder.path) else job.copy(local = folder.path)
+        }
+    }
     Column(Modifier.fillMaxWidth().telosTechSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Field(stringResource(I18nR.string.telos_sync_folder_label), job.name) { job = job.copy(name = it) }
         Field(stringResource(I18nR.string.telos_sync_folder_path), job.local) { job = job.copy(local = it) }
+        OutlinedButton({ folderTarget = false; picker.launch(null) }) { Text(stringResource(I18nR.string.hc_browse)) }
         if (remotes.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             remotes.forEach { name -> TelosTechPill(name, job.remote.substringBefore(':') == name, { job = job.copy(remote = "$name:") }) }
         }
         Field("Destination · remote:folder or /path", job.remote) { job = job.copy(remote = it) }
+        if (job.provider == "local" || job.remote.startsWith('/')) {
+            OutlinedButton({ folderTarget = true; picker.launch(null) }) { Text(stringResource(I18nR.string.hc_browse)) }
+        }
+        if (folderError) Text("Choose a folder on device storage.", color = MaterialTheme.colorScheme.error)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Local ➔ Cloud", "Cloud ➔ Local", "Local ⇄ Cloud").forEachIndexed { i, label ->
                 TelosTechPill(label, job.direction.ordinal == i, { job = job.copy(direction = Direction.entries[i]) })
@@ -137,5 +153,7 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
                 if (job.mirror && job.direction != Direction.BOTH) "\nExample for 100 destination files" else ""
         }.getOrDefault("Check paths, flags and limits"))
     }
-    Button({ save(job) }, enabled = runCatching { job.validate() }.isSuccess) { Text(stringResource(I18nR.string.hc_save)) }
+    val valid = runCatching { job.validate() }.isSuccess
+    if (attemptedSave && !valid) Text("Check the job name, distinct folders, and advanced settings.", color = MaterialTheme.colorScheme.error)
+    Button({ attemptedSave = true; if (valid) save(job) }) { Text(stringResource(I18nR.string.hc_save)) }
 }
