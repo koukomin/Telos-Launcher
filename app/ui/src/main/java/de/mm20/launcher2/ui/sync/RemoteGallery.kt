@@ -68,16 +68,19 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
     var advanced by remember(type) { mutableStateOf(fields.isEmpty() && type !in oauthProviders) }
     var attempted by remember { mutableStateOf(false) }
     var auth by remember { mutableStateOf("") }
+    var authFailure by remember { mutableStateOf<SyncFailure?>(null) }
     TelosCyberSectionLabel("${providerMark(type)} · $type")
     Field(stringResource(I18nR.string.nwg_name), name) { name = it }
     if (type == "internxt") Text("Size-only comparison can miss same-size edits.")
     if (type in oauthProviders) {
             Button({ scope.launch {
                 auth = "…"
+                authFailure = null
                 try { token = RemoteTools(context).authorize(type); auth = "✓" }
                 catch (e: CancellationException) { throw e }
-                catch (_: Exception) { auth = "⚠" }
+                catch (e: Exception) { auth = "⚠"; authFailure = syncFailure(e) }
             } }, enabled = auth != "…") { Text("${stringResource(I18nR.string.ermis_connect)} $type $auth") }
+        authFailure?.let { Text(stringResource(it.message), color = MaterialTheme.colorScheme.error) }
     }
     fields.forEach { field ->
         Field(stringResource(field.label), values[field.key].orEmpty(), secret = field.secret) { values[field.key] = it }

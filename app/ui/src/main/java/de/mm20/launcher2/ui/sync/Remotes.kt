@@ -103,7 +103,7 @@ internal class RemoteTools(private val context: Context) {
                     break
                 }
             }
-            requireNotNull(token)
+            token ?: throw SyncProblem(SyncFailure.GENERIC)
         } finally {
             deadline.cancel()
             stop.cancel()
