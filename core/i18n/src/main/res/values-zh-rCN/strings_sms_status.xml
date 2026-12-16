@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">发送</string>
+    <string name="sms_status_sent">已发送</string>
+    <string name="sms_status_delivered">已交付</string>
+    <string name="sms_status_delivery_failed">未交付</string>
+    <string name="sms_draft_save_failed">无法保存草稿。再试一次。</string>
+</resources>

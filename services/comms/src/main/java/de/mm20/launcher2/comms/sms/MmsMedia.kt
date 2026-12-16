@@ -36,6 +36,7 @@ internal object MmsMedia {
             quality -= 15
         } while (bytes.size > MAX_BYTES && quality > 25)
         bitmap.recycle()
+        if (bytes.size > MAX_BYTES) return null
         return MmsPart("image/jpeg", "image$index.jpg", bytes)
     }
 }

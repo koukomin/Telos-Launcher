@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Nosūtīšana</string>
+    <string name="sms_status_sent">Nosūtīts</string>
+    <string name="sms_status_delivered">Piegādāts</string>
+    <string name="sms_status_delivery_failed">Nav piegādāts</string>
+    <string name="sms_draft_save_failed">Melnrakstu nevarēja saglabāt. Mēģiniet vēlreiz.</string>
+</resources>

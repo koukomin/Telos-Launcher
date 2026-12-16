@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Mengirim</string>
+    <string name="sms_status_sent">Terkirim</string>
+    <string name="sms_status_delivered">Terkirim</string>
+    <string name="sms_status_delivery_failed">Tidak terkirim</string>
+    <string name="sms_draft_save_failed">Draf tidak dapat disimpan. Coba lagi.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Адпраўка</string>
+    <string name="sms_status_sent">Адпраўлена</string>
+    <string name="sms_status_delivered">Дастаўлены</string>
+    <string name="sms_status_delivery_failed">Не дастаўлены</string>
+    <string name="sms_draft_save_failed">Не ўдалося захаваць чарнавік. Паспрабуйце яшчэ раз.</string>
+</resources>

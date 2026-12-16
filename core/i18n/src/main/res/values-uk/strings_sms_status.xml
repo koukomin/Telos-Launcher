@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Відправка</string>
+    <string name="sms_status_sent">Надіслано</string>
+    <string name="sms_status_delivered">Доставлено</string>
+    <string name="sms_status_delivery_failed">Не доставлено</string>
+    <string name="sms_draft_save_failed">Не вдалося зберегти чернетку. Спробуйте знову.</string>
+</resources>

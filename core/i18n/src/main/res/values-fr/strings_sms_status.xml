@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Envoi</string>
+    <string name="sms_status_sent">Envoyé</string>
+    <string name="sms_status_delivered">Livré</string>
+    <string name="sms_status_delivery_failed">Non livré</string>
+    <string name="sms_draft_save_failed">Le brouillon n\'a pas pu être enregistré. Essayer à nouveau.</string>
+</resources>

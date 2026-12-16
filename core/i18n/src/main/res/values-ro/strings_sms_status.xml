@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Trimiterea</string>
+    <string name="sms_status_sent">Trimis</string>
+    <string name="sms_status_delivered">Livrat</string>
+    <string name="sms_status_delivery_failed">Nu este livrat</string>
+    <string name="sms_draft_save_failed">Schița nu a putut fi salvată. Încearcă din nou.</string>
+</resources>

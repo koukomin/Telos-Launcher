@@ -38,6 +38,7 @@ object SmsStore {
                 put(Telephony.Sms.READ, 1)
                 put(Telephony.Sms.SEEN, 1)
                 put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+                put(Telephony.Sms.STATUS, Telephony.Sms.STATUS_PENDING)
                 if (subId >= 0) put(Telephony.Sms.SUBSCRIPTION_ID, subId)
             }
             context.contentResolver.insert(Telephony.Sms.Outbox.CONTENT_URI, values)
@@ -53,6 +54,12 @@ object SmsStore {
             } else {
                 context.contentResolver.update(uri, values, null, null)
             }
+        }
+    }
+
+    fun setStatus(context: Context, uri: Uri, status: Int) {
+        runCatching {
+            context.contentResolver.update(uri, ContentValues().apply { put(Telephony.Sms.STATUS, status) }, null, null)
         }
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Lähetetään</string>
+    <string name="sms_status_sent">Lähetetty</string>
+    <string name="sms_status_delivered">Toimitettu</string>
+    <string name="sms_status_delivery_failed">Ei toimitettu</string>
+    <string name="sms_draft_save_failed">Luonnosta ei voitu tallentaa. Yritä uudelleen.</string>
+</resources>

@@ -8,7 +8,7 @@ class SmsRepository(private val context: Context) {
 
     /** [subId]: the SIM (subscription) that sends the message, -1 for the system default */
     @Suppress("DEPRECATION")
-    fun sendSms(destinationAddress: String, text: String, sentIntent: android.app.PendingIntent? = null, subId: Int = -1): Boolean {
+    fun sendSms(destinationAddress: String, text: String, subId: Int = -1, results: ((Int) -> Pair<ArrayList<android.app.PendingIntent>, ArrayList<android.app.PendingIntent>>)? = null): Boolean {
         try {
             val default: SmsManager? = context.getSystemService(SmsManager::class.java) ?: SmsManager.getDefault()
             val smsManager: SmsManager = (if (subId >= 0) runCatching { SmsManager.getSmsManagerForSubscriptionId(subId) }.getOrNull() else null)
@@ -17,10 +17,11 @@ class SmsRepository(private val context: Context) {
 
             // We divide the message if it's too long
             val parts = smsManager.divideMessage(text)
+            val intents = results?.invoke(parts.size)
             if (parts.size > 1) {
-                smsManager.sendMultipartTextMessage(destinationAddress, null, parts, sentIntent?.let { ArrayList(List(parts.size) { _ -> it }) }, null)
+                smsManager.sendMultipartTextMessage(destinationAddress, null, parts, intents?.first, intents?.second)
             } else {
-                smsManager.sendTextMessage(destinationAddress, null, text, sentIntent, null)
+                smsManager.sendTextMessage(destinationAddress, null, text, intents?.first?.firstOrNull(), intents?.second?.firstOrNull())
             }
             return true
         } catch (e: Exception) {

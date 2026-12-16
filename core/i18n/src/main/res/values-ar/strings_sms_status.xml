@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">إرسال</string>
+    <string name="sms_status_sent">تم الإرسال</string>
+    <string name="sms_status_delivered">تم التسليم</string>
+    <string name="sms_status_delivery_failed">لم يتم تسليمها</string>
+    <string name="sms_draft_save_failed">تعذر حفظ المسودة. حاول ثانية.</string>
+</resources>
