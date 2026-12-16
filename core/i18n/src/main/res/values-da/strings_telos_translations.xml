@@ -1745,4 +1745,5 @@
     <string name="tsync_error_input">Kontrollér de udfyldte felter, og prøv igen.</string>
     <string name="tsync_error_history">Gendan Kados-elementer, før du importerer indstillinger.</string>
     <string name="tsync_error_generic">Synkronisering mislykkedes. Kontrollér fjernserveren og forbindelsen, og prøv derefter igen.</string>
+    <string name="tsync_preview_conflicts">Forhåndsvisningen kan udelade konfliktkopier. Kontrollér begge mapper før synkronisering.</string>
 </resources>

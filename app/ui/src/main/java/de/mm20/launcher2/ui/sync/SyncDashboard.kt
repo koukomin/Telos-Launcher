@@ -215,11 +215,15 @@ internal fun SyncDashboard() {
                                 if (editing.direction == Direction.BOTH) Text(syncDirectionLabel(Direction.BOTH), style = MaterialTheme.typography.labelMedium)
                                 else Text(syncDirectionLabel(editing.direction), style = MaterialTheme.typography.labelMedium)
                                 Text("Files may change after this preview.", style = MaterialTheme.typography.bodySmall)
+                                if (current.hasRenames) {
+                                    Text(stringResource(I18nR.string.tsync_preview_conflicts), color = MaterialTheme.colorScheme.error)
+                                }
                                 current.entries.forEach { entry ->
                                     val marker = when (entry.action) {
                                         PreviewAction.ADD -> "+"
                                         PreviewAction.MODIFY -> "~"
                                         PreviewAction.DELETE -> "−"
+                                        PreviewAction.RENAME -> "↪"
                                     }
                                     Text("$marker  ${entry.path}")
                                 }

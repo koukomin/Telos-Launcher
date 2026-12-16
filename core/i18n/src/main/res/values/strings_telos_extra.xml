@@ -92,4 +92,5 @@
     <string name="tsync_error_input">Check the entered fields and try again.</string>
     <string name="tsync_error_history">Restore Kados items before importing settings.</string>
     <string name="tsync_error_generic">Sync failed. Check the remote and connection, then try again.</string>
+    <string name="tsync_preview_conflicts">Preview may omit conflict copies. Review both folders before syncing.</string>
 </resources>

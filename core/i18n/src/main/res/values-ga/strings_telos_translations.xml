@@ -2659,4 +2659,5 @@
     <string name="tsync_error_input">Seiceáil na réimsí a cuireadh isteach agus bain triail as arís.</string>
     <string name="tsync_error_history">Athchóirigh míreanna Kados sula n-allmhaireoidh tú socruithe.</string>
     <string name="tsync_error_generic">Theip ar an sioncronú. Seiceáil an cianrialú agus an nasc, ansin bain triail as arís.</string>
+    <string name="tsync_preview_conflicts">D’fhéadfadh cóipeanna coimhlinte a bheith ar lár sa réamhamharc. Seiceáil an dá fhillteán roimh shioncronú.</string>
 </resources>

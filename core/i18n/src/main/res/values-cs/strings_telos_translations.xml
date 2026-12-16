@@ -1567,4 +1567,5 @@
     <string name="tsync_error_input">Zkontrolujte vyplněná pole a zkuste to znovu.</string>
     <string name="tsync_error_history">Před importem nastavení obnovte položky Kados.</string>
     <string name="tsync_error_generic">Synchronizace se nezdařila. Zkontrolujte vzdálené zařízení a připojení a zkuste to znovu.</string>
+    <string name="tsync_preview_conflicts">Náhled nemusí zobrazit kopie konfliktů. Před synchronizací zkontrolujte obě složky.</string>
 </resources>

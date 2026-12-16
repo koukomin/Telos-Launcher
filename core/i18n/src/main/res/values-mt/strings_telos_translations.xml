@@ -2659,4 +2659,5 @@
     <string name="tsync_error_input">Iċċekkja l-oqsma li daħħalt u erġa\' pprova.</string>
     <string name="tsync_error_history">Irrestawra l-oġġetti ta\' Kados qabel ma timporta s-settings.</string>
     <string name="tsync_error_generic">Is-sinkronizzazzjoni ma rnexxietx. Iċċekkja r-remote u l-konnessjoni, imbagħad erġa\' pprova.</string>
+    <string name="tsync_preview_conflicts">Il-previżjoni tista’ tħalli barra kopji f’kunflitt. Iċċekkja ż-żewġ folders qabel is-sinkronizzazzjoni.</string>
 </resources>

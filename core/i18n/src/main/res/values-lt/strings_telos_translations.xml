@@ -1956,4 +1956,5 @@
     <string name="tsync_error_input">Patikrinkite užpildytus laukus ir bandykite dar kartą.</string>
     <string name="tsync_error_history">Prieš importuodami nustatymus atkurkite „Kados“ elementus.</string>
     <string name="tsync_error_generic">Sinchronizuoti nepavyko. Patikrinkite nuotolinį įrenginį ir ryšį, tada bandykite dar kartą.</string>
+    <string name="tsync_preview_conflicts">Peržiūroje gali nebūti konfliktuojančių kopijų. Prieš sinchronizuodami patikrinkite abu aplankus.</string>
 </resources>

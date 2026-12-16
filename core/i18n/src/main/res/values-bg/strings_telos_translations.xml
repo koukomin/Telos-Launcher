@@ -2640,4 +2640,5 @@
     <string name="tsync_error_input">Проверете въведените полета и опитайте отново.</string>
     <string name="tsync_error_history">Възстановете елементите на Kados, преди да импортирате настройките.</string>
     <string name="tsync_error_generic">Синхронизирането е неуспешно. Проверете дистанционното устройство и връзката, след което опитайте отново.</string>
+    <string name="tsync_preview_conflicts">Прегледът може да пропусне конфликтни копия. Проверете двете папки преди синхронизация.</string>
 </resources>

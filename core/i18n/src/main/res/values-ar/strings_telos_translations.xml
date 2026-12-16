@@ -1579,4 +1579,5 @@
     <string name="tsync_error_input">تحقق من الحقول التي تم إدخالها وحاول مرة أخرى.</string>
     <string name="tsync_error_history">استعد عناصر Kados قبل استيراد الإعدادات.</string>
     <string name="tsync_error_generic">فشل المزامنة. تحقق من الجهاز البعيد والاتصال، ثم حاول مرة أخرى.</string>
+    <string name="tsync_preview_conflicts">قد لا تعرض المعاينة النسخ المتعارضة. تحقق من المجلدين قبل المزامنة.</string>
 </resources>

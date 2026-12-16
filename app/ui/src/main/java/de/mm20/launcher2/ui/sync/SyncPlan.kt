@@ -111,17 +111,18 @@ internal data class Progress(val bytes: Long, val totalBytes: Long, val speed: D
 internal data class Preview(val added: Int, val modified: Int, val deleted: Int) {
     override fun toString() = "+$added  ~$modified  −$deleted"
 }
-internal enum class PreviewAction { ADD, MODIFY, DELETE }
+internal enum class PreviewAction { ADD, MODIFY, DELETE, RENAME }
 internal data class PreviewEntry(val path: String, val action: PreviewAction)
-internal data class PreviewReport(val jobId: String, val summary: Preview, val entries: List<PreviewEntry>, val truncated: Boolean)
+internal data class PreviewReport(val jobId: String, val summary: Preview, val entries: List<PreviewEntry>, val truncated: Boolean, val hasRenames: Boolean)
 internal class SyncLog(private val existing: Set<String> = emptySet()) {
     private val copies = mutableSetOf<String>()
     private val deletes = mutableSetOf<String>()
-    val preview get() = Preview(copies.count { it !in existing }, copies.count { it in existing }, deletes.size)
+    private val renames = mutableSetOf<String>()
+    val preview get() = Preview(copies.count { it !in existing }, copies.count { it in existing } + renames.count { it !in copies }, deletes.size)
     fun report(jobId: String): PreviewReport {
         val items = copies.map { PreviewEntry(it, if (it in existing) PreviewAction.MODIFY else PreviewAction.ADD) } +
-            deletes.map { PreviewEntry(it, PreviewAction.DELETE) }
-        return PreviewReport(jobId, preview, items.sortedWith(compareBy({ it.action.ordinal }, { it.path })).take(500), items.size > 500)
+            deletes.map { PreviewEntry(it, PreviewAction.DELETE) } + renames.map { PreviewEntry(it, PreviewAction.RENAME) }
+        return PreviewReport(jobId, preview, items.sortedWith(compareBy({ it.action.ordinal }, { it.path })).take(500), items.size > 500, renames.isNotEmpty())
     }
     fun parse(line: String): Progress? {
         val json = runCatching { JSONObject(line) }.getOrNull() ?: return null
@@ -129,6 +130,7 @@ internal class SyncLog(private val existing: Set<String> = emptySet()) {
         if (path.isNotEmpty()) when (json.optString("skipped")) {
             "copy" -> copies.add(path)
             "delete" -> deletes.add(path)
+            "rename", "move" -> renames.add(path)
         }
         val s = json.optJSONObject("stats") ?: return null
         val files = s.optJSONArray("transferring")

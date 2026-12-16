@@ -1450,4 +1450,5 @@
     <string name="tsync_error_input">Controleer de ingevoerde velden en probeer het opnieuw.</string>
     <string name="tsync_error_history">Herstel Kados-items voordat u instellingen importeert.</string>
     <string name="tsync_error_generic">Synchronisatie mislukt. Controleer de afstandsbediening en de verbinding en probeer het opnieuw.</string>
+    <string name="tsync_preview_conflicts">Het voorbeeld toont mogelijk niet alle conflictkopieën. Controleer beide mappen vóór het synchroniseren.</string>
 </resources>

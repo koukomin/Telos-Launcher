@@ -1455,4 +1455,5 @@
     <string name="tsync_error_input">Vérifiez les champs saisis et réessayez.</string>
     <string name="tsync_error_history">Restaurez les éléments Kados avant d\'importer les paramètres.</string>
     <string name="tsync_error_generic">Échec de la synchronisation. Vérifiez la télécommande et la connexion, puis réessayez.</string>
+    <string name="tsync_preview_conflicts">L’aperçu peut omettre des copies en conflit. Vérifiez les deux dossiers avant la synchronisation.</string>
 </resources>

@@ -2041,4 +2041,5 @@
     <string name="tsync_error_input">Kontrollige sisestatud välju ja proovige uuesti.</string>
     <string name="tsync_error_history">Enne seadete importimist taastage Kadosi üksused.</string>
     <string name="tsync_error_generic">Sünkroonimine nurjus. Kontrollige kaugseadet ja ühendust ning proovige uuesti.</string>
+    <string name="tsync_preview_conflicts">Eelvaates võivad konfliktikoopiad puududa. Kontrollige enne sünkroonimist mõlemat kausta.</string>
 </resources>

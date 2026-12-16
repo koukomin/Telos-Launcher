@@ -2593,4 +2593,5 @@
     <string name="tsync_error_input">Preverite vnesena polja in poskusite znova.</string>
     <string name="tsync_error_history">Pred uvozom nastavitev obnovite elemente Kados.</string>
     <string name="tsync_error_generic">Sinhronizacija ni uspela. Preverite oddaljeno napravo in povezavo, nato pa poskusite znova.</string>
+    <string name="tsync_preview_conflicts">Predogled morda ne prikaže kopij v sporu. Pred sinhronizacijo preverite obe mapi.</string>
 </resources>

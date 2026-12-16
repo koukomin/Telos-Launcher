@@ -2000,4 +2000,5 @@
     <string name="tsync_error_input">Tarkista syötetyt kentät ja yritä uudelleen.</string>
     <string name="tsync_error_history">Palauta Kados-kohteet ennen asetusten tuontia.</string>
     <string name="tsync_error_generic">Synkronointi epäonnistui. Tarkista etälaite ja yhteys ja yritä sitten uudelleen.</string>
+    <string name="tsync_preview_conflicts">Esikatselusta voi puuttua ristiriitakopioita. Tarkista molemmat kansiot ennen synkronointia.</string>
 </resources>

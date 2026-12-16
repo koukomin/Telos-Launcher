@@ -1816,4 +1816,5 @@
     <string name="tsync_error_input">Kontroller de angitte feltene og prøv på nytt.</string>
     <string name="tsync_error_history">Gjenopprett Kados-elementer før du importerer innstillinger.</string>
     <string name="tsync_error_generic">Synkronisering mislyktes. Kontroller fjernkontrollen og tilkoblingen, og prøv på nytt.</string>
+    <string name="tsync_preview_conflicts">Forhåndsvisningen kan utelate konfliktkopier. Kontroller begge mappene før synkronisering.</string>
 </resources>

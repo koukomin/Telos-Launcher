@@ -2208,4 +2208,5 @@
     <string name="tsync_error_input">Перевірте введені поля та спробуйте ще раз.</string>
     <string name="tsync_error_history">Відновіть елементи Kados перед імпортуванням налаштувань.</string>
     <string name="tsync_error_generic">Синхронізацію не виконано. Перевірте віддалений пристрій і з’єднання, а потім спробуйте ще раз.</string>
+    <string name="tsync_preview_conflicts">У попередньому перегляді можуть бути відсутні конфліктні копії. Перевірте обидві папки перед синхронізацією.</string>
 </resources>

@@ -85,4 +85,5 @@
     <string name="tsync_error_input">Ελέγξτε τα πεδία που συμπληρώσατε και δοκιμάστε ξανά.</string>
     <string name="tsync_error_history">Επαναφορά στοιχείων Kados πριν από την εισαγωγή ρυθμίσεων.</string>
     <string name="tsync_error_generic">Ο συγχρονισμός απέτυχε. Ελέγξτε την απομακρυσμένη συσκευή και τη σύνδεση και, στη συνέχεια, δοκιμάστε ξανά.</string>
+    <string name="tsync_preview_conflicts">Η προεπισκόπηση ενδέχεται να παραλείπει αντίγραφα διενέξεων. Ελέγξτε και τους δύο φακέλους πριν από τον συγχρονισμό.</string>
 </resources>

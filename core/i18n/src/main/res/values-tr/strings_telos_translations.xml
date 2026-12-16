@@ -1588,4 +1588,5 @@
     <string name="tsync_error_input">Girilen alanları kontrol edin ve tekrar deneyin.</string>
     <string name="tsync_error_history">Ayarları içe aktarmadan önce Kados öğelerini geri yükleyin.</string>
     <string name="tsync_error_generic">Senkronizasyon başarısız oldu. Uzak sunucuyu ve bağlantıyı kontrol edin, ardından tekrar deneyin.</string>
+    <string name="tsync_preview_conflicts">Önizleme çakışan kopyaları göstermeyebilir. Eşitlemeden önce iki klasörü de kontrol edin.</string>
 </resources>

@@ -2193,4 +2193,5 @@
     <string name="tsync_error_input">入力したフィールドを確認して、もう一度お試しください。</string>
     <string name="tsync_error_history">設定をインポートする前に、Kadosアイテムを復元してください。</string>
     <string name="tsync_error_generic">同期に失敗しました。リモートと接続を確認してから、もう一度お試しください。</string>
+    <string name="tsync_preview_conflicts">プレビューには競合したコピーが表示されない場合があります。同期前に両方のフォルダーを確認してください。</string>
 </resources>

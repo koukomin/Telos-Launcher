@@ -1622,4 +1622,5 @@
     <string name="tsync_error_input">Überprüfen Sie die eingegebenen Felder und versuchen Sie es erneut.</string>
     <string name="tsync_error_history">Stellen Sie Kados-Elemente wieder her, bevor Sie Einstellungen importieren.</string>
     <string name="tsync_error_generic">Synchronisierung fehlgeschlagen. Überprüfen Sie das Remote-Gerät und die Verbindung und versuchen Sie es erneut.</string>
+    <string name="tsync_preview_conflicts">Die Vorschau zeigt möglicherweise nicht alle Konfliktkopien. Prüfe vor dem Synchronisieren beide Ordner.</string>
 </resources>

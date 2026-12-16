@@ -1645,4 +1645,5 @@
     <string name="tsync_error_input">Проверьте заполненные поля и повторите попытку.</string>
     <string name="tsync_error_history">Восстановите элементы Kados перед импортом настроек.</string>
     <string name="tsync_error_generic">Синхронизация не выполнена. Проверьте удаленное устройство и соединение, а затем повторите попытку.</string>
+    <string name="tsync_preview_conflicts">Предпросмотр может не показывать конфликтующие копии. Проверьте обе папки перед синхронизацией.</string>
 </resources>

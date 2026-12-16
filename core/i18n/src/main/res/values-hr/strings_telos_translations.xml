@@ -2593,4 +2593,5 @@
     <string name="tsync_error_input">Provjerite unesena polja i pokušajte ponovno.</string>
     <string name="tsync_error_history">Vratite stavke iz aplikacije Kados prije uvoza postavki.</string>
     <string name="tsync_error_generic">Sinkronizacija nije uspjela. Provjerite udaljeni uređaj i vezu, a zatim pokušajte ponovno.</string>
+    <string name="tsync_preview_conflicts">Pretpregled možda neće prikazati sukobljene kopije. Provjerite obje mape prije sinkronizacije.</string>
 </resources>

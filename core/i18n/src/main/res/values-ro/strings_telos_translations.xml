@@ -1967,4 +1967,5 @@
     <string name="tsync_error_input">Verificați câmpurile completate și încercați din nou.</string>
     <string name="tsync_error_history">Restabiliți elementele Kados înainte de a importa setările.</string>
     <string name="tsync_error_generic">Sincronizarea a eșuat. Verificați dispozitivul la distanță și conexiunea, apoi încercați din nou.</string>
+    <string name="tsync_preview_conflicts">Previzualizarea poate omite copiile aflate în conflict. Verifică ambele dosare înainte de sincronizare.</string>
 </resources>

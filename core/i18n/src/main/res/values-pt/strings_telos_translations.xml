@@ -1517,4 +1517,5 @@
     <string name="tsync_error_input">Verifique os campos preenchidos e tente novamente.</string>
     <string name="tsync_error_history">Restaure os itens do Kados antes de importar as configurações.</string>
     <string name="tsync_error_generic">Falha na sincronização. Verifique o dispositivo remoto e a conexão e tente novamente.</string>
+    <string name="tsync_preview_conflicts">A pré-visualização pode omitir cópias em conflito. Verifique ambas as pastas antes de sincronizar.</string>
 </resources>
