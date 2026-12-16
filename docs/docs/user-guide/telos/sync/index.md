@@ -1,0 +1,20 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+# Telos Sync
+
+Telos Sync can copy, mirror or synchronize two folders with rclone. Copy preserves files that exist only at the destination. Mirror and bidirectional sync can remove files; review the deletion warning before running them.
+
+## Set up a job
+
+1. Open **Remotes**, choose a provider, and enter its connection details or import an rclone configuration. Guided fields are available for supported providers; use Advanced for additional options.
+2. Add a sync job, choose a device-storage folder, and browse to a folder in the remote. Android restricts some folders in its system picker; another document provider may not expose a filesystem path that rclone can use.
+3. Choose a direction. Open **Advanced** to set filters, network constraints, deletion limits, retention, and optional versions.
+4. Select **Preview**. The list shows up to 500 operations; the totals may include more. Files may change after the preview. When rclone reports conflict renames, generated copies may be omitted: inspect both folders before continuing. A manual mirror or bidirectional run asks for confirmation.
+
+## Recover files
+
+Open **Trash → Telos Sync** to see deleted items, or **Versions** for retained versions. Restore an item to its original path or as a copy. A rollback saves the current file first. Retention can be set per job or globally; a size quota may remove older items sooner. Versioning starts off.
+
+## Constraints and limitations
+
+Internxt uses size comparison and can miss same-size edits. Device permissions, Shizuku/Root availability, provider authentication and Android background restrictions affect operation. Export an encrypted setup before moving devices; it contains job settings and credentials, not the files or bisync listings. Live provider and physical-device verification remain outstanding.

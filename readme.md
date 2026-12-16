@@ -1273,15 +1273,21 @@ A send that requires encryption fails if its session is unavailable. Notificatio
 
 <!-- coderabbit-ai-generated-section:v1:65bd04ce099131bec6e5ecab7f16ed3921d0d476f8d963ab350606099efca54b -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:974b0d382c68e1e42ef0483970b0cae3ed33d1ec3c3cecafbed40853b31f47cb -->
+
 ### Telos Sync
 
-Open **Telos Sync → Remotes** to add a provider or import an rclone configuration. Create a job with two distinct folders and preview it before running. Copy preserves destination-only files. Mirror and two-way sync can remove files. Internxt compares sizes, so an edit that leaves the size unchanged may be missed.
+Open **Telos Sync → Remotes** to add storage or import an rclone configuration. Supported services offer guided fields; additional options remain available under Advanced. Choose folders on device storage or browse remote folders. Preview a job before running: the screen lists up to 500 changes. Mirror and two-way jobs ask for confirmation before a manual run. A preview is a snapshot and can omit generated conflict copies; review both folders before syncing.
 
 Under **Advanced settings**, choose Kados retention, filters, network constraints and optional versioning. Versions start off. Open **Trash → Telos Sync** for deleted files or **Versions** for previous copies. A quota can evict old files before their expiry. Export encrypted settings before changing devices. The bundle includes credentials and job rules, not the underlying files or sync listings.
 
-The default ARM64 APK bundles rclone. The build uses Python 3 to verify the release pinned in `tools/rclone.properties`. Tap the mode indicator to check for a runtime update in privileged modes. Background transfers use a foreground notification. Only interactive browser authorization uses a temporary loopback callback.
+The default ARM64 APK bundles rclone. Tap the mode indicator to check for a runtime update in privileged modes. Background transfers use a foreground notification. Only interactive browser authorization uses a temporary loopback callback. Internxt compares sizes and can miss edits that keep the same size. Device and live provider verification are still required.
 
-### Telos Files
+
+
+<!-- /coderabbit-ai-generated:v1 -->### Telos Files
 
 <!-- /coderabbit-ai-generated:v1 -->
 
