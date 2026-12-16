@@ -4,5 +4,5 @@
 - Compact lists in Store, Downloads, Phone and Contacts.
 - Pin actions in Notes, Ermis, Video, Phone and Contacts.
 - Media permission recovery, Notes sync status and Ermis draft autosave.
-- Distinguish Media menus, retain Viewer permission, and clarify Notes sync and menu labels.
-- Ermis draft save status and retry.
+- Clear Media menus, Viewer access and screen reader labels.
+- Notes: per-destination status and retry. Ermis: draft status and retry.

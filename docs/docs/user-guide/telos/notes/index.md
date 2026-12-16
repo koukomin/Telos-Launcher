@@ -73,7 +73,13 @@ Back saves your edits. If you only read a note, closing it does not change its m
 
 <!-- coderabbit-ai-generated-section:v1:6954dc39e93a734c876c9cc446efa6b947550cc2b9ed69864c900a7463113b93 -->
 
-The header shows when sync is running, the last successful sync, and a separate retry message when the latest attempt failed or skipped work. If Sync now has no configured destination, Notes reports that and offers a shortcut to sync settings.
+The header shows when sync is running, the last successful sync, and a separate retry message when the latest attempt failed or skipped work. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37c4e82689c03ff7e56d51a4a8b3fadc64f14578a6c57a17571d32ac8f603702 -->
+
+If Sync now has no configured destination, Notes reports that and offers a shortcut to sync settings. Notes also shows the latest result for each configured destination. Use Retry beside a failed destination to sync only that destination; the combined last-success timestamp changes only after a successful full sync.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Older run timestamps are not treated as successes. Sync settings explain that the latest change is kept and edits are not merged.
 

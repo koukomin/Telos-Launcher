@@ -35,9 +35,26 @@ class NotesSyncStatusTest {
             val failed = sync.syncAll()
             assertTrue(failed.attempted)
             assertNotNull(failed.error)
+            assertTrue(failed.destinations.getValue(NotesSyncTarget.Folder).hadIssues)
             val reopened = NotesSyncSettings(context)
             assertEquals(firstSuccess, reopened.lastSuccessfulSync)
             assertTrue(reopened.lastSyncHadIssues)
+            assertEquals(true, reopened.destinationStatus[NotesSyncTarget.Folder])
+
+            // A retry must not run or erase the other destination's result, or advance
+            // the timestamp for the last completely successful full run.
+            reopened.recordDestinationStatus(NotesSyncTarget.Nextcloud, false)
+            val retry = sync.retry(NotesSyncTarget.Folder)
+            assertEquals(setOf(NotesSyncTarget.Folder), retry.destinations.keys)
+            assertEquals(false, reopened.destinationStatus[NotesSyncTarget.Nextcloud])
+            assertEquals(firstSuccess, reopened.lastSuccessfulSync)
+            assertFalse(sync.retry(NotesSyncTarget.Nextcloud).attempted)
+            assertEquals(true, reopened.destinationStatus[NotesSyncTarget.Folder])
+
+            reopened.folderUri = null
+            assertFalse(reopened.destinationStatus.containsKey(NotesSyncTarget.Folder))
+            reopened.ncUrl = "https://example.invalid"
+            assertFalse(reopened.destinationStatus.containsKey(NotesSyncTarget.Nextcloud))
         } finally {
             app.deleteSharedPreferences(key)
             directory.deleteRecursively()

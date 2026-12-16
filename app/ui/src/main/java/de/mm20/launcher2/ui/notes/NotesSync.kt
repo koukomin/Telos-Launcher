@@ -20,13 +20,25 @@ class NotesSyncSettings(context: Context) {
     private val prefs = context.getSharedPreferences("telos_notes_sync", Context.MODE_PRIVATE)
     var folderUri: String?
         get() = prefs.getString("folder", null)
-        set(v) = prefs.edit().putString("folder", v).apply()
+        set(v) {
+            prefs.edit().putString("folder", v).apply {
+                if (prefs.getString("folder", null) != v) remove("status_folder")
+            }.apply()
+        }
     var ncUrl: String
         get() = prefs.getString("nc_url", "") ?: ""
-        set(v) = prefs.edit().putString("nc_url", v).apply()
+        set(v) {
+            prefs.edit().putString("nc_url", v).apply {
+                if (prefs.getString("nc_url", "").orEmpty() != v) remove("status_nextcloud")
+            }.apply()
+        }
     var ncUser: String
         get() = prefs.getString("nc_user", "") ?: ""
-        set(v) = prefs.edit().putString("nc_user", v).apply()
+        set(v) {
+            prefs.edit().putString("nc_user", v).apply {
+                if (prefs.getString("nc_user", "").orEmpty() != v) remove("status_nextcloud")
+            }.apply()
+        }
     /**
      * The Nextcloud password is stored encrypted with the Android Keystore ([SecretBox]). A plain value written
      * by an older version is encrypted on the first read and the plain value is deleted. If the Keystore is not
@@ -46,9 +58,28 @@ class NotesSyncSettings(context: Context) {
             return if (enc.isEmpty()) "" else SecretBox.decrypt(enc)
         }
         set(v) {
+            val changed = ncPassword != v
             val enc = if (v.isEmpty()) "" else try { SecretBox.encrypt(v) } catch (e: Exception) { return }
-            prefs.edit().remove("nc_pass").putString("nc_pass_enc", enc).apply()
+            prefs.edit().remove("nc_pass").putString("nc_pass_enc", enc).apply {
+                if (changed) remove("status_nextcloud")
+            }.apply()
         }
+    private fun statusKey(target: NotesSyncTarget) = when (target) {
+        NotesSyncTarget.Folder -> "status_folder"
+        NotesSyncTarget.Nextcloud -> "status_nextcloud"
+    }
+
+    /** Persist only success/failure, never the server error or credentials. */
+    val destinationStatus: Map<NotesSyncTarget, Boolean>
+        get() = NotesSyncTarget.entries.mapNotNull { target ->
+            val key = statusKey(target)
+            if (prefs.contains(key)) target to prefs.getBoolean(key, false) else null
+        }.toMap()
+
+    internal fun recordDestinationStatus(target: NotesSyncTarget, hadIssues: Boolean) {
+        prefs.edit().putBoolean(statusKey(target), hadIssues).apply()
+    }
+
     val lastSuccessfulSync: Long get() = prefs.getLong("last_success", 0)
     val lastSyncHadIssues: Boolean get() = prefs.getBoolean("last_had_issues", false)
 
@@ -63,7 +94,19 @@ class NotesSyncSettings(context: Context) {
 
 private const val MAX_DOC_BYTES = 8 * 1024 * 1024
 
-data class SyncResult(val uploaded: Int, val downloaded: Int, val error: String? = null, val skippedDeletes: Int = 0, val incomplete: Boolean = false, val attempted: Boolean = true)
+enum class NotesSyncTarget { Folder, Nextcloud }
+
+data class SyncResult(
+    val uploaded: Int,
+    val downloaded: Int,
+    val error: String? = null,
+    val skippedDeletes: Int = 0,
+    val incomplete: Boolean = false,
+    val attempted: Boolean = true,
+    val destinations: Map<NotesSyncTarget, SyncResult> = emptyMap(),
+) {
+    val hadIssues: Boolean get() = error != null || incomplete || skippedDeletes > 0
+}
 
 /**
  * Two way sync of the local notes with a folder of Markdown files (any Storage Access Framework folder:
@@ -80,32 +123,42 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
     private fun readDoc(uri: Uri): String? =
         context.contentResolver.openInputStream(uri)?.use { NotesImport.readLimited(it, MAX_DOC_BYTES) }?.toString(Charsets.UTF_8)
 
-    suspend fun syncAll(): SyncResult = syncMutex.withLock { doSyncAll() }
+    suspend fun syncAll(): SyncResult = syncMutex.withLock { doSync(null) }
 
-    private suspend fun doSyncAll(): SyncResult = withContext(Dispatchers.IO) {
+    /** Retry only one configured destination. The combined success timestamp is updated by full runs only. */
+    suspend fun retry(target: NotesSyncTarget): SyncResult = syncMutex.withLock { doSync(target) }
+
+    private suspend fun doSync(only: NotesSyncTarget?): SyncResult = withContext(Dispatchers.IO) {
         var up = 0; var down = 0; var skipped = 0; var err: String? = null
         var incomplete = false
-        var attempted = false
-        fun collect(target: String, sync: () -> SyncResult) {
-            attempted = true
-            try {
-                val result = sync()
-                up += result.uploaded
-                down += result.downloaded
-                skipped += result.skippedDeletes
-                incomplete = incomplete || result.incomplete
+        val destinations = mutableMapOf<NotesSyncTarget, SyncResult>()
+        fun collect(target: NotesSyncTarget, sync: () -> SyncResult) {
+            val result = try {
+                sync()
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                err = e.message ?: target
+                SyncResult(0, 0, error = e.message ?: target.name)
             }
+            destinations[target] = result
+            settings.recordDestinationStatus(target, result.hadIssues)
+            up += result.uploaded
+            down += result.downloaded
+            skipped += result.skippedDeletes
+            incomplete = incomplete || result.incomplete
+            if (result.error != null) err = result.error
         }
-        settings.folderUri?.let { folder -> collect("folder") { syncFolder(Uri.parse(folder)) } }
-        if (settings.nextcloudReady) collect("Nextcloud") { syncNextcloud() }
-        if (attempted) {
+        if (only == null || only == NotesSyncTarget.Folder) settings.folderUri?.let { folder ->
+            collect(NotesSyncTarget.Folder) { syncFolder(Uri.parse(folder)) }
+        }
+        if ((only == null || only == NotesSyncTarget.Nextcloud) && settings.nextcloudReady) {
+            collect(NotesSyncTarget.Nextcloud) { syncNextcloud() }
+        }
+        val attempted = destinations.isNotEmpty()
+        if (attempted && only == null) {
             settings.recordSyncResult(System.currentTimeMillis(), hadIssues = err != null || incomplete || skipped > 0)
         }
-        SyncResult(up, down, err, skipped, incomplete, attempted)
+        SyncResult(up, down, err, skipped, incomplete, attempted, destinations)
     }
 
     // ---- folder ----------------------------------------------------------------------------

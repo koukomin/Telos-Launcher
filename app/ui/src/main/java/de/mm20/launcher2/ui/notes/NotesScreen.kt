@@ -79,6 +79,7 @@ fun NotesScreen() {
     val filter by vm.filter.collectAsState()
     val label by vm.label.collectAsState()
     val syncing by vm.syncing.collectAsState()
+    val destinationResults by vm.destinationResults.collectAsState()
     val lastSuccessfulSync by vm.lastSuccessfulSync.collectAsState()
     val syncHadIssues by vm.syncHadIssues.collectAsState()
     val message by vm.message.collectAsState()
@@ -251,6 +252,19 @@ fun NotesScreen() {
                             de.mm20.launcher2.ui.component.TelosHudAction("trash", BaseR.drawable.delete_24px, stringResource(I18nR.string.notes_trash)) { closeEditor(); vm.filter.value = NotesFilter.Trash },
                         ),
                     )
+                }
+                destinationResults.forEach { (target, hadIssues) ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val destination = stringResource(when (target) {
+                            NotesSyncTarget.Folder -> I18nR.string.notes_sync_folder
+                            NotesSyncTarget.Nextcloud -> I18nR.string.notes_sync_nextcloud
+                        })
+                        val status = stringResource(if (hadIssues) I18nR.string.hc_failed_try_again else I18nR.string.au22_stremio_synced)
+                        Text("$destination · $status", Modifier.weight(1f))
+                        if (hadIssues) TextButton(enabled = !syncing, onClick = { vm.retrySync(target) }) {
+                            Text(stringResource(I18nR.string.hc_retry) + " · " + destination)
+                        }
+                    }
                 }
                 if (labels.isNotEmpty()) LazyRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(labels) { l ->
@@ -502,6 +516,7 @@ private fun SyncDialog(vm: NotesViewModel, onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = {
             s.folderUri = folder; s.ncUrl = url.trim(); s.ncUser = user.trim(); s.ncPassword = pass
+            vm.refreshDestinationResults()
             onDismiss(); vm.syncNow()
         }) { Text(stringResource(I18nR.string.notes_sync_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.notes_cancel)) } },
