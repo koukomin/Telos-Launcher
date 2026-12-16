@@ -18,6 +18,10 @@ recording indicator. Nothing is uploaded.
 
 ## Recording
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26540c4127312f042e9e7c98a226d3f81a3d3e66ebfc447f870449ae7e6f7bc4 -->
+
 1. Open **Telos Screen Recorder** and tap the red button, or use the **Screen recorder** tool of the
    [floating launcher](../launcher/desktop-and-overlays#floating-launcher) to start it over any app.
 2. Allow the screen capture in Android's dialog. If you turned on the microphone, Android also asks for the
@@ -25,10 +29,12 @@ recording indicator. Nothing is uploaded.
 3. After the countdown the recording starts. A notification with a timer shows it, with **Pause** and **Stop**. The
    same buttons are on the screen of the app.
 4. The video is saved to `Movies/Telos` (Android 10 and newer, in the phone's own movies folder of the app on older
-   versions) and listed in the app. Tap it to play it, for example in [Telos Video](../video/). The menu of a recording
-   shares or deletes it. Long-press a recording to select it, tap additional recordings, then use **Share** to send
+   versions) and listed in the app. Tap it to play it in [Telos Video](../video/). If Telos Video is unavailable, Android
+   handles playback as usual. The menu of a recording shares or deletes it. Long-press a recording to select it, tap additional recordings, then use **Share** to send
    the selected videos together. Shared videos are staged through the launcher's private share cache with temporary
    read access for the receiving app.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

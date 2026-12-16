@@ -1398,7 +1398,15 @@ Records the screen to a video with MediaProjection. [Docs](https://koukomin.gith
 <!-- /coderabbit-ai-generated:v1 -->
 - Starts from the app or from the floating launcher
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69213a605ae3aceb7f49da26ca502738f10eab3ec86eb58c48134f3c136bc250 -->
+
+Recordings open in Telos Video when it is available and follow its separate process setting.
+
 **Status and limitations:** Android asks for the capture permission every time, no system sound (only the microphone), protected content is black, no Live Alert or Dynamic Island entry, no editing.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Flashlight and Morse
 

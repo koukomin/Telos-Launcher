@@ -73,6 +73,8 @@ import de.mm20.launcher2.ui.media.MediaLibraryFilters
 import de.mm20.launcher2.ui.media.MediaLibraryHeader
 import de.mm20.launcher2.ui.media.MediaSearchAction
 import de.mm20.launcher2.ui.media.MediaSearchBar
+import de.mm20.launcher2.ui.media.photos.PhotoViewerActivity
+import de.mm20.launcher2.ui.media.video.videoFileIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -287,16 +289,15 @@ private fun hasFilesAccess(context: Context): Boolean =
     else ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
 private fun openDocument(context: Context, uri: Uri, name: String): Boolean {
-    val ext = DocumentTypes.ext(name)
-    val mediaActivity = when (DocCategory.of(ext)) {
-        DocCategory.Images -> de.mm20.launcher2.ui.media.photos.PhotoViewerActivity::class.java
-        DocCategory.Videos -> de.mm20.launcher2.ui.media.video.VideoPlayerActivity::class.java
-        else -> DocumentViewerActivity::class.java
-    }
     return runCatching {
-        context.startActivity(
-            Intent(context, mediaActivity).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        )
+        val category = DocCategory.of(DocumentTypes.ext(name))
+        val intent = if (category == DocCategory.Videos) {
+            videoFileIntent(context, uri)
+        } else {
+            val viewer = if (category == DocCategory.Images) PhotoViewerActivity::class.java else DocumentViewerActivity::class.java
+            Intent(context, viewer).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(intent)
     }.onFailure { Toast.makeText(context, I18nR.string.au20_viewer_open_failed, Toast.LENGTH_SHORT).show() }.isSuccess
 }
 
