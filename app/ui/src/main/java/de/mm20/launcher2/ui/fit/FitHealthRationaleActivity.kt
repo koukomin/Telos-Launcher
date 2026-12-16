@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,11 +24,12 @@ class FitHealthRationaleActivity : ComponentActivity() {
             de.mm20.launcher2.ui.theme.LauncherTheme {
             VirtualAppWindow {
                 Column(
-                    Modifier.padding(24.dp),
+                    Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(stringResource(I18nR.string.fit_title), style = MaterialTheme.typography.headlineSmall)
                     Text(stringResource(I18nR.string.fit_sources_intro), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(I18nR.string.fit_medical_read_only), style = MaterialTheme.typography.bodyMedium)
                     Button(onClick = { finish() }) {
                         Text(stringResource(I18nR.string.hc_close))
                     }

@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.plugin.serialization)
 }
 
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
 android {
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {

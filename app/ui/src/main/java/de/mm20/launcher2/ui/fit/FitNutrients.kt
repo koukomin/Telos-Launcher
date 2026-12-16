@@ -42,41 +42,28 @@ data class NutrientAmounts(
 
     companion object {
         fun fromJson(o: JSONObject?) = NutrientAmounts(
-            o?.optDouble("va")?.toFloat() ?: 0f, o?.optDouble("vc")?.toFloat() ?: 0f,
-            o?.optDouble("vd")?.toFloat() ?: 0f, o?.optDouble("ve")?.toFloat() ?: 0f,
-            o?.optDouble("vk")?.toFloat() ?: 0f, o?.optDouble("b1")?.toFloat() ?: 0f,
-            o?.optDouble("b2")?.toFloat() ?: 0f, o?.optDouble("b6")?.toFloat() ?: 0f,
-            o?.optDouble("b9")?.toFloat() ?: 0f, o?.optDouble("b12")?.toFloat() ?: 0f,
-            o?.optDouble("ca")?.toFloat() ?: 0f, o?.optDouble("fe")?.toFloat() ?: 0f,
-            o?.optDouble("mg")?.toFloat() ?: 0f, o?.optDouble("k")?.toFloat() ?: 0f,
-            o?.optDouble("zn")?.toFloat() ?: 0f, o?.optDouble("p")?.toFloat() ?: 0f,
-            o?.optDouble("na")?.toFloat() ?: 0f, o?.optDouble("chol")?.toFloat() ?: 0f,
+            o?.optDouble("va", 0.0)?.toFloat() ?: 0f, o?.optDouble("vc", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("vd", 0.0)?.toFloat() ?: 0f, o?.optDouble("ve", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("vk", 0.0)?.toFloat() ?: 0f, o?.optDouble("b1", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("b2", 0.0)?.toFloat() ?: 0f, o?.optDouble("b6", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("b9", 0.0)?.toFloat() ?: 0f, o?.optDouble("b12", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("ca", 0.0)?.toFloat() ?: 0f, o?.optDouble("fe", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("mg", 0.0)?.toFloat() ?: 0f, o?.optDouble("k", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("zn", 0.0)?.toFloat() ?: 0f, o?.optDouble("p", 0.0)?.toFloat() ?: 0f,
+            o?.optDouble("na", 0.0)?.toFloat() ?: 0f, o?.optDouble("chol", 0.0)?.toFloat() ?: 0f,
         )
 
-        fun fromOff(n: Nutriments?, grams: Int): NutrientAmounts {
-            val s = grams / 100f
-            fun g(v: Float?) = (v ?: 0f) * s
-            fun mg(v: Float?) = g(v) * 1000f
-            fun ug(v: Float?) = g(v) * 1_000_000f
+        fun fromOff(n: Nutriments?, grams: Int): NutrientAmounts =
+            fromFacts(FitNutritionFacts.portion(n, grams))
+
+        internal fun fromFacts(facts: Map<String, Float>): NutrientAmounts {
+            fun amount(id: String) = facts[id] ?: 0f
             return NutrientAmounts(
-                vitaminAUg = ug(n?.vitaminA100g),
-                vitaminCMg = mg(n?.vitaminC100g),
-                vitaminDUg = ug(n?.vitaminD100g),
-                vitaminEMg = mg(n?.vitaminE100g),
-                vitaminKUg = ug(n?.vitaminK100g),
-                b1Mg = mg(n?.b1100g),
-                b2Mg = mg(n?.b2100g),
-                b6Mg = mg(n?.b6100g),
-                folateUg = ug(n?.folate100g),
-                b12Ug = ug(n?.b12100g),
-                calciumMg = mg(n?.calcium100g),
-                ironMg = mg(n?.iron100g),
-                magnesiumMg = mg(n?.magnesium100g),
-                potassiumMg = mg(n?.potassium100g),
-                zincMg = mg(n?.zinc100g),
-                phosphorusMg = mg(n?.phosphorus100g),
-                sodiumMg = mg(n?.sodium100g),
-                cholesterolMg = mg(n?.cholesterol100g),
+                amount("va"), amount("vc"), amount("vd"), amount("ve"),
+                amount("vk"), amount("b1"), amount("b2"), amount("b6"),
+                amount("b9"), amount("b12"), amount("ca"), amount("fe"),
+                amount("mg"), amount("k"), amount("zn"), amount("p"),
+                amount("na"), amount("chol"),
             )
         }
     }

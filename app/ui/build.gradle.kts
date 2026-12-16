@@ -236,11 +236,12 @@ dependencies {
 
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(project(":data:database"))
+    implementation(project(":data:database"))
     debugImplementation(libs.androidx.compose.uitestmanifest)
     // Compact offline Unicode romanization; works on minSdk 26 without ICU API 29.
     implementation("com.anyascii:anyascii:0.3.3")
     testImplementation(libs.bundles.tests)
+    testImplementation(libs.robolectric)
     testImplementation("org.json:json:20260814")
     
     implementation(project(":services:keepasstl"))

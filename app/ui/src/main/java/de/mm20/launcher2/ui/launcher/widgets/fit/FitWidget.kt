@@ -20,6 +20,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
+import de.mm20.launcher2.ui.fit.FitJournalRepository
+import de.mm20.launcher2.ui.fit.FitHealthSharing
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.fit.FitNutritionFacts
 import de.mm20.launcher2.ui.fit.FitDiary
 import de.mm20.launcher2.ui.fit.LoggedMeal
 import de.mm20.launcher2.widgets.FitWidget
@@ -47,22 +55,23 @@ import android.hardware.SensorManager
 fun FitWidget(widget: FitWidget) {
     val context = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
-    val today = remember { FitDiary.today() }
-    val meals = remember(tick) { FitDiary.loadMeals(context) }
-    val foods = meals.filter { it.day == today && !it.isSupplement }
-    val kcal = foods.sumOf { it.calories }
+    val today = FitDiary.today()
+    val repository = remember(context) { FitJournalRepository.get(context) }
+    var storageError by remember { mutableStateOf(false) }
+    val intake by remember(repository) {
+        repository.observeDays().catch { storageError = true; emit(emptyMap()) }
+    }.collectAsStateWithLifecycle(emptyMap())
+    val meals by remember(repository, today) { repository.observeDay(today).catch { storageError = true; emit(emptyList()) } }
+        .collectAsStateWithLifecycle(emptyList())
+    val caloriesComplete = remember(meals) { FitNutritionFacts.caloriesComplete(meals) }
+    val kcal = intake[today] ?: 0
+    val scope = rememberCoroutineScope()
     val goals = remember(tick) { FitDiary.loadGoals(context) }
-    var water by remember(tick) { mutableIntStateOf(FitDiary.loadWater(context)) }
+    val water by remember(repository, today) { repository.observeWater(today).catch { storageError = true; emit(0) } }
+        .collectAsStateWithLifecycle(0)
     var steps by remember { mutableIntStateOf(FitDiary.loadSteps(context)) }
-    val week = remember(tick) {
-        meals.filter { !it.isSupplement }.groupBy { it.day }
-            .mapValues { e -> e.value.sumOf { it.calories }.toFloat() }
-            .toList().sortedBy { it.first }.takeLast(7)
-    }
+    val week = remember(intake) { intake.entries.take(7).asReversed().map { it.value.toFloat() } }
     val weights = remember(tick) { FitDiary.loadWeightLog(context) }
-    val intake = remember(tick) {
-        meals.filter { !it.isSupplement }.groupBy { it.day }.mapValues { e -> e.value.sumOf { it.calories } }
-    }
     val tdee = remember(tick) { FitDiary.adaptiveExpenditure(intake, weights) }
 
     DisposableEffect(context) {
@@ -95,20 +104,33 @@ fun FitWidget(widget: FitWidget) {
                 Text(stringResource(I18nR.string.fit_tdee, tdee), style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (week.size >= 2) {
-            CalorieSparkline(week.map { it.second }, TelosCyber.NeonCyan)
+        if (!caloriesComplete) Text(stringResource(I18nR.string.fit_facts_known), style = MaterialTheme.typography.bodySmall)
+        if (week.size >= 2 && caloriesComplete) {
+            CalorieSparkline(week, TelosCyber.NeonCyan)
         }
+        if (storageError) Text(stringResource(I18nR.string.pdft_error_title))
         Text("${stringResource(I18nR.string.fit_water)}  $water / ${goals.waterMl} ml", style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = {
-                water += 250
-                FitDiary.saveWater(context, water)
-                tick++
+                scope.launch {
+                    try {
+                        repository.changeWater(today, 250)
+                        tick++
+                        storageError = false
+                        FitHealthSharing.tryFlush(context.applicationContext, repository)
+                    } catch (e: CancellationException) { throw e }
+                      catch (_: Exception) { storageError = true }
+                }
             }) { Text(stringResource(I18nR.string.fit_widget_water)) }
             FilledTonalButton(onClick = {
                 val snack = LoggedMeal(name = context.getString(I18nR.string.fit_quick_snack), calories = 100, protein = 2f, carbs = 12f, fat = 4f, category = "snack")
-                FitDiary.saveMeals(context, FitDiary.loadMeals(context) + snack)
-                tick++
+                scope.launch {
+                    try {
+                        repository.add(snack, rememberFood = false)
+                        storageError = false
+                    } catch (e: CancellationException) { throw e }
+                      catch (_: Exception) { storageError = true }
+                }
             }) { Text(stringResource(I18nR.string.fit_widget_food)) }
             TextButton(onClick = {
                 val intent = SettingsDeepLinkContract.virtualAppIntent(context, SettingsDeepLinkContract.ROUTE_FIT)

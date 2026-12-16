@@ -51,10 +51,11 @@ fun RowScope.AdaptiveNavigationItem(
     label: @Composable () -> Unit,
     onLongClick: (() -> Unit)? = null,
     fixedWidth: Dp? = null,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        (if (fixedWidth == null) Modifier.weight(1f) else Modifier.width(fixedWidth)).clip(MaterialTheme.shapes.medium)
+        (if (fixedWidth == null) modifier.weight(1f) else modifier.width(fixedWidth)).clip(MaterialTheme.shapes.medium)
             .then(
                 if (onLongClick != null) Modifier.semantics { this.selected = selected }.combinedClickable(
                     onClick = onClick,

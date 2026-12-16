@@ -3,17 +3,20 @@ package de.mm20.launcher2.ui.fit
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
-import androidx.compose.foundation.clickable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,71 +27,146 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosDotMatrixText
-import de.mm20.launcher2.ui.component.TelosRadialGauge
-import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.VirtualAppWindow
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.base.R as BaseR
+import java.time.LocalDate
 
 @Serializable
-data class FitDashboardRoute(val barcode: String = "") : NavKey
+data class FitDashboardRoute(val barcode: String = "", val diaryDay: String? = null) : NavKey
+
+@Serializable
+data class FitScanRoute(val day: String) : NavKey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FitDashboardScreen(barcode: String = "") {
+fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
     val context = LocalContext.current
     val viewModel: FitViewModel = viewModel()
 
-    LaunchedEffect(Unit) {
+    LifecycleResumeEffect(viewModel) {
+        viewModel.startDeviceSensorStepTracking(context)
         viewModel.loadHealthConnectData(context)
+        onPauseOrDispose { viewModel.stopDeviceSensorStepTracking() }
     }
+    var showMedications by rememberSaveable { mutableStateOf(false) }
+    var showDashboardSupplement by rememberSaveable { mutableStateOf(false) }
+    var showTodayFood by rememberSaveable { mutableStateOf(false) }
+    var showSleep by rememberSaveable { mutableStateOf(false) }
+    var showWellness by rememberSaveable { mutableStateOf(false) }
+    var showWeek by rememberSaveable { mutableStateOf(false) }
+    var trendMetric by rememberSaveable { mutableStateOf(FitTrendMetric.Energy) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val undoLabel = stringResource(I18nR.string.action_undo)
+    val savedLabel = stringResource(I18nR.string.od_saved)
+    val journalError = stringResource(I18nR.string.pdft_error_title)
+    LaunchedEffect(viewModel, savedLabel, undoLabel) {
+        viewModel.undo.collectLatest { action ->
+            if (snackbar.showSnackbar(savedLabel, undoLabel, withDismissAction = true, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                viewModel.undoMeal(action, context)
+            }
+        }
+    }
+    LaunchedEffect(viewModel, journalError) {
+        viewModel.journalError.collect { snackbar.showSnackbar(journalError) }
+    }
+    val actionError = stringResource(I18nR.string.fit_health_read_error)
+    fun failedAction() { scope.launch { snackbar.showSnackbar(actionError) } }
 
     val selectedTab by viewModel.selectedTab
     val tabHistory = rememberVirtualTabHistory(selectedTab) { viewModel.selectedTab.value = it }
+    LaunchedEffect(barcode) { if (barcode.isNotBlank()) tabHistory.select(FitTab.Nutrition) }
     val steps by viewModel.steps.collectAsStateWithLifecycle()
-    val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-    val sleepHours by viewModel.sleepHours.collectAsStateWithLifecycle()
-    val waterIntake by viewModel.waterIntake.collectAsStateWithLifecycle()
     val weight by viewModel.weight.collectAsStateWithLifecycle()
     val heightCm by viewModel.heightCm.collectAsStateWithLifecycle()
     val medications by viewModel.medications.collectAsStateWithLifecycle()
-    val isHealthConnectAvailable by viewModel.isHealthConnectAvailable.collectAsStateWithLifecycle()
-    val healthConnectSynced by viewModel.healthConnectSynced.collectAsStateWithLifecycle()
-    val calories by viewModel.calories.collectAsStateWithLifecycle()
-    val distanceKm by viewModel.distanceKm.collectAsStateWithLifecycle()
-    val needsHealthPermission by viewModel.needsHealthPermission.collectAsStateWithLifecycle()
+    val medicationHistory by viewModel.medHistory.collectAsStateWithLifecycle()
+    val health by viewModel.health.collectAsStateWithLifecycle()
+    val diaryLoaded by viewModel.diaryLoaded.collectAsStateWithLifecycle()
+    val journalUnavailable by viewModel.journalUnavailable.collectAsStateWithLifecycle()
+    val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val localDay = FitDiary.today()
+    val repository = remember(context) { FitJournalRepository.get(context) }
+    val waterIntake by remember(repository, localDay, diaryLoaded) {
+        if (diaryLoaded) repository.observeWater(localDay) else flowOf(0)
+    }.collectAsStateWithLifecycle(0)
+    val shareStatus by remember(repository) { repository.observeShareStatus() }.collectAsStateWithLifecycle(FitShareStatus())
+    val sharing by remember(repository) { repository.observeSharing() }.collectAsStateWithLifecycle(false)
+    val todayMeals by remember(repository, localDay, diaryLoaded) {
+        if (diaryLoaded) repository.observeDay(localDay) else flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    val todayExercise by remember(repository, localDay, diaryLoaded) {
+        if (diaryLoaded) repository.observeExercise(localDay) else flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
     val cycleTrackerEnabled by viewModel.cycleTrackerEnabled.collectAsStateWithLifecycle()
     val lastPeriodDateMillis by viewModel.lastPeriodDateMillis.collectAsStateWithLifecycle()
     val cycleLengthDays by viewModel.cycleLengthDays.collectAsStateWithLifecycle()
     val permissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { viewModel.loadHealthConnectData(context) }
+    fun requestPermissions(permissions: Set<String>) {
+        if (permissions.isNotEmpty()) {
+            try {
+                permissionLauncher.launch(permissions)
+            } catch (_: IllegalStateException) { failedAction() }
+              catch (_: android.content.ActivityNotFoundException) { failedAction() }
+              catch (_: SecurityException) { failedAction() }
+        }
+    }
 
     val neonGreen = Color(0xFF00E676)
     val neonCyan = Color(0xFF00F0FF)
     val neonOrange = Color(0xFFFF9100)
-    val neonMagenta = Color(0xFFFF007F)
 
     VirtualAppWindow {
+        if (diaryLoaded && showMedications && !showDashboardSupplement) {
+            FitMedicationPane(
+                items = medications,
+                history = medicationHistory,
+                supplements = todayMeals.filter { it.isSupplement },
+                health = health,
+                onRequestMedical = { requestPermissions(setOf(FitHealthHub.medicalPermission)) },
+                onRefresh = { viewModel.loadHealthConnectData(context) },
+                onAddSupplement = { showDashboardSupplement = true },
+                onSave = { viewModel.saveMedication(it, context) },
+                onRemove = { viewModel.removeMedication(it, context) },
+                onToggle = { viewModel.toggleMedication(it, context) },
+                onSkip = { id, alreadySkipped -> viewModel.setMedicationOutcome(id, if (alreadySkipped) null else FitMedOutcome.Skipped, context) },
+                onDismiss = { showMedications = false },
+            )
+        }
+        if (diaryLoaded && (showDashboardSupplement || showTodayFood)) {
+            CatalogSearchDialog(
+                initialQuery = "",
+                remaining = (goals.calories - todayMeals.sumOf { it.calories } + todayExercise.sumOf { it.kcal })
+                    .takeIf { FitNutritionFacts.caloriesComplete(todayMeals) },
+                supplements = showDashboardSupplement,
+                onDismiss = { showDashboardSupplement = false; showTodayFood = false },
+                onSelect = {
+                    viewModel.logCatalogMeal(it.copy(day = localDay), context)
+                    showDashboardSupplement = false
+                    showTodayFood = false
+                },
+            )
+        }
+
+        if (showWellness) FitWellnessDialog { showWellness = false }
+        if (showWeek && diaryLoaded) FitWeeklyReview(repository, health, goals) { showWeek = false }
+        if (showSleep) {
+            health.day.sleepStages?.let { FitSleepStageDialog(it) { showSleep = false } }
+        }
+
         Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = { FitNavigation(selectedTab) { tabHistory.select(it) } },
+            snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 TopAppBar(
                     title = {
                         TelosCyberHeading {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(I18nR.string.fit_title), fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                TelosDotMatrixText(
-                                    when {
-                                        healthConnectSynced -> stringResource(I18nR.string.fit_status_synced)
-                                        isHealthConnectAvailable -> stringResource(I18nR.string.fit_source_health_connect)
-                                        else -> stringResource(I18nR.string.fit_sources_tab)
-                                    },
-                                    fontSize = 9.sp,
-                                    color = neonGreen
-                                )
-                            }
+                            Text(stringResource(I18nR.string.fit_title), fontWeight = FontWeight.Bold)
                         }
                     },
                 )
@@ -99,275 +177,73 @@ fun FitDashboardScreen(barcode: String = "") {
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                // Tab Selector
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    TelosTechPill(
-                        text = stringResource(I18nR.string.fit_dashboard),
-                        isSelected = selectedTab == FitTab.Dashboard,
-                        onClick = { tabHistory.select(FitTab.Dashboard) },
-                        accentColor = neonGreen
-                    )
-                    TelosTechPill(
-                        text = stringResource(I18nR.string.fit_nutrition),
-                        isSelected = selectedTab == FitTab.Nutrition,
-                        onClick = { tabHistory.select(FitTab.Nutrition) },
-                        accentColor = neonCyan
-                    )
-                    TelosTechPill(
-                        text = stringResource(I18nR.string.fit_sources_tab),
-                        isSelected = selectedTab == FitTab.Sources,
-                        onClick = { tabHistory.select(FitTab.Sources) },
-                        accentColor = neonOrange
-                    )
-                }
-
                 if (selectedTab == FitTab.Sources) {
                     FitSourcesPane(
-                        healthConnectAvailable = isHealthConnectAvailable,
-                        healthConnectSynced = healthConnectSynced,
-                        needsPermission = needsHealthPermission,
+                        health = health,
+                        sharing = sharing,
+                        shareStatus = shareStatus,
+                        onRetryShare = { viewModel.retryShare(context) },
+                        onShareToggle = { enabled ->
+                            viewModel.setSharing(enabled, context) {
+                                if (health.sdkAvailable) requestPermissions(FitHealthSharing.permissions - health.writePermissions)
+                            }
+                        },
+                        onRequestShare = { requestPermissions(FitHealthSharing.permissions - health.writePermissions) },
                         cycleTrackerEnabled = cycleTrackerEnabled,
                         onToggleCycleTracker = { viewModel.setCycleTrackerEnabled(it) },
-                        onRequestHealthConnect = {
-                            permissionLauncher.launch(FitHealthHub.readPermissions)
-                        },
-                        onOpenHealthConnect = { FitHealthHub.openHealthConnectSettings(context) },
-                        onOpenVendor = { pkg -> FitHealthHub.openApp(context, pkg) },
+                        onRequestHealthConnect = { requestPermissions(health.missingPermissions) },
+                        onOpenHealthConnect = { if (!FitHealthHub.openHealthConnectSettings(context)) failedAction() },
+                        onUpdateHealthConnect = { if (!FitHealthHub.openProviderListing(context)) failedAction() },
+                        onRefresh = { viewModel.loadHealthConnectData(context) },
+                        onOpenVendor = { pkg -> if (!FitHealthHub.openApp(context, pkg)) failedAction() },
                     )
                 } else if (selectedTab == FitTab.Dashboard) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        if (cycleTrackerEnabled) {
-                            item {
-                                CycleTrackerCard(
-                                    lastPeriodDateMillis = lastPeriodDateMillis,
-                                    cycleLengthDays = cycleLengthDays,
-                                    onLogPeriodStart = { viewModel.logPeriodStart() }
-                                )
-                            }
-                        }
-                        item {
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .telosTechCard(borderColor = neonGreen),
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(20.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(stringResource(I18nR.string.fit_steps_motion), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                        Text(stringResource(I18nR.string.fit_hardware_sensor), style = MaterialTheme.typography.bodySmall, color = neonGreen)
-                                    }
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceAround
-                                    ) {
-                                        TelosRadialGauge(
-                                            progress = steps / 10000f,
-                                            valueText = "$steps",
-                                            labelText = stringResource(I18nR.string.fit_steps_short),
-                                            accentColor = neonGreen,
-                                            size = 110.dp
-                                        )
-                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            MetricRow(
-                                                icon = "🔥",
-                                                label = stringResource(I18nR.string.fit_calories),
-                                                value = calories?.let { "$it kcal" } ?: "—",
-                                            )
-                                            MetricRow(
-                                                icon = "📍",
-                                                label = stringResource(I18nR.string.fit_distance),
-                                                value = distanceKm?.let { "%.1f km".format(it) } ?: "—",
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Water Intake Card
-                        item {
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .telosTechCard(borderColor = Color(0xFF00B0FF)),
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(stringResource(I18nR.string.fit_hydration_tracker), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text("$waterIntake / 2500 ml", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF00B0FF))
-                                    }
-                                    Spacer(Modifier.height(8.dp))
-                                    LinearProgressIndicator(
-                                        progress = (waterIntake / 2500f).coerceIn(0f, 1f),
-                                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-                                        color = Color(0xFF00B0FF),
-                                        trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                                    )
-                                    Spacer(Modifier.height(12.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Button(onClick = { viewModel.addWater(250, context) }, modifier = Modifier.weight(1f)) { Text("+250ml", fontSize = 10.sp) }
-                                        Button(onClick = { viewModel.addWater(500, context) }, modifier = Modifier.weight(1f)) { Text("+500ml", fontSize = 10.sp) }
-                                        OutlinedButton(onClick = { viewModel.undoWater(context) }, modifier = Modifier.weight(1f)) { Text(stringResource(I18nR.string.fit_water_undo), fontSize = 10.sp) }
-                                    }
-                                }
-                            }
-                        }
-
-                        // BMI & Weight Card
-                        item {
-                            val w = weight ?: return@item
-                            val height = heightCm?.takeIf { it > 0 } ?: return@item
-                            val hM = height / 100f
-                            val bmi = w / (hM * hM)
-                            val bmiCategory = if (bmi < 18.5f) stringResource(I18nR.string.fit_bmi_underweight)
-                                else if (bmi < 25f) stringResource(I18nR.string.fit_bmi_normal)
-                                else if (bmi < 30f) stringResource(I18nR.string.fit_bmi_overweight)
-                                else stringResource(I18nR.string.fit_bmi_obese)
-
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .telosTechCard(borderColor = neonOrange),
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(stringResource(I18nR.string.fit_bmi_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                        Text(stringResource(I18nR.string.fit_bmi_value, bmi), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = neonOrange)
-                                    }
-                                    Spacer(Modifier.height(6.dp))
-                                    Text(
-                                        stringResource(I18nR.string.fit_bmi_status, bmiCategory, w.toString(), height.toString()),
-                                        fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-
-                        // Medication & Vitamin Reminders
-                        item {
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .telosTechCard(borderColor = neonMagenta),
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(stringResource(I18nR.string.fit_medication_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.height(8.dp))
-                                    medications.forEach { item: MedicationItem ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().clickable { viewModel.toggleMedication(item.id) },
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Checkbox(checked = item.taken, onCheckedChange = { viewModel.toggleMedication(item.id) })
-                                                Column {
-                                                    Text(item.name, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                                    Text("${item.dosage} • ${item.time}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                }
-                                            }
-                                            if (item.taken) {
-                                                Text(stringResource(I18nR.string.fit_taken), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = neonGreen)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .telosTechCard(borderColor = neonMagenta),
-                                    shape = RoundedCornerShape(20.dp)
-                                ) {
-                                    Column(modifier = Modifier.padding(16.dp)) {
-                                        Text(stringResource(I18nR.string.fit_heart_rate), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Row(verticalAlignment = Alignment.Bottom) {
-                                            Text(heartRate?.toString() ?: "—", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = neonMagenta)
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text("bpm", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
-                                        }
-                                    }
-                                }
-
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .telosTechCard(borderColor = neonCyan),
-                                    shape = RoundedCornerShape(20.dp)
-                                ) {
-                                    Column(modifier = Modifier.padding(16.dp)) {
-                                        Text(stringResource(I18nR.string.fit_sleep), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        val sleep = sleepHours
-                                        val sleepMinutes = sleep?.let { kotlin.math.round(it * 60f).toInt() }
-                                        Row(verticalAlignment = Alignment.Bottom) {
-                                            Text(
-                                                sleepMinutes?.let { "${it / 60}h" } ?: "—",
-                                                fontSize = 28.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = neonCyan,
-                                            )
-                                            if (sleepMinutes != null && sleepMinutes % 60 != 0) {
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text(
-                                                    "${sleepMinutes % 60}m",
-                                                    fontSize = 12.sp,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.padding(bottom = 4.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                    FitOverview(
+                        day = LocalDate.parse(localDay), health = health, steps = steps,
+                        weight = weight, height = heightCm, goals = goals, meals = todayMeals,
+                        exercises = todayExercise, water = waterIntake, localReady = diaryLoaded,
+                        journalError = journalUnavailable,
+                        onOpenActivity = { tabHistory.select(FitTab.Activity) },
+                        onAddFood = { showTodayFood = true },
+                        onOpenNutrition = { tabHistory.select(FitTab.Nutrition) },
+                        onOpenTrends = { metric -> trendMetric = metric; tabHistory.select(FitTab.Trends) },
+                        onOpenSleep = { showSleep = true },
+                        onOpenWellness = { showWellness = true },
+                        onOpenWeek = { showWeek = true },
+                        onOpenSources = { tabHistory.select(FitTab.Sources) },
+                        onMedications = { showMedications = true },
+                        onWater = { viewModel.addWater(it, context) },
+                        onUndoWater = { viewModel.undoWater(context) },
+                        onRetry = { viewModel.loadHealthConnectData(context) },
+                        cycle = if (cycleTrackerEnabled) {{
+                            CycleTrackerCard(lastPeriodDateMillis, cycleLengthDays) { viewModel.logPeriodStart() }
+                        }} else null,
+                    )
+                } else if (journalUnavailable) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(journalError)
+                        FilledTonalButton(onClick = { viewModel.loadHealthConnectData(context) }) {
+                            Text(stringResource(I18nR.string.dl_retry))
                         }
                     }
+                } else if (!diaryLoaded) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                } else if (selectedTab == FitTab.Trends) {
+                    FitTrendsPane(repository, health, goals,
+                        metric = trendMetric, onMetricChange = { trendMetric = it },
+                        onHistoryPermission = { requestPermissions(setOf(FitTrendData.historyPermission)) },
+                        onRead = { requestPermissions(health.missingPermissions) })
+                } else if (selectedTab == FitTab.Activity) {
+                    FitActivityPane(repository, LocalDate.parse(localDay), health.day, steps, goals.stepGoal,
+                        onSaveStepGoal = { viewModel.setGoals(goals.copy(stepGoal = it), context) },
+                        onSaveExercise = { viewModel.addExercise(it, context) },
+                        onOpenSteps = { trendMetric = FitTrendMetric.Steps; tabHistory.select(FitTab.Trends) },
+                    )
                 } else {
-                    FitNutritionPane(viewModel, barcode, neonCyan, neonGreen, neonOrange)
+                    FitNutritionPane(viewModel, repository, barcode, diaryDay, neonCyan, neonGreen, neonOrange,
+                        onOpenActivity = { tabHistory.select(FitTab.Activity) }) {
+                        scope.launch { snackbar.showSnackbar(journalError) }
+                    }
                 }
             }
         }
@@ -429,20 +305,6 @@ private fun CycleTrackerCard(
             ) {
                 Text(stringResource(I18nR.string.fit_log_period), color = Color.White, fontSize = 11.sp)
             }
-        }
-    }
-}
-
-@Composable
-private fun MetricRow(icon: String, label: String, value: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(icon, fontSize = 16.sp)
-        Column {
-            Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

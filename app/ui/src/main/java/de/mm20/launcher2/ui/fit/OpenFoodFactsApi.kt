@@ -2,7 +2,21 @@ package de.mm20.launcher2.ui.fit
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.floatOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.launch
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -30,96 +44,81 @@ data class FoodProduct(
 @Serializable
 data class Nutriments(
     @SerialName("energy-kcal_100g")
-    val energyKcal100g: Float? = 0f,
+    val energyKcal100g: Float? = null,
     @SerialName("proteins_100g")
-    val proteins100g: Float? = 0f,
+    val proteins100g: Float? = null,
     @SerialName("carbohydrates_100g")
-    val carbohydrates100g: Float? = 0f,
+    val carbohydrates100g: Float? = null,
     @SerialName("fat_100g")
-    val fat100g: Float? = 0f,
+    val fat100g: Float? = null,
     @SerialName("fiber_100g")
-    val fiber100g: Float? = 0f,
+    val fiber100g: Float? = null,
     @SerialName("sugars_100g")
-    val sugars100g: Float? = 0f,
+    val sugars100g: Float? = null,
     @SerialName("salt_100g")
-    val salt100g: Float? = 0f,
+    val salt100g: Float? = null,
     @SerialName("saturated-fat_100g")
-    val satFat100g: Float? = 0f,
-    @SerialName("vitamin-a_100g") val vitaminA100g: Float? = 0f,
-    @SerialName("vitamin-c_100g") val vitaminC100g: Float? = 0f,
-    @SerialName("vitamin-d_100g") val vitaminD100g: Float? = 0f,
-    @SerialName("vitamin-e_100g") val vitaminE100g: Float? = 0f,
-    @SerialName("vitamin-k_100g") val vitaminK100g: Float? = 0f,
-    @SerialName("vitamin-b1_100g") val b1100g: Float? = 0f,
-    @SerialName("vitamin-b2_100g") val b2100g: Float? = 0f,
-    @SerialName("vitamin-b6_100g") val b6100g: Float? = 0f,
-    @SerialName("vitamin-b9_100g") val folate100g: Float? = 0f,
-    @SerialName("vitamin-b12_100g") val b12100g: Float? = 0f,
-    @SerialName("calcium_100g") val calcium100g: Float? = 0f,
-    @SerialName("iron_100g") val iron100g: Float? = 0f,
-    @SerialName("magnesium_100g") val magnesium100g: Float? = 0f,
-    @SerialName("potassium_100g") val potassium100g: Float? = 0f,
-    @SerialName("zinc_100g") val zinc100g: Float? = 0f,
-    @SerialName("phosphorus_100g") val phosphorus100g: Float? = 0f,
-    @SerialName("sodium_100g") val sodium100g: Float? = 0f,
-    @SerialName("cholesterol_100g") val cholesterol100g: Float? = 0f,
+    val satFat100g: Float? = null,
+    @SerialName("vitamin-a_100g") val vitaminA100g: Float? = null,
+    @SerialName("vitamin-c_100g") val vitaminC100g: Float? = null,
+    @SerialName("vitamin-d_100g") val vitaminD100g: Float? = null,
+    @SerialName("vitamin-e_100g") val vitaminE100g: Float? = null,
+    @SerialName("vitamin-k_100g") val vitaminK100g: Float? = null,
+    @SerialName("vitamin-b1_100g") val b1100g: Float? = null,
+    @SerialName("vitamin-b2_100g") val b2100g: Float? = null,
+    @SerialName("vitamin-b6_100g") val b6100g: Float? = null,
+    @SerialName("vitamin-b9_100g") val folate100g: Float? = null,
+    @SerialName("vitamin-b12_100g") val b12100g: Float? = null,
+    @SerialName("calcium_100g") val calcium100g: Float? = null,
+    @SerialName("iron_100g") val iron100g: Float? = null,
+    @SerialName("magnesium_100g") val magnesium100g: Float? = null,
+    @SerialName("potassium_100g") val potassium100g: Float? = null,
+    @SerialName("zinc_100g") val zinc100g: Float? = null,
+    @SerialName("phosphorus_100g") val phosphorus100g: Float? = null,
+    @SerialName("sodium_100g") val sodium100g: Float? = null,
+    @SerialName("cholesterol_100g") val cholesterol100g: Float? = null,
+    @Transient val extra: Map<String, Float> = emptyMap(),
 )
 
-@Serializable
-private data class ProductResponse(val product: FoodProduct? = null)
-
-@Serializable
-data class SearchResponse(
-    val products: List<FoodProduct> = emptyList()
+internal data class CatalogResult(
+    val products: List<FoodProduct> = emptyList(),
+    val searching: Boolean = true,
+    val failed: Boolean = false,
 )
 
-/**
- * INVARIANT: Food search uses the device language on Open Food Facts (localized host, then world),
- * then a small native-language fallback dictionary. Queries are never forced to Greek.
- */
+/** Device-language catalog search. Barcode lookups use the product API directly. */
 object OpenFoodFactsApi {
-    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val fields = "code,product_name,generic_name,product_name_en,brands,nutriments,serving_size,categories_tags"
+    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private const val fields = "code,product_name,generic_name,product_name_en,brands,nutriments,serving_size,categories_tags"
+    private val languageCode = Regex("[a-z]{2}")
+    private val punctuation = Regex("""[\p{Punct}&&[^'-]]""")
+    private val offBudget = SearchBudget(8, 60_000)
+    private val usdaDailyBudget = SearchBudget(45, 86_400_000)
+    private val usdaBudget = SearchBudget(25, 3_600_000)
 
-    internal val localizedHosts = setOf(
-        "ar", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "he", "hi", "hr", "hu",
-        "it", "ja", "ko", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr",
-        "uk", "zh",
-    )
-
-    internal fun languageTag(locale: Locale = Locale.getDefault()): String {
-        val lang = locale.language.lowercase(Locale.ROOT)
-        return if (lang == "in") "id" else lang.take(2)
+    private data class CacheKey(val query: String, val language: String, val supplements: Boolean, val usda: Boolean)
+    private val cache = object : LinkedHashMap<CacheKey, List<FoodProduct>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<CacheKey, List<FoodProduct>>?) = size > 64
     }
 
-    internal fun hostFor(language: String): String {
-        val lang = language.take(2)
-        return if (lang in localizedHosts) "$lang.openfoodfacts.org" else "world.openfoodfacts.org"
+    internal fun languageTag(locale: Locale = Locale.getDefault()): String =
+        locale.language.lowercase(Locale.ROOT).takeIf { languageCode.matches(it) } ?: "en"
+
+    internal fun searchUrl(query: String, language: String, supplements: Boolean = false): String {
+        // Quote user text so a pasted colon or boolean operator cannot turn it into a filter.
+        val terms = query.replace(punctuation, " ").trim()
+        val expression = if (supplements) "$terms categories:\"en:dietary-supplements\"" else terms
+        val langs = if (language == "en") "en" else "$language,en"
+        return "https://search.openfoodfacts.org/search?q=${URLEncoder.encode(expression, "UTF-8")}" +
+            "&langs=$langs&page_size=18&fields=$fields,product_name_$language"
     }
 
-    internal fun searchUrl(
-        query: String,
-        language: String,
-        localizedHost: Boolean,
-        supplements: Boolean = false,
-    ): String {
-        val encoded = URLEncoder.encode(query, "UTF-8")
-        val host = if (localizedHost) hostFor(language) else "world.openfoodfacts.org"
-        val category = if (supplements) {
-            "&tagtype_0=categories&tag_contains_0=contains&tag_0=en:dietary-supplements"
-        } else {
-            ""
-        }
-        return "https://$host/cgi/search.pl?search_terms=$encoded&search_simple=1&action=process&json=1" +
-            "&page_size=24&lc=$language&fields=$fields$category"
-    }
-
-    internal fun barcodeUrl(code: String): String =
+    internal fun barcodeUrl(code: String) =
         "https://world.openfoodfacts.org/api/v2/product/$code.json?fields=$fields"
 
     /** Maps common food words in several scripts to an English Open Food Facts term. */
     internal fun englishFallback(word: String): String? {
-        val lower = word.lowercase(Locale.ROOT)
+        val lower = FitFoodMatching.normalize(word)
         val table = listOf(
             listOf("μήλο", "μηλο", "manzana", "pomme", "apfel", "mela", "maçã", "яблоко", "táo") to "apple",
             listOf("γάλα", "γαλα", "leche", "lait", "milch", "latte", "leite", "молоко") to "milk",
@@ -127,7 +126,7 @@ object OpenFoodFactsApi {
             listOf("ψωμί", "ψωμι", "pan", "pain", "brot", "pane", "pão", "хлеб") to "bread",
             listOf("γιαούρτι", "γιαουρτι", "yogur", "yaourt", "joghurt", "yogurt", "йогурт") to "yogurt",
             listOf("τυρί", "τυρι", "queso", "fromage", "käse", "formaggio", "queijo", "сыр") to "cheese",
-            listOf("αυγό", "αυγο", "huevo", "œuf", "oeuf", "ei", "uovo", "ovo", "яйцо") to "egg",
+            listOf("αυγό", "αυγο", "αυγα", "huevo", "œuf", "oeuf", "ei", "uovo", "ovo", "яйцо") to "egg",
             listOf("σαλάτα", "σαλατα", "ensalada", "salade", "salat", "insalata", "салат") to "salad",
             listOf("καφές", "καφες", "café", "cafe", "kaffee", "caffè", "кофе") to "coffee",
             listOf("ρύζι", "ρυζι", "arroz", "riz", "reis", "riso", "рис") to "rice",
@@ -135,8 +134,8 @@ object OpenFoodFactsApi {
             listOf("κρέας", "κρεας", "carne", "viande", "fleisch", "мясо") to "meat",
             listOf("ψάρι", "ψαρι", "pescado", "poisson", "fisch", "pesce", "peixe", "рыба") to "fish",
             listOf("μέλι", "μελι", "miel", "honig", "miele", "mel", "мёд") to "honey",
-            listOf("πατάτα", "πατατα", "patata", "pomme de terre", "kartoffel", "batata", "картофель") to "potato",
-            listOf("νερό", "nero", "agua", "eau", "wasser", "acqua", "água", "вода") to "water",
+            listOf("πατάτα", "πατατα", "πατατες", "patata", "pomme de terre", "kartoffel", "batata", "картофель") to "potato",
+            listOf("νερό", "νερο", "nero", "agua", "eau", "wasser", "acqua", "água", "вода") to "water",
             listOf("μπανάνα", "μπανανα", "plátano", "banane", "banana") to "banana",
             listOf("βιταμίνη", "βιταμινη", "vitamin", "vitamine", "vitamina", "витамин") to "vitamin",
             listOf("ωμέγα", "ωμεγα", "omega") to "omega 3",
@@ -146,68 +145,135 @@ object OpenFoodFactsApi {
             listOf("ψευδάργυρος", "zinc", "zink", "zinc") to "zinc",
             listOf("συμπλήρωμα", "συμπληρωμα", "supplement", "complément", "integratore", "suplemento") to "dietary supplement",
         )
-        return table.firstOrNull { (words, _) -> words.any { lower.contains(it) } }?.second
+        return table.firstOrNull { (words, _) -> words.any { lower.contains(FitFoodMatching.normalize(it)) } }?.second
     }
 
-    suspend fun search(
+    suspend fun search(query: String, locale: Locale = Locale.getDefault()): List<FoodProduct> =
+        matches(query, locale = locale).last().products
+
+    internal fun matches(
         query: String,
-        locale: Locale = Locale.getDefault(),
         supplements: Boolean = false,
-    ): List<FoodProduct> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val trimmed = query.trim()
-                if (trimmed.isEmpty()) return@withContext emptyList()
-                val language = languageTag(locale)
-                if (trimmed.length in setOf(8, 12, 13) && trimmed.all { it in '0'..'9' }) {
-                    return@withContext listOfNotNull(fetchBarcode(trimmed))
+        locale: Locale = Locale.getDefault(),
+    ): Flow<CatalogResult> = channelFlow {
+        val term = query.trim()
+        val barcode = term.length in setOf(8, 12, 13, 14) && term.all { it in '0'..'9' }
+        val providers = if (barcode || supplements) listOf(false) else listOf(false, true)
+        val language = languageTag(locale)
+        val outcomes = kotlinx.coroutines.channels.Channel<Pair<Boolean, List<FoodProduct>?>>(providers.size)
+        providers.forEach { usda ->
+            launch {
+                val key = CacheKey(term.lowercase(Locale.ROOT), language, supplements, usda)
+                val result = try {
+                    cached(key) {
+                        if (barcode) return@cached listOfNotNull(fetchBarcode(term))
+                        if (usda) {
+                            delay(350)
+                            usdaBudget.acquire()
+                            usdaDailyBudget.acquire()
+                            UsdaFoods.search(if (term.any { it.code > 127 }) englishFallback(term) ?: term else term)
+                        } else {
+                            offBudget.acquire()
+                            fetchSearch(term, language, supplements).ifEmpty {
+                                val fallback = englishFallback(term)
+                                if (fallback != null && !fallback.equals(term, true)) {
+                                    offBudget.acquire()
+                                    fetchSearch(fallback, "en", supplements)
+                                } else emptyList()
+                            }
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
                 }
-                val localized = fetchSearch(trimmed, language, localizedHost = true, supplements = supplements)
-                val world = if (localized.isEmpty()) {
-                    fetchSearch(trimmed, language, localizedHost = false, supplements = supplements)
-                } else emptyList()
-                val off = localized.ifEmpty { world }.ifEmpty {
-                    val fallback = englishFallback(trimmed) ?: if (supplements) "vitamin" else null
-                    if (fallback != null) fetchSearch(fallback, "en", localizedHost = false, supplements = supplements)
-                    else emptyList()
-                }
-                val usda = if (!supplements) UsdaFoods.search(trimmed) else emptyList()
-                (off + usda).distinctBy { it.displayName().lowercase() }
-            }.getOrDefault(emptyList())
+                outcomes.send(usda to result)
+            }
         }
-
-    private fun fetchBarcode(code: String): FoodProduct? {
-        val connection = URL(barcodeUrl(code)).openConnection() as HttpURLConnection
-        return try {
-            configure(connection)
-            json.decodeFromString<ProductResponse>(connection.inputStream.bufferedReader().use { it.readText() }).product
-        } finally {
-            connection.disconnect()
+        val completed = mutableMapOf<Boolean, List<FoodProduct>?>()
+        repeat(providers.size) {
+            val (usda, products) = outcomes.receive()
+            completed[usda] = products
+            send(CatalogResult(
+                products = providers.flatMap { completed[it].orEmpty() }
+                    .distinctBy { it.code ?: "${it.displayName()}|${it.brands}" },
+                searching = completed.size < providers.size,
+                failed = completed.values.any { it == null },
+            ))
         }
     }
 
-    private fun fetchSearch(
-        query: String,
-        language: String,
-        localizedHost: Boolean,
-        supplements: Boolean,
-    ): List<FoodProduct> {
-        val connection = URL(searchUrl(query, language, localizedHost, supplements)).openConnection() as HttpURLConnection
-        return try {
-            configure(connection)
-            json.decodeFromString<SearchResponse>(connection.inputStream.bufferedReader().use { it.readText() }).products
-                .filter { it.displayName().isNotBlank() }
-        } finally {
-            connection.disconnect()
-        }
+    private suspend fun cached(key: CacheKey, request: suspend () -> List<FoodProduct>): List<FoodProduct> {
+        synchronized(cache) { cache[key] }?.let { return it }
+        val result = request()
+        // Give empty results another chance on a later search as catalog records change.
+        if (result.isNotEmpty()) synchronized(cache) { cache[key] = result }
+        return result
     }
 
-    private fun configure(connection: HttpURLConnection) {
-        connection.connectTimeout = 8_000
-        connection.readTimeout = 8_000
-        connection.setRequestProperty(
-            "User-Agent",
-            "TelosLauncher/1.46.44 (https://github.com/koukomin/Telos-Launcher)",
-        )
+    private suspend fun fetchBarcode(code: String): FoodProduct? =
+        readCatalogJson(barcodeUrl(code)).let { (json.parseToJsonElement(it) as JsonObject)["product"] }
+            ?.let { it as? JsonObject }?.let { decodeProduct(it, "en") }
+
+    private suspend fun fetchSearch(query: String, language: String, supplements: Boolean): List<FoodProduct> =
+        decodeSearch(readCatalogJson(searchUrl(query, language, supplements)), language)
+
+    internal fun decodeSearch(raw: String, language: String): List<FoodProduct> {
+        val root = json.parseToJsonElement(raw) as JsonObject
+        val hits = root["hits"] as? JsonArray ?: throw IOException("Incomplete Open Food Facts response")
+        if (root["timed_out"]?.jsonPrimitive?.contentOrNull == "true" && hits.isEmpty()) {
+            throw IOException("Open Food Facts search timed out")
+        }
+        return hits.mapNotNull { (it as? JsonObject)?.let { hit -> decodeProduct(hit, language) } }
+    }
+
+    private fun decodeProduct(row: JsonObject, language: String): FoodProduct? {
+        val brand = row["brands"]
+        val localized = (row["product_name_$language"] as? JsonPrimitive)?.contentOrNull
+        val nutrients = row["nutriments"] as? JsonObject
+        val normalized = JsonObject(row.toMutableMap().apply {
+            if (brand !is JsonPrimitive) remove("brands")
+            if (nutrients == null) remove("nutriments") else {
+                put("nutriments", JsonObject(nutrients.filterValues {
+                    (it as? JsonPrimitive)?.floatOrNull?.isFinite() == true
+                }))
+            }
+        })
+        val product = runCatching { json.decodeFromJsonElement(FoodProduct.serializer(), normalized) }.getOrNull()
+            ?: return null
+        val names = (brand as? JsonArray)?.mapNotNull {
+            (it as? JsonPrimitive)?.contentOrNull?.removePrefix("xx:")?.replace('-', ' ')
+        }?.joinToString(", ")
+        return product.copy(
+            product_name = localized?.takeIf(String::isNotBlank) ?: product.product_name,
+            brands = product.brands ?: names,
+            nutriments = product.nutriments?.copy(extra = FitNutritionFacts.extraOff(nutrients)),
+        ).takeIf { it.displayName().isNotBlank() }
+    }
+}
+
+internal class SearchBudget(private val limit: Int, private val windowMs: Long) {
+    private val starts = ArrayDeque<Long>()
+    @Synchronized fun acquire() {
+        val now = System.nanoTime() / 1_000_000
+        while (starts.firstOrNull()?.let { now - it >= windowMs } == true) starts.removeFirst()
+        if (starts.size >= limit) throw IOException("Catalog rate limit reached")
+        starts.addLast(now)
+    }
+}
+
+internal suspend fun readCatalogJson(url: String): String = withContext(Dispatchers.IO) {
+    val connection = URL(url).openConnection() as HttpURLConnection
+    try {
+        connection.instanceFollowRedirects = false
+        connection.connectTimeout = 3_500
+        connection.readTimeout = 4_500
+        connection.setRequestProperty("User-Agent", "TelosLauncher (https://github.com/koukomin/Telos-Launcher)")
+        if (connection.responseCode == 404 && "/product/" in url) return@withContext "{}"
+        if (connection.responseCode !in 200..299) throw IOException("Catalog request failed: ${connection.responseCode}")
+        connection.inputStream.bufferedReader().use { it.readText() }
+    } finally {
+        connection.disconnect()
     }
 }
