@@ -28,7 +28,13 @@ The first time it asks for the **calendar** permission (read and write).
 | **+** | New event: title, all day, start and end, location, description, repeat, reminder, calendar |
 | An event | Tap to edit or delete. Only calendars you may write to can be edited |
 | Menu > **Next 30 days** | Switches to a list of the coming 30 days grouped by day. Switch back with **Month view** |
-| Menu > **Calendars** | Show or hide each calendar, create or delete a local calendar |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c51f17a925caad409f9fd808aa13bf6d6bb6b8e2dc6ebc8cc50d04495874740a -->
+
+| **More actions** > **Calendars** | Show or hide each calendar, create or delete a local calendar |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Menu > **Sync accounts now** | Asks the system to sync your accounts |
 | Menu > **Add account** | Opens the Android screen to add a Google, CalDAV or Exchange account |
 | Menu > **Import** and **Export** | Read an `.ics` file into a calendar, or write the visible calendars to one |

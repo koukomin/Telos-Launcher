@@ -72,6 +72,11 @@ class NotesViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         val r = try { sync.syncAll() } finally { syncing.value = false }
         lastSuccessfulSync.value = sync.settings.lastSuccessfulSync
         syncHadIssues.value = sync.settings.lastSyncHadIssues
-        message.value = if (r.error != null) "error:${r.error}" else if (r.incomplete) "sync_incomplete" else "sync:${r.uploaded}:${r.downloaded}:${r.skippedDeletes}"
+        message.value = when {
+            !r.attempted -> "sync_not_configured"
+            r.error != null -> "error:${r.error}"
+            r.incomplete -> "sync_incomplete"
+            else -> "sync:${r.uploaded}:${r.downloaded}:${r.skippedDeletes}"
+        }
     }
 }

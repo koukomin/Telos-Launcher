@@ -41,7 +41,13 @@ Enabled command strips persist pinned action IDs per screen; the Help dialog can
 
 <!-- coderabbit-ai-generated-section:v1:3843f9a9731504e830960af994cb8866961b49175420b39ba12427226db8fea7 -->
 
-Files, Ermis, Store, Downloads, Phone Recents, and each Contacts entry point persist list spacing separately. On Android, verify on a narrow phone with large text and TalkBack that pin, density and call controls stay reachable and that Back retains the active filter. In Stremio, open the Media settings gear and the source menu independently. For Ermis, enable Drafts · Automatic, wait for a save, terminate and relaunch the app, and recover the draft; also verify that an opt-out edit is not autosaved. For Notes, run a successful sync followed by an unavailable destination and confirm the successful timestamp is retained. The emulator suite selects Notes and Ermis regressions; confirm actual device results before marking this matrix complete.
+Files, Ermis, Store, Downloads, Phone Recents, and each Contacts entry point persist list spacing separately. On Android, verify on a narrow phone with large text and TalkBack that pin, density and call controls stay reachable and that Back retains the active filter. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb2b2459a865b4bd2f6a9917e8732acd361c8e01ad9b291c1bb83042cb2a94c0 -->
+
+In Radio, TV, Video, and Stremio, open the shared settings gear and the source actions menu independently. Verify TalkBack announces More actions in Notes and Calendar. Reopen Viewer with only videos allowed and verify that the gallery remains available. Run Notes sync without a destination and verify that it offers Settings without reporting success.
+
+<!-- /coderabbit-ai-generated:v1 --> For Ermis, enable Drafts · Automatic, wait for a save, terminate and relaunch the app, and recover the draft; also verify that an opt-out edit is not autosaved. For Notes, run a successful sync followed by an unavailable destination and confirm the successful timestamp is retained. The emulator suite selects Notes and Ermis regressions; confirm actual device results before marking this matrix complete.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -113,6 +113,7 @@ fun NotesScreen() {
         when (p[0]) {
             "import" -> if (p.getOrNull(2)?.toIntOrNull().let { it != null && it > 0 }) stringResource(I18nR.string.notes_imported_skipped, p[1].toInt(), p[2].toInt())
                 else stringResource(I18nR.string.notes_imported, p[1].toInt())
+            "sync_not_configured" -> stringResource(I18nR.string.au3_commsfreeze_not_configured)
             "sync_incomplete" -> stringResource(I18nR.string.hc_failed_try_again)
             "sync" -> if (p.getOrNull(3)?.toIntOrNull().let { it != null && it > 0 }) stringResource(I18nR.string.notes_synced_skipped, p[1].toInt(), p[2].toInt(), p[3].toInt())
                 else stringResource(I18nR.string.notes_synced, p[1].toInt(), p[2].toInt())
@@ -121,7 +122,15 @@ fun NotesScreen() {
     }
     // a label filter whose notes are all gone has no chip left to switch it off
     LaunchedEffect(labels, label) { if (label != null && label !in labels) vm.label.value = null }
-    LaunchedEffect(text) { if (text != null) { snack.showSnackbar(text); vm.message.value = null } }
+    val syncSettingsAction = stringResource(I18nR.string.settings)
+    LaunchedEffect(message, text) {
+        if (text != null) {
+            val action = if (message == "sync_not_configured") syncSettingsAction else null
+            val result = snack.showSnackbar(text, actionLabel = action, duration = if (action == null) SnackbarDuration.Short else SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) showSync = true
+            vm.message.value = null
+        }
+    }
 
     BackHandler(enabled = editing != null || searching || filter != NotesFilter.Notes) {
         when {
@@ -198,7 +207,7 @@ fun NotesScreen() {
                         Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
                     }
                     if (syncing) CircularProgressIndicator(Modifier.size(24.dp)) else Box {
-                        IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.notes_title)) }
+                        IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions)) }
                         DropdownMenu(menu, { menu = false }, containerColor = de.mm20.launcher2.ui.component.virtualAppPopup()) {
                             DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") }, onClick = { menu = false; showPinnedActions = true })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_sync_now)) }, onClick = { menu = false; vm.syncNow() })

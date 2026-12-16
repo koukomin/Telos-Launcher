@@ -25,14 +25,16 @@ class NotesSyncStatusTest {
         }
         try {
             val sync = NotesSync(context, NotesStore(context))
-            sync.syncAll()
+            assertFalse(sync.syncAll().attempted)
             assertEquals(0L, sync.settings.lastSuccessfulSync)
             assertFalse(sync.settings.lastSyncHadIssues)
 
             val firstSuccess = 1_000L
             sync.settings.recordSyncResult(firstSuccess, hadIssues = false)
             sync.settings.folderUri = "content://de.mm20.launcher2.nonexistent.notes.provider/tree/missing"
-            assertNotNull(sync.syncAll().error)
+            val failed = sync.syncAll()
+            assertTrue(failed.attempted)
+            assertNotNull(failed.error)
             val reopened = NotesSyncSettings(context)
             assertEquals(firstSuccess, reopened.lastSuccessfulSync)
             assertTrue(reopened.lastSyncHadIssues)

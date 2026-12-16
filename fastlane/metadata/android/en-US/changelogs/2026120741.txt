@@ -4,3 +4,4 @@
 - Compact lists in Store, Downloads, Phone and Contacts.
 - Pin actions in Notes, Ermis, Video, Phone and Contacts.
 - Media permission recovery, Notes sync status and Ermis draft autosave.
+- Distinguish Media menus, retain Viewer permission, and clarify Notes sync and menu labels.

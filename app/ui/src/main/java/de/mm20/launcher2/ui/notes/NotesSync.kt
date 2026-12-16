@@ -63,7 +63,7 @@ class NotesSyncSettings(context: Context) {
 
 private const val MAX_DOC_BYTES = 8 * 1024 * 1024
 
-data class SyncResult(val uploaded: Int, val downloaded: Int, val error: String? = null, val skippedDeletes: Int = 0, val incomplete: Boolean = false)
+data class SyncResult(val uploaded: Int, val downloaded: Int, val error: String? = null, val skippedDeletes: Int = 0, val incomplete: Boolean = false, val attempted: Boolean = true)
 
 /**
  * Two way sync of the local notes with a folder of Markdown files (any Storage Access Framework folder:
@@ -105,7 +105,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
         if (attempted) {
             settings.recordSyncResult(System.currentTimeMillis(), hadIssues = err != null || incomplete || skipped > 0)
         }
-        SyncResult(up, down, err, skipped, incomplete)
+        SyncResult(up, down, err, skipped, incomplete, attempted)
     }
 
     // ---- folder ----------------------------------------------------------------------------
