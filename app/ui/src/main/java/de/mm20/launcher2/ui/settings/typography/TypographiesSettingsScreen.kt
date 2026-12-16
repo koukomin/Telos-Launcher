@@ -31,7 +31,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.themes.typography.Typography
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -64,36 +63,20 @@ fun TypographiesSettingsScreen() {
                 for (theme in builtin) {
                     var showMenu by remember(theme.id) { mutableStateOf(false) }
                     val typo = typographyOf(theme)
-                    Preference(
-                        icon = {
-                            Icon(
-                                painterResource(
-                                    if (theme.id == selectedTheme) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px
-                                ),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        },
-                        title = {
-                            Text(
-                                text = theme.name,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                style = typo.titleMedium
-                            )
-                        },
-                        controls = {
-                            BuiltInAppearanceThemeControls(
-                                expanded = showMenu,
-                                onExpandedChange = { showMenu = it },
-                                onDuplicate = { viewModel.duplicate(theme) },
-                            ) {
-                                TypographyPreview(typo)
-                            }
-                        },
-                        onClick = {
-                            viewModel.selectTypography(theme)
+                    TypographyPresetPreference(
+                        name = theme.name,
+                        selected = theme.id == selectedTheme,
+                        typography = typo,
+                        onClick = { viewModel.selectTypography(theme) },
+                    ) {
+                        BuiltInAppearanceThemeControls(
+                            expanded = showMenu,
+                            onExpandedChange = { showMenu = it },
+                            onDuplicate = { viewModel.duplicate(theme) },
+                        ) {
+                            TypographyPreview(typo)
                         }
-                    )
+                    }
                 }
             }
         }
@@ -103,38 +86,22 @@ fun TypographiesSettingsScreen() {
                     for (theme in user) {
                         var showMenu by remember(theme.id) { mutableStateOf(false) }
                         val typo = typographyOf(theme)
-                        Preference(
-                            icon = {
-                                Icon(
-                                    painterResource(
-                                        if (theme.id == selectedTheme) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px
-                                    ),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            title = {
-                                Text(
-                                    text = theme.name,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    style = typo.titleMedium
-                                )
-                            },
-                            controls = {
-                                AppearanceThemeControls(
-                                    expanded = showMenu,
-                                    onExpandedChange = { showMenu = it },
-                                    onEdit = { backStack.add(TypographySettingsRoute(theme.id)) },
-                                    onDuplicate = { viewModel.duplicate(theme) },
-                                    onDelete = { deleteTypography = theme },
-                                ) {
-                                    TypographyPreview(typo)
-                                }
-                            },
-                            onClick = {
-                                viewModel.selectTypography(theme)
+                        TypographyPresetPreference(
+                            name = theme.name,
+                            selected = theme.id == selectedTheme,
+                            typography = typo,
+                            onClick = { viewModel.selectTypography(theme) },
+                        ) {
+                            AppearanceThemeControls(
+                                expanded = showMenu,
+                                onExpandedChange = { showMenu = it },
+                                onEdit = { backStack.add(TypographySettingsRoute(theme.id)) },
+                                onDuplicate = { viewModel.duplicate(theme) },
+                                onDelete = { deleteTypography = theme },
+                            ) {
+                                TypographyPreview(typo)
                             }
-                        )
+                        }
                     }
                 }
             }
@@ -187,6 +154,36 @@ fun TypographiesSettingsScreen() {
             }
         )
     }
+}
+
+@Composable
+private fun TypographyPresetPreference(
+    name: String,
+    selected: Boolean,
+    typography: androidx.compose.material3.Typography,
+    onClick: () -> Unit,
+    controls: @Composable () -> Unit,
+) {
+    Preference(
+        icon = {
+            Icon(
+                painterResource(
+                    if (selected) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px
+                ),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = {
+            Text(
+                text = name,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = typography.titleMedium
+            )
+        },
+        controls = controls,
+        onClick = onClick,
+    )
 }
 
 @Composable
