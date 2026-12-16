@@ -124,6 +124,15 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
         .collectAsStateWithLifecycle(emptyMap())
     val workouts by remember(repository, today) { repository.observeExerciseRange(dates.first().toString(), today.toString()) }
         .collectAsStateWithLifecycle(emptyList())
+    val canReadWorkouts = FitWeeklyWorkouts.canRead(health)
+    val imported by key(context, today, canReadWorkouts, health.metricSources[FitMetric.Exercise]) {
+        produceState(emptyList<FitImportedWorkout>()) {
+            if (canReadWorkouts) value = FitWeeklyWorkouts.fetch(context, dates.first(), today)
+        }
+    }
+    val weeklyWorkouts = remember(workouts, imported, canReadWorkouts, context) {
+        FitWeeklyWorkouts.byDay(workouts, imported, context.packageName, health)
+    }
     val ext by produceState(emptyMap<FitTrendMetric, FitTrendHistory>(), health.grantedMetrics, today) {
         value = if (!health.sdkAvailable) emptyMap() else coroutineScope {
             val steps = async { FitTrendData.fetch(context, FitTrendMetric.Steps, dates.first(), today) }
@@ -141,7 +150,7 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
     }
     var metric by rememberSaveable { mutableIntStateOf(0) }
     var day by rememberSaveable { mutableStateOf(today.toString()) }
-    val signals = remember(meals, workouts, ext, localSteps, metric, dates, goals.useKj) {
+    val signals = remember(meals, weeklyWorkouts, ext, localSteps, metric, dates, goals.useKj) {
         dates.map { date ->
             when (metric) {
                 0 -> ext[FitTrendMetric.Steps]?.values?.get(date) ?: localSteps[date]?.toDouble()
@@ -149,7 +158,7 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
                     ?.let { FitNutritionFacts.totals(it)["kcal"]?.toDouble() }
                     ?.let { if (goals.useKj) it * 4.184 else it }
                 2 -> ext[FitTrendMetric.Sleep]?.values?.get(date)
-                else -> workouts.filter { it.day == date.toString() }.takeIf { it.isNotEmpty() }?.sumOf { it.minutes }?.toDouble()
+                else -> FitWeeklyWorkouts.minutes(weeklyWorkouts[date.toString()])
             }
         }
     }
@@ -185,7 +194,10 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
                     Text(day, style = MaterialTheme.typography.titleMedium)
                     FitSummaryValue(label[metric], signals.getOrNull(i)?.let { FitServing.display(it) + " " + unit })
                     if (metric == 1) meals[day].orEmpty().forEach { Text(it.name) }
-                    if (metric == 3) workouts.filter { it.day == day }.forEach { Text(it.name) }
+                    if (metric == 3) weeklyWorkouts[day].orEmpty().forEach { workout ->
+                        val title = workout.title ?: stringResource(I18nR.string.fit_training)
+                        Text(if (workout.imported) "$title · " + stringResource(I18nR.string.fit_source_health_connect) else title)
+                    }
                 }
             }
         },

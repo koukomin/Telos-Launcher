@@ -37,7 +37,11 @@ internal data class FitShareEvent(
     val createdAt: Long,
     val entry: String?,
 ) {
-    val clientId get() = "telos-fit:$kind:$id"
+    val clientId get() = clientId(kind, id)
+
+    companion object {
+        fun clientId(kind: String, id: String) = "telos-fit:$kind:$id"
+    }
 }
 
 internal enum class FitShareIssue { Provider, Permission, Failed, Slow }
