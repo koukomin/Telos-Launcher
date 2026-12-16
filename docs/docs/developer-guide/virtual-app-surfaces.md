@@ -120,7 +120,13 @@ their standalone and embedded hosts. External app and web content keep their own
 
 <!-- coderabbit-ai-generated-section:v1:addc11dfd139fbc847204360364ecd80788f092048259a77c9563c751920a890 -->
 
-Record what was actually observed and any states or hardware still untested. Use distinct icons for shared settings and source actions when they share one toolbar. Keep pinned actions and density preferences scoped to their list. For sync, preserve the last confirmed success when a later run fails. Any automatic draft recovery must be opt-in and use the existing encrypted draft store.
+Record what was actually observed and any states or hardware still untested. Use distinct icons for shared settings and source actions when they share one toolbar. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ef358be3fefff8594869d68f1bb4d23af4a116611ab7c374e8dc910030bf82ee -->
+
+Keep pinned actions and density preferences scoped to their list. Pinned-action editors must preserve temporarily unavailable actions, offer accessible move controls, and reset only the current screen’s pins.
+
+<!-- /coderabbit-ai-generated:v1 --> For sync, preserve the last confirmed success when a later run fails. Any automatic draft recovery must be opt-in and use the existing encrypted draft store.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

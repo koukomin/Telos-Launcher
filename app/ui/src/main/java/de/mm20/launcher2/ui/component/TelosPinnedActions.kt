@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.component
 
-import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,14 +14,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -37,17 +30,11 @@ internal fun TelosPinnedActions(
     editing: Boolean,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current.applicationContext
-    val prefs = remember(context) { context.getSharedPreferences("telos_hud_pins", Context.MODE_PRIVATE) }
-    var pins by remember(prefs, key) { mutableStateOf(prefs.getStringSet(key, emptySet())?.toSet().orEmpty()) }
-    DisposableEffect(prefs, key) {
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
-            if (changed == key) pins = prefs.getStringSet(key, emptySet())?.toSet().orEmpty()
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    val pinned = actions.filter { it.id in pins }
+    val controller = rememberPinnedActionController(key)
+    val ids = actions.map { it.id }
+    val pins = controller.state.ids
+    val pinned = controller.ordered(ids).mapNotNull { id -> actions.firstOrNull { it.id == id } }
+    val orderedActions = pinned + actions.filter { it.id !in pins }
     if (pinned.isNotEmpty()) {
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
@@ -65,14 +52,13 @@ internal fun TelosPinnedActions(
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.action_more_actions)) } },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    actions.forEach { action ->
+                    orderedActions.forEach { action ->
                         val isPinned = action.id in pins
                         val pinLabel = stringResource(if (isPinned) I18nR.string.menu_favorites_unpin else I18nR.string.notes_pin)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(action.label, Modifier.weight(1f))
                             IconButton(onClick = {
-                                pins = if (isPinned) pins - action.id else pins + action.id
-                                prefs.edit().putStringSet(key, pins).apply()
+                                controller.toggle(action.id, ids)
                             }) {
                                 Icon(
                                     painterResource(if (isPinned) BaseR.drawable.star_24px_filled else BaseR.drawable.star_24px_outlined),
@@ -80,10 +66,12 @@ internal fun TelosPinnedActions(
                                 )
                             }
                         }
+                        if (isPinned) PinnedActionMoveButtons(controller, action, ids)
                     }
                 }
             },
             confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },
+            dismissButton = { TextButton(onClick = { controller.reset() }, enabled = pins.isNotEmpty()) { Text(stringResource(I18nR.string.pdft_reset)) } },
         )
     }
 }

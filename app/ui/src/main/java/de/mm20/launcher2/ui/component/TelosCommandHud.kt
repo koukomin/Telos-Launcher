@@ -30,8 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -77,19 +74,11 @@ fun TelosCommandHud(
     fitWidth: Boolean = false,
     pinnedActionsKey: String? = null,
 ) {
-    val context = LocalContext.current.applicationContext
-    val preferences = remember(context) { context.getSharedPreferences("telos_hud_pins", android.content.Context.MODE_PRIVATE) }
-    var pinnedIds by remember(preferences, pinnedActionsKey) {
-        mutableStateOf(pinnedActionsKey?.let { preferences.getStringSet(it, emptySet())?.toSet() }.orEmpty())
-    }
-    DisposableEffect(preferences, pinnedActionsKey) {
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == pinnedActionsKey) pinnedIds = preferences.getStringSet(key, emptySet())?.toSet().orEmpty()
-        }
-        if (pinnedActionsKey != null) preferences.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    val orderedActions = remember(actions, pinnedIds) { actions.sortedByDescending { it.id in pinnedIds } }
+    val controller = rememberPinnedActionController(pinnedActionsKey)
+    val pinnedIds = controller.state.ids
+    val ids = actions.map { it.id }
+    val pinned = controller.ordered(ids).mapNotNull { id -> actions.firstOrNull { it.id == id } }
+    val orderedActions = pinned + actions.filter { it.id !in pinnedIds }
     var searchOpen by rememberSaveable { mutableStateOf(!searchQuery.isNullOrBlank()) }
     var helpOpen by androidx.compose.runtime.remember { mutableStateOf(false) }
     val searching = searchOpen || !searchQuery.isNullOrBlank()
@@ -206,7 +195,7 @@ fun TelosCommandHud(
                             Text(searchPlaceholder, Modifier.padding(start = UiSpacing.Small))
                         }
                     }
-                    actions.forEach { action ->
+                    orderedActions.forEach { action ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             TextButton(
                                 onClick = {
@@ -222,8 +211,7 @@ fun TelosCommandHud(
                                 val pinned = action.id in pinnedIds
                                 val pinLabel = stringResource(if (pinned) I18nR.string.menu_favorites_unpin else I18nR.string.notes_pin)
                                 IconButton(onClick = {
-                                    pinnedIds = if (pinned) pinnedIds - action.id else pinnedIds + action.id
-                                    preferences.edit().putStringSet(pinnedActionsKey, pinnedIds).apply()
+                                    controller.toggle(action.id, ids)
                                 }) {
                                     Icon(
                                         painterResource(if (pinned) BaseR.drawable.star_24px_filled else BaseR.drawable.star_24px_outlined),
@@ -232,9 +220,13 @@ fun TelosCommandHud(
                                 }
                             }
                         }
+                        if (pinnedActionsKey != null && action.id in pinnedIds) PinnedActionMoveButtons(controller, action, ids)
                     }
                 }
             },
+            dismissButton = if (pinnedActionsKey != null) {
+                { TextButton(onClick = { controller.reset() }, enabled = pinnedIds.isNotEmpty()) { Text(stringResource(I18nR.string.pdft_reset)) } }
+            } else null,
             confirmButton = {
                 TextButton(onClick = { helpOpen = false }) {
                     Text(stringResource(I18nR.string.hc_close))

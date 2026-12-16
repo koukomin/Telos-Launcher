@@ -410,7 +410,13 @@ Notes shows its last successful full sync and each destination’s latest result
 
 Ermis offers opt-in encrypted draft autosave with save status and retry.
 
-<!-- /coderabbit-ai-generated:v1 --> Notes, Ermis, Video, Contacts and Phone Recents support pinned actions; Contacts and Recents also offer compact list spacing. <!-- coderabbit-ai-generated:v1 -->
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b52d8519cb6af490ef8318691e84679d15966389edc26add366f6356b7d4c856 -->
+
+Notes, Ermis, Video, Contacts and Phone Recents support reorderable pinned actions; Contacts and Recents also offer compact list spacing. Command strips with pinning support the same ordering and per-screen reset.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:2b47e57dbe87460ee60551d6702a77165392515ba5e9dadb3a16cca6a1faa43b -->
 

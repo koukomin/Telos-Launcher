@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import de.mm20.launcher2.base.R
 import de.mm20.launcher2.i18n.R as I18nR
@@ -45,8 +46,12 @@ class HudDiscoveryTest {
             compose.onNodeWithContentDescription("Shortcut").assertIsDisplayed()
             compose.runOnIdle { currentKey.value = key + "_other" }
             compose.onNodeWithContentDescription("Shortcut").assertDoesNotExist()
+            compose.runOnIdle { currentKey.value = key; editing.value = true }
+            compose.onNodeWithText(context.getString(I18nR.string.pdft_reset)).performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
+            compose.onNodeWithContentDescription("Shortcut").assertDoesNotExist()
         } finally {
-            prefs.edit().remove(key).remove(key + "_other").commit()
+            prefs.edit().remove(key).remove("$key.order").remove(key + "_other").remove(key + "_other.order").commit()
         }
     }
 
@@ -97,11 +102,19 @@ class HudDiscoveryTest {
             assertTrue(left("Action A") < left("Action B"))
             compose.runOnIdle { currentKey.value = key }
             compose.onNodeWithContentDescription(help).performClick()
-            compose.onNodeWithContentDescription(context.getString(I18nR.string.menu_favorites_unpin) + ": Action B").performClick()
+            compose.onNodeWithContentDescription("$pin: Action A").performScrollTo().performClick()
+            compose.onNodeWithContentDescription(context.getString(I18nR.string.pdft_move_up) + ": Action A").performScrollTo().performClick()
             compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
             assertTrue(left("Action A") < left("Action B"))
+            compose.runOnIdle { visible.value = false }
+            compose.runOnIdle { visible.value = true }
+            assertTrue(left("Action A") < left("Action B"))
+            compose.onNodeWithContentDescription(help).performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.pdft_reset)).performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
+            assertTrue(prefs.getStringSet(key, emptySet()).isNullOrEmpty())
         } finally {
-            prefs.edit().remove(key).remove(otherKey).commit()
+            prefs.edit().remove(key).remove("$key.order").remove(otherKey).remove("$otherKey.order").commit()
         }
     }
 

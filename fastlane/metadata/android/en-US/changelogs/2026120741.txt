@@ -2,7 +2,7 @@
 - Viewer: resume PDFs/comics, slideshows and PNG export.
 - Optional Stremio profile backup.
 - Compact lists in Store, Downloads, Phone and Contacts.
-- Pin actions in Notes, Ermis, Video, Phone and Contacts.
+- Reorder and reset pinned actions in each screen.
 - Media permission recovery, Notes sync status and Ermis draft autosave.
 - Clear Media menus, Viewer access and screen reader labels.
 - Notes: per-destination status and retry. Ermis: draft status and retry.
