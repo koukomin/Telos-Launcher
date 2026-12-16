@@ -479,3 +479,13 @@ NDK consolidated notices; this asset is retained to preserve all runtime attribu
 Documentation site: Vue and `@vue/server-renderer` are aligned at 3.5.45 (MIT)
 to use a single Vue runtime during static rendering. Existing Vue copyright and
 license notices remain in their distributed packages.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1a7261eeda7d14f84d9893904c84e75b1412ef714e682a9315c93a980e0df5dc -->
+
+### Startup profile generation
+
+The build-time Baseline Profile Gradle plugin and test-only AndroidX Macrobenchmark library use AndroidX Benchmark 1.5.0 (Apache-2.0, Android Open Source Project). They generate and test profiles and are not launcher runtime dependencies.
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    id("androidx.baselineprofile")
 }
 
 val releaseVersion = Properties().apply {
@@ -180,6 +181,7 @@ android {
 
 
 dependencies {
+    baselineProfile(project(":baselineprofile"))
     implementation(libs.bundles.kotlin)
 
     // Android Jetpack & Optimization
