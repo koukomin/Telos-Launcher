@@ -1,12 +1,12 @@
 package de.mm20.launcher2.ui.settings.shapes
 import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
+import de.mm20.launcher2.ui.settings.common.AppearancePreviewRow
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -636,16 +636,7 @@ private fun ShapePreview(
     previewShapes: Shapes,
     content: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .horizontalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    AppearancePreviewRow {
         MaterialTheme(
             shapes = previewShapes
         ) {
