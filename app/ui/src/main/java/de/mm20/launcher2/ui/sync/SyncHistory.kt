@@ -15,11 +15,12 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-internal fun SyncHistory(jobId: String? = null) {
+internal fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val setup by SyncStore.state.collectAsState()
-    var tab by remember { mutableIntStateOf(if (jobId == null) 0 else 1) }
+    var ownTab by remember { mutableIntStateOf(1) }
+    val tab = selectedTab ?: ownTab
     var filter by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     var conflict by remember { mutableStateOf<HistoryItem?>(null) }
@@ -33,12 +34,7 @@ internal fun SyncHistory(jobId: String? = null) {
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Strip {
-            if (jobId == null) TelosTechPill("Kados", tab == 0, { tab = 0 })
-            TelosTechPill("Telos Sync", tab == 1, { tab = 1 })
-            TelosTechPill(stringResource(I18nR.string.hf_store_versions), tab == 2, { tab = 2 })
-        }
-        if (tab == 0) return@Column
+        if (selectedTab == null) SyncHistoryTabs(tab, false) { ownTab = it }
         LaunchedEffect(Unit) { scope.syncAction(context) {} }
         TelosCommandHud(emptyList(), searchQuery = query, onSearchQueryChange = { query = it }, searchPlaceholder = "Job or file")
         Strip { listOf("All", "Local", "Cloud", "Auto sync", "Manual").forEachIndexed { i, label ->
@@ -87,5 +83,14 @@ internal fun SyncHistory(jobId: String? = null) {
         AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { conflict = null }, title = { Text("File already exists") }, text = { Text(item.original) },
             confirmButton = { TextButton({ restore(item, false, true) }) { Text("Overwrite") } },
             dismissButton = { TextButton({ restore(item, true) }) { Text("Keep both") } })
+    }
+}
+
+@Composable
+internal fun SyncHistoryTabs(tab: Int, showKados: Boolean, select: (Int) -> Unit) {
+    Strip {
+        if (showKados) TelosTechPill("Kados", tab == 0, { select(0) })
+        TelosTechPill("Telos Sync", tab == 1, { select(1) })
+        TelosTechPill(stringResource(I18nR.string.hf_store_versions), tab == 2, { select(2) })
     }
 }

@@ -3,6 +3,10 @@ package de.mm20.launcher2.ui.sync
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -18,6 +22,22 @@ import org.junit.Test
 
 class SyncUiTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun trashTabsSelectTheRequestedView() {
+        var selected = -1
+        compose.setContent {
+            var tab by remember { mutableIntStateOf(0) }
+            MaterialTheme {
+                SyncHistoryTabs(tab, true) { tab = it; selected = it }
+            }
+        }
+        compose.onNodeWithText("Telos Sync").performClick()
+        compose.runOnIdle { assertEquals(1, selected) }
+        compose.onNodeWithText("Versions").performClick()
+        compose.runOnIdle { assertEquals(2, selected) }
+        compose.onNodeWithText("Kados").performClick()
+        compose.runOnIdle { assertEquals(0, selected) }
+    }
 
     @Test fun gallerySearchAndSelection() {
         var provider = ""

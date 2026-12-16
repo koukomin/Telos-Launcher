@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,6 +105,8 @@ fun TrashScreen() {
     var status by remember { mutableStateOf("") }
     var warnPriv by remember { mutableStateOf(false) }
     var showSchedule by remember { mutableStateOf(false) }
+    var trashTab by rememberSaveable { mutableStateOf(0) }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(trashTab) { trashTab = it }
     var interval by remember { mutableStateOf(cleaner.intervalHours) }
     var charging by remember { mutableStateOf(cleaner.onlyCharging) }
     var skipSave by remember { mutableStateOf(cleaner.skipPowerSave) }
@@ -148,7 +151,7 @@ fun TrashScreen() {
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = { backStack.removeLastOrNull() }) {
+                        IconButton(onClick = { if (!tabHistory.back()) backStack.removeLastOrNull() }) {
                             Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = null)
                         }
                     },
@@ -167,7 +170,10 @@ fun TrashScreen() {
                     Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                item { de.mm20.launcher2.ui.sync.SyncHistory() }
+                item { de.mm20.launcher2.ui.sync.SyncHistoryTabs(trashTab, true, tabHistory::select) }
+                if (trashTab != 0) {
+                    item { de.mm20.launcher2.ui.sync.SyncHistory(selectedTab = trashTab) }
+                } else {
                 item {
                     Spacer(Modifier.height(4.dp))
                     if (sideBySide) {
@@ -374,6 +380,7 @@ fun TrashScreen() {
                     }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
+                }
                 }
             }
         }
