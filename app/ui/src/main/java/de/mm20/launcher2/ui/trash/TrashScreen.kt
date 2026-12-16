@@ -156,8 +156,10 @@ fun TrashScreen() {
                         }
                     },
                     actions = {
-                        TextButton(onClick = { showSchedule = !showSchedule }) {
-                            Text(stringResource(I18nR.string.trash_clean_schedule))
+                        if (trashTab == 0) {
+                            TextButton(onClick = { showSchedule = !showSchedule }) {
+                                Text(stringResource(I18nR.string.trash_clean_schedule))
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = bar),
