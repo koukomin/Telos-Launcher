@@ -52,6 +52,7 @@ internal class SyncEngine(private val context: Context, private val cli: Android
         if (!preview) recover()
         result.checked()
         if (!preview) job.sides.forEach(::scan)
+        if (preview) SyncStore.preview.value = parser.report(job.id)
         status(job, if (preview) parser.preview.toString() else "✓ ${java.util.Date()}", !preview && both)
     }
     fun manual(job: SyncJob, root: String, path: String) {

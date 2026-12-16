@@ -23,6 +23,7 @@ internal object SyncStore {
     val state = MutableStateFlow<Setup?>(null)
     val mode = MutableStateFlow("…")
     val progress = MutableStateFlow<Pair<String, Progress>?>(null)
+    val preview = MutableStateFlow<PreviewReport?>(null)
     val running = MutableStateFlow<String?>(null)
     private const val alias = "telos.sync.v1"
     private fun key(): SecretKey {

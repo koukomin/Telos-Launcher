@@ -7,6 +7,8 @@ import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import android.widget.Toast
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +36,7 @@ internal fun CoroutineScope.syncAction(context: Context, done: () -> Unit = {}, 
     catch (_: Exception) { Toast.makeText(context, "Telos Sync · Operation failed. Check access and configuration.", Toast.LENGTH_LONG).show() }
 }
 
-private enum class Page { HOME, JOB, GALLERY, REMOTE, HISTORY, SETUP, DESKTOP, DELETE }
+private enum class Page { HOME, JOB, GALLERY, REMOTE, HISTORY, SETUP, DESKTOP, DELETE, PREVIEW }
 
 @Composable
 internal fun SyncDashboard() {
@@ -44,12 +46,28 @@ internal fun SyncDashboard() {
     val mode by SyncStore.mode.collectAsState()
     val running by SyncStore.running.collectAsState()
     val progress by SyncStore.progress.collectAsState()
+    val report by SyncStore.preview.collectAsState()
     var page by remember { mutableStateOf(Page.HOME) }
     var editing by remember { mutableStateOf(SyncJob()) }
     var backends by remember { mutableStateOf(emptyMap<String, String>()) }
     var provider by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var configPass by remember { mutableStateOf("") }
+    var pendingSync by remember { mutableStateOf<SyncJob?>(null) }
+    var previewRequest by remember { mutableStateOf<java.util.UUID?>(null) }
+    val previewWork by produceState<WorkInfo?>(initialValue = null, previewRequest) {
+        value = null
+        previewRequest?.let { id -> WorkManager.getInstance(context).getWorkInfoByIdFlow(id).collect { value = it } }
+    }
+    fun showPreview(job: SyncJob) {
+        editing = job
+        SyncStore.preview.value = null
+        previewRequest = enqueue(context, job, true)
+        page = Page.PREVIEW
+    }
+    fun requestSync(job: SyncJob) {
+        if (job.mirror || job.direction == Direction.BOTH) pendingSync = job else enqueue(context, job, false)
+    }
     fun home() { page = Page.HOME; password = ""; configPass = "" }
     fun persist(transform: (Setup) -> Setup) {
         scope.syncAction(context, ::home) { setup ->
@@ -104,6 +122,7 @@ internal fun SyncDashboard() {
                 Page.SETUP -> stringResource(I18nR.string.hc_settings)
                 Page.DESKTOP -> stringResource(I18nR.string.desktop_settings_desktop)
                 Page.DELETE -> stringResource(I18nR.string.telos_trash_move)
+                Page.PREVIEW -> stringResource(I18nR.string.pdft_preview)
             }
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             if (page == Page.HOME) Box {
@@ -153,8 +172,8 @@ internal fun SyncDashboard() {
                             key(job.id) {
                                 SyncJobCard(
                                     job, running == job.id, progress?.takeIf { it.first == job.id }?.second,
-                                    sync = { enqueue(context, job, false) },
-                                    preview = { enqueue(context, job, true) },
+                                    sync = { requestSync(job) },
+                                    preview = { showPreview(job) },
                                     edit = { editing = job; page = Page.JOB },
                                     history = { editing = job; page = Page.HISTORY },
                                     move = { editing = job; page = Page.DELETE },
@@ -187,6 +206,35 @@ internal fun SyncDashboard() {
                         }
                     }
                     Page.HISTORY -> SyncHistory(editing.id)
+                    Page.PREVIEW -> {
+                        Text(editing.name, style = MaterialTheme.typography.titleMedium)
+                        val current = report?.takeIf { it.jobId == editing.id }
+                        when {
+                            current != null && previewWork?.state == WorkInfo.State.SUCCEEDED -> {
+                                Text(current.summary.toString(), style = MaterialTheme.typography.headlineSmall)
+                                if (editing.direction == Direction.BOTH) Text("Local ⇄ Cloud", style = MaterialTheme.typography.labelMedium)
+                                else Text(if (editing.direction == Direction.UPLOAD) "Local ➔ Cloud" else "Cloud ➔ Local", style = MaterialTheme.typography.labelMedium)
+                                Text("Files may change after this preview.", style = MaterialTheme.typography.bodySmall)
+                                current.entries.forEach { entry ->
+                                    val marker = when (entry.action) {
+                                        PreviewAction.ADD -> "+"
+                                        PreviewAction.MODIFY -> "~"
+                                        PreviewAction.DELETE -> "−"
+                                    }
+                                    Text("$marker  ${entry.path}")
+                                }
+                                if (current.truncated) Text("Showing the first 500 changes.")
+                                Button({ requestSync(setup?.jobs?.find { it.id == editing.id } ?: editing) }) {
+                                    Text(stringResource(I18nR.string.hc_sync_now))
+                                }
+                            }
+                            previewWork?.state == WorkInfo.State.FAILED || previewWork?.state == WorkInfo.State.CANCELLED -> {
+                                Text(stringResource(I18nR.string.hc_failed_try_again))
+                                TextButton({ showPreview(editing) }) { Text(stringResource(I18nR.string.hc_retry)) }
+                            }
+                            else -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                        }
+                    }
                     Page.DELETE -> {
                         var root by remember { mutableStateOf(editing.local) }
                         var path by remember { mutableStateOf("") }
@@ -212,6 +260,21 @@ internal fun SyncDashboard() {
                 }
             }
         }
+    }
+    pendingSync?.let { job ->
+        AlertDialog(
+            onDismissRequest = { pendingSync = null },
+            containerColor = virtualAppPopup(),
+            title = { Text(job.name) },
+            text = { Text("Files missing on one side may be deleted on the other. Preview before syncing.") },
+            confirmButton = { TextButton({ pendingSync = null; enqueue(context, job, false) }) { Text(stringResource(I18nR.string.hc_sync_now)) } },
+            dismissButton = {
+                Row {
+                    TextButton({ pendingSync = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+                    TextButton({ pendingSync = null; showPreview(job) }) { Text(stringResource(I18nR.string.pdft_preview)) }
+                }
+            },
+        )
     }
 }
 

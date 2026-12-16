@@ -60,6 +60,19 @@ class SyncTest {
         listOf("old", "new", "new").forEach { parser.parse("""{"skipped":"copy","object":"$it"}""") }
         parser.parse("""{"skipped":"delete","object":"gone"}""")
         assertEquals(Preview(1, 1, 1), parser.preview)
+        val report = parser.report("job")
+        assertEquals(listOf(PreviewEntry("new", PreviewAction.ADD), PreviewEntry("old", PreviewAction.MODIFY),
+            PreviewEntry("gone", PreviewAction.DELETE)), report.entries)
+        assertFalse(report.truncated)
+        assertEquals("job", report.jobId)
+    }
+
+    @Test fun previewBoundsDisplayedEntriesWithoutLosingCounts() {
+        val parser = SyncLog()
+        repeat(510) { parser.parse("""{"skipped":"copy","object":"file$it"}""") }
+        assertEquals(510, parser.report("job").summary.added)
+        assertEquals(500, parser.report("job").entries.size)
+        assertTrue(parser.report("job").truncated)
     }
 
     @Test fun commands() {

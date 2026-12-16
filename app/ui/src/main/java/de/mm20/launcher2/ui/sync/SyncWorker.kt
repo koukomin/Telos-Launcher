@@ -30,12 +30,13 @@ internal fun scheduleSync(context: Context, setup: Setup) {
         }
     }
 }
-internal fun enqueue(context: Context, job: SyncJob, preview: Boolean) {
+internal fun enqueue(context: Context, job: SyncJob, preview: Boolean): java.util.UUID {
     val constraints = Constraints.Builder().setRequiresCharging(job.charging)
         .setRequiredNetworkType(if (job.remote.startsWith('/') && !job.wifi && job.ssid.isBlank()) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED)
     val request = OneTimeWorkRequestBuilder<SyncWorker>().setConstraints(constraints.build())
         .setInputData(workDataOf("job" to job.id, "preview" to preview)).build()
     WorkManager.getInstance(context).enqueueUniqueWork("telos-sync-${job.id}", ExistingWorkPolicy.KEEP, request)
+    return request.id
 }
 
 class SyncControl : BroadcastReceiver() {

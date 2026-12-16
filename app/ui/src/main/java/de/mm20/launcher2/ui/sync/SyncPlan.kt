@@ -111,10 +111,18 @@ internal data class Progress(val bytes: Long, val totalBytes: Long, val speed: D
 internal data class Preview(val added: Int, val modified: Int, val deleted: Int) {
     override fun toString() = "+$added  ~$modified  −$deleted"
 }
+internal enum class PreviewAction { ADD, MODIFY, DELETE }
+internal data class PreviewEntry(val path: String, val action: PreviewAction)
+internal data class PreviewReport(val jobId: String, val summary: Preview, val entries: List<PreviewEntry>, val truncated: Boolean)
 internal class SyncLog(private val existing: Set<String> = emptySet()) {
     private val copies = mutableSetOf<String>()
     private val deletes = mutableSetOf<String>()
     val preview get() = Preview(copies.count { it !in existing }, copies.count { it in existing }, deletes.size)
+    fun report(jobId: String): PreviewReport {
+        val items = copies.map { PreviewEntry(it, if (it in existing) PreviewAction.MODIFY else PreviewAction.ADD) } +
+            deletes.map { PreviewEntry(it, PreviewAction.DELETE) }
+        return PreviewReport(jobId, preview, items.sortedWith(compareBy({ it.action.ordinal }, { it.path })).take(500), items.size > 500)
+    }
     fun parse(line: String): Progress? {
         val json = runCatching { JSONObject(line) }.getOrNull() ?: return null
         val path = json.optString("object")
