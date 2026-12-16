@@ -49,11 +49,17 @@ Photos and Documents use the same rounded header style as Telos Media. Tap a tab
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3c2bab0dd013121bf97de2a823920406059264b7a749736a4649458ad58d9eb5 -->
+
 | Permission | Why | When |
 | --- | --- | --- |
-| Images (`READ_MEDIA_IMAGES`, or storage on Android 12 and older) | Build the gallery | Asked on first open |
+| Images and video | Build the gallery; Android 14+ also offers selected-photo access | Asked on first open and checked on return |
 | Location access for photos (`ACCESS_MEDIA_LOCATION`) | Read the GPS position of photos on recent Android versions | Declared by the app, used by the metadata view |
 | Write access to a file | Needed by Android for the first metadata change, and for deleting | Asked by the system, **per picture**, on Android 11 and later |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Open **Telos Viewer** and tap **Allow** ("Allow access to your photos"). Pictures and documents that another app
 sends to Telos Viewer open directly, without browsing the gallery and without the permission.
@@ -192,7 +198,13 @@ viewer add-on.
 
 - Office and OpenDocument files are shown with structure but without page layout or fonts.
 - PDF text search and bookmark navigation are available inside the reader.
-- Crop choices use the listed aspect ratios.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ce93785d3f0aa4a2cdcede8fdd45d84ffc7a1e900c994e7033f8b8c40628cd8 -->
+
+- Crop can be adjusted freely or constrained with the listed aspect ratios.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 - Metadata removal cleans the known EXIF fields. It does not guarantee that every kind of embedded data is gone.

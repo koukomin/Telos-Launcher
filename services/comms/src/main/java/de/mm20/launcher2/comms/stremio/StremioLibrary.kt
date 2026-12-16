@@ -28,7 +28,7 @@ fun StreamItem.streamKey(): String = "$addonName|${url ?: infoHash ?: ytId ?: ex
 
 /** Account-scoped local mirror. All file IO and mutations are serialized off Main. */
 class StremioLibrary(context: Context) {
-    data class BackupScope internal constructor(internal val generation: Long, val profile: String?, val signedIn: Boolean)
+    data class BackupScope internal constructor(internal val generation: Long, val profile: String?, val signedIn: Boolean, val recoveryKey: String)
     private val app = context.applicationContext
     private val mutex = Mutex()
     private var file = File(app.filesDir, "stremio_library.json")
@@ -49,6 +49,7 @@ class StremioLibrary(context: Context) {
         scope.launch {
             try {
                 mutex.withLock {
+                    backupGeneration = app.getSharedPreferences("stremio_backup_scope", Context.MODE_PRIVATE).getLong("generation", 0L)
                     val prefs = app.getSharedPreferences("stremio_account", Context.MODE_PRIVATE)
                     val email = prefs.getString("email", null)
                     val local = StremioLocalProfiles.accountKey(StremioLocalProfiles(app).active())
@@ -76,7 +77,10 @@ class StremioLibrary(context: Context) {
         ready.await()
         mutex.withLock {
             val target = accountFile(email)
-            if (target != file || session != activeSession) backupGeneration++
+            if (target != file || session != activeSession) {
+                backupGeneration++
+                check(app.getSharedPreferences("stremio_backup_scope", Context.MODE_PRIVATE).edit().putLong("generation", backupGeneration).commit())
+            }
             if (target != file) {
                 val previousFile = file; val saved = _library.value; val watching = _watching.value; val pending = _pending.value
                 val oldWritable = writable
@@ -156,8 +160,13 @@ class StremioLibrary(context: Context) {
         mutex.withLock { check(writable); currentBackupScope() }
     }
 
-    private fun currentBackupScope() = BackupScope(backupGeneration,
-        activeAccount?.removePrefix(StremioLocalProfiles.ACCOUNT_PREFIX), StremioBackup.isSignedIn(activeAccount, activeSession))
+    private fun currentBackupScope(): BackupScope {
+        val fingerprint = MessageDigest.getInstance("SHA-256")
+            .digest((file.name + "\u0000" + activeSession).toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        return BackupScope(backupGeneration, activeAccount?.removePrefix(StremioLocalProfiles.ACCOUNT_PREFIX),
+            StremioBackup.isSignedIn(activeAccount, activeSession), "$backupGeneration:$fingerprint")
+    }
 
     suspend fun exportBackup(scope: BackupScope): ByteArray = withContext(Dispatchers.IO) {
         ready.await()

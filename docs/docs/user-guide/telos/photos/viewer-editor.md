@@ -28,7 +28,25 @@ A picture sent by another app opens alone, without the other pictures of the gal
 
 <!-- coderabbit-ai-generated-section:v1:fcbeff4099583227a55db523abedbaa1f94f96e4ec95fd6de61c8ed1b874c192 -->
 
-Choose **Slideshow** in the overflow menu to play photos every 3, 5 or 10 seconds. Shuffle visits every photo before repeating. Playback pauses in the background and skips videos. When opened from the gallery, the slideshow uses the whole current gallery selection or album. After Android kills the app process, reopening the viewer from its previous task may fall back to the 400 nearby items saved at launch.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd937f7f8157425e25a4af5d7e99ee4842210ff610a2447556f670c630d8c0de -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0514ea0349cc23e7a0a56d73077d5f03b9c6e7358c7d06022c6b7587e9536b2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7aba8a6fd6c34d36d5df304a648165ff96783f9e679ebb264e10f05153bd5249 -->
+
+Choose **Slideshow** in the overflow menu to play photos every 3, 5 or 10 seconds. Shuffle visits every photo before repeating. Playback pauses in the background and skips videos. Selections up to 100,000 items and 24 MiB are saved temporarily in private cache for restoration after process death. Only the five most recent selections are kept for up to seven days. If the cache is cleared, exceeds those limits or cannot be written, the viewer falls back to the 400 nearby items saved at launch. Access is checked again when restoring the selection.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -114,16 +132,28 @@ re-encoded and is the safe option.
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9aedaecc8486cc1c1ea3e6c5fdfbb4d668ec7fd2e2731e5df18a15a657a266f4 -->
+
 | Tool | Options |
 | --- | --- |
 | Rotate | Left or right, in 90 degree steps |
 | Flip | Horizontal |
-| Crop ratio | Free (no crop), 1:1, 4:3, 3:4, 16:9, 9:16. The crop is centered on the picture |
+| Crop ratio | No ratio, 1:1, 4:3, 3:4, 16:9, 9:16. Trim the four edges with the crop sliders, then apply a centered ratio if desired |
 | Adjustments | Brightness, contrast and saturation sliders |
 | Filters | Original, Mono, Sepia, Warm, Cool, Invert |
 
+<!-- /coderabbit-ai-generated:v1 -->
+
 - Rotation and flip are applied first, then the crop, then the colour adjustments and the filter.
-- The preview shows the same result that is saved.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a4896f21c7c6a135eeb4a6351581c57de81dfd1655c2ec47e83cf2f4edb08f82 -->
+
+- The preview shows the same crop and adjustments that are saved. Choose Original to compare it with the unedited picture. Undo restores up to 30 previous edits.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:7fcad4064beda75b434aed7c800a2cc148ee7f48a8c43086ed56485f6b96b3a7 -->
@@ -167,7 +197,13 @@ There are no preferences; behavior follows the system permissions.
 
 - Editing and deleting need a picture from the media library on Android 11 and later; for other sources only
   non-destructive actions work.
-- No free crop, no brush, text or stickers, no RAW development, no batch editing.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85886c372e635d6109a86e17457e15cd5880a1161e439ec30c1c88d5ff815a62 -->
+
+- The editor has no brush, text or stickers, RAW development or batch editing.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:ed779eeb98a1714cf8aeea5a56b003ffaf10aefca5b5544a11bc692971ccf8b0 -->

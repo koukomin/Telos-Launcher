@@ -71,7 +71,7 @@ class PhotoEditorActivity : BaseActivity() {
     }
 }
 
-private class Adjust(
+internal class Adjust(
     val rotation: Int,
     val flipH: Boolean,
     val brightness: Float,
@@ -79,6 +79,8 @@ private class Adjust(
     val saturation: Float,
     val filter: Int,
     val aspect: Float?,
+    val left: Float = 0f, val right: Float = 1f,
+    val top: Float = 0f, val bottom: Float = 1f,
 )
 
 private val filters = listOf(I18nR.string.au_viewer_filter_original, I18nR.string.au_viewer_filter_mono, I18nR.string.au_viewer_filter_sepia, I18nR.string.au_viewer_filter_warm, I18nR.string.au_viewer_filter_cool, I18nR.string.au_viewer_filter_invert)
@@ -114,16 +116,19 @@ private fun matrixFor(a: Adjust): ColorMatrix {
     return m
 }
 
-private fun render(source: Bitmap, a: Adjust): Bitmap {
+internal fun render(source: Bitmap, a: Adjust): Bitmap {
     val matrix = Matrix().apply {
         postRotate(a.rotation.toFloat())
         if (a.flipH) postScale(-1f, 1f)
     }
     val transformed = Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
-    var x = 0; var y = 0; var w = transformed.width; var h = transformed.height
+    var x = (transformed.width * a.left).toInt().coerceIn(0, transformed.width - 1)
+    var y = (transformed.height * a.top).toInt().coerceIn(0, transformed.height - 1)
+    var w = ((transformed.width * a.right).toInt().coerceIn(x + 1, transformed.width) - x)
+    var h = ((transformed.height * a.bottom).toInt().coerceIn(y + 1, transformed.height) - y)
     a.aspect?.let { ratio ->
-        if (w.toFloat() / h > ratio) { w = (h * ratio).toInt(); x = (transformed.width - w) / 2 }
-        else { h = (w / ratio).toInt(); y = (transformed.height - h) / 2 }
+        if (w.toFloat() / h > ratio) { val next = (h * ratio).toInt().coerceAtLeast(1); x += (w - next) / 2; w = next }
+        else { val next = (w / ratio).toInt().coerceAtLeast(1); y += (h - next) / 2; h = next }
     }
     val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
@@ -216,10 +221,31 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var saturation by rememberSaveable { mutableFloatStateOf(1f) }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var aspectIndex by rememberSaveable { mutableIntStateOf(0) }
+    var left by rememberSaveable { mutableFloatStateOf(0f) }
+    var right by rememberSaveable { mutableFloatStateOf(1f) }
+    var top by rememberSaveable { mutableFloatStateOf(0f) }
+    var bottom by rememberSaveable { mutableFloatStateOf(1f) }
+    var compare by rememberSaveable { mutableStateOf(false) }
+    var undo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var dragging by remember { mutableStateOf(false) }
+    fun snapshot() = org.json.JSONArray().put(rotation).put(flipH).put(brightness.toDouble()).put(contrast.toDouble())
+        .put(saturation.toDouble()).put(filter).put(aspectIndex).put(left.toDouble()).put(right.toDouble())
+        .put(top.toDouble()).put(bottom.toDouble()).toString()
+    fun record() { undo = ArrayList((undo + snapshot()).takeLast(30)) }
+    fun beginDrag() { if (!dragging) { record(); dragging = true } }
+    fun restore() {
+        val values = org.json.JSONArray(undo.last())
+        rotation = values.getInt(0); flipH = values.getBoolean(1)
+        brightness = values.getDouble(2).toFloat(); contrast = values.getDouble(3).toFloat(); saturation = values.getDouble(4).toFloat()
+        filter = values.getInt(5); aspectIndex = values.getInt(6)
+        left = values.getDouble(7).toFloat(); right = values.getDouble(8).toFloat()
+        top = values.getDouble(9).toFloat(); bottom = values.getDouble(10).toFloat()
+        undo = ArrayList(undo.dropLast(1))
+    }
     var png by rememberSaveable { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
 
-    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second)
+    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom)
     val bmp = source
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
@@ -249,14 +275,14 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
             if (bmp != null) {
                 val a = adjust()
-                val preview = remember(bmp, rotation, flipH, aspectIndex) {
-                    render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect))
+                val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom) {
+                    render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom))
                 }
                 Image(
-                    bitmap = preview.asImageBitmap(),
+                    bitmap = (if (compare) bmp else preview).asImageBitmap(),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    colorFilter = ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
+                    colorFilter = if (compare) null else ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
                     modifier = Modifier.fillMaxSize().graphicsLayer(),
                 )
             } else if (loadFailed) {
@@ -264,32 +290,40 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
             } else CircularProgressIndicator()
         }
         Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(enabled = undo.isNotEmpty(), onClick = { restore() }, label = { Text(stringResource(I18nR.string.action_undo)) })
+                FilterChip(selected = compare, onClick = { compare = !compare }, label = { Text(stringResource(I18nR.string.pdft_compare_original)) })
+            }
+            Text(stringResource(I18nR.string.camera_scan_crop_width), style = MaterialTheme.typography.labelMedium)
+            RangeSlider(value = left..right, onValueChange = { beginDrag(); left = it.start.coerceIn(0f, 0.99f); right = it.endInclusive.coerceIn(left + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
+            Text(stringResource(I18nR.string.camera_scan_crop_height), style = MaterialTheme.typography.labelMedium)
+            RangeSlider(value = top..bottom, onValueChange = { beginDrag(); top = it.start.coerceIn(0f, 0.99f); bottom = it.endInclusive.coerceIn(top + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
             Text(stringResource(I18nR.string.camera_format), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !png, onClick = { png = false }, label = { Text("JPEG") })
                 FilterChip(selected = png, onClick = { png = true }, label = { Text("PNG") })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = { rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })
-                AssistChip(onClick = { rotation = (rotation + 90) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_right)) })
-                AssistChip(onClick = { flipH = !flipH }, label = { Text(stringResource(I18nR.string.hc_flip)) })
+                AssistChip(onClick = { record(); rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })
+                AssistChip(onClick = { record(); rotation = (rotation + 90) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_right)) })
+                AssistChip(onClick = { record(); flipH = !flipH }, label = { Text(stringResource(I18nR.string.hc_flip)) })
             }
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(aspects.size) { i ->
-                    FilterChip(selected = aspectIndex == i, onClick = { aspectIndex = i }, label = { Text(aspects[i].first ?: stringResource(I18nR.string.au_viewer_aspect_free)) })
+                    FilterChip(selected = aspectIndex == i, onClick = { if (aspectIndex != i) { record(); aspectIndex = i } }, label = { Text(aspects[i].first ?: stringResource(I18nR.string.au_viewer_aspect_free)) })
                 }
             }
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(filters.size) { i ->
-                    FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(stringResource(filters[i])) })
+                    FilterChip(selected = filter == i, onClick = { if (filter != i) { record(); filter = i } }, label = { Text(stringResource(filters[i])) })
                 }
             }
             Text(stringResource(I18nR.string.hc_brightness), style = MaterialTheme.typography.labelMedium)
-            Slider(value = brightness, onValueChange = { brightness = it }, valueRange = -100f..100f)
+            Slider(value = brightness, onValueChange = { beginDrag(); brightness = it }, onValueChangeFinished = { dragging = false }, valueRange = -100f..100f)
             Text(stringResource(I18nR.string.hc_contrast), style = MaterialTheme.typography.labelMedium)
-            Slider(value = contrast, onValueChange = { contrast = it }, valueRange = 0.5f..1.8f)
+            Slider(value = contrast, onValueChange = { beginDrag(); contrast = it }, onValueChangeFinished = { dragging = false }, valueRange = 0.5f..1.8f)
             Text(stringResource(I18nR.string.hc_saturation), style = MaterialTheme.typography.labelMedium)
-            Slider(value = saturation, onValueChange = { saturation = it }, valueRange = 0f..2f)
+            Slider(value = saturation, onValueChange = { beginDrag(); saturation = it }, onValueChangeFinished = { dragging = false }, valueRange = 0f..2f)
         }
     }
 }

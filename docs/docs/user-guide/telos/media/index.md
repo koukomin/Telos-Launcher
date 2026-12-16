@@ -37,7 +37,13 @@ Use the compact bottom bar or the navigation rail on wide screens. The source pi
 
 <!-- coderabbit-ai-generated-section:v1:b65efd22bd741e37d0cd044b4f21f69a5a3b0d1005017513766bfe97afd9183c -->
 
-Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Use **More** to reveal additional results. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source; eligible add-on catalogs are searched in batches, with progress per add-on and results as each batch finishes. Failed scans and online searches offer **Retry** and retain previous results for the same search. Entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:72a5b815d8e0808da475b4a1061e818759d48bba0c0b190b439217cc48dfb20c -->
+
+Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Use **More** to reveal additional results. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source; eligible add-on catalogs are searched in batches, with progress per add-on and results as each batch finishes. Failed scans and online searches offer **Retry** and retain previous results for the same search. A failed Stremio add-on is named and its Retry action requests only the catalogs that failed. Entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -222,7 +228,13 @@ The ordinary Telos backup does not contain Stremio add-ons, library or history. 
 
 <!-- coderabbit-ai-generated-section:v1:e2273d5bde13661c0643284aaf2e3fbfd2f699e7775cea568d9e488ebe734ff2 -->
 
-**Restore backup** accepts encrypted backups and earlier unencrypted JSON files. Review the destination profile and entry counts, then choose **Restore backup · Merge**. Existing library entries and the newest playback positions are preserved within the existing 10,000-item library and 50-item history limits. Profile changes invalidate a pending restore. Restored items can later sync if the destination is signed in.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee44f30c5961815c8bd2626b8123dd91f8f90ecd28c51ea8ca9d8d7f5412be43 -->
+
+**Restore backup** accepts encrypted backups and earlier unencrypted JSON files. Review the destination profile and entry counts, then choose **Restore backup · Merge**. Existing library entries and the newest playback positions are preserved within the existing 10,000-item library and 50-item history limits. Profile changes invalidate a pending restore. Restored items can later sync if the destination is signed in. Pending picker state uses private temporary cache so Android can recreate the screen; passphrases are never saved. If that cache is cleared, choose the file again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

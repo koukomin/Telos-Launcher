@@ -24,6 +24,7 @@ import de.mm20.launcher2.comms.media.video.VideoItem
 import de.mm20.launcher2.comms.media.video.VideoLibrary
 import de.mm20.launcher2.comms.search.TelosSearch
 import de.mm20.launcher2.comms.stremio.Addon
+import de.mm20.launcher2.comms.stremio.AddonCatalog
 import de.mm20.launcher2.comms.stremio.MetaPreview
 import de.mm20.launcher2.comms.stremio.StremioAddons
 import de.mm20.launcher2.comms.stremio.StremioClient
@@ -141,17 +142,18 @@ internal fun MediaCrossSearch(
     var musicJob by remember { mutableStateOf<Job?>(null) }
     var addonJob by remember { mutableStateOf<Job?>(null) }
     var radioJob by remember { mutableStateOf<Job?>(null) }
+    var failedCatalogs by remember { mutableStateOf<List<Pair<Addon, AddonCatalog>>>(emptyList()) }
 
     LaunchedEffect(youtubeAllowed, youtubeMusicAllowed, stremioAllowed, radioAllowed) {
         if (!youtubeAllowed) { videoJob?.cancel(); videoOnline = OnlineResults() }
         if (!youtubeMusicAllowed) { musicJob?.cancel(); musicOnline = OnlineResults() }
-        if (!stremioAllowed) { addonJob?.cancel(); addonOnline = OnlineResults() }
+        if (!stremioAllowed) { addonJob?.cancel(); addonOnline = OnlineResults(); failedCatalogs = emptyList() }
         if (!radioAllowed) { radioJob?.cancel(); radioOnline = OnlineResults() }
     }
 
     fun resetSearch() {
         videoJob?.cancel(); musicJob?.cancel(); addonJob?.cancel(); radioJob?.cancel()
-        videoOnline = OnlineResults(); musicOnline = OnlineResults(); addonOnline = OnlineResults(); radioOnline = OnlineResults()
+        videoOnline = OnlineResults(); musicOnline = OnlineResults(); addonOnline = OnlineResults(); radioOnline = OnlineResults(); failedCatalogs = emptyList()
     }
     fun searchYoutube(music: Boolean) {
         val input = query.trim()
@@ -190,13 +192,13 @@ internal fun MediaCrossSearch(
         }
     }
     var catalogProgress by remember { mutableStateOf<List<Triple<String, Int, Int>>>(emptyList()) }
-    fun searchAddons() {
+    fun searchAddons(retry: Addon? = null) {
         val input = query.trim()
         if (input.isEmpty()) return
         addonJob?.cancel()
         addonJob = scope.launch {
             addonOnline = addonOnline.copy(loading = true, failed = false)
-            val catalogs = addons.flatMap { addon ->
+            val catalogs = if (retry != null) failedCatalogs.filter { it.first == retry } else addons.flatMap { addon ->
                 addon.manifest.catalogs.filter { catalog ->
                     catalog.searchable && catalog.extras.none { it.isRequired && it.name != "search" }
                 }.map { addon to it }
@@ -208,22 +210,24 @@ internal fun MediaCrossSearch(
             }
             catalogProgress = progress()
             val previous = addonOnline.items
-            val entries = mutableListOf<MetaPreview>()
-            var failed = false
+            val entries = if (retry == null) mutableListOf<MetaPreview>() else previous.toMutableList()
+            val failures = if (retry == null) mutableListOf() else failedCatalogs.filter { it.first != retry }.toMutableList()
             for (batch in catalogs.chunked(4)) {
                 val results = coroutineScope {
                     batch.map { (addon, catalog) ->
                         async { withTimeoutOrNull(12_000) { stremio.catalogResult(addon, catalog, mapOf("search" to input)) } }
                     }.awaitAll()
                 }
-                for (result in results) {
-                    if (result == null || result.isFailure) failed = true
+                results.forEachIndexed { index, result ->
+                    if (result == null || result.isFailure) failures.add(batch[index])
                     else entries.addAll(result.getOrThrow())
                 }
                 batch.forEach { (addon, _) -> completed[addon] = (completed[addon] ?: 0) + 1 }
                 catalogProgress = progress()
                 addonOnline = addonOnline.copy(items = entries.distinctBy { it.type to it.id })
             }
+            failedCatalogs = failures
+            val failed = failures.isNotEmpty()
             addonOnline = OnlineResults((entries + if (failed) previous else emptyList()).distinctBy { it.type to it.id }, failed = failed, offline = failed && offline(), searched = true)
         }
     }
@@ -332,7 +336,13 @@ internal fun MediaCrossSearch(
                             if (addonOnline.loading) catalogProgress.forEach { (name, done, total) ->
                                 Text(name + " · " + stringResource(I18nR.string.pdft_progress, done, total))
                             }
-                            OnlineSection(null, addonOnline, ::searchAddons) { preview -> onOpenStremio(preview); onClose() }
+                            OnlineSection(null, addonOnline, { searchAddons() }) { preview -> onOpenStremio(preview); onClose() }
+                            if (!addonOnline.loading) failedCatalogs.map { it.first }.distinct().forEach { addon ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(addon.name, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+                                    TextButton(onClick = { searchAddons(addon) }) { Text(stringResource(I18nR.string.hc_retry)) }
+                                }
+                            }
                         }
                     }
                 }

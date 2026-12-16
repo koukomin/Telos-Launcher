@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -90,23 +91,21 @@ class PhotoViewerActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        gallery = lastCustomNonConfigurationInstance as? PhotoViewerSession.Selection
-            ?: PhotoViewerSession.take(intent.getStringExtra(PhotoViewerSession.EXTRA))
-        val selection = gallery
-        @Suppress("DEPRECATION")
-        val uris = selection?.items?.map { it.uri } ?: intent.getStringArrayListExtra(EXTRA_URIS)?.map { Uri.parse(it) }
-            ?: intent.data?.let { listOf(it) }
-            // a picture shared to Telos Viewer
-            ?: intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { listOf(it) }
-        if (uris.isNullOrEmpty()) {
-            finish()
-            return
-        }
-        val start = (selection?.start ?: intent.getIntExtra(EXTRA_INDEX, 0)).coerceIn(0, uris.size - 1)
-        setContent {
-            ProvideCompositionLocals {
-                LauncherTheme {
-                    PhotoViewer(uris, start, selection?.items, onClose = { finish() })
+        val retained = lastCustomNonConfigurationInstance as? PhotoViewerSession.Selection
+        lifecycleScope.launch {
+            gallery = retained ?: withContext(Dispatchers.IO) {
+                PhotoViewerSession.load(applicationContext, intent.getStringExtra(PhotoViewerSession.EXTRA))
+            }
+            val selection = gallery
+            @Suppress("DEPRECATION")
+            val uris = selection?.items?.map { it.uri } ?: intent.getStringArrayListExtra(EXTRA_URIS)?.map { Uri.parse(it) }
+                ?: intent.data?.let { listOf(it) }
+                ?: intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { listOf(it) }
+            if (uris.isNullOrEmpty()) { finish(); return@launch }
+            val start = (selection?.start ?: intent.getIntExtra(EXTRA_INDEX, 0)).coerceIn(0, uris.size - 1)
+            setContent {
+                ProvideCompositionLocals {
+                    LauncherTheme { PhotoViewer(uris, start, selection?.items, onClose = { finish() }) }
                 }
             }
         }

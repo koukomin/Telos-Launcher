@@ -1,0 +1,2 @@
+Viewer: selected-photo access, gallery recovery, free crop, undo and original comparison.
+Media: backup picker recovery and individual Stremio catalog retries.

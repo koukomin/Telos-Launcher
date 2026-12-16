@@ -101,7 +101,7 @@ fun StremioScreen(
     var showAccount by remember { mutableStateOf(false) }
     var showTrakt by remember { mutableStateOf(false) }
     var showProfiles by remember { mutableStateOf(false) }
-    var showBackup by remember { mutableStateOf(false) }
+    var showBackup by rememberSaveable { mutableStateOf(false) }
     val email by vm.accountEmail.collectAsStateWithLifecycle()
     val resumeHistory by vm.progressHistory.collectAsStateWithLifecycle()
     val context = LocalContext.current

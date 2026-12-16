@@ -100,6 +100,13 @@ class PhotosViewModel : ViewModel() {
     val loading: StateFlow<Boolean> = _loading
     private var loadJob: kotlinx.coroutines.Job? = null
 
+    fun clear() {
+        loadJob?.cancel()
+        _items.value = emptyList()
+        _scanFailed.value = false
+        _loading.value = false
+    }
+
     fun load(context: Context) {
         loadJob?.cancel()
         val app = context.applicationContext
@@ -162,8 +169,8 @@ class PhotosViewModel : ViewModel() {
     }
 }
 
-internal fun openViewer(context: Context, fullList: List<PhotoItem>, fullIndex: Int) {
-    val session = PhotoViewerSession.store(fullList, fullIndex)
+internal suspend fun openViewer(context: Context, fullList: List<PhotoItem>, fullIndex: Int) {
+    val session = withContext(Dispatchers.IO) { runCatching { PhotoViewerSession.store(context, fullList, fullIndex) }.getOrNull() }
     // thousands of pictures do not fit through an Intent (Binder limit): the viewer gets the ones around the chosen picture
     val (list, index) = fullList.windowAround(fullIndex)
     context.startActivity(
@@ -223,14 +230,24 @@ fun PhotosScreen(
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES
     else Manifest.permission.READ_EXTERNAL_STORAGE
     val videoPermission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO else permission
-    var hasPermission by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
+    val requested = remember(permission, videoPermission) {
+        (listOf(permission, videoPermission) + if (Build.VERSION.SDK_INT >= 34) listOf(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) else emptyList()).distinct().toTypedArray()
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        hasPermission = granted.values.any { it }
-        if (hasPermission) viewModel.load(context)
+    fun permissions() = requested.map { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+    var grants by remember { mutableStateOf(permissions()) }
+    val hasPermission = grants.any { it }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val current = permissions()
+        viewModel.clear()
+        grants = current
+        if (current.any { it }) viewModel.load(context)
     }
-    LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        val current = permissions()
+        if (current != grants || (Build.VERSION.SDK_INT >= 34 && current.last())) viewModel.clear()
+        grants = current
+        if (current.any { it }) viewModel.load(context) else viewModel.clear()
+    }
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("photos.tab", 0)
     val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
@@ -458,7 +475,7 @@ fun PhotosScreen(
                 ) {
                     Text(stringResource(I18nR.string.hc_allow_access_to_your_photos), style = MaterialTheme.typography.titleMedium)
                     Button(
-                        onClick = { launcher.launch(arrayOf(permission, videoPermission).distinct().toTypedArray()) },
+                        onClick = { launcher.launch(requested) },
                         modifier = Modifier.padding(top = 16.dp),
                     ) { Text(stringResource(I18nR.string.hc_allow)) }
                 }
@@ -549,7 +566,7 @@ fun PhotosScreen(
                                                 selected = if (on) selected - item.uri else selected + item.uri
                                             } else if (wallpaperPick && onWallpaperPicked != null) {
                                                 onWallpaperPicked(item)
-                                            } else openViewer(context, shown, shown.indexOf(item))
+                                            } else scope.launch { openViewer(context, shown, shown.indexOf(item)) }
                                         }),
                                 )
                                 if (item.isVideo) {

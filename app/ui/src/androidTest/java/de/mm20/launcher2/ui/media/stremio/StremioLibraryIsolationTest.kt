@@ -86,6 +86,19 @@ class StremioLibraryIsolationTest {
         } finally { withContext(Dispatchers.IO) { context.directory.deleteRecursively() } }
     }
 
+    @Test fun backupRecoveryKeySurvivesRecreationButNotAccountChanges() = runBlocking {
+        val context = ScopeContext(ApplicationProvider.getApplicationContext())
+        try {
+            val first = StremioLibrary(context)
+            val original = first.backupScope()
+            assertEquals(original.recoveryKey, StremioLibrary(context).backupScope().recoveryKey)
+            first.activateAccount("a@example.test", "session-a")
+            first.activateAccount(null)
+            assertNotEquals(original.recoveryKey, first.backupScope().recoveryKey)
+            assertEquals(first.backupScope().recoveryKey, StremioLibrary(context).backupScope().recoveryKey)
+        } finally { withContext(Dispatchers.IO) { context.directory.deleteRecursively() } }
+    }
+
     @Test fun failedAtomicWriteKeepsThePreviousVisibleState() = runBlocking {
         val context = ScopeContext(ApplicationProvider.getApplicationContext())
         try {

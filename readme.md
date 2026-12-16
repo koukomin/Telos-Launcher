@@ -372,7 +372,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:8d29354df39fadcb9ecb66a43bb48726d2a830089d94df2ef70657052bf9c1e2 -->
 
-- Media combines local Video and Stremio in Continue Watching, streams catalog results into shared search, and supports passphrase protected Stremio backups with a restore preview. Viewer shows scan progress, plays slideshows across the current gallery selection, shares PNG copies without metadata, and opens PDF bookmarks in the reader.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5703eb2dd8bbc5a4f4ea9b9c08953a0a12730eb7f2a2b19e3ecb9cbaa0ce16f1 -->
+
+- Media combines local Video and Stremio in Continue Watching, streams catalog results into shared search, and supports passphrase protected Stremio backups with a restore preview. Viewer shows scan progress, plays slideshows across the current gallery selection, shares PNG copies without metadata, and opens PDF bookmarks in the reader. Failed Stremio catalogs can be retried per add-on. Viewer restores gallery selections from private cache, supports Android selected-photo access, and offers free crop, undo and original comparison.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
