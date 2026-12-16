@@ -4,7 +4,7 @@ import os
 import re
 import sys
 
-from resource_catalog import RESOURCE_ROOT
+from resource_catalog import RESOURCE_ROOT, escape_translation
 
 loc=sys.argv[1]
 OUT=sys.argv[2] if len(sys.argv)>2 else 'strings_telos_translations.xml'  # pass another file name to add a batch without replacing the earlier one
@@ -15,12 +15,8 @@ plr=None
 try: plr=json.load(open(f'done/{loc}.plurals.json'))
 except Exception: pass
 ph=lambda s:sorted(re.findall(r'%(?:\d+\$)?[sdfx%]|<[^>]+>',s))
-def esc(s):
-    s=s.replace('&','&amp;') if not re.search(r'<[a-z]',s) else s
-    if not re.search(r'<[a-z]',s): s=s.replace('<','&lt;').replace('>','&gt;')
-    s=s.replace("'","\\'").replace('"','\\"').replace('\n','\\n')
-    if s.startswith('@') or s.startswith('?'): s='\\'+s
-    return s
+def esc(text):
+    return escape_translation(text, preserve_markup=re.search(r'<[a-z]', text) is not None)
 out=[];bad=[]
 for k,v in tr.items():
     if k not in src: continue

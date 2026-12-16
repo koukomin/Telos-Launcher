@@ -2,7 +2,7 @@ import os
 import glob
 import xml.etree.ElementTree as ET
 
-from resource_catalog import RESOURCE_ROOT
+from resource_catalog import RESOURCE_ROOT, escape_translation
 
 # Master translation dictionary for all missing keys per locale
 TRANSLATIONS = {
@@ -1656,14 +1656,6 @@ TRANSLATIONS = {
     },
 }
 
-def esc(s):
-    s = s.replace('&', '&amp;') if '<' not in s else s
-    if '<' not in s:
-        s = s.replace('<', '&lt;').replace('>', '&gt;')
-    s = s.replace("'", "\\'").replace('"', '\\"').replace('\n', '\\n')
-    if s.startswith('@') or s.startswith('?'):
-        s = '\\' + s
-    return s
 
 def main():
     values_dirs = sorted([d for d in glob.glob(os.path.join(RESOURCE_ROOT, 'values-*')) if not ('feminine' in d or 'masculine' in d or 'en-r' in d)])
@@ -1708,7 +1700,8 @@ def main():
             lines = ["<?xml version='1.0' encoding='utf-8'?>\n<resources>"]
 
         for k, v in items_to_add:
-            lines.append(f'    <string name="{k}">{esc(v)}</string>')
+            text = escape_translation(v, preserve_markup='<' in v)
+            lines.append(f'    <string name="{k}">{text}</string>')
             added_strings_count += 1
 
         lines.append('</resources>\n')
