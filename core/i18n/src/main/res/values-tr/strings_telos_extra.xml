@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">Örnek almak için kaydırın ve başlangıç olarak kaydedin. Karşılaştırmak için yeniden kaydırın.</string>
     <string name="preference_drawer_baseline_summary">Başlangıç: %1$s ms · %2$s/%3$s geciken\nSon: %4$s ms · %5$s/%6$s geciken</string>
     <string name="preference_performance_frame_details">95. yüzdelik: %1$s ms\nKaybolan kare raporları: %2$s</string>
+    <string name="preference_drawer_search_start">Tablet aramasını başlangıç kenarına yerleştir</string>
+    <string name="preference_drawer_search_start_summary">Kapalıyken dil yönüne göre bitiş kenarı kullanılır.</string>
+    <string name="drawer_alphabet_index">Uygulama dizini</string>
+    <string name="drawer_current_section">Bölüm: %1$s</string>
 </resources>

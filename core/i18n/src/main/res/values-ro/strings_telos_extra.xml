@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Derulează și salvează eșantionul ca referință. Derulează din nou pentru comparație.</string>
     <string name="preference_drawer_baseline_summary">Referință: %1$s ms · %2$s/%3$s întârziate\nUltimul: %4$s ms · %5$s/%6$s întârziate</string>
     <string name="preference_performance_frame_details">Percentila 95: %1$s ms\nRapoarte de cadre pierdute: %2$s</string>
+    <string name="preference_drawer_search_start">Căutarea tabletei la marginea inițială</string>
+    <string name="preference_drawer_search_start_summary">Dezactivat folosește marginea finală, după direcția limbii.</string>
+    <string name="drawer_alphabet_index">Indexul aplicațiilor</string>
+    <string name="drawer_current_section">Secțiune: %1$s</string>
 </resources>

@@ -170,4 +170,8 @@
     <string name="preference_drawer_baseline_help">Κάντε κύλιση για δείγμα και αποθηκεύστε το ως βάση. Κάντε ξανά κύλιση για σύγκριση.</string>
     <string name="preference_drawer_baseline_summary">Βάση: %1$s ms · %2$s/%3$s αργά\nΤελευταίο: %4$s ms · %5$s/%6$s αργά</string>
     <string name="preference_performance_frame_details">95ο εκατοστημόριο: %1$s ms\nΑναφορές καρέ που χάθηκαν: %2$s</string>
+    <string name="preference_drawer_search_start">Αναζήτηση tablet στην αρχική πλευρά</string>
+    <string name="preference_drawer_search_start_summary">Όταν είναι κλειστό, χρησιμοποιείται η τελική πλευρά, σύμφωνα με τη φορά της γλώσσας.</string>
+    <string name="drawer_alphabet_index">Ευρετήριο εφαρμογών</string>
+    <string name="drawer_current_section">Ενότητα: %1$s</string>
 </resources>

@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">スクロールしてサンプルを取り、基準として保存します。もう一度スクロールして比較します。</string>
     <string name="preference_drawer_baseline_summary">基準: %1$s ms · %2$s/%3$s 遅延\n最新: %4$s ms · %5$s/%6$s 遅延</string>
     <string name="preference_performance_frame_details">95パーセンタイル: %1$s ms\n失われたフレーム報告: %2$s</string>
+    <string name="preference_drawer_search_start">タブレット検索を開始側に配置</string>
+    <string name="preference_drawer_search_start_summary">オフの場合は終了側に配置します。方向は言語に従います。</string>
+    <string name="drawer_alphabet_index">アプリ索引</string>
+    <string name="drawer_current_section">セクション：%1$s</string>
 </resources>

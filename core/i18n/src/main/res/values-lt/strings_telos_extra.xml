@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Slinkite ir išsaugokite mėginį kaip atskaitą. Norėdami palyginti, slinkite dar kartą.</string>
     <string name="preference_drawer_baseline_summary">Atskaita: %1$s ms · %2$s/%3$s vėluojančių\nPaskutinis: %4$s ms · %5$s/%6$s vėluojančių</string>
     <string name="preference_performance_frame_details">95-asis procentilis: %1$s ms\nPrarastos kadrų ataskaitos: %2$s</string>
+    <string name="preference_drawer_search_start">Planšetės paieška pradžios krašte</string>
+    <string name="preference_drawer_search_start_summary">Išjungus naudojamas pabaigos kraštas pagal kalbos kryptį.</string>
+    <string name="drawer_alphabet_index">Programų rodyklė</string>
+    <string name="drawer_current_section">Skyrius: %1$s</string>
 </resources>

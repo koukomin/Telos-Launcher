@@ -71,4 +71,8 @@
     <string name="preference_drawer_baseline_help">Tatal untuk merakam sampel dan simpan sebagai asas. Tatal sekali lagi untuk membandingkan.</string>
     <string name="preference_drawer_baseline_summary">Asas: %1$s ms · %2$s/%3$s lewat\nTerkini: %4$s ms · %5$s/%6$s lewat</string>
     <string name="preference_performance_frame_details">Persentil ke-95: %1$s ms\nLaporan bingkai hilang: %2$s</string>
+    <string name="preference_drawer_search_start">Carian tablet di tepi mula</string>
+    <string name="preference_drawer_search_start_summary">Apabila mati, tepi akhir digunakan mengikut arah bahasa.</string>
+    <string name="drawer_alphabet_index">Indeks aplikasi</string>
+    <string name="drawer_current_section">Bahagian: %1$s</string>
 </resources>

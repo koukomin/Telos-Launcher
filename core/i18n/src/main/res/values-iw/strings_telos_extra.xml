@@ -71,4 +71,8 @@
     <string name="preference_drawer_baseline_help">גללו כדי לתעד דגימה ושמרו אותה כנקודת ייחוס. גללו שוב להשוואה.</string>
     <string name="preference_drawer_baseline_summary">נקודת ייחוס: %1$s ms · %2$s/%3$s באיחור\nאחרונה: %4$s ms · %5$s/%6$s באיחור</string>
     <string name="preference_performance_frame_details">אחוזון 95: %1$s אלפיות שנייה\nדיווחי פריימים שאבדו: %2$s</string>
+    <string name="preference_drawer_search_start">חיפוש בטאבלט בקצה ההתחלה</string>
+    <string name="preference_drawer_search_start_summary">כשהאפשרות כבויה נעשה שימוש בקצה הסיום לפי כיוון השפה.</string>
+    <string name="drawer_alphabet_index">אינדקס יישומים</string>
+    <string name="drawer_current_section">מדור: %1$s</string>
 </resources>

@@ -79,4 +79,8 @@
     <string name="preference_drawer_baseline_help">Gulir untuk merekam sampel dan simpan sebagai acuan. Gulir lagi untuk membandingkan.</string>
     <string name="preference_drawer_baseline_summary">Acuan: %1$s ms · %2$s/%3$s terlambat\nTerbaru: %4$s ms · %5$s/%6$s terlambat</string>
     <string name="preference_performance_frame_details">Persentil ke-95: %1$s md\nLaporan bingkai hilang: %2$s</string>
+    <string name="preference_drawer_search_start">Pencarian tablet di tepi awal</string>
+    <string name="preference_drawer_search_start_summary">Saat mati, gunakan tepi akhir sesuai arah bahasa.</string>
+    <string name="drawer_alphabet_index">Indeks aplikasi</string>
+    <string name="drawer_current_section">Bagian: %1$s</string>
 </resources>

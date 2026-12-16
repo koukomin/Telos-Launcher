@@ -2,6 +2,8 @@ package de.mm20.launcher2.ui.launcher.scaffold.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.material3.MaterialTheme
 import de.mm20.launcher2.ui.component.frostedGlass
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +32,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.ui.GridSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
@@ -131,13 +136,17 @@ internal class SearchComponent(
                 contentAlignment = Alignment.Center
             ) {
                 val availableWidth = if (drawerFullWidth) maxWidth else minOf(maxWidth, 916.dp)
-                val isTablet = availableWidth >= 600.dp
-                val effectiveGrid = if (isTablet) {
-                    val targetCols = if (gridSettings.adaptiveColumns) {
-                        maxOf(gridSettings.columnCount, (availableWidth.value / maxOf(96f, gridSettings.iconSize + 40f)).toInt())
-                    } else 6 // Default tablet mode columns
-                    gridSettings.copy(columnCount = targetCols)
-                } else gridSettings
+                val fontScale = LocalDensity.current.fontScale
+                val layoutDirection = LocalLayoutDirection.current
+                val showFilters by searchVM.showFilters
+                val usableWidth = (availableWidth - 16.dp - insets.calculateStartPadding(layoutDirection) - insets.calculateEndPadding(layoutDirection)).value.coerceAtLeast(0f)
+                val usableHeight = (maxHeight - insets.calculateTopPadding() - insets.calculateBottomPadding()).value.coerceAtLeast(0f)
+                val twoPane = showFilters && AdaptiveLayoutPolicy.sideBySide(usableWidth, usableHeight, fontScale)
+                val resultWidth = if (twoPane) (usableWidth - AdaptiveLayoutPolicy.Gap) / 2f else usableWidth
+                val effectiveGrid = gridSettings.copy(columnCount = AdaptiveLayoutPolicy.drawerColumns(
+                    resultWidth, gridSettings.iconSize.toFloat(), fontScale,
+                    gridSettings.columnCount, gridSettings.adaptiveColumns,
+                ))
                 CompositionLocalProvider(LocalGridSettings provides effectiveGrid) {
                 SearchColumn(
                     modifier = Modifier.nestedScroll(scrollConnection)

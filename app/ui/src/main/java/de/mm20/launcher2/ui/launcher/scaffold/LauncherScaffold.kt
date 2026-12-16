@@ -184,6 +184,7 @@ internal fun LauncherScaffold(
 
     val glassSettings = koinInject<de.mm20.launcher2.preferences.ui.UiSettings>()
     val glassWidgets by remember { glassSettings.widgetsGlassBackground }.collectAsState(true)
+    val drawerSearchAtStart by remember { glassSettings.drawerSearchAtStart }.collectAsState(false)
     val desktopModeSettings = koinInject<de.mm20.launcher2.preferences.ui.DesktopModeSettings>()
     val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
 
@@ -627,6 +628,12 @@ internal fun LauncherScaffold(
 
             val isSearchOpen = state.currentComponent is SearchComponent && state.isSettledOnSecondaryPage ||
                     config.homeComponent is SearchComponent && !state.isSettledOnSecondaryPage
+            val searchInsets = systemBarInsets.union(WindowInsets.ime)
+            val usableWidthDp = (widthPx - searchInsets.getLeft(density, layoutDirection) - searchInsets.getRight(density, layoutDirection)) / density.density
+            val usableHeightDp = (heightPx - searchInsets.getTop(density) - searchInsets.getBottom(density)) / density.density
+            val compactWideSearch = isSearchOpen && de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
+                usableWidthDp, usableHeightDp, density.fontScale,
+            )
 
             Box(
                 modifier = Modifier
@@ -643,10 +650,13 @@ internal fun LauncherScaffold(
                 LauncherSearchBar(
                     modifier = Modifier
                         .onSizeChanged { measuredSearchBarHeight = with(searchBarDensity) { it.height.toDp() } }
-                        .widthIn(max = 916.dp)
+                        .widthIn(max = if (compactWideSearch) 480.dp else 916.dp)
                         .align(
-                            if (config.searchBarPosition == SearchBarPosition.Top) Alignment.TopCenter
-                            else Alignment.BottomCenter
+                            if (config.searchBarPosition == SearchBarPosition.Top) {
+                                drawerSearchAlignment(compactWideSearch, drawerSearchAtStart, top = true)
+                            } else {
+                                drawerSearchAlignment(compactWideSearch, drawerSearchAtStart, top = false)
+                            }
                         ),
                     searchBarOffset = { state.currentSearchBarOffset.roundToInt() },
                     style = config.searchBarStyle,

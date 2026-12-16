@@ -71,4 +71,8 @@
     <string name="preference_drawer_baseline_help">برای ثبت نمونه پیمایش کنید و آن را به عنوان مبنا ذخیره کنید. برای مقایسه دوباره پیمایش کنید.</string>
     <string name="preference_drawer_baseline_summary">مبنا: %1$s ms · %2$s/%3$s دیرکرده\nآخرین: %4$s ms · %5$s/%6$s دیرکرده</string>
     <string name="preference_performance_frame_details">صدک ۹۵: %1$s میلی‌ثانیه\nگزارش‌های ازدست‌رفتهٔ فریم: %2$s</string>
+    <string name="preference_drawer_search_start">جست‌وجوی تبلت در لبهٔ آغاز</string>
+    <string name="preference_drawer_search_start_summary">در حالت خاموش از لبهٔ پایان مطابق جهت زبان استفاده می‌شود.</string>
+    <string name="drawer_alphabet_index">نمایه برنامه‌ها</string>
+    <string name="drawer_current_section">بخش: %1$s</string>
 </resources>

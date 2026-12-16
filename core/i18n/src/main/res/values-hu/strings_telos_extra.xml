@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Görgetéssel vegyen mintát, majd mentse alapértékként. Az összehasonlításhoz görgessen újra.</string>
     <string name="preference_drawer_baseline_summary">Alapérték: %1$s ms · %2$s/%3$s késett\nLegutóbbi: %4$s ms · %5$s/%6$s késett</string>
     <string name="preference_performance_frame_details">95. percentilis: %1$s ms\nElveszett képkockajelentések: %2$s</string>
+    <string name="preference_drawer_search_start">Táblagépes keresés a kezdő szélen</string>
+    <string name="preference_drawer_search_start_summary">Kikapcsolva a végső szélt használja a nyelv iránya szerint.</string>
+    <string name="drawer_alphabet_index">Alkalmazásmutató</string>
+    <string name="drawer_current_section">Szakasz: %1$s</string>
 </resources>

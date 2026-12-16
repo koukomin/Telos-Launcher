@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">Desloque para obter uma amostra e guarde-a como referência. Desloque novamente para comparar.</string>
     <string name="preference_drawer_baseline_summary">Referência: %1$s ms · %2$s/%3$s atrasados\nÚltima: %4$s ms · %5$s/%6$s atrasados</string>
     <string name="preference_performance_frame_details">Percentil 95: %1$s ms\nRelatórios de quadros perdidos: %2$s</string>
+    <string name="preference_drawer_search_start">Pesquisa do tablet na margem inicial</string>
+    <string name="preference_drawer_search_start_summary">Desativado usa a margem final. A direção segue o idioma.</string>
+    <string name="drawer_alphabet_index">Índice de aplicações</string>
+    <string name="drawer_current_section">Secção: %1$s</string>
 </resources>

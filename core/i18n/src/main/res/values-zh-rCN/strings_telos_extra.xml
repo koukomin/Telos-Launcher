@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">滚动以采集样本并保存为基准。再次滚动进行对比。</string>
     <string name="preference_drawer_baseline_summary">基准: %1$s ms · %2$s/%3$s 帧延迟\n最近: %4$s ms · %5$s/%6$s 帧延迟</string>
     <string name="preference_performance_frame_details">第 95 百分位：%1$s 毫秒\n丢失的帧报告：%2$s</string>
+    <string name="preference_drawer_search_start">将平板搜索放在起始边缘</string>
+    <string name="preference_drawer_search_start_summary">关闭时使用末尾边缘，方向随语言变化。</string>
+    <string name="drawer_alphabet_index">应用索引</string>
+    <string name="drawer_current_section">分组：%1$s</string>
 </resources>

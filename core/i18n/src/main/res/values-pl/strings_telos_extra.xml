@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">Przewiń i zapisz próbkę jako punkt odniesienia. Przewiń ponownie, aby porównać.</string>
     <string name="preference_drawer_baseline_summary">Punkt odniesienia: %1$s ms · %2$s/%3$s spóźnionych\nOstatnia: %4$s ms · %5$s/%6$s spóźnionych</string>
     <string name="preference_performance_frame_details">95. percentyl: %1$s ms\nUtracone raporty klatek: %2$s</string>
+    <string name="preference_drawer_search_start">Wyszukiwanie tabletu przy krawędzi początkowej</string>
+    <string name="preference_drawer_search_start_summary">Po wyłączeniu używana jest krawędź końcowa zgodnie z kierunkiem języka.</string>
+    <string name="drawer_alphabet_index">Indeks aplikacji</string>
+    <string name="drawer_current_section">Sekcja: %1$s</string>
 </resources>

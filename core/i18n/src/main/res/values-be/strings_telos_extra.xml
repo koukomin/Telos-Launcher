@@ -71,4 +71,8 @@
     <string name="preference_drawer_baseline_help">Пракруціце меню і захавайце выбарку як пачатковую. Пракруціце зноў для параўнання.</string>
     <string name="preference_drawer_baseline_summary">Пачатковая: %1$s ms · %2$s/%3$s са спазненнем\nАпошняя: %4$s ms · %5$s/%6$s са спазненнем</string>
     <string name="preference_performance_frame_details">95-ы працэнтыль: %1$s мс\nСтрачана справаздач пра кадры: %2$s</string>
+    <string name="preference_drawer_search_start">Пошук планшэта з пачатковага краю</string>
+    <string name="preference_drawer_search_start_summary">Інакш выкарыстоўваецца канчатковы край паводле кірунку мовы.</string>
+    <string name="drawer_alphabet_index">Паказальнік праграм</string>
+    <string name="drawer_current_section">Раздзел: %1$s</string>
 </resources>

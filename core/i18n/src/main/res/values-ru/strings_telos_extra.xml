@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">Прокрутите меню и сохраните выборку как исходную. Прокрутите снова для сравнения.</string>
     <string name="preference_drawer_baseline_summary">Исходная: %1$s ms · %2$s/%3$s с задержкой\nПоследняя: %4$s ms · %5$s/%6$s с задержкой</string>
     <string name="preference_performance_frame_details">95-й процентиль: %1$s мс\nПотеряно отчётов о кадрах: %2$s</string>
+    <string name="preference_drawer_search_start">Поиск планшета у начального края</string>
+    <string name="preference_drawer_search_start_summary">Иначе используется конечный край. Направление зависит от языка.</string>
+    <string name="drawer_alphabet_index">Указатель приложений</string>
+    <string name="drawer_current_section">Раздел: %1$s</string>
 </resources>

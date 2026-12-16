@@ -71,4 +71,8 @@
     <string name="preference_drawer_baseline_help">เลื่อนเพื่อบันทึกตัวอย่างแล้วบันทึกเป็นค่าฐาน เลื่อนอีกครั้งเพื่อเปรียบเทียบ</string>
     <string name="preference_drawer_baseline_summary">ค่าฐาน: %1$s ms · %2$s/%3$s เฟรมล่าช้า\nล่าสุด: %4$s ms · %5$s/%6$s เฟรมล่าช้า</string>
     <string name="preference_performance_frame_details">เปอร์เซ็นไทล์ที่ 95: %1$s ms\nรายงานเฟรมที่สูญหาย: %2$s</string>
+    <string name="preference_drawer_search_start">วางการค้นหาแท็บเล็ตที่ขอบเริ่มต้น</string>
+    <string name="preference_drawer_search_start_summary">เมื่อปิดจะใช้ขอบสิ้นสุดตามทิศทางของภาษา</string>
+    <string name="drawer_alphabet_index">ดัชนีแอป</string>
+    <string name="drawer_current_section">หมวด: %1$s</string>
 </resources>

@@ -283,3 +283,19 @@ Each item can be shown in the *app grid and search results*, in *search results*
 
 
 Keyboard Enter uses the same protected launcher path as tapping the result, including application lock, companion unfreezing, verified thaw/launch and usage reporting. It no longer calls a frozen application directly.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:00767d9bc42dd481fc8a23818eb3d7473bf63219b9c9d92f0bcd1d950ec17bee -->
+
+### Tablet app index
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fe1c52bbddeabe31a0bf75cc391401ea712e7734bea43b5b301fc109fcd40edf -->
+
+On a sufficiently wide and tall drawer, use the app-index button above the app list to show or hide a scrollable row of initials. TalkBack reads the current section from the app-index button when app rows are visible. Use Tab or the directional controls to move focus and Enter or D-pad center to select an initial. This jumps to its first matching app in the current profile. Greek accents are grouped with their base letter; symbols and numbers are grouped under `#`. The index follows the displayed order, including frozen apps moved to the end, and works in list and grid mode.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->

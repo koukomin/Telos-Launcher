@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">Posuňte seznam a uložte vzorek jako základ. Dalším posunutím získáte porovnání.</string>
     <string name="preference_drawer_baseline_summary">Základ: %1$s ms · %2$s/%3$s opožděných\nPoslední: %4$s ms · %5$s/%6$s opožděných</string>
     <string name="preference_performance_frame_details">95. percentil: %1$s ms\nZtracená hlášení snímků: %2$s</string>
+    <string name="preference_drawer_search_start">Hledání tabletu u počátečního okraje</string>
+    <string name="preference_drawer_search_start_summary">Při vypnutí se použije koncový okraj podle směru jazyka.</string>
+    <string name="drawer_alphabet_index">Rejstřík aplikací</string>
+    <string name="drawer_current_section">Sekce: %1$s</string>
 </resources>

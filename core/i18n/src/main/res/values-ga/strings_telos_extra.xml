@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Scrollaigh agus sábháil sampla mar bhunlíne. Scrollaigh arís chun comparáid a dhéanamh.</string>
     <string name="preference_drawer_baseline_summary">Bunlíne: %1$s ms · %2$s/%3$s déanach\nIs déanaí: %4$s ms · %5$s/%6$s déanach</string>
     <string name="preference_performance_frame_details">95ú peircintíl: %1$s ms\nTuairiscí fráma caillte: %2$s</string>
+    <string name="preference_drawer_search_start">Cuardach táibléid ag an imeall tosaigh</string>
+    <string name="preference_drawer_search_start_summary">Úsáideann sé an t-imeall deiridh nuair atá sé as, de réir threo na teanga.</string>
+    <string name="drawer_alphabet_index">Innéacs aipeanna</string>
+    <string name="drawer_current_section">Rannán: %1$s</string>
 </resources>

@@ -71,4 +71,8 @@
     <string name="preference_drawer_baseline_help">Korritu lagin bat jasotzeko eta gorde oinarri gisa. Korritu berriro alderatzeko.</string>
     <string name="preference_drawer_baseline_summary">Oinarria: %1$s ms · %2$s/%3$s berandu\nAzkena: %4$s ms · %5$s/%6$s berandu</string>
     <string name="preference_performance_frame_details">95. pertzentila: %1$s ms\nGaldutako fotograma-txostenak: %2$s</string>
+    <string name="preference_drawer_search_start">Tabletaren bilaketa hasierako ertzean</string>
+    <string name="preference_drawer_search_start_summary">Itzalita amaierako ertza erabiltzen da hizkuntzaren norabidearen arabera.</string>
+    <string name="drawer_alphabet_index">Aplikazioen aurkibidea</string>
+    <string name="drawer_current_section">Atala: %1$s</string>
 </resources>

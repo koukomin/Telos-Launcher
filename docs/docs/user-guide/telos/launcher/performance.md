@@ -180,3 +180,99 @@ firestack, Tor, baresip) have keep rules, which limits how much R8 can remove or
 - The baseline profile is a first guess.
 - The application class still starts all feature modules eagerly.
 - Some motion is not covered by **Reduce animations**.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fec39597efa063c577ee99d2d28f5b3d54616213d2cf06e4df6350cf24acd230 -->
+
+## Scrolling through launcher icons
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9265f757da04a83f7e7bc6f78de4fa5ed12a74759c056bd97a9b466497d1f020 -->
+
+Rendered icons are kept in a shared byte-bounded cache, separate from the configurable icon-count cache above. With automatic optimization enabled, its budget is 1–8 MiB based on the app memory class, device RAM and Android memory-pressure signals; low-memory devices are capped at 2 MiB and pressure can reduce the limit to 1 MiB. Android memory-pressure callbacks clear it. The budget is re-evaluated when the launcher resumes or the setting changes. With automatic optimization off it uses 4 MiB. These are heuristics; actual smoothness and memory use require measurement.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0687bcee4ea4d468dbde450c76f4e97499da67a5344d4c884f80fd9a48afa932 -->
+
+## Automatic device optimization
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05dddbf6c5b4feb89cb8fdade6e3ad04576040acdce8603634c99ce63850813b -->
+
+The launcher checks Android’s low-memory flag, total RAM and CPU count locally. On devices reported as low memory, with at most 2.5 GiB RAM or at most two CPU cores, it skips preloading every app icon in the background; icons still load when needed.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bc833a70305d6cb13c7f7f031256878073ad50eae47d494e852eaa62c732d052 -->
+
+While the launcher is resumed and the drawer is scrolling, Android reports window frame durations. Telos compares each valid frame with its deadline (or the display refresh interval on Android 11 and older). After two complete 60-frame windows with at least 40% late frames, animated decorative borders become solid and glass highlights are suppressed. Four complete windows with at most 15% late frames restore them; 30 seconds without scrolling also resets the adjustment. Windows with dropped reports do not change the setting. This is a local heuristic, not a benchmark or proof that it improves a particular device. Wallpaper blur and saved appearance settings are unchanged. Turning **Automatic device optimization** off under **Performance → Caching** stops sampling and restores the chosen effects.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### Measure on an Android device
+
+Connect the device with USB debugging enabled and use the package installed on that device. For the debug build use `com.dimitris.telos.debug`; for the release build use `com.dimitris.telos.release`. Reset Android’s graphics statistics with `adb shell dumpsys gfxinfo com.dimitris.telos.debug reset`, scroll the drawer, then capture `adb shell dumpsys gfxinfo com.dimitris.telos.debug framestats`. The system report covers the app window, so compare equivalent scrolls and device conditions. On debug builds, `adb shell setprop log.tag.TelosFrameStats DEBUG` followed by an app restart enables `adb logcat -s TelosFrameStats:D`; each completed sample reports frame count, late frames, mean duration in nanoseconds, dropped metric reports and whether decorative effects are reduced. No measurements from the Samsung tablet have yet been collected.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0a6f60a54b8ff66b143320f6fa428393dd8c4afd9e9dbd63b105b625627224e2 -->
+
+## Performance status and repeatable captures
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:353ef52ab414a17cf3c0c4ef995a77ec9d4b244a1f424680d820583233e286ae -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3949342f0f075a3716adfcb6479bd9af2d8b4edd46761a4efea43a857365e8de -->
+
+**Performance → Performance status** shows the last 60-frame drawer sample: mean and 95th-percentile duration, late-frame count, and the number of dropped metric reports. A dropped report means a measurement callback was lost; it is not a count of frames that missed the display deadline. Incomplete samples may not represent the whole scroll. The page also shows whether decorative effects are reduced and icon preloading is limited. RAM and cache usage are snapshots taken when the page opens or automatic mode changes; the cache limit updates when its budget changes. The latest sample stays in memory until the process ends. An unknown value means no sample or memory reading is available.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Under **Drawer comparison**, scroll until a sample is available, then choose **Save** to keep it as a baseline. Scroll again and return to compare the latest sample. One user-saved aggregate persists locally across app restarts and updates; **Clear** removes it. It is excluded from Android cloud backup and device transfer. Compare equivalent scrolling, screen refresh rates, settings and device conditions; the numbers do not prove a cause or improvement.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+To collect comparable samples, connect a device, open Telos and run `python3 tools/performance/collect_drawer_sample.py --serial SERIAL --package com.dimitris.telos.debug --output before --seconds 30`. Scroll the drawer during the timed capture. Repeat on the same device after installing the candidate build, with the same settings and scroll pattern, using `--output after`. Replace the package ID with the installed build’s ID. Each new directory contains the device model and Android version, frame statistics, and memory snapshots before and after scrolling. The tool resets Android graphics counters for the selected package. No Samsung device result has been collected in this sandbox.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e733be06072957ee0832b52d42ebcfed3377f2bc0950c2f7f59fe9c2d7e961b8 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37be480c35e3e912b922c92116c27e932ce561dffeda971a7a4bad20f2a9f490 -->
+
+Icon cache entries include their requested pixel size. On devices where background preloading is enabled, the launcher preloads the configured drawer icon size rather than a fixed size. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:93058bb7439d880764ee2abf1a32ed350feeb41165a83ae7def0da10608324fe -->
+
+Drawer items use bounded movable Compose content to retain state when uniquely keyed items move between composed rows.
+
+<!-- /coderabbit-ai-generated:v1 --> The registry holds at most 500 entries; duplicate keys use normal row content. An Android test covers movement between visible rows, but execution on a device is still outstanding. No device timing result has been collected.
+
+Digital and binary clocks without seconds observe minute changes; clocks with seconds and styles with second-dependent motion continue to update every second. On wide tablet layouts, **Settings → Icons → App drawer** can place the compact search bar at the start edge or end edge according to the language direction.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->

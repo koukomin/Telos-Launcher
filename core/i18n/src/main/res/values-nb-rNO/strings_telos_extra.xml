@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Rull og lagre en måling som utgangspunkt. Rull igjen for å sammenligne.</string>
     <string name="preference_drawer_baseline_summary">Utgangspunkt: %1$s ms · %2$s/%3$s forsinkede\nSiste: %4$s ms · %5$s/%6$s forsinkede</string>
     <string name="preference_performance_frame_details">95. persentil: %1$s ms\nTapte bilderapporter: %2$s</string>
+    <string name="preference_drawer_search_start">Nettbrettsøk ved startkanten</string>
+    <string name="preference_drawer_search_start_summary">Av bruker sluttkanten. Retningen følger språket.</string>
+    <string name="drawer_alphabet_index">Appindeks</string>
+    <string name="drawer_current_section">Seksjon: %1$s</string>
 </resources>

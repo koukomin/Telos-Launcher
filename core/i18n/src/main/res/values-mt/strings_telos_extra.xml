@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Skrollja u ssejvja kampjun bħala bażi. Erġa’ skrollja biex tqabbel.</string>
     <string name="preference_drawer_baseline_summary">Bażi: %1$s ms · %2$s/%3$s tard\nL-aħħar: %4$s ms · %5$s/%6$s tard</string>
     <string name="preference_performance_frame_details">95 perċentil: %1$s ms\nRapporti tal-frejms mitlufa: %2$s</string>
+    <string name="preference_drawer_search_start">Fittex fuq it-tablet fit-tarf tal-bidu</string>
+    <string name="preference_drawer_search_start_summary">Meta mitfi juża t-tarf tat-tmiem skont id-direzzjoni tal-lingwa.</string>
+    <string name="drawer_alphabet_index">Indiċi tal-apps</string>
+    <string name="drawer_current_section">Taqsima: %1$s</string>
 </resources>

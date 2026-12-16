@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">নমুনা নিতে স্ক্রল করে সেটি ভিত্তি হিসেবে সংরক্ষণ করুন। তুলনা করতে আবার স্ক্রল করুন।</string>
     <string name="preference_drawer_baseline_summary">ভিত্তি: %1$s ms · %2$s/%3$s বিলম্বিত\nসর্বশেষ: %4$s ms · %5$s/%6$s বিলম্বিত</string>
     <string name="preference_performance_frame_details">৯৫তম পার্সেন্টাইল: %1$s ms\nহারানো ফ্রেম রিপোর্ট: %2$s</string>
+    <string name="preference_drawer_search_start">ট্যাবলেট অনুসন্ধান শুরুর প্রান্তে</string>
+    <string name="preference_drawer_search_start_summary">বন্ধ থাকলে ভাষার দিক অনুযায়ী শেষ প্রান্ত ব্যবহৃত হয়।</string>
+    <string name="drawer_alphabet_index">অ্যাপ সূচি</string>
+    <string name="drawer_current_section">বিভাগ: %1$s</string>
 </resources>

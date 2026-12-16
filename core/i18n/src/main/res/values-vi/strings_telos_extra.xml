@@ -79,4 +79,8 @@
     <string name="preference_drawer_baseline_help">Cuộn để ghi mẫu và lưu làm mốc. Cuộn lại để so sánh.</string>
     <string name="preference_drawer_baseline_summary">Mốc: %1$s ms · %2$s/%3$s trễ\nGần nhất: %4$s ms · %5$s/%6$s trễ</string>
     <string name="preference_performance_frame_details">Phân vị 95: %1$s ms\nBáo cáo khung hình bị mất: %2$s</string>
+    <string name="preference_drawer_search_start">Tìm kiếm máy tính bảng ở cạnh đầu</string>
+    <string name="preference_drawer_search_start_summary">Khi tắt dùng cạnh cuối theo hướng của ngôn ngữ.</string>
+    <string name="drawer_alphabet_index">Chỉ mục ứng dụng</string>
+    <string name="drawer_current_section">Mục: %1$s</string>
 </resources>

@@ -302,6 +302,7 @@ data class GridGroup(
     val dockBackgroundBlur: Int = 0,
     val dockBackgroundShadow: Int = 0,
     val drawerFullWidth: Boolean = false,
+    val drawerSearchAtStart: Boolean = false,
     val drawerBackgroundEnabled: Boolean = true,
     @Serializable(with = ColorIntAsHexSerializer::class)
     val drawerBackgroundColor: Int? = null,

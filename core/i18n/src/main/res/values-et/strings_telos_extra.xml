@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Keri ja salvesta valim lähteandmeteks. Võrdlemiseks keri uuesti.</string>
     <string name="preference_drawer_baseline_summary">Lähteandmed: %1$s ms · %2$s/%3$s hilinenud\nViimane: %4$s ms · %5$s/%6$s hilinenud</string>
     <string name="preference_performance_frame_details">95. protsentiil: %1$s ms\nKaotatud kaadriaruanded: %2$s</string>
+    <string name="preference_drawer_search_start">Tahvli otsing algusserva</string>
+    <string name="preference_drawer_search_start_summary">Väljalülitatult kasutatakse lõppserva vastavalt keele suunale.</string>
+    <string name="drawer_alphabet_index">Rakenduste register</string>
+    <string name="drawer_current_section">Jaotis: %1$s</string>
 </resources>

@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Pomaknite se in shranite vzorec kot osnovo. Za primerjavo se znova pomaknite.</string>
     <string name="preference_drawer_baseline_summary">Osnova: %1$s ms · %2$s/%3$s zakasnjenih\nZadnji: %4$s ms · %5$s/%6$s zakasnjenih</string>
     <string name="preference_performance_frame_details">95. percentil: %1$s ms\nIzgubljena poročila o sličicah: %2$s</string>
+    <string name="preference_drawer_search_start">Iskanje tablice na začetnem robu</string>
+    <string name="preference_drawer_search_start_summary">Izklop uporabi končni rob glede na smer jezika.</string>
+    <string name="drawer_alphabet_index">Kazalo aplikacij</string>
+    <string name="drawer_current_section">Razdelek: %1$s</string>
 </resources>

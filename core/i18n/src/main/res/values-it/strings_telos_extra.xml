@@ -155,4 +155,8 @@
     <string name="preference_drawer_baseline_help">Scorri per ottenere un campione e salvalo come riferimento. Scorri di nuovo per confrontare.</string>
     <string name="preference_drawer_baseline_summary">Riferimento: %1$s ms · %2$s/%3$s in ritardo\nUltimo: %4$s ms · %5$s/%6$s in ritardo</string>
     <string name="preference_performance_frame_details">95° percentile: %1$s ms\nRapporti fotogramma persi: %2$s</string>
+    <string name="preference_drawer_search_start">Ricerca tablet sul bordo iniziale</string>
+    <string name="preference_drawer_search_start_summary">Se disattivato usa il bordo finale. La direzione segue la lingua.</string>
+    <string name="drawer_alphabet_index">Indice delle app</string>
+    <string name="drawer_current_section">Sezione: %1$s</string>
 </resources>

@@ -2141,3 +2141,60 @@ Camera releases its viewfinder and stops LAN sharing when you leave the foregrou
 **Telos Camera** supports manual perspective crop and monochrome enhancement for multipage PDF scans. Its local code reader routes Wi-Fi setup, app sources and product barcodes to the corresponding Android or Telos screen. [Camera guide](docs/docs/user-guide/telos/camera/)
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01cad9156c2b70fa69936c3884e60236f981ac5f79662582acecc9cb40065f9f -->
+
+Launcher icons use a small, memory-bounded rendered bitmap cache to reduce redraws when scrolling back through the drawer. Android memory-pressure callbacks clear this cache. Device performance still needs measurement.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ed201442b0b748238450edd99f8b9ff969e5e6668e66393d22ad409b904dba1 -->
+
+The launcher adapts drawer columns to the available space and text size while respecting a custom column count when it fits. On sufficiently large windows, search filters and results can be shown side by side; the search bar moves toward the end edge. Automatic device optimization skips background preloading of every app icon on devices with low memory or few CPU cores, and can be turned off in Performance settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a58106ec4a209226ba6c12ccc7ed49b485228c0d526b71fb2c598d3da9ec4728 -->
+
+With automatic device optimization enabled, the launcher samples Android frame durations while the drawer scrolls. Sustained slow frames temporarily simplify decorative borders and glass highlights; saved visual settings remain intact. See the performance guide for device measurement steps.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c57c2cff980c3fd1161042c73016eb37d7bd55fe9fcaa64c7d8e4309292241d7 -->
+
+Performance settings show the latest drawer frame sample, current effect and preloading status, and a memory/cache snapshot. The rendered icon cache adjusts its byte budget to the device and memory pressure in automatic mode. A device capture helper records frame and memory data for comparison; physical Samsung verification remains outstanding.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac6512972efe11b51099a54399792ccda6fe5aa18a86ca2fec3bc1dabf1f6bd9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:749c0d689dd63a920fa78fc1ffd7f580664b548581e143dc77793c3b58797623 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04249b9e1f12a5ce9ef39c8f64e8c121792aa5180ac0902ba7ffc38ac9103ca1 -->
+
+The drawer icon cache distinguishes requested sizes and warms the configured drawer size. A local, user-saved frame baseline can be compared with the latest sample in Performance settings. Drawer diagnostics include 95th-percentile duration and missing frame reports. Tablet users can choose the search bar edge and open an alphabetical app index. Minute-only clocks avoid second-based updates. At a Glance pauses its calendar scoring timer when no event is available; other widget data continues to update. Device validation is still required.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->

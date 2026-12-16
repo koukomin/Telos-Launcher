@@ -147,4 +147,8 @@
     <string name="preference_drawer_baseline_help">Превъртете и запазете извадката като основа. Превъртете отново за сравнение.</string>
     <string name="preference_drawer_baseline_summary">Основа: %1$s ms · %2$s/%3$s закъснели\nПоследна: %4$s ms · %5$s/%6$s закъснели</string>
     <string name="preference_performance_frame_details">95-и персентил: %1$s ms\nЗагубени отчети за кадри: %2$s</string>
+    <string name="preference_drawer_search_start">Търсене на таблет в началния край</string>
+    <string name="preference_drawer_search_start_summary">При изключване се използва крайният ръб според посоката на езика.</string>
+    <string name="drawer_alphabet_index">Указател на приложенията</string>
+    <string name="drawer_current_section">Раздел: %1$s</string>
 </resources>

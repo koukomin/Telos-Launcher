@@ -71,4 +71,8 @@
     <string name="preference_drawer_baseline_help">Nümunə üçün sürüşdürün və əsas kimi saxlayın. Müqayisə üçün yenidən sürüşdürün.</string>
     <string name="preference_drawer_baseline_summary">Əsas: %1$s ms · %2$s/%3$s gecikmiş\nSon: %4$s ms · %5$s/%6$s gecikmiş</string>
     <string name="preference_performance_frame_details">95-ci persentil: %1$s ms\nİtirilmiş kadr hesabatları: %2$s</string>
+    <string name="preference_drawer_search_start">Planşet axtarışını başlanğıc kənarına qoy</string>
+    <string name="preference_drawer_search_start_summary">Söndürüldükdə dil istiqamətinə uyğun son kənar istifadə olunur.</string>
+    <string name="drawer_alphabet_index">Tətbiq indeksi</string>
+    <string name="drawer_current_section">Bölmə: %1$s</string>
 </resources>
