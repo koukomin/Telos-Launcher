@@ -30,6 +30,11 @@ internal fun providerFields(type: String): List<ProviderField> {
         "sftp", "smb" -> listOf(host, user.copy(required = false), password.copy(required = false), ProviderField("port", de.mm20.launcher2.i18n.R.string.dl_proxy_port))
         "b2" -> listOf(ProviderField("account", de.mm20.launcher2.i18n.R.string.hc_account, required = true),
             ProviderField("key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
+        "s3" -> listOf(ProviderField("provider", de.mm20.launcher2.i18n.R.string.net_dns_detail_provider, required = true),
+            ProviderField("access_key_id", de.mm20.launcher2.i18n.R.string.hc_account),
+            ProviderField("secret_access_key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true))
+        "crypt" -> listOf(ProviderField("remote", de.mm20.launcher2.i18n.R.string.au_files_kind_folder, required = true),
+            ProviderField("password", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
         else -> emptyList()
     }
 }

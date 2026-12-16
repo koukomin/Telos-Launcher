@@ -22,4 +22,13 @@ class ProviderSetupTest {
         assertThrows(IllegalArgumentException::class.java) { providerOptions(webdav, mapOf("url" to "http://insecure"), "") }
         assertEquals("url=https://example.invalid", providerOptions(webdav, mapOf("url" to "https://example.invalid"), ""))
     }
+
+    @Test fun cryptAndS3ExposeRequiredConnectionFields() {
+        val crypt = providerFields("crypt")
+        assertEquals("remote=base:vault\npassword=secret", providerOptions(crypt, mapOf("remote" to "base:vault", "password" to "secret"), ""))
+        assertThrows(IllegalArgumentException::class.java) { providerOptions(crypt, mapOf("remote" to "base:vault"), "") }
+        val s3 = providerFields("s3")
+        assertThrows(IllegalArgumentException::class.java) { providerOptions(s3, emptyMap(), "") }
+        assertEquals("provider=AWS", providerOptions(s3, mapOf("provider" to "AWS"), ""))
+    }
 }
