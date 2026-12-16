@@ -93,7 +93,19 @@ Files workspace chrome uses separate rows for scrollable tabs and fixed actions,
 so large fonts and narrow windows cannot squeeze a selected tab into a sliver.
 Phone Recents search appends ContactSearch results after filtered recent calls in
 one lazy list. It reuses ContactsViewModel privacy filtering, preferred numbers,
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:93abefe19d5ca244674661612275923cfb0d47b18a9081cab4a80b14f11573f6 -->
+
 contact detail rows and existing call confirmation, without changing tabs.
+
+Phone places Recents, Keypad and Contacts (plus optional Messages) in the shared
+adaptive navigation bar. The inbox and thread each own their search controls.
+Conversation rows use an opaque tonal surface, and menus use the shared popup
+surface. The Google Phone and Google Messages layouts inform the navigation and
+visual hierarchy; palette, typography, app identity and artwork come from Telos.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Agent visual checks must include Greek labels, large system fonts, narrow and
 wide windows, light/dark and animated wallpapers, and menus/drawers opened over

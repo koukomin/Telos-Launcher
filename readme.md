@@ -320,7 +320,23 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 ### Contacts, Media, home and Terminal updates
 
-- **Contacts and Phone:** edit through the Android contact editor, explicitly confirmed deletion, persistent all/selected-account filters, account membership in duplicate-contact groups and live contact photos in recent calls. The large dialer heading is removed; search and menu share the top row.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63aee5641544462cbadf0d97f7ab3a60a3316d9527754baba570712632113916 -->
+
+- **Contacts and Phone:** edit through the Android contact editor, explicitly confirmed deletion, persistent all/selected-account filters, account membership in duplicate-contact groups and live contact photos in recent calls. Search, call filters and the menu share one row; Recents, Keypad and Contacts share one bottom bar with the optional Messages tab. Clear call history removes entries in the selected time window from the Android call log.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fb02628573c12457a1774964885a200ccfd95347e26867f9ebf3181bc2629716 -->
+
+- **Messages:** search local message history, load older messages, and compose from **New message**. Drafts are saved separately in encrypted private storage. Multipart SMS tracks all sent parts and carrier delivery reports; MMS fails safely if an attachment cannot be prepared.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- **Caller ID:** use the optional Greek community lookup or choose a compatible caller ID and spam app in Android settings while keeping Telos as the dialer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Compact Media:** one source/action toolbar replaces stacked source chips and headings; labeled overflow actions and scrolling category tabs leave more space for media and large fonts. TV uses horizontal channel swipes, wrapping now/next programme details and independent Greek playlist fallback when the main catalog is unavailable. Local Video, Music, Radio, TV, YouTube and YouTube Music share one Media3 player stack with official NextLib FFmpeg software decoders from Maven; playback stays in Telos. Telos Viewer (photos and documents) stays built into the launcher.
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -1066,7 +1082,13 @@ Contact ringtones support Silent, Default, and individual ringtones. Merging dup
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-- **Recents:** the newest 100 calls from the system call log (older entries are not listed). Day headers, grouping of repeated calls, SIM badges, swipe right to send a text, swipe left to delete an entry (no undo), long-press sheet. Filters: all, today, missed, incoming, outgoing, rejected, talk time. Call history export as plain text.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:675d9e63aa3fdf8a85f22351c3f4ddc6f812c5fff5681a571115887d582d9f4e -->
+
+- **Recents:** recent calls with date groups, SIM badges and search. Load older calls as needed; swipe to message or request deletion, then confirm deletion. Filters and history export remain available.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Contacts and favorites:** A-Z index, search by name or number, swipe right to text and left to call, long-press sheet (call, message, details, share, block). Only contacts with a phone number are listed. Telos reads and writes the Android contacts and has no contact database of its own.
 - **Contact page:** photo, company, birthday, last 8 calls, one card per number with a per-contact default number, star, vCard text sharing, copy number, "remind me to call back", QR code, speed dial slot, per-contact ringtone, notes, per-number SIM, call over SIP
 - **Chat app buttons:** WhatsApp, Telegram, Signal and Viber, with voice and video entries when the other app has synced them into the contact
@@ -1133,7 +1155,13 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 **Conversations**
 
 - Conversation list with unread conversations in bold, a **Reply** button on each thread, **New message** by number, a send button on the composer, message bubbles with pictures and videos inline
-- Search, pin, archive, rename, delete thread, unread on top, attach any file, speech-to-text, tap a bubble to hear it (TTS), optional 3 second delayed send, schedule (+1h), SMS signature, JSON SMS backup/restore, block alphanumeric senders, notification reply / mark read / speak, optional popup reply
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f3a67a5fc9d2cf4beec34d865f4c7e70d0f69c490fc38ff1bbfe70a35576ba27 -->
+
+- Search conversations and older messages, pin or archive threads, rename or delete them, and sort unread items first. The composer previews attachments, offers speech-to-text, a three-second send delay and date/time scheduling. Message actions include copy, deletion and read-aloud. Signatures, SMS backup/restore, sender blocking, notification actions and popup replies remain available.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Failed messages are marked "not sent"; opening a conversation marks it read
 - Group messages as MMS (default SMS app only)
 - Per-contact **default message app**: SMS, or Signal / WhatsApp / Telegram (including common forks) / Viber when that app is installed. If the messenger cannot open, Telos sends SMS.

@@ -1,12 +1,15 @@
 # Telos Phone
 
-![Telos Phone](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-13-phone.webp)
+<!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:b7349a807775d3ac0e23562e4a99fd789ddd1d1e98511c1b3ba6a0ac912f3cba -->
 
-Telos Phone is a complete phone app that lives inside the launcher: dialer, recents, contacts, favorites,
-in-call screens, call recording, call screening and a long list of call settings. Its layout follows the
-*Right Dialer* project; several privacy and power-user ideas come from *Secure Dialer* and *Ever Dialer*
-(see the [credits](https://github.com/koukomin/Telos-Launcher#projects-telos-is-based-on)).
+Telos Phone is the built-in dialer, with recents, contacts, favorites, call recording and call screening.
+Its navigation takes cues from [Google Phone](https://play.google.com/store/apps/details?id=com.google.android.dialer)
+and uses the Telos theme. The dialer builds on *Right Dialer*, with privacy and power-user ideas from
+*Secure Dialer* and *Ever Dialer* (see the [credits](https://github.com/koukomin/Telos-Launcher#projects-telos-is-based-on)).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Phone is a [virtual app](../#how-the-built-in-apps-work): it is part of the launcher, not a separate APK.
 Text messages are in the same app, see [Messages](../messages/).
@@ -35,11 +38,15 @@ This is the feature reference of Telos Phone. It is split into pages:
 
 ### Dialer screen (the main screen)
 
-- The title is "Dialer". Under it is a rounded **Search** field that filters the current tab.
-- A bottom bar switches between **Recents**, **Contacts** and **Messages**. The keypad is the round button. If Messages is turned off in [Telos Store](../store/), the SMS icon is hidden from that bar. Long-press **Messages** on that bar to hide the SMS icon; long-press **Recents** to show it again. When another app is the default SMS app and you have not chosen yet, the SMS icon is hidden.
-- The **three-dot menu** and the drawer open **Settings**.
-- On the Recents tab the search field has a **filter** button that shows or hides the filter chips.
-- Back from the Keypad or Messages returns to Recents.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fbab0662f0d082e4749aabe51ad06f985b295776f45be41555397525d9362566 -->
+
+- One rounded search field filters the current list. Its menu opens the drawer for settings, recordings and the other Phone tools. In Recents, the filter icon shows or hides the call filters.
+- The bottom bar switches between **Recents**, **Keypad**, **Contacts** and the optional **Messages** tab. If Messages is turned off in [Telos Store](../store/), its tab is hidden. Touch and hold **Messages** to hide it; touch and hold **Recents** to show it again. When another app is the default SMS app and you have not chosen yet, the Messages tab is hidden.
+- Android Back follows the tabs you visited.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - On phones the keypad stays in portrait. **Phone settings > Allow dialer rotation** lets it follow landscape. Tablets always rotate. Other Telos apps follow the device orientation and reflow for landscape and large fonts.
 
 ### Keypad

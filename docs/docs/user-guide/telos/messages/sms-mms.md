@@ -22,7 +22,13 @@ see the [Messages overview](./).
 | No SEND_SMS permission | The reply field fails; the quick-reply and scheduled-SMS paths open your messaging app with the text prefilled instead |
 | Empty text and no attachment | The **Send** button stays disabled |
 
-Delivery reports are not shown.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:30c17451839df7515b657da0b8358e24ecf7af5857187ad29c97c7f8178ec5f1 -->
+
+Outgoing SMS stays **Sending** until every part reports success. Telos shows **Sent**, **Delivered**, **Not delivered**, or **not sent** as the available reports arrive. Delivery reports depend on the carrier and can remain unavailable. When Telos is not the default SMS app, it tracks the copies it sends in its private log; the other SMS app may show different status. MMS shows send status, not recipient delivery.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Choosing the SIM (dual SIM)
 
@@ -69,10 +75,14 @@ does all of it. Telos only reads the system database when you open the tab.
 
 ### Pictures and videos
 
-- The **+** button next to the reply field opens the Android picker for **pictures** (multiple selection). Only the
-  default SMS app has this button.
-- Pictures from the share menu and videos are accepted as attachments too. Other file types shared to Telos Messages
-  are shown as `[type]` and are not sent.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f00867b4fddb8a0a9c7365ab3b40ad4855773186db0a77629768ff2b768e99b5 -->
+
+- Use **+** below the reply field to select attachments when Telos is the default SMS app. The composer previews images and offers a remove control for each item.
+- Pictures and videos can also be shared into Telos Messages. Unsupported file types are not sent.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Size limits for MMS
 
@@ -84,17 +94,20 @@ Carriers only accept small messages, so Telos shrinks pictures before sending. L
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af3cbd45a69de3ffb8eea227e1329705b3853fa31c8bebd57edec5cff7742e84 -->
+
 | Item | Behavior |
 | --- | --- |
-| Pictures | Scaled so the longer side is at most about 1600 pixels, then saved as JPEG with quality 85, lowered in steps down to about 25, until the picture is under 600 KB |
-| Videos and other files | Sent unchanged, but a file of **more than about 2.4 MB is silently left out** of the message |
+| Pictures | Scaled so the longer side is at most about 1600 pixels, then compressed as JPEG below 600 KB |
+| Videos and other files | Sent unchanged if each file is at most about 2.4 MB |
 | Text | Sent as a text part together with the attachments |
 | Transfer | Android's phone service sends it with the carrier's MMS settings (APN) over mobile data |
 
-::: warning A big video may just disappear
-If every attachment is too large and there is no text, the message is not sent. If only some are too large, the
-rest is sent without telling you which part was dropped.
-:::
+If any attachment cannot be read or prepared, the whole send fails and the draft stays available. Carrier size limits can be lower.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Shared files
 
@@ -192,23 +205,40 @@ Notification and call-decline replies use the established encrypted SMS session 
 | Shared files | Copied to the cache and removed after about an hour |
 | MMS working files | Written to the cache for the transfer and shared with Android's phone service only |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9b25a37ed1134ee00fabde68bf442718cbb9ff6479c04244427dfd4a15c341a7 -->
+
 ## Limitations
 
 - <Badge type="warning" text="experimental" /> MMS is untested across carriers.
-- No delivery reports and no draft saving. The SIM chooser needs two active SIMs and the Phone permission.
-- Non-picture attachments cannot be added from the app.
-- Videos over about 2.4 MB are dropped from a message.
-- No search, delete or archive.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ca0a16ea4b8f1a7228688375b36c5ddc901457fe2bff321e8c7a17aa071857f2 -->
+
+- SMS delivery reports depend on the carrier; MMS delivery reports are not supported. The SIM chooser needs two active SIMs and the Phone permission.
+- Drafts are stored separately per conversation in encrypted, app-private storage excluded from Android backup. Saving and restoring large or unavailable attachments can fail; the composer shows a warning. Restored attachments use private cache files for sending.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- If any attachment cannot be prepared, the whole send fails and its draft remains available. Non-image files over about 2.4 MB and images that cannot be compressed under the limit are rejected.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:28dc77d67aa534233b0a5ad0b7bcc34de632e01b522aece2104c386c9519dcd8 -->
 
 | Problem | Try this |
 | --- | --- |
 | "The message could not be sent." | No signal, a group or MMS without being the default app, or missing SMS permission |
 | "not sent" under a message | The carrier or phone service reported a failure. Send again |
 | A picture arrives small | Pictures are shrunk to about 600 KB and 1600 pixels |
-| A video did not arrive | It was larger than about 2.4 MB and was left out |
+| An attachment cannot be sent | Check file access and size; remove or reduce it, then retry |
 | No notification for new texts | Telos is not the default SMS app, or notifications are off |
 | An MMS never downloads | Mobile data is off or the carrier's MMS settings (APN) are missing |
 | Scheduled message is late | Allow "Alarms & reminders" for Telos |
 | Shared picture is missing | Telos copies at most 10 files of under 25 MB each |
+
+<!-- /coderabbit-ai-generated:v1 -->
