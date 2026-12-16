@@ -67,6 +67,25 @@ class StremioLibraryIsolationTest {
         } finally { withContext(Dispatchers.IO) { context.directory.deleteRecursively() } }
     }
 
+    @Test fun restorePreviewCannotBeAppliedAfterChangingProfiles() = runBlocking {
+        val context = ScopeContext(ApplicationProvider.getApplicationContext())
+        try {
+            val library = StremioLibrary(context)
+            library.setSaved("movie", "local-film", "Local", null, true)
+            val scope = library.backupScope()
+            val bytes = library.exportBackup(scope)
+            val preview = library.previewBackup(scope, bytes, charArrayOf())
+            assertEquals(1, preview.libraryCount)
+            assertEquals(0, preview.historyCount)
+            library.activateAccount("b@example.test", "session-b")
+            assertTrue(runCatching { library.importBackup(preview) }.isFailure)
+            assertTrue(library.library.value.isEmpty())
+            library.activateAccount(null)
+            assertTrue(runCatching { library.importBackup(preview) }.isFailure)
+            assertEquals(listOf("local-film"), library.library.value.map { it.id })
+        } finally { withContext(Dispatchers.IO) { context.directory.deleteRecursively() } }
+    }
+
     @Test fun failedAtomicWriteKeepsThePreviousVisibleState() = runBlocking {
         val context = ScopeContext(ApplicationProvider.getApplicationContext())
         try {

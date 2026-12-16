@@ -743,4 +743,6 @@
     <string name="weather_radar_title">[ATMOSPHERIC_RADAR]</string>
     <string name="weather_radar_sweep">[SWEEP: LIVE]</string>
     <string name="notes_sync_resolution_info">Thay đổi mới nhất được giữ lại; các chỉnh sửa không được hợp nhất.</string>
+    <string name="viewer_slideshow">Trình chiếu</string>
+    <string name="stremio_backup_unsupported_id">Bản sao lưu chứa mã định danh phương tiện không được hỗ trợ.</string>
 </resources>

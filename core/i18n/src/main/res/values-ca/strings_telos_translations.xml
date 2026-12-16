@@ -874,4 +874,6 @@
     <string name="privacy_watchdog_action_appops">Gestionar AppOps / info de la app</string>
     <string name="privacy_watchdog_action_firewall">Bloquear red</string>
     <string name="notes_sync_resolution_info">Es conserva el canvi més recent; les edicions no es combinen.</string>
+    <string name="viewer_slideshow">Presentació de diapositives</string>
+    <string name="stremio_backup_unsupported_id">La còpia de seguretat conté un identificador multimèdia no compatible.</string>
 </resources>

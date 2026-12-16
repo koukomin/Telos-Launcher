@@ -1443,4 +1443,6 @@
     <string name="privacy_watchdog_action_appops">Gestisci AppOps / info app</string>
     <string name="privacy_watchdog_action_firewall">Blocca rete</string>
     <string name="notes_sync_resolution_info">Viene mantenuta la modifica più recente; le modifiche non vengono unite.</string>
+    <string name="viewer_slideshow">Presentazione</string>
+    <string name="stremio_backup_unsupported_id">Il backup contiene un identificatore multimediale non supportato.</string>
 </resources>

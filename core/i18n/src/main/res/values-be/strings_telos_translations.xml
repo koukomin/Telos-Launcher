@@ -874,4 +874,6 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Захоўваецца апошняе змяненне; праўкі не аб\'ядноўваюцца.</string>
+    <string name="viewer_slideshow">Слайд-шоу</string>
+    <string name="stremio_backup_unsupported_id">Рэзервовая копія змяшчае непадтрымліваемы ідэнтыфікатар медыя.</string>
 </resources>

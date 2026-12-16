@@ -368,7 +368,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:356f0a2f99f9ab55bfe74cbacd644779d8f272e08883aa48702f92f866981244 -->
 
-- Media offers a shared Video and Stremio Continue Watching shelf ordered by last watched time, a source picker search with additional results and retry actions, and an optional profile-specific Stremio library and history export. Locked sources are excluded from shared results. Viewer remembers PDF and comic pages, offers timed photo playback and PNG photo copies, and retains previous scan results when a scan fails.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8d29354df39fadcb9ecb66a43bb48726d2a830089d94df2ef70657052bf9c1e2 -->
+
+- Media combines local Video and Stremio in Continue Watching, streams catalog results into shared search, and supports passphrase protected Stremio backups with a restore preview. Viewer shows scan progress, plays slideshows across the current gallery selection, shares PNG copies without metadata, and opens PDF bookmarks in the reader.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

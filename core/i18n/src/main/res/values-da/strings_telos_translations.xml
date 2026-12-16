@@ -1738,4 +1738,6 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Den seneste ændring beholdes; redigeringer flettes ikke.</string>
+    <string name="viewer_slideshow">Diasshow</string>
+    <string name="stremio_backup_unsupported_id">Sikkerhedskopien indeholder et medie-id, der ikke understøttes.</string>
 </resources>

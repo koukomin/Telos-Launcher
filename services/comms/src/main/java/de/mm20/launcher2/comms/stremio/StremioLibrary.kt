@@ -28,12 +28,13 @@ fun StreamItem.streamKey(): String = "$addonName|${url ?: infoHash ?: ytId ?: ex
 
 /** Account-scoped local mirror. All file IO and mutations are serialized off Main. */
 class StremioLibrary(context: Context) {
-    data class BackupScope internal constructor(internal val fileName: String, internal val session: String, val profile: String?, val signedIn: Boolean)
+    data class BackupScope internal constructor(internal val generation: Long, val profile: String?, val signedIn: Boolean)
     private val app = context.applicationContext
     private val mutex = Mutex()
     private var file = File(app.filesDir, "stremio_library.json")
     private var activeSession = "anonymous"
     private var activeAccount: String? = null
+    private var backupGeneration = 0L
     private var writable = true
     private val ready = CompletableDeferred<Unit>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -75,6 +76,7 @@ class StremioLibrary(context: Context) {
         ready.await()
         mutex.withLock {
             val target = accountFile(email)
+            if (target != file || session != activeSession) backupGeneration++
             if (target != file) {
                 val previousFile = file; val saved = _library.value; val watching = _watching.value; val pending = _pending.value
                 val oldWritable = writable
@@ -154,7 +156,7 @@ class StremioLibrary(context: Context) {
         mutex.withLock { check(writable); currentBackupScope() }
     }
 
-    private fun currentBackupScope() = BackupScope(file.name, activeSession,
+    private fun currentBackupScope() = BackupScope(backupGeneration,
         activeAccount?.removePrefix(StremioLocalProfiles.ACCOUNT_PREFIX), StremioBackup.isSignedIn(activeAccount, activeSession))
 
     suspend fun exportBackup(scope: BackupScope): ByteArray = withContext(Dispatchers.IO) {
@@ -165,9 +167,32 @@ class StremioLibrary(context: Context) {
         }
     }
 
+    class RestorePreview internal constructor(internal val scope: BackupScope, internal val contents: StremioBackup.Contents) {
+        val libraryCount: Int get() = contents.library.size
+        val historyCount: Int get() = contents.watching.size
+    }
+
+    val maximumBackupBytes: Int get() = StremioBackupEncryption.maxBytes
+
+    fun backupNeedsPassword(bytes: ByteArray): Boolean = StremioBackupEncryption.encrypted(bytes)
+
+    suspend fun exportEncryptedBackup(scope: BackupScope, password: CharArray): ByteArray = withContext(Dispatchers.IO) {
+        val plain = exportBackup(scope)
+        try { StremioBackupEncryption.seal(plain, password) }
+        finally { plain.fill(0) }
+    }
+
+    suspend fun previewBackup(scope: BackupScope, bytes: ByteArray, password: CharArray): RestorePreview = withContext(Dispatchers.IO) {
+        check(backupScope() == scope)
+        val plain = if (backupNeedsPassword(bytes)) StremioBackupEncryption.open(bytes, password) else bytes
+        try { RestorePreview(scope, StremioBackup.decode(plain)) }
+        finally { if (plain !== bytes) plain.fill(0) }
+    }
+
     /** Merge only into the selected profile. Existing account sync may later upload its local state. */
-    suspend fun importBackup(scope: BackupScope, bytes: ByteArray) {
-        val contents = withContext(Dispatchers.IO) { StremioBackup.decode(bytes) }
+    suspend fun importBackup(preview: RestorePreview) {
+        val contents = preview.contents
+        val scope = preview.scope
         mutate {
             check(scope == currentBackupScope())
             val mergedLibrary = (_library.value + contents.library).distinctBy { it.type to it.id }

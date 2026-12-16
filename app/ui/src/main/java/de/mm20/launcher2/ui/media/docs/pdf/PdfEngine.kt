@@ -297,17 +297,17 @@ object PdfEngine {
 
     // ---------------------------------------------------------------- bookmarks
 
-    suspend fun readBookmarks(context: Context, src: PdfSource): List<Bookmark> = withContext(Dispatchers.IO) {
+    suspend fun readBookmarks(context: Context, src: PdfSource, limit: Int = Int.MAX_VALUE, maxDepth: Int = Int.MAX_VALUE): List<Bookmark> = withContext(Dispatchers.IO) {
         val list = ArrayList<Bookmark>()
         openDoc(context, src.file).use { doc ->
             val outline = doc.documentCatalog.documentOutline ?: return@use
             fun walk(node: PDOutlineNode, level: Int) {
                 var item: PDOutlineItem? = node.firstChild
-                while (item != null) {
+                while (item != null && list.size < limit) {
                     val page = runCatching { item!!.findDestinationPage(doc) }.getOrNull()
                     val idx = if (page != null) doc.pages.indexOf(page) else -1
                     list.add(Bookmark(item.title ?: "", max(idx, 0), level))
-                    walk(item, level + 1)
+                    if (level < maxDepth) walk(item, level + 1)
                     item = item.nextSibling
                 }
             }

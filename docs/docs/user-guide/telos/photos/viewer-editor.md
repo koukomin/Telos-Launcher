@@ -24,7 +24,13 @@ Open a picture from the gallery, from Telos Files, or from another app's "Open w
 
 A picture sent by another app opens alone, without the other pictures of the gallery. Opened from Telos Files, the viewer pages through the pictures of that folder.
 
-In the overflow menu, **Photos · Play** opens automatic photo playback with 3, 5 or 10 second intervals and optional shuffle. It pauses when the viewer leaves the foreground and skips videos. The viewer receives at most 400 items around the selected item, so playback is limited to that window for larger collections.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fcbeff4099583227a55db523abedbaa1f94f96e4ec95fd6de61c8ed1b874c192 -->
+
+Choose **Slideshow** in the overflow menu to play photos every 3, 5 or 10 seconds. Shuffle visits every photo before repeating. Playback pauses in the background and skips videos. When opened from the gallery, the slideshow uses the whole current gallery selection or album. After Android kills the app process, reopening the viewer from its previous task may fall back to the 400 nearby items saved at launch.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->
@@ -65,14 +71,25 @@ if you want to keep the original intact.
 1. The picture is decoded. A very large picture is scaled down while it is read so that its longer side is **at most
    about 4096 pixels**. Without this a 50 megapixel photo would not fit in memory.
 2. It is rotated according to its orientation tag.
-3. It is saved as a new **JPEG at quality 95** in the app's cache and shared. Nothing is written to your gallery.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:efda3b071db130ba2f848afad51374083e461a68bb58771f071daf4c2b1c30d9 -->
+
+3. Choose **JPEG** or **PNG** to share a new copy from the app cache. PNG preserves transparency. The original stays in the gallery.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:f848cb9466db1a1eb35aef77a11f9c28eacc3ce8253bb4e7ac21a82acc25d60b -->
 
-Consequences: the copy is always a JPEG, even if the original was a PNG or another format. It carries no metadata at
-all. A very large picture can end up smaller in pixels, and re-encoding can change the file size. If the clean copy cannot be encoded, Viewer reports the failure without opening the share menu.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:45b5632ece35f6623a60cff53210a7bfceb39eb0e0345a10f0cf9bac19817d87 -->
+
+Re-encoding discards the original metadata and may reduce the image dimensions or change its file size. If the copy cannot be encoded, Viewer reports the failure without opening the share menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -151,7 +168,13 @@ There are no preferences; behavior follows the system permissions.
 - Editing and deleting need a picture from the media library on Android 11 and later; for other sources only
   non-destructive actions work.
 - No free crop, no brush, text or stickers, no RAW development, no batch editing.
-- The editor output is always JPEG.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed779eeb98a1714cf8aeea5a56b003ffaf10aefca5b5544a11bc692971ccf8b0 -->
+
+- JPEG and PNG copies are available in the editor.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - EXIF writing works for the formats Android's EXIF interface can write, mainly JPEG.
 - No undo after **Remove location** or **Remove all** on the original file. Keep a copy first if unsure.
 

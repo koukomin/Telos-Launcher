@@ -3,12 +3,14 @@ package de.mm20.launcher2.comms.stremio
 import org.json.JSONArray
 import org.json.JSONObject
 
+class UnsupportedStremioBackupIdentifier : IllegalArgumentException()
+
 /** A portable, explicitly selected local backup. Credentials, URLs and sync queues never enter it. */
 internal object StremioBackup {
     const val MAX_BYTES = 4 * 1024 * 1024
     data class Contents(val library: List<LibraryEntry>, val watching: List<WatchProgress>)
     private val identifier = Regex("[A-Za-z0-9._:-]{1,512}")
-    private fun id(value: String): String = value.also { require(identifier.matches(it)) }
+    private fun id(value: String): String = value.also { if (!identifier.matches(it)) throw UnsupportedStremioBackupIdentifier() }
     private fun label(value: String): String = value.also { require(it.length <= 4096) }
     private fun number(value: Long): Long = value.also { require(it >= 0) }
 

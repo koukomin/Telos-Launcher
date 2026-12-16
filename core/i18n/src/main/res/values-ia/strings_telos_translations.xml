@@ -751,4 +751,6 @@
     <string name="weather_radar_title">[ATMOSPHERIC_RADAR]</string>
     <string name="weather_radar_sweep">[SWEEP: LIVE]</string>
     <string name="notes_sync_resolution_info">Le modification plus recente es conservate; le modificationes non es fusionate.</string>
+    <string name="viewer_slideshow">Presentation de diapositivas</string>
+    <string name="stremio_backup_unsupported_id">Le copia de securitate contine un identificator de media non supportate.</string>
 </resources>

@@ -70,6 +70,7 @@ import de.mm20.launcher2.comms.media.windowAround
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -95,12 +96,15 @@ class PhotosViewModel : ViewModel() {
     val items: StateFlow<List<PhotoItem>> = _items
     private val _scanFailed = MutableStateFlow(false)
     val scanFailed: StateFlow<Boolean> = _scanFailed
+    private val _loading = MutableStateFlow(true)
+    val loading: StateFlow<Boolean> = _loading
     private var loadJob: kotlinx.coroutines.Job? = null
 
     fun load(context: Context) {
         loadJob?.cancel()
         val app = context.applicationContext
         loadJob = viewModelScope.launch {
+            _loading.value = true
             _scanFailed.value = false
             try {
                 _items.value = withContext(Dispatchers.IO) { query(app) }
@@ -108,6 +112,8 @@ class PhotosViewModel : ViewModel() {
                 throw cancelled
             } catch (_: Exception) {
                 _scanFailed.value = true
+            } finally {
+                if (kotlinx.coroutines.currentCoroutineContext().isActive) _loading.value = false
             }
         }
     }
@@ -157,12 +163,14 @@ class PhotosViewModel : ViewModel() {
 }
 
 internal fun openViewer(context: Context, fullList: List<PhotoItem>, fullIndex: Int) {
+    val session = PhotoViewerSession.store(fullList, fullIndex)
     // thousands of pictures do not fit through an Intent (Binder limit): the viewer gets the ones around the chosen picture
     val (list, index) = fullList.windowAround(fullIndex)
     context.startActivity(
         Intent(context, PhotoViewerActivity::class.java).apply {
             putStringArrayListExtra(PhotoViewerActivity.EXTRA_URIS, ArrayList(list.map { it.uri.toString() }))
             putExtra(PhotoViewerActivity.EXTRA_INDEX, index)
+            putExtra(PhotoViewerSession.EXTRA, session)
         }
     )
 }
@@ -209,6 +217,7 @@ fun PhotosScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val items by viewModel.items.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
     val scanFailed by viewModel.scanFailed.collectAsStateWithLifecycle()
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES
@@ -438,7 +447,8 @@ fun PhotosScreen(
                     TextButton(onClick = { viewModel.load(context) }) { Text(stringResource(I18nR.string.hc_retry)) }
                 }
             }
-            if (hasPermission && !scanFailed && query.isNotBlank() && shown.isEmpty()) {
+            if (hasPermission && loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (hasPermission && !loading && !scanFailed && query.isNotBlank() && shown.isEmpty()) {
                 de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             } else if (!hasPermission) {
                 Column(

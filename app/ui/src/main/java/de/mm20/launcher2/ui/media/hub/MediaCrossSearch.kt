@@ -23,6 +23,7 @@ import de.mm20.launcher2.comms.media.MusicTrack
 import de.mm20.launcher2.comms.media.video.VideoItem
 import de.mm20.launcher2.comms.media.video.VideoLibrary
 import de.mm20.launcher2.comms.search.TelosSearch
+import de.mm20.launcher2.comms.stremio.Addon
 import de.mm20.launcher2.comms.stremio.MetaPreview
 import de.mm20.launcher2.comms.stremio.StremioAddons
 import de.mm20.launcher2.comms.stremio.StremioClient
@@ -188,6 +189,7 @@ internal fun MediaCrossSearch(
             }
         }
     }
+    var catalogProgress by remember { mutableStateOf<List<Triple<String, Int, Int>>>(emptyList()) }
     fun searchAddons() {
         val input = query.trim()
         if (input.isEmpty()) return
@@ -198,7 +200,14 @@ internal fun MediaCrossSearch(
                 addon.manifest.catalogs.filter { catalog ->
                     catalog.searchable && catalog.extras.none { it.isRequired && it.name != "search" }
                 }.map { addon to it }
-            }.take(12)
+            }
+            val totals = catalogs.groupingBy { it.first }.eachCount()
+            val completed = mutableMapOf<Addon, Int>()
+            fun progress() = totals.map { (addon, count) ->
+                Triple(addon.manifest.name, completed[addon] ?: 0, count)
+            }
+            catalogProgress = progress()
+            val previous = addonOnline.items
             val entries = mutableListOf<MetaPreview>()
             var failed = false
             for (batch in catalogs.chunked(4)) {
@@ -211,8 +220,11 @@ internal fun MediaCrossSearch(
                     if (result == null || result.isFailure) failed = true
                     else entries.addAll(result.getOrThrow())
                 }
+                batch.forEach { (addon, _) -> completed[addon] = (completed[addon] ?: 0) + 1 }
+                catalogProgress = progress()
+                addonOnline = addonOnline.copy(items = entries.distinctBy { it.type to it.id })
             }
-            addonOnline = OnlineResults((entries + if (failed) addonOnline.items else emptyList()).distinctBy { it.type to it.id }, failed = failed, offline = failed && offline(), searched = true)
+            addonOnline = OnlineResults((entries + if (failed) previous else emptyList()).distinctBy { it.type to it.id }, failed = failed, offline = failed && offline(), searched = true)
         }
     }
 
@@ -316,7 +328,12 @@ internal fun MediaCrossSearch(
                     if (stremioAllowed) {
                         Text(stringResource(I18nR.string.au22_stremio_label), style = MaterialTheme.typography.titleSmall)
                         if (addons.isEmpty()) Text(stringResource(I18nR.string.au22_stremio_empty))
-                        else OnlineSection(null, addonOnline, ::searchAddons) { preview -> onOpenStremio(preview); onClose() }
+                        else {
+                            if (addonOnline.loading) catalogProgress.forEach { (name, done, total) ->
+                                Text(name + " · " + stringResource(I18nR.string.pdft_progress, done, total))
+                            }
+                            OnlineSection(null, addonOnline, ::searchAddons) { preview -> onOpenStremio(preview); onClose() }
+                        }
                     }
                 }
             }

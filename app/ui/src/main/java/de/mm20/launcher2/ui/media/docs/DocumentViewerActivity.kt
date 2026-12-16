@@ -246,6 +246,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var showSearch by remember { mutableStateOf(false) }
+    var showBookmarks by remember { mutableStateOf(false) }
     var showJump by remember { mutableStateOf(false) }
     var pdfNight by remember { mutableStateOf(false) }
     var highlightMode by remember { mutableStateOf(false) }
@@ -433,6 +434,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (s is DocState.Pdf) {
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_search_pdf)) }, onClick = { menu = false; showSearch = true })
+                                DropdownMenuItem(text = { Text(stringResource(I18nR.string.pdft_tool_bookmarks)) }, onClick = { menu = false; showBookmarks = true })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_go_to_page)) }, onClick = { menu = false; showJump = true })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.viewer_pdf_night)) }, onClick = { menu = false; pdfNight = !pdfNight })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.viewer_pdf_highlight)) }, onClick = { menu = false; highlightMode = !highlightMode })
@@ -584,6 +586,41 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 }
             },
             onDismiss = { showSearch = false },
+        )
+    }
+    if (showBookmarks && pdf != null) {
+        val outline by produceState<Result<List<de.mm20.launcher2.ui.media.docs.pdf.Bookmark>>?>(null, pdf) {
+            val source = de.mm20.launcher2.ui.media.docs.pdf.PdfSource(0L, curName, pdf.file, pdf.count, 0L)
+            value = try {
+                Result.success(de.mm20.launcher2.ui.media.docs.pdf.PdfEngine.readBookmarks(context, source, limit = 10_000, maxDepth = 32))
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Result.failure(failure)
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { showBookmarks = false },
+            title = { Text(stringResource(I18nR.string.pdft_tool_bookmarks)) },
+            text = {
+                val result = outline
+                when {
+                    result == null -> CircularProgressIndicator()
+                    result.isFailure -> Text(stringResource(I18nR.string.hc_failed_try_again))
+                    result.getOrThrow().isEmpty() -> Text(stringResource(I18nR.string.pdft_bookmarks_empty))
+                    else -> LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(result.getOrThrow()) { bookmark ->
+                            TextButton(onClick = {
+                                showBookmarks = false
+                                if (pdf.count > 0) scope.launch { pdfList.scrollToItem(bookmark.page.coerceIn(0, pdf.count - 1)) }
+                            }) {
+                                Text(bookmark.title.ifBlank { stringResource(I18nR.string.hc_page_number, bookmark.page + 1) })
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showBookmarks = false }) { Text(stringResource(I18nR.string.hc_close)) } },
         )
     }
     if (showJump && pdf != null) {

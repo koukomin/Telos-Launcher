@@ -33,7 +33,13 @@ Use the compact bottom bar or the navigation rail on wide screens. The source pi
 
 <!-- coderabbit-ai-generated-section:v1:26439f834746f793c563bf4686cbc429d8168d8fc3d997a2f2c51465e4d06b9b -->
 
-Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Use **More** to reveal additional results. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source; up to 12 eligible add-on catalogs are searched. Failed scans and online searches offer **Retry** and retain previous results for the same search. Entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b65efd22bd741e37d0cd044b4f21f69a5a3b0d1005017513766bfe97afd9183c -->
+
+Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Use **More** to reveal additional results. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source; eligible add-on catalogs are searched in batches, with progress per add-on and results as each batch finishes. Failed scans and online searches offer **Retry** and retain previous results for the same search. Entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -204,9 +210,21 @@ Movies display **Watched · Stremio**, **Watched · Trakt**, or both sources on 
 
 What is not there: a bundled copy of Stremio's streaming server binary (Telos probes a local server if you run one, and torrents use the torrent engine of Telos Video) and the MPV player. Continue watching uses the stored player offset. Posters and chips are focusable for a D-pad.
 
-The ordinary Telos backup does not contain Stremio add-ons, library or history. To export the active profile's library and history separately, open Stremio's overflow menu and choose **Backup and restore**, then **Export backup**. The selected JSON file is unencrypted and contains viewing history; store it privately. It omits credentials, add-ons, artwork URLs, stream URLs and sync queues. Identifiers must use letters, digits, dots, underscores, colons or hyphens; export fails for unsupported identifiers rather than including a potentially sensitive URL.
+<!-- coderabbit-ai-generated:v1 -->
 
-**Restore backup · Merge** merges the selected file into the profile shown in the dialog, preserving existing library entries and the newest playback position. The import is limited to 10,000 library entries, 50 history entries and 4 MiB. If the active profile changes while the picker is open, the operation fails. Existing Stremio account synchronization can later upload restored library and progress to the signed-in account.
+<!-- coderabbit-ai-generated-section:v1:8892c215af181380e8685c45c05e0ae170ac511e282e7cde3b1785e436208107 -->
+
+The ordinary Telos backup does not contain Stremio add-ons, library or history. In Stremio’s **Backup and restore** menu, enter a backup passphrase and choose **Encrypted backup** to save the active profile's library and history. The file omits credentials, add-ons, artwork URLs, stream URLs and sync queues. Identifiers containing unsupported characters are rejected so potentially sensitive URLs are left out.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e2273d5bde13661c0643284aaf2e3fbfd2f699e7775cea568d9e488ebe734ff2 -->
+
+**Restore backup** accepts encrypted backups and earlier unencrypted JSON files. Review the destination profile and entry counts, then choose **Restore backup · Merge**. Existing library entries and the newest playback positions are preserved within the existing 10,000-item library and 50-item history limits. Profile changes invalidate a pending restore. Restored items can later sync if the destination is signed in.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

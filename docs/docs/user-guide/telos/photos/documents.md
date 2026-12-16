@@ -113,7 +113,13 @@ text can never be written back over the original. Open long files in another app
 
 - No layout, fonts or slide design; macros, comments, charts and tracked changes are kept but not shown.
 - Encrypted Office files cannot be opened. Old `.doc`, `.xls` and `.ppt` are read-only.
-- No annotations in the viewer. No bookmarks (the PDF tools can edit them).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2453b66f716aee7544f34627af232dacb01713b99bcde993d6b3d67d6954b8cb -->
+
+- Choose **Bookmarks** in the reader overflow to jump to an existing PDF bookmark. Use PDF tools to edit the outline.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Large spreadsheets and documents are cut at the limits above.
 
 ## Troubleshooting

@@ -85,4 +85,6 @@
     <string name="weather_storm_tracks">Tropical storm tracks</string>
     <string name="weather_no_active_storms">No active tropical storms</string>
     <string name="weather_flat_icons">Flat weather icons</string>
+    <string name="viewer_slideshow">Slideshow</string>
+    <string name="stremio_backup_unsupported_id">The backup contains an unsupported media identifier.</string>
 </resources>

@@ -1960,4 +1960,6 @@
     <string name="privacy_watchdog_action_appops">Gestionar AppOps / info de la app</string>
     <string name="privacy_watchdog_action_firewall">Bloquear red</string>
     <string name="notes_sync_resolution_info">Se păstrează cea mai recentă modificare; editările nu sunt îmbinate.</string>
+    <string name="viewer_slideshow">Prezentare de diapozitive</string>
+    <string name="stremio_backup_unsupported_id">Copia de rezervă conține un identificator media neacceptat.</string>
 </resources>

@@ -1448,4 +1448,6 @@
     <string name="privacy_watchdog_action_appops">Gérer AppOps / infos appli</string>
     <string name="privacy_watchdog_action_firewall">Bloquer le réseau</string>
     <string name="notes_sync_resolution_info">La modification la plus récente est conservée ; les modifications ne sont pas fusionnées.</string>
+    <string name="viewer_slideshow">Diaporama</string>
+    <string name="stremio_backup_unsupported_id">La sauvegarde contient un identifiant de média non pris en charge.</string>
 </resources>

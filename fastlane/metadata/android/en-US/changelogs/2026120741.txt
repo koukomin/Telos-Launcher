@@ -1,0 +1,2 @@
+Viewer: full gallery slideshow, PNG sharing without metadata, scan progress and PDF bookmark navigation.
+Media: incremental Stremio catalog search, encrypted backups and restore previews.

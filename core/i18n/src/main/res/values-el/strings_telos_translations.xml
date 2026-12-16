@@ -78,4 +78,6 @@
     <string name="wallpaper_day_selected">Ταπετσαρία μέρας</string>
     <string name="wallpaper_night_selected">Ταπετσαρία νύχτας</string>
     <string name="notes_sync_resolution_info">Διατηρείται η πιο πρόσφατη αλλαγή· οι επεξεργασίες δεν συγχωνεύονται.</string>
+    <string name="viewer_slideshow">Παρουσίαση φωτογραφιών</string>
+    <string name="stremio_backup_unsupported_id">Το αντίγραφο ασφαλείας περιέχει μη υποστηριζόμενο αναγνωριστικό πολυμέσων.</string>
 </resources>

@@ -2586,4 +2586,6 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Tiek saglabāta jaunākā izmaiņa; labojumi netiek apvienoti.</string>
+    <string name="viewer_slideshow">Slaidrāde</string>
+    <string name="stremio_backup_unsupported_id">Dublējumkopijā ir neatbalstīts multivides identifikators.</string>
 </resources>
