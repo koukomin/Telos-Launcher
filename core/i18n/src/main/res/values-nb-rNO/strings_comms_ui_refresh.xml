@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Slett melding</string>
+    <string name="comms_search_older_messages">Søk i eldre meldinger</string>
+    <string name="comms_delete_calls_confirm">Vil du slette disse samtalene?</string>
+    <string name="comms_search_older_calls">Søk etter eldre anrop</string>
+</resources>

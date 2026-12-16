@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Padam mesej</string>
+    <string name="comms_search_older_messages">Cari mesej lama</string>
+    <string name="comms_delete_calls_confirm">Padamkan panggilan ini?</string>
+    <string name="comms_search_older_calls">Cari panggilan lama</string>
+</resources>

@@ -99,6 +99,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     val hiddenNumbers by viewModel.hiddenNumbers.collectAsStateWithLifecycle()
     val protectedNumbers by viewModel.protectedCallNumbers.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
+    var deletingHistory by remember { mutableStateOf(false) }
     var deleteContact by remember { mutableStateOf<DialerContact?>(null) }
     var editingNote by remember { mutableStateOf(false) }
     var starOverride by remember { mutableStateOf<Boolean?>(null) }
@@ -858,16 +859,27 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
 
     if (confirmDelete && contact != null) {
         AlertDialog(
-            onDismissRequest = { confirmDelete = false },
+            onDismissRequest = { if (!deletingHistory) confirmDelete = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.comms_clear_history))  } },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.deleteHistory(contact.phoneNumbers)
-                    confirmDelete = false
+                TextButton(enabled = !deletingHistory, onClick = {
+                    deletingHistory = true
+                    scope.launch {
+                        try {
+                            viewModel.deleteHistory(contact.phoneNumbers)
+                            confirmDelete = false
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            android.widget.Toast.makeText(context, I18nR.string.hc_failed_try_again, android.widget.Toast.LENGTH_LONG).show()
+                        } finally {
+                            deletingHistory = false
+                        }
+                    }
                 }) { Text(stringResource(I18nR.string.comms_clear_history_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) {
+                TextButton(enabled = !deletingHistory, onClick = { confirmDelete = false }) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },

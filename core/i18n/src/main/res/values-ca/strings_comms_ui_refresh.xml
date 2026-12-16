@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Suprimeix el missatge</string>
+    <string name="comms_search_older_messages">Cerca missatges més antics</string>
+    <string name="comms_delete_calls_confirm">Vols suprimir aquestes trucades?</string>
+    <string name="comms_search_older_calls">Cerca trucades antigues</string>
+</resources>

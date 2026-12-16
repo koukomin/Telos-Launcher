@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Видалити повідомлення</string>
+    <string name="comms_search_older_messages">Шукати старіші повідомлення</string>
+    <string name="comms_delete_calls_confirm">Видалити ці дзвінки?</string>
+    <string name="comms_search_older_calls">Пошук старих дзвінків</string>
+</resources>

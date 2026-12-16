@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Dzēst ziņojumu</string>
+    <string name="comms_search_older_messages">Meklēt vecākus ziņojumus</string>
+    <string name="comms_delete_calls_confirm">Vai dzēst šos zvanus?</string>
+    <string name="comms_search_older_calls">Meklējiet vecākus zvanus</string>
+</resources>

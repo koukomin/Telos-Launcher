@@ -16,6 +16,9 @@ import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.comms.privacy.CallGuard
 import de.mm20.launcher2.comms.privacy.HiddenContacts
 import de.mm20.launcher2.comms.privacy.PrivacySession
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
@@ -33,8 +36,19 @@ class RecentsViewModel : ViewModel(), KoinComponent {
 
     private val contactDirectory: de.mm20.launcher2.comms.repository.ContactDirectoryRepository by inject()
 
+    private val pageLimit = MutableStateFlow(100)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val loadedRecents = pageLimit.flatMapLatest { callLogRepository.observeRecents(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val canLoadMore = combine(loadedRecents, pageLimit) { entries, limit -> entries.size >= limit }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun loadMore() { pageLimit.value = (pageLimit.value.toLong() + 100).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() }
+
     private val visibleRecents = combine(
-        callLogRepository.observeRecents(),
+        loadedRecents,
         commsSettings.hiddenNumbers,
         commsSettings.hideFromRecents,
         PrivacySession.hiderUnlocked,

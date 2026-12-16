@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Изтриване на съобщение</string>
+    <string name="comms_search_older_messages">Търсете по-стари съобщения</string>
+    <string name="comms_delete_calls_confirm">Да се ​​изтрият ли тези обаждания?</string>
+    <string name="comms_search_older_calls">Търсете по-стари обаждания</string>
+</resources>

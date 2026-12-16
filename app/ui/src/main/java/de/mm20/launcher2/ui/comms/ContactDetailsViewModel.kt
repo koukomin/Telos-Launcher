@@ -230,9 +230,7 @@ class ContactDetailsViewModel : ViewModel(), KoinComponent {
         commsSettings.setNumberDefaultSim(number, sim)
     }
 
-    fun deleteHistory(numbers: List<String>) {
-        viewModelScope.launch { callLog.deleteForNumbers(numbers) }
-    }
+    suspend fun deleteHistory(numbers: List<String>): Int = callLog.deleteForNumbers(numbers)
 
     fun setBlocked(context: Context, number: String, blocked: Boolean) {
         viewModelScope.launch {

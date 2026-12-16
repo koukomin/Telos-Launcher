@@ -12,8 +12,10 @@ import kotlinx.coroutines.flow.Flow
  * Recents screen is real, navigable UI today; it just has no data behind it yet.
  */
 interface CallLogRepository {
-    fun observeRecents(): Flow<List<CallLogEntry>>
+    fun observeRecents(limit: Int = 100): Flow<List<CallLogEntry>>
     fun observeForNumbers(numbers: List<String>): Flow<List<CallLogEntry>>
-    suspend fun deleteForNumbers(numbers: List<String>)
+    suspend fun deleteForNumbers(numbers: List<String>): Int
+    /** Deletes calls in the inclusive time range; provider failures are reported to the caller. */
+    suspend fun deleteBetween(startMillis: Long?, endMillis: Long): Int
     suspend fun deleteById(id: Long)
 }

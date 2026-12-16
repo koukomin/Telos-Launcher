@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">حذف الرسالة</string>
+    <string name="comms_search_older_messages">البحث في الرسائل القديمة</string>
+    <string name="comms_delete_calls_confirm">هل تريد حذف هذه المكالمات؟</string>
+    <string name="comms_search_older_calls">البحث في المكالمات القديمة</string>
+</resources>
