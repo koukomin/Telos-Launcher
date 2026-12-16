@@ -48,6 +48,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.ermis.*
 import de.mm20.launcher2.ui.component.TelosCyber
@@ -620,14 +622,23 @@ internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?
         saved?.inReplyTo ?: reply?.messageId?.takeIf { forwarding == null }, saved?.references ?: if (forwarding != null) emptyList() else (reply?.references.orEmpty() + listOfNotNull(reply?.messageId)).distinct(), cc = cc.trim(), bcc = bcc.trim(), forwardSource = original)
     var autosave by rememberSaveable { mutableStateOf(false) }
     var autosaveFailed by remember { mutableStateOf(false) }
+    var autosaveAttachmentDenied by remember { mutableStateOf(false) }
+    var autosaveRetry by remember { mutableIntStateOf(0) }
     var autosaveExists by rememberSaveable { mutableStateOf(false) }
     val snapshot = account?.let { currentDraft() }
     var savedSnapshot by remember { mutableStateOf(snapshot) }
     val autosaveAction by rememberUpdatedState(onAutosave)
     val repositoryBusy by rememberUpdatedState(busy)
-    LaunchedEffect(autosave, snapshot, submitting, contactLoading, cloudUploading) {
+    LaunchedEffect(autosave, snapshot, submitting, contactLoading, cloudUploading, autosaveRetry) {
         val action = autosaveAction ?: return@LaunchedEffect
-        if (!autosave || snapshot == null || snapshot == savedSnapshot || submitting || contactLoading || cloudUploading) return@LaunchedEffect
+        if (snapshot == savedSnapshot) {
+            autosaveFailed = false
+            autosaveAttachmentDenied = false
+            return@LaunchedEffect
+        }
+        if (!autosave || snapshot == null || submitting || contactLoading || cloudUploading) return@LaunchedEffect
+        autosaveFailed = false
+        autosaveAttachmentDenied = false
         kotlinx.coroutines.delay(1_200)
         snapshotFlow { repositoryBusy }.first { !it }
         autosaving = true
@@ -636,10 +647,15 @@ internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?
             autosaveExists = true
             savedSnapshot = snapshot
             autosaveFailed = false
+            autosaveAttachmentDenied = false
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             autosaveFailed = true
+            autosaveAttachmentDenied = runCatching {
+                val permissions = context.contentResolver.persistedUriPermissions
+                snapshot.attachments.any { uri -> permissions.none { it.uri == uri && it.isReadPermission } }
+            }.getOrDefault(false)
         } finally {
             autosaving = false
         }
@@ -666,10 +682,27 @@ internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?
                     label = { Text(stringResource(I18nR.string.ermis_drafts) + " · " +
                         stringResource(I18nR.string.wallpaper_content_auto)) },
                 )
-                if (autosave && autosaveFailed) Text(
-                    stringResource(I18nR.string.ermis_operation_failed),
-                    color = MaterialTheme.colorScheme.error,
-                )
+                if (autosave && snapshot != null) {
+                    val status = when {
+                        autosaveFailed -> stringResource(I18nR.string.au_viewer_save_failed)
+                        autosaving -> stringResource(I18nR.string.au_viewer_saving)
+                        snapshot != savedSnapshot -> stringResource(I18nR.string.dl_state_queued)
+                        autosaveExists || saved != null -> stringResource(I18nR.string.od_saved)
+                        else -> null
+                    }
+                    if (status != null) Text(status,
+                        modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+                        color = if (autosaveFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (autosaveFailed) {
+                        if (autosaveAttachmentDenied) Text(
+                            stringResource(I18nR.string.ermis_attach) + " · " + stringResource(I18nR.string.hc_allow_access),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        TextButton(enabled = canSubmit, onClick = { autosaveFailed = false; autosaveRetry++ }) {
+                            Text(stringResource(I18nR.string.hc_retry))
+                        }
+                    }
+                }
             }
             OutlinedTextField(to, { to = it }, enabled = editingEnabled, label = { Text(stringResource(I18nR.string.ermis_to)) }, modifier = Modifier.fillMaxWidth(),
                 trailingIcon = { IconButton(enabled = editingEnabled && !contactLoading, onClick = { runCatching { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Email.CONTENT_URI)) }.onFailure { contactError = true } }) {

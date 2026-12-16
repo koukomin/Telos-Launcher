@@ -398,7 +398,13 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:a82062e8ff37401a925f4ac363b9a22e234b575fe9cd26e135ed09f1dee4df07 -->
 
-Notes shows its last successful sync separately from a failed attempt. Ermis offers opt-in encrypted draft autosave. Notes, Ermis, Video, Contacts and Phone Recents support pinned actions; Contacts and Recents also offer compact list spacing. <!-- coderabbit-ai-generated:v1 -->
+Notes shows its last successful sync separately from a failed attempt. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ecae41704155b1561484506b1e392c3bba7ddb892cde4716ee6ed111ec0664ea -->
+
+Ermis offers opt-in encrypted draft autosave with save status and retry.
+
+<!-- /coderabbit-ai-generated:v1 --> Notes, Ermis, Video, Contacts and Phone Recents support pinned actions; Contacts and Recents also offer compact list spacing. <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:2b47e57dbe87460ee60551d6702a77165392515ba5e9dadb3a16cca6a1faa43b -->
 

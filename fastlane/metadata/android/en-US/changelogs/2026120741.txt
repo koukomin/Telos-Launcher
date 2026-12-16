@@ -1,7 +1,8 @@
-- Media: clearer library errors, Continue Watching, subtitle controls, and a gear for shared settings.
+- Media: clearer library errors, Continue Watching, subtitles and settings.
 - Viewer: resume PDFs/comics, slideshows and PNG export.
 - Optional Stremio profile backup.
 - Compact lists in Store, Downloads, Phone and Contacts.
 - Pin actions in Notes, Ermis, Video, Phone and Contacts.
 - Media permission recovery, Notes sync status and Ermis draft autosave.
 - Distinguish Media menus, retain Viewer permission, and clarify Notes sync and menu labels.
+- Ermis draft save status and retry.

@@ -52,6 +52,30 @@ class ErmisComposeSubmissionTest {
         compose.runOnIdle { assertEquals(listOf("draft" to "Latest"), snapshots) }
     }
 
+    @Test fun autosaveFailureCanBeRetriedWithoutEditing() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val account = ErmisAccount("a", "Account", "sender@example.com", "imap.example.com", smtpHost = "smtp.example.com")
+        val saved = ErmisSavedDraft("draft", "a", "recipient@example.com", "Subject", "Original")
+        var attempts = 0
+        compose.setContent {
+            MaterialTheme {
+                ComposeDialog(listOf(account), "a", null, false, null, saved, false, {},
+                    onSave = { _, _, _ -> error("Unexpected explicit save") },
+                    onDiscard = { _, _ -> error("Unexpected discard") },
+                    onSend = { _, _, _ -> error("Unexpected send") },
+                    onAutosave = { _, _ -> attempts++; if (attempts == 1) error("synthetic failure") })
+            }
+        }
+        val auto = context.getString(I18nR.string.ermis_drafts) + " · " + context.getString(I18nR.string.wallpaper_content_auto)
+        compose.onNodeWithText(auto).performScrollTo().performClick()
+        compose.onNodeWithTag("ermis_compose_body").performScrollTo().performTextReplacement("Updated")
+        compose.waitUntil(10_000) { attempts == 1 }
+        compose.onNodeWithText(context.getString(I18nR.string.au_viewer_save_failed)).assertIsEnabled()
+        compose.onNodeWithText(context.getString(I18nR.string.hc_retry)).performClick()
+        compose.waitUntil(10_000) { attempts == 2 }
+        compose.onNodeWithText(context.getString(I18nR.string.od_saved)).assertIsEnabled()
+    }
+
     private fun verifySubmission(send: Boolean) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val account = ErmisAccount("a", "Account", "sender@example.com", "imap.example.com", smtpHost = "smtp.example.com")

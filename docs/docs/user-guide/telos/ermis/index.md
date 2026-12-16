@@ -138,7 +138,13 @@ Draft attachments retain Android document-read permission. Providers that refuse
 
 <!-- coderabbit-ai-generated-section:v1:10ce6771dff515e283ed4e0e0666d64fb59bffe16efd2dab95a5f97e8d8c4463 -->
 
-Saving is explicit by default. In Compose, turn on **Drafts · Automatic** for the current draft to save edits to the encrypted local vault after a short pause. After an interruption, open **Drafts** to recover the last completed save. The existing draft limits and attachment requirements still apply. The last keystrokes may be lost if Android stops Ermis before the save finishes.
+Saving is explicit by default. In Compose, turn on **Drafts · Automatic** for the current draft to save edits to the encrypted local vault after a short pause. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:528d0a74f016e313dcf1dd6a3887f3255a7d3d82aa19caf0cd0ec2aec71d63b9 -->
+
+The composer shows when it is saving or saved. If saving fails, use Retry; for an attachment without continuing access, allow access again or remove it. After an interruption, open **Drafts** to recover the last completed save.
+
+<!-- /coderabbit-ai-generated:v1 --> The existing draft limits and attachment requirements still apply. The last keystrokes may be lost if Android stops Ermis before the save finishes.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
