@@ -167,6 +167,7 @@ fun TrashScreen() {
                     Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                item { de.mm20.launcher2.ui.sync.SyncHistory() }
                 item {
                     Spacer(Modifier.height(4.dp))
                     if (sideBySide) {

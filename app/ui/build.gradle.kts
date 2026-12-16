@@ -221,6 +221,7 @@ dependencies {
     implementation(project(":services:downloads"))
     implementation(project(":services:network"))
     implementation(libs.androidx.work)
+    implementation(libs.tweetnacl)
 
     implementation(libs.androidx.biometric)
     implementation(project(":core:devicepose"))

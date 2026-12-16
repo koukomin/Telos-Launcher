@@ -476,6 +476,17 @@ licenses (Apache-2.0 with LLVM exceptions and legacy notices) are reproduced in 
 NDK consolidated notices; this asset is retained to preserve all runtime attributions.
 
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3fb7c2dae58f280a59e763311d7c63649a0fc2dcd124bbefe3e7d6a1d86c581d -->
+
 Documentation site: Vue and `@vue/server-renderer` are aligned at 3.5.45 (MIT)
 to use a single Vue runtime during static rendering. Existing Vue copyright and
 license notices remain in their distributed packages.
+
+### Telos Sync
+
+The default ARM64 package includes [rclone](https://github.com/rclone/rclone) under the MIT license. The archive is verified against its upstream SHA-256 checksum. [TweetNaCl Java](https://github.com/purejava/tweetnacl-java) (MIT) provides the SecretBox implementation for rclone config compatibility.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

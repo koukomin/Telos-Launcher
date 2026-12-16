@@ -1269,7 +1269,21 @@ A send that requires encryption fails if its session is unavailable. Notificatio
 
 **Status and limitations:** MMS (pictures, videos, group messages) is experimental and untested across devices and carriers. A video of more than about 2.4 MB is silently left out of a message. There is no RCS and no end-to-end encryption. Messenger calls and chats use the installed app via Intents.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65bd04ce099131bec6e5ecab7f16ed3921d0d476f8d963ab350606099efca54b -->
+
+### Telos Sync
+
+Open **Telos Sync → Remotes** to add a provider or import an rclone configuration. Create a job with two distinct folders and preview it before running. Copy preserves destination-only files. Mirror and two-way sync can remove files. Internxt compares sizes, so an edit that leaves the size unchanged may be missed.
+
+Under **Advanced settings**, choose Kados retention, filters, network constraints and optional versioning. Versions start off. Open **Trash → Telos Sync** for deleted files or **Versions** for previous copies. A quota can evict old files before their expiry. Export encrypted settings before changing devices. The bundle includes credentials and job rules, not the underlying files or sync listings.
+
+The default ARM64 APK bundles rclone. The build uses Python 3 to verify the release pinned in `tools/rclone.properties`. Tap the mode indicator to check for a runtime update in privileged modes. Background transfers use a foreground notification. Only interactive browser authorization uses a temporary loopback callback.
+
 ### Telos Files
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

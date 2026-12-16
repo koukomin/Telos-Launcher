@@ -1,0 +1,3 @@
+- Telos Sync: preview and run folder backups, mirrors and two-way sync with rclone.
+- Browse deleted files and optional version history in Telos Kados.
+- Export and restore encrypted sync settings.

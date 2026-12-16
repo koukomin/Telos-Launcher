@@ -1,0 +1,141 @@
+package de.mm20.launcher2.ui.sync
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.*
+import androidx.compose.ui.unit.dp
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.*
+
+@Composable
+internal fun Strip(content: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+}
+@Composable
+internal fun Field(label: String, value: String, secret: Boolean = false, lines: Int = 1, change: (String) -> Unit) {
+    OutlinedTextField(value, change, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = lines == 1, minLines = lines,
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.Password) else KeyboardOptions.Default)
+}
+@Composable
+internal fun Toggle(label: String, on: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        Switch(on, change)
+    }
+}
+@Composable
+internal fun RetentionPicker(value: Retention?, change: (Retention?) -> Unit) {
+    TelosCyberSectionLabel("Telos Kados · Retention")
+    Strip {
+        TelosTechPill(stringResource(I18nR.string.preference_colors_default), value == null, { change(null) })
+        listOf(7, 14, 30, 90, 365).forEach { n ->
+            val label = when (n) {
+                7 -> stringResource(I18nR.string.intruder_photo_retention_7d)
+                30 -> stringResource(I18nR.string.intruder_photo_retention_30d)
+                90 -> stringResource(I18nR.string.intruder_photo_retention_90d)
+                365 -> stringResource(I18nR.string.intruder_photo_retention_1y)
+                else -> "$n ${stringResource(I18nR.string.dl_p3_schedule_days)}"
+            }
+            TelosTechPill(label, value == Retention(n), { change(Retention(n)) })
+        }
+        TelosTechPill(stringResource(I18nR.string.au3_commsfreeze_never), value?.unit == PeriodUnit.NEVER, { change(Retention(unit = PeriodUnit.NEVER)) })
+        TextButton({ change(Retention(1)) }) { Text(stringResource(I18nR.string.freeze_profile_custom)) }
+    }
+    if (value != null && value.unit != PeriodUnit.NEVER) {
+        Field("Duration", value.amount.takeIf { it > 0 }?.toString().orEmpty()) { change(value.copy(amount = it.toIntOrNull() ?: 0)) }
+        Strip { PeriodUnit.entries.dropLast(1).forEach { unit ->
+            TelosTechPill(unit.name, value.unit == unit, { change(value.copy(unit = unit)) })
+        } }
+    }
+}
+
+@Composable
+internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) -> Unit) {
+    var job by remember(initial) { mutableStateOf(initial) }
+    var advanced by remember { mutableStateOf(false) }
+    var command by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().telosTechSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Field(stringResource(I18nR.string.telos_sync_folder_label), job.name) { job = job.copy(name = it) }
+        Field(stringResource(I18nR.string.telos_sync_folder_path), job.local) { job = job.copy(local = it) }
+        if (remotes.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            remotes.forEach { name -> TelosTechPill(name, job.remote.substringBefore(':') == name, { job = job.copy(remote = "$name:") }) }
+        }
+        Field("Destination · remote:folder or /path", job.remote) { job = job.copy(remote = it) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Local ➔ Cloud", "Cloud ➔ Local", "Local ⇄ Cloud").forEachIndexed { i, label ->
+                TelosTechPill(label, job.direction.ordinal == i, { job = job.copy(direction = Direction.entries[i]) })
+            }
+        }
+    }
+    if (job.direction == Direction.BOTH) {
+        TelosCyberSectionLabel("Conflicts")
+        Strip { listOf("Keep newest", "Keep both", "Prioritize local", "Prioritize cloud").forEachIndexed { i, label ->
+            TelosTechPill(label, job.conflict.ordinal == i, { job = job.copy(conflict = Conflict.entries[i]) })
+        } }
+    } else Toggle("Mirror · off for safe copy", job.mirror) { job = job.copy(mirror = it) }
+    if (job.mirror || job.direction == Direction.BOTH) Text("Files missing on one side may be deleted on the other. Preview before syncing.", color = MaterialTheme.colorScheme.error)
+    Toggle("Daily sync", job.daily) { job = job.copy(daily = it) }
+    OutlinedButton({ advanced = !advanced }, Modifier.fillMaxWidth()) { Text("Advanced settings ${if (advanced) "−" else "+"}") }
+    if (advanced) {
+        listOf("Bandwidth (MiB/s · 0 unlimited)" to job.bandwidth, "Transfers" to job.transfers, "Checkers" to job.checkers).forEachIndexed { i, (label, value) ->
+            Text("$label · $value")
+            Slider(value.toFloat(), { n -> job = when (i) {
+                0 -> job.copy(bandwidth = n.toInt())
+                1 -> job.copy(transfers = n.toInt())
+                else -> job.copy(checkers = n.toInt())
+            } }, valueRange = if (i == 0) 0f..100f else 1f..32f)
+        }
+        Toggle(stringResource(I18nR.string.telos_sync_mode_wifi), job.wifi) { job = job.copy(wifi = it) }
+        Field("Wi-Fi SSID (optional)", job.ssid) { job = job.copy(ssid = it) }
+        if (job.ssid.isNotBlank()) {
+            val context = LocalContext.current
+            var granted by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) }
+            val location = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                granted = it[Manifest.permission.ACCESS_FINE_LOCATION] == true
+            }
+            if (!granted) TextButton({ location.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }) {
+                Text("SSID · ${stringResource(I18nR.string.hc_allow_access)}")
+            }
+        }
+        Toggle(stringResource(I18nR.string.telos_sync_charging_only), job.charging) { job = job.copy(charging = it) }
+        Field("Minimum battery %", job.battery.takeIf { it > 0 }?.toString().orEmpty()) { job = job.copy(battery = it.toIntOrNull() ?: 0) }
+        TelosCyberSectionLabel(stringResource(I18nR.string.telos_store_filters))
+        Strip { (listOf(".thumbnails/**", ".trash/**", "*.tmp", "*.log") + job.excludes).distinct().forEach { pattern ->
+            val checked = pattern in job.excludes
+            TelosTechPill(pattern, checked, { job = job.copy(excludes = if (checked) job.excludes - pattern else job.excludes + pattern) })
+        } }
+        var pattern by remember { mutableStateOf("") }
+        Field("Custom filter · *.ext", pattern) { pattern = it }
+        TextButton({ job = job.copy(excludes = job.excludes + pattern); pattern = "" }, enabled = pattern.isNotBlank()) { Text("+ Filter") }
+        Field("Maximum deletions %", job.maxDelete.takeIf { it >= 0 }?.toString().orEmpty()) { job = job.copy(maxDelete = it.toIntOrNull() ?: -1) }
+        RetentionPicker(job.retention) { job = job.copy(retention = it) }
+        Field("Kados quota · MiB (oldest removed first)", job.quotaMb?.toString().orEmpty()) { job = job.copy(quotaMb = it.toLongOrNull()) }
+        Toggle("File versioning", job.versioningEnabled) { job = job.copy(versioningEnabled = it) }
+        if (job.versioningEnabled) {
+            Strip { listOf(3, 5, 10).forEach { n -> TelosTechPill("$n", job.maxVersions == n, { job = job.copy(maxVersions = n) }) } }
+            Field("Max versions", job.maxVersions.takeIf { it > 0 }?.toString().orEmpty()) { job = job.copy(maxVersions = it.toIntOrNull() ?: 0) }
+            Field("Max age · days", job.maxAgeDays?.toString().orEmpty()) { job = job.copy(maxAgeDays = it.toIntOrNull()) }
+        }
+        Field("CLI flags · --fast-list --tpslimit=5", job.flags) { job = job.copy(flags = it) }
+        TextButton({ command = !command }) { Text("View generated command") }
+        if (command) Text(runCatching {
+            "rclone " + job.command("<time>", false, 100, "<work>").joinToString(" ", transform = ::shellArg) +
+                if (job.mirror && job.direction != Direction.BOTH) "\nExample for 100 destination files" else ""
+        }.getOrDefault("Check paths, flags and limits"))
+    }
+    Button({ save(job) }, enabled = runCatching { job.validate() }.isSuccess) { Text(stringResource(I18nR.string.hc_save)) }
+}

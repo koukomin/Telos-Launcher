@@ -279,8 +279,8 @@ object TelosApps {
         TelosApp(
             key = "telos_sync_app://sync",
             name = "Sync",
-            description = "Decentralized file synchronization across devices in real-time, inspired by Syncthing. Includes battery-saving SleepSync for night-time transfers.",
-            features = listOf("Decentralized peer-to-peer sync", "SleepSync night-time optimization", "Wi-Fi & Charging constraints", "Do Not Disturb (DND) integration"),
+            description = "Back up or synchronize folders with rclone. Preview changes and recover files in Telos Kados.",
+            features = listOf("Copy, mirror and two-way sync", "Encrypted remotes", "Wi-Fi and charging constraints", "Optional file versions"),
             iconRes = de.mm20.launcher2.base.R.drawable.ic_app_sync_full,
             route = SettingsDeepLinkContract.ROUTE_SYNC,
         ),

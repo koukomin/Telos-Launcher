@@ -515,7 +515,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- operations ----
 
-    private fun runTask(title: String, total: Long?, estimate: ((CancelFlag) -> Long?)? = null, block: (CancelFlag, (Long) -> Unit) -> String) {
+    private fun runTask(title: String, total: Long?, estimate: ((CancelFlag) -> Long?)? = null, block: suspend (CancelFlag, (Long) -> Unit) -> String) {
         if (task != null) { message = s(I18nR.string.telos_files_task_busy); return }
         val cancel = CancelFlag()
         task = TaskState(title, if (total != null) 0f else null, cancel)
@@ -622,6 +622,10 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         org.koin.core.context.GlobalContext.get().get<de.mm20.launcher2.comms.files.TelosTrash>()
     }
     fun canTrash(items: List<FsEntry>): Boolean = !rootMode && items.isNotEmpty() && items.all { trash.supports(it.path) }
+    private suspend fun moveManagedFile(item: FsEntry): Boolean =
+        !item.isDir && !item.isLink && (fs is LocalFs || fs is RootFs) &&
+            de.mm20.launcher2.ui.sync.trashSyncFile(context, item.path)
+
     fun moveToTrash(items: List<FsEntry>) {
         if (task != null) { message = s(I18nR.string.telos_files_task_busy); return }
         val cancel = CancelFlag()
@@ -631,7 +635,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 for (item in items) {
                     if (cancel.cancelled) throw java.io.IOException("Cancelled")
-                    trash.move(item.path)
+                    if (!moveManagedFile(item)) trash.move(item.path)
                     moved++
                     task = task?.copy(progress = moved.toFloat() / items.size)
                 }
@@ -647,7 +651,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
             var failed = 0
             for (item in items) {
                 if (cancel.cancelled) throw java.io.IOException("Cancelled")
-                if (!fs.delete(item.path)) failed++
+                if (!moveManagedFile(item) && !fs.delete(item.path)) failed++
             }
             if (failed == 0) s(I18nR.string.au_files_deleted) else s(I18nR.string.au_files_delete_failed, failed)
         }
