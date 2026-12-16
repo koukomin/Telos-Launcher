@@ -514,7 +514,6 @@ fun getClockStyleName(context: Context, style: ClockWidgetStyle): String {
         is ClockWidgetStyle.Segment -> context.getString(I18nR.string.clock_style_segment)
         is ClockWidgetStyle.Empty -> context.getString(I18nR.string.clock_style_empty)
         is ClockWidgetStyle.Custom -> context.getString(I18nR.string.clock_style_custom)
-        else -> ""
     }
 }
 
