@@ -1,22 +1,19 @@
 package de.mm20.launcher2.ui.settings.colorscheme
 import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
+import de.mm20.launcher2.ui.settings.common.AppearanceMenuPreview
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -29,7 +26,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Snackbar
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -492,26 +488,11 @@ fun ColorSchemeSettingsScreen(themeId: UUID) {
                     Icon(painterResource(BaseR.drawable.star_24px), null)
                 }
 
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = MaterialTheme.shapes.extraSmall,
-                    tonalElevation = 3.dp,
-                    shadowElevation = 3.dp,
-                    modifier = Modifier.wrapContentWidth()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(vertical = 8.dp)
-                            .width(IntrinsicSize.Max),
-                    ) {
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(painterResource(BaseR.drawable.open_in_new_24px), null)
-                            },
-                            text = { Text(stringResource(I18nR.string.au3_appearance_cs_menu)) },
-                            onClick = { })
-                    }
-                }
+                AppearanceMenuPreview(
+                    icon = BaseR.drawable.open_in_new_24px,
+                    label = I18nR.string.au3_appearance_cs_menu,
+                    contentDescription = { null },
+                )
             }
         }
         item {
