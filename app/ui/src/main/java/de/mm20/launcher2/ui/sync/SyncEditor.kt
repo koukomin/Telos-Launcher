@@ -162,7 +162,18 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         }.getOrDefault("Check paths, flags and limits"))
     }
     val valid = runCatching { job.validate() }.isSuccess
-    if (attemptedSave && !valid) Text(stringResource(I18nR.string.tsync_error_input), color = MaterialTheme.colorScheme.error)
+    if (attemptedSave && !valid) {
+        val field = when {
+            job.name.isBlank() -> I18nR.string.telos_sync_folder_label
+            !job.local.startsWith('/') || job.local == "/" || java.io.File(job.local).parent == "/" || ':' in job.local -> I18nR.string.telos_sync_folder_path
+            job.remote.isBlank() || (!job.remote.startsWith('/') && !job.remote.matches(Regex("[a-zA-Z0-9_-]+:.+"))) -> I18nR.string.hf_remote_server_folder
+            job.remote.startsWith('/') && (job.remote == "/" || java.io.File(job.remote).parent == "/" || ':' in job.remote ||
+                "${job.local}/".startsWith("${job.remote}/") || "${job.remote}/".startsWith("${job.local}/")) -> I18nR.string.hf_remote_server_folder
+            else -> null
+        }
+        val message = stringResource(I18nR.string.tsync_error_input)
+        Text(if (field != null) stringResource(field) + " · " + message else message, color = MaterialTheme.colorScheme.error)
+    }
     Button({ attemptedSave = true; if (valid) save(job) }) { Text(stringResource(I18nR.string.hc_save)) }
     if (browsingRemote) {
         RemoteFolderPicker(job.remote.substringBefore(':')) { path ->
@@ -204,6 +215,7 @@ private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
                     TextButton({ attempt++ }) { Text(stringResource(I18nR.string.hc_retry)) }
                 }
                 else if (directories == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                else if (directories.orEmpty().isEmpty()) Text(stringResource(I18nR.string.hf_files_folder_empty))
                 else directories.orEmpty().forEach { name ->
                     TextButton({ path = path.trimEnd('/') + (if (path.endsWith(':')) "" else "/") + name }) { Text(name) }
                 }

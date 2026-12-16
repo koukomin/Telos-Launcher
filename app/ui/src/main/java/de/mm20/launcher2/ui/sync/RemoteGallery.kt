@@ -92,7 +92,20 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
     val input = runCatching { providerOptions(fields, values, options) }.getOrNull()
     val valid = name.matches(Regex("[a-zA-Z][a-zA-Z0-9_-]{1,63}")) && input != null &&
         (!vault || password.length >= 10) && (token.isBlank() || options.lineSequence().none { it.substringBefore('=').trim() == "token" })
-    if (attempted && !valid) Text(stringResource(I18nR.string.tsync_error_input), color = MaterialTheme.colorScheme.error)
+    if (attempted && !valid) {
+        val field = when {
+            !name.matches(Regex("[a-zA-Z][a-zA-Z0-9_-]{1,63}")) -> I18nR.string.nwg_name
+            vault && password.length < 10 -> I18nR.string.hc_password
+            else -> fields.firstOrNull { field ->
+                val value = values[field.key].orEmpty()
+                (field.required && value.isBlank()) || '\n' in value || '\r' in value ||
+                    (field.key == "port" && value.isNotBlank() && value.toIntOrNull()?.let { it in 1..65535 } != true) ||
+                    (field.key == "url" && value.isNotBlank() && !value.startsWith("https://"))
+            }?.label
+        }
+        val message = stringResource(I18nR.string.tsync_error_input)
+        Text(if (field != null) stringResource(field) + " · " + message else message, color = MaterialTheme.colorScheme.error)
+    }
     Button({
         attempted = true
         if (valid) save(name, input!! + if (token.isBlank()) "" else "\ntoken=$token", password.takeIf { vault })
