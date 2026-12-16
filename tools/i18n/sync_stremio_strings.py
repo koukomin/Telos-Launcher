@@ -2,9 +2,9 @@ import os
 import glob
 import xml.etree.ElementTree as ET
 
-BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'core', 'i18n', 'src', 'main', 'res')
-EN_PATH = os.path.join(BASE_DIR, 'values', 'strings_audit22_stremio.xml')
-EL_PATH = os.path.join(BASE_DIR, 'values-el', 'strings_audit22_stremio.xml')
+from resource_catalog import RESOURCE_ROOT
+EN_PATH = os.path.join(RESOURCE_ROOT, 'values', 'strings_audit22_stremio.xml')
+EL_PATH = os.path.join(RESOURCE_ROOT, 'values-el', 'strings_audit22_stremio.xml')
 
 def parse_strings(path):
     if not os.path.exists(path):
@@ -22,7 +22,7 @@ def main():
     en_strings = parse_strings(EN_PATH)
     el_strings = parse_strings(EL_PATH)
 
-    values_dirs = glob.glob(os.path.join(BASE_DIR, 'values-*'))
+    values_dirs = glob.glob(os.path.join(RESOURCE_ROOT, 'values-*'))
     for d in values_dirs:
         target_path = os.path.join(d, 'strings_audit22_stremio.xml')
         if not os.path.exists(target_path):

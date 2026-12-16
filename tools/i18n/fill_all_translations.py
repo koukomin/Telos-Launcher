@@ -2,7 +2,7 @@ import os
 import glob
 import xml.etree.ElementTree as ET
 
-RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'core', 'i18n', 'src', 'main', 'res')
+from resource_catalog import RESOURCE_ROOT
 
 # Master translation dictionary for all missing keys per locale
 TRANSLATIONS = {
@@ -1666,7 +1666,7 @@ def esc(s):
     return s
 
 def main():
-    values_dirs = sorted([d for d in glob.glob(os.path.join(RES, 'values-*')) if not ('feminine' in d or 'masculine' in d or 'en-r' in d)])
+    values_dirs = sorted([d for d in glob.glob(os.path.join(RESOURCE_ROOT, 'values-*')) if not ('feminine' in d or 'masculine' in d or 'en-r' in d)])
 
     updated_locales = 0
     added_strings_count = 0
