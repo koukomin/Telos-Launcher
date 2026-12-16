@@ -81,7 +81,8 @@ internal fun SyncJobCard(
                 SyncEndpoint(if (job.remote.startsWith('/')) BaseR.drawable.folder_24px else BaseR.drawable.cloud_20px, job.remote)
             }
         }
-        if (job.status.isNotBlank()) TelosDotMatrixText(job.status)
+        if (job.status.startsWith("⚠")) Text(stringResource(syncStatusFailure(job.status).message), color = colors.error, style = MaterialTheme.typography.bodySmall)
+        else if (job.status.isNotBlank()) TelosDotMatrixText(job.status)
         if (running) {
             if (progress == null || progress.totalBytes <= 0) LinearProgressIndicator(Modifier.fillMaxWidth())
             else LinearProgressIndicator(progress = { progress.percent / 100f }, modifier = Modifier.fillMaxWidth())

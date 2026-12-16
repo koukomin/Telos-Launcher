@@ -1960,4 +1960,11 @@
     <string name="privacy_watchdog_action_appops">Gestionar AppOps / info de la app</string>
     <string name="privacy_watchdog_action_firewall">Bloquear red</string>
     <string name="notes_sync_resolution_info">Se păstrează cea mai recentă modificare; editările nu sunt îmbinate.</string>
+    <string name="tsync_error_password">Parolă greșită sau copie de rezervă nevalidă.</string>
+    <string name="tsync_error_access">Accesul a fost refuzat sau verificarea a eșuat. Verificați permisiunile și încercați din nou.</string>
+    <string name="tsync_error_folder">Folderul nu a fost găsit. Verificați calea acestuia și încercați din nou.</string>
+    <string name="tsync_error_network">Conectarea a eșuat. Verificați rețeaua și încercați din nou.</string>
+    <string name="tsync_error_input">Verificați câmpurile completate și încercați din nou.</string>
+    <string name="tsync_error_history">Restabiliți elementele Kados înainte de a importa setările.</string>
+    <string name="tsync_error_generic">Sincronizarea a eșuat. Verificați dispozitivul la distanță și conexiunea, apoi încercați din nou.</string>
 </resources>

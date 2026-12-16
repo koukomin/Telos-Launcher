@@ -1448,4 +1448,11 @@
     <string name="privacy_watchdog_action_appops">Gérer AppOps / infos appli</string>
     <string name="privacy_watchdog_action_firewall">Bloquer le réseau</string>
     <string name="notes_sync_resolution_info">La modification la plus récente est conservée ; les modifications ne sont pas fusionnées.</string>
+    <string name="tsync_error_password">Mot de passe incorrect ou sauvegarde non valide.</string>
+    <string name="tsync_error_access">Accès refusé ou échec de la vérification. Vérifiez les autorisations et réessayez.</string>
+    <string name="tsync_error_folder">Dossier introuvable. Vérifiez son chemin d\'accès et réessayez.</string>
+    <string name="tsync_error_network">Échec de la connexion. Vérifiez le réseau et réessayez.</string>
+    <string name="tsync_error_input">Vérifiez les champs saisis et réessayez.</string>
+    <string name="tsync_error_history">Restaurez les éléments Kados avant d\'importer les paramètres.</string>
+    <string name="tsync_error_generic">Échec de la synchronisation. Vérifiez la télécommande et la connexion, puis réessayez.</string>
 </resources>

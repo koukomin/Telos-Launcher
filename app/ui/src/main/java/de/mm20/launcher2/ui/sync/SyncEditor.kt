@@ -176,17 +176,17 @@ private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
     val context = LocalContext.current
     var path by remember(remote) { mutableStateOf("$remote:") }
     var directories by remember { mutableStateOf<List<String>?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<SyncFailure?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(path, attempt) {
         directories = null
-        failed = false
+        failure = null
         try {
             directories = withContext(Dispatchers.IO) {
                 SyncStore.lock.withLock { AndroidCli(context).apply { detect() }.directories(path) }
             }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-        catch (_: Exception) { failed = true }
+        catch (e: Exception) { failure = syncFailure(e) }
     }
     AlertDialog(
         onDismissRequest = { close(null) }, containerColor = virtualAppPopup(),
@@ -198,14 +198,17 @@ private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
                     val folder = path.substringAfter(':')
                     path = "$remote:" + if ('/' in folder) folder.substringBeforeLast('/') else ""
                 }) { Text("↑") }
-                if (failed) TextButton({ attempt++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+                if (failure != null) {
+                    Text(stringResource(failure!!.message), color = MaterialTheme.colorScheme.error)
+                    TextButton({ attempt++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+                }
                 else if (directories == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else directories.orEmpty().forEach { name ->
                     TextButton({ path = path.trimEnd('/') + (if (path.endsWith(':')) "" else "/") + name }) { Text(name) }
                 }
             }
         },
-        confirmButton = { TextButton({ close(path) }, enabled = path != "$remote:" && !failed && directories != null) { Text(stringResource(I18nR.string.hc_save)) } },
+        confirmButton = { TextButton({ close(path) }, enabled = path != "$remote:" && failure == null && directories != null) { Text(stringResource(I18nR.string.hc_save)) } },
         dismissButton = { TextButton({ close(null) }) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
 }

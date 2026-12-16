@@ -2034,4 +2034,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Säilitatakse uusim muudatus; muudatusi ei ühendata.</string>
+    <string name="tsync_error_password">Vale parool või kehtetu varukoopia.</string>
+    <string name="tsync_error_access">Juurdepääs keelatud või kinnitamine nurjus. Kontrollige õigusi ja proovige uuesti.</string>
+    <string name="tsync_error_folder">Kausta ei leitud. Kontrollige selle asukohta ja proovige uuesti.</string>
+    <string name="tsync_error_network">Ühenduse loomine nurjus. Kontrollige võrku ja proovige uuesti.</string>
+    <string name="tsync_error_input">Kontrollige sisestatud välju ja proovige uuesti.</string>
+    <string name="tsync_error_history">Enne seadete importimist taastage Kadosi üksused.</string>
+    <string name="tsync_error_generic">Sünkroonimine nurjus. Kontrollige kaugseadet ja ühendust ning proovige uuesti.</string>
 </resources>

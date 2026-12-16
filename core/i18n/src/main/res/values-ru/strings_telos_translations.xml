@@ -1638,4 +1638,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Сохраняется последнее изменение; правки не объединяются.</string>
+    <string name="tsync_error_password">Неверный пароль или недопустимая резервная копия.</string>
+    <string name="tsync_error_access">Доступ запрещен или проверка не пройдена. Проверьте разрешения и повторите попытку.</string>
+    <string name="tsync_error_folder">Папка не найдена. Проверьте ее путь и повторите попытку.</string>
+    <string name="tsync_error_network">Ошибка подключения. Проверьте сеть и повторите попытку.</string>
+    <string name="tsync_error_input">Проверьте заполненные поля и повторите попытку.</string>
+    <string name="tsync_error_history">Восстановите элементы Kados перед импортом настроек.</string>
+    <string name="tsync_error_generic">Синхронизация не выполнена. Проверьте удаленное устройство и соединение, а затем повторите попытку.</string>
 </resources>

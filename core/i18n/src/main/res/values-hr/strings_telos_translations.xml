@@ -2586,4 +2586,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Zadržava se najnovija promjena; izmjene se ne spajaju.</string>
+    <string name="tsync_error_password">Pogrešna lozinka ili nevažeća sigurnosna kopija.</string>
+    <string name="tsync_error_access">Pristup je odbijen ili provjera nije uspjela. Provjerite dozvole i pokušajte ponovno.</string>
+    <string name="tsync_error_folder">Mapa nije pronađena. Provjerite njezin put i pokušajte ponovno.</string>
+    <string name="tsync_error_network">Povezivanje nije uspjelo. Provjerite mrežu i pokušajte ponovno.</string>
+    <string name="tsync_error_input">Provjerite unesena polja i pokušajte ponovno.</string>
+    <string name="tsync_error_history">Vratite stavke iz aplikacije Kados prije uvoza postavki.</string>
+    <string name="tsync_error_generic">Sinkronizacija nije uspjela. Provjerite udaljeni uređaj i vezu, a zatim pokušajte ponovno.</string>
 </resources>

@@ -1443,4 +1443,11 @@
     <string name="privacy_watchdog_action_appops">Gestisci AppOps / info app</string>
     <string name="privacy_watchdog_action_firewall">Blocca rete</string>
     <string name="notes_sync_resolution_info">Viene mantenuta la modifica più recente; le modifiche non vengono unite.</string>
+    <string name="tsync_error_password">Password errata o backup non valido.</string>
+    <string name="tsync_error_access">Accesso negato o verifica non riuscita. Controlla le autorizzazioni e riprova.</string>
+    <string name="tsync_error_folder">Cartella non trovata. Controlla il percorso e riprova.</string>
+    <string name="tsync_error_network">Connessione non riuscita. Controlla la rete e riprova.</string>
+    <string name="tsync_error_input">Controlla i campi inseriti e riprova.</string>
+    <string name="tsync_error_history">Ripristina gli elementi Kados prima di importare le impostazioni.</string>
+    <string name="tsync_error_generic">Sincronizzazione non riuscita. Controlla il dispositivo remoto e la connessione, quindi riprova.</string>
 </resources>

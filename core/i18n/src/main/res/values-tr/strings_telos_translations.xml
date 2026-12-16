@@ -1581,4 +1581,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">En son değişiklik korunur; düzenlemeler birleştirilmez.</string>
+    <string name="tsync_error_password">Yanlış parola veya geçersiz yedekleme.</string>
+    <string name="tsync_error_access">Erişim reddedildi veya doğrulama başarısız oldu. İzinleri kontrol edin ve yeniden deneyin.</string>
+    <string name="tsync_error_folder">Klasör bulunamadı. Yolunu kontrol edin ve tekrar deneyin.</string>
+    <string name="tsync_error_network">Bağlantı başarısız oldu. Ağı kontrol edin ve tekrar deneyin.</string>
+    <string name="tsync_error_input">Girilen alanları kontrol edin ve tekrar deneyin.</string>
+    <string name="tsync_error_history">Ayarları içe aktarmadan önce Kados öğelerini geri yükleyin.</string>
+    <string name="tsync_error_generic">Senkronizasyon başarısız oldu. Uzak sunucuyu ve bağlantıyı kontrol edin, ardından tekrar deneyin.</string>
 </resources>

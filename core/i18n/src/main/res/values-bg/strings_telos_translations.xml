@@ -2633,4 +2633,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Запазва се най-новата промяна; редакциите не се обединяват.</string>
+    <string name="tsync_error_password">Грешна парола или невалидно архивно копие.</string>
+    <string name="tsync_error_access">Достъпът е отказан или проверката е неуспешна. Проверете разрешенията и опитайте отново.</string>
+    <string name="tsync_error_folder">Папката не е намерена. Проверете пътя ѝ и опитайте отново.</string>
+    <string name="tsync_error_network">Неуспешна връзка. Проверете мрежата и опитайте отново.</string>
+    <string name="tsync_error_input">Проверете въведените полета и опитайте отново.</string>
+    <string name="tsync_error_history">Възстановете елементите на Kados, преди да импортирате настройките.</string>
+    <string name="tsync_error_generic">Синхронизирането е неуспешно. Проверете дистанционното устройство и връзката, след което опитайте отново.</string>
 </resources>

@@ -1560,4 +1560,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Zachová se nejnovější změna; úpravy se neslučují.</string>
+    <string name="tsync_error_password">Nesprávné heslo nebo neplatná záloha.</string>
+    <string name="tsync_error_access">Přístup byl odepřen nebo ověření selhalo. Zkontrolujte oprávnění a zkuste to znovu.</string>
+    <string name="tsync_error_folder">Složka nebyla nalezena. Zkontrolujte její cestu a zkuste to znovu.</string>
+    <string name="tsync_error_network">Připojení se nezdařilo. Zkontrolujte síť a zkuste to znovu.</string>
+    <string name="tsync_error_input">Zkontrolujte vyplněná pole a zkuste to znovu.</string>
+    <string name="tsync_error_history">Před importem nastavení obnovte položky Kados.</string>
+    <string name="tsync_error_generic">Synchronizace se nezdařila. Zkontrolujte vzdálené zařízení a připojení a zkuste to znovu.</string>
 </resources>

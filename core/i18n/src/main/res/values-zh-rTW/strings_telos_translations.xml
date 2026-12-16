@@ -1570,4 +1570,11 @@
     <string name="privacy_watchdog_action_appops">管理 AppOps / 应用信息</string>
     <string name="privacy_watchdog_action_firewall">拦截网络</string>
     <string name="notes_sync_resolution_info">保留最新的變更；不會合併編輯內容。</string>
+    <string name="tsync_error_password">密碼錯誤或備份無效。</string>
+    <string name="tsync_error_access">存取遭拒或驗證失敗。請檢查權限，然後再試一次。</string>
+    <string name="tsync_error_folder">找不到資料夾。請檢查其路徑，然後再試一次。</string>
+    <string name="tsync_error_network">連線失敗。請檢查網路，然後再試一次。</string>
+    <string name="tsync_error_input">請檢查輸入的欄位，然後再試一次。</string>
+    <string name="tsync_error_history">在匯入設定之前，請先還原 Kados 項目。</string>
+    <string name="tsync_error_generic">同步失敗。請檢查遠端和連線，然後再試一次。</string>
 </resources>

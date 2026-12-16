@@ -1699,4 +1699,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Zachowywana jest najnowsza zmiana; edycje nie są scalane.</string>
+    <string name="tsync_error_password">Nieprawidłowe hasło lub nieprawidłowa kopia zapasowa.</string>
+    <string name="tsync_error_access">Odmowa dostępu lub niepowodzenie weryfikacji. Sprawdź uprawnienia i spróbuj ponownie.</string>
+    <string name="tsync_error_folder">Nie znaleziono folderu. Sprawdź jego ścieżkę i spróbuj ponownie.</string>
+    <string name="tsync_error_network">Połączenie nie powiodło się. Sprawdź sieć i spróbuj ponownie.</string>
+    <string name="tsync_error_input">Sprawdź wprowadzone pola i spróbuj ponownie.</string>
+    <string name="tsync_error_history">Przywróć elementy Kados przed zaimportowaniem ustawień.</string>
+    <string name="tsync_error_generic">Synchronizacja nie powiodła się. Sprawdź urządzenie zdalne i połączenie, a następnie spróbuj ponownie.</string>
 </resources>

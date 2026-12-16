@@ -2188,4 +2188,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Den senaste ändringen behålls; redigeringar sammanfogas inte.</string>
+    <string name="tsync_error_password">Fel lösenord eller ogiltig säkerhetskopia.</string>
+    <string name="tsync_error_access">Åtkomst nekad eller verifiering misslyckades. Kontrollera behörigheterna och försök igen.</string>
+    <string name="tsync_error_folder">Mappen hittades inte. Kontrollera dess sökväg och försök igen.</string>
+    <string name="tsync_error_network">Anslutningen misslyckades. Kontrollera nätverket och försök igen.</string>
+    <string name="tsync_error_input">Kontrollera de ifyllda fälten och försök igen.</string>
+    <string name="tsync_error_history">Återställ Kados-objekt innan du importerar inställningar.</string>
+    <string name="tsync_error_generic">Synkroniseringen misslyckades. Kontrollera fjärrenheten och anslutningen och försök igen.</string>
 </resources>

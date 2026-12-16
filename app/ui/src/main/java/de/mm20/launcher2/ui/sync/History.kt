@@ -55,7 +55,7 @@ internal fun SyncJob.protectFolders(cli: Cli? = null) {
 
 internal data class Output(val code: Int, val text: String) {
     fun checked(): String {
-        check(code == 0) { "rclone: $code" }
+        if (code != 0) throw SyncProblem(if (code == 3 || code == 4) SyncFailure.FOLDER else SyncFailure.GENERIC)
         return text
     }
 }

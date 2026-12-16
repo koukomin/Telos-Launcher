@@ -78,4 +78,11 @@
     <string name="wallpaper_day_selected">Ταπετσαρία μέρας</string>
     <string name="wallpaper_night_selected">Ταπετσαρία νύχτας</string>
     <string name="notes_sync_resolution_info">Διατηρείται η πιο πρόσφατη αλλαγή· οι επεξεργασίες δεν συγχωνεύονται.</string>
+    <string name="tsync_error_password">Λανθασμένος κωδικός πρόσβασης ή μη έγκυρο αντίγραφο ασφαλείας.</string>
+    <string name="tsync_error_access">Απορρίφθηκε η πρόσβαση ή απέτυχε η επαλήθευση. Ελέγξτε τα δικαιώματα και δοκιμάστε ξανά.</string>
+    <string name="tsync_error_folder">Ο φάκελος δεν βρέθηκε. Ελέγξτε τη διαδρομή του και δοκιμάστε ξανά.</string>
+    <string name="tsync_error_network">Η σύνδεση απέτυχε. Ελέγξτε το δίκτυο και δοκιμάστε ξανά.</string>
+    <string name="tsync_error_input">Ελέγξτε τα πεδία που συμπληρώσατε και δοκιμάστε ξανά.</string>
+    <string name="tsync_error_history">Επαναφορά στοιχείων Kados πριν από την εισαγωγή ρυθμίσεων.</string>
+    <string name="tsync_error_generic">Ο συγχρονισμός απέτυχε. Ελέγξτε την απομακρυσμένη συσκευή και τη σύνδεση και, στη συνέχεια, δοκιμάστε ξανά.</string>
 </resources>

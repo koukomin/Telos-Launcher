@@ -2586,4 +2586,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Ohrani se najnovejša sprememba; urejanja se ne združijo.</string>
+    <string name="tsync_error_password">Napačno geslo ali neveljavna varnostna kopija.</string>
+    <string name="tsync_error_access">Dostop je zavrnjen ali preverjanje ni uspelo. Preverite dovoljenja in poskusite znova.</string>
+    <string name="tsync_error_folder">Mape ni bilo mogoče najti. Preverite njeno pot in poskusite znova.</string>
+    <string name="tsync_error_network">Povezava ni uspela. Preverite omrežje in poskusite znova.</string>
+    <string name="tsync_error_input">Preverite vnesena polja in poskusite znova.</string>
+    <string name="tsync_error_history">Pred uvozom nastavitev obnovite elemente Kados.</string>
+    <string name="tsync_error_generic">Sinhronizacija ni uspela. Preverite oddaljeno napravo in povezavo, nato pa poskusite znova.</string>
 </resources>

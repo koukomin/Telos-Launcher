@@ -1510,4 +1510,11 @@
     <string name="privacy_watchdog_action_appops">Gestionar AppOps / info de la app</string>
     <string name="privacy_watchdog_action_firewall">Bloquear red</string>
     <string name="notes_sync_resolution_info">A alteração mais recente é mantida; as edições não são combinadas.</string>
+    <string name="tsync_error_password">Senha incorreta ou backup inválido.</string>
+    <string name="tsync_error_access">Acesso negado ou falha na verificação. Verifique as permissões e tente novamente.</string>
+    <string name="tsync_error_folder">Pasta não encontrada. Verifique o caminho e tente novamente.</string>
+    <string name="tsync_error_network">Falha na conexão. Verifique a rede e tente novamente.</string>
+    <string name="tsync_error_input">Verifique os campos preenchidos e tente novamente.</string>
+    <string name="tsync_error_history">Restaure os itens do Kados antes de importar as configurações.</string>
+    <string name="tsync_error_generic">Falha na sincronização. Verifique o dispositivo remoto e a conexão e tente novamente.</string>
 </resources>

@@ -33,7 +33,7 @@ internal fun CoroutineScope.syncAction(context: Context, done: () -> Unit = {}, 
         withContext(Dispatchers.IO) { SyncStore.lock.withLock { action(SyncStore.load(context)) } }
         done()
     } catch (e: CancellationException) { throw e }
-    catch (_: Exception) { Toast.makeText(context, "Telos Sync · Operation failed. Check access and configuration.", Toast.LENGTH_LONG).show() }
+    catch (e: Exception) { Toast.makeText(context, context.getString(syncFailure(e).message), Toast.LENGTH_LONG).show() }
 }
 
 private enum class Page { HOME, JOB, GALLERY, REMOTE, HISTORY, SETUP, DESKTOP, DELETE, PREVIEW }
@@ -229,7 +229,8 @@ internal fun SyncDashboard() {
                                 }
                             }
                             previewWork?.state == WorkInfo.State.FAILED || previewWork?.state == WorkInfo.State.CANCELLED -> {
-                                Text(stringResource(I18nR.string.hc_failed_try_again))
+                                val failedJob = setup?.jobs?.find { it.id == editing.id }
+                                Text(stringResource(syncStatusFailure(failedJob?.status).message))
                                 TextButton({ showPreview(editing) }) { Text(stringResource(I18nR.string.hc_retry)) }
                             }
                             else -> LinearProgressIndicator(Modifier.fillMaxWidth())

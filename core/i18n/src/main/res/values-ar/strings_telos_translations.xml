@@ -1572,4 +1572,11 @@
     <string name="privacy_watchdog_action_appops">إدارة AppOps / معلومات التطبيق</string>
     <string name="privacy_watchdog_action_firewall">حظر الشبكة</string>
     <string name="notes_sync_resolution_info">يتم الاحتفاظ بالتغيير الأحدث؛ لا تُدمج التعديلات.</string>
+    <string name="tsync_error_password">كلمة المرور غير صحيحة أو النسخة الاحتياطية غير صالحة.</string>
+    <string name="tsync_error_access">تم رفض الوصول أو فشل التحقق. تحقق من الأذونات وأعد المحاولة.</string>
+    <string name="tsync_error_folder">لم يتم العثور على المجلد. تحقق من مساره وحاول مرة أخرى.</string>
+    <string name="tsync_error_network">فشل الاتصال. تحقق من الشبكة وحاول مرة أخرى.</string>
+    <string name="tsync_error_input">تحقق من الحقول التي تم إدخالها وحاول مرة أخرى.</string>
+    <string name="tsync_error_history">استعد عناصر Kados قبل استيراد الإعدادات.</string>
+    <string name="tsync_error_generic">فشل المزامنة. تحقق من الجهاز البعيد والاتصال، ثم حاول مرة أخرى.</string>
 </resources>

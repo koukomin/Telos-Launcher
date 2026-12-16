@@ -1615,4 +1615,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Die neueste Änderung bleibt erhalten; Bearbeitungen werden nicht zusammengeführt.</string>
+    <string name="tsync_error_password">Falsches Passwort oder ungültiges Backup.</string>
+    <string name="tsync_error_access">Zugriff verweigert oder Verifizierung fehlgeschlagen. Überprüfen Sie die Berechtigungen und versuchen Sie es erneut.</string>
+    <string name="tsync_error_folder">Ordner nicht gefunden. Überprüfen Sie den Pfad und versuchen Sie es erneut.</string>
+    <string name="tsync_error_network">Verbindung fehlgeschlagen. Überprüfen Sie das Netzwerk und versuchen Sie es erneut.</string>
+    <string name="tsync_error_input">Überprüfen Sie die eingegebenen Felder und versuchen Sie es erneut.</string>
+    <string name="tsync_error_history">Stellen Sie Kados-Elemente wieder her, bevor Sie Einstellungen importieren.</string>
+    <string name="tsync_error_generic">Synchronisierung fehlgeschlagen. Überprüfen Sie das Remote-Gerät und die Verbindung und versuchen Sie es erneut.</string>
 </resources>

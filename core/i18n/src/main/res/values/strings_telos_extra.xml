@@ -85,4 +85,11 @@
     <string name="weather_storm_tracks">Tropical storm tracks</string>
     <string name="weather_no_active_storms">No active tropical storms</string>
     <string name="weather_flat_icons">Flat weather icons</string>
+    <string name="tsync_error_password">Wrong password or invalid backup.</string>
+    <string name="tsync_error_access">Access denied or verification failed. Check permissions and retry.</string>
+    <string name="tsync_error_folder">Folder not found. Check its path and try again.</string>
+    <string name="tsync_error_network">Connection failed. Check the network and try again.</string>
+    <string name="tsync_error_input">Check the entered fields and try again.</string>
+    <string name="tsync_error_history">Restore Kados items before importing settings.</string>
+    <string name="tsync_error_generic">Sync failed. Check the remote and connection, then try again.</string>
 </resources>

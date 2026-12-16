@@ -1888,4 +1888,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / 앱 정보 관리</string>
     <string name="privacy_watchdog_action_firewall">네트워크 차단</string>
     <string name="notes_sync_resolution_info">가장 최근 변경 사항이 유지되며 편집 내용은 병합되지 않습니다.</string>
+    <string name="tsync_error_password">비밀번호가 잘못되었거나 백업이 유효하지 않습니다.</string>
+    <string name="tsync_error_access">액세스가 거부되었거나 인증에 실패했습니다. 권한을 확인하고 다시 시도하세요.</string>
+    <string name="tsync_error_folder">폴더를 찾을 수 없습니다. 경로를 확인하고 다시 시도하세요.</string>
+    <string name="tsync_error_network">연결에 실패했습니다. 네트워크를 확인하고 다시 시도하세요.</string>
+    <string name="tsync_error_input">입력한 필드를 확인하고 다시 시도하세요.</string>
+    <string name="tsync_error_history">설정을 가져오기 전에 Kados 항목을 복원하세요.</string>
+    <string name="tsync_error_generic">동기화에 실패했습니다. 원격 장치와 연결을 확인한 후 다시 시도하세요.</string>
 </resources>

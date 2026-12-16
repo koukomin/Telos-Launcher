@@ -67,7 +67,7 @@ internal object SyncStore {
         val imported = Json.decodeFromString<Setup>(SetupBundle.restore(data, password).decodeToString())
         imported.jobs.forEach { it.validate() }
         require(imported.jobs.map { it.id }.distinct().size == imported.jobs.size)
-        require(current.pending.isEmpty() && current.items.isEmpty() && current.moving == null)
+        if (current.pending.isNotEmpty() || current.items.isNotEmpty() || current.moving != null) throw SyncProblem(SyncFailure.HISTORY)
         validateConfig(imported.plain()) // Authenticate and validate before replacing the active setup.
         return imported.copy(items = emptyList(), pending = emptyList(), moving = null,
             jobs = imported.jobs.map { it.copy(initialized = false) })

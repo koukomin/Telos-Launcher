@@ -2398,4 +2398,11 @@
     <string name="weather_radar_title">[ATMOSPHERIC_RADAR]</string>
     <string name="weather_radar_sweep">[SWEEP: LIVE]</string>
     <string name="notes_sync_resolution_info">नवीनतम बदलाव रखा जाता है; संपादनों को मिलाया नहीं जाता।</string>
+    <string name="tsync_error_password">गलत पासवर्ड या अमान्य बैकअप।</string>
+    <string name="tsync_error_access">ऐक्सेस नामंज़ूर किया गया या वेरिफ़िकेशन विफल रहा। अनुमतियाँ जाँचें और फिर से कोशिश करें।</string>
+    <string name="tsync_error_folder">फ़ोल्डर नहीं मिला। इसके पथ की जाँच करें और फिर से कोशिश करें।</string>
+    <string name="tsync_error_network">कनेक्शन विफल रहा। नेटवर्क की जाँच करें और फिर से कोशिश करें।</string>
+    <string name="tsync_error_input">दर्ज किए गए फ़ील्ड की जाँच करें और फिर से कोशिश करें।</string>
+    <string name="tsync_error_history">सेटिंग इंपोर्ट करने से पहले Kados आइटम को रिस्टोर करें।</string>
+    <string name="tsync_error_generic">सिंक नहीं हो सका। रिमोट और कनेक्शन की जाँच करें, फिर दोबारा कोशिश करें।</string>
 </resources>

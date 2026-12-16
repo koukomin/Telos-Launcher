@@ -1993,4 +1993,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Uusin muutos säilytetään; muokkauksia ei yhdistetä.</string>
+    <string name="tsync_error_password">Väärä salasana tai virheellinen varmuuskopio.</string>
+    <string name="tsync_error_access">Käyttö estetty tai vahvistus epäonnistui. Tarkista käyttöoikeudet ja yritä uudelleen.</string>
+    <string name="tsync_error_folder">Kansiota ei löytynyt. Tarkista sen polku ja yritä uudelleen.</string>
+    <string name="tsync_error_network">Yhteys epäonnistui. Tarkista verkko ja yritä uudelleen.</string>
+    <string name="tsync_error_input">Tarkista syötetyt kentät ja yritä uudelleen.</string>
+    <string name="tsync_error_history">Palauta Kados-kohteet ennen asetusten tuontia.</string>
+    <string name="tsync_error_generic">Synkronointi epäonnistui. Tarkista etälaite ja yhteys ja yritä sitten uudelleen.</string>
 </resources>

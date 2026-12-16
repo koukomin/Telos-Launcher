@@ -1949,4 +1949,11 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Išsaugomas naujausias pakeitimas; taisymai nesujungiami.</string>
+    <string name="tsync_error_password">Neteisingas slaptažodis arba netinkama atsarginė kopija.</string>
+    <string name="tsync_error_access">Prieiga nesuteikta arba patvirtinimas nepavyko. Patikrinkite teises ir bandykite dar kartą.</string>
+    <string name="tsync_error_folder">Aplankas nerastas. Patikrinkite jo kelią ir bandykite dar kartą.</string>
+    <string name="tsync_error_network">Nepavyko prisijungti. Patikrinkite tinklą ir bandykite dar kartą.</string>
+    <string name="tsync_error_input">Patikrinkite užpildytus laukus ir bandykite dar kartą.</string>
+    <string name="tsync_error_history">Prieš importuodami nustatymus atkurkite „Kados“ elementus.</string>
+    <string name="tsync_error_generic">Sinchronizuoti nepavyko. Patikrinkite nuotolinį įrenginį ir ryšį, tada bandykite dar kartą.</string>
 </resources>
