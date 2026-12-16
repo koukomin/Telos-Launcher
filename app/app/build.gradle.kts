@@ -181,6 +181,7 @@ android {
 
 
 dependencies {
+    testImplementation(libs.junit)
     baselineProfile(project(":baselineprofile"))
     implementation(libs.bundles.kotlin)
 

@@ -63,4 +63,12 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">מיטוב מכשיר אוטומטי</string>
+    <string name="preference_automatic_device_optimization_summary">מפחית טעינת סמלים ברקע במכשירים עם מעט זיכרון או ליבות מעבד. מפחית זמנית גם אפקטים דקורטיביים כאשר הגלילה איטית לאורך זמן.</string>
+    <string name="preference_performance_status_title">מצב ביצועים</string>
+    <string name="preference_performance_status_summary">דגימת מגירת האפליקציות האחרונה: %1$s ms · %2$s/%3$s באיחור\nהאפקטים מופחתים כעת: %4$s\nטעינה מוקדמת מוגבלת: %5$s\nזיכרון פנוי בעת הפתיחה: %6$s / %7$s\nמטמון סמלים בעת הפתיחה / מגבלה נוכחית: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">השוואת מגירת האפליקציות</string>
+    <string name="preference_drawer_baseline_help">גללו כדי לתעד דגימה ושמרו אותה כנקודת ייחוס. גללו שוב להשוואה.</string>
+    <string name="preference_drawer_baseline_summary">נקודת ייחוס: %1$s ms · %2$s/%3$s באיחור\nאחרונה: %4$s ms · %5$s/%6$s באיחור</string>
+    <string name="preference_performance_frame_details">אחוזון 95: %1$s אלפיות שנייה\nדיווחי פריימים שאבדו: %2$s</string>
 </resources>

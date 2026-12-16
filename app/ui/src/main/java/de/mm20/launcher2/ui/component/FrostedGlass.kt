@@ -94,6 +94,7 @@ fun FrostedGlassProvider(content: @Composable () -> Unit) {
 fun Modifier.frostedGlass(color: Color, shape: Shape = RectangleShape, enabled: Boolean = true,
     wholeWallpaper: Boolean = false, fallbackColor: Color? = null): Modifier = composed {
     val frame = LocalFrostedBackdrop.current
+    val reduceDecorativeEffects = de.mm20.launcher2.ui.performance.LocalDrawerFrameMonitor.current?.reduced == true
     val view = LocalView.current
     var position by remember { mutableStateOf(Offset.Zero) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
@@ -114,7 +115,7 @@ fun Modifier.frostedGlass(color: Color, shape: Shape = RectangleShape, enabled: 
                 drawImage(image, dstOffset = destination, dstSize = IntSize(crop.width, crop.height), filterQuality = FilterQuality.Low)
             }
             drawRect(tint)
-            if (enabled && tint.alpha > 0f && tint.alpha < 1f) {
+            if (enabled && !reduceDecorativeEffects && tint.alpha > 0f && tint.alpha < 1f) {
                 drawRect(highlight)
                 drawOutline(outline, Color.White.copy(alpha = .12f * (1f - resolved.alpha)), style = Stroke(1f))
             }

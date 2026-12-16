@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">열대 폭풍 경로</string>
     <string name="weather_no_active_storms">활동 중인 열대 폭풍 없음</string>
     <string name="weather_flat_icons">평면 날씨 아이콘</string>
+    <string name="preference_automatic_device_optimization">자동 기기 최적화</string>
+    <string name="preference_automatic_device_optimization_summary">메모리나 CPU 코어가 적은 기기에서 백그라운드 아이콘 로딩을 줄입니다. 스크롤이 계속 느리면 장식 효과도 일시적으로 줄입니다.</string>
+    <string name="preference_performance_status_title">성능 상태</string>
+    <string name="preference_performance_status_summary">최근 앱 서랍 측정: %1$s ms · %2$s/%3$s 지연\n현재 효과 감소: %4$s\n미리 로딩 제한: %5$s\n열 때 사용 가능한 RAM: %6$s / %7$s\n열 때 아이콘 캐시 / 현재 한도: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">앱 서랍 비교</string>
+    <string name="preference_drawer_baseline_help">스크롤하여 표본을 기록하고 기준으로 저장하세요. 다시 스크롤하여 비교하세요.</string>
+    <string name="preference_drawer_baseline_summary">기준: %1$s ms · %2$s/%3$s 지연\n최근: %4$s ms · %5$s/%6$s 지연</string>
+    <string name="preference_performance_frame_details">95백분위: %1$s ms\n누락된 프레임 보고: %2$s</string>
 </resources>

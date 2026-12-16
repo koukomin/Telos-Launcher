@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">ক্রান্তীয় ঝড়ের গতিপথ</string>
     <string name="weather_no_active_storms">সক্রিয় ক্রান্তীয় ঝড় নেই</string>
     <string name="weather_flat_icons">সমতল আবহাওয়া আইকন</string>
+    <string name="preference_automatic_device_optimization">স্বয়ংক্রিয় ডিভাইস অপ্টিমাইজেশন</string>
+    <string name="preference_automatic_device_optimization_summary">কম মেমরি বা কম CPU কোরের ডিভাইসে ব্যাকগ্রাউন্ডে আইকন লোড কমায়। স্ক্রলিং দীর্ঘক্ষণ ধীর থাকলে সাজসজ্জার প্রভাবও সাময়িকভাবে কমায়।</string>
+    <string name="preference_performance_status_title">পারফরম্যান্সের অবস্থা</string>
+    <string name="preference_performance_status_summary">অ্যাপ ড্রয়ারের সর্বশেষ নমুনা: %1$s ms · %2$s/%3$s বিলম্বিত\nএখন প্রভাব কমানো হয়েছে: %4$s\nআগাম লোড সীমিত: %5$s\nখোলার সময় উপলব্ধ RAM: %6$s / %7$s\nখোলার সময় আইকন ক্যাশ / বর্তমান সীমা: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">অ্যাপ ড্রয়ার তুলনা</string>
+    <string name="preference_drawer_baseline_help">নমুনা নিতে স্ক্রল করে সেটি ভিত্তি হিসেবে সংরক্ষণ করুন। তুলনা করতে আবার স্ক্রল করুন।</string>
+    <string name="preference_drawer_baseline_summary">ভিত্তি: %1$s ms · %2$s/%3$s বিলম্বিত\nসর্বশেষ: %4$s ms · %5$s/%6$s বিলম্বিত</string>
+    <string name="preference_performance_frame_details">৯৫তম পার্সেন্টাইল: %1$s ms\nহারানো ফ্রেম রিপোর্ট: %2$s</string>
 </resources>

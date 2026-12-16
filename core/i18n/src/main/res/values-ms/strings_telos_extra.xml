@@ -63,4 +63,12 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">Pengoptimuman peranti automatik</string>
+    <string name="preference_automatic_device_optimization_summary">Mengurangkan pemuatan ikon di latar belakang pada peranti yang mempunyai sedikit memori atau teras CPU. Turut mengurangkan kesan hiasan buat sementara waktu apabila tatalan berterusan perlahan.</string>
+    <string name="preference_performance_status_title">Status prestasi</string>
+    <string name="preference_performance_status_summary">Sampel laci aplikasi terakhir: %1$s ms · %2$s/%3$s lewat\nKesan dikurangkan sekarang: %4$s\nPramuat terhad: %5$s\nRAM tersedia semasa dibuka: %6$s / %7$s\nCache ikon semasa dibuka / had semasa: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Perbandingan laci aplikasi</string>
+    <string name="preference_drawer_baseline_help">Tatal untuk merakam sampel dan simpan sebagai asas. Tatal sekali lagi untuk membandingkan.</string>
+    <string name="preference_drawer_baseline_summary">Asas: %1$s ms · %2$s/%3$s lewat\nTerkini: %4$s ms · %5$s/%6$s lewat</string>
+    <string name="preference_performance_frame_details">Persentil ke-95: %1$s ms\nLaporan bingkai hilang: %2$s</string>
 </resources>

@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">Trajetórias de tempestades tropicais</string>
     <string name="weather_no_active_storms">Sem tempestades tropicais ativas</string>
     <string name="weather_flat_icons">Ícones de meteorologia planos</string>
+    <string name="preference_automatic_device_optimization">Otimização automática do dispositivo</string>
+    <string name="preference_automatic_device_optimization_summary">Reduz o carregamento de ícones em segundo plano em dispositivos com pouca memória ou poucos núcleos. Também reduz temporariamente os efeitos decorativos quando a deslocação permanece lenta.</string>
+    <string name="preference_performance_status_title">Estado do desempenho</string>
+    <string name="preference_performance_status_summary">Última amostra da gaveta: %1$s ms · %2$s/%3$s atrasados\nEfeitos reduzidos agora: %4$s\nPré-carregamento limitado: %5$s\nRAM disponível ao abrir: %6$s / %7$s\nCache de ícones ao abrir / limite atual: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Comparação da gaveta</string>
+    <string name="preference_drawer_baseline_help">Desloque para obter uma amostra e guarde-a como referência. Desloque novamente para comparar.</string>
+    <string name="preference_drawer_baseline_summary">Referência: %1$s ms · %2$s/%3$s atrasados\nÚltima: %4$s ms · %5$s/%6$s atrasados</string>
+    <string name="preference_performance_frame_details">Percentil 95: %1$s ms\nRelatórios de quadros perdidos: %2$s</string>
 </resources>

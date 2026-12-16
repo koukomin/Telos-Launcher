@@ -162,4 +162,12 @@
     <string name="weather_storm_tracks">Πορείες τροπικών καταιγίδων</string>
     <string name="weather_no_active_storms">Δεν υπάρχουν ενεργές τροπικές καταιγίδες</string>
     <string name="weather_flat_icons">Επίπεδα εικονίδια καιρού</string>
+    <string name="preference_automatic_device_optimization">Αυτόματη βελτιστοποίηση συσκευής</string>
+    <string name="preference_automatic_device_optimization_summary">Μειώνει τη φόρτωση εικονιδίων στο παρασκήνιο σε συσκευές με λίγη μνήμη ή λίγους πυρήνες. Μειώνει επίσης προσωρινά τα διακοσμητικά εφέ όταν η κύλιση παραμένει αργή.</string>
+    <string name="preference_performance_status_title">Κατάσταση απόδοσης</string>
+    <string name="preference_performance_status_summary">Τελευταίο δείγμα συρταριού: %1$s ms · %2$s/%3$s αργά\nΜειωμένα εφέ τώρα: %4$s\nΠεριορισμένη προφόρτωση: %5$s\nΔιαθέσιμη RAM κατά το άνοιγμα: %6$s / %7$s\nΜνήμη εικονιδίων στο άνοιγμα / τρέχον όριο: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Σύγκριση συρταριού</string>
+    <string name="preference_drawer_baseline_help">Κάντε κύλιση για δείγμα και αποθηκεύστε το ως βάση. Κάντε ξανά κύλιση για σύγκριση.</string>
+    <string name="preference_drawer_baseline_summary">Βάση: %1$s ms · %2$s/%3$s αργά\nΤελευταίο: %4$s ms · %5$s/%6$s αργά</string>
+    <string name="preference_performance_frame_details">95ο εκατοστημόριο: %1$s ms\nΑναφορές καρέ που χάθηκαν: %2$s</string>
 </resources>

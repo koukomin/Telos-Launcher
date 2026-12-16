@@ -45,12 +45,14 @@ fun LauncherTheme(
     val themeRepository: ThemeRepository = koinInject()
     val performanceSettings: PerformanceSettings = koinInject()
     val badgeSettings: BadgeSettings = koinInject()
+    val frameMonitor = de.mm20.launcher2.ui.performance.rememberDrawerFrameMonitor()
+    val reduceDecorativeEffects = frameMonitor?.reduced == true
 
     val reduceAnimations by remember { performanceSettings.reduceAnimations }.collectAsState(false)
     val borderEffectPref by remember { uiSettings.cyberTechBorderEffect }.collectAsState("sweep")
-    val borderEffect = remember(borderEffectPref, reduceAnimations) {
+    val borderEffect = remember(borderEffectPref, reduceAnimations, reduceDecorativeEffects) {
         de.mm20.launcher2.ui.component.TelosTechBorderEffect.fromPref(borderEffectPref)
-            .withReducedMotion(reduceAnimations)
+            .withReducedMotion(reduceAnimations || reduceDecorativeEffects)
     }
     val animationSpeed by remember { performanceSettings.animationSpeed }.collectAsState(1f)
     val badgeColorArgb by remember { badgeSettings.notificationColor }.collectAsState(null)
@@ -144,6 +146,7 @@ fun LauncherTheme(
         LocalTransparencyScheme provides transparencyScheme,
         LocalBadgeColor provides badgeColor,
         de.mm20.launcher2.ui.component.LocalTelosTechBorderEffect provides borderEffect,
+        de.mm20.launcher2.ui.performance.LocalDrawerFrameMonitor provides frameMonitor,
         LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * fontScale),
     ) {
         MaterialExpressiveTheme(

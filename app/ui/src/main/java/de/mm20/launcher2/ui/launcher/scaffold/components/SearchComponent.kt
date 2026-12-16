@@ -18,9 +18,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -39,6 +41,8 @@ import de.mm20.launcher2.ui.locals.LocalGridSettings
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
+import de.mm20.launcher2.ui.performance.LocalDrawerFrameMonitor
 
 internal class SearchComponent(
     private val reverse: Boolean = false,
@@ -74,6 +78,16 @@ internal class SearchComponent(
         val rememberScrollPosition by uiSettings.rememberScrollPosition.collectAsState(false)
 
         val searchVM = viewModel<SearchVM>()
+        val frameMonitor = LocalDrawerFrameMonitor.current
+        val scrollToken = remember(frameMonitor) { Any() }
+        LaunchedEffect(frameMonitor, lazyListState, scrollToken) {
+            snapshotFlow { lazyListState.isScrollInProgress }.distinctUntilChanged().collect {
+                frameMonitor?.setScrolling(scrollToken, it)
+            }
+        }
+        DisposableEffect(frameMonitor, scrollToken) {
+            onDispose { frameMonitor?.setScrolling(scrollToken, false) }
+        }
 
         SideEffect(isActive) {
             if (!isActive) {

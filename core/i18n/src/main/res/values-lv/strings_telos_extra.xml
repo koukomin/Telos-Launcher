@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Tropisko vētru trajektorijas</string>
     <string name="weather_no_active_storms">Nav aktīvu tropisko vētru</string>
     <string name="weather_flat_icons">Plakanas laikapstākļu ikonas</string>
+    <string name="preference_automatic_device_optimization">Automātiska ierīces optimizācija</string>
+    <string name="preference_automatic_device_optimization_summary">Samazina ikonu ielādi fonā ierīcēs ar mazu atmiņu vai mazu procesora kodolu skaitu. Ilgstoši lēnas ritināšanas laikā īslaicīgi samazina arī dekoratīvos efektus.</string>
+    <string name="preference_performance_status_title">Veiktspējas statuss</string>
+    <string name="preference_performance_status_summary">Pēdējais lietotņu atvilktnes paraugs: %1$s ms · %2$s/%3$s kavēti\nEfekti pašlaik samazināti: %4$s\nIepriekšēja ielāde ierobežota: %5$s\nPieejamā RAM atverot: %6$s / %7$s\nIkonu kešatmiņa atverot / pašreizējais limits: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Lietotņu atvilktnes salīdzinājums</string>
+    <string name="preference_drawer_baseline_help">Ritiniet un saglabājiet paraugu kā atskaites punktu. Ritiniet vēlreiz, lai salīdzinātu.</string>
+    <string name="preference_drawer_baseline_summary">Atskaite: %1$s ms · %2$s/%3$s kavēti\nPēdējais: %4$s ms · %5$s/%6$s kavēti</string>
+    <string name="preference_performance_frame_details">95. procentile: %1$s ms\nZaudētie kadru ziņojumi: %2$s</string>
 </resources>

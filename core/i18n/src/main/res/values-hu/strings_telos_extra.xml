@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Trópusi viharok útvonala</string>
     <string name="weather_no_active_storms">Nincsenek aktív trópusi viharok</string>
     <string name="weather_flat_icons">Lapos időjárásikonok</string>
+    <string name="preference_automatic_device_optimization">Automatikus eszközoptimalizálás</string>
+    <string name="preference_automatic_device_optimization_summary">Kevés memóriájú vagy kevés processzormaggal rendelkező eszközön csökkenti az ikonok háttérbetöltését. Tartósan lassú görgetéskor ideiglenesen a díszítőeffekteket is csökkenti.</string>
+    <string name="preference_performance_status_title">Teljesítmény állapota</string>
+    <string name="preference_performance_status_summary">Legutóbbi alkalmazáslista-minta: %1$s ms · %2$s/%3$s késett\nEffektek jelenleg csökkentve: %4$s\nElőtöltés korlátozva: %5$s\nSzabad RAM megnyitáskor: %6$s / %7$s\nIkongyorsítótár megnyitáskor / jelenlegi korlát: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Alkalmazáslista összehasonlítása</string>
+    <string name="preference_drawer_baseline_help">Görgetéssel vegyen mintát, majd mentse alapértékként. Az összehasonlításhoz görgessen újra.</string>
+    <string name="preference_drawer_baseline_summary">Alapérték: %1$s ms · %2$s/%3$s késett\nLegutóbbi: %4$s ms · %5$s/%6$s késett</string>
+    <string name="preference_performance_frame_details">95. percentilis: %1$s ms\nElveszett képkockajelentések: %2$s</string>
 </resources>

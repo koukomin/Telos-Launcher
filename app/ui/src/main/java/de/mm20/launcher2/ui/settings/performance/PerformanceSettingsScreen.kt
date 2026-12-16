@@ -6,9 +6,23 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import android.app.ActivityManager
+import android.content.Context
+import android.text.format.Formatter
+import de.mm20.launcher2.base.DevicePerformanceProfile
+import de.mm20.launcher2.icons.RenderedLauncherIconCache
+import de.mm20.launcher2.ui.performance.DrawerPerformanceTelemetry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -29,6 +43,13 @@ import kotlin.math.roundToInt
 @Serializable
 data object PerformanceSettingsRoute : NavKey
 
+private data class MemorySnapshot(
+    val availableBytes: Long,
+    val totalBytes: Long,
+    val cacheBytes: Int,
+    val preloadLimited: Boolean,
+)
+
 @Composable
 private fun SettingHint(text: String) {
     Text(
@@ -44,6 +65,22 @@ fun PerformanceSettingsScreen() {
     val backStack = LocalBackStack.current
     val viewModel: PerformanceSettingsScreenVM = viewModel()
 
+    val automaticDeviceOptimization by viewModel.automaticDeviceOptimization.collectAsStateWithLifecycle()
+    val telemetry by DrawerPerformanceTelemetry.state.collectAsStateWithLifecycle()
+    val baseline by viewModel.baseline.collectAsStateWithLifecycle()
+    val cacheLimit by RenderedLauncherIconCache.limit.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val memory by produceState<MemorySnapshot?>(null, context, automaticDeviceOptimization) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val manager = context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                val info = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+                MemorySnapshot(info.availMem, info.totalMem, RenderedLauncherIconCache.sizeBytes(),
+                    DevicePerformanceProfile.limitIconPreloading(context))
+            }.getOrNull()
+        }
+    }
+
     val reduceAnimations by viewModel.reduceAnimations.collectAsStateWithLifecycle()
     val animationSpeed by viewModel.animationSpeed.collectAsStateWithLifecycle()
     val searchDebounceMs by viewModel.searchDebounceMs.collectAsStateWithLifecycle()
@@ -51,6 +88,49 @@ fun PerformanceSettingsScreen() {
     val bouncePhysics by viewModel.bouncePhysics.collectAsStateWithLifecycle()
 
     PreferenceScreen(title = stringResource(I18nR.string.preference_screen_performance)) {
+        item {
+            val unknown = stringResource(I18nR.string.au3_sysb_unknown)
+            val yes = stringResource(I18nR.string.au3_sysb_yes)
+            val no = stringResource(I18nR.string.au3_sysb_no)
+            val window = telemetry.lastWindow
+            val mean = window?.let { String.format(Locale.getDefault(), "%.1f", it.averageNanos / 1_000_000.0) } ?: unknown
+            val preloadLimited = if (automaticDeviceOptimization == null || memory == null) unknown
+                else if (automaticDeviceOptimization == true && memory?.preloadLimited == true) yes else no
+            fun bytes(value: Long?): String = value?.let { Formatter.formatShortFileSize(context, it) } ?: unknown
+            PreferenceCategory(title = stringResource(I18nR.string.preference_performance_status_title)) {
+                SettingHint(stringResource(I18nR.string.preference_performance_status_summary,
+                    mean, window?.lateFrames?.toString() ?: unknown, window?.frames?.toString() ?: unknown,
+                    if (telemetry.effectsReduced) yes else no, preloadLimited,
+                    bytes(memory?.availableBytes), bytes(memory?.totalBytes),
+                    bytes(memory?.cacheBytes?.toLong()), bytes(cacheLimit.toLong()),
+                ))
+                val p95 = window?.takeIf { it.percentile95Nanos > 0 }?.let {
+                    String.format(Locale.getDefault(), "%.1f", it.percentile95Nanos / 1_000_000.0)
+                } ?: unknown
+                SettingHint(stringResource(I18nR.string.preference_performance_frame_details,
+                    p95, window?.droppedReports?.toString() ?: unknown))
+            }
+        }
+        item {
+            val unknown = stringResource(I18nR.string.au3_sysb_unknown)
+            fun millis(nanos: Long?): String = nanos?.let { String.format(Locale.getDefault(), "%.1f", it / 1_000_000.0) } ?: unknown
+            val latest = telemetry.lastWindow
+            PreferenceCategory(title = stringResource(I18nR.string.preference_drawer_baseline_title)) {
+                SettingHint(stringResource(I18nR.string.preference_drawer_baseline_help))
+                SettingHint(stringResource(I18nR.string.preference_drawer_baseline_summary,
+                    millis(baseline?.averageNanos), baseline?.lateFrames?.toString() ?: unknown,
+                    baseline?.frames?.toString() ?: unknown, millis(latest?.averageNanos),
+                    latest?.lateFrames?.toString() ?: unknown, latest?.frames?.toString() ?: unknown))
+                Row(modifier = androidx.compose.ui.Modifier.padding(start = 8.dp)) {
+                    TextButton(onClick = { latest?.let(viewModel::saveBaseline) }, enabled = latest != null) {
+                        Text(stringResource(I18nR.string.hc_save))
+                    }
+                    TextButton(onClick = viewModel::clearBaseline, enabled = baseline != null) {
+                        Text(stringResource(I18nR.string.hc_clear))
+                    }
+                }
+            }
+        }
         item {
             PreferenceCategory {
                 val context = androidx.compose.ui.platform.LocalContext.current
@@ -134,6 +214,12 @@ fun PerformanceSettingsScreen() {
         }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_performance_category_caching)) {
+                SwitchPreference(
+                    title = stringResource(I18nR.string.preference_automatic_device_optimization),
+                    summary = stringResource(I18nR.string.preference_automatic_device_optimization_summary),
+                    value = automaticDeviceOptimization != false,
+                    onValueChanged = viewModel::setAutomaticDeviceOptimization,
+                )
                 SliderPreference(
                     title = stringResource(I18nR.string.preference_performance_icon_cache_size),
                     value = iconCacheSize ?: 200,

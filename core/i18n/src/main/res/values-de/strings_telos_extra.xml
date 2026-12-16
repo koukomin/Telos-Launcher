@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">Zugbahnen tropischer Stürme</string>
     <string name="weather_no_active_storms">Keine aktiven tropischen Stürme</string>
     <string name="weather_flat_icons">Flache Wettersymbole</string>
+    <string name="preference_automatic_device_optimization">Automatische Geräteoptimierung</string>
+    <string name="preference_automatic_device_optimization_summary">Weniger Symbole im Hintergrund laden bei wenig Speicher oder wenigen Prozessorkernen. Bei dauerhaft langsamem Scrollen werden auch dekorative Effekte vorübergehend reduziert.</string>
+    <string name="preference_performance_status_title">Leistungsstatus</string>
+    <string name="preference_performance_status_summary">Letzte Schubladenmessung: %1$s ms · %2$s/%3$s verspätet\nEffekte aktuell reduziert: %4$s\nVorabladen eingeschränkt: %5$s\nFreier RAM beim Öffnen: %6$s / %7$s\nSymbolcache beim Öffnen / aktuelles Limit: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Schubladenvergleich</string>
+    <string name="preference_drawer_baseline_help">Scrollen, um eine Messung als Ausgangswert zu speichern. Erneut scrollen zum Vergleichen.</string>
+    <string name="preference_drawer_baseline_summary">Ausgangswert: %1$s ms · %2$s/%3$s verspätet\nZuletzt: %4$s ms · %5$s/%6$s verspätet</string>
+    <string name="preference_performance_frame_details">95. Perzentil: %1$s ms\nVerlorene Frameberichte: %2$s</string>
 </resources>

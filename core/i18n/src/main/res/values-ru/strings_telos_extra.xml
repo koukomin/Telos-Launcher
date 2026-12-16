@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">Траектории тропических штормов</string>
     <string name="weather_no_active_storms">Нет активных тропических штормов</string>
     <string name="weather_flat_icons">Плоские значки погоды</string>
+    <string name="preference_automatic_device_optimization">Автоматическая оптимизация устройства</string>
+    <string name="preference_automatic_device_optimization_summary">Уменьшает фоновую загрузку значков на устройствах с малым объёмом памяти или небольшим числом ядер. Также временно уменьшает декоративные эффекты при длительной медленной прокрутке.</string>
+    <string name="preference_performance_status_title">Состояние производительности</string>
+    <string name="preference_performance_status_summary">Последняя выборка меню: %1$s ms · %2$s/%3$s с задержкой\nЭффекты сейчас уменьшены: %4$s\nПредзагрузка ограничена: %5$s\nСвободная ОЗУ при открытии: %6$s / %7$s\nКэш значков при открытии / текущий лимит: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Сравнение меню</string>
+    <string name="preference_drawer_baseline_help">Прокрутите меню и сохраните выборку как исходную. Прокрутите снова для сравнения.</string>
+    <string name="preference_drawer_baseline_summary">Исходная: %1$s ms · %2$s/%3$s с задержкой\nПоследняя: %4$s ms · %5$s/%6$s с задержкой</string>
+    <string name="preference_performance_frame_details">95-й процентиль: %1$s мс\nПотеряно отчётов о кадрах: %2$s</string>
 </resources>

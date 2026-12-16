@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Poti tropskih neviht</string>
     <string name="weather_no_active_storms">Ni aktivnih tropskih neviht</string>
     <string name="weather_flat_icons">Ploske vremenske ikone</string>
+    <string name="preference_automatic_device_optimization">Samodejna optimizacija naprave</string>
+    <string name="preference_automatic_device_optimization_summary">Zmanjša nalaganje ikon v ozadju na napravah z malo pomnilnika ali malo jedri. Ob daljšem počasnem pomikanju začasno zmanjša tudi okrasne učinke.</string>
+    <string name="preference_performance_status_title">Stanje delovanja</string>
+    <string name="preference_performance_status_summary">Zadnji vzorec predala: %1$s ms · %2$s/%3$s zakasnjenih\nUčinki so trenutno zmanjšani: %4$s\nPrednalaganje je omejeno: %5$s\nRazpoložljivi RAM ob odprtju: %6$s / %7$s\nPredpomnilnik ikon ob odprtju / trenutna omejitev: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Primerjava predala</string>
+    <string name="preference_drawer_baseline_help">Pomaknite se in shranite vzorec kot osnovo. Za primerjavo se znova pomaknite.</string>
+    <string name="preference_drawer_baseline_summary">Osnova: %1$s ms · %2$s/%3$s zakasnjenih\nZadnji: %4$s ms · %5$s/%6$s zakasnjenih</string>
+    <string name="preference_performance_frame_details">95. percentil: %1$s ms\nIzgubljena poročila o sličicah: %2$s</string>
 </resources>

@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Rianta stoirmeacha trópaiceacha</string>
     <string name="weather_no_active_storms">Níl aon stoirm thrópaiceach ghníomhach ann</string>
     <string name="weather_flat_icons">Deilbhíní aimsire cothroma</string>
+    <string name="preference_automatic_device_optimization">Optamú uathoibríoch an ghléis</string>
+    <string name="preference_automatic_device_optimization_summary">Laghdaíonn sé luchtú deilbhíní sa chúlra ar ghléasanna le beagán cuimhne nó croíthe próiseálaí. Laghdaíonn sé éifeachtaí maisiúla go sealadach freisin nuair a bhíonn scrollú mall ar feadh tamaill.</string>
+    <string name="preference_performance_status_title">Stádas feidhmíochta</string>
+    <string name="preference_performance_status_summary">An sampla deireanach den tarraiceán: %1$s ms · %2$s/%3$s déanach\nMaisíochtaí laghdaithe anois: %4$s\nRéamhluchtú teoranta: %5$s\nRAM ar fáil ag oscailt: %6$s / %7$s\nTaisce deilbhíní ag oscailt / teorainn reatha: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Comparáid an tarraiceáin</string>
+    <string name="preference_drawer_baseline_help">Scrollaigh agus sábháil sampla mar bhunlíne. Scrollaigh arís chun comparáid a dhéanamh.</string>
+    <string name="preference_drawer_baseline_summary">Bunlíne: %1$s ms · %2$s/%3$s déanach\nIs déanaí: %4$s ms · %5$s/%6$s déanach</string>
+    <string name="preference_performance_frame_details">95ú peircintíl: %1$s ms\nTuairiscí fráma caillte: %2$s</string>
 </resources>

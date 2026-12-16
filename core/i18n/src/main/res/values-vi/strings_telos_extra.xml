@@ -71,4 +71,12 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">Tự động tối ưu thiết bị</string>
+    <string name="preference_automatic_device_optimization_summary">Giảm tải biểu tượng trong nền trên thiết bị có ít bộ nhớ hoặc ít lõi CPU. Cũng tạm thời giảm hiệu ứng trang trí khi thao tác cuộn liên tục bị chậm.</string>
+    <string name="preference_performance_status_title">Trạng thái hiệu năng</string>
+    <string name="preference_performance_status_summary">Mẫu ngăn ứng dụng gần nhất: %1$s ms · %2$s/%3$s trễ\nHiệu ứng đang giảm: %4$s\nTải trước bị hạn chế: %5$s\nRAM khả dụng khi mở: %6$s / %7$s\nBộ nhớ đệm biểu tượng khi mở / giới hạn hiện tại: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">So sánh ngăn ứng dụng</string>
+    <string name="preference_drawer_baseline_help">Cuộn để ghi mẫu và lưu làm mốc. Cuộn lại để so sánh.</string>
+    <string name="preference_drawer_baseline_summary">Mốc: %1$s ms · %2$s/%3$s trễ\nGần nhất: %4$s ms · %5$s/%6$s trễ</string>
+    <string name="preference_performance_frame_details">Phân vị 95: %1$s ms\nBáo cáo khung hình bị mất: %2$s</string>
 </resources>

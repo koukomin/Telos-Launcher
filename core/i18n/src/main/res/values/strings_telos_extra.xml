@@ -85,4 +85,12 @@
     <string name="weather_storm_tracks">Tropical storm tracks</string>
     <string name="weather_no_active_storms">No active tropical storms</string>
     <string name="weather_flat_icons">Flat weather icons</string>
+    <string name="preference_automatic_device_optimization">Automatic device optimization</string>
+    <string name="preference_automatic_device_optimization_summary">Reduce background icon loading on devices with little memory or few CPU cores. It also temporarily reduces decorative effects during sustained slow scrolling.</string>
+    <string name="preference_performance_status_title">Performance status</string>
+    <string name="preference_performance_status_summary">Last drawer sample: %1$s ms · %2$s/%3$s late\nEffects reduced now: %4$s\nBackground preloading limited: %5$s\nAvailable RAM at opening: %6$s / %7$s\nIcon cache at opening / current limit: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Drawer comparison</string>
+    <string name="preference_drawer_baseline_help">Scroll to record a sample, then save it as the baseline. Scroll again to compare.</string>
+    <string name="preference_drawer_baseline_summary">Baseline: %1$s ms · %2$s/%3$s late\nLatest: %4$s ms · %5$s/%6$s late</string>
+    <string name="preference_performance_frame_details">95th percentile: %1$s ms\nDropped frame reports: %2$s</string>
 </resources>

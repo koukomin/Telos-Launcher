@@ -63,4 +63,12 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">Gailuaren optimizazio automatikoa</string>
+    <string name="preference_automatic_device_optimization_summary">Atzeko planoko ikonoen karga murrizten du memoria edo prozesadore nukleo gutxiko gailuetan. Korritzea etengabe motel dabilenean, dekorazio efektuak ere aldi baterako murrizten ditu.</string>
+    <string name="preference_performance_status_title">Errendimenduaren egoera</string>
+    <string name="preference_performance_status_summary">Aplikazioen tiraderaren azken lagina: %1$s ms · %2$s/%3$s berandu\nEfektuak murriztuta orain: %4$s\nAurrekarga mugatuta: %5$s\nRAM erabilgarria irekitzean: %6$s / %7$s\nIkonoen cachea irekitzean / uneko muga: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Aplikazioen tiradera alderatu</string>
+    <string name="preference_drawer_baseline_help">Korritu lagin bat jasotzeko eta gorde oinarri gisa. Korritu berriro alderatzeko.</string>
+    <string name="preference_drawer_baseline_summary">Oinarria: %1$s ms · %2$s/%3$s berandu\nAzkena: %4$s ms · %5$s/%6$s berandu</string>
+    <string name="preference_performance_frame_details">95. pertzentila: %1$s ms\nGaldutako fotograma-txostenak: %2$s</string>
 </resources>

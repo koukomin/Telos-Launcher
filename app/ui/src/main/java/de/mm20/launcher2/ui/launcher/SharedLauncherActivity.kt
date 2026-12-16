@@ -106,6 +106,9 @@ abstract class SharedLauncherActivity(
 
     override fun onResume() {
         super.onResume()
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            de.mm20.launcher2.icons.RenderedLauncherIconCache.refreshBudget(applicationContext)
+        }
         de.mm20.launcher2.security.AppLaunchGate.notifyHomeResumed(this)
         val koin = org.koin.mp.KoinPlatform.getKoin()
         if (koin.get<de.mm20.launcher2.network.api.NetworkSettings>().current.engineWanted) {

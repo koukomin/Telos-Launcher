@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Troopiliste tormide liikumisteed</string>
     <string name="weather_no_active_storms">Aktiivseid troopilisi torme pole</string>
     <string name="weather_flat_icons">Lamedad ilmaikoonid</string>
+    <string name="preference_automatic_device_optimization">Seadme automaatne optimeerimine</string>
+    <string name="preference_automatic_device_optimization_summary">Vähendab ikoonide taustal laadimist vähese mälu või väheste protsessorituumadega seadmetes. Vähendab pikalt aeglase kerimise korral ajutiselt ka dekoratiivseid efekte.</string>
+    <string name="preference_performance_status_title">Jõudluse olek</string>
+    <string name="preference_performance_status_summary">Viimane rakendusesahtli valim: %1$s ms · %2$s/%3$s hilinenud\nEfektid on praegu vähendatud: %4$s\nEellaadimine piiratud: %5$s\nVaba RAM avamisel: %6$s / %7$s\nIkoonide vahemälu avamisel / praegune piir: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Rakendusesahtli võrdlus</string>
+    <string name="preference_drawer_baseline_help">Keri ja salvesta valim lähteandmeteks. Võrdlemiseks keri uuesti.</string>
+    <string name="preference_drawer_baseline_summary">Lähteandmed: %1$s ms · %2$s/%3$s hilinenud\nViimane: %4$s ms · %5$s/%6$s hilinenud</string>
+    <string name="preference_performance_frame_details">95. protsentiil: %1$s ms\nKaotatud kaadriaruanded: %2$s</string>
 </resources>

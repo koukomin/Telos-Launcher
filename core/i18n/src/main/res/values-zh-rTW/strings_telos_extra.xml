@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">熱帶風暴路徑</string>
     <string name="weather_no_active_storms">沒有活躍的熱帶風暴</string>
     <string name="weather_flat_icons">扁平天氣圖示</string>
+    <string name="preference_automatic_device_optimization">自動裝置最佳化</string>
+    <string name="preference_automatic_device_optimization_summary">在記憶體或處理器核心較少的裝置上減少背景圖示載入。 持續捲動緩慢時，也會暫時減少裝飾效果。</string>
+    <string name="preference_performance_status_title">效能狀態</string>
+    <string name="preference_performance_status_summary">最近一次應用程式抽屜取樣: %1$s ms · %2$s/%3$s 幀延遲\n目前已減少效果: %4$s\n背景預先載入受限: %5$s\n開啟時可用記憶體: %6$s / %7$s\n開啟時圖示快取 / 目前上限: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">應用程式抽屜比較</string>
+    <string name="preference_drawer_baseline_help">捲動以取得樣本並儲存為基準。再次捲動以比較。</string>
+    <string name="preference_drawer_baseline_summary">基準: %1$s ms · %2$s/%3$s 幀延遲\n最近: %4$s ms · %5$s/%6$s 幀延遲</string>
+    <string name="preference_performance_frame_details">第 95 百分位：%1$s 毫秒\n遺失的影格報告：%2$s</string>
 </resources>

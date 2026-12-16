@@ -7,14 +7,18 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
+import android.util.LruCache
+import android.app.ActivityManager
+import android.content.Context
 import androidx.core.graphics.withScale
 import de.mm20.launcher2.ktx.drawWithColorFilter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import palettes.TonalPalette
-import java.lang.ref.WeakReference
 
 sealed interface LauncherIcon
 
@@ -26,33 +30,85 @@ data class LauncherIconRenderSettings(
     val bgTone: Int,
 )
 
+/** A small, byte-bounded cache shared by launcher surfaces. Visible bitmaps remain owned by their UI. */
+object RenderedLauncherIconCache {
+    private data class Key(val icon: Any, val settings: LauncherIconRenderSettings)
+    private val cache = object : LruCache<Key, Bitmap>(4 * 1024 * 1024) {
+        override fun sizeOf(key: Key, value: Bitmap): Int = value.allocationByteCount
+    }
+    private var automatic = false
+    private var revision = 0L
+    private val mutableLimit = MutableStateFlow(4 * 1024 * 1024)
+    val limit = mutableLimit.asStateFlow()
+
+    @Synchronized fun setAutomatic(enabled: Boolean) {
+        automatic = enabled
+        revision++
+    }
+
+    /** Called away from the UI thread when the launcher resumes or the setting changes. */
+    fun refreshBudget(context: Context) {
+        val startingRevision = synchronized(this) { ++revision }
+        val manager = context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val info = ActivityManager.MemoryInfo()
+        val read = runCatching { manager?.getMemoryInfo(info); manager != null }.getOrDefault(false)
+        val memoryClass = runCatching { manager?.memoryClass ?: 0 }.getOrDefault(0)
+        val lowRam = runCatching { manager?.isLowRamDevice == true }.getOrDefault(false)
+        synchronized(this) {
+            if (startingRevision != revision) return
+            val budget = de.mm20.launcher2.base.DevicePerformanceProfile.renderedIconCacheBudget(
+                automatic, memoryClass, lowRam, if (read) info.totalMem else 0,
+                if (read) info.availMem else 0, if (read) info.threshold else 0,
+                read && info.lowMemory,
+            )
+            cache.resize(budget)
+            mutableLimit.value = budget
+        }
+    }
+
+    @Synchronized fun onMemoryPressure() {
+        revision++
+        if (automatic) {
+            val budget = minOf(cache.maxSize(), 1024 * 1024)
+            cache.resize(budget)
+            mutableLimit.value = budget
+        }
+        cache.evictAll()
+    }
+
+    fun sizeBytes(): Int = cache.size()
+    fun limitBytes(): Int = cache.maxSize()
+
+    internal fun get(icon: Any, settings: LauncherIconRenderSettings): Bitmap? = cache.get(Key(icon, settings))
+    internal fun put(icon: Any, settings: LauncherIconRenderSettings, bitmap: Bitmap) {
+        cache.put(Key(icon, settings), bitmap)
+    }
+
+    fun clear() = cache.evictAll()
+}
+
 data class StaticLauncherIcon(
     val foregroundLayer: LauncherIconLayer,
     val backgroundLayer: LauncherIconLayer,
 ) : LauncherIcon {
-    private var cachedBitmap: WeakReference<Bitmap>? = null
-    private var cachedRenderSettings: LauncherIconRenderSettings? = null
-    private var renderSemaphore = Semaphore(1)
+    private val bitmapCacheKey = Any()
+    private val renderSemaphore = Semaphore(1)
 
     fun getCachedBitmap(settings: LauncherIconRenderSettings): Bitmap? {
-        return if (cachedRenderSettings == settings) cachedBitmap?.get() else null
+        return RenderedLauncherIconCache.get(bitmapCacheKey, settings)
     }
 
     /**
      * Render this icon to a bitmap.
      */
     suspend fun render(settings: LauncherIconRenderSettings): Bitmap {
-        val cachedBmp = cachedBitmap?.get()
-        if (cachedRenderSettings == settings && cachedBmp != null) return cachedBmp
+        getCachedBitmap(settings)?.let { return it }
         val bmp = withContext(Dispatchers.Default) {
             renderSemaphore.withPermit {
                 // Another caller may have rendered these settings while this one waited.
-                val latestBitmap = cachedBitmap?.get()
-                if (cachedRenderSettings == settings && latestBitmap != null) return@withPermit latestBitmap
-                val bmp =
-                    if (latestBitmap == null || latestBitmap.width != settings.size || latestBitmap.height != settings.size) {
-                        Bitmap.createBitmap(settings.size, settings.size, Bitmap.Config.ARGB_8888)!!
-                    } else latestBitmap
+                getCachedBitmap(settings)?.let { return@withPermit it }
+                // INVARIANT: Never redraw a bitmap already published to a UI surface.
+                val bmp = Bitmap.createBitmap(settings.size, settings.size, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(bmp)
                 canvas.drawRect(
                     Rect(0, 0, canvas.width, canvas.height), Paint().apply {
@@ -60,8 +116,7 @@ data class StaticLauncherIcon(
                     })
                 renderLayer(canvas, backgroundLayer, settings.bgThemeColor, settings.bgTone)
                 renderLayer(canvas, foregroundLayer, settings.fgThemeColor, settings.fgTone)
-                cachedBitmap = WeakReference(bmp)
-                cachedRenderSettings = settings
+                RenderedLauncherIconCache.put(bitmapCacheKey, settings, bmp)
                 bmp
             }
         }

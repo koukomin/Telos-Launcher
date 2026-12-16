@@ -490,6 +490,7 @@ data class VideoWallpaperGroup(
 
 @Serializable
 data class PerformanceGroup(
+    val automaticDeviceOptimization: Boolean = true,
     val performanceReduceAnimations: Boolean = false,
     /** Multiplies the duration of tween-based (fade/effects) motion specs. 1.0 = default. */
     val performanceAnimationSpeed: Float = 1f,

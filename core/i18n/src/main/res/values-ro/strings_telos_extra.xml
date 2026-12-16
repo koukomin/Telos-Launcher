@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Traiectoriile furtunilor tropicale</string>
     <string name="weather_no_active_storms">Nu există furtuni tropicale active</string>
     <string name="weather_flat_icons">Pictograme meteo plate</string>
+    <string name="preference_automatic_device_optimization">Optimizare automată a dispozitivului</string>
+    <string name="preference_automatic_device_optimization_summary">Reduce încărcarea pictogramelor în fundal pe dispozitivele cu memorie sau nuclee puține. Reduce temporar și efectele decorative când derularea rămâne lentă.</string>
+    <string name="preference_performance_status_title">Starea performanței</string>
+    <string name="preference_performance_status_summary">Ultimul eșantion al sertarului: %1$s ms · %2$s/%3$s întârziate\nEfecte reduse acum: %4$s\nPreîncărcare limitată: %5$s\nRAM disponibil la deschidere: %6$s / %7$s\nCache pictograme la deschidere / limită curentă: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Comparație sertar</string>
+    <string name="preference_drawer_baseline_help">Derulează și salvează eșantionul ca referință. Derulează din nou pentru comparație.</string>
+    <string name="preference_drawer_baseline_summary">Referință: %1$s ms · %2$s/%3$s întârziate\nUltimul: %4$s ms · %5$s/%6$s întârziate</string>
+    <string name="preference_performance_frame_details">Percentila 95: %1$s ms\nRapoarte de cadre pierdute: %2$s</string>
 </resources>

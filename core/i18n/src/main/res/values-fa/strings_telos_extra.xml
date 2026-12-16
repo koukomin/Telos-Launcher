@@ -63,4 +63,12 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">بهینه‌سازی خودکار دستگاه</string>
+    <string name="preference_automatic_device_optimization_summary">بارگذاری پس‌زمینه نمادها را در دستگاه‌های دارای حافظه یا هسته پردازنده کم کاهش می‌دهد. هنگام پیمایش مداوم و کند، جلوه‌های تزئینی را نیز موقتاً کاهش می‌دهد.</string>
+    <string name="preference_performance_status_title">وضعیت عملکرد</string>
+    <string name="preference_performance_status_summary">آخرین نمونه فهرست برنامه‌ها: %1$s ms · %2$s/%3$s دیرکرده\nجلوه‌ها اکنون کاهش یافته‌اند: %4$s\nپیش‌بارگذاری محدود شده است: %5$s\nرم موجود هنگام باز کردن: %6$s / %7$s\nحافظه نهان نمادها هنگام باز کردن / حد فعلی: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">مقایسه فهرست برنامه‌ها</string>
+    <string name="preference_drawer_baseline_help">برای ثبت نمونه پیمایش کنید و آن را به عنوان مبنا ذخیره کنید. برای مقایسه دوباره پیمایش کنید.</string>
+    <string name="preference_drawer_baseline_summary">مبنا: %1$s ms · %2$s/%3$s دیرکرده\nآخرین: %4$s ms · %5$s/%6$s دیرکرده</string>
+    <string name="preference_performance_frame_details">صدک ۹۵: %1$s میلی‌ثانیه\nگزارش‌های ازدست‌رفتهٔ فریم: %2$s</string>
 </resources>

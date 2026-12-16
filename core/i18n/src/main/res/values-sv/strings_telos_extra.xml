@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Tropiska stormars banor</string>
     <string name="weather_no_active_storms">Inga aktiva tropiska stormar</string>
     <string name="weather_flat_icons">Platta väderikoner</string>
+    <string name="preference_automatic_device_optimization">Automatisk enhetsoptimering</string>
+    <string name="preference_automatic_device_optimization_summary">Minskar ikonladdning i bakgrunden på enheter med lite minne eller få processorkärnor. Minskar även dekorativa effekter tillfälligt vid ihållande långsam rullning.</string>
+    <string name="preference_performance_status_title">Prestandastatus</string>
+    <string name="preference_performance_status_summary">Senaste mätningen från applådan: %1$s ms · %2$s/%3$s sena\nEffekter reducerade nu: %4$s\nFörinläsning begränsad: %5$s\nTillgängligt RAM vid öppning: %6$s / %7$s\nIkoncache vid öppning / aktuell gräns: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Jämförelse av applåda</string>
+    <string name="preference_drawer_baseline_help">Rulla för att mäta och spara som utgångsvärde. Rulla igen för att jämföra.</string>
+    <string name="preference_drawer_baseline_summary">Utgångsvärde: %1$s ms · %2$s/%3$s sena\nSenaste: %4$s ms · %5$s/%6$s sena</string>
+    <string name="preference_performance_frame_details">95:e percentilen: %1$s ms\nFörlorade bildruterapporter: %2$s</string>
 </resources>

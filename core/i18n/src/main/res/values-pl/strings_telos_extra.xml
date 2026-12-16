@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">Trasy burz tropikalnych</string>
     <string name="weather_no_active_storms">Brak aktywnych burz tropikalnych</string>
     <string name="weather_flat_icons">Płaskie ikony pogody</string>
+    <string name="preference_automatic_device_optimization">Automatyczna optymalizacja urządzenia</string>
+    <string name="preference_automatic_device_optimization_summary">Ogranicza ładowanie ikon w tle na urządzeniach z małą pamięcią lub niewielką liczbą rdzeni. Tymczasowo ogranicza też efekty dekoracyjne przy długotrwałym wolnym przewijaniu.</string>
+    <string name="preference_performance_status_title">Stan wydajności</string>
+    <string name="preference_performance_status_summary">Ostatnia próbka szuflady: %1$s ms · %2$s/%3$s spóźnionych\nEfekty obecnie ograniczone: %4$s\nWstępne ładowanie ograniczone: %5$s\nDostępny RAM przy otwarciu: %6$s / %7$s\nPamięć ikon przy otwarciu / bieżący limit: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Porównanie szuflady</string>
+    <string name="preference_drawer_baseline_help">Przewiń i zapisz próbkę jako punkt odniesienia. Przewiń ponownie, aby porównać.</string>
+    <string name="preference_drawer_baseline_summary">Punkt odniesienia: %1$s ms · %2$s/%3$s spóźnionych\nOstatnia: %4$s ms · %5$s/%6$s spóźnionych</string>
+    <string name="preference_performance_frame_details">95. percentyl: %1$s ms\nUtracone raporty klatek: %2$s</string>
 </resources>

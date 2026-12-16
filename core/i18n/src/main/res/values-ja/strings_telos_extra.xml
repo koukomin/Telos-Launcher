@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">熱帯低気圧の進路</string>
     <string name="weather_no_active_storms">活動中の熱帯低気圧はありません</string>
     <string name="weather_flat_icons">フラットな天気アイコン</string>
+    <string name="preference_automatic_device_optimization">端末の自動最適化</string>
+    <string name="preference_automatic_device_optimization_summary">メモリやCPUコアが少ない端末で、バックグラウンドのアイコン読み込みを減らします。 スクロールの遅さが続く場合は、装飾効果も一時的に減らします。</string>
+    <string name="preference_performance_status_title">パフォーマンスの状態</string>
+    <string name="preference_performance_status_summary">直近のアプリ一覧の計測: %1$s ms · %2$s/%3$s 遅延\n現在装飾を軽減中: %4$s\n事前読み込みを制限: %5$s\n画面を開いた時の空きRAM: %6$s / %7$s\n画面を開いた時のアイコンキャッシュ / 現在の上限: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">アプリ一覧の比較</string>
+    <string name="preference_drawer_baseline_help">スクロールしてサンプルを取り、基準として保存します。もう一度スクロールして比較します。</string>
+    <string name="preference_drawer_baseline_summary">基準: %1$s ms · %2$s/%3$s 遅延\n最新: %4$s ms · %5$s/%6$s 遅延</string>
+    <string name="preference_performance_frame_details">95パーセンタイル: %1$s ms\n失われたフレーム報告: %2$s</string>
 </resources>

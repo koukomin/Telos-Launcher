@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">مسارات العواصف المدارية</string>
     <string name="weather_no_active_storms">لا توجد عواصف مدارية نشطة</string>
     <string name="weather_flat_icons">رموز طقس مسطّحة</string>
+    <string name="preference_automatic_device_optimization">التحسين التلقائي للجهاز</string>
+    <string name="preference_automatic_device_optimization_summary">يقلل تحميل الرموز في الخلفية على الأجهزة ذات الذاكرة القليلة أو أنوية المعالج القليلة. يقلل أيضًا التأثيرات الزخرفية مؤقتًا عند استمرار بطء التمرير.</string>
+    <string name="preference_performance_status_title">حالة الأداء</string>
+    <string name="preference_performance_status_summary">آخر عينة من درج التطبيقات: %1$s ms · %2$s/%3$s متأخرة\nالتأثيرات مخفّضة الآن: %4$s\nالتحميل المسبق محدود: %5$s\nالذاكرة المتاحة عند الفتح: %6$s / %7$s\nذاكرة الرموز عند الفتح / الحد الحالي: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">مقارنة درج التطبيقات</string>
+    <string name="preference_drawer_baseline_help">مرّر لتسجيل عينة واحفظها كمرجع. مرّر مجددًا للمقارنة.</string>
+    <string name="preference_drawer_baseline_summary">المرجع: %1$s ms · %2$s/%3$s متأخرة\nالأحدث: %4$s ms · %5$s/%6$s متأخرة</string>
+    <string name="preference_performance_frame_details">المئين 95: %1$s مللي ثانية\nتقارير الإطارات المفقودة: %2$s</string>
 </resources>

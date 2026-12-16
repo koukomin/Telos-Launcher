@@ -87,6 +87,7 @@ import de.mm20.launcher2.icons.VectorLayer
 import de.mm20.launcher2.ktx.drawWithColorFilter
 import de.mm20.launcher2.preferences.IconShape
 import de.mm20.launcher2.ui.base.LocalTime
+import de.mm20.launcher2.ui.base.LocalMinuteTime
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.locals.LocalGridSettings
@@ -145,7 +146,7 @@ fun ShapedLauncherIcon(
         bgTone = if (LocalDarkTheme.current) 30 else 90,
     )
 
-    var currentBitmap by remember {
+    var currentBitmap by remember(currentIcon, renderSettings) {
         mutableStateOf(currentIcon?.getCachedBitmap(renderSettings))
     }
 
@@ -154,7 +155,7 @@ fun ShapedLauncherIcon(
     }
 
     if (_icon is DynamicLauncherIcon) {
-        val date = Instant.ofEpochMilli(LocalTime.current).atZone(ZoneId.systemDefault())
+        val date = Instant.ofEpochMilli(LocalMinuteTime.current).atZone(ZoneId.systemDefault())
         LaunchedEffect(date.dayOfYear, _icon) {
             currentIcon = _icon.getIcon(date.toEpochSecond() * 1000L)
         }
@@ -207,12 +208,12 @@ fun ShapedLauncherIcon(
             val bmp = currentBitmap
             val ic = currentIcon
             if (bmp != null && ic != null) {
+                val brush = remember(bmp) { BitmapShaderBrush(bmp) }
                 Canvas(
                     modifier = Modifier
                         .requiredSize(defaultIconSize)
                         .scale(size / defaultIconSize, TransformOrigin.Center)
                 ) {
-                    val brush = BitmapShaderBrush(bmp)
                     if (ic.backgroundLayer is TransparentLayer) {
                         drawRect(brush)
                     } else {

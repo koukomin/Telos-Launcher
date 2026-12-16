@@ -7,6 +7,13 @@ import kotlinx.coroutines.flow.map
 class PerformanceSettings internal constructor(
     private val dataStore: LauncherDataStore,
 ) {
+    val automaticDeviceOptimization
+        get() = dataStore.data.map { it.performance.automaticDeviceOptimization }.distinctUntilChanged()
+
+    fun setAutomaticDeviceOptimization(enabled: Boolean) {
+        dataStore.update { it.copy(performance = it.performance.copy(automaticDeviceOptimization = enabled)) }
+    }
+
     val reduceAnimations
         get() = dataStore.data.map { it.performance.performanceReduceAnimations }.distinctUntilChanged()
 

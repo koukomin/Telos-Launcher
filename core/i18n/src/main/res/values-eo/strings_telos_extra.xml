@@ -63,4 +63,12 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">Aŭtomata aparata optimumigo</string>
+    <string name="preference_automatic_device_optimization_summary">Reduktas fonan ŝargadon de piktogramoj ĉe aparatoj kun malmulta memoro aŭ malmultaj procesoraj kernoj. Ĝi ankaŭ provizore reduktas ornamajn efektojn dum daŭre malrapida rulumado.</string>
+    <string name="preference_performance_status_title">Rendimento</string>
+    <string name="preference_performance_status_summary">Lasta mezuro de la aplikaĵkesto: %1$s ms · %2$s/%3$s malfruaj\nEfektoj nun reduktitaj: %4$s\nAntaŭŝargado limigita: %5$s\nDisponebla RAM ĉe malfermo: %6$s / %7$s\nPiktograma kaŝmemoro ĉe malfermo / nuna limo: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Komparo de la aplikaĵkesto</string>
+    <string name="preference_drawer_baseline_help">Rulumu por registri specimenon kaj konservu ĝin kiel bazon. Rulumu denove por kompari.</string>
+    <string name="preference_drawer_baseline_summary">Bazo: %1$s ms · %2$s/%3$s malfruaj\nLasta: %4$s ms · %5$s/%6$s malfruaj</string>
+    <string name="preference_performance_frame_details">95-a percentilo: %1$s ms\nPerditaj framraportoj: %2$s</string>
 </resources>

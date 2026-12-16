@@ -147,4 +147,12 @@
     <string name="weather_storm_tracks">热带风暴路径</string>
     <string name="weather_no_active_storms">没有活跃的热带风暴</string>
     <string name="weather_flat_icons">扁平天气图标</string>
+    <string name="preference_automatic_device_optimization">自动设备优化</string>
+    <string name="preference_automatic_device_optimization_summary">在内存较少或处理器核心较少的设备上减少后台图标加载。 持续滚动缓慢时，也会暂时减少装饰效果。</string>
+    <string name="preference_performance_status_title">性能状态</string>
+    <string name="preference_performance_status_summary">最近一次应用抽屉采样: %1$s ms · %2$s/%3$s 帧延迟\n当前已减少效果: %4$s\n后台预加载受限: %5$s\n打开时可用内存: %6$s / %7$s\n打开时图标缓存 / 当前上限: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">应用抽屉对比</string>
+    <string name="preference_drawer_baseline_help">滚动以采集样本并保存为基准。再次滚动进行对比。</string>
+    <string name="preference_drawer_baseline_summary">基准: %1$s ms · %2$s/%3$s 帧延迟\n最近: %4$s ms · %5$s/%6$s 帧延迟</string>
+    <string name="preference_performance_frame_details">第 95 百分位：%1$s 毫秒\n丢失的帧报告：%2$s</string>
 </resources>

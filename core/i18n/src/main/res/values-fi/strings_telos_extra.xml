@@ -139,4 +139,12 @@
     <string name="weather_storm_tracks">Trooppisten myrskyjen reitit</string>
     <string name="weather_no_active_storms">Ei aktiivisia trooppisia myrskyjä</string>
     <string name="weather_flat_icons">Tasaiset sääkuvakkeet</string>
+    <string name="preference_automatic_device_optimization">Automaattinen laiteoptimointi</string>
+    <string name="preference_automatic_device_optimization_summary">Vähentää kuvakkeiden taustalatausta laitteissa, joissa on vähän muistia tai suoritinytimiä. Vähentää myös koristeellisia tehosteita tilapäisesti, jos vieritys on jatkuvasti hidasta.</string>
+    <string name="preference_performance_status_title">Suorituskyvyn tila</string>
+    <string name="preference_performance_status_summary">Viimeisin sovellusvalikon näyte: %1$s ms · %2$s/%3$s myöhässä\nTehosteita vähennetty nyt: %4$s\nEsilatausta rajoitettu: %5$s\nVapaa RAM avattaessa: %6$s / %7$s\nKuvakevälimuisti avattaessa / nykyinen raja: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Sovellusvalikon vertailu</string>
+    <string name="preference_drawer_baseline_help">Vieritä ja tallenna näyte vertailupohjaksi. Vieritä uudelleen vertaillaksesi.</string>
+    <string name="preference_drawer_baseline_summary">Vertailupohja: %1$s ms · %2$s/%3$s myöhässä\nViimeisin: %4$s ms · %5$s/%6$s myöhässä</string>
+    <string name="preference_performance_frame_details">95. prosenttipiste: %1$s ms\nKadonneet ruuturaportit: %2$s</string>
 </resources>

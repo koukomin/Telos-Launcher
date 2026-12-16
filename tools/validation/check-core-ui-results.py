@@ -7,6 +7,8 @@ import xml.etree.ElementTree as ET
 files = Path("app/ui/build/outputs/androidTest-results").rglob("TEST-*.xml")
 cases = [case for path in files for case in ET.parse(path).getroot().iter("testcase")]
 expected = {
+    "de.mm20.launcher2.ui.performance.DrawerBaselineStoreTest": 1,
+    "de.mm20.launcher2.ui.performance.DrawerFrameMonitorTest": 1,
     "de.mm20.launcher2.ui.component.AdaptiveTelosIconTest": 1,
     "de.mm20.launcher2.ui.freeze.IslandIntentContractTest": 3,
     "de.mm20.launcher2.ui.system.ShizukuAuthorizationButtonTest": 1,
