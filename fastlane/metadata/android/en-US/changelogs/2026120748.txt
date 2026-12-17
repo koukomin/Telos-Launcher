@@ -5,4 +5,4 @@
 • Choose Stremio audio and subtitles, including the video default.
 • Recover creative videos when saving fails.
 • Improve Media settings and Viewer controls for large text.
-• Correct weather timing and refresh the dashboard and notification.
+• Correct weather timing; refresh the dashboard, details and notification.

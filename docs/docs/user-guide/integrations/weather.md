@@ -44,7 +44,13 @@ manually using the following format: `<lat> <lon> <display name>`. For example: 
 
 <!-- coderabbit-ai-generated-section:v1:b0e81ea3785d39ecea29f6e6c6db850acbaded6264f22fdfa519a8332cf0756a -->
 
-Open Weather to see current conditions, the hourly forecast, daily temperature ranges and the precipitation chart. The dashboard uses a large weather image and open sections with grouped detail readings. The dashboard and launcher use the latest forecast at or before the current time, followed by later forecasts; when the stored data is out of date, its latest available value remains visible until refresh succeeds. Tap a day for its hourly readings. Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
+Open Weather to see current conditions, the hourly forecast, daily temperature ranges and the precipitation chart. The dashboard uses a large weather image and open sections with grouped detail readings. The dashboard and launcher use the latest forecast at or before the current time, followed by later forecasts; when the stored data is out of date, its latest available value remains visible until refresh succeeds. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e7ab08504a2e3775a2b4c3578a36498a8178312d9b7ce0cd3be1a7fa54a7662c -->
+
+Tap **Details** under hourly for up to 48 available forecast entries, or tap a day for that day’s detailed readings. The provider controls how frequently those entries are spaced and which measurements are available.
+
+<!-- /coderabbit-ai-generated:v1 --> Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

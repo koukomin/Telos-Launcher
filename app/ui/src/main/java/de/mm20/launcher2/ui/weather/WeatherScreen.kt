@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.MeasurementSystem
@@ -85,6 +87,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
     var showRadar by rememberSaveable(startWithRadar) { mutableStateOf(startWithRadar) }
     var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedDayLocation by rememberSaveable { mutableStateOf<String?>(null) }
+    var showHourlyDetails by rememberSaveable { mutableStateOf(false) }
     var refreshDetails by remember { mutableIntStateOf(0) }
     var showFontDialog by remember { mutableStateOf(false) }
 
@@ -173,16 +176,15 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
             val day = remember(dailyForecasts, selectedDay, selectedDayLocation, locationName) {
                 dailyForecasts.firstOrNull { it.timestamp == selectedDay && selectedDayLocation == locationName }
             }
+            if (showHourlyDetails) {
+                ForecastDetailsDialog(stringResource(I18nR.string.weather_section_hourly), forecasts, isImperial) {
+                    showHourlyDetails = false
+                }
+            }
             if (day != null) {
-                AlertDialog(
-                    onDismissRequest = { selectedDay = null },
-                    title = { Text(weatherDate(day.timestamp, "EEEE, d MMM")) },
-                    text = { HourlyForecastStrip(day.hourlyForecasts, isImperial) },
-                    confirmButton = {
-                        TextButton(onClick = { selectedDay = null }) { Text(stringResource(I18nR.string.hc_close)) }
-                    },
-                    containerColor = virtualAppPopup(),
-                )
+                ForecastDetailsDialog(weatherDate(day.timestamp, "EEEE, d MMM"), day.hourlyForecasts, isImperial) {
+                    selectedDay = null
+                }
             }
 
             BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -353,6 +355,9 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 WeatherSection(I18nR.string.weather_section_hourly) {
                                     val hourly = remember(forecasts) { forecasts.take(24) }
                                     HourlyForecastStrip(hourly, isImperial)
+                                    TextButton(onClick = { showHourlyDetails = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                        Text(stringResource(I18nR.string.hc_details))
+                                    }
                                 }
                             }
                             if (dailyForecasts.isNotEmpty()) {
@@ -595,6 +600,46 @@ internal fun WeatherSection(title: Int, content: @Composable ColumnScope.() -> U
             modifier = Modifier.semantics { heading() },
         )
         content()
+    }
+}
+
+@Composable
+internal fun ForecastDetailsDialog(title: String, forecasts: List<Forecast>, imperial: Boolean, onDismiss: () -> Unit) {
+    val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = virtualAppPopup()) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(I18nR.string.hc_close))
+                    }
+                }
+                LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                    items(forecasts) { forecast ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                WeatherArtwork(forecast.toUIWeatherIcon(), forecast.night, Modifier.size(48.dp), forecast.condition)
+                                forecast.precipProbability?.let { Text("$it%", color = MaterialTheme.colorScheme.primary) }
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(weatherDate(forecast.timestamp, if (is24h) "EEE, d MMM · HH:mm" else "EEE, d MMM · h:mm a"), style = MaterialTheme.typography.titleMedium)
+                                Text(formatTemp(forecast.temperature - 273.15, imperial), style = MaterialTheme.typography.titleLarge)
+                                Text(forecast.condition, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                forecast.windSpeed?.let { speed ->
+                                    val direction = forecast.windDirection?.let {
+                                        " · " + stringResource(I18nR.string.weather_dashboard_wind_from, it.roundToInt())
+                                    }.orEmpty()
+                                    Text("${stringResource(I18nR.string.weather_metric_wind)}: ${formatWind(speed, imperial)}$direction")
+                                }
+                                forecast.humidity?.let { Text("${stringResource(I18nR.string.weather_metric_humidity)}: ${it.roundToInt()}%") }
+                                forecast.uvIndex?.let { Text("${stringResource(I18nR.string.weather_metric_uv)}: ${it.roundToInt()}") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
