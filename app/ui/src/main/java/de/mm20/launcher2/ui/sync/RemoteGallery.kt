@@ -20,7 +20,17 @@ internal fun RemoteGallery(extra: Map<String, String>, select: (String) -> Unit)
     var query by rememberSaveable { mutableStateOf("") }
     TelosCommandHud(emptyList(), searchQuery = query, onSearchQueryChange = { query = it }, searchPlaceholder = stringResource(I18nR.string.hc_search))
     val known = gallery.values.flatMap { it.keys }.toSet()
-    val categories = (gallery + (stringResource(I18nR.string.hc_more) to extra.filterKeys { it !in known }))
+    val localized = gallery.map { (category, entries) ->
+        val title = stringResource(when (category) {
+            "Popular cloud" -> I18nR.string.tsync_gallery_popular
+            "Self-hosted & privacy" -> I18nR.string.tsync_gallery_private
+            else -> I18nR.string.tsync_gallery_special
+        })
+        val vault = stringResource(I18nR.string.tsync_encrypted_vault)
+        val local = stringResource(I18nR.string.tsync_local_folder)
+        title to entries.mapValues { (key, name) -> when (key) { "crypt" -> vault; "local" -> local; else -> name } }
+    }.toMap()
+    val categories = (localized + (stringResource(I18nR.string.hc_more) to extra.filterKeys { it !in known }))
         .mapValues { (_, entries) -> entries.filter { (key, name) -> key.contains(query.trim(), true) || name.contains(query.trim(), true) } }
         .filterValues { it.isNotEmpty() }
     if (categories.isEmpty()) {
@@ -71,7 +81,7 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
     var authFailure by remember { mutableStateOf<SyncFailure?>(null) }
     TelosCyberSectionLabel("${providerMark(type)} · $type")
     Field(stringResource(I18nR.string.nwg_name), name) { name = it }
-    if (type == "internxt") Text("Size-only comparison can miss same-size edits.")
+    if (type == "internxt") Text(stringResource(I18nR.string.tsync_internxt_warning))
     if (type in oauthProviders) {
             Button({ scope.launch {
                 auth = "…"
@@ -101,9 +111,9 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
         Field(stringResource(field.label) + suffix, values[field.key].orEmpty(), secret = field.secret) { values[field.key] = it }
     }
     TextButton({ advanced = !advanced }) { Text(stringResource(I18nR.string.websearch_dialog_advanced)) }
-    if (advanced) Field("rclone options · key=value", options, secret = true, lines = 3) { options = it }
-    if (type != "crypt") Toggle("Zero-knowledge encryption", vault) { vault = it }
-    if (vault) Field("Vault password · 10+ characters", password, true) { password = it }
+    if (advanced) Field(stringResource(I18nR.string.tsync_remote_options) + " · key=value", options, secret = true, lines = 3) { options = it }
+    if (type != "crypt") Toggle(stringResource(I18nR.string.tsync_zero_knowledge), vault) { vault = it }
+    if (vault) Field(stringResource(I18nR.string.tsync_vault_password) + " · 10+", password, true) { password = it }
     val input = runCatching { providerOptions(fields, values, options, type) }.getOrNull()
     val valid = name.matches(Regex("[a-zA-Z][a-zA-Z0-9_-]{1,63}")) && input != null &&
         (!vault || password.length >= 10) && (token.isBlank() || options.lineSequence().none { it.substringBefore('=').trim() == "token" })

@@ -131,10 +131,11 @@ class SyncUiTest {
         compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.pdft_files) + " · " + InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hf_store_versions)).assertDoesNotExist()
         compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.websearch_dialog_advanced), substring = true).performScrollTo().performClick()
         compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.pdft_files) + " · " + InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hf_store_versions)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Max versions").assertDoesNotExist()
+        val maxVersions = InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.tsync_max_versions_label)
+        compose.onNodeWithText(maxVersions).assertDoesNotExist()
         val versioning = InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.pdft_files) + " · " +
             InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hf_store_versions)
         compose.onNode(isToggleable() and hasAnySibling(hasText(versioning))).performClick()
-        compose.onNodeWithText("Max versions").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(maxVersions).performScrollTo().assertIsDisplayed()
     }
 }

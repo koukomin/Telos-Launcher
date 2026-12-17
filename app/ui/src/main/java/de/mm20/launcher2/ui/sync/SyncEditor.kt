@@ -45,7 +45,7 @@ internal fun Toggle(label: String, on: Boolean, change: (Boolean) -> Unit) {
 }
 @Composable
 internal fun RetentionPicker(value: Retention?, change: (Retention?) -> Unit) {
-    TelosCyberSectionLabel("Telos Kados · Retention")
+    TelosCyberSectionLabel("Telos Kados · " + stringResource(I18nR.string.tsync_retention_label))
     Strip {
         TelosTechPill(stringResource(I18nR.string.preference_colors_default), value == null, { change(null) })
         listOf(7, 14, 30, 90, 365).forEach { n ->
@@ -62,9 +62,10 @@ internal fun RetentionPicker(value: Retention?, change: (Retention?) -> Unit) {
         TextButton({ change(Retention(1)) }) { Text(stringResource(I18nR.string.freeze_profile_custom)) }
     }
     if (value != null && value.unit != PeriodUnit.NEVER) {
-        Field("Duration", value.amount.takeIf { it > 0 }?.toString().orEmpty()) { change(value.copy(amount = it.toIntOrNull() ?: 0)) }
+        Field(stringResource(I18nR.string.tsync_duration_label), value.amount.takeIf { it > 0 }?.toString().orEmpty()) { change(value.copy(amount = it.toIntOrNull() ?: 0)) }
         Strip { PeriodUnit.entries.dropLast(1).forEach { unit ->
-            TelosTechPill(unit.name, value.unit == unit, { change(value.copy(unit = unit)) })
+            val label = when (unit) { PeriodUnit.DAYS -> I18nR.string.dl_p3_schedule_days; PeriodUnit.WEEKS -> I18nR.string.tsync_weeks; PeriodUnit.MONTHS -> I18nR.string.tsync_months; PeriodUnit.NEVER -> I18nR.string.au3_commsfreeze_never }
+            TelosTechPill(stringResource(label), value.unit == unit, { change(value.copy(unit = unit)) })
         } }
     }
 }
@@ -134,12 +135,13 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, guided: Boolean 
     if (!guided || step == 1) {
         if (job.direction == Direction.BOTH) {
             ConflictSelector(job.conflict) { job = job.copy(conflict = it) }
-        } else Toggle("Mirror · off for safe copy", job.mirror) { job = job.copy(mirror = it) }
-        if (job.mirror || job.direction == Direction.BOTH) Text("Files missing on one side may be deleted on the other. Preview before syncing.", color = MaterialTheme.colorScheme.error)
+        } else Toggle(stringResource(I18nR.string.tsync_mirror_label), job.mirror) { job = job.copy(mirror = it) }
+        if (job.mirror || job.direction == Direction.BOTH) Text(stringResource(I18nR.string.tsync_delete_warning), color = MaterialTheme.colorScheme.error)
         Toggle(stringResource(I18nR.string.hf_store_daily) + " · " + stringResource(I18nR.string.ermis_sync), job.daily) { job = job.copy(daily = it) }
         OutlinedButton({ advanced = !advanced }, Modifier.fillMaxWidth()) { Text(stringResource(I18nR.string.websearch_dialog_advanced) + if (advanced) " −" else " +") }
         if (advanced) {
-            listOf("Bandwidth (MiB/s · 0 unlimited)" to job.bandwidth, "Transfers" to job.transfers, "Checkers" to job.checkers).forEachIndexed { i, (label, value) ->
+            listOf((stringResource(I18nR.string.tsync_bandwidth_label) + " · 0 = ∞") to job.bandwidth,
+                stringResource(I18nR.string.tsync_transfers_label) to job.transfers, stringResource(I18nR.string.tsync_checkers_label) to job.checkers).forEachIndexed { i, (label, value) ->
                 Text("$label · $value")
                 Slider(value.toFloat(), { n -> job = when (i) {
                     0 -> job.copy(bandwidth = n.toInt())
@@ -148,7 +150,7 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, guided: Boolean 
                 } }, valueRange = if (i == 0) 0f..100f else 1f..32f)
             }
             Toggle(stringResource(I18nR.string.telos_sync_mode_wifi), job.wifi) { job = job.copy(wifi = it) }
-            Field("Wi-Fi SSID (optional)", job.ssid) { job = job.copy(ssid = it) }
+            Field(stringResource(I18nR.string.tsync_optional_ssid), job.ssid) { job = job.copy(ssid = it) }
             if (job.ssid.isNotBlank()) {
                 val context = LocalContext.current
                 var granted by remember { mutableStateOf(context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) }
@@ -160,30 +162,31 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, guided: Boolean 
                 }
             }
             Toggle(stringResource(I18nR.string.telos_sync_charging_only), job.charging) { job = job.copy(charging = it) }
-            Field("Minimum battery %", job.battery.takeIf { it > 0 }?.toString().orEmpty()) { job = job.copy(battery = it.toIntOrNull() ?: 0) }
+            Field(stringResource(I18nR.string.tsync_battery_min_label) + " %", job.battery.takeIf { it > 0 }?.toString().orEmpty()) { job = job.copy(battery = it.toIntOrNull() ?: 0) }
             TelosCyberSectionLabel(stringResource(I18nR.string.telos_store_filters))
             Strip { (listOf(".thumbnails/**", ".trash/**", "*.tmp", "*.log") + job.excludes).distinct().forEach { pattern ->
                 val checked = pattern in job.excludes
                 TelosTechPill(pattern, checked, { job = job.copy(excludes = if (checked) job.excludes - pattern else job.excludes + pattern) })
             } }
             var pattern by remember { mutableStateOf("") }
-            Field("Custom filter · *.ext", pattern) { pattern = it }
+            Field(stringResource(I18nR.string.tsync_custom_filter_label) + " · *.ext", pattern) { pattern = it }
             TextButton({ job = job.copy(excludes = job.excludes + pattern); pattern = "" }, enabled = pattern.isNotBlank()) { Text("+ " + stringResource(I18nR.string.hc_filter)) }
-            Field("Maximum deletions %", job.maxDelete.takeIf { it >= 0 }?.toString().orEmpty()) { job = job.copy(maxDelete = it.toIntOrNull() ?: -1) }
+            Field(stringResource(I18nR.string.tsync_max_deletions_label) + " %", job.maxDelete.takeIf { it >= 0 }?.toString().orEmpty()) { job = job.copy(maxDelete = it.toIntOrNull() ?: -1) }
             RetentionPicker(job.retention) { job = job.copy(retention = it) }
-            Field("Kados quota · MiB (oldest removed first)", job.quotaMb?.toString().orEmpty()) { job = job.copy(quotaMb = it.toLongOrNull()) }
+            Field("Kados · MiB", job.quotaMb?.toString().orEmpty()) { job = job.copy(quotaMb = it.toLongOrNull()) }
+            Text(stringResource(I18nR.string.tsync_quota_label), style = MaterialTheme.typography.bodySmall)
             Toggle(stringResource(I18nR.string.pdft_files) + " · " + stringResource(I18nR.string.hf_store_versions), job.versioningEnabled) { job = job.copy(versioningEnabled = it) }
             if (job.versioningEnabled) {
                 Strip { listOf(3, 5, 10).forEach { n -> TelosTechPill("$n", job.maxVersions == n, { job = job.copy(maxVersions = n) }) } }
-                Field("Max versions", job.maxVersions.takeIf { it > 0 }?.toString().orEmpty()) { job = job.copy(maxVersions = it.toIntOrNull() ?: 0) }
-                Field("Max age · days", job.maxAgeDays?.toString().orEmpty()) { job = job.copy(maxAgeDays = it.toIntOrNull()) }
+                Field(stringResource(I18nR.string.tsync_max_versions_label), job.maxVersions.takeIf { it > 0 }?.toString().orEmpty()) { job = job.copy(maxVersions = it.toIntOrNull() ?: 0) }
+                Field(stringResource(I18nR.string.tsync_max_age_label), job.maxAgeDays?.toString().orEmpty()) { job = job.copy(maxAgeDays = it.toIntOrNull()) }
             }
-            Field("CLI flags · --fast-list --tpslimit=5", job.flags) { job = job.copy(flags = it) }
-            TextButton({ command = !command }) { Text("View generated command") }
+            Field(stringResource(I18nR.string.tsync_command_options) + " · --fast-list --tpslimit=5", job.flags) { job = job.copy(flags = it) }
+            TextButton({ command = !command }) { Text(stringResource(I18nR.string.tsync_generated_command_label)) }
             if (command) Text(runCatching {
                 "rclone " + job.command("<time>", false, 100, "<work>").joinToString(" ", transform = ::shellArg) +
-                    if (job.mirror && job.direction != Direction.BOTH) "\nExample for 100 destination files" else ""
-            }.getOrDefault("Check paths, flags and limits"))
+                    if (job.mirror && job.direction != Direction.BOTH) "\n" + context.getString(I18nR.string.tsync_command_example) else ""
+            }.getOrDefault(context.getString(I18nR.string.tsync_check_inputs)))
         }
     }
     val valid = runCatching { job.validate() }.isSuccess

@@ -37,7 +37,7 @@ internal fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
         if (selectedTab == null) SyncHistoryTabs(tab, false) { ownTab = it }
         LaunchedEffect(Unit) { scope.syncAction(context) {} }
         TelosCommandHud(emptyList(), searchQuery = query, onSearchQueryChange = { query = it }, searchPlaceholder = stringResource(I18nR.string.hc_search))
-        Strip { listOf(stringResource(I18nR.string.net_dns_filter_all), stringResource(I18nR.string.preference_search_localfiles), stringResource(I18nR.string.au_files_cloud_default_name), stringResource(I18nR.string.dl_category_auto), "Manual").forEachIndexed { i, label ->
+        Strip { listOf(stringResource(I18nR.string.net_dns_filter_all), stringResource(I18nR.string.preference_search_localfiles), stringResource(I18nR.string.au_files_cloud_default_name), stringResource(I18nR.string.dl_category_auto), stringResource(I18nR.string.tsync_manual_label)).forEachIndexed { i, label ->
             TelosTechPill(label, filter == i, { filter = i })
         } }
         val groups = setup?.items.orEmpty().filter {
@@ -68,21 +68,22 @@ internal fun SyncHistory(jobId: String? = null, selectedTab: Int? = null) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    Text("${dates.format(Date(item.deletedAt))} · ${item.size} B · ${if (item.manual) "Manual" else "Auto sync"}",
+                    val origin = stringResource(if (item.manual) I18nR.string.tsync_manual_label else I18nR.string.tsync_auto_label)
+                    Text("${dates.format(Date(item.deletedAt))} · ${item.size} B · $origin",
                         style = MaterialTheme.typography.bodySmall)
-                    if (!item.version) Text((if (item.override) "Override · " else "") + (item.expiresAt?.let { dates.format(Date(it)) } ?: stringResource(I18nR.string.au3_commsfreeze_never)))
+                    if (!item.version) Text((if (item.override) stringResource(I18nR.string.tsync_override_label) + " · " else "") + (item.expiresAt?.let { dates.format(Date(it)) } ?: stringResource(I18nR.string.au3_commsfreeze_never)))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton({ restore(item, false) }) { Text(if (item.version) "Rollback" else stringResource(I18nR.string.hc_restore)) }
-                        TextButton({ restore(item, true) }) { Text("Restore as copy") }
+                        FilledTonalButton({ restore(item, false) }) { Text(stringResource(if (item.version) I18nR.string.tsync_rollback_label else I18nR.string.hc_restore)) }
+                        TextButton({ restore(item, true) }) { Text(stringResource(I18nR.string.tsync_restore_copy_label)) }
                     }
                 }
             }
         }
     }
     conflict?.let { item ->
-        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { conflict = null }, title = { Text("File already exists") }, text = { Text(item.original) },
+        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { conflict = null }, title = { Text(stringResource(I18nR.string.tsync_exists_label)) }, text = { Text(item.original) },
             confirmButton = { TextButton({ restore(item, false, true) }) { Text(stringResource(I18nR.string.widget_action_replace)) } },
-            dismissButton = { TextButton({ restore(item, true) }) { Text("Keep both") } })
+            dismissButton = { TextButton({ restore(item, true) }) { Text(stringResource(I18nR.string.tsync_keep_both_label)) } })
     }
 }
 

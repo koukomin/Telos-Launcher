@@ -10,3 +10,4 @@
 - Compare conflict file sizes and choose a job-wide policy before syncing.
 - Save a sync job and preview it in one step.
 - Guide new jobs through folder selection and sync settings.
+- Translate sync settings, recovery and safety messages.

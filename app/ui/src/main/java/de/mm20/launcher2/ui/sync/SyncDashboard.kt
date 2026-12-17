@@ -178,11 +178,11 @@ internal fun SyncDashboard() {
                             TextButton({ context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                                 Uri.parse("package:${context.packageName}"))) }) { Text(stringResource(I18nR.string.hc_allow_access) + " · " + stringResource(I18nR.string.pdft_files)) }
                         }
-                        if (running == null && mode.contains("—")) Text("rclone unavailable for this device", color = MaterialTheme.colorScheme.error)
+                        if (running == null && mode.contains("—")) Text(stringResource(I18nR.string.tsync_binary_unavailable), color = MaterialTheme.colorScheme.error)
                         if (setup?.jobs?.isEmpty() == true) {
                             Column(Modifier.fillMaxWidth().telosTechSurface().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 SyncIcon(BaseR.drawable.folder_24px)
-                                Text("Add a remote or choose two local folders. Preview a job before its first sync.",
+                                Text(stringResource(I18nR.string.tsync_empty_setup),
                                     style = MaterialTheme.typography.bodyMedium)
                             }
                         }
@@ -225,7 +225,7 @@ internal fun SyncDashboard() {
                             current != null && previewWork?.state == WorkInfo.State.SUCCEEDED -> {
                                 Text(current.summary.toString(), style = MaterialTheme.typography.headlineSmall)
                                 Text(syncDirectionLabel(editing.direction, !editing.local.startsWith('/')), style = MaterialTheme.typography.labelMedium)
-                                Text("Files may change after this preview.", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(I18nR.string.tsync_preview_changes_warning), style = MaterialTheme.typography.bodySmall)
                                 if (current.hasRenames) {
                                     Text(stringResource(I18nR.string.tsync_preview_conflicts), color = MaterialTheme.colorScheme.error)
                                 }
@@ -243,7 +243,7 @@ internal fun SyncDashboard() {
                                         }
                                     }
                                 }
-                                if (current.truncated) Text("Showing the first 500 changes.")
+                                if (current.truncated) Text(stringResource(I18nR.string.tsync_preview_limit))
                                 Button({ requestSync(setup?.jobs?.find { it.id == editing.id } ?: editing) }) {
                                     Text(stringResource(I18nR.string.hc_sync_now))
                                 }
@@ -260,7 +260,7 @@ internal fun SyncDashboard() {
                         var root by remember { mutableStateOf(editing.local) }
                         var path by remember { mutableStateOf("") }
                         Strip { listOf(editing.local, editing.remote).forEach { TelosTechPill(it, it == root, { root = it }) } }
-                        Field("Relative file path", path) { path = it }
+                        Field(stringResource(I18nR.string.tsync_relative_path_label), path) { path = it }
                         Button({ scope.syncAction(context, ::home) {
                             SyncEngine(context, AndroidCli(context).apply { detect() }).manual(editing, root, path)
                         } }, enabled = runCatching { relative(path) }.isSuccess) { Text(stringResource(I18nR.string.telos_trash_move)) }
@@ -271,7 +271,7 @@ internal fun SyncDashboard() {
                         Button({ persist { global?.expires(0); it.copy(global = global) } }) { Text(stringResource(I18nR.string.hc_save)) }
                         TelosCyberSectionLabel(stringResource(I18nR.string.hc_encrypted_backup))
                         Field(stringResource(I18nR.string.hc_password) + " · 10+", password, true) { password = it }
-                        Text("Import replaces jobs and remotes. Restore items in Kados first.")
+                        Text(stringResource(I18nR.string.tsync_import_replace_warning))
                         Strip {
                             OutlinedButton({ export.launch("TelosSync.bin") }, enabled = password.length >= 10) { Text(stringResource(I18nR.string.hc_export)) }
                             OutlinedButton({ restore.launch(arrayOf("*/*")) }, enabled = password.length >= 10) { Text(stringResource(I18nR.string.action_import)) }
@@ -287,7 +287,7 @@ internal fun SyncDashboard() {
             onDismissRequest = { pendingSync = null },
             containerColor = virtualAppPopup(),
             title = { Text(job.name) },
-            text = { Text("Files missing on one side may be deleted on the other. Preview before syncing.") },
+            text = { Text(stringResource(I18nR.string.tsync_delete_warning)) },
             confirmButton = { TextButton({ pendingSync = null; enqueue(context, job, false) }) { Text(stringResource(I18nR.string.hc_sync_now)) } },
             dismissButton = {
                 Row {
