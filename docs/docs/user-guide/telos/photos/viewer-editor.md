@@ -179,7 +179,13 @@ re-encoded and is the safe option.
 
 <!-- coderabbit-ai-generated-section:v1:7fcad4064beda75b434aed7c800a2cc148ee7f48a8c43086ed56485f6b96b3a7 -->
 
-- Choose JPEG (quality 95, the default) or PNG in **File format**. PNG preserves transparency in the rendered copy.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:949e9bf2ca91ee980ea0dedc3afd183751d319afc5fb4ef2a75c93d6315fcac8 -->
+
+- Choose JPEG or PNG in **File format**. For JPEG, use the quality slider from 1 to 100; the default is 95. PNG remains lossless and preserves transparency in the rendered copy.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
@@ -203,10 +209,22 @@ re-encoded and is the safe option.
 | Item | Where | Default | Effect |
 | --- | --- | --- | --- |
 | Save folder of edits | fixed | `Pictures/Telos` | Not configurable |
-| JPEG quality | fixed | 95 | Not configurable |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f5dc4747a294fd62be32a135fb64183916713ad9f2b25f2961f5e996b2a12c3 -->
+
+| JPEG quality | editor slider | 95 | Choose 1–100 for each JPEG copy |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Maximum side of clean copies | fixed | about 4096 px | Not configurable |
 
-There are no preferences; behavior follows the system permissions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:648457073ff9bab064ff91f4ce3b0c86ebaf07dd74a6c5814ee83068936cf01f -->
+
+The JPEG quality selection applies to the current editing session; behavior also follows the system permissions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Privacy and permissions
 

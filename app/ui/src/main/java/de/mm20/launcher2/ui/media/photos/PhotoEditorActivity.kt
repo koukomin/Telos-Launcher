@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.common.completeImageExport
@@ -43,6 +45,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
+import kotlin.math.roundToInt
 
 /** Non destructive photo editor: the result is always saved as a new file. */
 class PhotoEditorActivity : BaseActivity() {
@@ -143,13 +146,13 @@ private fun decode(context: android.content.Context, uri: Uri, maxSide: Int): Bi
  * Renders the full size result. A photo of 50+ megapixels needs several bitmaps of its size at once, so on
  * OutOfMemoryError it is tried again from a smaller decode instead of ending the app.
  */
-private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust, png: Boolean): Uri? {
+private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust, png: Boolean, jpegQuality: Int): Uri? {
     for (maxSide in intArrayOf(6000, 4096, 2560)) {
         try {
             val full = decode(context, uri, maxSide) ?: return null
             val result = try { render(full, a) } finally { full.recycle() }
             try {
-                return save(context, result, png)
+                return save(context, result, png, jpegQuality)
             } finally {
                 result.recycle()
             }
@@ -160,7 +163,7 @@ private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a:
     return null
 }
 
-private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: Boolean): Uri? {
+private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: Boolean, jpegQuality: Int): Uri? {
     val values = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.${if (png) "png" else "jpg"}")
         put(MediaStore.Images.Media.MIME_TYPE, if (png) "image/png" else "image/jpeg")
@@ -175,7 +178,9 @@ private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: 
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
     val saved = completeImageExport(
         encode = {
-            resolver.openOutputStream(uri)?.use { bitmap.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 95, it) } == true
+            resolver.openOutputStream(uri)?.use { output ->
+                encodeEditedPhoto(png, jpegQuality) { format, quality -> bitmap.compress(format, quality, output) }
+            } == true
         },
         publish = {
             jobContext.ensureActive()
@@ -187,6 +192,10 @@ private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: 
     )
     return uri.takeIf { saved }
 }
+
+/** PNG ignores quality; keep its encoder value fixed while constraining JPEG to the slider range. */
+internal fun encodeEditedPhoto(png: Boolean, jpegQuality: Int, encode: (Bitmap.CompressFormat, Int) -> Boolean): Boolean =
+    encode(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, if (png) 100 else jpegQuality.coerceIn(1, 100))
 
 @Composable
 private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
@@ -228,6 +237,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
         undo = ArrayList(undo.dropLast(1))
     }
     var png by rememberSaveable { mutableStateOf(false) }
+    var jpegQuality by rememberSaveable { mutableIntStateOf(95) }
     var saving by remember { mutableStateOf(false) }
 
     fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom)
@@ -241,10 +251,11 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 saving = true
                 val a = adjust()
                 val savePng = png
+                val saveQuality = jpegQuality
                 scope.launch {
                     val saved = withContext(Dispatchers.IO) {
                         try {
-                            renderAndSave(context, uri, a, savePng)
+                            renderAndSave(context, uri, a, savePng, saveQuality)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
@@ -287,6 +298,12 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !png, onClick = { png = false }, label = { Text("JPEG") })
                 FilterChip(selected = png, onClick = { png = true }, label = { Text("PNG") })
+            }
+            if (!png) {
+                val qualityLabel = stringResource(I18nR.string.pdft_quality)
+                Text("$qualityLabel: $jpegQuality%", style = MaterialTheme.typography.labelMedium)
+                Slider(value = jpegQuality.toFloat(), onValueChange = { jpegQuality = it.roundToInt() },
+                    valueRange = 1f..100f, modifier = Modifier.semantics { contentDescription = qualityLabel })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { record(); rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })
