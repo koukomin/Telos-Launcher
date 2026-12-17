@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">슈퍼 매크로</string>
+    <string name="camera_starburst">별빛 효과</string>
+    <string name="camera_tilt_shift">틸트 시프트</string>
+</resources>

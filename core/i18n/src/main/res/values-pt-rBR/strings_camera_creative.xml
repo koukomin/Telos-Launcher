@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Super macro</string>
+    <string name="camera_starburst">Brilhos em estrela</string>
+    <string name="camera_tilt_shift">Inclinação e deslocamento</string>
+</resources>

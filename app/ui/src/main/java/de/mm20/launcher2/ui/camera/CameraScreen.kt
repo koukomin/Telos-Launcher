@@ -107,6 +107,9 @@ fun CameraScreen() {
         framing = value
         preferences.edit().putString("photo_framing", value.name).apply()
     }
+    var macro by rememberSaveable { mutableStateOf(false) }
+    var photoEffect by rememberSaveable { mutableStateOf(CameraPhotoEffect.None) }
+    var tiltFocusY by rememberSaveable { mutableFloatStateOf(.5f) }
     var photoFilter by remember { mutableIntStateOf(preferences.getInt("photo_filter", 0).coerceIn(photoFilterLabels.indices)) }
     var highResolution by remember { mutableStateOf(preferences.getBoolean("photo_high_resolution", false)) }
     var watermarkEnabled by remember { mutableStateOf(preferences.getBoolean("photo_watermark", false)) }
@@ -192,6 +195,8 @@ fun CameraScreen() {
     }
     val usePhotoOptions = mode != NativeCamera.MODE_VIDEO && !scanMode && !raw && !panorama
     val highResolutionActive = usePhotoOptions && highResolution
+    val activePhotoEffect = if (usePhotoOptions) photoEffect else CameraPhotoEffect.None
+    val macroActive = usePhotoOptions && macro
     val previewFilter = if (usePhotoOptions) photoFilter else 0
     LaunchedEffect(preview, previewFilter) {
         val paint = if (previewFilter == 0) null else android.graphics.Paint().apply {
@@ -205,13 +210,16 @@ fun CameraScreen() {
         camera.bind(preview, front, mode, highResolutionActive, videoOptions, landscapeVideo,
             onVideoSupport = { videoSupport = it }, onReady = {
             supported = it
+            if (!camera.macroAvailable) macro = false
             if (mode != NativeCamera.MODE_PHOTO || !camera.rawAvailable) raw = false
             if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && mode !in it) {
                 mode = NativeCamera.MODE_PHOTO
             } else ready = true
         }, onHistogram = { bins = it }, onError = ::error)
     }
-    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance) { if (ready) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance) }
+    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive) {
+        if (ready) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive)
+    }
     fun freshLocation(): android.location.Location? {
         if (!geotag || !keepExif || format != "JPEG" || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
         val manager = context.getSystemService(android.location.LocationManager::class.java)
@@ -265,6 +273,8 @@ fun CameraScreen() {
                 watermark = if (watermarkEnabled) watermark else null,
                 filter = photoFilter,
                 highResolution = highResolutionActive,
+                effect = activePhotoEffect,
+                focusY = tiltFocusY,
             ) else CameraPhotoOptions()
             busy = true
             captureJob = scope.launch {
@@ -408,7 +418,20 @@ fun CameraScreen() {
                             zoom = (zoom * scale).coerceIn(state?.minZoomRatio ?: 1f, state?.maxZoomRatio ?: 4f)
                             camera.zoom(zoom)
                         }
-                    }.pointerInput(ready) { detectTapGestures { camera.focus(preview, it.x, it.y) } })
+                    }.pointerInput(ready, activePhotoEffect) { detectTapGestures {
+                        camera.focus(preview, it.x, it.y)
+                        if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
+                            tiltFocusY = (it.y / size.height).coerceIn(0f, 1f)
+                        }
+                    } })
+                    if (activePhotoEffect == CameraPhotoEffect.TiltShift && !discreet) Canvas(Modifier.fillMaxSize()) {
+                        val dashes = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
+                        for (edge in listOf(tiltFocusY - .12f, tiltFocusY + .12f)) {
+                            if (edge in 0f..1f) drawLine(Color.White.copy(alpha = .8f),
+                                Offset(0f, size.height * edge), Offset(size.width, size.height * edge),
+                                2.dp.toPx(), pathEffect = dashes)
+                        }
+                    }
                     if (discreet) Box(Modifier.fillMaxSize().background(Color.Black))
                     if (grid && !discreet) Canvas(Modifier.fillMaxSize()) {
                         for (third in 1..2) {
@@ -570,6 +593,8 @@ fun CameraScreen() {
                 Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
             }
             if (usePhotoOptions) {
+                CameraCreativePhotoSettings(photoEffect, camera.macroAvailable, macro, enabled = ready && !busy,
+                    onEffect = { photoEffect = it }, onMacro = { macro = it })
                 CameraPhotoSettings(
                     framing, onFraming = ::setFraming,
                     photoFilter, onFilter = { photoFilter = it; preferences.edit().putInt("photo_filter", it).apply() },

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Supermakro</string>
+    <string name="camera_starburst">Tähtisäteet</string>
+    <string name="camera_tilt_shift">Tilt-shift</string>
+</resources>

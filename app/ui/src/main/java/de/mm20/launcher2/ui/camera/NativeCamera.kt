@@ -48,6 +48,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     var manualAvailable = false; private set
     var rawAvailable = false; private set
     var analysisAvailable = false; private set
+    var macroAvailable = false; private set
     var awbModes: List<Int> = emptyList(); private set
     var aeLockAvailable = false; private set
     private var extensionActive = false
@@ -200,6 +201,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         val info = Camera2CameraInfo.from(camera!!.cameraInfo)
                         val capabilities = info.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: intArrayOf()
                         rawAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities
+                        macroAvailable = mode == MODE_PHOTO && CaptureRequest.CONTROL_AF_MODE_MACRO in
+                            (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())
                         extensionActive = mode in modes
                         awbModes = if (extensionActive) emptyList() else info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList().orEmpty()
                         aeLockAvailable = !extensionActive && info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true
@@ -222,10 +225,13 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         camera?.cameraControl?.setZoomRatio(ratio.coerceIn(state.minZoomRatio, state.maxZoomRatio))
     }
     fun exposure(index: Int) { camera?.cameraControl?.setExposureCompensationIndex(index) }
-    fun manual(enabled: Boolean, iso: Int, durationMs: Float, aeLock: Boolean, whiteBalance: Int) {
+    fun manual(enabled: Boolean, iso: Int, durationMs: Float, aeLock: Boolean, whiteBalance: Int, macro: Boolean) {
         val control = camera?.let { Camera2CameraControl.from(it.cameraControl) } ?: return
         if (extensionActive) return
         val options = CaptureRequestOptions.Builder()
+        if (macro && macroAvailable) {
+            options.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_MACRO)
+        }
         if (aeLockAvailable) options.setCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK, aeLock)
         if (whiteBalance in awbModes) options.setCaptureRequestOption(CaptureRequest.CONTROL_AWB_MODE, whiteBalance)
         if (enabled && manualAvailable) {
@@ -267,7 +273,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         val uri = if (hiddenFile != null) Uri.fromFile(hiddenFile) else context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Media storage unavailable")
                         try {
                             val passthrough = format == "JPEG" && keepExif &&
-                                options.aspect == null && options.watermark == null && options.filter == 0
+                                options.aspect == null && options.watermark == null && options.filter == 0 &&
+                                options.effect == CameraPhotoEffect.None
                             val encoded = if (passthrough) temporary else File.createTempFile("camera-export", ".tmp", context.cacheDir)
                             try {
                                 if (!passthrough) encodeCameraPhoto(temporary, encoded, format, keepExif, location, options)
@@ -359,6 +366,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         camera = null
         photo = null
         video = null
+        macroAvailable = false
     }
 
     fun close() {

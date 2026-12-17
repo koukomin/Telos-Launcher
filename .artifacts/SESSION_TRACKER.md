@@ -20,7 +20,13 @@
 
 ## Camera framing and capture options
 
-Check the full screen photo crop against the live preview on Android in portrait and landscape. Verify the watermark and retained JPEG metadata, unmodified RAW and PDF paths, and actual resolution, frame rate, aspect ratio and encoder for video. The native CameraX, encoder and sensor checks need physical hardware; browser Preview is for documentation and illustration.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0a2a8332b279095ef189759c3f33ed0b366242863fa41d5c2fdaabbefe8033f8 -->
+
+Check the full screen photo crop against the live preview on Android in portrait and landscape. Verify the watermark and retained JPEG metadata, unmodified RAW and PDF paths, and actual resolution, frame rate, aspect ratio and encoder for video. The native CameraX, encoder and sensor checks need physical hardware; browser Preview is for documentation and illustration. Verify Super Macro on a camera reporting macro autofocus and compare the saved Tilt-Shift band with the guide in portrait and landscape.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Camera gallery follow-up
 

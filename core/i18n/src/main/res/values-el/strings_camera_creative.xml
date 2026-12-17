@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Σούπερ μακροφωτογραφία</string>
+    <string name="camera_starburst">Αστέρια φωτός</string>
+    <string name="camera_tilt_shift">Κλίση-μετατόπιση</string>
+</resources>

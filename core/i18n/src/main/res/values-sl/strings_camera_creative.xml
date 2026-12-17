@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Super makro</string>
+    <string name="camera_starburst">Zvezdasti odsevi</string>
+    <string name="camera_tilt_shift">Nagib in premik</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">सुपर मैक्रो</string>
+    <string name="camera_starburst">तारों जैसी चमक</string>
+    <string name="camera_tilt_shift">टिल्ट-शिफ़्ट</string>
+</resources>
