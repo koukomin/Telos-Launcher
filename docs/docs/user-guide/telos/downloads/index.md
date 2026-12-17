@@ -14,8 +14,15 @@ with file selection, seeding and IP block lists ([Torrents](torrents.md)), video
 
 ## What it is
 
-Telos Downloads is a [virtual app](../#how-the-built-in-apps-work), part of the launcher. The list of downloads is kept in
-the private storage of Telos. Switching it off in [Telos Store](../store/) hides its icon.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7ced7bf566ef8d6fdab64a165143924b5090d8429e80e8d572d2f7f328fc3ab2 -->
+
+Look for **Telos Transfer** in the launcher. Some languages use the local name for Downloads. In Android’s **Share** and **Open with** menus, select **Telos Downloads**. Both names open the same [virtual app](../#how-the-built-in-apps-work).
+
+Telos keeps the download list in its private storage. Switching the app off in [Telos Store](../store/) hides its icon.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Adding downloads
 
