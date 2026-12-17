@@ -1,4 +1,3 @@
-• Fix Sync previews waiting forever when a job is already queued.
-• Retry Shizuku recovery when reconnecting to a previously running server fails.
-• Play saved radio and TV favorites from Applications.
-• Protect locked web apps on launch, swipe and notification taps.
+- Camera: Super Macro, StarBurst, Tilt-Shift photos; Video Portrait, Nightscape Video, Timelapse & stabilized Hyperlapse.
+- Sync & Shizuku: fix queued sync previews hanging and retry Shizuku recovery on reconnect failure.
+- Launcher & Security: play radio/TV favorites from Applications, enforce web app locks on launch/swipe/notifications, and patch Wire runtime CVE.
