@@ -1,2 +1,3 @@
 • Fix Sync previews waiting forever when a job is already queued.
 • Retry Shizuku recovery when reconnecting to a previously running server fails.
+• Play saved radio and TV favorites from Applications.
