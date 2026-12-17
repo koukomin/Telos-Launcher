@@ -65,7 +65,15 @@ you to authenticate first.
 2. Grant what the page asks for. **Display over other apps** is needed to cover the app, and **Usage
    access** to notice when a locked app opens.
 3. Choose the **Unlock method** (device lock or biometrics only).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51184d8ff31cad34bd1da640ecd681f8d1349a61b6ccc79421737d3500d88c26 -->
+
 4. Under **Locked apps**, tick the apps. Web apps have their own **Web apps** list.
+   A locked web app requires authentication when opened from a shortcut, notification, or another
+   web app's swipe bar. Unlocked shortcuts open without an authentication prompt.
+
+<!-- /coderabbit-ai-generated:v1 -->
 5. Optionally set **Auto-lock timing** and the detection method below.
 
 | Setting | Default | What it does |
