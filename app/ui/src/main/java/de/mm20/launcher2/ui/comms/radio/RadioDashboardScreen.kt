@@ -168,6 +168,7 @@ private fun RadioDashboardContent(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { menuOpen = false }
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.tsm_search_my_stations)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
                     onClick = { menuOpen = false; searchExpanded = false; tabHistory.select(0); collectionSearchExpanded = true })

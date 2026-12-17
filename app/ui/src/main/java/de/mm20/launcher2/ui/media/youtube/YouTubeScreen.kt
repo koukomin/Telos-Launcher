@@ -158,7 +158,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             val accountLoggedIn = remember(accountPanel) {
                 de.mm20.launcher2.comms.youtube.YouTubeAccountManager.isValid(context)
             }
-            if (!music) {
+            if (!music && !de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
                 var pipOnLeave by remember {
                     mutableStateOf(
                         de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(

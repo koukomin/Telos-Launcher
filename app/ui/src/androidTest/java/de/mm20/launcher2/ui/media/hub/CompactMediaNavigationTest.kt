@@ -14,7 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -63,5 +66,10 @@ class CompactMediaNavigationTest {
         compose.onNodeWithText(context.getString(I18nR.string.au_video_tab_library)).performClick()
         compose.onNodeWithText(context.getString(I18nR.string.hc_search)).performClick()
         compose.runOnIdle { assertEquals(1, libraryClicks); assertEquals(1, searches) }
+        val more = context.getString(I18nR.string.hc_more)
+        compose.onAllNodesWithContentDescription(more).assertCountEquals(1)
+        compose.onNodeWithContentDescription(more).performClick()
+        compose.onNodeWithText(context.getString(I18nR.string.telos_media_settings)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(I18nR.string.telos_headset_playback_title)).assertIsDisplayed()
     }
 }

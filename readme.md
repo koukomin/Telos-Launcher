@@ -555,7 +555,13 @@ Video and TV only resume interrupted audio after confirmed playback, when the op
 
 <!-- coderabbit-ai-generated-section:v1:97edda2af2cdd902dbad9dca602ef29f5a5fc5f542be13c099be9a76993878ee -->
 
-The player connection and stream resolution run in parallel; startup time depends on the service, network and device. On narrow screens with large text, the current music source opens the source menu and the bottom controls offer Library and shared Search.
+The player connection and stream resolution run in parallel; startup time depends on the service, network and device. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a085fef69ec221a52b16c1be953187f0c039f7ed0fd9e603b94af09c4af3a4c9 -->
+
+On narrow screens with large text, the current music source opens the source menu and the bottom controls offer Library and shared Search. Media and source settings are grouped in the three-dot menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

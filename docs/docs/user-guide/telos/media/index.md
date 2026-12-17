@@ -453,7 +453,13 @@ Music, Radio and YouTube Music source buttons use labeled icons and filled round
 
 <!-- coderabbit-ai-generated-section:v1:e6d77c63ef772ebe22afee6fb347ba503bb17b2ee4a26a74219323acd1139a9a -->
 
-Music search stays available when the optional spectrum visualizer is disabled. On narrow windows with large text, the current source name opens the source menu, and Library and shared Search sit at the bottom. Library opens songs, the radio collection, or YouTube Music favorites; playlists remain available in YouTube Music.
+Music search stays available when the optional spectrum visualizer is disabled. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78888862ff59c5ef0b964cd9e03e539ac16719698ba4b8e20625a7834f4e8752 -->
+
+On narrow windows with large text, the current source name opens the source menu, and Library and shared Search sit at the bottom. Library opens songs, the radio collection, or YouTube Music favorites; playlists remain available in YouTube Music. The three-dot menu combines source actions with Media and headset settings; Music spectrum and scrobbling options and YouTube picture-in-picture are also there.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

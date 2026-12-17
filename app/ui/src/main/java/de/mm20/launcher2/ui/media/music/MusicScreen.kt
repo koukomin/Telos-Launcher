@@ -184,24 +184,24 @@ fun MusicScreen(
                 if (searchExpanded) query = ""
                 searchExpanded = !searchExpanded
             }
-            val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
-            val spectrumOn by commsSettingsEarly.mediaMusicSpectrum.collectAsState(true)
-
-            IconButton(onClick = {
-            commsSettingsEarly.setMediaMusicSpectrum(!spectrumOn)
-            de.mm20.launcher2.comms.media.PlaybackSpectrum.setCaptureEnabled(!spectrumOn)
-        }) {
-            Icon(
-                painterResource(BaseR.drawable.bar_chart_24px),
-                contentDescription = stringResource(
-                    if (spectrumOn) I18nR.string.telos_music_spectrum_on else I18nR.string.telos_music_spectrum_off,
-                ),
-                tint = if (spectrumOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        IconButton(onClick = { backStack.add(de.mm20.launcher2.ui.settings.comms.ScrobbleSettingsRoute) }) {
-            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.hc_scrobbling))
-        }
+            if (!de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
+                val spectrumOn by commsSettingsEarly.mediaMusicSpectrum.collectAsState(true)
+                IconButton(onClick = {
+                    commsSettingsEarly.setMediaMusicSpectrum(!spectrumOn)
+                    de.mm20.launcher2.comms.media.PlaybackSpectrum.setCaptureEnabled(!spectrumOn)
+                }) {
+                    Icon(
+                        painterResource(BaseR.drawable.bar_chart_24px),
+                        contentDescription = stringResource(
+                            if (spectrumOn) I18nR.string.telos_music_spectrum_on else I18nR.string.telos_music_spectrum_off,
+                        ),
+                        tint = if (spectrumOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = { backStack.add(de.mm20.launcher2.ui.settings.comms.ScrobbleSettingsRoute) }) {
+                    Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.hc_scrobbling))
+                }
+            }
     }) {
     val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
     val settings by commsSettings.snapshot.collectAsStateWithLifecycle(initialValue = null)

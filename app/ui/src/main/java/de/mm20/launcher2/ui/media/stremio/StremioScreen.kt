@@ -169,6 +169,7 @@ fun StremioScreen(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
             }
             androidx.compose.material3.DropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }) {
+                de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { showActions = false }
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.settings)) },
                     onClick = { showActions = false; showPlaybackSettings = true },

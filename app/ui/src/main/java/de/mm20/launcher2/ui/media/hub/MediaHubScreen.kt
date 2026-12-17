@@ -497,31 +497,62 @@ private fun HubToolbar(
     compactSources: Boolean,
 ) {
     var menu by remember { mutableStateOf(false) }
-    var headsetSettings by rememberSaveable { mutableStateOf(false) }
-    if (headsetSettings) HeadsetSettingsDialog { headsetSettings = false }
     MediaToolbarHeader(
         title = stringResource(current.label),
         status = stringResource(current.groupLabel),
         sourceIcon = current.icon,
-        settingsIcon = when (current) {
-            // These sources already use three dots for their own actions.
-            MediaSpace.Radio, MediaSpace.Tv, MediaSpace.Video, MediaSpace.Stremio -> BaseR.drawable.settings_24px
-            else -> BaseR.drawable.more_vert_24px
-        },
         onBack = onBack,
         onOpenSources = { menu = true },
         actions = actions,
         compactSources = compactSources,
+        sourceHasMenu = when (current) {
+            MediaSpace.Radio, MediaSpace.Tv, MediaSpace.Video, MediaSpace.Stremio -> true
+            else -> false
+        },
+        extraSettings = { close ->
+            if (current == MediaSpace.Music) {
+                val backStack = LocalBackStack.current
+                val settings: CommsSettings = koinInject()
+                val spectrumFlow = remember(settings) { settings.mediaMusicSpectrum }
+                val spectrumOn by spectrumFlow.collectAsStateWithLifecycle(initialValue = true)
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.hc_scrobbling)) },
+                    onClick = { close(); backStack.add(de.mm20.launcher2.ui.settings.comms.ScrobbleSettingsRoute) },
+                )
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(if (spectrumOn) I18nR.string.telos_music_spectrum_on else I18nR.string.telos_music_spectrum_off)) },
+                    trailingIcon = { androidx.compose.material3.Checkbox(checked = spectrumOn, onCheckedChange = null) },
+                    onClick = {
+                        settings.setMediaMusicSpectrum(!spectrumOn)
+                        de.mm20.launcher2.comms.media.PlaybackSpectrum.setCaptureEnabled(!spectrumOn)
+                        close()
+                    },
+                )
+            }
+            if (current == MediaSpace.YouTube) {
+                val context = LocalContext.current
+                var pip by remember(context) { mutableStateOf(de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(
+                    context, de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_YOUTUBE,
+                )) }
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.au_media_pip_on_leave)) },
+                    trailingIcon = { androidx.compose.material3.Checkbox(checked = pip, onCheckedChange = null) },
+                    onClick = {
+                        pip = !pip
+                        de.mm20.launcher2.comms.media.video.VideoPrefs.setPipOnLeave(
+                            context, de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_YOUTUBE, pip,
+                        )
+                        close()
+                    },
+                )
+            }
+        },
         sourceMenu = {
             androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (!compactSources || current.group != "listen") androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
                     onClick = { menu = false; onSearchAll() },
-                )
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
-                    onClick = { menu = false; headsetSettings = true },
                 )
                 available.forEach { source ->
                     androidx.compose.material3.DropdownMenuItem(
