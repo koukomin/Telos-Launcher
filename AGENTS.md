@@ -163,7 +163,15 @@ Docs live in `docs/` (a VitePress site, published as GitHub Pages at https://kou
 
 Check `docs/docs/developer-guide/` before structural changes. Do not describe anything that is not implemented.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a6536511a1ec001bc25b98bb0c1292046c43d2907148e9abf3b86e3f4df2ebcc -->
+
 ## UI design rules for every agent
+
+Settings across Telos use the shared preference cards and the active theme. Show the current choice under each language or list setting; give every option a readable, localized label and a reachable selection dialog. At large font scales and narrow widths, wrap labels, stack controls and scroll content instead of clipping or shrinking text. Keep destructive actions accurate and functional. Verify phone portrait, short landscape and tablet windows, including 2× text and TalkBack; compilation alone is not visual evidence.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 1. **Always build UI for new features (Mandatory):** Every new feature, engine, or system capability added by any agent MUST include a corresponding, functional, and user-facing UI interface (Settings toggle, status card, preference category, or control panel) whenever applicable. Never leave a feature as a silent background capability without explicit user control, configuration, or status feedback in the UI.
 2. **Follow Cyber-Tech design language:** Use existing UI components (`.telosTechCard`, `TelosCyber.NeonCyan`, `PreferenceCategory`, `SwitchPreference`, `TextPreference`, `ShapedLauncherIcon`) so new UI elements blend seamlessly with the launcher's glass/HUD aesthetics.

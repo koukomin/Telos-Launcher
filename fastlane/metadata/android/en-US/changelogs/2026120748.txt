@@ -6,3 +6,4 @@
 • Combine Media settings in one menu.
 • Make Stremio account sign-in available from its menu.
 • Recover creative videos when saving fails.
+• Improve Media settings for large text.
