@@ -1,1 +1,2 @@
 • Show a first-use notice for YouTube and YouTube Music.
+• Keep music search available when the spectrum is off.

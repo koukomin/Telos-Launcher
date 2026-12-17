@@ -433,7 +433,13 @@ Music, local Video, Radio and YouTube/YouTube Music expose search through a tool
 Stremio poster images keep a stable width rather than growing with the system font size. Names and captions wrap below them, section headings use the theme’s title hierarchy, and Home/Library scroll horizontally when larger labels need space. All source/account/settings/player actions remain available.
 
 
-Music, Radio and YouTube Music source buttons use labeled icons and filled rounded rectangles. Music library and online music filters share the compact button style. Radio keeps Collection and History buttons; its toolbar magnifier opens online station search. Collection filtering remains in the overflow menu. The radio transparent header retains the active theme tone rather than restoring transparent black.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c5a1d7244f2475387dbd13ee35209bd3bdba78fa9fa7af157877e93d9eb9afa7 -->
+
+Music, Radio and YouTube Music source buttons use labeled icons and filled rounded rectangles. Music library and online music filters share the compact button style. Radio keeps Collection and History buttons; its toolbar magnifier opens online station search. Collection filtering remains in the overflow menu. The radio transparent header retains the active theme tone rather than restoring transparent black. Music search stays available when the optional spectrum visualizer is disabled.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB. This is the existing per-player-process LRU HTTP cache, not a total torrent quota. Another Stremio installation’s private cache is not opened or modified; Android storage isolation and different cache formats prevent safe direct sharing.
