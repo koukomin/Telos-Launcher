@@ -2240,10 +2240,17 @@ Files, Ermis, Store and Downloads offer separate Compact and Comfort list spacin
 
 <!-- coderabbit-ai-generated-section:v1:37dd54c240f2c25575784991c1e86124b59264d14799f56de7d8ec0a93db09ee -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:224ecd22690ae28f684fca600cb69d92791d6fc2e08ddfd4b719655012c22e67 -->
+
 Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). It needs a JDK 21
-toolchain. Use the [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) to run the pinned
+toolchain and JDK 17 for `:libs:kotpass`. See the [Android Studio setup guide](docs/docs/developer-guide/setup.md).
+Use the [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) to run the pinned
 Gradle version. Build variants combine a build type (`debug`, `release`,
 `nightly`) with a product flavor (`default`, `fdroid`).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
