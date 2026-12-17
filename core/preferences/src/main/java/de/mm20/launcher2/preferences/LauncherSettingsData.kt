@@ -830,6 +830,8 @@ data class WebAppBrowsingGroup(
     val webAppAdBlockEnabled: Boolean = true,
     val webAppTrackingParamStrippingEnabled: Boolean = true,
     val webAppZoomControlsEnabled: Boolean = true,
+    /** Optional Telos styling for the embedded browser and supported page controls. */
+    val webAppTelosStyleEnabled: Boolean = false,
     /** Whether the web app renderer's top bar (nav arrows, menu) is pinned to the bottom of the
      * screen instead of the top. */
     val webAppTopBarAtBottom: Boolean = false,

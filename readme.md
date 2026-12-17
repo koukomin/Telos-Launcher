@@ -1082,7 +1082,16 @@ Telos can draw things in other places than the home screen. Much of this is mark
 
 </details>
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a52ecaa5b6f6db15b4b401defc5cdef45b6cc9b09f0ea3a1e93b1623f065ceef -->
+
+An optional **Telos theme** styles the embedded web app frame and standard website controls using
+the launcher colors. Website styles can override it; custom CSS remains supported.
+
 Full catalogues: [Dynamic Island, web apps and weather](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/home-appearance-catalogue#weather-media-and-web-apps) and [context profiles](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/system-catalogue#context-profiles).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Privacy and protection
 

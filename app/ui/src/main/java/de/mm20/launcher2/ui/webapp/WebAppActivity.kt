@@ -33,12 +33,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -59,13 +61,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.NotificationCompat
@@ -87,6 +93,8 @@ import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.settings.SettingsActivity
 import de.mm20.launcher2.ui.settings.webapps.EditWebAppShortcutSheet
 import de.mm20.launcher2.ui.theme.LauncherTheme
+import de.mm20.launcher2.ui.component.telosTechSurface
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.webappspanel.WebAppsPanelManager
 import de.mm20.launcher2.webapp.WebAppLaunchContract
 import de.mm20.launcher2.webapp.WebAppLockLaunchContract
@@ -280,6 +288,7 @@ private fun WebAppScreen(
     var canGoBack by remember { mutableStateOf(false) }
     var canGoForward by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
+    var showAppMenu by remember { mutableStateOf(false) }
     var showEditSheet by remember { mutableStateOf(false) }
     /** Index into [shortcuts] the user has swiped to, or null while still showing the shortcut
      * this screen was originally launched with (see [WebAppScreen]'s doc on why the initial load
@@ -298,6 +307,7 @@ private fun WebAppScreen(
     val adBlockEnabledState = rememberUpdatedState(adBlockEnabled)
     val adBlocker = remember { WebAdBlocker(context) }
     val zoomControlsEnabled by browsingSettings.zoomControlsEnabled.collectAsStateWithLifecycle(true)
+    val telosStyleEnabled by browsingSettings.telosStyleEnabled.collectAsStateWithLifecycle(false)
     val trackingParamStrippingEnabled by browsingSettings.trackingParamStrippingEnabled.collectAsStateWithLifecycle(true)
     val trackingParamStrippingEnabledState = rememberUpdatedState(trackingParamStrippingEnabled)
     val topBarAtBottom by browsingSettings.topBarAtBottom.collectAsStateWithLifecycle(false)
@@ -395,6 +405,17 @@ private fun WebAppScreen(
     }
 
     val webViewEntries = remember { mutableMapOf<String, WebView>() }
+    val scheme = MaterialTheme.colorScheme
+    val telosScript = remember(telosStyleEnabled, scheme) {
+        telosWebStyleScript(if (telosStyleEnabled) TelosWebPalette(
+            scheme.surface.toArgb(), scheme.onSurface.toArgb(), scheme.primary.toArgb(),
+            scheme.onPrimary.toArgb(), scheme.outline.toArgb(), scheme.surface.luminance() < 0.5f,
+        ) else null)
+    }
+    val telosScriptState = rememberUpdatedState(telosScript)
+    LaunchedEffect(telosScript, activeKey) {
+        webViewEntries.values.forEach { it.evaluateJavascript(telosScript, null) }
+    }
     // Cookie manager of each web app's own profile; a key is absent when profiles are unavailable
     // (then the shared, process wide CookieManager and the global cookie settings apply).
     val profileCookieManagers = remember { mutableMapOf<String, CookieManager>() }
@@ -441,22 +462,46 @@ private fun WebAppScreen(
 
     val swipeThresholdPx = with(density) { 72.dp.toPx() }
 
+    fun switchTo(index: Int) {
+        val target = embeddedShortcuts.getOrNull(index) ?: return
+        if (target.key == shortcutKey) {
+            swipeIndex = index
+        } else {
+            switchScope.launch {
+                try {
+                    if (target.key in appLockSettings.lockedWebAppShortcuts.first()) {
+                        target.launch(context, null)
+                    } else {
+                        val currentIndex = currentEmbeddedShortcuts.value.indexOfFirst { it.key == target.key }
+                        if (currentIndex >= 0) swipeIndex = currentIndex
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Keep the current page if the lock state cannot be read.
+                }
+            }
+        }
+    }
+
     // A hand-rolled Row instead of CenterAlignedTopAppBar: that composable's navigationIcon slot
     // is sized for exactly one icon, so a second one (the back arrow, alongside close) ended up
     // overlapping it instead of sitting beside it - there's no supported way to widen that slot.
     val topBar: @Composable () -> Unit = {
         Surface(
-            color = MaterialTheme.colorScheme.surface,
+            modifier = if (telosStyleEnabled) Modifier.telosTechSurface(
+                borderColor = scheme.primary, shape = MaterialTheme.shapes.medium,
+            ) else Modifier,
+            color = if (telosStyleEnabled) Color.Transparent else scheme.surface,
+            contentColor = scheme.onSurface,
             tonalElevation = 3.dp,
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // Order matters: the inset padding must be outside the fixed height, or it
-                    // eats into the 64dp instead of adding space above/below it - which squeezed
-                    // the bar's own content (icons, title) until it clipped against the WebView.
+                    // Insets sit outside the content's minimum height; labels may grow with text scale.
                     .windowInsetsPadding(if (topBarAtBottom) WindowInsets.navigationBars else WindowInsets.statusBars)
-                    .height(64.dp)
+                    .heightIn(min = 64.dp)
                     .pointerInput(embeddedShortcuts, swipeToSwitchEnabled, lockedShortcuts) {
                         if (!swipeToSwitchEnabled || embeddedShortcuts.size <= 1) return@pointerInput
                         var dragAccumulator = 0f
@@ -467,27 +512,6 @@ private fun WebAppScreen(
                             change.consume()
                             dragAccumulator += dragAmount
                             val base = swipeIndex ?: initialIndex
-                            fun switchTo(index: Int) {
-                                val target = embeddedShortcuts[index]
-                                if (target.key == shortcutKey) {
-                                    swipeIndex = index
-                                } else {
-                                    switchScope.launch {
-                                        try {
-                                            if (target.key in appLockSettings.lockedWebAppShortcuts.first()) {
-                                                target.launch(context, null)
-                                            } else {
-                                                val currentIndex = currentEmbeddedShortcuts.value.indexOfFirst { it.key == target.key }
-                                                if (currentIndex >= 0) swipeIndex = currentIndex
-                                            }
-                                        } catch (e: CancellationException) {
-                                            throw e
-                                        } catch (_: Exception) {
-                                            // Keep the current page if the lock state cannot be read.
-                                        }
-                                    }
-                                }
-                            }
                             if (dragAccumulator > swipeThresholdPx) {
                                 dragAccumulator = 0f
                                 switchTo((base - 1 + embeddedShortcuts.size) % embeddedShortcuts.size)
@@ -511,16 +535,27 @@ private fun WebAppScreen(
                         contentDescription = stringResource(I18nR.string.web_app_go_back),
                     )
                 }
-                Text(
-                    text = displayLabel,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 8.dp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleLarge,
-                )
+                Box(Modifier.weight(1f)) {
+                    if (embeddedShortcuts.size > 1) {
+                        val description = "$displayLabel · ${stringResource(I18nR.string.preference_category_app_lock_web_apps)}"
+                        TextButton(onClick = { showAppMenu = true }, modifier = Modifier.fillMaxWidth()
+                            .semantics { contentDescription = description }) {
+                            Text(displayLabel, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                        }
+                    } else {
+                        Text(displayLabel, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge)
+                    }
+                    DropdownMenu(expanded = showAppMenu, onDismissRequest = { showAppMenu = false },
+                        containerColor = virtualAppPopup()) {
+                        embeddedShortcuts.forEachIndexed { index, shortcut ->
+                            DropdownMenuItem(text = { Text(shortcut.labelOverride ?: shortcut.label) }, onClick = {
+                                showAppMenu = false
+                                switchTo(index)
+                            })
+                        }
+                    }
+                }
                 IconButton(onClick = { activeWebView?.goForward() }, enabled = canGoForward) {
                     Icon(
                         painterResource(BaseR.drawable.arrow_forward_24px),
@@ -653,6 +688,7 @@ private fun WebAppScreen(
                             webViewClient = object : WebViewClient() {
                                 override fun onPageFinished(view: WebView?, loadedUrl: String?) {
                                     super.onPageFinished(view, loadedUrl)
+                                    view?.evaluateJavascript(telosScriptState.value, null)
                                     // Background WebViews (of a web app the user swiped away
                                     // from) can still finish loading in-flight requests; only
                                     // the currently active one should update the toolbar state.

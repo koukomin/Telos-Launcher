@@ -2,3 +2,4 @@
 • Retry Shizuku recovery when reconnecting to a previously running server fails.
 • Play saved radio and TV favorites from Applications.
 • Protect locked web apps on launch, swipe and notification taps.
+• Optional Telos styling for embedded web apps.

@@ -50,6 +50,11 @@ class WebAppsSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun setZoomControlsEnabled(enabled: Boolean) = browsingSettings.setZoomControlsEnabled(enabled)
 
+    val telosStyleEnabled = browsingSettings.telosStyleEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun setTelosStyleEnabled(enabled: Boolean) = browsingSettings.setTelosStyleEnabled(enabled)
+
     val trackingParamStrippingEnabled = browsingSettings.trackingParamStrippingEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 

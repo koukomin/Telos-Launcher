@@ -40,6 +40,13 @@ class WebAppBrowsingSettings internal constructor(
         dataStore.update { it.copy(webAppBrowsing = it.webAppBrowsing.copy(webAppZoomControlsEnabled = enabled)) }
     }
 
+    val telosStyleEnabled
+        get() = dataStore.data.map { it.webAppBrowsing.webAppTelosStyleEnabled }.distinctUntilChanged()
+
+    fun setTelosStyleEnabled(enabled: Boolean) {
+        dataStore.update { it.copy(webAppBrowsing = it.webAppBrowsing.copy(webAppTelosStyleEnabled = enabled)) }
+    }
+
     /** Whether the top bar (back/forward, menu) sits at the bottom of the screen instead of the top. */
     val topBarAtBottom
         get() = dataStore.data.map { it.webAppBrowsing.webAppTopBarAtBottom }.distinctUntilChanged()
