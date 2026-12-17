@@ -1998,6 +1998,10 @@ design, architecture and functionality of this launcher goes to its creator and 
 The Telos features below take their design, behaviour or code from these projects. Where code was
 adapted, the original license is respected.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1927fc5c9a3ea867747aa9dd8b9e865c9c67ff88dbbeda808f6e2522644f8878 -->
+
 | Project | License | What Telos uses it for |
 | --- | --- | --- |
 | [libarchive](https://libarchive.org) with [libarchive-android](https://github.com/zhanghai/libarchive-android) | BSD-2-Clause, Apache-2.0 | RAR and RAR5 reading in Telos Files (standard version only, prebuilt library, used unchanged) |
@@ -2051,6 +2055,7 @@ adapted, the original license is respected.
 | [Shizuku](https://github.com/RikkaApps/Shizuku), [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) and [Dhizuku](https://github.com/iamr0s/Dhizuku) | Apache-2.0 / see project | Built-in Shizuku server in Telos System; freeze, recording, install, network mode |
 | [baresip](https://github.com/baresip/baresip) and [baresip-studio](https://github.com/juha-h/baresip-studio) | BSD-3-Clause | SIP engine and its JNI bridge |
 | [LRCLIB](https://lrclib.net) | open API | Song lyrics for Telos Music |
+| [DocForge](https://github.com/RonovaMain/DocForge) | GPL-3.0 | Local styled DOCX and ODT preview in Telos Viewer |
 | [Next Player](https://github.com/anilbeesetti/nextplayer) and [NextLib](https://github.com/anilbeesetti/nextlib) | GPL-3.0 | Player gestures and features (design), FFmpeg decoders for Media3 (library, uses FFmpeg under LGPL-2.1) |
 | [LibreCuts](https://github.com/tharunbirla/LibreCuts) | GPL-3.0 | Video and audio trimming, speed control, audio extraction and clip editing features |
 | [mpv-android](https://github.com/mpv-android/mpv-android) and [mpvKt](https://github.com/abdallahmehiz/mpvKt) | MIT / Apache-2.0 | Ideas for gestures, speed presets and sleep timer (no code) |
@@ -2072,6 +2077,8 @@ adapted, the original license is respected.
 | [Solid Explorer](https://play.google.com/store/apps/details?id=pl.solidexplorer2) and [MiXplorer](https://forum.xda-developers.com/t/app-2-2-mixplorer-v6-x-released-fully-featured-file-manager.1523691/) | proprietary / freeware | Layout and feature ideas for Telos Files (no code) |
 | [sshj](https://github.com/hierynomus/sshj), [smbj](https://github.com/hierynomus/smbj), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), [Zip4j](https://github.com/srikanth-lingala/zip4j), [XZ for Java](https://tukaani.org/xz/java.html), [OkHttp](https://square.github.io/okhttp/), [Bouncy Castle](https://www.bouncycastle.org/) | Apache-2.0 / MIT / 0BSD | SFTP, SMB, FTP, archives (password-protected zip, xz and LZMA), WebDAV and cloud HTTP, cryptography (libraries) |
 | [Cryptomator](https://cryptomator.org) vault format | specification (GPL-3.0 reference code, none used) | Reading Cryptomator vaults, implemented from the published format description |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The copyright notices of these projects are kept in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

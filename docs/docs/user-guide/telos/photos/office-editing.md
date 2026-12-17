@@ -1,8 +1,17 @@
 # Office editing and PDF search
 
 The [document viewer](./documents) of Telos Viewer shows Word, Excel, PowerPoint and OpenDocument files with their
-structure and lets you **edit and save** them. It is not a full office suite: the edits are limited to text and
-simple formatting, and page layout and fonts are not reproduced.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b0295700d024b041959172942e3f36fd8a247198629d075ec195099ccf6e2d2e -->
+
+structure and lets you **edit and save** them. Edits are limited to text and simple formatting.
+
+## Layout preview for DOCX and ODT
+
+Choose **Preview** in the bottom bar to see paragraph styling, lists, tables, and supported embedded PNG and JPEG images. The preview uses DocForge rendering locally. Page breaks, fonts, and complex designs may differ from the original. Large or complex files may exceed the preview limits. **Close** returns to the standard viewer, **Edit** opens the existing editor, and **Open with** lets you choose an installed office app such as Collabora.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## What you can do per format
 
