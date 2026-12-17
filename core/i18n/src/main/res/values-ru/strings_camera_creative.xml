@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Супермакро</string>
+    <string name="camera_starburst">Звёздные блики</string>
+    <string name="camera_tilt_shift">Тилт-шифт</string>
+    <string name="camera_video_portrait">Портретное видео</string>
+    <string name="camera_nightscape_video">Ночное видео</string>
+    <string name="camera_timelapse">Таймлапс</string>
+    <string name="camera_hyperlapse">Гиперлапс</string>
+</resources>

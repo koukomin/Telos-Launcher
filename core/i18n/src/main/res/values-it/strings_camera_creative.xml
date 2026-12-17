@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Super macro</string>
+    <string name="camera_starburst">Raggi a stella</string>
+    <string name="camera_tilt_shift">Decentramento e basculaggio</string>
+    <string name="camera_video_portrait">Video ritratto</string>
+    <string name="camera_nightscape_video">Video notturno</string>
+    <string name="camera_timelapse">Ripresa accelerata</string>
+    <string name="camera_hyperlapse">Hyperlapse</string>
+</resources>

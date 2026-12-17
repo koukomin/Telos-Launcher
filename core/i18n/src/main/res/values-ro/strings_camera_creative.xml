@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Super macro</string>
+    <string name="camera_starburst">Raze în formă de stea</string>
+    <string name="camera_tilt_shift">Înclinare și deplasare</string>
+    <string name="camera_video_portrait">Video portret</string>
+    <string name="camera_nightscape_video">Video nocturn</string>
+    <string name="camera_timelapse">Film accelerat</string>
+    <string name="camera_hyperlapse">Hiperlaps</string>
+</resources>

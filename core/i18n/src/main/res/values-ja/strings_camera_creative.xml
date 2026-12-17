@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">スーパーマクロ</string>
+    <string name="camera_starburst">光条</string>
+    <string name="camera_tilt_shift">チルトシフト</string>
+    <string name="camera_video_portrait">ポートレート動画</string>
+    <string name="camera_nightscape_video">夜景動画</string>
+    <string name="camera_timelapse">タイムラプス</string>
+    <string name="camera_hyperlapse">ハイパーラプス</string>
+</resources>
