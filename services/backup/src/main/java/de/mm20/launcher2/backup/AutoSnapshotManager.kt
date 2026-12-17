@@ -156,7 +156,7 @@ class AutoSnapshotManager(
         }
         val isPass = !password.isNullOrBlank()
         val encPass = if (isPass) {
-            runCatching { AutoSnapshotKeystore.encrypt(password!!) }.getOrElse { return false }
+            runCatching { AutoSnapshotKeystore.encrypt(password) }.getOrElse { return false }
         } else null
 
         prefs.edit()

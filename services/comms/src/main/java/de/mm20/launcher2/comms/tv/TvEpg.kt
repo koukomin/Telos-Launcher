@@ -148,8 +148,8 @@ object XmltvParser {
             }
         }
         if (!wanted || title.isEmpty()) return
-        val list = acc.getOrPut(target!!) { ArrayList() }
-        if (list.size < MAX_PER_CHANNEL) list.add(TvProgramme(start!!, stop!!, title, desc, cat))
+        val list = acc.getOrPut(target) { ArrayList() }
+        if (list.size < MAX_PER_CHANNEL) list.add(TvProgramme(start, stop, title, desc, cat))
     }
 
     /**
