@@ -82,4 +82,5 @@
     <string name="stremio_audio_media_default">Bideoaren audio-pista lehenetsia</string>
     <string name="stremio_audio_no_primary">Ez dago audio hizkuntza nagusirik</string>
     <string name="stremio_audio_media_default_summary">Bideoan lehenetsi gisa markatutako audio-pista erabiltzen du, erabilgarri dagoenean.</string>
+    <string name="weather_dashboard_wind_from">%1$d°-tik</string>
 </resources>
