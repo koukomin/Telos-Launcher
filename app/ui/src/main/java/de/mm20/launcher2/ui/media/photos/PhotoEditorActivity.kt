@@ -83,7 +83,6 @@ internal class Adjust(
     val top: Float = 0f, val bottom: Float = 1f,
 )
 
-private val filters = listOf(I18nR.string.au_viewer_filter_original, I18nR.string.au_viewer_filter_mono, I18nR.string.au_viewer_filter_sepia, I18nR.string.au_viewer_filter_warm, I18nR.string.au_viewer_filter_cool, I18nR.string.au_viewer_filter_invert)
 private val aspects = listOf<Pair<String?, Float?>>(null to null, "1:1" to 1f, "4:3" to 4f / 3f, "3:4" to 3f / 4f, "16:9" to 16f / 9f, "9:16" to 9f / 16f)
 
 private fun matrixFor(a: Adjust): ColorMatrix {
@@ -98,21 +97,7 @@ private fun matrixFor(a: Adjust): ColorMatrix {
         0f, 0f, c, 0f, t,
         0f, 0f, 0f, 1f, 0f,
     )))
-    when (a.filter) {
-        1 -> m.postConcat(ColorMatrix().apply { setSaturation(0f) })
-        2 -> m.postConcat(ColorMatrix(floatArrayOf(
-            0.393f, 0.769f, 0.189f, 0f, 0f,
-            0.349f, 0.686f, 0.168f, 0f, 0f,
-            0.272f, 0.534f, 0.131f, 0f, 0f,
-            0f, 0f, 0f, 1f, 0f)))
-        3 -> m.postConcat(ColorMatrix().apply { setScale(1.1f, 1.0f, 0.88f, 1f) })
-        4 -> m.postConcat(ColorMatrix().apply { setScale(0.9f, 1.0f, 1.12f, 1f) })
-        5 -> m.postConcat(ColorMatrix(floatArrayOf(
-            -1f, 0f, 0f, 0f, 255f,
-            0f, -1f, 0f, 0f, 255f,
-            0f, 0f, -1f, 0f, 255f,
-            0f, 0f, 0f, 1f, 0f)))
-    }
+    m.postConcat(photoFilterMatrix(a.filter))
     return m
 }
 
@@ -314,8 +299,8 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 }
             }
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(filters.size) { i ->
-                    FilterChip(selected = filter == i, onClick = { if (filter != i) { record(); filter = i } }, label = { Text(stringResource(filters[i])) })
+                items(photoFilterLabels.size) { i ->
+                    FilterChip(selected = filter == i, onClick = { if (filter != i) { record(); filter = i } }, label = { Text(stringResource(photoFilterLabels[i])) })
                 }
             }
             Text(stringResource(I18nR.string.hc_brightness), style = MaterialTheme.typography.labelMedium)

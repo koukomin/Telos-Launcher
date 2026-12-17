@@ -2,9 +2,6 @@ package de.mm20.launcher2.ui.camera
 
 import android.content.ContentValues
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.CameraCaptureSession
@@ -12,6 +9,9 @@ import android.hardware.camera2.TotalCaptureResult
 import android.hardware.camera2.CaptureResult
 import androidx.camera.camera2.interop.Camera2Interop
 import android.net.Uri
+import android.media.MediaFormat
+import android.util.Rational
+import android.view.Surface
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -21,11 +21,11 @@ import androidx.camera.camera2.interop.CaptureRequestOptions
 import androidx.camera.core.*
 import androidx.camera.extensions.ExtensionMode
 import androidx.camera.extensions.ExtensionsManager
+import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.*
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
-import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.LifecycleOwner
 import java.io.File
 import java.util.concurrent.ExecutorService
@@ -76,7 +76,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }
     }
 
-    fun bind(view: PreviewView, front: Boolean, mode: Int, onReady: (Set<Int>) -> Unit, onHistogram: (List<Float>) -> Unit, onError: (String) -> Unit) {
+    fun bind(view: PreviewView, front: Boolean, mode: Int, highResolution: Boolean, videoOptions: CameraVideoOptions, landscape: Boolean,
+        onVideoSupport: (CameraVideoSupport) -> Unit, onReady: (Set<Int>) -> Unit, onHistogram: (List<Float>) -> Unit, onError: (String) -> Unit) {
         unbind()
         viewfinder = view
         val token = binding.snapshot()
@@ -94,7 +95,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         val modes = setOf(ExtensionMode.BOKEH, ExtensionMode.NIGHT).filter { ext.isExtensionAvailable(base, it) }.toSet()
                         val selected = if (mode in modes) ext.getExtensionEnabledCameraSelector(base, mode) else base
                         val previewBuilder = Preview.Builder()
-                        val initialInfo = Camera2CameraInfo.from(base.filter(p.availableCameraInfos).first())
+                        val cameraInfo = base.filter(p.availableCameraInfos).first()
+                        val initialInfo = Camera2CameraInfo.from(cameraInfo)
                         val faceModes = initialInfo.getCameraCharacteristic(CameraCharacteristics.STATISTICS_INFO_AVAILABLE_FACE_DETECT_MODES) ?: intArrayOf()
                         faceAvailable = mode == MODE_PHOTO && CaptureRequest.STATISTICS_FACE_DETECT_MODE_SIMPLE in faceModes
                         if (faceAvailable) Camera2Interop.Extender(previewBuilder)
@@ -105,9 +107,37 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                                 }
                             })
                         val preview = previewBuilder.build().also { it.setSurfaceProvider(view.surfaceProvider) }
-                        photo = ImageCapture.Builder().setTargetResolution(android.util.Size(2560, 1920)).setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build()
-                        val recorder = Recorder.Builder().setQualitySelector(QualitySelector.from(Quality.FHD, FallbackStrategy.lowerQualityOrHigherThan(Quality.FHD))).build()
-                        video = VideoCapture.withOutput(recorder)
+                        fun buildPhoto(high: Boolean): ImageCapture = ImageCapture.Builder().apply {
+                            if (high) {
+                                setResolutionSelector(ResolutionSelector.Builder()
+                                    .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
+                                    .build())
+                            } else setTargetResolution(android.util.Size(2560, 1920))
+                            setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                        }.build()
+                        photo = buildPhoto(highResolution)
+                        if (mode == MODE_VIDEO) {
+                            val avc = MediaFormat.MIMETYPE_VIDEO_AVC
+                            val hevc = MediaFormat.MIMETYPE_VIDEO_HEVC
+                            val hevcQualities = Recorder.getVideoCapabilities(cameraInfo, hevc)
+                                ?.getSupportedQualities(DynamicRange.SDR).orEmpty()
+                            val useHevc = videoOptions.hevc && hevcQualities.isNotEmpty()
+                            val qualities = if (useHevc) hevcQualities
+                                else Recorder.getVideoCapabilities(cameraInfo, avc)?.getSupportedQualities(DynamicRange.SDR).orEmpty()
+                            val fps = cameraInfo.supportedFrameRateRanges
+                                .filter { it.upper == 30 || it.upper == 60 }
+                            onVideoSupport(CameraVideoSupport(qualities.toSet(), fps.map { it.upper }.toSet(), hevcQualities.isNotEmpty()))
+                            val requestedQuality = videoOptions.quality.quality
+                            val recorder = Recorder.Builder().apply {
+                                setQualitySelector(QualitySelector.from(requestedQuality, FallbackStrategy.lowerQualityOrHigherThan(requestedQuality)))
+                                if (useHevc) setVideoMimeType(hevc)
+                                else if (qualities.isNotEmpty()) setVideoMimeType(avc)
+                            }.build()
+                            video = VideoCapture.Builder(recorder).apply {
+                                setTargetRotation(view.display?.rotation ?: Surface.ROTATION_0)
+                                fps.filter { it.upper == videoOptions.fps }.maxByOrNull { it.lower }?.let(::setTargetFrameRate)
+                            }.build()
+                        }
                         val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
                         var lastHistogram = 0L
                         var previousLuminance: IntArray? = null
@@ -150,12 +180,23 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         fun bindCases(selector: CameraSelector, vararg cases: UseCase): Camera {
                             return p.bindToLifecycle(owner, selector, *cases).also { boundUseCases = cases.toList() }
                         }
-                        camera = when {
-                            mode == MODE_VIDEO -> bindCases(base, preview, video!!)
-                            mode in modes -> bindCases(selected, preview, photo!!)
-                            else -> try { bindCases(base, preview, photo!!, analysis).also { analysisAvailable = true } }
-                                catch (_: IllegalArgumentException) { bindCases(base, preview, photo!!) }
-                        }
+                        fun bindPhoto(): Camera =
+                            if (mode in modes) bindCases(selected, preview, photo!!)
+                            else try { bindCases(base, preview, photo!!, analysis).also { analysisAvailable = true } }
+                            catch (_: IllegalArgumentException) { bindCases(base, preview, photo!!) }
+                        camera = if (mode == MODE_VIDEO && videoOptions.cinematic) {
+                            val ratio = if (landscape) Rational(21, 9) else Rational(9, 21)
+                            val viewport = ViewPort.Builder(ratio, view.display?.rotation ?: Surface.ROTATION_0).build()
+                            val cases = listOf(preview, checkNotNull(video))
+                            val group = UseCaseGroup.Builder().setViewPort(viewport).apply { cases.forEach { addUseCase(it) } }.build()
+                            p.bindToLifecycle(owner, base, group).also { boundUseCases = cases }
+                        } else if (mode == MODE_VIDEO) bindCases(base, preview, video!!)
+                            else try { bindPhoto() }
+                            catch (failure: IllegalArgumentException) {
+                                if (!highResolution) throw failure
+                                photo = buildPhoto(false)
+                                bindPhoto()
+                            }
                         val info = Camera2CameraInfo.from(camera!!.cameraInfo)
                         val capabilities = info.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: intArrayOf()
                         rawAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities
@@ -196,7 +237,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }
         control.setCaptureRequestOptions(options.build())
     }
-    fun capture(format: String, keepExif: Boolean, flash: Boolean, hidden: Boolean, location: android.location.Location?, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
+    fun capture(format: String, keepExif: Boolean, flash: Boolean, hidden: Boolean, location: android.location.Location?, options: CameraPhotoOptions, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
         val capture = photo ?: run { onError("Camera not ready"); return }
         capture.targetRotation = viewfinder?.display?.rotation ?: android.view.Surface.ROTATION_0
         capture.flashMode = if (flash) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
@@ -225,26 +266,15 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         } else null
                         val uri = if (hiddenFile != null) Uri.fromFile(hiddenFile) else context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Media storage unavailable")
                         try {
-                            (hiddenFile?.outputStream() ?: context.contentResolver.openOutputStream(uri))?.use { destination ->
-                                if (format == "JPEG" && keepExif) temporary.inputStream().use { it.copyTo(destination) }
-                                else {
-                                    val exif = ExifInterface(temporary)
-                                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                    BitmapFactory.decodeFile(temporary.path, bounds)
-                                    val options = BitmapFactory.Options().apply {
-                                        inSampleSize = CameraImageSizing.sampleSize(bounds.outWidth, bounds.outHeight, 5_000_000)
-                                    }
-                                    val bitmap = BitmapFactory.decodeFile(temporary.path, options) ?: error("Image decode failed")
-                                    val matrix = Matrix().apply { postRotate(exif.rotationDegrees.toFloat()); if (exif.isFlipped) postScale(-1f, 1f) }
-                                    val oriented = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-                                    val type = when (format) { "PNG" -> Bitmap.CompressFormat.PNG; "WebP" -> if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSLESS else Bitmap.CompressFormat.WEBP; else -> Bitmap.CompressFormat.JPEG }
-                                    try { check(oriented.compress(type, 95, destination)) }
-                                    finally {
-                                        if (oriented !== bitmap) oriented.recycle()
-                                        bitmap.recycle()
-                                    }
-                                }
-                            } ?: error("Media storage unavailable")
+                            val passthrough = format == "JPEG" && keepExif &&
+                                options.aspect == null && options.watermark == null && options.filter == 0
+                            val encoded = if (passthrough) temporary else File.createTempFile("camera-export", ".tmp", context.cacheDir)
+                            try {
+                                if (!passthrough) encodeCameraPhoto(temporary, encoded, format, keepExif, location, options)
+                                (hiddenFile?.outputStream() ?: context.contentResolver.openOutputStream(uri))?.use { destination ->
+                                    encoded.inputStream().use { it.copyTo(destination) }
+                                } ?: error("Media storage unavailable")
+                            } finally { if (encoded !== temporary) encoded.delete() }
                             if (hiddenFile == null && Build.VERSION.SDK_INT >= 29) {
                                 check(context.contentResolver.update(uri, ContentValues().apply {
                                     put(MediaStore.Images.Media.IS_PENDING, 0)
