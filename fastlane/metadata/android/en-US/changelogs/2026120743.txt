@@ -1,7 +1,4 @@
-• Fix stuck Sync previews when work is queued.
-• Retry recovery after Shizuku fails to reconnect.
-• Play favorite Radio and TV in Applications.
-• Protect locked web apps on launch, swipe and notifications.
-• Optional Telos theme for embedded web apps.
-• Radio and TV favorites in the launcher drawer.
-• System settings cards, with search and text size in the menu.
+- Camera: Super Macro, StarBurst, Tilt-Shift photos; Video Portrait, Nightscape Video, Timelapse & stabilized Hyperlapse.
+- Sync & Shizuku: fix queued sync previews hanging and retry Shizuku recovery on reconnect failure.
+- Launcher & Security: play radio/TV favorites from Applications, enforce web app locks on launch/swipe/notifications, and patch Wire runtime CVE.
+- Optional Telos web theme, drawer radio/TV favorites, and System cards and menu.

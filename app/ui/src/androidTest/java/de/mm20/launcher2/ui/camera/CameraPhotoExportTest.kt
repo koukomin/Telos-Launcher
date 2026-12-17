@@ -10,6 +10,22 @@ import org.junit.Test
 import java.io.File
 
 class CameraPhotoExportTest {
+    @Test fun tiltShiftPreservesTheChosenBandWhileBlurringBeyondIt() {
+        val bitmap = Bitmap.createBitmap(480, 480, Bitmap.Config.ARGB_8888)
+        try {
+            val stripes = IntArray(480 * 480) { if ((it % 480) / 3 % 2 == 0) Color.WHITE else Color.BLACK }
+            bitmap.setPixels(stripes, 0, 480, 0, 0, 480, 480)
+            applyCameraPhotoEffect(bitmap, CameraPhotoEffect.TiltShift, .3f)
+
+            val y = 144
+            assertEquals(Color.WHITE, bitmap.getPixel(240, y))
+            assertEquals(Color.BLACK, bitmap.getPixel(243, y))
+            val farWhite = Color.red(bitmap.getPixel(240, 400))
+            val farBlack = Color.red(bitmap.getPixel(243, 400))
+            assertTrue(kotlin.math.abs(farWhite - farBlack) < 110)
+        } finally { bitmap.recycle() }
+    }
+
     @Test fun exportOrientsCropsFiltersAndStampsTheActualImage() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val source = File.createTempFile("source", ".jpg", context.cacheDir)

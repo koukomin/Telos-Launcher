@@ -45,6 +45,8 @@ val telosPluginCvePins = listOf(
     "com.fasterxml.jackson.core:jackson-databind:2.23.1",
     "com.fasterxml.jackson.core:jackson-annotations:2.23",
     "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.1",
+    "com.squareup.wire:wire-runtime:6.4.5",
+    "com.squareup.wire:wire-runtime-jvm:6.4.5",
 )
 
 val telosPluginCvePinByModule = telosPluginCvePins.associate { coord ->

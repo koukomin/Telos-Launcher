@@ -25,6 +25,8 @@ internal data class CameraPhotoOptions(
     val watermark: String? = null,
     val filter: Int = 0,
     val highResolution: Boolean = false,
+    val effect: CameraPhotoEffect = CameraPhotoEffect.None,
+    val focusY: Float = .5f,
 )
 
 internal fun encodeCameraPhoto(
@@ -58,6 +60,7 @@ internal fun encodeCameraPhoto(
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)
             if (options.filter != 0) paint.colorFilter = ColorMatrixColorFilter(photoFilterMatrix(options.filter))
             canvas.drawBitmap(bitmap, matrix, paint)
+            applyCameraPhotoEffect(result, options.effect, options.focusY)
             options.watermark?.let { drawCameraWatermark(canvas, cameraWatermarkText(it)) }
             val type = when (format) {
                 "PNG" -> Bitmap.CompressFormat.PNG

@@ -61,3 +61,26 @@ internal fun cameraFramingLabel(framing: CameraPhotoFraming): String = when (fra
     CameraPhotoFraming.Square -> "1:1"
     CameraPhotoFraming.Full -> stringResource(I18nR.string.desktop_shot_full)
 }
+
+@Composable
+internal fun CameraCreativePhotoSettings(
+    effect: CameraPhotoEffect,
+    macroAvailable: Boolean,
+    macro: Boolean,
+    enabled: Boolean,
+    onEffect: (CameraPhotoEffect) -> Unit,
+    onMacro: (Boolean) -> Unit,
+) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CameraPhotoEffect.entries.forEach { choice ->
+            val label = when (choice) {
+                CameraPhotoEffect.None -> I18nR.string.au_viewer_filter_original
+                CameraPhotoEffect.StarBurst -> I18nR.string.camera_starburst
+                CameraPhotoEffect.TiltShift -> I18nR.string.camera_tilt_shift
+            }
+            FilterChip(effect == choice, { onEffect(choice) }, { Text(stringResource(label)) }, enabled = enabled)
+        }
+    }
+    if (macroAvailable) SwitchPreference(stringResource(I18nR.string.camera_super_macro), value = macro,
+        onValueChanged = onMacro, enabled = enabled)
+}

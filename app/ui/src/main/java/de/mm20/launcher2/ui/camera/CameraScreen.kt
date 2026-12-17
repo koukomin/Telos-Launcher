@@ -98,6 +98,14 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         preferences.getBoolean("video_cinematic", false),
         preferences.getBoolean("video_hevc", false),
     )) }
+    var videoMode by rememberSaveable { mutableStateOf(CameraVideoMode.Standard) }
+    var timeSpeed by rememberSaveable { mutableIntStateOf(10) }
+    var creativeVideoQuality by rememberSaveable { mutableStateOf(CameraVideoQuality.FHD) }
+    val currentVideoOptions = videoOptions.copy(
+        mode = videoMode,
+        quality = if (videoMode == CameraVideoMode.Standard) videoOptions.quality else creativeVideoQuality,
+        timelapseSpeed = timeSpeed,
+    )
     var videoSupport by remember { mutableStateOf(CameraVideoSupport()) }
     val landscapeVideo = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     var framing by remember { mutableStateOf(CameraPhotoFraming.fromPreference(preferences.getString("photo_framing", null))) }
@@ -105,6 +113,9 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         framing = value
         preferences.edit().putString("photo_framing", value.name).apply()
     }
+    var macro by rememberSaveable { mutableStateOf(false) }
+    var photoEffect by rememberSaveable { mutableStateOf(CameraPhotoEffect.None) }
+    var tiltFocusY by rememberSaveable { mutableFloatStateOf(.5f) }
     var photoFilter by remember { mutableIntStateOf(preferences.getInt("photo_filter", 0).coerceIn(photoFilterLabels.indices)) }
     var highResolution by remember { mutableStateOf(preferences.getBoolean("photo_high_resolution", false)) }
     var watermarkEnabled by remember { mutableStateOf(preferences.getBoolean("photo_watermark", false)) }
@@ -116,6 +127,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     var countdown by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf(false) }
+    var exportingVideo by remember { mutableStateOf(false) }
     var bins by remember { mutableStateOf(emptyList<Float>()) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var aeLock by remember { mutableStateOf(false) }
@@ -150,8 +162,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         permissions.launch(buildList { add(Manifest.permission.CAMERA); if (Build.VERSION.SDK_INT <= 28) add(Manifest.permission.WRITE_EXTERNAL_STORAGE) }.toTypedArray())
     }
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> audio = granted }
-    fun error(value: String) { busy = false; recording = false; message = context.getString(I18nR.string.camera_native_failed, value) }
-    fun saved() { busy = false; recording = false; Toast.makeText(context, I18nR.string.camera_native_saved, Toast.LENGTH_SHORT).show() }
+    fun error(value: String) { busy = false; recording = false; exportingVideo = false; message = context.getString(I18nR.string.camera_native_failed, value) }
+    fun saved() { busy = false; recording = false; exportingVideo = false; Toast.makeText(context, I18nR.string.camera_native_saved, Toast.LENGTH_SHORT).show() }
     fun canFinish(token: Any) =
         captures.accepts(token) && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 
@@ -180,6 +192,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     webcamUrl = null
                     camera.unbind()
                     recording = false
+                    exportingVideo = false
                     busy = false
                 }
                 else -> Unit
@@ -190,6 +203,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     }
     val usePhotoOptions = mode != NativeCamera.MODE_VIDEO && !scanMode && !raw && !panorama
     val highResolutionActive = usePhotoOptions && highResolution
+    val activePhotoEffect = if (usePhotoOptions) photoEffect else CameraPhotoEffect.None
+    val macroActive = usePhotoOptions && macro
     val previewFilter = if (usePhotoOptions) photoFilter else 0
     LaunchedEffect(preview, previewFilter) {
         val paint = if (previewFilter == 0) null else android.graphics.Paint().apply {
@@ -197,19 +212,26 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         }
         preview.setLayerType(if (paint == null) android.view.View.LAYER_TYPE_NONE else android.view.View.LAYER_TYPE_HARDWARE, paint)
     }
-    LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions) {
+    LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality) {
         if (!permission || !resumed) return@LaunchedEffect
         ready = false; manual = false; zoom = 1f; exposure = 0f
-        camera.bind(preview, front, mode, highResolutionActive, videoOptions, landscapeVideo,
-            onVideoSupport = { videoSupport = it }, onReady = {
+        camera.bind(preview, front, mode, highResolutionActive, currentVideoOptions, landscapeVideo,
+            onVideoSupport = {
+                videoSupport = it
+                if ((videoMode == CameraVideoMode.Hyperlapse && !it.stabilization) ||
+                    (videoMode == CameraVideoMode.Portrait && !it.portrait)) videoMode = CameraVideoMode.Standard
+            }, onReady = {
             supported = it
+            if (!camera.macroAvailable) macro = false
             if (mode != NativeCamera.MODE_PHOTO || !camera.rawAvailable) raw = false
             if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && mode !in it) {
                 mode = NativeCamera.MODE_PHOTO
             } else ready = true
         }, onHistogram = { bins = it }, onError = ::error)
     }
-    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance) { if (ready) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance) }
+    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive) {
+        if (ready) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive)
+    }
     fun freshLocation(): android.location.Location? {
         if (!geotag || !keepExif || format != "JPEG" || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
         val manager = context.getSystemService(android.location.LocationManager::class.java)
@@ -246,13 +268,15 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         }
         if (mode == NativeCamera.MODE_VIDEO) {
             if (recording) { camera.recording?.stop(); return }
-            if (audio && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            val withAudio = audio && !videoMode.silent
+            if (withAudio && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 microphone.launch(Manifest.permission.RECORD_AUDIO); return
             }
             busy = true
             camera.startVideo(
-                audio, flash,
+                currentVideoOptions, withAudio, flash,
                 onStarted = { if (canFinish(token)) { busy = false; recording = true } },
+                onProcessing = { if (canFinish(token)) { recording = false; busy = true; exportingVideo = true } },
                 onDone = { if (canFinish(token)) saved() },
                 onError = { if (canFinish(token)) error(it) },
             )
@@ -263,6 +287,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 watermark = if (watermarkEnabled) watermark else null,
                 filter = photoFilter,
                 highResolution = highResolutionActive,
+                effect = activePhotoEffect,
+                focusY = tiltFocusY,
             ) else CameraPhotoOptions()
             busy = true
             captureJob = scope.launch {
@@ -407,7 +433,20 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             zoom = (zoom * scale).coerceIn(state?.minZoomRatio ?: 1f, state?.maxZoomRatio ?: 4f)
                             camera.zoom(zoom)
                         }
-                    }.pointerInput(ready) { detectTapGestures { camera.focus(preview, it.x, it.y) } })
+                    }.pointerInput(ready, activePhotoEffect) { detectTapGestures {
+                        camera.focus(preview, it.x, it.y)
+                        if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
+                            tiltFocusY = (it.y / size.height).coerceIn(0f, 1f)
+                        }
+                    } })
+                    if (activePhotoEffect == CameraPhotoEffect.TiltShift && !discreet) Canvas(Modifier.fillMaxSize()) {
+                        val dashes = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
+                        for (edge in listOf(tiltFocusY - .12f, tiltFocusY + .12f)) {
+                            if (edge in 0f..1f) drawLine(Color.White.copy(alpha = .8f),
+                                Offset(0f, size.height * edge), Offset(size.width, size.height * edge),
+                                2.dp.toPx(), pathEffect = dashes)
+                        }
+                    }
                     if (discreet) Box(Modifier.fillMaxSize().background(Color.Black))
                     if (grid && !discreet) Canvas(Modifier.fillMaxSize()) {
                         for (third in 1..2) {
@@ -429,6 +468,14 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     if (countdown > 0) Text(countdown.toString(), Modifier.align(Alignment.Center), style = MaterialTheme.typography.displayLarge, color = Color.White)
                     message?.let { Text(it, Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding()).background(Color.Black.copy(alpha = .8f)).padding(12.dp), color = Color.White) }
                     if (!ready) CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    if (exportingVideo) Column(
+                        Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = .75f)).padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        CircularProgressIndicator()
+                        Text(stringResource(I18nR.string.au_viewer_saving), color = Color.White)
+                    }
                 }
             }
             @Composable fun Controls(modifier: Modifier) {
@@ -509,6 +556,10 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             }, enabled = slices.size >= 2 && !busy) { Text(stringResource(I18nR.string.camera_pano_done, slices.size)) }
                         }
                     }
+                    if (mode == NativeCamera.MODE_VIDEO && videoMode != CameraVideoMode.Standard) {
+                        Text(stringResource(videoMode.label), color = Color.White,
+                            modifier = Modifier.background(Color.Black.copy(alpha = .65f)).padding(horizontal = 8.dp, vertical = 4.dp))
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { front = !front }, enabled = !busy && !recording, modifier = Modifier.size(48.dp)) {
                             CameraSwitchGlyph()
@@ -569,6 +620,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
             }
             if (usePhotoOptions) {
+                CameraCreativePhotoSettings(photoEffect, camera.macroAvailable, macro, enabled = ready && !busy,
+                    onEffect = { photoEffect = it }, onMacro = { macro = it })
                 CameraPhotoSettings(
                     framing, onFraming = ::setFraming,
                     photoFilter, onFilter = { photoFilter = it; preferences.edit().putInt("photo_filter", it).apply() },
@@ -623,11 +676,19 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             if (discreet) Text(stringResource(I18nR.string.camera_native_discreet_hint), style = MaterialTheme.typography.bodySmall)
             if (camera.camera?.cameraInfo?.hasFlashUnit() == true) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(I18nR.string.camera_native_flash), Modifier.weight(1f)); Switch(flash, { flash = it }, enabled = !recording) }
             if (mode == NativeCamera.MODE_VIDEO) {
-                Toggle(I18nR.string.camera_native_audio, audio) { audio = it }
-                CameraVideoSettings(videoOptions, videoSupport, enabled = !recording && !busy) {
-                    videoOptions = it
-                    preferences.edit().putString("video_quality", it.quality.name).putInt("video_fps", it.fps)
-                        .putBoolean("video_cinematic", it.cinematic).putBoolean("video_hevc", it.hevc).apply()
+                if (!videoMode.silent) Toggle(I18nR.string.camera_native_audio, audio) { audio = it }
+                CameraVideoSettings(currentVideoOptions, videoSupport, enabled = !recording && !busy) {
+                    if (it.mode == videoMode) {
+                        if (it.mode != CameraVideoMode.Standard) creativeVideoQuality = it.quality
+                        videoOptions = videoOptions.copy(
+                            quality = if (it.mode == CameraVideoMode.Standard) it.quality else videoOptions.quality,
+                            fps = it.fps, cinematic = it.cinematic, hevc = it.hevc,
+                        )
+                        preferences.edit().putString("video_quality", videoOptions.quality.name).putInt("video_fps", it.fps)
+                            .putBoolean("video_cinematic", it.cinematic).putBoolean("video_hevc", it.hevc).apply()
+                    }
+                    videoMode = it.mode
+                    timeSpeed = it.timelapseSpeed
                 }
             }
             Text(stringResource(I18nR.string.camera_native_timer))

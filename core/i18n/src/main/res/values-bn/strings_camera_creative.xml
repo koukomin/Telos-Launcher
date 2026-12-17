@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">সুপার ম্যাক্রো</string>
+    <string name="camera_starburst">তারার ঝলক</string>
+    <string name="camera_tilt_shift">টিল্ট-শিফট</string>
+    <string name="camera_video_portrait">পোর্ট্রেট ভিডিও</string>
+    <string name="camera_nightscape_video">রাতের ভিডিও</string>
+    <string name="camera_timelapse">টাইমল্যাপ্স</string>
+    <string name="camera_hyperlapse">হাইপারল্যাপ্স</string>
+</resources>

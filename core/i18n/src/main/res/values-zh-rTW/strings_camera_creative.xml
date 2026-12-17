@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">超級微距</string>
+    <string name="camera_starburst">星芒</string>
+    <string name="camera_tilt_shift">移軸</string>
+    <string name="camera_video_portrait">人像影片</string>
+    <string name="camera_nightscape_video">夜景影片</string>
+    <string name="camera_timelapse">縮時攝影</string>
+    <string name="camera_hyperlapse">移動縮時</string>
+</resources>
