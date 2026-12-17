@@ -82,4 +82,9 @@
     <string name="stremio_audio_media_default">Video standart audio trek</string>
     <string name="stremio_audio_no_primary">Əsas audio dili yoxdur</string>
     <string name="stremio_audio_media_default_summary">Mövcud olduqda videoda defolt olaraq qeyd edilmiş audio treki istifadə edir.</string>
+    <string name="au_media_pip_on_leave">Çıxarkən mini ekran</string>
+    <string name="telos_media_settings">Telos Media ayarları</string>
+    <string name="media_settings_ui_appearance">İnterfeys və görünüş</string>
+    <string name="media_settings_search_youtube">Axtarış və YouTube</string>
+    <string name="media_settings_playback_audio">Oxutma və səs</string>
 </resources>

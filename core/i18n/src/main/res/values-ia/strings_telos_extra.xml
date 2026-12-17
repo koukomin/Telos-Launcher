@@ -82,4 +82,9 @@
     <string name="stremio_audio_media_default">Tracia audio predefinite del video</string>
     <string name="stremio_audio_no_primary">Nulle lingua audio primari</string>
     <string name="stremio_audio_media_default_summary">Usa le tracia audio marcate como predefinite in le video, quando disponibile.</string>
+    <string name="au_media_pip_on_leave">Mini-schermo al sortir</string>
+    <string name="telos_media_settings">Configuration de Telos Media</string>
+    <string name="media_settings_ui_appearance">Interfacie e apparentia</string>
+    <string name="media_settings_search_youtube">Recerca e YouTube</string>
+    <string name="media_settings_playback_audio">Reproduction e audio</string>
 </resources>

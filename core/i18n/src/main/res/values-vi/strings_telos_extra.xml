@@ -90,4 +90,9 @@
     <string name="stremio_audio_media_default">Đoạn âm thanh mặc định của video</string>
     <string name="stremio_audio_no_primary">Không có ngôn ngữ âm thanh chính</string>
     <string name="stremio_audio_media_default_summary">Sử dụng bản âm thanh được đánh dấu là mặc định trong video, nếu có.</string>
+    <string name="au_media_pip_on_leave">Màn hình nhỏ khi thoát</string>
+    <string name="telos_media_settings">Cài đặt Telos Media</string>
+    <string name="media_settings_ui_appearance">Giao diện và hình thức</string>
+    <string name="media_settings_search_youtube">Tìm kiếm và YouTube</string>
+    <string name="media_settings_playback_audio">Phát và âm thanh</string>
 </resources>

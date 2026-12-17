@@ -158,4 +158,9 @@
     <string name="stremio_audio_media_default">Track awdjo default tal-vidjo</string>
     <string name="stremio_audio_no_primary">L-ebda lingwa awdjo primarja</string>
     <string name="stremio_audio_media_default_summary">Juża l-korsa tal-awdjo mmarkata bħala default fil-vidjo, meta disponibbli.</string>
+    <string name="au_media_pip_on_leave">Skrin żgħir meta toħroġ</string>
+    <string name="telos_media_settings">Settings ta’ Telos Media</string>
+    <string name="media_settings_ui_appearance">Interfaċċa u dehra</string>
+    <string name="media_settings_search_youtube">Tiftix u YouTube</string>
+    <string name="media_settings_playback_audio">Daqq u awdjo</string>
 </resources>

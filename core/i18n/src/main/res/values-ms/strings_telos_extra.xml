@@ -82,4 +82,9 @@
     <string name="stremio_audio_media_default">Lagu audio lalai video</string>
     <string name="stremio_audio_no_primary">Tiada bahasa audio utama</string>
     <string name="stremio_audio_media_default_summary">Menggunakan trek audio yang ditandakan sebagai lalai dalam video, apabila tersedia.</string>
+    <string name="au_media_pip_on_leave">Skrin mini semasa keluar</string>
+    <string name="telos_media_settings">Tetapan Telos Media</string>
+    <string name="media_settings_ui_appearance">Antara muka dan rupa</string>
+    <string name="media_settings_search_youtube">Carian dan YouTube</string>
+    <string name="media_settings_playback_audio">Main balik dan audio</string>
 </resources>
