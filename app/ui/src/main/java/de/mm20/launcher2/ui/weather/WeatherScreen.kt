@@ -88,6 +88,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
     var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedDayLocation by rememberSaveable { mutableStateOf<String?>(null) }
     var showHourlyDetails by rememberSaveable { mutableStateOf(false) }
+    var showTrends by rememberSaveable { mutableStateOf(false) }
     var refreshDetails by remember { mutableIntStateOf(0) }
     var showFontDialog by remember { mutableStateOf(false) }
 
@@ -369,6 +370,12 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 }
                             }
                             item("precipitation") { PrecipitationChart(forecasts) }
+                            item("trends") {
+                                TextButton(onClick = { showTrends = !showTrends }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                    Text(stringResource(if (showTrends) I18nR.string.hc_close else I18nR.string.weather_forecast_charts))
+                                }
+                                if (showTrends) WeatherTrendCharts(forecasts, isImperial)
+                            }
                             if (extra != null) {
                                 item("next-hour") { NextHourPrecipitation(extra.nextHour, isImperial) }
                                 item("air") { extra.air?.let { AirQualitySection(it) } }

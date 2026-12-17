@@ -54,7 +54,13 @@ Open Weather to see current conditions, the hourly forecast, daily temperature r
 
 The daily strip starts with the current available forecast day and keeps that day’s earlier readings for its high and low. Tap **Details** under hourly for up to 48 available forecast entries, or tap a day for that day’s detailed readings.
 
-<!-- /coderabbit-ai-generated:v1 --> The provider controls how frequently those entries are spaced and which measurements are available.
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:46a4356603cadb23e25ad3035f628444f93bb130f0fe56428066157f5206fddf -->
+
+The provider controls how frequently those entries are spaced and which measurements are available. Tap **Weather charts** for up to 24 hours of temperature, wind, humidity and UV readings. Missing readings are left blank.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
 

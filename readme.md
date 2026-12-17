@@ -1003,7 +1003,13 @@ a scrollable hourly forecast with detailed readings, <!-- coderabbit-ai-generate
 
 <!-- coderabbit-ai-generated-section:v1:4c94b531fd90f1f58d27a12fc58772d2bed1bca093add031d0d27585bf9fb097 -->
 
-daily temperature ranges starting with the current available day, a precipitation chart
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dc5487f240eb8d9620417597fe23a4c85789842f353efe9c03405b5d817fae8f -->
+
+daily temperature ranges starting with the current available day, charts for precipitation, temperature, wind, humidity and UV
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
