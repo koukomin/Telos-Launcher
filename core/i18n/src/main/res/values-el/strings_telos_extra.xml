@@ -174,4 +174,5 @@
     <string name="preference_drawer_search_start_summary">Όταν είναι κλειστό, χρησιμοποιείται η τελική πλευρά, σύμφωνα με τη φορά της γλώσσας.</string>
     <string name="drawer_alphabet_index">Ευρετήριο εφαρμογών</string>
     <string name="drawer_current_section">Ενότητα: %1$s</string>
+    <string name="drawer_selected_letter">Επιλέχθηκε: %1$s</string>
 </resources>

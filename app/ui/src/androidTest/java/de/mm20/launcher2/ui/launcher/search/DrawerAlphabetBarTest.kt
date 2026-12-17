@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -43,8 +44,8 @@ class DrawerAlphabetBarTest {
     @Test fun largeTextIndexAnnouncesCurrentSectionAndSupportsDpad() {
         var selected: DrawerLetter? = null
         var minimumPx = 0f
-        val target = DrawerLetter("Α", 4)
-        val beta = DrawerLetter("Β", 7)
+        val target = DrawerLetter("Α", 0)
+        val beta = DrawerLetter("Β", 1)
         val section = mutableStateOf("Α")
         compose.setContent {
             val density = LocalDensity.current
@@ -54,7 +55,6 @@ class DrawerAlphabetBarTest {
                     var expanded by remember { mutableStateOf(false) }
                     DrawerAlphabetBar(listOf(target, beta), expanded, { expanded = it }, section.value) {
                         selected = it
-                        section.value = it.label
                     }
                 }
             }
@@ -72,9 +72,14 @@ class DrawerAlphabetBarTest {
         val bounds = alpha.fetchSemanticsNode().boundsInRoot
         assertTrue(bounds.width >= minimumPx && bounds.height >= minimumPx)
         alpha.assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
-        compose.onNodeWithText("Β").assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+        val betaButton = compose.onNodeWithText("Β").assertIsFocused()
+        betaButton.performKeyInput { pressKey(Key.DirectionCenter) }
         compose.runOnIdle { assertEquals(beta, selected) }
-        index.assert(sectionIs("Β"))
+        index.assert(sectionIs("Α"))
+        betaButton.assert(SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription, context.getString(I18nR.string.drawer_selected_letter, "Β"),
+        ))
+        betaButton.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
     @Test fun indexJumpsPastProfileHeaderToTheRequestedApp() {

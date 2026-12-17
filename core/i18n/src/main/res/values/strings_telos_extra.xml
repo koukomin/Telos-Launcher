@@ -97,4 +97,5 @@
     <string name="preference_drawer_search_start_summary">When off, use the end edge. The edge follows the language direction.</string>
     <string name="drawer_alphabet_index">App index</string>
     <string name="drawer_current_section">Section: %1$s</string>
+    <string name="drawer_selected_letter">@string/nsp_selected_server</string>
 </resources>

@@ -2191,7 +2191,13 @@ Performance settings show the latest drawer frame sample, current effect and pre
 
 <!-- coderabbit-ai-generated-section:v1:04249b9e1f12a5ce9ef39c8f64e8c121792aa5180ac0902ba7ffc38ac9103ca1 -->
 
-The drawer icon cache distinguishes requested sizes and warms the configured drawer size. A local, user-saved frame baseline can be compared with the latest sample in Performance settings. Drawer diagnostics include 95th-percentile duration and missing frame reports. Tablet users can choose the search bar edge and open an alphabetical app index. Minute-only clocks avoid second-based updates. At a Glance pauses its calendar scoring timer when no event is available; other widget data continues to update. Device validation is still required.
+The drawer icon cache distinguishes requested sizes and warms the configured drawer size. A local, user-saved frame baseline can be compared with the latest sample in Performance settings. Drawer diagnostics include 95th-percentile duration and missing frame reports. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf7ea451478a835de7d2b0fd741bbc6df253ae61323d111a64873731a990aa4e -->
+
+Tablet users can choose the search bar edge and open an alphabetical app index with accessible selection feedback.
+
+<!-- /coderabbit-ai-generated:v1 --> Minute-only clocks avoid second-based updates. At a Glance pauses its calendar scoring timer when no event is available; other widget data continues to update. Device validation is still required.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -294,7 +294,13 @@ Keyboard Enter uses the same protected launcher path as tapping the result, incl
 
 <!-- coderabbit-ai-generated-section:v1:fe1c52bbddeabe31a0bf75cc391401ea712e7734bea43b5b301fc109fcd40edf -->
 
-On a sufficiently wide and tall drawer, use the app-index button above the app list to show or hide a scrollable row of initials. TalkBack reads the current section from the app-index button when app rows are visible. Use Tab or the directional controls to move focus and Enter or D-pad center to select an initial. This jumps to its first matching app in the current profile. Greek accents are grouped with their base letter; symbols and numbers are grouped under `#`. The index follows the displayed order, including frozen apps moved to the end, and works in list and grid mode.
+On a sufficiently wide and tall drawer, use the app-index button above the app list to show or hide a scrollable row of initials. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bc082d990237aa94a996debd37bcaf416db758e9b913902df6f0112b8aa9f7e1 -->
+
+TalkBack reads the current section from the app-index button when app rows are visible. Selecting an initial also exposes a polite accessibility confirmation for that letter, even when another initial starts the same row.
+
+<!-- /coderabbit-ai-generated:v1 --> Use Tab or the directional controls to move focus and Enter or D-pad center to select an initial. This jumps to its first matching app in the current profile. Greek accents are grouped with their base letter; symbols and numbers are grouped under `#`. The index follows the displayed order, including frozen apps moved to the end, and works in list and grid mode.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

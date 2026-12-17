@@ -27,4 +27,11 @@ class DrawerAlphabetIndexTest {
         assertEquals(null, currentDrawerInitial(initials, first, first - 1, 2, false))
         assertEquals(null, currentDrawerInitial(initials, first, first + 3, 2, false))
     }
+
+    @Test fun selectedLetterCanShareTheVisibleRowWithAnEarlierSection() {
+        val initials = listOf("Α", "Β")
+        val first = drawerLetterRow(0, 0, 2, false, false)
+        assertEquals(first, drawerLetterRow(0, 1, 2, false, false))
+        assertEquals("Α", currentDrawerInitial(initials, first, first, 2, false))
+    }
 }
