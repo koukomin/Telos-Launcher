@@ -67,6 +67,18 @@ class SyncTest {
         assertEquals("job", report.jobId)
     }
 
+    @Test fun activityIsBoundedAndRetainsSafeStatus() {
+        var setup = Setup(jobs = listOf(job))
+        repeat(105) { setup = setup.recordStatus(job, if (it == 104) "⚠:NETWORK" else "✓", false, false, it.toLong()) }
+        assertEquals(100, setup.activity.size)
+        assertEquals(5L, setup.activity.first().time)
+        assertEquals("⚠:NETWORK", setup.activity.last().status)
+        assertEquals("⚠:NETWORK", setup.jobs.single().status)
+        val restored = kotlinx.serialization.json.Json.decodeFromString(Setup.serializer(), kotlinx.serialization.json.Json.encodeToString(Setup.serializer(), setup))
+        assertEquals(setup, restored)
+        assertTrue(kotlinx.serialization.json.Json.decodeFromString(Setup.serializer(), "{}").activity.isEmpty())
+    }
+
     @Test fun connectionCheckListsWithoutMutatingTheRemote() {
         var command: List<String>? = null
         val cli = Cli { args, _ -> command = args; Output(0, "[]") }

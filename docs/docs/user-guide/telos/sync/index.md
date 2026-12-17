@@ -35,7 +35,17 @@ Transfers between different services may pass through the device and use mobile 
 3. Choose a direction. Open **Advanced** to set filters, network constraints, deletion limits, retention, and optional versions.
 4. Select **Preview**. The list shows up to 500 operations; the totals may include more. Files may change after the preview. When rclone reports conflict renames, generated copies may be omitted: inspect both folders before continuing. A manual mirror or bidirectional run asks for confirmation.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee72d207bcb66498567ee601da03bea5276bc511b07f3d100fad83bf8be7f8b4 -->
+
+## Activity
+
+Open **History** from the dashboard menu to search recent job activity and filter completed, failed, paused and preview runs. The encrypted setup stores the latest 100 entries.
+
 ## Recover files
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Open **Trash → Telos Sync** to see deleted items, or **Versions** for retained versions. Restore an item to its original path or as a copy. A rollback saves the current file first. Retention can be set per job or globally; a size quota may remove older items sooner. Versioning starts off.
 

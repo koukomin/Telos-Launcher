@@ -151,11 +151,15 @@ internal class SyncLog(private val existing: Set<String> = emptySet()) {
 }
 
 @Serializable
+internal data class SyncActivityEntry(val jobId: String, val jobName: String, val time: Long, val status: String, val preview: Boolean)
+
+@Serializable
 internal data class Setup(
     val jobs: List<SyncJob> = emptyList(), val global: Retention? = null,
     val config: String = "", val password: String = randomBytes(32).base64(),
     val items: List<HistoryItem> = emptyList(), val pending: List<Batch> = emptyList(),
     val moving: HistoryItem? = null,
+    val activity: List<SyncActivityEntry> = emptyList(),
 ) {
     fun plain() = if (config.isEmpty()) "" else NativeConfig.decrypt(config, password)
     fun configured(text: String): Setup {
@@ -169,6 +173,11 @@ internal data class Setup(
         return copy(jobs = jobs.filterNot { it.id == job.id } + job.copy(initialized = same && old.initialized))
     }
 }
+
+internal fun Setup.recordStatus(job: SyncJob, message: String, complete: Boolean, preview: Boolean, now: Long): Setup = copy(
+    jobs = jobs.map { if (it.id == job.id) it.copy(status = message, initialized = it.initialized || complete) else it },
+    activity = (activity + SyncActivityEntry(job.id, job.name, now, message, preview)).takeLast(100),
+)
 
 
 internal fun validateConfig(text: String) {

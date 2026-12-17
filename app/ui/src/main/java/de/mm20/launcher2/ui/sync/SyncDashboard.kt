@@ -36,7 +36,7 @@ internal fun CoroutineScope.syncAction(context: Context, done: () -> Unit = {}, 
     catch (e: Exception) { Toast.makeText(context, context.getString(syncFailure(e).message), Toast.LENGTH_LONG).show() }
 }
 
-private enum class Page { HOME, JOB, GALLERY, REMOTE, HISTORY, SETUP, DESKTOP, DELETE, PREVIEW }
+private enum class Page { HOME, JOB, GALLERY, REMOTE, HISTORY, ACTIVITY, SETUP, DESKTOP, DELETE, PREVIEW }
 
 @Composable
 internal fun SyncDashboard() {
@@ -119,6 +119,7 @@ internal fun SyncDashboard() {
                 Page.GALLERY, Page.REMOTE -> stringResource(I18nR.string.hc_cloud_and_network_storage)
                 Page.JOB -> if (editing.name.isBlank()) "+ " + stringResource(I18nR.string.ermis_sync) else editing.name
                 Page.HISTORY -> stringResource(I18nR.string.hf_store_versions)
+                Page.ACTIVITY -> stringResource(I18nR.string.pdft_history)
                 Page.SETUP -> stringResource(I18nR.string.hc_settings)
                 Page.DESKTOP -> stringResource(I18nR.string.desktop_settings_desktop)
                 Page.DELETE -> stringResource(I18nR.string.telos_trash_move)
@@ -129,6 +130,7 @@ internal fun SyncDashboard() {
                 IconButton({ appMenu = true }) { SyncIcon(BaseR.drawable.more_vert_24px, stringResource(I18nR.string.hc_more)) }
                 DropdownMenu(appMenu, { appMenu = false }, containerColor = virtualAppPopup()) {
                     DropdownMenuItem({ Text(stringResource(I18nR.string.hc_settings)) }, { appMenu = false; page = Page.SETUP })
+                    DropdownMenuItem({ Text(stringResource(I18nR.string.pdft_history)) }, { appMenu = false; page = Page.ACTIVITY })
                     DropdownMenuItem({ Text(stringResource(I18nR.string.desktop_settings_desktop)) }, { appMenu = false; page = Page.DESKTOP })
                 }
             }
@@ -207,6 +209,7 @@ internal fun SyncDashboard() {
                         }
                     }
                     Page.HISTORY -> SyncHistory(editing.id)
+                    Page.ACTIVITY -> SyncActivity(setup?.activity.orEmpty())
                     Page.PREVIEW -> {
                         Text(editing.name, style = MaterialTheme.typography.titleMedium)
                         val current = report?.takeIf { it.jobId == editing.id }

@@ -21,10 +21,8 @@ internal class SyncEngine(private val context: Context, private val cli: Android
     private fun scan(path: String) {
         if (path.startsWith('/')) MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
     }
-    fun status(job: SyncJob, message: String, complete: Boolean = false) {
-        save(setup.copy(jobs = setup.jobs.map {
-            if (it.id == job.id) it.copy(status = message, initialized = it.initialized || complete) else it
-        }))
+    fun status(job: SyncJob, message: String, complete: Boolean = false, preview: Boolean = false) {
+        save(setup.recordStatus(job, message, complete, preview, System.currentTimeMillis()))
     }
     private fun recover() {
         setup.moving?.let { item ->
@@ -53,7 +51,7 @@ internal class SyncEngine(private val context: Context, private val cli: Android
         result.checked()
         if (!preview) job.sides.forEach(::scan)
         if (preview) SyncStore.preview.value = parser.report(job.id)
-        status(job, if (preview) parser.preview.toString() else "✓ ${java.util.Date()}", !preview && both)
+        status(job, if (preview) parser.preview.toString() else "✓ ${java.util.Date()}", !preview && both, preview)
     }
     fun manual(job: SyncJob, root: String, path: String) {
         recover()

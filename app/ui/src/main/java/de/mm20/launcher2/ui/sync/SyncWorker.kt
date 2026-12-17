@@ -113,7 +113,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                                     lostConstraint.get() || (cancelled && SyncControl.paused) -> "Ⅱ"
                                     cancelled -> "×"
                                     else -> "⚠:${syncFailure(e).name}"
-                                })
+                                }, preview = inputData.getBoolean("preview", false))
                                 if (lostConstraint.get()) return@withLock Result.retry()
                                 // rclone already retries transport failures. Never replay an ambiguous write.
                                 if (!cancelled) return@withLock Result.failure()

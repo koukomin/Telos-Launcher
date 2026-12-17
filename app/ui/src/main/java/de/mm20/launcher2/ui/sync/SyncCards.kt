@@ -82,7 +82,15 @@ internal fun SyncJobCard(
             }
         }
         if (job.status.startsWith("⚠")) Text(stringResource(syncStatusFailure(job.status).message), color = colors.error, style = MaterialTheme.typography.bodySmall)
-        else if (job.status.isNotBlank()) TelosDotMatrixText(job.status)
+        else if (job.status.isNotBlank()) {
+            val status = when {
+                job.status.startsWith("✓") -> stringResource(I18nR.string.au22_stremio_synced) + " · " + job.status.removePrefix("✓ ")
+                job.status == "Ⅱ" -> stringResource(I18nR.string.dl_state_paused)
+                job.status == "×" -> stringResource(I18nR.string.au_files_cancelled)
+                else -> job.status
+            }
+            TelosDotMatrixText(status)
+        }
         if (running) {
             if (progress == null || progress.totalBytes <= 0) LinearProgressIndicator(Modifier.fillMaxWidth())
             else LinearProgressIndicator(progress = { progress.percent / 100f }, modifier = Modifier.fillMaxWidth())
