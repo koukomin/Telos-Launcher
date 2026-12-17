@@ -179,12 +179,10 @@ private fun PlayerContent(
     val titles = media.titles
     val startIndex = media.startIndex
 
-    // music and radio pause while the video plays; the main process decides about resuming them
+    val handoffOwner = remember { android.os.SystemClock.elapsedRealtimeNanos() }
+    val playStateChanged = remember { booleanArrayOf(false) }
     fun videoState(state: String) {
-        de.mm20.launcher2.comms.media.video.PlayerBridge.send(
-            context.applicationContext,
-            de.mm20.launcher2.comms.media.video.PlayerBridge.ACTION_VIDEO,
-        ) { putString("state", state) }
+        de.mm20.launcher2.comms.media.video.PlayerBridge.videoHandoffEvent(context.applicationContext, handoffOwner, state)
     }
 
     val networkGate = remember { de.mm20.launcher2.comms.network.TransferNetworkGate.get(context, "torrent") }
@@ -217,7 +215,6 @@ private fun PlayerContent(
         return
     }
     val player = remember {
-        videoState("started")
         val renderers = de.mm20.launcher2.comms.media.MediaDecoderPack.renderersFactory(context)
         // Addresses of network storages (rem://) are read through Telos Files.
         val sourceFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(
@@ -323,7 +320,6 @@ private fun PlayerContent(
                 else if (progress in 0.02f..0.95f) ResumeStore.position(context, resumeKey) else 0L
             setMediaItems(items, startIndex, resumeAt)
             if (!managedNetwork || networkGate.allowed.value) prepare()
-            playWhenReady = true
         }
     }
 
@@ -463,6 +459,16 @@ private fun PlayerContent(
     }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                playStateChanged[0] = true
+                // Once the video releases focus, it can no longer vouch for who is using audio.
+                if (!playWhenReady) videoState("abandoned")
+            }
+
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                videoState("abandoned")
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 saveProgress(force = !isPlaying)
                 onPlayingChanged(isPlaying)
@@ -536,6 +542,10 @@ private fun PlayerContent(
             player.release()
             videoState("stopped")
         }
+    }
+    LaunchedEffect(player) {
+        de.mm20.launcher2.comms.media.video.PlayerBridge.requestVideoHandoff(context.applicationContext, handoffOwner)
+        if (!playStateChanged[0] && player.playerError == null) player.play()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { saveProgress() }
     // VideoPlaybackService owns the media session while the activity is stopped/locked.

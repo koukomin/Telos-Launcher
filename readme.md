@@ -404,7 +404,15 @@ On wide windows, Notes can show the list beside the editor and Ermis can show th
 - Store filters are in a compact button/dialog. Update checks discover supported non-Play installs using known recommended sources, F-Droid and IzzyOnDroid. Discovered apps start with automatic updates off; individual/bulk Update offers opt-in for the selected apps. Silent automatic installation requires authorized Shizuku, root or Telos configured as device owner; plain device-admin access is insufficient.
 - Large HTTP responses are no longer buffered in memory during APK downloads. Source text has a size limit; custom F-Droid indexes are parsed as a stream.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8fbf4aa872dfe6eb047124d0f6f08a88f163321d57973c214a6a110f3bf6d3aa -->
+
 The new Media, Store and Files UI strings include Greek and English plus all supported base locales. Android XML, placeholders and changed-string coverage are checked in CI.
+
+Video and TV only resume interrupted audio after confirmed playback, when the optional resume setting is on and the handoff is still current.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### YouTube in Telos Media
 

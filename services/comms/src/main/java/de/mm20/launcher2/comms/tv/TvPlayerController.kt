@@ -129,7 +129,7 @@ class TvPlayerController(
     private var everReady = false
     private var wantsPlayback = false
     private var liveWindowRetried = false
-    private var coordinatorActive = false
+    private var coordinatorOwner: Long? = null
 
     private val timeout = Runnable { onStreamFailed() }
 
@@ -267,6 +267,7 @@ class TvPlayerController(
 
     /** Pauses; the picture stays. */
     fun pause() {
+        abandonCoordinator()
         suspendPlaybackRetries()
         exo?.pause()
     }
@@ -358,7 +359,6 @@ class TvPlayerController(
             giveUp(TvPlayerError.NO_STREAMS)
             return
         }
-        activateCoordinator()
         ensurePlayer().stop()
         startServiceIfEnabled()
         _buffering.value = true
@@ -450,6 +450,7 @@ class TvPlayerController(
             .build()
         _buffering.value = true
         p.setMediaItem(item)
+        activateCoordinator()
         p.prepare()
         p.playWhenReady = true
         handler.removeCallbacks(timeout)
@@ -562,7 +563,7 @@ class TvPlayerController(
         _recovering.value = false
         _buffering.value = false
         _playing.value = false
-        deactivateCoordinator()
+        abandonCoordinator()
     }
 
     private fun ensurePlayer(): ExoPlayer {
@@ -616,6 +617,7 @@ class TvPlayerController(
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             _playing.value = isPlaying
+            if (isPlaying) coordinatorOwner?.let(PlaybackCoordinator::onVideoStarted)
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -636,27 +638,31 @@ class TvPlayerController(
                 cancelReconnect()
                 _buffering.value = false
             }
-            if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
-                // something else plays now (radio, music, a video): do not fight for the focus
+            if (!playWhenReady && (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS ||
+                    reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)
+            ) {
+                // Don't retry after another player takes focus or after headphones are unplugged.
                 suspendPlaybackRetries()
-                if (coordinatorActive) {
-                    coordinatorActive = false
-                    PlaybackCoordinator.onVideoSuperseded(app)
-                }
+                abandonCoordinator()
             }
         }
     }
 
     private fun activateCoordinator() {
-        if (coordinatorActive) return
-        coordinatorActive = true
-        PlaybackCoordinator.onVideoStarted(app)
+        if (coordinatorOwner != null) return
+        coordinatorOwner = android.os.SystemClock.elapsedRealtimeNanos().also(PlaybackCoordinator::onVideoRequested)
+    }
+
+    private fun abandonCoordinator() {
+        val owner = coordinatorOwner ?: return
+        coordinatorOwner = null
+        PlaybackCoordinator.onVideoSuperseded(owner)
     }
 
     private fun deactivateCoordinator() {
-        if (!coordinatorActive) return
-        coordinatorActive = false
-        PlaybackCoordinator.onVideoStopped(app)
+        val owner = coordinatorOwner ?: return
+        coordinatorOwner = null
+        PlaybackCoordinator.onVideoStopped(app, owner)
     }
 
     companion object {

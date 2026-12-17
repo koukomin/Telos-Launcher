@@ -93,9 +93,15 @@ Search text, the open tab and the library state of each space are kept; an open 
 
 ## Music, radio and video at the same time
 
-Starting a video pauses music and radio; the paused music keeps its track and position and radio reconnects to the same station.
-In the video player options, **Resume music or radio after the video** (off by default) resumes them automatically when you leave
-the video. The paused state expires after 30 minutes. Music and radio also pause each other.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:203981ef9ccb6516b969cbd2439b652fe1f4741acab75e36447cd23ca0efc808 -->
+
+Video and TV can interrupt music or radio. Music keeps its track and position, and radio reconnects to the same station.
+**Resume music or radio after the video** (off by default) can resume the audio when you leave the player, within 30 minutes.
+The video must have started playing. An explicit audio pause, loss of video audio focus, or another player taking over cancels the pending resume. Pausing the video also cancels it because the video no longer owns audio focus. Music and radio still pause each other.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Share
 
