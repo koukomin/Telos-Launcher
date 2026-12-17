@@ -2247,4 +2247,7 @@
     <string name="tsync_error_delete_limit">Borttagningsgränsen har nåtts. Arkivflyttningar kan räknas mot denna gräns. Förhandsgranska jobbet igen och kontrollera dess inställningar innan du försöker igen.</string>
     <string name="tsync_sample_hint">Textförhandsgranskningar kanske bara visar en del av varje fil. Filer kan ändras före synkronisering.</string>
     <string name="tsync_sample_unavailable">Detta innehåll kan inte visas som text.</string>
+    <string name="tsync_capability_server">Flyttningar och kopior på serversidan beror på lagringstjänsten och dina behörigheter.</string>
+    <string name="tsync_capability_history">Versionshistorik är valfritt och måste vara aktiverat för det här jobbet. Att återställa filer kräver skrivåtkomst och bevarade kopior.</string>
+    <string name="tsync_capability_comparison">Om båda tjänsterna inte tillhandahåller samma kontrollsumma, kan filjämförelse använda storlek eller ändringstid.</string>
 </resources>

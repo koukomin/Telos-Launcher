@@ -2008,4 +2008,7 @@
     <string name="tsync_error_delete_limit">Pasiektas ištrynimo limitas. Į šį limitą gali būti įskaičiuojami archyvo judesiai. Dar kartą peržiūrėkite užduotį ir patikrinkite jos nustatymus prieš bandydami dar kartą.</string>
     <string name="tsync_sample_hint">Teksto peržiūrose gali būti rodoma tik dalis kiekvieno failo. Failai gali pasikeisti prieš sinchronizuojant.</string>
     <string name="tsync_sample_unavailable">Šis turinys negali būti rodomas kaip tekstas.</string>
+    <string name="tsync_capability_server">Serverio perkėlimai ir kopijos priklauso nuo saugojimo paslaugos ir jūsų leidimų.</string>
+    <string name="tsync_capability_history">Versijų istorija yra neprivaloma ir turi būti įjungta atliekant šią užduotį. Norint atkurti failus, reikia rašymo prieigos ir išsaugotų kopijų.</string>
+    <string name="tsync_capability_comparison">Jei abi paslaugos nepateikia tos pačios kontrolinės sumos, failų palyginimui gali būti naudojamas dydis arba modifikavimo laikas.</string>
 </resources>

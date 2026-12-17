@@ -810,4 +810,7 @@
     <string name="tsync_error_delete_limit">Had pemadaman dicapai. Pergerakan arkib boleh dikira dalam had ini. Pratonton kerja sekali lagi dan semak tetapannya sebelum mencuba semula.</string>
     <string name="tsync_sample_hint">Pratonton teks mungkin menunjukkan hanya sebahagian daripada setiap fail. Fail mungkin berubah sebelum penyegerakan.</string>
     <string name="tsync_sample_unavailable">Kandungan ini tidak boleh dipaparkan sebagai teks.</string>
+    <string name="tsync_capability_server">Pergerakan dan salinan sisi pelayan bergantung pada perkhidmatan storan dan kebenaran anda.</string>
+    <string name="tsync_capability_history">Sejarah versi adalah pilihan dan mesti didayakan untuk kerja ini. Memulihkan fail memerlukan akses tulis dan salinan yang disimpan.</string>
+    <string name="tsync_capability_comparison">Jika kedua-dua perkhidmatan tidak menyediakan jumlah semak yang sama, perbandingan fail mungkin menggunakan saiz atau masa pengubahsuaian.</string>
 </resources>

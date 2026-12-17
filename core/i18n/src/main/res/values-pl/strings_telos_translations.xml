@@ -1758,4 +1758,7 @@
     <string name="tsync_error_delete_limit">Osiągnięto limit usuwania. Przeniesienia archiwalne mogą wliczać się do tego limitu. Wyświetl ponownie podgląd zadania i sprawdź jego ustawienia przed ponowną próbą.</string>
     <string name="tsync_sample_hint">Podgląd tekstu może pokazywać tylko część każdego pliku. Pliki mogą ulec zmianie przed synchronizacją.</string>
     <string name="tsync_sample_unavailable">Tej treści nie można wyświetlić jako tekstu.</string>
+    <string name="tsync_capability_server">Przenoszenie i kopiowanie po stronie serwera zależy od usługi przechowywania i Twoich uprawnień.</string>
+    <string name="tsync_capability_history">Historia wersji jest opcjonalna i musi być włączona dla tego zadania. Przywracanie plików wymaga dostępu do zapisu i zachowanych kopii.</string>
+    <string name="tsync_capability_comparison">Jeśli obie usługi nie zapewniają tej samej sumy kontrolnej, porównanie plików może uwzględniać rozmiar lub czas modyfikacji.</string>
 </resources>

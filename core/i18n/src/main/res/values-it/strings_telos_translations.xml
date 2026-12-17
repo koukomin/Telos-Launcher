@@ -1502,4 +1502,7 @@
     <string name="tsync_error_delete_limit">Limite di eliminazione raggiunto. Gli spostamenti dell\'archivio possono essere conteggiati ai fini di questo limite. Visualizza nuovamente l\'anteprima del lavoro e controlla le sue impostazioni prima di riprovare.</string>
     <string name="tsync_sample_hint">Le anteprime di testo possono mostrare solo parte di ciascun file. I file potrebbero cambiare prima della sincronizzazione.</string>
     <string name="tsync_sample_unavailable">Questo contenuto non può essere visualizzato come testo.</string>
+    <string name="tsync_capability_server">Gli spostamenti e le copie lato server dipendono dal servizio di archiviazione e dalle autorizzazioni.</string>
+    <string name="tsync_capability_history">La cronologia delle versioni è facoltativa e deve essere abilitata per questo lavoro. Il ripristino dei file richiede l\'accesso in scrittura e la conservazione delle copie.</string>
+    <string name="tsync_capability_comparison">Se entrambi i servizi non forniscono lo stesso checksum, il confronto dei file potrebbe utilizzare la dimensione o il tempo di modifica.</string>
 </resources>

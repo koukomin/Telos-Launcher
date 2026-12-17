@@ -1502,4 +1502,7 @@
     <string name="tsync_error_delete_limit">Verwijderingslimiet bereikt. Archiefverplaatsingen kunnen meetellen voor deze limiet. Bekijk opnieuw een voorbeeld van de taak en controleer de instellingen voordat u het opnieuw probeert.</string>
     <string name="tsync_sample_hint">Tekstvoorbeelden tonen mogelijk slechts een deel van elk bestand. Bestanden kunnen vóór synchronisatie veranderen.</string>
     <string name="tsync_sample_unavailable">Deze inhoud kan niet als tekst worden weergegeven.</string>
+    <string name="tsync_capability_server">Verplaatsingen en kopieën aan de serverzijde zijn afhankelijk van de opslagservice en uw machtigingen.</string>
+    <string name="tsync_capability_history">Versiegeschiedenis is optioneel en moet voor deze taak zijn ingeschakeld. Voor het herstellen van bestanden zijn schrijftoegang en bewaarde kopieën vereist.</string>
+    <string name="tsync_capability_comparison">Als beide services niet dezelfde controlesom bieden, kan bij bestandsvergelijking gebruik worden gemaakt van de grootte of de wijzigingstijd.</string>
 </resources>

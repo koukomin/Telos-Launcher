@@ -2645,4 +2645,7 @@
     <string name="tsync_error_delete_limit">Dosežena je omejitev brisanja. Arhivski premiki se lahko štejejo k tej omejitvi. Ponovno si oglejte opravilo in preverite njegove nastavitve, preden poskusite znova.</string>
     <string name="tsync_sample_hint">Predogledi besedila lahko prikazujejo le del posamezne datoteke. Datoteke se lahko spremenijo pred sinhronizacijo.</string>
     <string name="tsync_sample_unavailable">Te vsebine ni mogoče prikazati kot besedilo.</string>
+    <string name="tsync_capability_server">Premiki in kopije na strani strežnika so odvisni od storitve shranjevanja in vaših dovoljenj.</string>
+    <string name="tsync_capability_history">Zgodovina različic ni obvezna in mora biti omogočena za to opravilo. Obnovitev datotek zahteva dostop za pisanje in zadržane kopije.</string>
+    <string name="tsync_capability_comparison">Če obe storitvi ne zagotavljata enake kontrolne vsote, lahko primerjava datotek uporabi velikost ali čas spreminjanja.</string>
 </resources>

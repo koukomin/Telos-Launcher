@@ -2645,4 +2645,7 @@
     <string name="tsync_error_delete_limit">Bol dosiahnutý limit odstránenia. Archívne ťahy sa môžu započítať do tohto limitu. Znova zobrazte ukážku úlohy a pred opätovným pokusom skontrolujte jej nastavenia.</string>
     <string name="tsync_sample_hint">Ukážky textu môžu zobrazovať iba časť každého súboru. Súbory sa môžu pred synchronizáciou zmeniť.</string>
     <string name="tsync_sample_unavailable">Tento obsah nie je možné zobraziť ako text.</string>
+    <string name="tsync_capability_server">Presuny a kópie na strane servera závisia od služby úložiska a vašich povolení.</string>
+    <string name="tsync_capability_history">História verzií je voliteľná a pre túto úlohu musí byť povolená. Obnovenie súborov vyžaduje prístup na zápis a uchovávané kópie.</string>
+    <string name="tsync_capability_comparison">Ak obe služby neposkytujú rovnaký kontrolný súčet, porovnanie súborov môže použiť veľkosť alebo čas úpravy.</string>
 </resources>

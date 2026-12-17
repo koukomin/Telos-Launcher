@@ -802,4 +802,7 @@
     <string name="tsync_error_delete_limit">Batas penghapusan tercapai. Pemindahan arsip dapat diperhitungkan dalam batas ini. Pratinjau kembali pekerjaan tersebut dan periksa pengaturannya sebelum mencoba lagi.</string>
     <string name="tsync_sample_hint">Pratinjau teks mungkin hanya menampilkan sebagian dari setiap file. File dapat berubah sebelum sinkronisasi.</string>
     <string name="tsync_sample_unavailable">Konten ini tidak dapat ditampilkan sebagai teks.</string>
+    <string name="tsync_capability_server">Pemindahan dan penyalinan sisi server bergantung pada layanan penyimpanan dan izin Anda.</string>
+    <string name="tsync_capability_history">Riwayat versi bersifat opsional dan harus diaktifkan untuk pekerjaan ini. Memulihkan file memerlukan akses tulis dan salinan yang disimpan.</string>
+    <string name="tsync_capability_comparison">Jika kedua layanan tidak menyediakan checksum yang sama, perbandingan file mungkin menggunakan ukuran atau waktu modifikasi.</string>
 </resources>

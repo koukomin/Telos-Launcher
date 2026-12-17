@@ -1631,4 +1631,7 @@
     <string name="tsync_error_delete_limit">Deletion limit reached. يمكن أن يتم احتساب تحركات الأرشيف ضمن هذا الحد. قم بمعاينة المهمة مرة أخرى وتحقق من إعداداتها قبل إعادة المحاولة.</string>
     <string name="tsync_sample_hint">قد تظهر معاينات النص جزءًا فقط من كل ملف. قد تتغير الملفات قبل المزامنة.</string>
     <string name="tsync_sample_unavailable">لا يمكن عرض هذا المحتوى كنص.</string>
+    <string name="tsync_capability_server">تعتمد عمليات النقل والنسخ من جانب الخادم على خدمة التخزين والأذونات الخاصة بك.</string>
+    <string name="tsync_capability_history">سجل الإصدارات اختياري ويجب تفعيله لهذه المهمة. تتطلب استعادة الملفات صلاحية الكتابة ووجود نسخ محفوظة.</string>
+    <string name="tsync_capability_comparison">إذا لم توفر كلتا الخدمتين نفس المجموع الاختباري، فقد تستخدم مقارنة الملفات الحجم أو وقت التعديل.</string>
 </resources>

@@ -933,4 +933,7 @@
     <string name="tsync_error_delete_limit">Deletion limit reached. Архіўныя перамяшчэнні могуць залічвацца ў гэты ліміт. Preview the job again and check its settings before retrying.</string>
     <string name="tsync_sample_hint">Папярэдні прагляд тэксту можа паказваць толькі частку кожнага файла. Перад сінхранізацыяй файлы могуць быць зменены.</string>
     <string name="tsync_sample_unavailable">Гэты кантэнт не можа быць адлюстраваны ў выглядзе тэксту.</string>
+    <string name="tsync_capability_server">Пераносы і копіі на баку сервера залежаць ад службы захоўвання і вашых дазволаў.</string>
+    <string name="tsync_capability_history">Гісторыя версій неабавязковая і павінна быць уключана для гэтага задання. Для аднаўлення файлаў неабходны доступ для запісу і захаваныя копіі.</string>
+    <string name="tsync_capability_comparison">Калі абодва сэрвісы не забяспечваюць аднолькавую кантрольную суму, параўнанне файлаў можа выкарыстоўваць памер або час мадыфікацыі.</string>
 </resources>

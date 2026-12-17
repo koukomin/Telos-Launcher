@@ -802,4 +802,7 @@
     <string name="tsync_error_delete_limit">Đã đạt đến giới hạn xóa. Các lần di chuyển kho lưu trữ có thể được tính vào giới hạn này. Xem trước công việc một lần nữa và kiểm tra cài đặt của nó trước khi thử lại.</string>
     <string name="tsync_sample_hint">Bản xem trước văn bản có thể chỉ hiển thị một phần của mỗi tệp. Các tập tin có thể thay đổi trước khi đồng bộ hóa.</string>
     <string name="tsync_sample_unavailable">Nội dung này không thể được hiển thị dưới dạng văn bản.</string>
+    <string name="tsync_capability_server">Việc di chuyển và sao chép phía máy chủ phụ thuộc vào dịch vụ lưu trữ và quyền của bạn.</string>
+    <string name="tsync_capability_history">Lịch sử phiên bản là tùy chọn và phải được kích hoạt cho công việc này. Khôi phục tập tin yêu cầu quyền ghi và giữ lại các bản sao.</string>
+    <string name="tsync_capability_comparison">Nếu cả hai dịch vụ không cung cấp cùng một tổng kiểm tra, việc so sánh tệp có thể sử dụng kích thước hoặc thời gian sửa đổi.</string>
 </resources>

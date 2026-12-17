@@ -1947,4 +1947,7 @@
     <string name="tsync_error_delete_limit">삭제 한도에 도달했습니다. 아카이브 이동은 이 제한에 포함됩니다. 작업을 다시 미리 보고 재시도하기 전에 해당 설정을 확인하세요.</string>
     <string name="tsync_sample_hint">텍스트 미리보기에는 각 파일의 일부만 표시될 수 있습니다. 동기화 전에 파일이 변경될 수 있습니다.</string>
     <string name="tsync_sample_unavailable">이 콘텐츠는 텍스트로 표시할 수 없습니다.</string>
+    <string name="tsync_capability_server">서버측 이동 및 복사는 스토리지 서비스 및 사용자 권한에 따라 달라집니다.</string>
+    <string name="tsync_capability_history">버전 기록은 선택 사항이며 이 작업에 대해 활성화되어야 합니다. 파일을 복원하려면 쓰기 권한과 보관된 복사본이 필요합니다.</string>
+    <string name="tsync_capability_comparison">두 서비스가 동일한 체크섬을 제공하지 않으면 파일 비교에 크기나 수정 시간이 사용될 수 있습니다.</string>
 </resources>

@@ -144,4 +144,7 @@
     <string name="tsync_error_delete_limit">Deletion limit reached. Archive moves can count towards this limit. Preview the job again and check its settings before retrying.</string>
     <string name="tsync_sample_hint">Text previews may show only part of each file. Files may change before synchronization.</string>
     <string name="tsync_sample_unavailable">This content cannot be displayed as text.</string>
+    <string name="tsync_capability_server">Server-side moves and copies depend on the storage service and your permissions.</string>
+    <string name="tsync_capability_history">Version history is optional and must be enabled for this job. Restoring files requires write access and retained copies.</string>
+    <string name="tsync_capability_comparison">If both services do not provide the same checksum, file comparison may use size or modification time.</string>
 </resources>

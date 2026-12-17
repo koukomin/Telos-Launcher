@@ -1674,4 +1674,7 @@
     <string name="tsync_error_delete_limit">Löschlimit erreicht. Archivverschiebungen können auf dieses Limit angerechnet werden. Sehen Sie sich den Auftrag noch einmal in der Vorschau an und überprüfen Sie seine Einstellungen, bevor Sie es erneut versuchen.</string>
     <string name="tsync_sample_hint">Textvorschauen zeigen möglicherweise nur einen Teil jeder Datei. Dateien können sich vor der Synchronisierung ändern.</string>
     <string name="tsync_sample_unavailable">Dieser Inhalt kann nicht als Text angezeigt werden.</string>
+    <string name="tsync_capability_server">Serverseitige Verschiebungen und Kopien hängen vom Speicherdienst und Ihren Berechtigungen ab.</string>
+    <string name="tsync_capability_history">Der Versionsverlauf ist optional und muss für diesen Job aktiviert werden. Für die Wiederherstellung von Dateien sind Schreibzugriff und Aufbewahrungskopien erforderlich.</string>
+    <string name="tsync_capability_comparison">Wenn beide Dienste nicht die gleiche Prüfsumme bereitstellen, kann es sein, dass beim Dateivergleich die Größe oder die Änderungszeit berücksichtigt wird.</string>
 </resources>

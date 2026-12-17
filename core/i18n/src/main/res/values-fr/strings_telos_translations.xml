@@ -1507,4 +1507,7 @@
     <string name="tsync_error_delete_limit">Limite de suppression atteinte. Les déplacements d\'archives peuvent être pris en compte dans cette limite. Prévisualisez à nouveau le travail et vérifiez ses paramètres avant de réessayer.</string>
     <string name="tsync_sample_hint">Les aperçus de texte peuvent afficher seulement une partie de chaque fichier. Les fichiers peuvent changer avant la synchronisation.</string>
     <string name="tsync_sample_unavailable">Ce contenu ne peut pas être affiché sous forme de texte.</string>
+    <string name="tsync_capability_server">Les déplacements et copies côté serveur dépendent du service de stockage et de vos autorisations.</string>
+    <string name="tsync_capability_history">L\'historique des versions est facultatif et doit être activé pour cette tâche. La restauration de fichiers nécessite un accès en écriture et des copies conservées.</string>
+    <string name="tsync_capability_comparison">Si les deux services ne fournissent pas la même somme de contrôle, la comparaison des fichiers peut utiliser la taille ou l\'heure de modification.</string>
 </resources>

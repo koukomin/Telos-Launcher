@@ -1797,4 +1797,7 @@
     <string name="tsync_error_delete_limit">Sletningsgrænsen er nået. Arkivflytninger kan tælle med i denne grænse. Se et eksempel på jobbet igen, og kontroller dets indstillinger, før du prøver igen.</string>
     <string name="tsync_sample_hint">Teksteksempler viser muligvis kun en del af hver fil. Filer kan ændre sig før synkronisering.</string>
     <string name="tsync_sample_unavailable">Dette indhold kan ikke vises som tekst.</string>
+    <string name="tsync_capability_server">Flytninger og kopier på serversiden afhænger af lagertjenesten og dine tilladelser.</string>
+    <string name="tsync_capability_history">Versionshistorik er valgfri og skal være aktiveret for dette job. Gendannelse af filer kræver skriveadgang og bevarede kopier.</string>
+    <string name="tsync_capability_comparison">Hvis begge tjenester ikke leverer den samme kontrolsum, kan filsammenligning bruge størrelse eller ændringstid.</string>
 </resources>

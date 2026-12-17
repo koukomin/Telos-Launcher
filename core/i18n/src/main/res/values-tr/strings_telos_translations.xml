@@ -1640,4 +1640,7 @@
     <string name="tsync_error_delete_limit">Silme sınırına ulaşıldı. Arşiv hareketleri bu sınıra dahil edilebilir. İşi yeniden önizleyin ve yeniden denemeden önce ayarlarını kontrol edin.</string>
     <string name="tsync_sample_hint">Metin önizlemeleri her dosyanın yalnızca bir kısmını gösterebilir. Dosyalar senkronizasyondan önce değişebilir.</string>
     <string name="tsync_sample_unavailable">Bu içerik metin olarak görüntülenemez.</string>
+    <string name="tsync_capability_server">Sunucu tarafı taşımaları ve kopyalamaları, depolama hizmetine ve izinlerinize bağlıdır.</string>
+    <string name="tsync_capability_history">Sürüm geçmişi isteğe bağlıdır ve bu iş için etkinleştirilmesi gerekir. Dosyaları geri yüklemek, yazma erişimini ve saklanan kopyaları gerektirir.</string>
+    <string name="tsync_capability_comparison">Her iki hizmet de aynı sağlama toplamını sağlamıyorsa dosya karşılaştırmasında boyut veya değişiklik süresi kullanılabilir.</string>
 </resources>

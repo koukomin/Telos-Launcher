@@ -2711,4 +2711,7 @@
     <string name="tsync_error_delete_limit">Il-limitu tat-tħassir intlaħaq. Iċ-ċaqliq tal-arkivji jistgħu jgħoddu għal dan il-limitu. Erġa\' tipprevedi x-xogħol u ċċekkja s-settings tiegħu qabel terġa\' tipprova.</string>
     <string name="tsync_sample_hint">Previews tat-test jistgħu juru biss parti minn kull fajl. Il-fajls jistgħu jinbidlu qabel is-sinkronizzazzjoni.</string>
     <string name="tsync_sample_unavailable">Dan il-kontenut ma jistax jintwera bħala test.</string>
+    <string name="tsync_capability_server">Iċ-ċaqliq u l-kopji min-naħa tas-server jiddependu fuq is-servizz tal-ħażna u l-permessi tiegħek.</string>
+    <string name="tsync_capability_history">L-istorja tal-verżjoni hija fakultattiva u trid tkun attivata għal dan ix-xogħol. Ir-restawr tal-fajls jeħtieġ aċċess għall-kitba u kopji miżmuma.</string>
+    <string name="tsync_capability_comparison">Jekk iż-żewġ servizzi ma jipprovdux l-istess checksum, it-tqabbil tal-fajls jista\' juża l-ħin tad-daqs jew tal-modifika.</string>
 </resources>

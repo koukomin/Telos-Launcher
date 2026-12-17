@@ -1627,4 +1627,7 @@
     <string name="tsync_error_delete_limit">Elérte a törlési korlátot. Az archiválási műveletek beleszámíthatnak ebbe a korlátba. Tekintse meg újra a feladat előnézetét, és ellenőrizze a beállításait, mielőtt újra próbálkozna.</string>
     <string name="tsync_sample_hint">A szöveges előnézetek az egyes fájloknak csak egy részét jeleníthetik meg. A fájlok a szinkronizálás előtt módosulhatnak.</string>
     <string name="tsync_sample_unavailable">Ez a tartalom nem jeleníthető meg szövegként.</string>
+    <string name="tsync_capability_server">A szerveroldali áthelyezések és másolások a tárolási szolgáltatástól és az Ön engedélyeitől függenek.</string>
+    <string name="tsync_capability_history">A verzióelőzmények nem kötelezőek, és ehhez a feladathoz engedélyezni kell. A fájlok visszaállításához írási jogosultság és megőrzött másolatok szükségesek.</string>
+    <string name="tsync_capability_comparison">Ha mindkét szolgáltatás nem biztosítja ugyanazt az ellenőrző összeget, a fájl összehasonlítása méretet vagy módosítási időt vehet igénybe.</string>
 </resources>

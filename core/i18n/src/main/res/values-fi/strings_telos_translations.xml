@@ -2052,4 +2052,7 @@
     <string name="tsync_error_delete_limit">Poistoraja saavutettiin. Arkistoon siirrot voivat kuluttaa tätä rajaa. Esikatsele synkronointi uudelleen ja tarkista sen asetukset ennen uutta yritystä.</string>
     <string name="tsync_sample_hint">Tekstin esikatselu voi näyttää vain osan kustakin tiedostosta. Tiedostot voivat muuttua ennen synkronointia.</string>
     <string name="tsync_sample_unavailable">Tätä sisältöä ei voi näyttää tekstinä.</string>
+    <string name="tsync_capability_server">Palvelinpuolen siirrot ja kopiot riippuvat tallennuspalvelusta ja käyttöoikeuksistasi.</string>
+    <string name="tsync_capability_history">Versiohistoria on valinnainen, ja se on otettava käyttöön tässä työssä. Tiedostojen palauttaminen vaatii kirjoitusoikeudet ja säilytetyt kopiot.</string>
+    <string name="tsync_capability_comparison">Jos molemmat palvelut eivät tarjoa samaa tarkistussummaa, tiedostojen vertailu saattaa käyttää kokoa tai muokkausaikaa.</string>
 </resources>

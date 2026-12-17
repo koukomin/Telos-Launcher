@@ -2245,4 +2245,7 @@
     <string name="tsync_error_delete_limit">削除制限に達しました。アーカイブの移動は、この制限にカウントされる場合があります。再試行する前に、ジョブを再度プレビューして設定を確認してください。</string>
     <string name="tsync_sample_hint">テキスト プレビューには、各ファイルの一部のみが表示される場合があります。ファイルは同期前に変更される可能性があります。</string>
     <string name="tsync_sample_unavailable">この内容はテキストとして表示できません。</string>
+    <string name="tsync_capability_server">サーバー側の移動とコピーは、ストレージ サービスとユーザーの権限に応じて異なります。</string>
+    <string name="tsync_capability_history">バージョン履歴はオプションであり、このジョブに対して有効にする必要があります。ファイルを復元するには、書き込みアクセスと保持されたコピーが必要です。</string>
+    <string name="tsync_capability_comparison">両方のサービスが同じチェックサムを提供しない場合、ファイル比較ではサイズまたは変更時間が使用される可能性があります。</string>
 </resources>

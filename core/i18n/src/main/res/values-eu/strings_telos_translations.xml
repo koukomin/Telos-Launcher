@@ -933,4 +933,7 @@
     <string name="tsync_error_delete_limit">Ezabatzeko mugara iritsi da. Artxibo-mugimenduak muga honetarako zenbatu daitezke. Aurreikusi berriro lana eta egiaztatu bere ezarpenak berriro saiatu aurretik.</string>
     <string name="tsync_sample_hint">Baliteke testuaren aurrebistak fitxategi bakoitzaren zati bat soilik erakustea. Baliteke fitxategiak sinkronizatu aurretik aldatzea.</string>
     <string name="tsync_sample_unavailable">Eduki hau ezin da testu gisa bistaratu.</string>
+    <string name="tsync_capability_server">Zerbitzariaren aldeko mugimenduak eta kopiak biltegiratze-zerbitzuaren eta zure baimenen araberakoak dira.</string>
+    <string name="tsync_capability_history">Bertsioen historia hautazkoa da eta gaituta egon behar da lan honetarako. Fitxategiak leheneratzeko idazteko sarbidea eta gordetako kopiak behar dira.</string>
+    <string name="tsync_capability_comparison">Bi zerbitzuek ez badute egiaztapen batura bera ematen, fitxategien konparaketak tamaina edo aldaketa denbora erabil dezake.</string>
 </resources>

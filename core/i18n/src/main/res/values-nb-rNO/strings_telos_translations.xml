@@ -1868,4 +1868,7 @@
     <string name="tsync_error_delete_limit">Slettingsgrensen er nådd. Arkivbevegelser kan telle mot denne grensen. Forhåndsvis jobben på nytt og kontroller innstillingene før du prøver på nytt.</string>
     <string name="tsync_sample_hint">Tekstforhåndsvisninger kan vise bare deler av hver fil. Filer kan endres før synkronisering.</string>
     <string name="tsync_sample_unavailable">Dette innholdet kan ikke vises som tekst.</string>
+    <string name="tsync_capability_server">Flyttinger og kopier på serversiden avhenger av lagringstjenesten og tillatelsene dine.</string>
+    <string name="tsync_capability_history">Versjonshistorikk er valgfritt og må være aktivert for denne jobben. Gjenoppretting av filer krever skrivetilgang og beholdte kopier.</string>
+    <string name="tsync_capability_comparison">Hvis begge tjenestene ikke gir samme kontrollsum, kan filsammenligning bruke størrelse eller endringstid.</string>
 </resources>

@@ -267,6 +267,21 @@ private fun RemoteConnectionCheck(remote: String, label: String) {
             stringResource(I18nR.string.shortcut_label_unavailable)
         } ?: "?"), style = MaterialTheme.typography.bodySmall)
     }
+    if (tested && capabilities == null) Text(stringResource(I18nR.string.hc_server) + " · ?", style = MaterialTheme.typography.bodySmall)
+    if (tested) CapabilityHelp()
+}
+
+@Composable
+internal fun CapabilityHelp() {
+    var expanded by remember { mutableStateOf(false) }
+    TextButton({ expanded = !expanded }) {
+        Text(stringResource(I18nR.string.hc_more) + if (expanded) " −" else " +")
+    }
+    if (expanded) {
+        Text(stringResource(I18nR.string.tsync_capability_server), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(I18nR.string.tsync_capability_history), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(I18nR.string.tsync_capability_comparison), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 @Composable

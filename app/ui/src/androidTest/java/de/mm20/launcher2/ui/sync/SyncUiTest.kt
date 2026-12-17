@@ -76,6 +76,15 @@ class SyncUiTest {
         compose.onNodeWithText(message).assertIsDisplayed()
     }
 
+    @Test fun capabilityExplanationsAreCollapsedUntilRequested() {
+        compose.setContent { MaterialTheme { Column { CapabilityHelp() } } }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val explanation = context.getString(I18nR.string.tsync_capability_history)
+        compose.onNodeWithText(explanation).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(I18nR.string.hc_more), substring = true).performClick()
+        compose.onNodeWithText(explanation).assertIsDisplayed()
+    }
+
     @Test fun validJobCanBeSavedAndPreviewed() {
         var previewed: SyncJob? = null
         val job = SyncJob(name = "Photos", local = "/storage/emulated/0/Photos", remote = "drive:Photos")

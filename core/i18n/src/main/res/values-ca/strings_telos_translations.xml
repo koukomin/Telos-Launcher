@@ -933,4 +933,7 @@
     <string name="tsync_error_delete_limit">S\'ha arribat al límit d\'eliminació. Els moviments d\'arxiu poden comptar per a aquest límit. Previsualitzeu de nou la feina i comproveu-ne la configuració abans de tornar-ho a provar.</string>
     <string name="tsync_sample_hint">Les previsualitzacions de text poden mostrar només una part de cada fitxer. Els fitxers poden canviar abans de la sincronització.</string>
     <string name="tsync_sample_unavailable">Aquest contingut no es pot mostrar com a text.</string>
+    <string name="tsync_capability_server">Els moviments i les còpies al costat del servidor depenen del servei d\'emmagatzematge i dels vostres permisos.</string>
+    <string name="tsync_capability_history">L\'historial de versions és opcional i s\'ha d\'habilitar per a aquesta tasca. La restauració de fitxers requereix accés d\'escriptura i còpies conservades.</string>
+    <string name="tsync_capability_comparison">Si els dos serveis no proporcionen la mateixa suma de verificació, la comparació de fitxers pot utilitzar la mida o el temps de modificació.</string>
 </resources>

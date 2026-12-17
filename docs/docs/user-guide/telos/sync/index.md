@@ -19,7 +19,13 @@ For S3, presets are available for Cloudflare R2, Wasabi, MinIO and Storj. Enter 
 
 Android restricts some folders in its system picker; another document provider may not expose a filesystem path that rclone can use. Transfers between different services may pass through the device and use mobile data.
 
-After saving a remote, use its connection check in the job editor to list the selected folder without changing its files. Some providers may refuse a root listing even when a specific folder is accessible. When available, the check also shows rclone-reported server-side move, copy and checksum features. These are backend capabilities, not a guarantee of access: restore and version history need appropriate write permissions, retention and storage. Without a shared checksum, comparisons may rely on size or modification time; archives may require data transfer when server-side moves are unavailable.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e15583a062af9cb9684a93dbb018183668a3309f01b174b8ff398db3abe00ee9 -->
+
+After saving a remote, use its connection check in the job editor to list the selected folder without changing its files. Some providers may refuse a root listing even when a specific folder is accessible. When available, the check also shows rclone-reported server-side move, copy and checksum features. These are backend capabilities, not a guarantee of access: restore and version history need appropriate write permissions, retention and storage. Without a shared checksum, comparisons may rely on size or modification time; archives may require data transfer when server-side moves are unavailable. Expand **More** beneath the check to see how permissions, version history and checksum availability affect these features.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

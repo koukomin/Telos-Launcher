@@ -1625,4 +1625,7 @@
     <string name="tsync_error_delete_limit">已达到删除限制。存档移动可以计入此限制。再次预览作业并检查其设置，然后重试。</string>
     <string name="tsync_sample_hint">文本预览可能仅显示每个文件的一部分。文件在同步之前可能会发生更改。</string>
     <string name="tsync_sample_unavailable">此内容无法显示为文本。</string>
+    <string name="tsync_capability_server">服务器端移动和复制取决于存储服务和您的权限。</string>
+    <string name="tsync_capability_history">版本历史记录是可选的，并且必须为此作业启用。恢复文件需要写访问权限和保留的副本。</string>
+    <string name="tsync_capability_comparison">如果两种服务不提供相同的校验和，则文件比较可能会使用大小或修改时间。</string>
 </resources>

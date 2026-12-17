@@ -2645,4 +2645,7 @@
     <string name="tsync_error_delete_limit">Sasniegts dzēšanas ierobežojums. Šajā ierobežojumā var ieskaitīt arhīvu kustības. Vēlreiz priekšskatiet darbu un pārbaudiet tā iestatījumus, pirms mēģināt vēlreiz.</string>
     <string name="tsync_sample_hint">Teksta priekšskatījumos var tikt rādīta tikai daļa no katra faila. Faili var mainīties pirms sinhronizācijas.</string>
     <string name="tsync_sample_unavailable">Šo saturu nevar parādīt kā tekstu.</string>
+    <string name="tsync_capability_server">Servera puses pārvietošana un kopijas ir atkarīgas no krātuves pakalpojuma un jūsu atļaujām.</string>
+    <string name="tsync_capability_history">Versiju vēsture nav obligāta, un tā ir jāiespējo šim darbam. Lai atjaunotu failus, ir nepieciešama rakstīšanas piekļuve un saglabātas kopijas.</string>
+    <string name="tsync_capability_comparison">Ja abi pakalpojumi nenodrošina vienādu kontrolsummu, failu salīdzināšanai var izmantot izmēru vai modifikācijas laiku.</string>
 </resources>

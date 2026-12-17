@@ -1619,4 +1619,7 @@
     <string name="tsync_error_delete_limit">Bylo dosaženo limitu smazání. Archivní tahy se mohou započítávat do tohoto limitu. Znovu si prohlédněte úlohu a před dalším pokusem zkontrolujte její nastavení.</string>
     <string name="tsync_sample_hint">Textové náhledy mohou zobrazovat pouze část každého souboru. Soubory se mohou před synchronizací změnit.</string>
     <string name="tsync_sample_unavailable">Tento obsah nelze zobrazit jako text.</string>
+    <string name="tsync_capability_server">Přesuny a kopie na straně serveru závisí na službě úložiště a vašich oprávněních.</string>
+    <string name="tsync_capability_history">Historie verzí je volitelná a pro tuto úlohu musí být povolena. Obnovení souborů vyžaduje přístup pro zápis a uchované kopie.</string>
+    <string name="tsync_capability_comparison">Pokud obě služby neposkytují stejný kontrolní součet, může porovnání souborů použít velikost nebo čas úpravy.</string>
 </resources>

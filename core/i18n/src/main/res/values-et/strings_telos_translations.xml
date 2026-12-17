@@ -2093,4 +2093,7 @@
     <string name="tsync_error_delete_limit">Kustutuslimiit on täis. Arhiivi liigutused võivad selle limiidi sisse arvestada. Vaadake töö eelvaadet uuesti ja kontrollige enne uuesti proovimist selle sätteid.</string>
     <string name="tsync_sample_hint">Teksti eelvaates võidakse kuvada ainult osa igast failist. Failid võivad enne sünkroonimist muutuda.</string>
     <string name="tsync_sample_unavailable">Seda sisu ei saa tekstina kuvada.</string>
+    <string name="tsync_capability_server">Serveripoolsed liigutused ja koopiad sõltuvad salvestusteenusest ja teie lubadest.</string>
+    <string name="tsync_capability_history">Versiooniajalugu on valikuline ja see tuleb selle töö jaoks lubada. Failide taastamiseks on vaja kirjutamisõigust ja säilitatud koopiaid.</string>
+    <string name="tsync_capability_comparison">Kui mõlemad teenused ei paku sama kontrollsummat, võib failide võrdlemisel kasutada suurust või muutmisaega.</string>
 </resources>

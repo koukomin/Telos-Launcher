@@ -2645,4 +2645,7 @@
     <string name="tsync_error_delete_limit">Dosegnuto je ograničenje brisanja. Arhivski potezi mogu se računati u ovo ograničenje. Ponovno pregledajte zadatak i provjerite njegove postavke prije ponovnog pokušaja.</string>
     <string name="tsync_sample_hint">Tekstualni pregledi mogu prikazati samo dio svake datoteke. Datoteke se mogu promijeniti prije sinkronizacije.</string>
     <string name="tsync_sample_unavailable">Ovaj sadržaj se ne može prikazati kao tekst.</string>
+    <string name="tsync_capability_server">Premještanja i kopije na strani poslužitelja ovise o usluzi pohrane i vašim dopuštenjima.</string>
+    <string name="tsync_capability_history">Povijest verzija nije obavezna i mora se omogućiti za ovaj posao. Vraćanje datoteka zahtijeva pristup za pisanje i zadržane kopije.</string>
+    <string name="tsync_capability_comparison">Ako obje usluge ne pružaju isti kontrolni zbroj, usporedba datoteka može koristiti veličinu ili vrijeme izmjene.</string>
 </resources>

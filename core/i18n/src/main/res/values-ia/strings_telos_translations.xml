@@ -810,4 +810,7 @@
     <string name="tsync_error_delete_limit">Limite de deletion attingite. Le transferentias al archivo pote contar contra iste limite. Previsualisa le synchronisation de novo e verifica su configuration ante reprobar.</string>
     <string name="tsync_sample_hint">Le previsualisation de texto pote monstrar solmente un parte de cata file. Le files pote cambiar ante le synchronisation.</string>
     <string name="tsync_sample_unavailable">Iste contento non pote esser monstrate como texto.</string>
+    <string name="tsync_capability_server">Le transferentias e copias sur le servitor depende del servicio de immagazinage e de tu permissiones.</string>
+    <string name="tsync_capability_history">Le historia de versiones es optional e debe esser activate pro iste carga. Restabilir files require accesso de scriptura e copias retenite.</string>
+    <string name="tsync_capability_comparison">Si le duo servicios non provide le mesme summa de controlo, le comparation pote usar le dimension o le tempore de modification del file.</string>
 </resources>

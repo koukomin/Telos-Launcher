@@ -810,4 +810,7 @@
     <string name="tsync_error_delete_limit">Silinmə limitinə çatdı. Archive moves can count towards this limit. Yenidən cəhd etməzdən əvvəl işə yenidən baxın və onun parametrlərini yoxlayın.</string>
     <string name="tsync_sample_hint">Text previews may show only part of each file. Fayllar sinxronizasiyadan əvvəl dəyişə bilər.</string>
     <string name="tsync_sample_unavailable">Bu məzmun mətn kimi göstərilə bilməz.</string>
+    <string name="tsync_capability_server">Server tərəfindəki köçürmələr və nüsxələr yaddaş xidmətindən və icazələrinizdən asılıdır.</string>
+    <string name="tsync_capability_history">Versiya tarixçəsi isteğe bağlıdır və bu iş üçün aktivləşdirilməlidir. Faylların bərpası yazma girişi və saxlanılan nüsxələri tələb edir.</string>
+    <string name="tsync_capability_comparison">Hər iki xidmət eyni yoxlama məbləğini təmin etmirsə, fayl müqayisəsi ölçü və ya dəyişiklik müddətindən istifadə edə bilər.</string>
 </resources>

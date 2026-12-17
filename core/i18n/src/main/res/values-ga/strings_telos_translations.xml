@@ -2711,4 +2711,7 @@
     <string name="tsync_error_delete_limit">Teorainn scriosta bainte amach. Is féidir bogadh cartlainne a áireamh i dtreo na teorann seo. Réamhamharc ar an bpost arís agus seiceáil a chuid socruithe sula ndéanfaidh tú iarracht eile.</string>
     <string name="tsync_sample_hint">Is féidir le réamhamhairc téacs ach cuid de gach comhad a thaispeáint. Seans go n-athróidh comhaid roimh an sioncronú.</string>
     <string name="tsync_sample_unavailable">Ní féidir an t-ábhar seo a thaispeáint mar théacs.</string>
+    <string name="tsync_capability_server">Braitheann aistrithe agus cóipeanna ar thaobh an fhreastalaí ar an tseirbhís stórála agus ar do cheadanna.</string>
+    <string name="tsync_capability_history">Tá stair na leaganacha roghnach agus ní mór í a chumasú don phost seo. Teastaíonn rochtain scríofa agus cóipeanna coinnithe chun comhaid a athchóiriú.</string>
+    <string name="tsync_capability_comparison">Mura gcuireann an dá sheirbhís an tsuim sheiceála chéanna ar fáil, féadfaidh an chomparáid méid an chomhaid nó an t-am modhnaithe a úsáid.</string>
 </resources>

@@ -810,4 +810,7 @@
     <string name="tsync_error_delete_limit">הגעת למגבלת המחיקה. מהלכי ארכיון יכולים להיחשב למגבלה זו. הצג שוב את העבודה בתצוגה מקדימה ובדוק את ההגדרות שלה לפני שתנסה שוב.</string>
     <string name="tsync_sample_hint">תצוגות מקדימות של טקסט עשויות להציג רק חלק מכל קובץ. קבצים עשויים להשתנות לפני הסנכרון.</string>
     <string name="tsync_sample_unavailable">לא ניתן להציג תוכן זה כטקסט.</string>
+    <string name="tsync_capability_server">מהלכים והעתקים בצד השרת תלויים בשירות האחסון ובהרשאות שלך.</string>
+    <string name="tsync_capability_history">היסטוריית גרסאות היא אופציונלית ויש להפעיל אותה עבור עבודה זו. שחזור קבצים דורש גישת כתיבה ועותקים שמורים.</string>
+    <string name="tsync_capability_comparison">אם שני השירותים אינם מספקים את אותו סכום בדיקה, השוואת קבצים עשויה להשתמש בגודל או בזמן שינוי.</string>
 </resources>

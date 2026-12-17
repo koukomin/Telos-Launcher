@@ -810,4 +810,7 @@
     <string name="tsync_error_delete_limit">Limo de forigo atingita. Arkivaj movoj povas kalkuli al ĉi tiu limo. Antaŭrigardu la laboron denove kaj kontrolu ĝiajn agordojn antaŭ reprovi.</string>
     <string name="tsync_sample_hint">Tekstaj antaŭrigardoj povas montri nur parton de ĉiu dosiero. Dosieroj povas ŝanĝiĝi antaŭ sinkronigo.</string>
     <string name="tsync_sample_unavailable">Ĉi tiu enhavo ne povas esti montrita kiel teksto.</string>
+    <string name="tsync_capability_server">Servilflankaj movoj kaj kopioj dependas de la stokadservo kaj viaj permesoj.</string>
+    <string name="tsync_capability_history">Versiohistorio estas laŭvola kaj devas esti ebligita por ĉi tiu laboro. Restarigi dosierojn postulas skribaliron kaj konservitajn kopiojn.</string>
+    <string name="tsync_capability_comparison">Se ambaŭ servoj ne disponigas la saman ĉeksumon, dosiero komparo povas uzi grandecon aŭ modiftempon.</string>
 </resources>
