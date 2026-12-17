@@ -12,6 +12,7 @@ expected = {
     "de.mm20.launcher2.ui.launcher.search.DrawerAlphabetBarTest": 2,
     "de.mm20.launcher2.ui.launcher.search.common.grid.GridResultsIdentityTest": 2,
     "de.mm20.launcher2.ui.launcher.search.DrawerAdaptiveContentTest": 2,
+    "de.mm20.launcher2.ui.sync.SyncUiTest": 9,
     "de.mm20.launcher2.ui.component.AdaptiveTelosIconTest": 1,
     "de.mm20.launcher2.ui.component.SearchEmptyStateTest": 1,
     "de.mm20.launcher2.ui.component.HudDiscoveryTest": 3,

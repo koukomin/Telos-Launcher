@@ -1399,7 +1399,33 @@ A send that requires encryption fails if its session is unavailable. Notificatio
 
 **Status and limitations:** MMS (pictures, videos, group messages) is experimental and untested across devices and carriers. A video of more than about 2.4 MB is silently left out of a message. There is no RCS and no end-to-end encryption. Messenger calls and chats use the installed app via Intents.
 
-### Telos Files
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65bd04ce099131bec6e5ecab7f16ed3921d0d476f8d963ab350606099efca54b -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:974b0d382c68e1e42ef0483970b0cae3ed33d1ec3c3cecafbed40853b31f47cb -->
+
+### Telos Sync
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a19d0b24553cc3d61f0171a68490a145accb37ea845229499daac75813fd985b -->
+
+Open **Telos Sync → Remotes** to add storage or import an rclone configuration. Guided setup includes NAS, FTPS, S3 service presets and additional cloud providers. A job can connect local or cloud folders on either side. Check saved connections and view reported backend capabilities before running. Preview a job before running: the screen lists up to 500 changes. Mirror and two-way jobs ask for confirmation before a manual run. A preview is a snapshot and can omit generated conflict copies. Conflict details show file sizes and optional text samples; the selected policy applies to the whole job.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Under **Advanced settings**, choose Kados retention, filters, network constraints and optional versioning. Versions start off. Open **Trash → Telos Sync** for deleted files or **Versions** for previous copies. A quota can evict old files before their expiry. Export encrypted settings before changing devices. The bundle includes credentials and job rules, not the underlying files or sync listings.
+
+The default ARM64 APK bundles rclone. Tap the mode indicator to check for a runtime update in privileged modes. Background transfers use a foreground notification. Only interactive browser authorization uses a temporary loopback callback. Internxt compares sizes and can miss edits that keep the same size. Device and live provider verification are still required.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->### Telos Files
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

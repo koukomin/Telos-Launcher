@@ -481,11 +481,10 @@ internal fun TelosAppsTab(disabled: Set<String>, onToggle: (TelosApp, Boolean) -
                             stringResource(I18nR.string.hc_duplicate_contacts),
                             stringResource(I18nR.string.hc_search_online),
                         ).joinToString(" · ")
-                        "telos_sync_app://sync" -> stringResource(I18nR.string.sync_preview_title)
                         "telos_backup_app://backup" -> stringResource(I18nR.string.snapshot_summary)
                         else -> app.description
                     }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp))
-                    if (app.key !in setOf("telos_contacts_app://contacts", "telos_sync_app://sync", "telos_backup_app://backup", "telos_games_app://games")) Text(
+                    if (app.key !in setOf("telos_contacts_app://contacts", "telos_backup_app://backup", "telos_games_app://games")) Text(
                         if (app.key.startsWith("telos_youtube")) stringResource(I18nR.string.telos_youtube_store_features)
                         else app.features.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,

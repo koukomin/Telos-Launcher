@@ -1,0 +1,30 @@
+name: Refresh bundled rclone
+on:
+  schedule:
+    - cron: '21 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: telos-rclone-refresh
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Verify archive and dispatch the gated release workflow on change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/rclone-bundle.py app/app/src/main/jniLibs/arm64-v8a/librclone.so --update
+          git diff --quiet -- tools/rclone.properties && exit 0
+          python3 tools/release-bump.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/rclone.properties version.properties fastlane/metadata/android
+          git commit -m 'Update verified rclone bundle'
+          git push origin HEAD:main
+          gh workflow run build-release.yml --ref main
