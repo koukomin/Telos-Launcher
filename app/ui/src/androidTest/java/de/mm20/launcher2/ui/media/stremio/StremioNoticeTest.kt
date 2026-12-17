@@ -45,4 +45,20 @@ class StremioNoticeTest {
             .performScrollTo().assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(false, accepted) }
     }
+
+    @Test fun accountMenuAppearsAfterNoticeAndShowsTheActiveEmail() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var noticeAccepted by mutableStateOf(false)
+        var email: String? by mutableStateOf(null)
+        var clicks by mutableStateOf(0)
+        compose.setContent {
+            MaterialTheme { StremioAccountMenuItem(noticeAccepted, email) { clicks++ } }
+        }
+        val account = context.getString(I18nR.string.au22_stremio_account)
+        compose.onNodeWithText(account).assertDoesNotExist()
+        compose.runOnIdle { noticeAccepted = true }
+        compose.onNodeWithText(account).assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(1, clicks); email = "user@example.test" }
+        compose.onNodeWithText("user@example.test").assertIsDisplayed()
+    }
 }

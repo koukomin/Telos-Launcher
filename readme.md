@@ -2453,7 +2453,13 @@ The cache settings show available device space; the HTTP cache evicts older frag
 
 <!-- coderabbit-ai-generated-section:v1:bb4d555dd237fc6f626e58743a36a8b796ff5c10d50d7a4e1f39991faec7b0aa -->
 
-Incoming Stremio links wait for the first-use add-on notice before opening a title or installing an add-on. Tor does not support UDP; check VPN and torrent routing before streaming.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51df6a3faa32a8cf00869a817421c79371d22141996261837c1b4a6c62f1f99c -->
+
+Incoming Stremio links wait for the first-use add-on notice before opening a title or installing an add-on. Tor does not support UDP; check VPN and torrent routing before streaming. The Stremio account menu shows the signed-in email and provides sign-in, sync and sign-out.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

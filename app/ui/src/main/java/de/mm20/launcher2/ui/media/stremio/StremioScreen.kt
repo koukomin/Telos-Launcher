@@ -186,10 +186,7 @@ fun StremioScreen(
                     text = { Text(stringResource(I18nR.string.preference_screen_backup)) },
                     onClick = { showActions = false; showBackup = true },
                 )
-                if (email != null) androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(I18nR.string.au22_stremio_account)) },
-                    onClick = { showActions = false; showAccount = true },
-                )
+                StremioAccountMenuItem(accepted, email) { showActions = false; showAccount = true }
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.au7_trakt_title)) },
                     onClick = { showActions = false; showTrakt = true },
@@ -215,7 +212,7 @@ fun StremioScreen(
         }
     }
 
-    if (showAccount && email != null) AccountSheet(vm) { showAccount = false }
+    if (showAccount && accepted) AccountSheet(vm) { showAccount = false }
     if (showTrakt) de.mm20.launcher2.ui.media.video.TraktDialog {
         showTrakt = false
         vm.refreshAccounts(context, force = true)
@@ -223,6 +220,20 @@ fun StremioScreen(
     if (showAddons && accepted) AddonsSheet(vm, onDismiss = { showAddons = false })
     if (showProfiles && email == null) StremioProfilesDialog(vm) { showProfiles = false }
     streams?.let { s -> StreamsSheet(vm, s) }
+}
+
+@Composable
+internal fun StremioAccountMenuItem(accepted: Boolean, email: String?, onClick: () -> Unit) {
+    if (!accepted) return
+    androidx.compose.material3.DropdownMenuItem(
+        text = {
+            Column {
+                Text(stringResource(I18nR.string.au22_stremio_account))
+                email?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        onClick = onClick,
+    )
 }
 
 @Composable

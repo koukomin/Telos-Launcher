@@ -290,7 +290,13 @@ Tor does not support UDP; check the VPN and torrent routing in your setup before
   Stremio can change or block the service, and we have not been able to check its terms of use. If you want to stay clear of that,
   you can use the other Telos Media spaces without signing in.
 
-Use **Stremio account** in the toolbar to sync or **Sign out**. Signing out returns to the sign-in form and clears Stremio watched indicators. **Trakt** in the toolbar opens the same account settings used by Telos Video.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a208dced1fe5a7a51d948eed8ef1f984adb950f9913133878e52a645339a62a -->
+
+Open **Stremio account** from the three-dot menu to sign in, see the active email, sync or sign out. Signing out returns to the sign-in form and clears Stremio watched indicators. The menu also opens the Trakt settings shared with Telos Video.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Movies display **Watched · Stremio**, **Watched · Trakt**, or both sources on posters and detail pages. Episode rows show the corresponding marks. Stremio episode marks follow its [watched-bitfield format](https://github.com/Stremio/stremio-watched-bitfield); merely starting playback is not counted as watched. Trakt marks match IMDb IDs and episode season/number, and work even when scrobbling is disabled. History refreshes on returning to this space and through **Sync now**. Trakt marks require a connected account and a catalog that supplies IMDb IDs.
 

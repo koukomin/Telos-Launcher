@@ -4,3 +4,4 @@
 • Connect YouTube playback while resolving streams.
 • Simplify Media source navigation for large text.
 • Combine Media settings in one menu.
+• Make Stremio account sign-in available from its menu.
