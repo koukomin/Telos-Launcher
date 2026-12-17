@@ -109,39 +109,30 @@ internal class WeatherRepositoryImpl(
         val dailyForecasts = mutableListOf<DailyForecast>()
         val zone = java.time.ZoneId.systemDefault()
         var currentDay: java.time.LocalDate? = null
-        var currentDayForecasts: MutableList<Forecast> = mutableListOf()
-        for (fc in forecasts) {
-            val day = java.time.Instant.ofEpochMilli(fc.timestamp).atZone(zone).toLocalDate()
-            if (currentDay != day) {
-                if (currentDayForecasts.isNotEmpty()) {
-                    dailyForecasts.add(
-                        DailyForecast(
-                            timestamp = currentDayForecasts.first().timestamp,
-                            minTemp = currentDayForecasts.minByOrNull { it.temperature }?.temperature
-                                ?: 0.0,
-                            maxTemp = currentDayForecasts.maxByOrNull { it.temperature }?.temperature
-                                ?: 0.0,
-                            hourlyForecasts = currentDayForecasts
-                        )
-                    )
-                    currentDayForecasts = mutableListOf()
-                }
-                currentDay = day
-            }
-            currentDayForecasts.add(fc)
-        }
-        if (currentDayForecasts.isNotEmpty()) {
+        var readings = mutableListOf<Forecast>()
+
+        fun finishDay() {
+            if (readings.isEmpty()) return
             dailyForecasts.add(
                 DailyForecast(
-                    timestamp = currentDayForecasts.first().timestamp,
-                    minTemp = currentDayForecasts.minByOrNull { it.temperature }?.temperature
-                        ?: 0.0,
-                    maxTemp = currentDayForecasts.maxByOrNull { it.temperature }?.temperature
-                        ?: 0.0,
-                    hourlyForecasts = currentDayForecasts
+                    timestamp = readings.first().timestamp,
+                    minTemp = readings.minBy { it.temperature }.temperature,
+                    maxTemp = readings.maxBy { it.temperature }.temperature,
+                    hourlyForecasts = readings,
                 )
             )
         }
+
+        for (forecast in forecasts) {
+            val day = java.time.Instant.ofEpochMilli(forecast.timestamp).atZone(zone).toLocalDate()
+            if (day != currentDay) {
+                finishDay()
+                readings = mutableListOf()
+                currentDay = day
+            }
+            readings.add(forecast)
+        }
+        finishDay()
         return dailyForecasts
     }
 
