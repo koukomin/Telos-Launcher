@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">此设备上的视频将显示在此处</string>
     <string name="au15_tvbg_menu_playback">播放</string>
     <string name="au15_tvbg_title">在后台继续播放</string>
-    <string name="au15_tvbg_summary">关闭屏幕或退出应用后，频道仍会继续播放。将显示带有控制按钮的通知。</string>
+    <string name="au15_tvbg_summary">屏幕亮着时离开应用，频道会继续播放。无论是否开启此设置，关闭屏幕后声音都会继续播放。</string>
     <string name="au15_tvbg_live">电视直播</string>
     <string name="au15_tvbg_channel_name">电视播放</string>
     <string name="au15_tvbg_stop">停止</string>

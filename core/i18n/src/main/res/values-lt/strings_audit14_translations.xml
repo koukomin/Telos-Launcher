@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Šio įrenginio vaizdo įrašai bus rodomi čia</string>
     <string name="au15_tvbg_menu_playback">Atkūrimas</string>
     <string name="au15_tvbg_title">Toliau leisti fone</string>
-    <string name="au15_tvbg_summary">Kanalas toliau groja, kai ekranas išjungtas arba kai išeinate iš programos. Rodomas pranešimas su valdikliais.</string>
+    <string name="au15_tvbg_summary">Kanalas toliau leidžiamas, kai išeinate iš programos įjungtu ekranu. Išjungus ekraną, garsas toliau groja abiem atvejais.</string>
     <string name="au15_tvbg_live">Tiesioginė TV</string>
     <string name="au15_tvbg_channel_name">TV atkūrimas</string>
     <string name="au15_tvbg_stop">Stabdyti</string>

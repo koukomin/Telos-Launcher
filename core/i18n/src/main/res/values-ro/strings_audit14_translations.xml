@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Videoclipurile de pe acest dispozitiv vor apărea aici</string>
     <string name="au15_tvbg_menu_playback">Redare</string>
     <string name="au15_tvbg_title">Continuă redarea în fundal</string>
-    <string name="au15_tvbg_summary">Canalul continuă să se redea cu ecranul stins sau când părăsești aplicația. Se afișează o notificare cu comenzi.</string>
+    <string name="au15_tvbg_summary">Canalul continuă să fie redat când ieși din aplicație cu ecranul pornit. Când stingi ecranul, sunetul continuă în ambele cazuri.</string>
     <string name="au15_tvbg_live">TV în direct</string>
     <string name="au15_tvbg_channel_name">Redare TV</string>
     <string name="au15_tvbg_stop">Oprește</string>

@@ -418,7 +418,15 @@ Video and TV only resume interrupted audio after confirmed playback, when the op
 
 Telos YouTube and Telos YouTube Music provide video/music search, direct video links and a shared native Media3 background player. The Media hub groups local music, radio and YouTube Music under Listen; local video and YouTube under Video, alongside TV and Stremio Fork. Launcher search suggests both YouTube features with distinct Telos icons. Searching **Stremio** opens the Stremio Fork Rondo icon and that Media space (not TV). Selected link parsing, audio selection and the downloader adapter are adapted from [Flow](https://github.com/Flow-Tube/Flow), with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor). This is a focused integration, not the entire Flow application. An optional [browser account panel](docs/docs/user-guide/telos/media/youtube-account.md) opens YouTube and YouTube Music in the same browser profile. The native player does not import browser accounts; native account integration remains unfinished.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a068d6ae56e376ba927679ec59b8da99fb82f932fe82def4712b566ca86841d -->
+
+TV keeps audio playing when you turn off the screen during playback. The **Playback** switch controls what happens when you leave the app with the screen on; it defaults to on and preserves saved opt-outs.
+
 ### How the built-in apps work
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **They look like normal apps.** Each has an icon in the app grid and shows up in search. Apps opened separately also have their own name and icon in Android Recents, so Files and Media can be switched independently; reopening an app reuses its card. Apps embedded as launcher pages stay in the launcher.
 - **They can be switched on and off.** In Telos Store "install" shows an app's icon and "remove" hides it. Telos Store itself cannot be removed.

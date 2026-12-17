@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Відео на цьому пристрої з’являться тут</string>
     <string name="au15_tvbg_menu_playback">Відтворення</string>
     <string name="au15_tvbg_title">Грати у фоновому режимі</string>
-    <string name="au15_tvbg_summary">Канал продовжує грати, коли екран вимкнено або ви виходите із застосунку. Показується сповіщення з елементами керування.</string>
+    <string name="au15_tvbg_summary">Канал продовжує відтворюватися, коли ви виходите із застосунку з увімкненим екраном. Коли ви вимикаєте екран, звук продовжується незалежно від цього налаштування.</string>
     <string name="au15_tvbg_live">Прямий ефір</string>
     <string name="au15_tvbg_channel_name">Відтворення ТБ</string>
     <string name="au15_tvbg_stop">Зупинити</string>

@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Videoposnetki v tej napravi bodo prikazani tukaj</string>
     <string name="au15_tvbg_menu_playback">Predvajanje</string>
     <string name="au15_tvbg_title">Nadaljuj predvajanje v ozadju</string>
-    <string name="au15_tvbg_summary">Kanal se predvaja naprej z ugasnjenim zaslonom ali ko zapustite aplikacijo. Prikaže se obvestilo z kontrolniki.</string>
+    <string name="au15_tvbg_summary">Kanal se predvaja naprej, ko zapustite aplikacijo z vklopljenim zaslonom. Ko izklopite zaslon, se zvok predvaja ne glede na to nastavitev.</string>
     <string name="au15_tvbg_live">TV v živo</string>
     <string name="au15_tvbg_channel_name">Predvajanje TV</string>
     <string name="au15_tvbg_stop">Ustavi</string>

@@ -139,7 +139,13 @@ The TV space plays live channels from the open [iptv-org](https://github.com/ipt
 ## TV: favorites, background playback, reconnecting
 
 - **Favorites first:** once you have favorites, the TV home shows them (a large **Continue watching** card, the favorites grid, then recently watched and your own channels). **Browse** has everything else (search, categories, countries, extra sources); the last view you used is remembered. Category names are shown in the app language.
-- **Keep playing in the background:** in the TV overflow menu, **Playback** has the switch (off by default). Turning the screen off keeps the live stream playing (the video track stays selected so HLS/DASH is not torn down). Leaving the app while the screen is on pauses the channel unless this switch is on; with it on, playback continues after leaving the app, with a notification (logo, name, "Live TV", play/pause, stop), lock-screen and Bluetooth controls, and the video switched off while the app is in the background with the screen still on to save data; it stops after 5 minutes without playback. Android 13 and newer asks for the notification permission. The switch is part of the TV backup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:47c154d860808a3c49dc812acd6b20a98d49cf26c1f6575bd3d45c2b6ab0a9ab -->
+
+- **Keep playing in the background:** open the TV overflow menu and select **Playback**. The switch is on by default; if you have already turned it off since the default changed, Telos keeps your choice. When you leave the app with the screen on, TV continues as audio with the switch on and pauses with it off. When you lock or turn off the screen during playback, the audio continues either way. Neither transition starts a paused or stopped channel. Use the notification, lock-screen or Bluetooth controls for playback; Android 13 and newer asks for notification permission. TV releases an idle session after 5 minutes, and TV backups include the switch.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:99a1f8b693870488b821057db2aa615cba445b278b03b18ca755cb18b8d79730 -->

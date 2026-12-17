@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">このデバイス内の動画がここに表示されます</string>
     <string name="au15_tvbg_menu_playback">再生</string>
     <string name="au15_tvbg_title">バックグラウンドで再生を続ける</string>
-    <string name="au15_tvbg_summary">画面をオフにしたりアプリを閉じたりしても、チャンネルは再生され続けます。操作ボタン付きの通知が表示されます。</string>
+    <string name="au15_tvbg_summary">画面をオンにしたままアプリを離れても、チャンネルの再生を続けます。画面をオフにすると、この設定に関係なく音声が続きます。</string>
     <string name="au15_tvbg_live">ライブTV</string>
     <string name="au15_tvbg_channel_name">TV再生</string>
     <string name="au15_tvbg_stop">停止</string>

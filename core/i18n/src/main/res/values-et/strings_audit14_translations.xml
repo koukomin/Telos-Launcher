@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Selle seadme videod ilmuvad siia</string>
     <string name="au15_tvbg_menu_playback">Taasesitus</string>
     <string name="au15_tvbg_title">Jätka taustal esitamist</string>
-    <string name="au15_tvbg_summary">Kanal jätkab esitamist, kui ekraan on välja lülitatud või rakendusest väljute. Kuvatakse juhtnuppudega teavitus.</string>
+    <string name="au15_tvbg_summary">Kanal jätkab esitamist, kui lahkud rakendusest sisselülitatud ekraaniga. Ekraani väljalülitamisel jätkub heli sellest seadest sõltumata.</string>
     <string name="au15_tvbg_live">Otse-TV</string>
     <string name="au15_tvbg_channel_name">TV taasesitus</string>
     <string name="au15_tvbg_stop">Peata</string>

@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Tämän laitteen videot näkyvät täällä</string>
     <string name="au15_tvbg_menu_playback">Toisto</string>
     <string name="au15_tvbg_title">Jatka toistoa taustalla</string>
-    <string name="au15_tvbg_summary">Kanava jatkaa toistoa, kun näyttö on pois päältä tai poistut sovelluksesta. Näytetään ilmoitus, jossa on hallintapainikkeet.</string>
+    <string name="au15_tvbg_summary">Kanavan toisto jatkuu, kun poistut sovelluksesta näytön ollessa päällä. Kun sammutat näytön, ääni jatkuu asetuksesta riippumatta.</string>
     <string name="au15_tvbg_live">Suora TV</string>
     <string name="au15_tvbg_channel_name">TV-toisto</string>
     <string name="au15_tvbg_stop">Pysäytä</string>
