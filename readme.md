@@ -2421,7 +2421,13 @@ TV/video controls and system bars respond to taps across portrait letterbox area
 <!-- /coderabbit-ai-generated:v1 --> TV upgrades legacy pause-on-leave defaults to background playback, with subsequent opt-outs preserved. Normal and isolated video have separate notification IDs alongside existing Music, Radio, TV and YouTube media notifications.
 
 
-Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. Temporary torrent staging is separate from that HTTP cache budget. Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7224261842c16c0b95aa73db98309c109a8f9065c03a387b89e0712fc2c682b4 -->
+
+Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. Temporary torrent staging is separate from that HTTP cache budget. Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes. The cache settings show available device space; the HTTP cache evicts older fragments during playback when its budget or free-space reserve is reached. Seeking backwards can require re-downloading. Shared streaming servers manage their own storage.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 Playback gains a searchable subtitle-track sheet. Stremio adds opt-in catalog-based next-episode continuation and conservative resolution/advertised-size/CAM-source preferences; unknown metadata and manual fallback remain available, without changing video decoding.

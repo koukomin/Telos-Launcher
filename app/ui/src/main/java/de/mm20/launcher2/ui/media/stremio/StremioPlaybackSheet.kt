@@ -14,6 +14,7 @@ import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreferenceItem
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.withContext
@@ -25,6 +26,13 @@ import de.mm20.launcher2.ui.downloads.torrentSettingsItems
 internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var settings by remember { mutableStateOf<StremioPlaybackSettings?>(null) }
+    var freeSpace by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(context) {
+        while (true) {
+            freeSpace = withContext(Dispatchers.IO) { context.cacheDir.usableSpace }
+            delay(5_000)
+        }
+    }
     LaunchedEffect(Unit) {
         settings = withContext(Dispatchers.IO) { StremioPlaybackSettings.load(context) }
         snapshotFlow { settings }.filterNotNull().collect { value ->
@@ -43,6 +51,12 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
                     ListPreference(title = stringResource(I18nR.string.stremio_http_cache), value = s.cacheGb,
                         items = StremioPlaybackSettings.cacheChoices.map { ListPreferenceItem("$it GB", it) },
                         onValueChanged = { settings = s.copy(cacheGb = it) })
+                }
+                freeSpace?.let { free ->
+                    item {
+                        Text(stringResource(I18nR.string.system_widget_free, android.text.format.Formatter.formatFileSize(context, free)),
+                            Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 item { StremioSharedCacheControls(s) { settings = it } }
                 if (!cacheOnly) item {

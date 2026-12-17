@@ -1,0 +1,1 @@
+• Manage the Stremio HTTP cache using available storage.

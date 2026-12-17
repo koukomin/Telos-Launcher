@@ -442,7 +442,13 @@ Music, Radio and YouTube Music source buttons use labeled icons and filled round
 <!-- /coderabbit-ai-generated:v1 -->
 
 
-Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB. This is the existing per-player-process LRU HTTP cache, not a total torrent quota. Another Stremio installation’s private cache is not opened or modified; Android storage isolation and different cache formats prevent safe direct sharing.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ccc601799d398b6d9a5e2281ea16082ee314c95d6df72c4b68839415f52e62d -->
+
+Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB per player process. The sheet also shows free space on the cache volume. HTTP data is stored in fragments, allowing older fragments to be evicted while streaming when the budget or available-space threshold is reached. Seeking back may download evicted data again. The cache tries to leave 5% of the volume free, with a 512 MiB minimum and 2 GiB maximum reserve (at most 10% on very small volumes); other apps and uncommitted writes can still use this space. The limit does not cover temporary torrent files or a shared streaming server’s storage. Another Stremio installation’s private cache is not opened or modified.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The shared Music/Radio/TV mini player uses a compact opaque tonal bar and plain playback glyphs, retaining artwork, progress, next/record/stop actions and the tap-to-open player.
 

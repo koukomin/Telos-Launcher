@@ -204,9 +204,10 @@ private fun PlayerContent(
             val factory = runCatching<androidx.media3.datasource.DataSource.Factory> {
                 if (stremioIntent?.getBooleanExtra("stremio_shared_server", false) == true) return@runCatching upstream
                 val cache = de.mm20.launcher2.ui.media.stremio.StremioStreamCache.obtain(context, settings.cacheBytes)
-                androidx.media3.datasource.cache.CacheDataSource.Factory()
+                val cached = androidx.media3.datasource.cache.CacheDataSource.Factory()
                     .setCache(cache).setUpstreamDataSourceFactory(upstream)
                     .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+                de.mm20.launcher2.ui.media.stremio.FragmentedCacheDataSource.Factory(cached)
             }.getOrElse { upstream }
             settings to factory
         }
