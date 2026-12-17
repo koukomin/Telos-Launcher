@@ -90,7 +90,15 @@ button. Keep 48dp targets. See `AGENTS.md` Command HUD.
   labels wrap with natural height, and selected destinations expose `Role.Tab` and selection.
   Keep destination identity/state outside the layout; changing width must not reset navigation.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92e8520885786c99eaaef14213074a896e9d54e6a5c5fa6c26752f4b2379dacf -->
+
+Settings in every Telos app should use the shared preference cards, colors and typography. Display the selected value for language and other list preferences, and use a scrollable choice dialog when choices do not fit. Wrap titles and summaries, stack switches below text as needed, and keep every action reachable without shrinking fonts. Labels and states must describe the operation that actually runs; do not report success for an unimplemented action. Check 2× text in portrait, short landscape and tablet layouts and verify TalkBack semantics on a device.
+
 ## Layout rules
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Use `BoxWithConstraints` at the component boundary, after parent padding/insets. Use the actual
 `LocalWindowInfo.containerSize` only for root geometry / pixel consumers such as wallpaper

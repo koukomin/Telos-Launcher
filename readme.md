@@ -2579,7 +2579,13 @@ SQLite startup config reads the result of `PRAGMA mmap_size` through a cursor, p
 
 On ColorOS-family devices, Telos leaves launcher scheduling and process importance to Android for app switching and Recents. See the [performance guide](docs/docs/user-guide/telos/launcher/performance.md#coloros-app-switching-and-recents).
 
-Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3850324c50c1a60af2833f419e2d3cbd58d44c174df8f5762325cdf3466d4b45 -->
+
+Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback). Shared Media settings show audio and subtitle language choices in adaptive cards.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

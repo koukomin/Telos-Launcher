@@ -21,7 +21,13 @@ Tap the source icon and arrow to choose another source. <!-- coderabbit-ai-gener
 
 <!-- coderabbit-ai-generated-section:v1:6c20be2aa607852fa5dfad5dceee65d62550310748a04a4d2cfcdab1a10538ec -->
 
-In Radio, TV, Video, and Stremio, the gear opens shared Media settings and the three-dot menu opens actions for the current source.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5bdd51f3358d1a7d952d6da845e828dc783ada20dbc5e53f203784633ba2bb48 -->
+
+The three-dot menu opens shared Media settings, headset settings and actions for the current source. Shared Media settings show the selected audio and subtitle languages in tappable cards; open a card to choose from available languages. Stremio Fork has its own playback language settings in its source menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
