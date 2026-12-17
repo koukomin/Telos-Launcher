@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Видеата на това устройство ще се показват тук</string>
     <string name="au15_tvbg_menu_playback">Възпроизвеждане</string>
     <string name="au15_tvbg_title">Продължаване на възпроизвеждането на заден план</string>
-    <string name="au15_tvbg_summary">Каналът продължава да се възпроизвежда при изключен екран или при излизане от приложението. Показва се известие с контроли.</string>
+    <string name="au15_tvbg_summary">Каналът продължава да се възпроизвежда, когато излезете от приложението с включен екран. При изключване на екрана звукът продължава и в двата случая.</string>
     <string name="au15_tvbg_live">ТВ на живо</string>
     <string name="au15_tvbg_channel_name">ТВ възпроизвеждане</string>
     <string name="au15_tvbg_stop">Стоп</string>

@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Videor på den här enheten visas här</string>
     <string name="au15_tvbg_menu_playback">Uppspelning</string>
     <string name="au15_tvbg_title">Fortsätt spela i bakgrunden</string>
-    <string name="au15_tvbg_summary">Kanalen fortsätter spelas när skärmen är av eller när du lämnar appen. En avisering med kontroller visas.</string>
+    <string name="au15_tvbg_summary">Kanalen fortsätter spela när du lämnar appen med skärmen på. När du släcker skärmen fortsätter ljudet oavsett inställningen.</string>
     <string name="au15_tvbg_live">Live-tv</string>
     <string name="au15_tvbg_channel_name">TV-uppspelning</string>
     <string name="au15_tvbg_stop">Stoppa</string>

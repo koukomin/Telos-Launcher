@@ -29,9 +29,33 @@ Use the compact bottom bar or the navigation rail on wide screens. The source pi
 
 ## Shared search and Continue Watching
 
-Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source. Online failures offer **Retry**; entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+<!-- coderabbit-ai-generated:v1 -->
 
-The Video home includes a shared Continue Watching shelf for local videos and the active Stremio profile. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. Local video permission is still required to open the Video library.
+<!-- coderabbit-ai-generated-section:v1:26439f834746f793c563bf4686cbc429d8168d8fc3d997a2f2c51465e4d06b9b -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b65efd22bd741e37d0cd044b4f21f69a5a3b0d1005017513766bfe97afd9183c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:72a5b815d8e0808da475b4a1061e818759d48bba0c0b190b439217cc48dfb20c -->
+
+Open the source picker in the Media header, then choose **Search · Sources**. Local music, videos, saved radio stations and already loaded TV channels are searched on this device. Use **More** to reveal additional results. Search YouTube, YouTube Music, radio or Stremio add-ons by tapping **Search online** for that source; eligible add-on catalogs are searched in batches, with progress per add-on and results as each batch finishes. Failed scans and online searches offer **Retry** and retain previous results for the same search. A failed Stremio add-on is named and its Retry action requests only the catalogs that failed. Entering text alone does not send the query online. Stremio searches require the add-on notice to be accepted. Locked sources are excluded from shared results.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a64e5e969d02df16f1a33489c054d80362d180217288d8c4c2750ca7ad4fc3c8 -->
+
+The Video home combines local videos and the active Stremio profile by their last watched time; Stremio cards show available artwork. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. Local video permission is still required to open the Video library. In the video player, keyboard **S** and **J** cycle subtitle tracks in opposite directions, including Off.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply.
 
@@ -69,9 +93,15 @@ Search text, the open tab and the library state of each space are kept; an open 
 
 ## Music, radio and video at the same time
 
-Starting a video pauses music and radio; the paused music keeps its track and position and radio reconnects to the same station.
-In the video player options, **Resume music or radio after the video** (off by default) resumes them automatically when you leave
-the video. The paused state expires after 30 minutes. Music and radio also pause each other.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:203981ef9ccb6516b969cbd2439b652fe1f4741acab75e36447cd23ca0efc808 -->
+
+Video and TV can interrupt music or radio. Music keeps its track and position, and radio reconnects to the same station.
+**Resume music or radio after the video** (off by default) can resume the audio when you leave the player, within 30 minutes.
+The video must have started playing. An explicit audio pause, loss of video audio focus, or another player taking over cancels the pending resume. Pausing the video also cancels it because the video no longer owns audio focus. Music and radio still pause each other.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Share
 
@@ -109,7 +139,13 @@ The TV space plays live channels from the open [iptv-org](https://github.com/ipt
 ## TV: favorites, background playback, reconnecting
 
 - **Favorites first:** once you have favorites, the TV home shows them (a large **Continue watching** card, the favorites grid, then recently watched and your own channels). **Browse** has everything else (search, categories, countries, extra sources); the last view you used is remembered. Category names are shown in the app language.
-- **Keep playing in the background:** in the TV overflow menu, **Playback** has the switch (off by default). Turning the screen off keeps the live stream playing (the video track stays selected so HLS/DASH is not torn down). Leaving the app while the screen is on pauses the channel unless this switch is on; with it on, playback continues after leaving the app, with a notification (logo, name, "Live TV", play/pause, stop), lock-screen and Bluetooth controls, and the video switched off while the app is in the background with the screen still on to save data; it stops after 5 minutes without playback. Android 13 and newer asks for the notification permission. The switch is part of the TV backup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:47c154d860808a3c49dc812acd6b20a98d49cf26c1f6575bd3d45c2b6ab0a9ab -->
+
+- **Keep playing in the background:** open the TV overflow menu and select **Playback**. The switch is on by default; if you have already turned it off since the default changed, Telos keeps your choice. When you leave the app with the screen on, TV continues as audio with the switch on and pauses with it off. When you lock or turn off the screen during playback, the audio continues either way. Neither transition starts a paused or stopped channel. Use the notification, lock-screen or Bluetooth controls for playback; Android 13 and newer asks for notification permission. TV releases an idle session after 5 minutes, and TV backups include the switch.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:99a1f8b693870488b821057db2aa615cba445b278b03b18ca755cb18b8d79730 -->
@@ -186,7 +222,35 @@ Use **Stremio account** in the toolbar to sync or **Sign out**. Signing out retu
 
 Movies display **Watched · Stremio**, **Watched · Trakt**, or both sources on posters and detail pages. Episode rows show the corresponding marks. Stremio episode marks follow its [watched-bitfield format](https://github.com/Stremio/stremio-watched-bitfield); merely starting playback is not counted as watched. Trakt marks match IMDb IDs and episode season/number, and work even when scrobbling is disabled. History refreshes on returning to this space and through **Sync now**. Trakt marks require a connected account and a catalog that supplies IMDb IDs.
 
-What is not there: a bundled copy of Stremio's streaming server binary (Telos probes a local server if you run one, and torrents use the torrent engine of Telos Video) and the MPV player. Continue watching uses the stored player offset. Posters and chips are focusable for a D-pad. The local add-on list, library and history are not part of the Telos backup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed7d96cc5d6cb741ad3a2913a5b60460bee33447e33cf8feab0da583dadab7f9 -->
+
+What is not there: a bundled copy of Stremio's streaming server binary (Telos probes a local server if you run one, and torrents use the torrent engine of Telos Video) and the MPV player. Continue watching uses the stored player offset. Posters and chips are focusable for a D-pad.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8892c215af181380e8685c45c05e0ae170ac511e282e7cde3b1785e436208107 -->
+
+The ordinary Telos backup does not contain Stremio add-ons, library or history. In Stremio’s **Backup and restore** menu, enter a backup passphrase and choose **Encrypted backup** to save the active profile's library and history. The file omits credentials, add-ons, artwork URLs, stream URLs and sync queues. Identifiers containing unsupported characters are rejected so potentially sensitive URLs are left out.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e2273d5bde13661c0643284aaf2e3fbfd2f699e7775cea568d9e488ebe734ff2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee44f30c5961815c8bd2626b8123dd91f8f90ecd28c51ea8ca9d8d7f5412be43 -->
+
+**Restore backup** accepts encrypted backups and earlier unencrypted JSON files. Review the destination profile and entry counts, then choose **Restore backup · Merge**. Existing library entries and the newest playback positions are preserved within the existing 10,000-item library and 50-item history limits. Profile changes invalidate a pending restore. Restored items can later sync if the destination is signed in. Pending picker state uses private temporary cache so Android can recreate the screen; passphrases are never saved. If that cache is cleared, choose the file again.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Greek supplemental channels / Πρόσθετα ελληνικά κανάλια
 

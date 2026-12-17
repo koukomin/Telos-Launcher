@@ -1581,4 +1581,6 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">En son değişiklik korunur; düzenlemeler birleştirilmez.</string>
+    <string name="viewer_slideshow">Slayt gösterisi</string>
+    <string name="stremio_backup_unsupported_id">Yedek, desteklenmeyen bir medya tanımlayıcısı içeriyor.</string>
 </resources>

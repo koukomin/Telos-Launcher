@@ -92,8 +92,7 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 handler.removeCallbacks(idleStop)
                 if (!playWhenReady) handler.postDelayed(idleStop, 5 * 60 * 1000L)
-                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS)
-                    PlaybackCoordinator.onFocusLoss(this@YouTubePlayerService, KIND)
+                PlaybackCoordinator.onAudioPlayWhenReadyChanged(KIND, playWhenReady, reason)
             }
         })
         PlaybackCoordinator.register(KIND, PlaybackCoordinator.Participant({ player.playWhenReady }, { player.pause() }, { player.play() }))
@@ -107,7 +106,7 @@ class YouTubePlayerService : MediaSessionService(), KoinComponent {
         val open = Intent().setClassName(packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
             .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_MEDIA)
             .putExtra(SettingsDeepLinkContract.EXTRA_MEDIA_SPACE, "youtube")
-        session = MediaSession.Builder(this, player).setId("telos_youtube")
+        session = MediaSession.Builder(this, PlaybackCoordinator.AudioSessionPlayer(player, KIND)).setId("telos_youtube")
             .setCallback(de.mm20.launcher2.comms.media.HeadsetPlayback.callback(this))
             .setBitmapLoader(de.mm20.launcher2.comms.media.AlbumArtBitmapLoader(this))
             .setSessionActivity(PendingIntent.getActivity(this, 2301, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build()

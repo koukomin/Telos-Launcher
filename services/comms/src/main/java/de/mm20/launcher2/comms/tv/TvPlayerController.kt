@@ -50,10 +50,9 @@ import kotlinx.coroutines.launch
  * are handled by ExoPlayer. The ExoPlayer exists only between [play] and [stop], so nothing holds a wake
  * lock or a decoder while TV is closed.
  *
- * Background: with [TvSettings.keepPlayingInBackground] off, leaving the app (the activity that hosts
- * Telos Media stops) or switching the screen off pauses playback (it never stops it; the user resumes).
- * With it on, playback goes on and [TvPlaybackService] (started here) shows the notification and the
- * media session around this same ExoPlayer; only the video track is switched off while in the background.
+ * Leaving the app with the screen on pauses TV if [TvSettings.keepPlayingInBackground] is off.
+ * Locking or turning off the screen keeps current audio playing regardless of the setting. These
+ * transitions never start a paused channel. [TvPlaybackService] provides the playback controls.
  *
  * All functions must be called on the main thread; the flows can be collected anywhere.
  */
@@ -130,7 +129,7 @@ class TvPlayerController(
     private var everReady = false
     private var wantsPlayback = false
     private var liveWindowRetried = false
-    private var coordinatorActive = false
+    private var coordinatorOwner: Long? = null
 
     private val timeout = Runnable { onStreamFailed() }
 
@@ -148,7 +147,7 @@ class TvPlayerController(
     }
 
     private val backgroundCheck = Runnable {
-        if (!isAppInForeground() && hostActivities.isEmpty() && !inBackground) {
+        if (hostActivities.isEmpty() && !inBackground) {
             inBackground = true
             onLeftApp()
         }
@@ -173,7 +172,11 @@ class TvPlayerController(
         override fun onActivityStopped(activity: Activity) {
             if (!isHost(activity)) return
             hostActivities.remove(activity)
-            if (hostActivities.isEmpty() && !isAppInForeground()) handler.postDelayed(backgroundCheck, LEAVE_DELAY_MS)
+            // Process importance can still say foreground from inside onActivityStopped.
+            if (hostActivities.isEmpty()) {
+                handler.removeCallbacks(backgroundCheck)
+                handler.postDelayed(backgroundCheck, LEAVE_DELAY_MS)
+            }
         }
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
         override fun onActivityPaused(activity: Activity) {}
@@ -197,15 +200,17 @@ class TvPlayerController(
         if (exo == null) return
         val screenOff = !(app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive ||
             (app.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked
-        if (TvBackgroundPolicy.pauseWhenLeaving(settings.keepPlayingInBackground.value, screenOff)) pause() else applyVideoDisabled()
+        if (TvBackgroundPolicy.pauseWhenLeaving(settings.keepPlayingInBackground.value, screenOff, wantsPlayback)) {
+            pause()
+        }
+        applyVideoDisabled()
     }
 
     /** Video track off while in the background with background playback on (saves data), on again otherwise */
     private fun applyVideoDisabled() {
         val p = exo ?: return
         val isInteractive = (app.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
-        val inBg = inBackground && !isAppInForeground()
-        val off = TvBackgroundPolicy.videoDisabled(settings.keepPlayingInBackground.value, inBg, !isInteractive)
+        val off = TvBackgroundPolicy.videoDisabled(settings.keepPlayingInBackground.value, inBackground, !isInteractive)
         val params = p.trackSelectionParameters
         if (params.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == off) return
         p.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
@@ -227,12 +232,8 @@ class TvPlayerController(
         if (screenReceiver == null) {
             val r = object : BroadcastReceiver() {
                 override fun onReceive(context: Context?, intent: Intent?) {
-                    val off = intent?.action == Intent.ACTION_SCREEN_OFF
-                    if (off) {
-                        startServiceIfEnabled()
-                        exo?.let { if (it.playWhenReady || _playing.value) it.play() }
-                    }
-                    inBackground = off || (!isAppInForeground() && hostActivities.isEmpty())
+                    // The service already owns this player. A display change only affects its video track.
+                    // Never issue play() here: intent might have changed before the broadcast arrived.
                     applyVideoDisabled()
                 }
             }
@@ -266,6 +267,7 @@ class TvPlayerController(
 
     /** Pauses; the picture stays. */
     fun pause() {
+        abandonCoordinator()
         suspendPlaybackRetries()
         exo?.pause()
     }
@@ -357,7 +359,6 @@ class TvPlayerController(
             giveUp(TvPlayerError.NO_STREAMS)
             return
         }
-        activateCoordinator()
         ensurePlayer().stop()
         startServiceIfEnabled()
         _buffering.value = true
@@ -449,6 +450,7 @@ class TvPlayerController(
             .build()
         _buffering.value = true
         p.setMediaItem(item)
+        activateCoordinator()
         p.prepare()
         p.playWhenReady = true
         handler.removeCallbacks(timeout)
@@ -561,7 +563,7 @@ class TvPlayerController(
         _recovering.value = false
         _buffering.value = false
         _playing.value = false
-        deactivateCoordinator()
+        abandonCoordinator()
     }
 
     private fun ensurePlayer(): ExoPlayer {
@@ -615,6 +617,7 @@ class TvPlayerController(
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             _playing.value = isPlaying
+            if (isPlaying) coordinatorOwner?.let(PlaybackCoordinator::onVideoStarted)
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -635,27 +638,31 @@ class TvPlayerController(
                 cancelReconnect()
                 _buffering.value = false
             }
-            if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
-                // something else plays now (radio, music, a video): do not fight for the focus
+            if (!playWhenReady && (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS ||
+                    reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)
+            ) {
+                // Don't retry after another player takes focus or after headphones are unplugged.
                 suspendPlaybackRetries()
-                if (coordinatorActive) {
-                    coordinatorActive = false
-                    PlaybackCoordinator.onVideoSuperseded(app)
-                }
+                abandonCoordinator()
             }
         }
     }
 
     private fun activateCoordinator() {
-        if (coordinatorActive) return
-        coordinatorActive = true
-        PlaybackCoordinator.onVideoStarted(app)
+        if (coordinatorOwner != null) return
+        coordinatorOwner = android.os.SystemClock.elapsedRealtimeNanos().also(PlaybackCoordinator::onVideoRequested)
+    }
+
+    private fun abandonCoordinator() {
+        val owner = coordinatorOwner ?: return
+        coordinatorOwner = null
+        PlaybackCoordinator.onVideoSuperseded(owner)
     }
 
     private fun deactivateCoordinator() {
-        if (!coordinatorActive) return
-        coordinatorActive = false
-        PlaybackCoordinator.onVideoStopped(app)
+        val owner = coordinatorOwner ?: return
+        coordinatorOwner = null
+        PlaybackCoordinator.onVideoStopped(app, owner)
     }
 
     companion object {

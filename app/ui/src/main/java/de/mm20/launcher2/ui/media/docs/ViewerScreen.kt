@@ -186,6 +186,8 @@ internal class ViewerViewModel : ViewModel() {
     private val _files = MutableStateFlow(cache)
     /** null while the first scan runs */
     val files: StateFlow<List<DocFile>?> = _files
+    private val _scanFailed = MutableStateFlow(false)
+    val scanFailed: StateFlow<Boolean> = _scanFailed
 
     private val _recents = MutableStateFlow<List<ViewerRecents.Entry>>(emptyList())
     val recents: StateFlow<List<ViewerRecents.Entry>> = _recents
@@ -222,10 +224,18 @@ internal class ViewerViewModel : ViewModel() {
         scanning = true
         val app = context.applicationContext
         viewModelScope.launch {
-            val list = withContext(Dispatchers.IO) { runCatching { query(app) }.getOrDefault(emptyList()) }
-            cache = list
-            _files.value = list
-            scanning = false
+            _scanFailed.value = false
+            try {
+                val list = withContext(Dispatchers.IO) { query(app) }
+                cache = list
+                _files.value = list
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _scanFailed.value = true
+            } finally {
+                scanning = false
+            }
         }
     }
 
@@ -244,9 +254,10 @@ internal class ViewerViewModel : ViewModel() {
         val args = exts.map { "%.$it" }.toTypedArray()
         val out = ArrayList<DocFile>()
         val seen = HashSet<String>()
-        context.contentResolver.query(
+        val cursor = context.contentResolver.query(
             uri, projection, selection, args, "${MediaStore.Files.FileColumns.DATE_MODIFIED} DESC"
-        )?.use { c ->
+        ) ?: error("MediaStore returned no documents cursor")
+        cursor.use { c ->
             while (c.moveToNext() && out.size < MAX_FILES) {
                 val name = c.getString(1) ?: continue
                 val path = c.getString(4).orEmpty()
@@ -432,6 +443,7 @@ private fun DocumentsScreen() {
     val haptic = LocalHapticFeedback.current
 
     val files by vm.files.collectAsStateWithLifecycle()
+    val scanFailed by vm.scanFailed.collectAsStateWithLifecycle()
     val recents by vm.recents.collectAsStateWithLifecycle()
     val documentListState = rememberLazyListState()
     val trash: de.mm20.launcher2.comms.files.TelosTrash = org.koin.compose.koinInject()
@@ -588,6 +600,14 @@ private fun DocumentsScreen() {
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (hasAccess && scanFailed) {
+                    item(key = "scan_error") {
+                        Column {
+                            Text(stringResource(I18nR.string.hc_failed_try_again), color = MaterialTheme.colorScheme.error)
+                            TextButton(onClick = { vm.scan(context) }) { Text(stringResource(I18nR.string.hc_retry)) }
+                        }
+                    }
+                }
                 if (!hasAccess) {
                     item(key = "access") {
                         AccessCard(onAllow = {
@@ -642,14 +662,14 @@ private fun DocumentsScreen() {
                         )
                     }
                 }
-                if (loading) {
+                if (loading && !scanFailed) {
                     items(6) {
                         Box(
                             Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(20.dp))
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         )
                     }
-                } else if (hasAccess && shown.isEmpty()) {
+                } else if (hasAccess && !scanFailed && shown.isEmpty()) {
                     item(key = "empty") {
                         if (query.isNotBlank()) {
                             de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })

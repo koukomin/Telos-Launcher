@@ -294,7 +294,15 @@ Audio policy follow-up: System details now include translated focus/playback App
 
 <!-- coderabbit-ai-generated-section:v1:2fa5c07d6ace9dc98ec14be74a745ff61d954281336d4e74831d1866563ebce8 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:90f4b90a96861c2f7c8b06f14328a5b366f894cfe1855a9f896055f459742bba -->
+
 ## Media redesign follow-up
+
+The Media emulator job includes the Media header and transport fixtures, a PNG export check that verifies alpha and EXIF removal, and Stremio account isolation tests that exercise a stale restore preview. The JVM suite covers a slideshow with more than 400 photos and rejects tampered backups and incorrect passphrases. For a device smoke pass, deny and grant photo access, open a large album and rotate while viewing it, play local media, and disconnect/reconnect before retrying an online search. Check that account changes invalidate the restore preview and that closing the slideshow restores normal navigation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Media shared search checks loaded lock settings before revealing source results and only sends searches to online providers after a user action. The Video shelf reads the active Stremio profile only when its notice is accepted and the source is unlocked; private playback hides Stremio history. Native playback, source permissions, account changes and offline recovery still require device verification.
 

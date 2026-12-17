@@ -1566,4 +1566,6 @@
     <string name="privacy_watchdog_action_appops">管理 AppOps / 应用信息</string>
     <string name="privacy_watchdog_action_firewall">拦截网络</string>
     <string name="notes_sync_resolution_info">保留最近的更改；不会合并编辑内容。</string>
+    <string name="viewer_slideshow">幻灯片播放</string>
+    <string name="stremio_backup_unsupported_id">备份包含不受支持的媒体标识符。</string>
 </resources>

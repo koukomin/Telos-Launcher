@@ -101,9 +101,11 @@ fun StremioScreen(
     var showAccount by remember { mutableStateOf(false) }
     var showTrakt by remember { mutableStateOf(false) }
     var showProfiles by remember { mutableStateOf(false) }
+    var showBackup by rememberSaveable { mutableStateOf(false) }
     val email by vm.accountEmail.collectAsStateWithLifecycle()
     val resumeHistory by vm.progressHistory.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    if (accepted && showBackup) StremioBackupDialog { showBackup = false }
     val lockSettings: de.mm20.launcher2.preferences.applock.AppLockSettings = org.koin.compose.koinInject()
     suspend fun sharedAccessAllowed(): Boolean {
         val enabled = lockSettings.enabled.first()
@@ -187,6 +189,10 @@ fun StremioScreen(
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.dl_settings_rules)) },
                     onClick = { showActions = false; showNetworkRules = true },
+                )
+                if (accepted) androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.preference_screen_backup)) },
+                    onClick = { showActions = false; showBackup = true },
                 )
                 if (email != null) androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.au22_stremio_account)) },

@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
 import coil.imageLoader
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import de.mm20.launcher2.comms.media.video.ResumeStore
@@ -126,6 +128,10 @@ internal fun VideoHome(
 ) {
     val context = LocalContext.current
     val recent = remember(all) { all.sortedByDescending { it.dateAddedSeconds }.take(60) }
+    val sharedContinue = remember(continueWatching, stremioWatching, libraryVersion.intValue) {
+        (continueWatching.map { ResumeStore.lastWatched(context, it.uri) to it } +
+            stremioWatching.map { it.watchedAt to it }).sortedByDescending { it.first }
+    }
     val unwatched = remember(all, libraryVersion.intValue) { all.filter { ResumeStore.progress(context, it.uri) < 0.02f } }
     val sortedByYear = remember(movies, metas) {
         movies.sortedBy { -(metas[metaKey(it)]?.year?.toIntOrNull() ?: it.year ?: 0) }
@@ -206,15 +212,30 @@ internal fun VideoHome(
                                     contentPadding = PaddingValues(horizontal = 20.dp),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    items(continueWatching, key = { "video:" + it.uri.toString() }) { video ->
-                                        WideCard(video) { openPlayer(context, continueWatching, continueWatching.indexOf(video)) }
-                                    }
-                                    items(stremioWatching, key = { "stremio:" + it.type + ":" + it.id }) { progress ->
+                                    items(sharedContinue, key = { (_, item) ->
+                                        when (item) {
+                                            is VideoItem -> "video:${item.uri}"
+                                            is de.mm20.launcher2.comms.stremio.WatchProgress -> "stremio:${item.type}:${item.id}"
+                                            else -> error("Unknown continue-watching item")
+                                        }
+                                    }) { (_, item) ->
+                                        if (item is VideoItem) {
+                                            WideCard(item) { openPlayer(context, continueWatching, continueWatching.indexOf(item)) }
+                                        } else {
+                                        val progress = item as de.mm20.launcher2.comms.stremio.WatchProgress
                                         Card(
                                             onClick = { onContinueStremio(progress) },
                                             modifier = Modifier.width(200.dp),
                                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                                         ) {
+                                            if (!progress.poster.isNullOrBlank()) {
+                                                AsyncImage(
+                                                    model = progress.poster,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxWidth().height(112.dp),
+                                                )
+                                            }
                                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 Text(stringResource(I18nR.string.au22_stremio_label), style = MaterialTheme.typography.labelMedium)
                                                 Text(progress.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -233,6 +254,7 @@ internal fun VideoHome(
                                                     LinearProgressIndicator(progress = { resume.fraction }, modifier = Modifier.fillMaxWidth())
                                                 }
                                             }
+                                        }
                                         }
                                     }
                                 }

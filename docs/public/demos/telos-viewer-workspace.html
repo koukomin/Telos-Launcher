@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telos Viewer workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101513;color:#e7f3eb;font:16px system-ui}main{max-width:1060px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px} header{grid-column:1/-1}h1,h2,p{margin:0 0 10px}.panel,header{padding:18px;background:#18221e;border:1px solid #34443b;border-radius:22px}.tabs,nav,.toolrow{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;color:inherit;border:1px solid #4e6b5a;border-radius:18px;background:#25362d;padding:10px 14px;cursor:pointer}button[aria-pressed=true],button.primary{background:#b8f0ca;color:#102318}button:focus-visible{outline:3px solid #b8f0ca;outline-offset:2px}.stage{padding:20px;background:#0b100e;border-radius:14px;margin:12px 0;min-height:335px;display:grid;place-items:center}.paper{padding:22px;background:#fff;color:#17241c;width:min(100%,220px);aspect-ratio:.72;border-radius:3px;box-shadow:0 3px 12px #0008}.paper.landscape{width:min(100%,340px);aspect-ratio:1.6}.paper.tall{width:min(100%,118px);aspect-ratio:.41}.paper ol{padding-left:17px;font-size:12px}.paper li{margin-bottom:7px}.tools{display:grid;gap:12px}.hint{color:#a6bdb0;font-size:.88rem}.pages{margin-top:10px}.editor{height:245px;width:100%;color:inherit;background:#202e27;border:1px solid #4e6b5a;border-radius:10px;padding:12px;font:inherit}[hidden]{display:none!important}@media(max-width:680px){main{display:flex;flex-direction:column;padding:12px}.stage{padding:12px}.panel,header{padding:14px}}
+#language-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block-start:14px}
+#language{font:inherit;color:inherit;background:#25362d;border:1px solid #4e6b5a;border-radius:10px;padding:8px}
+.paper{aspect-ratio:auto;min-height:270px;max-width:100%;text-align:start;overflow-wrap:anywhere}
+.paper.landscape{aspect-ratio:auto;min-height:155px}
+.paper.tall{width:min(100%,145px);aspect-ratio:auto;min-height:285px;padding:15px}
+.paper ul{padding-inline-start:21px;font-size:.88rem;line-height:1.7}
+#notetext,#editor{white-space:pre-wrap;text-align:start;overflow-wrap:anywhere;width:100%;line-height:1.7}
+#querywrap{margin-top:12px;display:block}
+#query{font:inherit;max-width:100%}
+</style>
+<main>
+<header><h1>Telos Viewer</h1><p class="hint">Interactive layout preview · Sample content</p><div class="tabs"><button id="pdf" aria-pressed="true">PDF</button><button id="document" aria-pressed="false">Document</button></div><label id="language-wrap">Sample language
+<select id="language">
+<option value="en">English</option>
+<option value="el" lang="el">Ελληνικά · Greek</option>
+<option value="ar" lang="ar">العربية · Arabic</option>
+<option value="he" lang="he">עברית · Hebrew</option>
+<option value="uk" lang="uk">Українська · Ukrainian</option>
+<option value="hi" lang="hi">हिन्दी · Hindi</option>
+<option value="zh-Hans" lang="zh-Hans">简体中文 · Simplified Chinese</option>
+<option value="ja" lang="ja">日本語 · Japanese</option>
+<option value="ko" lang="ko">한국어 · Korean</option>
+</select></label></header>
+<section id="reader" class="panel"><h2>Sample pages.pdf</h2><p class="hint" id="pageLabel">Page 1 of 3 · Portrait</p>
+<div class="stage"><article id="paper" class="paper"><h2 id="paperTitle">Document preview</h2><ul id="paperBody"></ul></article></div>
+<nav><button id="find">Search PDF</button><button id="preview">Preview</button><button id="tools" class="primary">PDF tools</button></nav>
+<div id="pages" class="pages" hidden><div class="toolrow"><button data-page="0">1 · Portrait</button><button data-page="1">2 · Landscape</button><button data-page="2">3 · Tall</button></div></div>
+<label id="querywrap" hidden>Find text <input type="search" id="query" dir="auto"> <span id="matchstatus" role="status"></span></label></section>
+<section id="doc" class="panel" hidden><h2>Meeting notes.txt</h2><div class="stage"><p id="notetext"></p><textarea id="editor" class="editor" hidden aria-label="Edit meeting notes"></textarea></div><nav><button id="edit" class="primary">Edit</button><button id="save" hidden>Save</button><button id="cancel" hidden>Cancel</button></nav></section>
+<aside id="toolpanel" class="panel"><h2>PDF tools</h2><div class="tools">
+<div><p class="hint">Organize</p><div class="toolrow"><button>Merge</button><button>Split</button><button>Rotate</button></div></div>
+<div><p class="hint">Optimize</p><div class="toolrow"><button>Compress</button><button>Compare</button></div></div>
+<div><p class="hint">Convert</p><div class="toolrow"><button>PDF to images</button><button>PDF to ZIP</button></div></div>
+</div><p class="hint" id="toolstatus" aria-live="polite"></p></aside>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+const samples = {
+  en: ['ltr', 'Document preview', 'Page proportions are preserved.', 'You can search and edit the sample text.'],
+  el: ['ltr', 'Προεπισκόπηση εγγράφου', 'Οι αναλογίες της σελίδας διατηρούνται.', 'Μπορείτε να αναζητήσετε και να επεξεργαστείτε το κείμενο.'],
+  ar: ['rtl', 'معاينة المستند', 'تظل أبعاد الصفحة متناسبة.', 'يمكنك البحث في النص وتحريره.'],
+  he: ['rtl', 'תצוגה מקדימה של המסמך', 'יחס הממדים של הדף נשמר.', 'אפשר לחפש בטקסט ולערוך אותו.'],
+  uk: ['ltr', 'Попередній перегляд документа', 'Пропорції сторінки збережено.', 'Ви можете шукати й редагувати текст.'],
+  hi: ['ltr', 'दस्तावेज़ का पूर्वावलोकन', 'पृष्ठ का अनुपात बना रहता है।', 'आप पाठ खोज और संपादित कर सकते हैं।'],
+  'zh-Hans': ['ltr', '文档预览', '保留页面的原始比例。', '你可以搜索和编辑示例文本。'],
+  ja: ['ltr', '文書のプレビュー', 'ページの縦横比は保持されます。', 'サンプルの文章を検索して編集できます。'],
+  ko: ['ltr', '문서 미리보기', '페이지의 가로세로 비율이 유지됩니다.', '예시 텍스트를 검색하고 편집할 수 있습니다.'],
+};
+const drafts = new Map();
+let editingLanguage;
+function renderSample(){
+  const lang = by('language').value;
+  const [direction, title, ...lines] = samples[lang];
+  for(const id of ['paper','notetext','editor']){
+    by(id).lang = lang;
+    by(id).dir = direction;
+  }
+  by('paperTitle').textContent = title;
+  by('notetext').textContent = drafts.get(lang) ?? lines.join('\n');
+  by('editor').value = by('notetext').textContent;
+  renderMatches();
+}
+function renderMatches(){
+  const query = by('query').value.trim().normalize();
+  const [, title, ...lines] = samples[by('language').value];
+  const body = by('paperBody');
+  body.replaceChildren();
+  let matches = title.normalize().includes(query) && query ? 1 : 0;
+  for(const text of lines){
+    const item = document.createElement('li');
+    const line = text.normalize();
+    const at = query ? line.indexOf(query) : -1;
+    if(at === -1) item.textContent = line;
+    else {
+      const mark = document.createElement('mark');
+      mark.textContent = line.slice(at, at + query.length);
+      item.append(line.slice(0,at), mark, line.slice(at+query.length));
+      matches++;
+    }
+    body.append(item);
+  }
+  by('matchstatus').textContent = query ? (matches ? 'Match found' : 'No matches') : '';
+}
+const tab=isPdf=>{by('pdf').ariaPressed=String(isPdf);by('document').ariaPressed=String(!isPdf);by('reader').hidden=!isPdf;by('toolpanel').hidden=!isPdf;by('doc').hidden=isPdf;};
+by('pdf').onclick=()=>tab(true);by('document').onclick=()=>tab(false);
+by('preview').onclick=()=>by('pages').hidden=!by('pages').hidden;
+by('find').onclick=()=>{by('querywrap').hidden=!by('querywrap').hidden;if(!by('querywrap').hidden)by('query').focus();};
+by('tools').onclick=()=>by('toolpanel').querySelector('button').focus();
+by('toolpanel').querySelectorAll('button').forEach(b=>b.onclick=()=>by('toolstatus').textContent=b.textContent+' · Opens a tool in Telos Viewer.');
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.page),kind=['Portrait','Landscape','Tall'][i];by('pageLabel').textContent='Page '+(i+1)+' of 3 · '+kind;by('paper').className='paper '+kind.toLowerCase();});
+const editing=on=>{for(const id of ['editor','save','cancel'])by(id).hidden=!on;by('notetext').hidden=on;by('edit').hidden=on;};
+by('edit').onclick=()=>{editingLanguage=by('language').value;by('editor').value=by('notetext').textContent;editing(true);by('editor').focus();};
+by('save').onclick=()=>{drafts.set(editingLanguage,by('editor').value);editing(false);renderSample();};
+by('cancel').onclick=()=>{editing(false);renderSample();};
+by('language').onchange=()=>{editing(false);by('query').value='';renderSample();};
+by('query').oninput=renderMatches;
+renderSample();
+</script>
+<!-- Generated by CodeRabbit as an interaction preview. Production rendering is native Android. -->

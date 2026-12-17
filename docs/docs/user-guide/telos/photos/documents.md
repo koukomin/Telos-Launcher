@@ -34,8 +34,15 @@ when the sender gives a generic type.
 | RTF | Extracted text |
 | EPUB | Readable text with larger/smaller type, serif or sans, and a night theme (remembered on the device) |
 
-Recognised text and code extensions: `txt md markdown csv tsv log json xml html htm yml yaml ini conf prop
-properties kt java py js css sh c cpp h rs go toml sql gradle srt vtt ass gpx kml tex bat`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:40ed42855f639410a940eeb00f0b91950073e71ba6e3a1ab32c3a06388952022 -->
+
+PDF and comic reading positions are remembered locally per document URI and restored when the same document is opened again. A saved page is limited to the pages available in the current file.
+
+Recognised text and code extensions: `txt md markdown csv tsv log json xml html htm yml yaml ini conf prop properties kt java py js css sh c cpp h rs go toml sql gradle srt vtt ass gpx kml tex bat`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: info Layout is not reproduced
 Text, structure, tables and pictures are shown. Fonts, page layout and slide design are not reproduced. Old binary
@@ -82,7 +89,33 @@ Text files are read only up to **2 MB**. If a file is longer, the **Edit** butto
 text can never be written back over the original. Open long files in another app to edit them.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c4aa2ebb27e0b160af150a009a7990aebe4a38b7492a3ecccd9b689f9e14366 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ddc6c63bed22dd964775bb95e19e2f8faa5d0a72e052d16190cf8fc2e3079e47 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:41af04671cddc9cd1816ec4ffaa550db67adcee59c7234caf6d9ea0ba8b88ff8 -->
+
+The PDF reader and tools preserve each page’s proportions, including documents with mixed page sizes. If a page fails to render in the reader, use **Retry** on that page. For PDFs with some non-embedded CID fonts, the reader uses the file’s Unicode map to find the right glyphs in a substitute font. It does not change the original file.
+
+In PDFs, the bottom bar opens **Search in PDF**, **Preview**, and **PDF tools** for the current file. Editable text and Office files offer **Edit** and **Open with** in the same area.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Limits and behavior
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:defec4cbc5d30242be401acda6694afbc14c2f3766a3941bebf434eeb71cd6a6 -->
 
 | Topic | Detail |
 | --- | --- |
@@ -92,11 +125,23 @@ text can never be written back over the original. Open long files in another app
 | Cache | The document is copied into the app cache (`doc_view`) because a PDF needs a real file. Copies older than two hours are deleted |
 | Searching in a document | In a PDF (**Search in PDF**) |
 | Annotations | Not available |
-| Printing | Not available. Use **Open with** |
+| Printing | Use **Printing** in the PDF reader menu. For other formats, use **Open with**. |
 | Layout of Office files | Not reproduced |
 | Images inside documents | Not shown |
 
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b1bc279f8574820d6b47e01f8dfe12e2f067c2bd540ba216b768d4d97a1be2e8 -->
+
+## Try the multilingual preview
+
+Open the [Telos Viewer workspace demo](/demos/telos-viewer-workspace.html) and choose a sample language. The PDF and document views include Arabic and Hebrew with right-to-left text, as well as Greek, Ukrainian, Hindi, Simplified Chinese, Japanese, and Korean. The demo uses sample text and does not open or upload files.
+
 ## Privacy and permissions
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - The viewer needs no storage permission: the sender hands it the file.
 - Nothing is uploaded. The copy in the cache stays on the device.
@@ -106,7 +151,13 @@ text can never be written back over the original. Open long files in another app
 
 - No layout, fonts or slide design; macros, comments, charts and tracked changes are kept but not shown.
 - Encrypted Office files cannot be opened. Old `.doc`, `.xls` and `.ppt` are read-only.
-- No annotations in the viewer. No bookmarks (the PDF tools can edit them).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2453b66f716aee7544f34627af232dacb01713b99bcde993d6b3d67d6954b8cb -->
+
+- Choose **Bookmarks** in the reader overflow to jump to an existing PDF bookmark. Use PDF tools to edit the outline.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Large spreadsheets and documents are cut at the limits above.
 
 ## Troubleshooting

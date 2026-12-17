@@ -2186,4 +2186,6 @@
     <string name="privacy_watchdog_action_appops">AppOps / アプリ情報を管理</string>
     <string name="privacy_watchdog_action_firewall">ネットワークをブロック</string>
     <string name="notes_sync_resolution_info">最新の変更が保持され、編集内容は統合されません。</string>
+    <string name="viewer_slideshow">スライドショー</string>
+    <string name="stremio_backup_unsupported_id">バックアップに未対応のメディア識別子が含まれています。</string>
 </resources>

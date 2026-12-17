@@ -81,11 +81,17 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
+import de.mm20.launcher2.ui.component.virtualAppElevated
+import de.mm20.launcher2.ui.component.virtualAppGlass
+import de.mm20.launcher2.ui.component.virtualAppSurface
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -118,9 +124,15 @@ import kotlin.math.min
 fun formatBytes(context: Context, bytes: Long): String = Formatter.formatShortFileSize(context, bytes)
 
 /** A PDF opened with the system's renderer. Only one page can be open at a time, so access is serialised. */
-class PdfPages(file: File) {
+class PdfPages(context: Context, file: File) {
+    private val fallback = PdfFontFallback(context.applicationContext, file)
     private val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-    private val renderer = PdfRenderer(fd)
+    private val renderer = try {
+        PdfRenderer(fd)
+    } catch (failure: Exception) {
+        fd.close()
+        throw failure
+    }
     val count: Int = renderer.pageCount
     private var closed = false
 
@@ -134,15 +146,8 @@ class PdfPages(file: File) {
     fun render(page: Int, width: Int): Bitmap {
         check(!closed) { "closed" }
         cache.get("$page:$width")?.let { return it }
-        val bmp = renderer.openPage(page).use { p ->
-            // never more than ~16 megapixels per bitmap (zoomed pages would otherwise run out of memory)
-            val ratio = p.height / p.width.toFloat()
-            val w = minOf(width.toFloat(), kotlin.math.sqrt(16_000_000f / ratio)).toInt().coerceAtLeast(1)
-            val height = (w * ratio).toInt().coerceAtLeast(1)
-            Bitmap.createBitmap(w, height, Bitmap.Config.ARGB_8888).also {
-                it.eraseColor(android.graphics.Color.WHITE)
-                p.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            }
+        val bmp = fallback.renderIfNeeded(page, width) ?: renderer.openPage(page).use { p ->
+            PdfBitmaps.renderPdfPage(p, width.toFloat() / p.width)
         }
         cache.put("$page:$width", bmp)
         return bmp
@@ -153,20 +158,21 @@ class PdfPages(file: File) {
     fun close() {
         closed = true
         cache.evictAll()
+        fallback.close()
         runCatching { renderer.close() }
-        runCatching { fd.close() }
     }
 }
 
 /** Opens [file] off the main thread and closes it again when it leaves the composition. */
 @Composable
-fun rememberPdfPages(file: File?): PdfPages? {
+fun rememberPdfPages(file: File?): PdfPages? = key(file) {
+    val context = LocalContext.current
     val state = produceState<PdfPages?>(null, file) {
-        val opened = if (file == null) null else withContext(Dispatchers.IO) { runCatching { PdfPages(file) }.getOrNull() }
+        val opened = if (file == null) null else withContext(Dispatchers.IO) { runCatching { PdfPages(context, file) }.getOrNull() }
         value = opened
         awaitDispose { opened?.close() }
     }
-    return state.value
+    state.value
 }
 
 @Composable
@@ -182,8 +188,10 @@ fun PdfThumb(
     rotation: Int = 0,
     widthPx: Int = 240,
 ) {
-    val bmp by produceState<Bitmap?>(pages.cached(index, widthPx), pages, index, widthPx) {
-        if (value == null) value = withContext(Dispatchers.IO) { runCatching { pages.render(index, widthPx) }.getOrNull() }
+    val bmp by key(pages, index, widthPx) {
+        produceState<Bitmap?>(pages.cached(index, widthPx)) {
+            if (value == null) value = withContext(Dispatchers.IO) { runCatching { pages.render(index, widthPx) }.getOrNull() }
+        }
     }
     BoxWithConstraints(modifier.background(Color.White), contentAlignment = Alignment.Center) {
         val b = bmp
@@ -277,7 +285,7 @@ fun PdfPreviewDialog(pages: PdfPages, startPage: Int, onDismiss: () -> Unit) {
         Surface(Modifier.fillMaxSize(), color = Color.Black) {
             val pager = rememberPagerState(initialPage = startPage.coerceIn(0, (pages.count - 1).coerceAtLeast(0))) { pages.count }
             Box(Modifier.fillMaxSize()) {
-                HorizontalPager(pager, Modifier.fillMaxSize()) { index -> ZoomablePage(pages, index) }
+                HorizontalPager(pager, Modifier.fillMaxSize()) { index -> key(pages, index) { ZoomablePage(pages, index) } }
                 Row(
                     Modifier.fillMaxWidth().padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -387,10 +395,14 @@ fun ToolFrame(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val blur = rememberVirtualAppBlur()
+    val bar = virtualAppElevated()
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = virtualAppSurface(),
         topBar = {
             TopAppBar(
+                modifier = Modifier.virtualAppGlass(blur, bar),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { TelosCyberHeading {  Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)  } },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

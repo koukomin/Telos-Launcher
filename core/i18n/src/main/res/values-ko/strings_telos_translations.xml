@@ -1888,4 +1888,6 @@
     <string name="privacy_watchdog_action_appops">AppOps / 앱 정보 관리</string>
     <string name="privacy_watchdog_action_firewall">네트워크 차단</string>
     <string name="notes_sync_resolution_info">가장 최근 변경 사항이 유지되며 편집 내용은 병합되지 않습니다.</string>
+    <string name="viewer_slideshow">슬라이드 쇼</string>
+    <string name="stremio_backup_unsupported_id">백업에 지원되지 않는 미디어 식별자가 포함되어 있습니다.</string>
 </resources>

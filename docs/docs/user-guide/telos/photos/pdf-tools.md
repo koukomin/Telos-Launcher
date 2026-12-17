@@ -1,9 +1,15 @@
 # PDF tools
 
-Telos Viewer contains a set of 20 PDF tools. They run **entirely on your device**: no upload, no account, no
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b9f25025ce2863a2f3a2aaa1316acf46953b8b6775a0fa1072f55b91ba952d0 -->
+
+Telos Viewer contains 21 PDF tools. They run **entirely on your device**: no upload, no account, no
 network. The feature set and the tool logic are adapted from
 [PaperKnife+](https://github.com/potatameister/PaperKnifePlus) (GPL-3.0-or-later). PDF processing uses
 [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) (Apache-2.0).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Opening the tools
 
@@ -17,6 +23,10 @@ each file. A file that cannot be parsed is marked as damaged and only the **Repa
 password-protected PDF asks for its password when it is added.
 
 ## The tools
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7fc5d02d9c7b4be0b3f2fd53d5039fbbb40823312074c54aecc3a7a5713cf792 -->
 
 | Group | Tool | What it does |
 | --- | --- | --- |
@@ -37,10 +47,13 @@ password-protected PDF asks for its password when it is added.
 | | **Metadata** | View and edit title, author and more |
 | Convert | **Images to PDF** | Make a PDF from photos and pictures |
 | | **PDF to images** | Save pages as pictures in a ZIP |
+| | **Compress to ZIP** | Writes one PDF per page to a ZIP file |
 | | **Extract images** | Save the pictures inside a PDF |
 | | **PDF to text** | Copy the text out of a PDF |
 | View and compare | **Preview pages** | Browse all pages of a PDF |
 | | **Compare** | Put two versions side by side |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Working with results
 
@@ -57,8 +70,14 @@ A tool never changes the original. It writes a **result file** in the cache. The
 
 - Everything stays on the device. Results in the cache are temporary until you save them.
 - Passwords are used to open or lock the file and are not stored.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b1135b52cba34bd3afe99b034da3034b09f95d58e89a1e8c89593c63c137f1d4 -->
+
 - **Compress** only shrinks images. A PDF that is mostly text and vector graphics may not get smaller, and the tool
-  tells you so.
+  tells you so. Choose a compression level and tap **Preview** to measure the result before you apply it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Repair** can rebuild the structure of a damaged file; it cannot restore content that is really lost.
 - Very large PDFs depend on the memory of the phone. If a tool fails, the message "The operation failed" names the
   reason.

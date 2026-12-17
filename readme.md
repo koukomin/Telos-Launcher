@@ -364,7 +364,25 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 ### Recent Media and Store improvements
 
-- Media offers a shared Video and Stremio Continue Watching shelf, a source picker search for local media and opt-in online providers, and retry actions for failed YouTube searches and video playback. Locked sources are excluded from shared results.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:356f0a2f99f9ab55bfe74cbacd644779d8f272e08883aa48702f92f866981244 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8d29354df39fadcb9ecb66a43bb48726d2a830089d94df2ef70657052bf9c1e2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5703eb2dd8bbc5a4f4ea9b9c08953a0a12730eb7f2a2b19e3ecb9cbaa0ce16f1 -->
+
+- Media combines local Video and Stremio in Continue Watching, streams catalog results into shared search, and supports passphrase protected Stremio backups with a restore preview. Viewer shows scan progress, plays slideshows across the current gallery selection, shares PNG copies without metadata, and opens PDF bookmarks in the reader. Failed Stremio catalogs can be retried per add-on. Viewer restores gallery selections from private cache, supports Android selected-photo access, and offers free crop, undo and original comparison.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -386,13 +404,29 @@ On wide windows, Notes can show the list beside the editor and Ermis can show th
 - Store filters are in a compact button/dialog. Update checks discover supported non-Play installs using known recommended sources, F-Droid and IzzyOnDroid. Discovered apps start with automatic updates off; individual/bulk Update offers opt-in for the selected apps. Silent automatic installation requires authorized Shizuku, root or Telos configured as device owner; plain device-admin access is insufficient.
 - Large HTTP responses are no longer buffered in memory during APK downloads. Source text has a size limit; custom F-Droid indexes are parsed as a stream.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8fbf4aa872dfe6eb047124d0f6f08a88f163321d57973c214a6a110f3bf6d3aa -->
+
 The new Media, Store and Files UI strings include Greek and English plus all supported base locales. Android XML, placeholders and changed-string coverage are checked in CI.
+
+Video and TV only resume interrupted audio after confirmed playback, when the optional resume setting is on and the handoff is still current.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### YouTube in Telos Media
 
 Telos YouTube and Telos YouTube Music provide video/music search, direct video links and a shared native Media3 background player. The Media hub groups local music, radio and YouTube Music under Listen; local video and YouTube under Video, alongside TV and Stremio Fork. Launcher search suggests both YouTube features with distinct Telos icons. Searching **Stremio** opens the Stremio Fork Rondo icon and that Media space (not TV). Selected link parsing, audio selection and the downloader adapter are adapted from [Flow](https://github.com/Flow-Tube/Flow), with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor). This is a focused integration, not the entire Flow application. An optional [browser account panel](docs/docs/user-guide/telos/media/youtube-account.md) opens YouTube and YouTube Music in the same browser profile. The native player does not import browser accounts; native account integration remains unfinished.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a068d6ae56e376ba927679ec59b8da99fb82f932fe82def4712b566ca86841d -->
+
+TV keeps audio playing when you turn off the screen during playback. The **Playback** switch controls what happens when you leave the app with the screen on; it defaults to on and preserves saved opt-outs.
+
 ### How the built-in apps work
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **They look like normal apps.** Each has an icon in the app grid and shows up in search. Apps opened separately also have their own name and icon in Android Recents, so Files and Media can be switched independently; reopening an app reuses its card. Apps embedded as launcher pages stay in the launcher.
 - **They can be switched on and off.** In Telos Store "install" shows an app's icon and "remove" hides it. Telos Store itself cannot be removed.
@@ -1615,7 +1649,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 - Old `.doc`, `.xls` and `.ppt` open read-only (own OLE2 reader); **Convert to .docx/.xlsx/.pptx and edit** makes a new file
 - Reads documents handed to it from Telos Files or other apps' "Open with", with an **Open with** button
 
-**PDF tools** (20 tools, all on the device; feature set adapted from [PaperKnife+](https://github.com/potatameister/PaperKnifePlus))
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f46c5e9aaab081be33d93c799df69afe6647158582b18d097ff3a69d63bf3e38 -->
+
+**PDF tools** (21 tools, all on the device; feature set adapted from [PaperKnife+](https://github.com/potatameister/PaperKnifePlus)). Viewer provides PDF search, page preview, printing, and a tools shortcut. **Compress to ZIP** exports one PDF per page; **Compress** can preview the result size before saving.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Organize: merge, split, rotate, rearrange, delete pages, bookmarks. Optimize: compress, grayscale, repair. Security: protect, unlock. Edit: watermark, page numbers, sign, metadata. Convert: images to PDF, PDF to images, extract images, PDF to text. View: preview pages, compare two PDFs
 - Results are saved to a folder you choose, can be shared or chained into another tool, and are listed in a history

@@ -67,6 +67,7 @@ enum class PdfTool(
 
     IMAGES_TO_PDF("images_to_pdf", ToolGroup.CONVERT, ToolInput.IMAGES, I18nR.string.pdft_tool_images_to_pdf, I18nR.string.pdft_tool_images_to_pdf_desc, BaseR.drawable.photo_24px),
     PDF_TO_IMAGES("pdf_to_images", ToolGroup.CONVERT, ToolInput.ONE_PDF, I18nR.string.pdft_tool_pdf_to_images, I18nR.string.pdft_tool_pdf_to_images_desc, BaseR.drawable.wallpaper_24px),
+    PDF_TO_ZIP("pdf_to_zip", ToolGroup.CONVERT, ToolInput.ONE_PDF, I18nR.string.hc_compress_to_zip, I18nR.string.pdft_split_each, BaseR.drawable.archive_24px),
     EXTRACT_IMAGES("extract_images", ToolGroup.CONVERT, ToolInput.ONE_PDF, I18nR.string.pdft_tool_extract_images, I18nR.string.pdft_tool_extract_images_desc, BaseR.drawable.image_search_24px),
     PDF_TO_TEXT("pdf_to_text", ToolGroup.CONVERT, ToolInput.ONE_PDF, I18nR.string.pdft_tool_pdf_to_text, I18nR.string.pdft_tool_pdf_to_text_desc, BaseR.drawable.text_fields_24px),
 

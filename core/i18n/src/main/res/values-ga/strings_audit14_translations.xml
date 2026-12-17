@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Taispeánfar físeáin ar an ngléas seo anseo</string>
     <string name="au15_tvbg_menu_playback">Athsheinm</string>
     <string name="au15_tvbg_title">Lean ort ag seinm sa chúlra</string>
-    <string name="au15_tvbg_summary">Leanann an cainéal ag seinm nuair atá an scáileán as nó nuair a fhágann tú an aip. Taispeántar fógra le rialuithe.</string>
+    <string name="au15_tvbg_summary">Leanann an cainéal ar aghaidh nuair a fhágann tú an aip agus an scáileán ar siúl. Nuair a mhúchann tú an scáileán, leanann an fhuaim ar aghaidh beag beann ar an socrú seo.</string>
     <string name="au15_tvbg_live">Teilifís bheo</string>
     <string name="au15_tvbg_channel_name">Athsheinm teilifíse</string>
     <string name="au15_tvbg_stop">Stop</string>

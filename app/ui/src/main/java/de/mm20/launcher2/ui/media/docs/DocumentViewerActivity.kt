@@ -6,7 +6,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color as AndroidColor
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
@@ -36,6 +35,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -64,11 +64,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -111,7 +113,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import de.mm20.launcher2.ui.media.docs.office.SaveOutcome
 import de.mm20.launcher2.ui.media.docs.office.WriteResult
-import de.mm20.launcher2.ui.media.docs.pdf.PdfToolsActivity
+import de.mm20.launcher2.ui.media.docs.pdf.PdfTool
+import de.mm20.launcher2.ui.media.docs.pdf.PdfTools
+import de.mm20.launcher2.ui.media.docs.pdf.printViewerPdf
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
@@ -123,9 +127,20 @@ import androidx.compose.material3.TopAppBarDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.filter
 import java.io.File
 
 private const val TEXT_EDIT_LIMIT = 2 * 1024 * 1024
+
+/** Page positions are local to the document URI; the URI itself is not stored in preferences. */
+private object ReadingPosition {
+    private fun key(uri: Uri): String = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(uri.toString().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 255) }
+    fun read(context: Context, uri: Uri): Int = context.getSharedPreferences("viewer_reading_position", Context.MODE_PRIVATE).getInt(key(uri), 0)
+    fun write(context: Context, uri: Uri, page: Int) {
+        context.getSharedPreferences("viewer_reading_position", Context.MODE_PRIVATE).edit().putInt(key(uri), page).apply()
+    }
+}
 
 /**
  * Telos Viewer as a viewer for documents: PDF pages (with search and page jump), text files (that can be edited), and
@@ -188,7 +203,8 @@ private sealed interface ViewItem {
 private class ProtectedPdfException(cause: SecurityException) : Exception(cause)
 
 /** A PDF opened with the system's renderer. Only one page can be open at a time. */
-private class PdfDoc(val file: File) {
+private class PdfDoc(context: Context, val file: File) {
+    private val fallback = de.mm20.launcher2.ui.media.docs.pdf.PdfFontFallback(context.applicationContext, file)
     private val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     private val renderer = try {
         PdfRenderer(fd)
@@ -200,23 +216,13 @@ private class PdfDoc(val file: File) {
     val count: Int = renderer.pageCount
 
     @Synchronized
-    fun aspect(page: Int): Float = renderer.openPage(page).use { it.width.toFloat() / it.height }
-
-    @Synchronized
-    fun render(page: Int, width: Int): Bitmap = renderer.openPage(page).use { p ->
-        // a zoomed page must not need more than ~16 megapixels (64 MB), or several visible pages run out of memory
-        val ratio = p.height / p.width.toFloat()
-        val w = minOf(width.toFloat(), kotlin.math.sqrt(16_000_000f / ratio)).toInt().coerceAtLeast(1)
-        val height = (w * ratio).toInt().coerceAtLeast(1)
-        Bitmap.createBitmap(w, height, Bitmap.Config.ARGB_8888).also {
-            it.eraseColor(AndroidColor.WHITE)
-            p.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        }
+    fun render(page: Int, width: Int): Bitmap = fallback.renderIfNeeded(page, width) ?: renderer.openPage(page).use { p ->
+        de.mm20.launcher2.ui.media.docs.pdf.PdfBitmaps.renderPdfPage(p, width.toFloat() / p.width)
     }
 
     // waits for a page that is being drawn: closing the renderer under it crashes
     @Synchronized
-    fun close() { runCatching { renderer.close() }; runCatching { fd.close() } }
+    fun close() { fallback.close(); runCatching { renderer.close() } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -234,6 +240,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var showSearch by remember { mutableStateOf(false) }
+    var showBookmarks by remember { mutableStateOf(false) }
     var showJump by remember { mutableStateOf(false) }
     var pdfNight by remember { mutableStateOf(false) }
     var highlightMode by remember { mutableStateOf(false) }
@@ -241,6 +248,15 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     var textUndo by remember { mutableStateOf(false) }
     val pdfList = rememberLazyListState()
     var searcher by remember { mutableStateOf<PdfTextSearch?>(null) }
+
+    LaunchedEffect(state, curUri) {
+        val pdf = (state as? DocState.Pdf)?.doc ?: return@LaunchedEffect
+        if (pdf.count <= 0) return@LaunchedEffect
+        pdfList.scrollToItem(ReadingPosition.read(context, curUri).coerceIn(0, pdf.count - 1))
+        snapshotFlow { pdfList.firstVisibleItemIndex to pdfList.layoutInfo.totalItemsCount }
+            .filter { it.second > 0 }
+            .collect { (page, _) -> ReadingPosition.write(context, curUri, page.coerceIn(0, pdf.count - 1)) }
+    }
 
     // Save-as: one launcher, the mime type and what happens with the chosen location are set before it starts
     var saveMime by remember { mutableStateOf("*/*") }
@@ -294,6 +310,10 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
 
     fun savedMessage() { message = context.getString(I18nR.string.od_saved) }
     fun failedMessage() { message = context.getString(I18nR.string.od_save_failed) }
+
+    fun openPdfTool(tool: PdfTool? = null) {
+        runCatching { PdfTools.start(context, curUri, curName, tool) }.onFailure { failedMessage() }
+    }
 
     fun openWith() {
         val mime = runCatching { context.contentResolver.getType(curUri) }.getOrNull() ?: "*/*"
@@ -379,6 +399,44 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     val bar = virtualAppElevated()
     Scaffold(
         containerColor = virtualAppSurface(),
+        bottomBar = {
+            val s = state
+            val showActions = s is DocState.Pdf || (s is DocState.Text && !editing) ||
+                (s is DocState.Office && !s.controller.editing && s.controller.canEdit)
+            if (showActions) {
+                Surface(tonalElevation = 3.dp) {
+                    Row(
+                        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (s is DocState.Pdf) {
+                            TextButton(onClick = { showSearch = true }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.od_search_pdf))
+                            }
+                            TextButton(onClick = { openPdfTool(PdfTool.PREVIEW) }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.pdft_preview))
+                            }
+                            TextButton(onClick = { openPdfTool() }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.od_pdf_tools))
+                            }
+                        } else {
+                            TextButton(onClick = { openWith() }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.hc_open_with))
+                            }
+                            TextButton(onClick = {
+                                when (s) {
+                                    is DocState.Text -> { editText = s.text; editing = true }
+                                    is DocState.Office -> s.controller.editing = true
+                                    else -> Unit
+                                }
+                            }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.hc_edit))
+                            }
+                        }
+                    }
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 modifier = Modifier.virtualAppGlass(blur, bar),
@@ -388,30 +446,26 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 actions = {
                     val s = state
                     when {
-                        s is DocState.Text && !editing -> TextButton(onClick = { editText = s.text; editing = true }) { Text(stringResource(I18nR.string.hc_edit)) }
                         s is DocState.Text && editing -> {
                             TextButton(onClick = { saveText(s) }) { Text(stringResource(I18nR.string.hc_save)) }
                             TextButton(onClick = { editing = false; if (s.copyOf != null) state = DocState.BigText(s.copyOf) }) { Text(stringResource(I18nR.string.hc_cancel)) }
                         }
-                        s is DocState.Pdf -> TextButton(onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(context, PdfToolsActivity::class.java).setData(curUri).putExtra("name", curName)
-                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
-                                )
-                            }
-                        }) { Text(stringResource(I18nR.string.od_pdf_tools)) }
                         s is DocState.Office && s.controller.editing -> {
                             TextButton(onClick = { saveOffice(s.controller) }) { Text(stringResource(I18nR.string.hc_save)) }
                             TextButton(onClick = { if (s.controller.isDirty) confirmDiscard = true else s.controller.discard() }) { Text(stringResource(I18nR.string.hc_cancel)) }
                         }
-                        s is DocState.Office && s.controller.canEdit -> TextButton(onClick = { s.controller.editing = true }) { Text(stringResource(I18nR.string.hc_edit)) }
                     }
                     Box {
                         IconButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (s is DocState.Pdf) {
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_search_pdf)) }, onClick = { menu = false; showSearch = true })
+                                DropdownMenuItem(text = { Text(stringResource(I18nR.string.pdft_allow_print)) }, onClick = {
+                                    menu = false
+                                    runCatching { printViewerPdf(context, s.doc.file, curName, s.doc.count) }
+                                        .onFailure { failedMessage() }
+                                })
+                                DropdownMenuItem(text = { Text(stringResource(I18nR.string.pdft_tool_bookmarks)) }, onClick = { menu = false; showBookmarks = true })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_go_to_page)) }, onClick = { menu = false; showJump = true })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.viewer_pdf_night)) }, onClick = { menu = false; pdfNight = !pdfNight })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.viewer_pdf_highlight)) }, onClick = { menu = false; highlightMode = !highlightMode })
@@ -503,7 +557,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 DocState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 is DocState.Failed -> Text(s.message, Modifier.align(Alignment.Center).padding(32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 is DocState.Pdf -> PdfView(s.doc, pdfList, night = pdfNight, highlight = highlightMode, fileKey = curUri.toString())
-                is DocState.Comic -> ComicView(s.pages)
+                is DocState.Comic -> ComicView(s.pages, curUri)
                 is DocState.Graphic -> GraphicView(s)
                 is DocState.Blocks -> BlocksView(s.items, if (DocumentTypes.ext(curName) == "epub") epubStyle else null)
                 is DocState.BigText -> BigTextView(s.big)
@@ -563,6 +617,41 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 }
             },
             onDismiss = { showSearch = false },
+        )
+    }
+    if (showBookmarks && pdf != null) {
+        val outline by produceState<Result<List<de.mm20.launcher2.ui.media.docs.pdf.Bookmark>>?>(null, pdf) {
+            val source = de.mm20.launcher2.ui.media.docs.pdf.PdfSource(0L, curName, pdf.file, pdf.count, 0L)
+            value = try {
+                Result.success(de.mm20.launcher2.ui.media.docs.pdf.PdfEngine.readBookmarks(context, source, limit = 10_000, maxDepth = 32))
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Result.failure(failure)
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { showBookmarks = false },
+            title = { Text(stringResource(I18nR.string.pdft_tool_bookmarks)) },
+            text = {
+                val result = outline
+                when {
+                    result == null -> CircularProgressIndicator()
+                    result.isFailure -> Text(stringResource(I18nR.string.hc_failed_try_again))
+                    result.getOrThrow().isEmpty() -> Text(stringResource(I18nR.string.pdft_bookmarks_empty))
+                    else -> LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(result.getOrThrow()) { bookmark ->
+                            TextButton(onClick = {
+                                showBookmarks = false
+                                if (pdf.count > 0) scope.launch { pdfList.scrollToItem(bookmark.page.coerceIn(0, pdf.count - 1)) }
+                            }) {
+                                Text(bookmark.title.ifBlank { stringResource(I18nR.string.hc_page_number, bookmark.page + 1) })
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showBookmarks = false }) { Text(stringResource(I18nR.string.hc_close)) } },
         )
     }
     if (showJump && pdf != null) {
@@ -662,7 +751,7 @@ private fun load(context: Context, uri: Uri, name: String): DocState = runCatchi
     val file = File(dir, "${System.nanoTime()}_" + name.replace('/', '_'))
     context.contentResolver.openInputStream(uri)!!.use { input -> file.outputStream().use { input.copyTo(it) } }
     when {
-        DocumentTypes.isPdf(name) || (DocumentTypes.ext(name) == "ai" && GraphicPreviews.isAiPdf(file)) -> DocState.Pdf(PdfDoc(file))
+        DocumentTypes.isPdf(name) || (DocumentTypes.ext(name) == "ai" && GraphicPreviews.isAiPdf(file)) -> DocState.Pdf(PdfDoc(context, file))
         DocumentTypes.isComic(name) -> {
             val pagesDir = File(dir, "comic_${file.name}")
             val pages = ComicArchive.extract(file, name, pagesDir)
@@ -787,7 +876,7 @@ private fun PdfView(
             },
         ) {
             LazyColumn(Modifier.width(with(density) { widthPx.toDp() }), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-                items(doc.count) { index -> PdfPage(doc, index, widthPx, night, highlight, fileKey) }
+                items(doc.count) { index -> key(doc) { PdfPage(doc, index, widthPx, night, highlight, fileKey) } }
             }
         }
         Surface(Modifier.align(Alignment.BottomEnd).padding(16.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.85f)) {
@@ -806,10 +895,12 @@ private fun PdfPage(
     fileKey: String,
 ) {
     val context = LocalContext.current
-    val bitmap by produceState<Bitmap?>(null, index, widthPx) {
-        value = withContext(Dispatchers.Default) { runCatching { doc.render(index, widthPx) }.getOrNull() }
+    var retry by remember(index) { mutableStateOf(0) }
+    val rendered by produceState<Result<Bitmap>?>(null, index, widthPx, retry) {
+        value = withContext(Dispatchers.IO) { runCatching { doc.render(index, widthPx) } }
     }
-    val aspect = remember(index) { runCatching { doc.aspect(index) }.getOrDefault(0.7f) }
+    val bitmap = rendered?.getOrNull()
+    val aspect = bitmap?.let { it.width.toFloat() / it.height } ?: 0.7f
     var marks by remember(fileKey, index) { mutableStateOf(ViewerLibrary.marks(context, fileKey).filter { it.page == index }) }
     val density = LocalDensity.current
     val invert = remember {
@@ -868,11 +959,15 @@ private fun PdfPage(
                         )
                     } else Modifier,
                 ),
-                contentScale = ContentScale.FillWidth,
+                contentScale = ContentScale.Fit,
                 colorFilter = if (night) invert else null,
             )
         } else {
-            Box(Modifier.fillMaxSize().background(if (night) Color.Black else Color.White), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().background(if (night) Color.Black else Color.White), contentAlignment = Alignment.Center) {
+                if (rendered?.isFailure == true) {
+                    TextButton(onClick = { retry++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+                } else CircularProgressIndicator()
+            }
         }
         marks.forEach { m ->
             Box(
@@ -925,8 +1020,13 @@ private fun PdfPage(
 }
 
 @Composable
-private fun ComicView(pages: List<File>) {
-    val pager = rememberPagerState { pages.size }
+private fun ComicView(pages: List<File>, uri: Uri) {
+    val context = LocalContext.current
+    val initialPage = remember(uri, pages.size) { ReadingPosition.read(context, uri).coerceIn(0, (pages.size - 1).coerceAtLeast(0)) }
+    val pager = rememberPagerState(initialPage = initialPage) { pages.size }
+    LaunchedEffect(uri, pager) {
+        snapshotFlow { pager.settledPage }.collect { page -> ReadingPosition.write(context, uri, page) }
+    }
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { i ->
             AsyncImage(

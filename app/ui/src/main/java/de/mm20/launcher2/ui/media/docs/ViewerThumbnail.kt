@@ -57,6 +57,22 @@ internal object ViewerThumbnails {
             }
             return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
         }
+        if (ext == "pdf" || mime == "application/pdf") {
+            val descriptor = resolver.openFileDescriptor(uri, "r") ?: return null
+            val renderer = try {
+                PdfRenderer(descriptor)
+            } catch (failure: Exception) {
+                descriptor.close()
+                throw failure
+            }
+            return renderer.use {
+                if (it.pageCount == 0) null else it.openPage(0).use { page ->
+                    de.mm20.launcher2.ui.media.docs.pdf.PdfBitmaps.renderPdfPage(
+                        page, EDGE.toFloat() / maxOf(page.width, page.height).coerceAtLeast(1),
+                    )
+                }
+            }
+        }
         if (mime.startsWith("video/") || ext in setOf("mp4", "mkv", "webm", "mov", "3gp", "avi", "m4v", "ts", "flv", "wmv", "mpg", "mpeg", "m2ts", "mts", "vob", "ogv", "asf", "hevc", "h265") || uri.scheme == "content" || name.contains("video", ignoreCase = true)) {
             val retriever = MediaMetadataRetriever()
             return try {
@@ -82,20 +98,6 @@ internal object ViewerThumbnails {
                 null
             } finally {
                 runCatching { retriever.release() }
-            }
-        }
-        if (ext == "pdf") {
-            resolver.openFileDescriptor(uri, "r")?.use { descriptor ->
-                PdfRenderer(descriptor).use { renderer ->
-                    if (renderer.pageCount == 0) return null
-                    renderer.openPage(0).use { page ->
-                        val height = (EDGE.toFloat() * page.height / page.width.coerceAtLeast(1)).toInt().coerceIn(1, EDGE * 2)
-                        return Bitmap.createBitmap(EDGE, height, Bitmap.Config.ARGB_8888).apply {
-                            eraseColor(Color.WHITE)
-                            page.render(this, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        }
-                    }
-                }
             }
         }
         if (ext in setOf("docx", "xlsx", "pptx", "odt", "ods", "odp", "epub", "cbz")) {

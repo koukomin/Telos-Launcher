@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Os vídeos deste dispositivo aparecerão aqui</string>
     <string name="au15_tvbg_menu_playback">Reprodução</string>
     <string name="au15_tvbg_title">Continuar reproduzindo em segundo plano</string>
-    <string name="au15_tvbg_summary">O canal continua tocando com a tela desligada ou quando você sai do app. Uma notificação com controles é exibida.</string>
+    <string name="au15_tvbg_summary">O canal continua tocando quando você sai do app com a tela ligada. Ao desligar a tela, o áudio continua nos dois casos.</string>
     <string name="au15_tvbg_live">TV ao vivo</string>
     <string name="au15_tvbg_channel_name">Reprodução de TV</string>
     <string name="au15_tvbg_stop">Parar</string>

@@ -20,13 +20,14 @@ import androidx.media3.session.MediaSessionService
 class MusicPlayerService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+    private var exoPlayer: ExoPlayer? = null
     private var scrobbler: de.mm20.launcher2.comms.scrobble.ScrobbleTracker? = null
     private val handler = Handler(Looper.getMainLooper())
 
     // Nothing keeps the service (and the decoder) alive after music has been paused for a while
     private val idleStop: Runnable = Runnable {
         val p = mediaSession?.player
-        if (PlaybackCoordinator.isWaiting(this, PlaybackCoordinator.KIND_MUSIC)) {
+        if (PlaybackCoordinator.isWaiting(PlaybackCoordinator.KIND_MUSIC)) {
             handler.postDelayed(idleStop, IDLE_STOP_MS) // a video paused the music, it may continue
         } else if (p?.isPlaying != true && p?.playWhenReady != true) pauseAllPlayersAndStopSelf()
     }
@@ -45,6 +46,7 @@ class MusicPlayerService : MediaSessionService() {
             // keeps the CPU (and for a stream the Wi-Fi) awake while playing with the screen off
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        exoPlayer = player
         player.addListener(object : Player.Listener {
             private var effectSession = -1
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
@@ -63,9 +65,7 @@ class MusicPlayerService : MediaSessionService() {
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
-                    PlaybackCoordinator.onFocusLoss(this@MusicPlayerService, PlaybackCoordinator.KIND_MUSIC)
-                }
+                PlaybackCoordinator.onAudioPlayWhenReadyChanged(PlaybackCoordinator.KIND_MUSIC, playWhenReady, reason)
             }
 
             override fun onEvents(player: Player, events: Player.Events) {
@@ -88,14 +88,17 @@ class MusicPlayerService : MediaSessionService() {
             )
         )
         handler.postDelayed(idleStop, IDLE_STOP_MS)
-        mediaSession = MediaSession.Builder(this, player)
+        mediaSession = MediaSession.Builder(this, PlaybackCoordinator.AudioSessionPlayer(player, PlaybackCoordinator.KIND_MUSIC))
             .setId("telos_music") // Media3 throws "Session ID must be unique" when radio (default id) is alive in the same process
             .setCallback(de.mm20.launcher2.comms.media.HeadsetPlayback.callback(this))
             .setBitmapLoader(AlbumArtBitmapLoader(this))
             .setSessionActivity(MediaPlaybackNotifications.open(this, "music", MediaPlaybackNotifications.MUSIC))
             .build()
         mediaSession?.let { de.mm20.launcher2.comms.media.HeadsetPlayback.register(it, de.mm20.launcher2.comms.media.HeadsetPlayback.Source.Music) }
-        MusicSleepTimer.onExpire = { player.pause() }
+        MusicSleepTimer.onExpire = {
+            PlaybackCoordinator.onAudioCommand(PlaybackCoordinator.KIND_MUSIC)
+            player.pause()
+        }
         scrobbler = runCatching { de.mm20.launcher2.comms.scrobble.ScrobbleTracker(this, player).also { it.attach() } }.getOrNull()
     }
 
@@ -175,7 +178,9 @@ class MusicPlayerService : MediaSessionService() {
         MusicSleepTimer.onExpire = null
         MusicSleepTimer.cancel() // no timer without a player to stop
         mediaSession?.run {
-            MediaAudioFx.detachFromSession((player as? ExoPlayer)?.audioSessionId ?: -1); player.release()
+            MediaAudioFx.detachFromSession(exoPlayer?.audioSessionId ?: -1)
+            player.release()
+            exoPlayer = null
             release()
             mediaSession = null
         }

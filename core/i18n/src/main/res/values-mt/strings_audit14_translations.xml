@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Il-vidjos fuq dan l-apparat se jidhru hawn</string>
     <string name="au15_tvbg_menu_playback">Riproduzzjoni</string>
     <string name="au15_tvbg_title">Kompli ħaddem fl-isfond</string>
-    <string name="au15_tvbg_summary">Il-kanal ikompli jindaqq meta l-iskrin ikun mitfi jew meta tħalli l-app. Tintwera notifika bil-kontrolli.</string>
+    <string name="au15_tvbg_summary">L-istazzjon ikompli jindaqq meta titlaq mill-app bl-iskrin mixgħul. Meta titfi l-iskrin, l-awdjo jkompli fiż-żewġ każijiet.</string>
     <string name="au15_tvbg_live">TV dirett</string>
     <string name="au15_tvbg_channel_name">Riproduzzjoni tat-TV</string>
     <string name="au15_tvbg_stop">Waqqaf</string>

@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">इस डिवाइस के वीडियो यहाँ दिखाई देंगे</string>
     <string name="au15_tvbg_menu_playback">प्लेबैक</string>
     <string name="au15_tvbg_title">बैकग्राउंड में चलाना जारी रखें</string>
-    <string name="au15_tvbg_summary">स्क्रीन बंद होने या ऐप छोड़ने पर भी चैनल चलता रहता है। नियंत्रणों वाली एक सूचना दिखाई जाती है।</string>
+    <string name="au15_tvbg_summary">स्क्रीन चालू रहते हुए ऐप से बाहर जाने पर चैनल चलता रहता है। स्क्रीन बंद करने पर, यह सेटिंग चालू हो या बंद, आवाज़ आती रहती है।</string>
     <string name="au15_tvbg_live">लाइव टीवी</string>
     <string name="au15_tvbg_channel_name">टीवी प्लेबैक</string>
     <string name="au15_tvbg_stop">रोकें</string>

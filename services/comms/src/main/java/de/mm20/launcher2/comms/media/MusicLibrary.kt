@@ -15,6 +15,7 @@ object MusicLibrary {
         context: Context,
         folder: String = "",
         includeHiddenAndNomedia: Boolean = false,
+        strict: Boolean = false,
     ): List<MusicTrack> = withContext(Dispatchers.IO) {
         val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
@@ -44,7 +45,9 @@ object MusicLibrary {
                 selection,
                 null,
                 "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC",
-            )?.use { cursor ->
+            ).let { cursor ->
+                if (cursor == null && strict) error("MediaStore returned no music cursor")
+                cursor?.use { cursor ->
                 val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
                 val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
                 val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
@@ -85,8 +88,9 @@ object MusicLibrary {
                         genre = if (genreCol >= 0) cursor.getString(genreCol).orEmpty().trim() else "",
                     )
                 }
+                }
             }
-        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        }.onFailure { if (strict || it is kotlinx.coroutines.CancellationException) throw it }
         tracks
     }
 }

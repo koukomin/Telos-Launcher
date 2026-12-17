@@ -1572,4 +1572,6 @@
     <string name="privacy_watchdog_action_appops">إدارة AppOps / معلومات التطبيق</string>
     <string name="privacy_watchdog_action_firewall">حظر الشبكة</string>
     <string name="notes_sync_resolution_info">يتم الاحتفاظ بالتغيير الأحدث؛ لا تُدمج التعديلات.</string>
+    <string name="viewer_slideshow">عرض الشرائح</string>
+    <string name="stremio_backup_unsupported_id">تحتوي النسخة الاحتياطية على معرّف وسائط غير مدعوم.</string>
 </resources>

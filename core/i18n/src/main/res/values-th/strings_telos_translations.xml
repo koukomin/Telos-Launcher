@@ -751,4 +751,6 @@
     <string name="weather_radar_title">[ATMOSPHERIC_RADAR]</string>
     <string name="weather_radar_sweep">[SWEEP: LIVE]</string>
     <string name="notes_sync_resolution_info">เก็บการเปลี่ยนแปลงล่าสุดไว้ โดยไม่รวมการแก้ไขเข้าด้วยกัน</string>
+    <string name="viewer_slideshow">การนำเสนอภาพนิ่ง</string>
+    <string name="stremio_backup_unsupported_id">ข้อมูลสำรองมีตัวระบุสื่อที่ไม่รองรับ</string>
 </resources>

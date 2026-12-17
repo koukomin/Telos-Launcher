@@ -17,11 +17,17 @@ Shared files are copied to Telos' private share cache and handed off with tempor
 
 A photo gallery, a metadata (EXIF) tool, a simple photo editor and a document viewer in one app.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:47c645356fca5fe292d1a2f35e1f3a5ef2f3ab78f80421e02a9c5955d2d93b2d -->
+
 ::: tip At a glance
 Gallery by date and by folder, full screen viewer with pinch zoom and glass chrome, EXIF viewer and editor, removal of location,
 sharing without metadata, a non-destructive editor, PDF with text highlight, comics (CBZ/CBR/CBT/CB7), SVG/PSD/AI/CDR previews,
-and a viewer and editor for text, Office, OpenDocument, RTF and EPUB, with 20 PDF tools.
+and a viewer and editor for text, Office, OpenDocument, RTF and EPUB, with 21 PDF tools.
 :::
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: info This section
 - This page: what it is, permissions, the gallery, entry points, privacy and the feature matrix.
@@ -49,11 +55,17 @@ Photos and Documents use the same rounded header style as Telos Media. Tap a tab
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3c2bab0dd013121bf97de2a823920406059264b7a749736a4649458ad58d9eb5 -->
+
 | Permission | Why | When |
 | --- | --- | --- |
-| Images (`READ_MEDIA_IMAGES`, or storage on Android 12 and older) | Build the gallery | Asked on first open |
+| Images and video | Build the gallery; Android 14+ also offers selected-photo access | Asked on first open and checked on return |
 | Location access for photos (`ACCESS_MEDIA_LOCATION`) | Read the GPS position of photos on recent Android versions | Declared by the app, used by the metadata view |
 | Write access to a file | Needed by Android for the first metadata change, and for deleting | Asked by the system, **per picture**, on Android 11 and later |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Open **Telos Viewer** and tap **Allow** ("Allow access to your photos"). Pictures and documents that another app
 sends to Telos Viewer open directly, without browsing the gallery and without the permission.
@@ -120,15 +132,29 @@ Telos Viewer has **no settings page of its own**. Its behavior depends on the sy
 
 ## Privacy
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fc00f13b68dc634c9436bbde82a1ed322317d9a829c1b19651dc5d7c0f795e2e -->
+
 | Item | Detail |
 | --- | --- |
 | Network | None. The gallery, editor and document viewer run on the device |
 | Metadata | Removing it is done locally. Sharing sends only the clean copy you chose |
 | Documents | Opened files are copied into the app's private cache for reading and old copies are cleaned up |
-| Cache | Files shared from Photos and Documents are copied to the app's private share cache and exposed through its FileProvider. **Share without metadata** separately creates a clean JPEG copy |
+| Cache | Files shared from Photos and Documents are copied to the app's private share cache and exposed through its FileProvider. **Share without metadata** separately creates a clean JPEG or PNG copy |
 | App lock | The editor follows your App Lock settings |
 
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Feature matrix
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f21dea22aedf6d2ef7daa0fb91bf95a8ec008265655e692ba200e40920a567c4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc29417c757022546f4d2c02debfbbcaccba9386c623c52f113826fd4b31a15d -->
 
 | Feature | Where | Notes |
 | --- | --- | --- |
@@ -142,21 +168,31 @@ Telos Viewer has **no settings page of its own**. Its behavior depends on the sy
 | SVG, PSD, AI, CDR preview | Document viewer | Flattened preview, not an editor |
 | EXIF viewer and editor | Details | Mostly JPEG |
 | Remove location, remove all metadata | Details | Changes the original file |
-| Share without metadata | Details | Makes a JPEG copy |
+| Share without metadata | Details | Choose JPEG or transparent PNG as a new copy |
 | Editor with rotate, flip, crop ratio, adjustments, filters | Edit | Saves a copy in `Pictures/Telos` |
 | Document viewer and editor | Open with | PDF, text, Office, OpenDocument, RTF, EPUB; Office and text are editable |
 | Search in a PDF | Document viewer | Greek, accents and Greeklish, see [Office editing and PDF search](./office-editing) |
-| PDF tools | Document viewer | 20 tools, see [PDF tools](./pdf-tools) |
+| PDF tools | Document viewer | 21 tools, see [PDF tools](./pdf-tools) |
 | Search the gallery | Photos tab | By file name, folder and date, see [Search in the apps](../search-in-apps) |
-| Cloud albums, face recognition, slideshows | | Not available |
+| Slideshow | Viewer overflow | Full gallery selection, timing and shuffle |
+| PDF bookmarks | Document reader overflow | Jump to existing entries |
+| Cloud albums and face recognition | | Not available |
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Supported formats
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ba77d6c19543d7ee64447c4036361e656921e98042afe2ea904f2d23606ff001 -->
 
 | Item | Support |
 | --- | --- |
 | Pictures in the gallery | Pictures Android has indexed and the image library can decode (JPEG, PNG, WebP and others) |
 | EXIF editing | Formats that Android's EXIF interface can write, mainly JPEG. Others show an error |
-| Editor output | JPEG |
+| Editor output | JPEG or PNG |
 | Documents | PDF, plain text and code, `.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp`, RTF, EPUB, comics CBZ/CBR/CBT/CB7, SVG, PSD/AI/CDR preview |
 | Read-only | `.doc`, `.xls`, `.ppt` (can be converted to `.docx`, `.xlsx`, `.pptx`) |
 | Not supported | Encrypted or password-protected Office files |
@@ -164,13 +200,28 @@ Telos Viewer has **no settings page of its own**. Its behavior depends on the sy
 Photos and documents open in Telos Viewer, which is part of the launcher. There is no downloadable
 viewer add-on.
 
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Limitations
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f9202e5bbd2698217a1c2aac4819e00e5710f58f50a75b3326b2f65f092a0b5 -->
+
 - Office and OpenDocument files are shown with structure but without page layout or fonts.
-- Search works inside an open PDF only, and there are no annotations on PDFs.
-- No cloud albums, face recognition, slideshows, favorites or sorting options.
-- The editor always saves JPEG copies and has no free crop tool, only the listed crop ratios.
+- PDF text search and bookmark navigation are available inside the reader.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ce93785d3f0aa4a2cdcede8fdd45d84ffc7a1e900c994e7033f8b8c40628cd8 -->
+
+- Crop can be adjusted freely or constrained with the listed aspect ratios.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
 - Metadata removal cleans the known EXIF fields. It does not guarantee that every kind of embedded data is gone.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
 

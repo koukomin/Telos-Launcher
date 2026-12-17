@@ -69,6 +69,7 @@ import de.mm20.launcher2.comms.media.windowAround
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -92,10 +93,34 @@ private enum class MediaKind { All, Images, Video, Gif }
 class PhotosViewModel : ViewModel() {
     private val _items = MutableStateFlow<List<PhotoItem>>(emptyList())
     val items: StateFlow<List<PhotoItem>> = _items
+    private val _scanFailed = MutableStateFlow(false)
+    val scanFailed: StateFlow<Boolean> = _scanFailed
+    private val _loading = MutableStateFlow(true)
+    val loading: StateFlow<Boolean> = _loading
+    private var loadJob: kotlinx.coroutines.Job? = null
+
+    fun clear() {
+        loadJob?.cancel()
+        _items.value = emptyList()
+        _scanFailed.value = false
+        _loading.value = false
+    }
 
     fun load(context: Context) {
-        viewModelScope.launch {
-            _items.value = withContext(Dispatchers.IO) { query(context) }
+        loadJob?.cancel()
+        val app = context.applicationContext
+        loadJob = viewModelScope.launch {
+            _loading.value = true
+            _scanFailed.value = false
+            try {
+                _items.value = withContext(Dispatchers.IO) { query(app) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _scanFailed.value = true
+            } finally {
+                if (kotlinx.coroutines.currentCoroutineContext().isActive) _loading.value = false
+            }
         }
     }
 
@@ -115,14 +140,14 @@ class PhotosViewModel : ViewModel() {
             MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString(),
             MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString(),
         )
-        runCatching {
-            context.contentResolver.query(
+        val cursor = context.contentResolver.query(
                 MediaStore.Files.getContentUri("external"),
                 projection,
                 sel,
                 args,
                 "${MediaStore.Files.FileColumns.DATE_ADDED} DESC",
-            )?.use { c ->
+            ) ?: error("MediaStore returned no photos cursor")
+            cursor.use { c ->
                 while (c.moveToNext()) {
                     val mime = c.getString(5).orEmpty()
                     val mediaType = c.getInt(6)
@@ -139,18 +164,19 @@ class PhotosViewModel : ViewModel() {
                     )
                 }
             }
-        }
         return out
     }
 }
 
-internal fun openViewer(context: Context, fullList: List<PhotoItem>, fullIndex: Int) {
+internal suspend fun openViewer(context: Context, fullList: List<PhotoItem>, fullIndex: Int) {
+    val session = withContext(Dispatchers.IO) { runCatching { PhotoViewerSession.store(context, fullList, fullIndex) }.getOrNull() }
     // thousands of pictures do not fit through an Intent (Binder limit): the viewer gets the ones around the chosen picture
     val (list, index) = fullList.windowAround(fullIndex)
     context.startActivity(
         Intent(context, PhotoViewerActivity::class.java).apply {
             putStringArrayListExtra(PhotoViewerActivity.EXTRA_URIS, ArrayList(list.map { it.uri.toString() }))
             putExtra(PhotoViewerActivity.EXTRA_INDEX, index)
+            putExtra(PhotoViewerSession.EXTRA, session)
         }
     )
 }
@@ -197,18 +223,30 @@ fun PhotosScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val items by viewModel.items.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
+    val scanFailed by viewModel.scanFailed.collectAsStateWithLifecycle()
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES
     else Manifest.permission.READ_EXTERNAL_STORAGE
     val videoPermission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO else permission
-    var hasPermission by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
+    val requested = remember(permission, videoPermission) {
+        (listOf(permission, videoPermission) + if (Build.VERSION.SDK_INT >= 34) listOf(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) else emptyList()).distinct().toTypedArray()
     }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        hasPermission = granted.values.any { it }
-        if (hasPermission) viewModel.load(context)
+    fun permissions() = requested.map { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+    var grants by remember { mutableStateOf(permissions()) }
+    val hasPermission = grants.any { it }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val current = permissions()
+        viewModel.clear()
+        grants = current
+        if (current.any { it }) viewModel.load(context)
     }
-    LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        val current = permissions()
+        if (current != grants || (Build.VERSION.SDK_INT >= 34 && current.last())) viewModel.clear()
+        grants = current
+        if (current.any { it }) viewModel.load(context) else viewModel.clear()
+    }
 
     var tab by de.mm20.launcher2.ui.component.rememberPersistentUiState("photos.tab", 0)
     val tabHistory = rememberVirtualTabHistory(tab) { tab = it }
@@ -419,7 +457,14 @@ fun PhotosScreen(
                     )
                 }
             }
-            if (hasPermission && query.isNotBlank() && shown.isEmpty()) {
+            if (hasPermission && scanFailed) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(I18nR.string.hc_failed_try_again), Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { viewModel.load(context) }) { Text(stringResource(I18nR.string.hc_retry)) }
+                }
+            }
+            if (hasPermission && loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (hasPermission && !loading && !scanFailed && query.isNotBlank() && shown.isEmpty()) {
                 de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             } else if (!hasPermission) {
                 Column(
@@ -429,7 +474,7 @@ fun PhotosScreen(
                 ) {
                     Text(stringResource(I18nR.string.hc_allow_access_to_your_photos), style = MaterialTheme.typography.titleMedium)
                     Button(
-                        onClick = { launcher.launch(arrayOf(permission, videoPermission).distinct().toTypedArray()) },
+                        onClick = { launcher.launch(requested) },
                         modifier = Modifier.padding(top = 16.dp),
                     ) { Text(stringResource(I18nR.string.hc_allow)) }
                 }
@@ -520,7 +565,7 @@ fun PhotosScreen(
                                                 selected = if (on) selected - item.uri else selected + item.uri
                                             } else if (wallpaperPick && onWallpaperPicked != null) {
                                                 onWallpaperPicked(item)
-                                            } else openViewer(context, shown, shown.indexOf(item))
+                                            } else scope.launch { openViewer(context, shown, shown.indexOf(item)) }
                                         }),
                                 )
                                 if (item.isVideo) {

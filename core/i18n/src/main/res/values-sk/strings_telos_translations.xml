@@ -2586,4 +2586,6 @@
     <string name="privacy_watchdog_action_appops">AppOps / App-Info verwalten</string>
     <string name="privacy_watchdog_action_firewall">Netzwerk sperren</string>
     <string name="notes_sync_resolution_info">Zachová sa najnovšia zmena; úpravy sa nezlučujú.</string>
+    <string name="viewer_slideshow">Prezentácia snímok</string>
+    <string name="stremio_backup_unsupported_id">Záloha obsahuje nepodporovaný identifikátor média.</string>
 </resources>

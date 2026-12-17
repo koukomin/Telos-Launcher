@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Videozapisi na ovom uređaju prikazat će se ovdje</string>
     <string name="au15_tvbg_menu_playback">Reprodukcija</string>
     <string name="au15_tvbg_title">Nastavi reprodukciju u pozadini</string>
-    <string name="au15_tvbg_summary">Kanal se nastavlja reproducirati s isključenim zaslonom ili kad napustite aplikaciju. Prikazuje se obavijest s kontrolama.</string>
+    <string name="au15_tvbg_summary">Kanal se nastavlja reproducirati kada napustite aplikaciju dok je zaslon uključen. Kada isključite zaslon, zvuk se nastavlja bez obzira na ovu postavku.</string>
     <string name="au15_tvbg_live">TV uživo</string>
     <string name="au15_tvbg_channel_name">TV reprodukcija</string>
     <string name="au15_tvbg_stop">Zaustavi</string>

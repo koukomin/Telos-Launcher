@@ -27,7 +27,7 @@ data class VideoItem(
 /** Reads the videos on the device from the Android media store. */
 object VideoLibrary {
 
-    suspend fun load(context: Context): List<VideoItem> = withContext(Dispatchers.IO) {
+    suspend fun load(context: Context, strict: Boolean = false): List<VideoItem> = withContext(Dispatchers.IO) {
         val collection = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         } else {
@@ -51,7 +51,9 @@ object VideoLibrary {
                 null,
                 null,
                 "${MediaStore.Video.Media.DATE_ADDED} DESC",
-            )?.use { cursor ->
+            ).let { cursor ->
+                if (cursor == null && strict) error("MediaStore returned no video cursor")
+                cursor?.use { cursor ->
                 val idCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
                 val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
                 val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
@@ -77,8 +79,9 @@ object VideoLibrary {
                         relativePath = if (pathCol >= 0) cursor.getString(pathCol).orEmpty() else "",
                     )
                 }
+                }
             }
-        }
+        }.onFailure { if (strict || it is kotlinx.coroutines.CancellationException) throw it }
         items
     }
 }
@@ -208,6 +211,8 @@ object ResumeStore {
     fun isWatched(context: Context, uri: Uri): Boolean = progress(context, uri) >= 0.95f
 
     fun position(context: Context, uri: Uri): Long = prefs(context).getLong("p:$uri", 0L)
+
+    fun lastWatched(context: Context, uri: Uri): Long = prefs(context).getLong("t:$uri", 0L)
 
     /** 0..1, how much of the video was watched */
     fun progress(context: Context, uri: Uri): Float {
