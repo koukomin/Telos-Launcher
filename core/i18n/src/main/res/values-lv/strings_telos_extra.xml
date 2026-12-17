@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Izslēgts izmanto beigu malu atbilstoši valodas virzienam.</string>
     <string name="drawer_alphabet_index">Lietotņu rādītājs</string>
     <string name="drawer_current_section">Sadaļa: %1$s</string>
+    <string name="telos_youtube_use_notice">Neoficiāla piekļuve YouTube var pārkāpt tā noteikumus un apdraudēt jūsu kontu. Izmantojiet uz savu atbildību. Izstrādātāji nav atbildīgi. Reģionālo ierobežojumu dēļ var būt nepieciešams VPN vai starpniekserveris; var palīdzēt DNS maiņa.</string>
 </resources>

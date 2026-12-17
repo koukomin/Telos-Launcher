@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Uit gebruikt de eindrand. De richting volgt de taal.</string>
     <string name="drawer_alphabet_index">Appindex</string>
     <string name="drawer_current_section">Sectie: %1$s</string>
+    <string name="telos_youtube_use_notice">Onofficiële toegang tot YouTube kan in strijd zijn met de voorwaarden en je account in gevaar brengen. Gebruik op eigen risico. Ontwikkelaars zijn niet aansprakelijk. Regionale beperkingen kunnen een VPN of proxy vereisen; DNS-wijzigingen kunnen helpen.</string>
 </resources>

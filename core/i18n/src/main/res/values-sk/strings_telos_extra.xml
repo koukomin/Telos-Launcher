@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Po vypnutí sa použije koncový okraj podľa smeru jazyka.</string>
     <string name="drawer_alphabet_index">Register aplikácií</string>
     <string name="drawer_current_section">Sekcia: %1$s</string>
+    <string name="telos_youtube_use_notice">Neoficiálny prístup k službe YouTube môže porušovať jej podmienky a ohroziť váš účet. Používate na vlastné riziko. Vývojári nenesú žiadnu zodpovednosť. Regionálne obmedzenia môžu vyžadovať používanie VPN alebo proxy servera; môžu pomôcť zmeny DNS.</string>
 </resources>

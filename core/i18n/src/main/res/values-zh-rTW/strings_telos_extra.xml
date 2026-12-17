@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">關閉時使用結尾邊緣，方向依語言而定。</string>
     <string name="drawer_alphabet_index">應用程式索引</string>
     <string name="drawer_current_section">群組：%1$s</string>
+    <string name="telos_youtube_use_notice">非官方的 YouTube 存取方式可能會違反其條款，並使您的帳號面臨風險。使用風險自負。開發人員概不負責。區域限制可能需要 VPN 或代理伺服器；變更 DNS 可能有幫助。</string>
 </resources>

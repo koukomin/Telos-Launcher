@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Desativado usa a margem final. A direção segue o idioma.</string>
     <string name="drawer_alphabet_index">Índice de aplicações</string>
     <string name="drawer_current_section">Secção: %1$s</string>
+    <string name="telos_youtube_use_notice">O acesso não oficial ao YouTube pode violar seus termos e colocar sua conta em risco. Use por sua conta e risco. Os desenvolvedores não se responsabilizam. As restrições regionais podem exigir uma VPN ou um proxy; alterações no DNS podem ajudar.</string>
 </resources>

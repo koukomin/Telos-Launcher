@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Při vypnutí se použije koncový okraj podle směru jazyka.</string>
     <string name="drawer_alphabet_index">Rejstřík aplikací</string>
     <string name="drawer_current_section">Sekce: %1$s</string>
+    <string name="telos_youtube_use_notice">Neoficiální přístup k YouTube může porušovat jeho podmínky a ohrozit váš účet. Používáte na vlastní nebezpečí. Vývojáři nenesou žádnou odpovědnost. Regionální omezení mohou vyžadovat VPN nebo proxy server; změny DNS mohou pomoci.</string>
 </resources>

@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Інакше використовується кінцевий край. Напрям залежить від мови.</string>
     <string name="drawer_alphabet_index">Покажчик застосунків</string>
     <string name="drawer_current_section">Розділ: %1$s</string>
+    <string name="telos_youtube_use_notice">Неофіційний доступ до YouTube може порушувати його умови та становити ризик для вашого облікового запису. Використовуйте на власний ризик. Розробники не несуть відповідальності. Регіональні обмеження можуть вимагати використання VPN або проксі-сервера; зміна DNS може допомогти.</string>
 </resources>

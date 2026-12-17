@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">Malŝaltita uzas la finan randon laŭ la lingvodirekto.</string>
     <string name="drawer_alphabet_index">Indekso de aplikaĵoj</string>
     <string name="drawer_current_section">Sekcio: %1$s</string>
+    <string name="telos_youtube_use_notice">Neoficiala aliro al YouTube eble malobservas ĝiajn kondiĉojn kaj endanĝerigas vian konton. Uzu je propra risko. Programistoj ne respondecas. Regionaj limigoj eble postulas VPN-on aŭ prokurilon; DNS-ŝanĝoj eble helpas.</string>
 </resources>

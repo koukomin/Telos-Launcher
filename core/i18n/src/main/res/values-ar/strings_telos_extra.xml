@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">عند الإيقاف تُستخدم حافة النهاية حسب اتجاه اللغة.</string>
     <string name="drawer_alphabet_index">فهرس التطبيقات</string>
     <string name="drawer_current_section">القسم: %1$s</string>
+    <string name="telos_youtube_use_notice">قد يؤدي الوصول غير الرسمي إلى YouTube إلى انتهاك شروطه وتعريض حسابك للخطر. استخدمه على مسؤوليتك الخاصة. المطورون غير مسؤولين. قد تتطلب القيود الإقليمية استخدام VPN أو وكيل؛ وقد تساعد تغييرات DNS.</string>
 </resources>

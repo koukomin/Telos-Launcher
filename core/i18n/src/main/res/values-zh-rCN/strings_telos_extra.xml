@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">关闭时使用末尾边缘，方向随语言变化。</string>
     <string name="drawer_alphabet_index">应用索引</string>
     <string name="drawer_current_section">分组：%1$s</string>
+    <string name="telos_youtube_use_notice">非官方的 YouTube 访问可能违反其条款，并使您的账号面临风险。使用需自行承担风险。开发者不承担任何责任。区域限制可能需要使用 VPN 或代理；更改 DNS 可能有帮助。</string>
 </resources>

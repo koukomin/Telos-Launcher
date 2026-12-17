@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">Інакш выкарыстоўваецца канчатковы край паводле кірунку мовы.</string>
     <string name="drawer_alphabet_index">Паказальнік праграм</string>
     <string name="drawer_current_section">Раздзел: %1$s</string>
+    <string name="telos_youtube_use_notice">Неафіцыйны доступ да YouTube можа парушаць яго ўмовы і ствараць рызыку для вашага ўліковага запісу. Выкарыстоўвайце на свой страх і рызыку. Распрацоўшчыкі не нясуць адказнасці. Рэгіянальныя абмежаванні могуць патрабаваць выкарыстання VPN або проксі-сервера; змены DNS могуць дапамагчы.</string>
 </resources>

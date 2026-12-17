@@ -224,7 +224,6 @@ fun MediaHubScreen(
         available.filter { it.group == "listen" } + available.filter { it.group == "watch" }
     }
     val youtubeVm: de.mm20.launcher2.ui.media.youtube.YouTubeViewModel = viewModel()
-    LaunchedEffect(current) { if (current == MediaSpace.YouTube || current == MediaSpace.YouTubeMusic) youtubeVm.reconnect(context) }
     val musicVm: MusicViewModel = viewModel()
     val radioVm: RadioViewModel = viewModel()
     val tvVm: TvViewModel = viewModel()
@@ -232,8 +231,9 @@ fun MediaHubScreen(
     LaunchedEffect(Unit) {
         runCatching { musicVm.connect(context) }
         runCatching { radioVm.initialize(context) }
-        runCatching { youtubeVm.loadHome(context, music = true, refresh = false) }
-        runCatching { youtubeVm.loadHome(context, music = false, refresh = false) }
+        val youtubeNotice = de.mm20.launcher2.ui.media.youtube.YouTubeNoticePreferences(context)
+        if (youtubeNotice.seen(true)) runCatching { youtubeVm.loadHome(context, music = true, refresh = false) }
+        if (youtubeNotice.seen(false)) runCatching { youtubeVm.loadHome(context, music = false, refresh = false) }
     }
 
     var showCrossSearch by rememberSaveable { mutableStateOf(false) }

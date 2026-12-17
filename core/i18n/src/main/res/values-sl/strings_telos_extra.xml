@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Izklop uporabi končni rob glede na smer jezika.</string>
     <string name="drawer_alphabet_index">Kazalo aplikacij</string>
     <string name="drawer_current_section">Razdelek: %1$s</string>
+    <string name="telos_youtube_use_notice">Neuradni dostop do YouTuba lahko krši njegove pogoje in ogrozi vaš račun. Uporabljajte na lastno odgovornost. Razvijalci niso odgovorni. Zaradi regionalnih omejitev boste morda potrebovali VPN ali proxy strežnik; spremembe DNS-a so lahko v pomoč.</string>
 </resources>

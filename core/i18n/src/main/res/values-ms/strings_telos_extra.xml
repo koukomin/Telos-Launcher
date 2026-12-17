@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">Apabila mati, tepi akhir digunakan mengikut arah bahasa.</string>
     <string name="drawer_alphabet_index">Indeks aplikasi</string>
     <string name="drawer_current_section">Bahagian: %1$s</string>
+    <string name="telos_youtube_use_notice">Akses YouTube yang tidak rasmi boleh melanggar terma-termanya dan membahayakan akaun anda. Gunakan atas risiko anda sendiri. Pembangun tidak bertanggungjawab. Sekatan serantau mungkin memerlukan VPN atau proksi; perubahan DNS mungkin membantu.</string>
 </resources>

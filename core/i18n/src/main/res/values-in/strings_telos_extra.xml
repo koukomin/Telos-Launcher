@@ -83,4 +83,5 @@
     <string name="preference_drawer_search_start_summary">Saat mati, gunakan tepi akhir sesuai arah bahasa.</string>
     <string name="drawer_alphabet_index">Indeks aplikasi</string>
     <string name="drawer_current_section">Bagian: %1$s</string>
+    <string name="telos_youtube_use_notice">Akses YouTube tidak resmi dapat melanggar ketentuan YouTube dan membahayakan akun Anda. Gunakan dengan risiko Anda sendiri. Pengembang tidak bertanggung jawab. Pembatasan wilayah mungkin memerlukan VPN atau proxy; perubahan DNS mungkin dapat membantu.</string>
 </resources>

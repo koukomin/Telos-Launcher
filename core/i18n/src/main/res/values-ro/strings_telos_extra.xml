@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Dezactivat folosește marginea finală, după direcția limbii.</string>
     <string name="drawer_alphabet_index">Indexul aplicațiilor</string>
     <string name="drawer_current_section">Secțiune: %1$s</string>
+    <string name="telos_youtube_use_notice">Accesul neoficial la YouTube poate încălca termenii săi și vă poate pune în pericol contul. Utilizați pe propriul risc. Dezvoltatorii nu sunt răspunzători. Restricțiile regionale pot necesita un VPN sau un proxy; modificările DNS pot fi de ajutor.</string>
 </resources>

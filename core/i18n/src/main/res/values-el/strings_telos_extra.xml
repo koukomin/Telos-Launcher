@@ -175,4 +175,5 @@
     <string name="drawer_alphabet_index">Ευρετήριο εφαρμογών</string>
     <string name="drawer_current_section">Ενότητα: %1$s</string>
     <string name="drawer_selected_letter">Επιλέχθηκε: %1$s</string>
+    <string name="telos_youtube_use_notice">Η ανεπίσημη πρόσβαση στο YouTube μπορεί να παραβιάζει τους όρους του και να θέσει σε κίνδυνο τον λογαριασμό σας. Χρήση με δική σας ευθύνη. Οι δημιουργοί δεν φέρουν ευθύνη. Οι περιορισμοί ανά περιοχή μπορεί να απαιτούν VPN ή proxy· αλλαγές DNS ίσως βοηθήσουν.</string>
 </resources>

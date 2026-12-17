@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">เมื่อปิดจะใช้ขอบสิ้นสุดตามทิศทางของภาษา</string>
     <string name="drawer_alphabet_index">ดัชนีแอป</string>
     <string name="drawer_current_section">หมวด: %1$s</string>
+    <string name="telos_youtube_use_notice">การเข้าถึง YouTube อย่างไม่เป็นทางการอาจเป็นการละเมิดข้อกำหนดและทำให้บัญชีของคุณตกอยู่ในความเสี่ยง ใช้ด้วยความเสี่ยงของคุณเอง นักพัฒนาไม่รับผิดชอบ ข้อจำกัดตามภูมิภาคอาจต้องใช้ VPN หรือพร็อกซี การเปลี่ยนแปลง DNS อาจช่วยได้</string>
 </resources>

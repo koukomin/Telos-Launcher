@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Pois käytöstä valitsee loppureunan kielen suunnan mukaan.</string>
     <string name="drawer_alphabet_index">Sovellushakemisto</string>
     <string name="drawer_current_section">Osio: %1$s</string>
+    <string name="telos_youtube_use_notice">Epävirallinen pääsy YouTubeen voi rikkoa sen ehtoja ja vaarantaa tilisi. Käytä omalla vastuullasi. Kehittäjät eivät ole vastuussa. Alueelliset rajoitukset saattavat edellyttää VPN:n tai välityspalvelimen käyttöä. DNS-muutokset saattavat auttaa.</string>
 </resources>

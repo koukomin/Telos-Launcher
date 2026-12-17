@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Aus verwendet den Endrand. Die Richtung folgt der Sprache.</string>
     <string name="drawer_alphabet_index">App-Verzeichnis</string>
     <string name="drawer_current_section">Abschnitt: %1$s</string>
+    <string name="telos_youtube_use_notice">Ein inoffizieller Zugriff auf YouTube kann gegen die Nutzungsbedingungen verstoßen und Ihr Konto gefährden. Nutzung auf eigene Gefahr. Die Entwickler haften nicht. Regionale Einschränkungen können eine VPN oder einen Proxy erfordern; DNS-Änderungen können hilfreich sein.</string>
 </resources>

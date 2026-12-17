@@ -35,6 +35,8 @@ import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.ui.media.music.MusicViewModel
 import de.mm20.launcher2.ui.media.video.openPlayer
 import de.mm20.launcher2.ui.media.youtube.YouTubeViewModel
+import de.mm20.launcher2.ui.media.youtube.YouTubeNoticePreferences
+import de.mm20.launcher2.ui.media.youtube.YouTubeUseNoticeDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -134,6 +136,9 @@ internal fun MediaCrossSearch(
         }
     }
     var query by rememberSaveable { mutableStateOf("") }
+    val appContext = context.applicationContext
+    val youtubeNotice = remember(appContext) { YouTubeNoticePreferences(appContext) }
+    var pendingYouTubeNotice by remember { mutableStateOf<Boolean?>(null) }
     var videoOnline by remember { mutableStateOf(OnlineResults<YouTubeEntry>()) }
     var musicOnline by remember { mutableStateOf(OnlineResults<YouTubeEntry>()) }
     var addonOnline by remember { mutableStateOf(OnlineResults<MetaPreview>()) }
@@ -173,6 +178,20 @@ internal fun MediaCrossSearch(
             if (music) musicOnline = result else videoOnline = result
         }
         if (music) musicJob = job else videoJob = job
+    }
+    fun requestYouTubeSearch(music: Boolean) {
+        if (query.isBlank()) return
+        if (youtubeNotice.seen(music)) searchYoutube(music) else pendingYouTubeNotice = music
+    }
+    pendingYouTubeNotice?.let { music ->
+        YouTubeUseNoticeDialog(
+            onAcknowledge = {
+                youtubeNotice.acknowledge(music)
+                pendingYouTubeNotice = null
+                if (if (music) youtubeMusicAllowed else youtubeAllowed) searchYoutube(music)
+            },
+            onDismiss = { pendingYouTubeNotice = null },
+        )
     }
     fun searchRadio() {
         val input = query.trim()
@@ -321,12 +340,12 @@ internal fun MediaCrossSearch(
                         }
                     }
                     if (youtubeAllowed) {
-                        OnlineSection(stringResource(I18nR.string.telos_youtube_label), videoOnline, { searchYoutube(false) }) { entry ->
+                        OnlineSection(stringResource(I18nR.string.telos_youtube_label), videoOnline, { requestYouTubeSearch(false) }) { entry ->
                             youtubeVm.play(context, entry, false); onSelectSpace(MediaSpace.YouTube); onClose()
                         }
                     }
                     if (youtubeMusicAllowed) {
-                        OnlineSection(stringResource(I18nR.string.telos_youtube_music_label), musicOnline, { searchYoutube(true) }) { entry ->
+                        OnlineSection(stringResource(I18nR.string.telos_youtube_music_label), musicOnline, { requestYouTubeSearch(true) }) { entry ->
                             youtubeVm.play(context, entry, true); onSelectSpace(MediaSpace.YouTubeMusic); onClose()
                         }
                     }
