@@ -48,9 +48,21 @@ address yourself.
 | Tabs **Collection**, **Search**, **History** | The three views |
 | Mini player | At the bottom of the Radio dashboard while a station is loaded: station name, current track (with a sleep timer indicator when one is running), play or pause, **Record** and a close **X** that stops playback |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4a897f4f34c3b21c4c4adbc87188bcea2ea56440ca428ef1df432fbb18caf588 -->
+
 ## Stations
 
+When **Update station images automatically** is enabled, a missing or failed image for a
+Radio-Browser station can trigger a directory lookup using its station name. Telos uses a result
+only for the same station ID or the same stream and name; manually edited and imported names are not
+sent for this lookup. Disable that setting to stop automatic lookups. A generic icon remains when no
+matching image is available.
+
 | Tab | Contents |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | --- | --- |
 | **Collection** | Your favorite stations listed alphabetically, with the last played station pinned at the top. Live audio spectrum visualizer bar at the top of the collection. Tap to play, long-press to rename or remove. |
 | **Search** | A search field "Search by station name" with a progress bar. Results show a heart that saves a station to your collection |

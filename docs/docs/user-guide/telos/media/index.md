@@ -163,7 +163,14 @@ only http and https addresses without credentials are accepted. Telos Radio also
 The TV space plays live channels from the open [iptv-org](https://github.com/iptv-org/api) list (public domain data; the streams belong to third parties, and availability and legality depend on your country).
 
 - **First use:** a disclaimer card. Nothing is downloaded until you accept it, and no network access happens before you open TV.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2379f2177da7f9a00f2ee7e4eaac4e2e2fb19b5522bef756e3ffc3a4b0b81ef1 -->
+
 - **Catalog:** channel list, logos and stream addresses are downloaded from `iptv-org.github.io` when you open TV (cached on the device, checked for changes, refreshed in the background when older than 24 hours; **Refresh** forces it). Adult channels, closed channels and blocklisted ones are left out.
+- If a supplied logo fails, TV tries a catalog-backed fallback for known Greek channels including SKAI and MEGA. Other missing logos use a letter; availability still depends on the image source.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Country and language:** your home country and the app language are preselected; **Countries** lets you pick several (flags, channel counts, search) and filter by language. Category chips filter the list; search is Greek and Greeklish aware.
 - **Favorites, recents, your channels:** the star on a card adds a favorite (shelf at the top, **Move up/down** in the long-press menu), recents are kept, and **Add channel** creates your own (name, http or https stream address, optional logo and group). **Import M3U playlist** (up to 2 MB and 5000 entries) adds many at once. **Export / Import TV channels** saves a JSON backup file.
 - **Player:** tap a card for the full player; tap the picture for the controls, swipe left or right to change channel, the top-left back button stops playback, while minimize (or Android system Back) keeps it playing in the mini player.

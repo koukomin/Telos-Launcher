@@ -10,6 +10,7 @@ import de.mm20.launcher2.comms.model.RadioStation
 import de.mm20.launcher2.comms.radio.StreamResolver
 import de.mm20.launcher2.comms.radio.RadioArchives
 import de.mm20.launcher2.comms.radio.RadioSettings
+import de.mm20.launcher2.comms.radio.RadioLogoFallbacks
 import de.mm20.launcher2.comms.radio.RadioArtwork
 import kotlinx.coroutines.flow.first
 import java.io.File
@@ -118,9 +119,8 @@ class RadioDashboardScreenVM : ViewModel(), KoinComponent {
                 val stations = repository.observeFavorites().first()
                 for (station in stations) {
                     val match = repository.searchStations(station.name).firstOrNull {
-                        it.streamUrl == station.streamUrl || it.name.equals(station.name, true)
+                        RadioLogoFallbacks.remoteLogo(it.faviconUrl) && RadioLogoFallbacks.sameStation(station, it)
                     } ?: continue
-                    if (match.faviconUrl.isBlank()) continue
                     val bytes = withContext(Dispatchers.IO) { loadImage(context, match.faviconUrl) } ?: continue
                     val image = withContext(Dispatchers.IO) { saveImage(context, bytes) }
                     repository.saveStation(station.copy(faviconUrl = image))
