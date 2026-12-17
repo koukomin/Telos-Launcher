@@ -103,4 +103,5 @@
     <string name="fit_exhale">呼气</string>
     <string name="fit_trend_complete_days">平均值使用 %2$d 天中完整的 %1$d 天。</string>
     <string name="fit_workout_totals_separate">总计分别显示，可能存在重叠。</string>
+    <string name="fit_cached_checked">已缓存 · 检查于 %1$s</string>
 </resources>

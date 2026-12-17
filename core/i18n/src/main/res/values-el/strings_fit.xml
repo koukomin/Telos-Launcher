@@ -103,4 +103,5 @@
     <string name="fit_exhale">Εκπνοή</string>
     <string name="fit_trend_complete_days">Ο μέσος όρος χρησιμοποιεί %1$d πλήρεις ημέρες από %2$d.</string>
     <string name="fit_workout_totals_separate">Τα σύνολα είναι ξεχωριστά και μπορεί να επικαλύπτονται.</string>
+    <string name="fit_cached_checked">Αποθηκευμένο · ελέγχθηκε %1$s</string>
 </resources>

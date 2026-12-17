@@ -103,4 +103,5 @@
     <string name="fit_exhale">Espira</string>
     <string name="fit_trend_complete_days">La media usa %1$d giorni completi su %2$d.</string>
     <string name="fit_workout_totals_separate">I totali sono separati e possono sovrapporsi.</string>
+    <string name="fit_cached_checked">In cache · verificato %1$s</string>
 </resources>

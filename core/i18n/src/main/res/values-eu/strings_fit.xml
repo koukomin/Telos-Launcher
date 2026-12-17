@@ -103,4 +103,5 @@
     <string name="fit_exhale">Bota arnasa</string>
     <string name="fit_trend_complete_days">Batez bestekoak %2$d egunetatik %1$d egun oso erabiltzen ditu.</string>
     <string name="fit_workout_totals_separate">Guztizkoak bereizita daude eta gainjar daitezke.</string>
+    <string name="fit_cached_checked">Cachean gordeta · egiaztatua %1$s</string>
 </resources>

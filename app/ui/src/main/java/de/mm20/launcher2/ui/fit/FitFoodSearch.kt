@@ -22,6 +22,8 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import java.text.NumberFormat
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 @Composable
@@ -42,6 +44,7 @@ internal fun CatalogSearchDialog(
     var mealType by rememberSaveable { mutableStateOf(if (supplements) "supplement" else "snack") }
     var householdMode by rememberSaveable { mutableStateOf(false) }
     var retry by remember { mutableIntStateOf(0) }
+    var forceNext by remember { mutableStateOf(false) }
     val terms = query.trim()
     val custom = selected == "custom"
     val repository = remember(context) { FitJournalRepository.get(context) }
@@ -49,7 +52,11 @@ internal fun CatalogSearchDialog(
         .collectAsStateWithLifecycle(emptyList())
     val personal by remember(repository) { repository.observePersonalFoods() }.collectAsStateWithLifecycle(emptyList())
     var cached by remember(supplements) { mutableStateOf<List<LoggedMeal>>(emptyList()) }
-    LaunchedEffect(supplements) { cached = FitCatalogCache.read(context.applicationContext, supplements) }
+    var cacheTimes by remember(supplements) { mutableStateOf<Map<String, Long>>(emptyMap()) }
+    LaunchedEffect(supplements) {
+        cached = FitCatalogCache.read(context.applicationContext, supplements)
+        cacheTimes = FitCatalogCache.readTimes(context.applicationContext, supplements)
+    }
     val library = remember(saved, personal, cached, supplements) {
         (if (supplements) emptyList() else personal) + saved.filter { it.isSupplement == supplements } + cached
     }
@@ -64,14 +71,18 @@ internal fun CatalogSearchDialog(
             .distinctBy { it.catalogId ?: FitFoodMatching.normalize(it.name) }.take(12)
     }
     LaunchedEffect(terms, supplements, locale, retry, personalMatch) {
-        if (terms.length >= 2 && !personalMatch) {
+        val force = forceNext
+        forceNext = false
+        if (terms.length >= 2 && (!personalMatch || force)) {
+            online = CatalogResult(searching = true)
             delay(500)
-            OpenFoodFactsApi.matches(terms, supplements, locale).collect { result ->
+            OpenFoodFactsApi.matches(terms, supplements, locale, forceRefresh = force).collect { result ->
                 online = result.copy(products = result.products.sortedBy {
                     FitFoodMatching.score(it.displayName(), terms) ?: 4
                 })
                 if (!result.searching && result.products.isNotEmpty()) {
-                    cached = FitCatalogCache.save(context.applicationContext, supplements, result.products)
+                    cached = FitCatalogCache.save(context.applicationContext, supplements, result.products, result.checkedAt)
+                    cacheTimes = FitCatalogCache.readTimes(context.applicationContext, supplements)
                 }
             }
         }
@@ -79,6 +90,11 @@ internal fun CatalogSearchDialog(
     fun key(product: FoodProduct) = "online:${product.code ?: "${product.displayName()}|${product.brands}"}"
     val selectedLocal = remember(selected, local) { local.firstOrNull { "local:${it.id}" == selected } }
     val selectedProduct = remember(selected, online.products) { online.products.firstOrNull { key(it) == selected } }
+    val selectedCached = selectedLocal?.takeIf { meal -> cached.any { it.id == meal.id } }
+    fun cacheDate(meal: LoggedMeal): String =
+        cacheTimes[FitCatalogCache.mealKey(meal)]?.let {
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(Date(it))
+        } ?: context.getString(I18nR.string.widget_name_unknown)
     val household = remember(selectedLocal, selectedProduct) { selectedLocal?.household ?: FitServing.household(selectedProduct?.serving_size) }
     val grams = FitServing.amount(gramsText)?.let { it * if (householdMode) household?.grams ?: 0.0 else 1.0 }
         ?.takeIf { it in 0.001..5000.0 }
@@ -132,9 +148,16 @@ internal fun CatalogSearchDialog(
                         )
                     }
                     items(local, key = { "local:${it.id}" }) { meal ->
+                        val isCached = cached.any { it.id == meal.id }
+                        val label = if (isCached) listOfNotNull(
+                            stringResource(I18nR.string.fit_cached_checked, cacheDate(meal)),
+                            foodSourceLabel(meal.source),
+                        ).joinToString(" · ") else stringResource(
+                            if (meal.source == FoodSource.Personal.name) I18nR.string.fit_my_foods else I18nR.string.fit_saved_meals,
+                        )
                         FoodMatchRow(
                             meal.name,
-                            stringResource(if (meal.source == FoodSource.Personal.name) I18nR.string.fit_my_foods else I18nR.string.fit_saved_meals),
+                            label,
                             FitNutritionFacts.known(meal)["kcal"],
                             meal.servingGrams,
                         ) {
@@ -164,6 +187,16 @@ internal fun CatalogSearchDialog(
                     item {
                         Text(selectedProduct?.displayName() ?: selectedLocal?.name ?: if (custom) terms else "", style = MaterialTheme.typography.titleMedium)
                         foodSourceLabel(preview?.source)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        selectedCached?.let { meal ->
+                            Text(stringResource(I18nR.string.fit_cached_checked, cacheDate(meal)), style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = {
+                                query = meal.catalogId?.takeIf { id -> id.all(Char::isDigit) }
+                                    ?: meal.name.substringBefore(" · ")
+                                forceNext = true
+                                selected = null
+                                retry++
+                            }) { Text(stringResource(I18nR.string.hc_refresh)) }
+                        }
                     }
                     if (!supplements) item {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -103,4 +103,5 @@
     <string name="fit_exhale">吐く</string>
     <string name="fit_trend_complete_days">平均には%2$d日中%1$d日の完全なデータを使用します。</string>
     <string name="fit_workout_totals_separate">合計は別々に表示され、重複する場合があります。</string>
+    <string name="fit_cached_checked">キャッシュ済み · 確認日時 %1$s</string>
 </resources>

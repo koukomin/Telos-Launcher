@@ -56,6 +56,42 @@ class FitImprovementsTest {
         assertEquals(listOf("125", "", "100", ""), restored)
     }
 
+    @Test fun catalogCachePreservesRetrievalDatesAndDoesNotReplaceNewerValues() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = FitDiary.prefs(context)
+        val original = FoodProduct(code = "12345678", product_name = "Milk", nutriments = Nutriments(energyKcal100g = 60f))
+        val updated = original.copy(nutriments = Nutriments(energyKcal100g = 80f))
+        try {
+            prefs.edit().remove("recent_catalog_foods").remove("recent_catalog_foods_times").commit()
+            FitCatalogCache.save(context, false, listOf(original))
+            assertTrue(FitCatalogCache.readTimes(context, false).isEmpty())
+            FitCatalogCache.save(context, false, listOf(original), mapOf("12345678" to 1000L))
+            val logged = FitCatalogCache.read(context, false).single()
+            FitCatalogCache.save(context, false, listOf(updated), mapOf("12345678" to 2000L))
+            FitCatalogCache.save(context, false, listOf(original), mapOf("12345678" to 1000L))
+            assertEquals(2000L, FitCatalogCache.readTimes(context, false)["12345678"])
+            assertEquals(80f, FitNutritionFacts.known(FitCatalogCache.read(context, false).single())["kcal"]!!, 0f)
+            assertEquals(60f, FitNutritionFacts.known(logged)["kcal"]!!, 0f)
+        } finally {
+            prefs.edit().remove("recent_catalog_foods").remove("recent_catalog_foods_times").commit()
+        }
+    }
+
+    @Test fun explicitCatalogRefreshBypassesMemoryWithoutChangingPastDatesOnReuse() = runBlocking {
+        var now = 1000L
+        var requests = 0
+        val product = FoodProduct(code = "12345678", product_name = "Milk")
+        val cache = FitCatalogMemoryCache<String> { now }
+        suspend fun get(force: Boolean) = cache.get("milk", force) { requests++; listOf(product) }
+        assertEquals(1000L, get(false).checkedAt)
+        now = 2000L
+        assertEquals(1000L, get(false).checkedAt)
+        assertEquals(1, requests)
+        assertEquals(2000L, get(true).checkedAt)
+        assertEquals(2, requests)
+        assertEquals(2000L, get(false).checkedAt)
+    }
+
     @Test fun cachePreservesNutritionAndWorkoutDraftSurvivesReload() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val prefs = FitDiary.prefs(context)
@@ -75,7 +111,7 @@ class FitImprovementsTest {
             FitWorkoutDraftStore.clear(context, draft.id)
             assertNull(FitWorkoutDraftStore.load(context))
         } finally {
-            prefs.edit().remove("recent_catalog_foods").remove("active_workout_draft").commit()
+            prefs.edit().remove("recent_catalog_foods").remove("recent_catalog_foods_times").remove("active_workout_draft").commit()
         }
     }
 }

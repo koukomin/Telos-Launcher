@@ -103,4 +103,5 @@
     <string name="fit_exhale">หายใจออก</string>
     <string name="fit_trend_complete_days">ค่าเฉลี่ยใช้ข้อมูลครบ %1$d วันจาก %2$d วัน</string>
     <string name="fit_workout_totals_separate">ยอดรวมแยกจากกันและอาจซ้ำซ้อนกัน</string>
+    <string name="fit_cached_checked">ข้อมูลแคช · ตรวจสอบเมื่อ %1$s</string>
 </resources>

@@ -84,7 +84,22 @@ internal data class CatalogResult(
     val products: List<FoodProduct> = emptyList(),
     val searching: Boolean = true,
     val failed: Boolean = false,
+    val checkedAt: Map<String, Long> = emptyMap(),
 )
+
+internal data class FitCatalogBatch(val products: List<FoodProduct>, val checkedAt: Long)
+
+internal class FitCatalogMemoryCache<K>(private val now: () -> Long = System::currentTimeMillis) {
+    private val entries = object : LinkedHashMap<K, FitCatalogBatch>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, FitCatalogBatch>?) = size > 64
+    }
+    suspend fun get(key: K, force: Boolean, request: suspend () -> List<FoodProduct>): FitCatalogBatch {
+        if (!force) synchronized(entries) { entries[key] }?.let { return it }
+        val result = FitCatalogBatch(request(), now())
+        if (result.products.isNotEmpty()) synchronized(entries) { entries[key] = result }
+        return result
+    }
+}
 
 /** Device-language catalog search. Barcode lookups use the product API directly. */
 object OpenFoodFactsApi {
@@ -97,9 +112,7 @@ object OpenFoodFactsApi {
     private val usdaBudget = SearchBudget(25, 3_600_000)
 
     private data class CacheKey(val query: String, val language: String, val supplements: Boolean, val usda: Boolean)
-    private val cache = object : LinkedHashMap<CacheKey, List<FoodProduct>>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<CacheKey, List<FoodProduct>>?) = size > 64
-    }
+    private val cache = FitCatalogMemoryCache<CacheKey>()
 
     internal fun languageTag(locale: Locale = Locale.getDefault()): String =
         locale.language.lowercase(Locale.ROOT).takeIf { languageCode.matches(it) } ?: "en"
@@ -155,18 +168,19 @@ object OpenFoodFactsApi {
         query: String,
         supplements: Boolean = false,
         locale: Locale = Locale.getDefault(),
+        forceRefresh: Boolean = false,
     ): Flow<CatalogResult> = channelFlow {
         val term = query.trim()
         val barcode = term.length in setOf(8, 12, 13, 14) && term.all { it in '0'..'9' }
         val providers = if (barcode || supplements) listOf(false) else listOf(false, true)
         val language = languageTag(locale)
-        val outcomes = kotlinx.coroutines.channels.Channel<Pair<Boolean, List<FoodProduct>?>>(providers.size)
+        val outcomes = kotlinx.coroutines.channels.Channel<Pair<Boolean, FitCatalogBatch?>>(providers.size)
         providers.forEach { usda ->
             launch {
                 val key = CacheKey(term.lowercase(Locale.ROOT), language, supplements, usda)
                 val result = try {
-                    cached(key) {
-                        if (barcode) return@cached listOfNotNull(fetchBarcode(term))
+                    cache.get(key, forceRefresh) {
+                        if (barcode) return@get listOfNotNull(fetchBarcode(term))
                         if (usda) {
                             delay(350)
                             usdaBudget.acquire()
@@ -191,25 +205,20 @@ object OpenFoodFactsApi {
                 outcomes.send(usda to result)
             }
         }
-        val completed = mutableMapOf<Boolean, List<FoodProduct>?>()
+        val completed = mutableMapOf<Boolean, FitCatalogBatch?>()
         repeat(providers.size) {
             val (usda, products) = outcomes.receive()
             completed[usda] = products
             send(CatalogResult(
-                products = providers.flatMap { completed[it].orEmpty() }
+                products = providers.flatMap { completed[it]?.products.orEmpty() }
                     .distinctBy { it.code ?: "${it.displayName()}|${it.brands}" },
                 searching = completed.size < providers.size,
                 failed = completed.values.any { it == null },
+                checkedAt = completed.values.filterNotNull().flatMap { batch ->
+                    batch.products.map { FitCatalogCache.productKey(it) to batch.checkedAt }
+                }.toMap(),
             ))
         }
-    }
-
-    private suspend fun cached(key: CacheKey, request: suspend () -> List<FoodProduct>): List<FoodProduct> {
-        synchronized(cache) { cache[key] }?.let { return it }
-        val result = request()
-        // Give empty results another chance on a later search as catalog records change.
-        if (result.isNotEmpty()) synchronized(cache) { cache[key] = result }
-        return result
     }
 
     private suspend fun fetchBarcode(code: String): FoodProduct? =

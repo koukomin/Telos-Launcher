@@ -103,4 +103,5 @@
     <string name="fit_exhale">Expiră</string>
     <string name="fit_trend_complete_days">Media folosește %1$d zile complete din %2$d.</string>
     <string name="fit_workout_totals_separate">Totalurile sunt separate și se pot suprapune.</string>
+    <string name="fit_cached_checked">În cache · verificat %1$s</string>
 </resources>

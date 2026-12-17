@@ -103,4 +103,5 @@
     <string name="fit_exhale">Breathe out</string>
     <string name="fit_trend_complete_days">Average uses %1$d complete days out of %2$d.</string>
     <string name="fit_workout_totals_separate">Totals are separate and may overlap.</string>
+    <string name="fit_cached_checked">Cached · checked %1$s</string>
 </resources>

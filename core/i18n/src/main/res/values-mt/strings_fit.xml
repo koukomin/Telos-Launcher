@@ -103,4 +103,5 @@
     <string name="fit_exhale">Oħroġ nifs</string>
     <string name="fit_trend_complete_days">Il-medja tuża %1$d ijiem kompluti minn %2$d.</string>
     <string name="fit_workout_totals_separate">It-totali huma separati u jistgħu jikkoinċidu.</string>
+    <string name="fit_cached_checked">Fil-cache · iċċekkjat %1$s</string>
 </resources>

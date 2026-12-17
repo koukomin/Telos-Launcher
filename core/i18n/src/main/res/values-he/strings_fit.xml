@@ -103,4 +103,5 @@
     <string name="fit_exhale">נשיפה</string>
     <string name="fit_trend_complete_days">הממוצע משתמש ב־%1$d ימים מלאים מתוך %2$d.</string>
     <string name="fit_workout_totals_separate">הסכומים נפרדים וייתכן שהם חופפים.</string>
+    <string name="fit_cached_checked">עותק שמור · נבדק %1$s</string>
 </resources>

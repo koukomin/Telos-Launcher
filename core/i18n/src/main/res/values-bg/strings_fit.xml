@@ -103,4 +103,5 @@
     <string name="fit_exhale">Издишай</string>
     <string name="fit_trend_complete_days">Средната стойност включва %1$d пълни дни от %2$d.</string>
     <string name="fit_workout_totals_separate">Общите стойности са отделни и може да се припокриват.</string>
+    <string name="fit_cached_checked">В кеша · проверено %1$s</string>
 </resources>

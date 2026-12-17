@@ -103,4 +103,5 @@
     <string name="fit_exhale">Embuskan napas</string>
     <string name="fit_trend_complete_days">Rata-rata menggunakan %1$d hari lengkap dari %2$d.</string>
     <string name="fit_workout_totals_separate">Total terpisah dan mungkin tumpang tindih.</string>
+    <string name="fit_cached_checked">Tersimpan di cache · diperiksa %1$s</string>
 </resources>

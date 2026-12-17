@@ -103,4 +103,5 @@
     <string name="fit_exhale">साँस छोड़ें</string>
     <string name="fit_trend_complete_days">औसत में %2$d में से %1$d पूरे दिन शामिल हैं।</string>
     <string name="fit_workout_totals_separate">कुल अलग-अलग हैं और उनमें समान डेटा हो सकता है।</string>
+    <string name="fit_cached_checked">कैश किया गया · जाँचा गया %1$s</string>
 </resources>

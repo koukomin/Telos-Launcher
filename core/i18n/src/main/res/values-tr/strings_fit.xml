@@ -103,4 +103,5 @@
     <string name="fit_exhale">Nefes ver</string>
     <string name="fit_trend_complete_days">Ortalama %2$d günün %1$d tam gününü kullanır.</string>
     <string name="fit_workout_totals_separate">Toplamlar ayrıdır ve birbiriyle örtüşebilir.</string>
+    <string name="fit_cached_checked">Önbellekte · kontrol edildi %1$s</string>
 </resources>
