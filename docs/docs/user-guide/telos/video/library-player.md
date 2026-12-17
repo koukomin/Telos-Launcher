@@ -160,13 +160,19 @@ window and hides the controls. Paused videos do not enter picture in picture.
 **Video services > Player > Play in a separate process** (off by default) runs the player in its own Android process
 (`:player`). A crash of the player then does not close the launcher.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf64e51aeac3d0404611bd35711b046cccda40ab88c2179bea616ddfa6b22eb6 -->
+
 | Topic | Behavior |
 | --- | --- |
-| Which videos | Videos opened from Telos (library, Files, web address) use it. Videos opened from other apps always use the normal player |
+| Which videos | Videos opened from Telos (library, Files, Viewer, Screen Recorder, web address) use it. Videos opened from other apps always use the normal player |
 | Settings | The player process cannot read the launcher's settings, so a copy of the Video services is mirrored into a private file (keys stay encrypted) |
 | Trakt | The login stays in the main process. The player sends scrobbles to it |
 | Cleanup | When the player closes, the process stops the torrent and ends itself so nothing stays in memory |
 | Cost | A little extra memory and a slightly slower start |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Permissions and privacy
 

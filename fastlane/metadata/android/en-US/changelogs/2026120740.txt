@@ -1,3 +1,3 @@
-- Media: clearer scan and search errors, improved Continue Watching and subtitle shortcuts.
-- Viewer: resume PDF/comic pages, timed photo playback and PNG editing.
-- Optional profile-specific Stremio library and watch-history backup.
+- Media: clearer scan and search errors, improved Continue Watching, subtitle shortcuts, and Stremio backup.
+- Viewer: resume PDF/comic pages, timed photo playback, PNG editing, and protected Camera gallery handoff.
+- Downloads & Video: unified link handoff and shared Telos Video player across Screen Recorder and Viewer.

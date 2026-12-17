@@ -17,7 +17,15 @@ Camera opens a native Telos viewfinder. Photos and videos are captured inside Te
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f916ad66a99e345b1838bbb697afe9b17a2031179aaddaa185e406c4c47270de -->
+
+The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched off, it opens an available Android gallery instead.
+
 ## Capture
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Photo: JPEG, PNG or WebP. JPEG can retain camera EXIF metadata; re-encoded PNG/WebP remove metadata. Captures are saved in Pictures/Telos. Still capture targets approximately 5 MP to keep conversion memory bounded; the hardware chooses its nearest supported resolution. PNG/WebP conversion also samples oversized OEM images before decoding to remain within 5 MP.
 - Video: native FHD recording with a supported-quality fallback, optional microphone audio and torch where available. Videos are saved in Movies/Telos. Leaving the foreground stops recording.

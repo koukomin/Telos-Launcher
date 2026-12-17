@@ -73,6 +73,8 @@ import de.mm20.launcher2.ui.media.MediaLibraryFilters
 import de.mm20.launcher2.ui.media.MediaLibraryHeader
 import de.mm20.launcher2.ui.media.MediaSearchAction
 import de.mm20.launcher2.ui.media.MediaSearchBar
+import de.mm20.launcher2.ui.media.photos.PhotoViewerActivity
+import de.mm20.launcher2.ui.media.video.videoFileIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -298,16 +300,15 @@ private fun hasFilesAccess(context: Context): Boolean =
     else ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
 private fun openDocument(context: Context, uri: Uri, name: String): Boolean {
-    val ext = DocumentTypes.ext(name)
-    val mediaActivity = when (DocCategory.of(ext)) {
-        DocCategory.Images -> de.mm20.launcher2.ui.media.photos.PhotoViewerActivity::class.java
-        DocCategory.Videos -> de.mm20.launcher2.ui.media.video.VideoPlayerActivity::class.java
-        else -> DocumentViewerActivity::class.java
-    }
     return runCatching {
-        context.startActivity(
-            Intent(context, mediaActivity).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        )
+        val category = DocCategory.of(DocumentTypes.ext(name))
+        val intent = if (category == DocCategory.Videos) {
+            videoFileIntent(context, uri)
+        } else {
+            val viewer = if (category == DocCategory.Images) PhotoViewerActivity::class.java else DocumentViewerActivity::class.java
+            Intent(context, viewer).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(intent)
     }.onFailure { Toast.makeText(context, I18nR.string.au20_viewer_open_failed, Toast.LENGTH_SHORT).show() }.isSuccess
 }
 
@@ -368,12 +369,12 @@ private fun dateText(context: Context, millis: Long): String =
  * The last tab used is remembered.
  */
 @Composable
-fun ViewerScreen() {
+fun ViewerScreen(initialTab: Int? = null) {
     de.mm20.launcher2.ui.media.VirtualAppGuardEffect("telos_viewer_app://viewer")
     val context = LocalContext.current
     var tab by rememberSaveable {
         mutableIntStateOf(
-            runCatching { context.getSharedPreferences("telos_viewer", Context.MODE_PRIVATE).getInt("tab", 0) }.getOrDefault(0)
+            initialTab ?: runCatching { context.getSharedPreferences("telos_viewer", Context.MODE_PRIVATE).getInt("tab", 0) }.getOrDefault(0)
         )
     }
     fun select(t: Int) {
@@ -381,37 +382,64 @@ fun ViewerScreen() {
         runCatching { context.getSharedPreferences("telos_viewer", Context.MODE_PRIVATE).edit().putInt("tab", t).apply() }
     }
     val tabHistory = rememberVirtualTabHistory(tab, ::select)
-    Box(Modifier.fillMaxSize().background(virtualAppSurface()).statusBarsPadding()) {
-        CompositionLocalProvider(
-            LocalViewerLibraryHeader provides { title, status, onBack, actions ->
-                MediaLibraryHeader(
-                    title = title,
-                    status = status,
-                    leading = {
-                        if (onBack != null) {
-                            IconButton(onClick = onBack) {
-                                Icon(
-                                    painterResource(BaseR.drawable.arrow_back_24px),
-                                    stringResource(I18nR.string.hc_back),
-                                )
+    val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
+    val locks: de.mm20.launcher2.preferences.applock.AppLockSettings = org.koin.compose.koinInject()
+    // INVARIANT: Do not render either library until both lock settings have loaded.
+    val lockedApps by remember(locks) { locks.lockedVirtualApps }.collectAsStateWithLifecycle(initialValue = null)
+    val lockedTabs by remember(locks) { locks.lockedVirtualAppTabs }.collectAsStateWithLifecycle(initialValue = null)
+    val appLocks = lockedApps ?: return
+    val tabLocks = lockedTabs ?: return
+    var appUnlocked by remember { mutableStateOf(false) }
+    val unlockedTabs = remember { mutableStateMapOf<Int, Boolean>() }
+    de.mm20.launcher2.ui.component.AuthGate(
+        enabled = "view" in appLocks,
+        title = stringResource(I18nR.string.virtual_app_viewer),
+        unlocked = appUnlocked,
+        onUnlocked = { appUnlocked = true },
+        onCancelled = { backStack.removeLastOrNull() },
+    ) {
+        Box(Modifier.fillMaxSize().background(virtualAppSurface()).statusBarsPadding()) {
+            CompositionLocalProvider(
+                LocalViewerLibraryHeader provides { title, status, onBack, actions ->
+                    MediaLibraryHeader(
+                        title = title,
+                        status = status,
+                        leading = {
+                            if (onBack != null) {
+                                IconButton(onClick = onBack) {
+                                    Icon(
+                                        painterResource(BaseR.drawable.arrow_back_24px),
+                                        stringResource(I18nR.string.hc_back),
+                                    )
+                                }
+                            } else {
+                                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        painterResource(if (tab == 0) BaseR.drawable.photo_24px else BaseR.drawable.description_24px),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             }
-                        } else {
-                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                                Icon(
-                                    painterResource(if (tab == 0) BaseR.drawable.photo_24px else BaseR.drawable.description_24px),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                    },
-                    actions = actions,
-                    keepActionsInline = tab == 0,
-                    below = { ViewerLibraryTabs(tab, onSelect = { tabHistory.select(it) }) },
-                )
-            },
-        ) {
-            if (tab == 0) de.mm20.launcher2.ui.media.photos.PhotosScreen(embedded = true) else DocumentsScreen()
+                        },
+                        actions = actions,
+                        keepActionsInline = tab == 0,
+                        below = { ViewerLibraryTabs(tab, onSelect = { tabHistory.select(it) }) },
+                    )
+                },
+            ) {
+                androidx.compose.runtime.key(tab) {
+                    de.mm20.launcher2.ui.component.AuthGate(
+                        enabled = (if (tab == 0) "view_photos" else "view_documents") in tabLocks,
+                        title = stringResource(I18nR.string.virtual_app_viewer),
+                        unlocked = unlockedTabs[tab] == true,
+                        onUnlocked = { unlockedTabs[tab] = true },
+                        onCancelled = { if (!tabHistory.back()) backStack.removeLastOrNull() },
+                    ) {
+                        if (tab == 0) de.mm20.launcher2.ui.media.photos.PhotosScreen(embedded = true) else DocumentsScreen()
+                    }
+                }
+            }
         }
     }
 }

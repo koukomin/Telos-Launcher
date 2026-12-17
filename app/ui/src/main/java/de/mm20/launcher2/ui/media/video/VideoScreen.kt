@@ -13,7 +13,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import de.mm20.launcher2.comms.media.windowAround
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -100,15 +99,7 @@ internal data class VideoGroup(
 internal fun metaKey(g: VideoGroup) = (if (g.series) "tv:" else "movie:") + g.title.lowercase() + ":" + g.year
 
 internal fun openPlayer(context: Context, fullList: List<VideoItem>, fullIndex: Int) {
-    // a whole library does not fit through an Intent (Binder limit): the player gets the videos around the chosen one
-    val (list, index) = fullList.windowAround(fullIndex)
-    context.startActivity(
-        Intent(context, PlayerChoice.playerClass(context)).apply {
-            putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, ArrayList(list.map { it.uri.toString() }))
-            putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, ArrayList(list.map { it.title }))
-            putExtra(VideoPlayerActivity.EXTRA_INDEX, index)
-        }
-    )
+    context.startActivity(videoPlaylistIntent(context, fullList, fullIndex, VideoItem::uri, VideoItem::title))
 }
 
 @Composable

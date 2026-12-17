@@ -1486,7 +1486,15 @@ Records the screen to a video with MediaProjection. [Docs](https://koukomin.gith
 <!-- /coderabbit-ai-generated:v1 -->
 - Starts from the app or from the floating launcher
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69213a605ae3aceb7f49da26ca502738f10eab3ec86eb58c48134f3c136bc250 -->
+
+Recordings open in Telos Video when it is available and follow its separate process setting.
+
 **Status and limitations:** Android asks for the capture permission every time, no system sound (only the microphone), protected content is black, no Live Alert or Dynamic Island entry, no editing.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Flashlight and Morse
 
@@ -1534,7 +1542,15 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 **Status and limitations:** month and agenda only (no week or day grid), no guests or tasks, repeating events are edited as a whole series, Telos does not log in to Google or CalDAV itself.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
+
 ### Telos Downloads
+
+Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -2304,7 +2320,21 @@ Stremio playback uses the exact saved position when available and falls back to 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e544e3683b44c448af0e5205977098e16fec2fdc9e22bf041dec19dc04d90290 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f96a1f21d23fe039e1d585bba33148aae96bcbb2da20d02f17d5eb64fc499444 -->
+
+Camera’s gallery button opens the Photos tab in Telos Viewer, or an Android gallery when Viewer is switched off. The Viewer library honors its configured app and tab locks.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Camera recognizes QR and common barcodes and offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale. Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Release validation and device/account limitations are recorded in [the integration record](docs/docs/developer-guide/system-network-integration-work.md). The current PR is not a published release.
 
