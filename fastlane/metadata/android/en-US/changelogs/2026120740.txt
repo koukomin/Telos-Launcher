@@ -1,3 +1,4 @@
 - Telos Sync: preview folder changes and confirm mirror and two-way syncs.
 - Choose local and remote folders and use guided storage setup.
 - Browse Kados and version history in separate views with clearer error messages.
+- Add guided S3 presets with secure endpoint and region fields.

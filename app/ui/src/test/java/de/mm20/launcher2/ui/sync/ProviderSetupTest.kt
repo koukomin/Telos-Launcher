@@ -31,4 +31,14 @@ class ProviderSetupTest {
         assertThrows(IllegalArgumentException::class.java) { providerOptions(s3, emptyMap(), "") }
         assertEquals("provider=AWS", providerOptions(s3, mapOf("provider" to "AWS"), ""))
     }
+
+    @Test fun s3PresetsRequireSecureEndpointsWhereNeeded() {
+        val fields = providerFields("s3")
+        assertEquals(setOf("Cloudflare", "Wasabi", "Minio", "Storj"), s3Presets.values.toSet())
+        assertThrows(IllegalArgumentException::class.java) { providerOptions(fields, mapOf("provider" to "Cloudflare"), "") }
+        assertThrows(IllegalArgumentException::class.java) { providerOptions(fields, mapOf("provider" to "Minio", "endpoint" to "http://nas.invalid"), "") }
+        val options = providerOptions(fields, mapOf("provider" to "Cloudflare", "endpoint" to "https://example.invalid", "region" to "auto"), "")
+        assertTrue(options.contains("endpoint=https://example.invalid"))
+        assertTrue(options.contains("region=auto"))
+    }
 }

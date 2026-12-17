@@ -16,6 +16,7 @@ internal val gallery = linkedMapOf(
     "Special" to linkedMapOf("crypt" to "Encrypted vault", "local" to "Local folder"),
 )
 internal val oauthProviders = setOf("drive", "dropbox", "onedrive", "pcloud")
+internal val s3Presets = linkedMapOf("Cloudflare R2" to "Cloudflare", "Wasabi" to "Wasabi", "MinIO" to "Minio", "Storj" to "Storj")
 internal data class ProviderField(val key: String, val label: Int, val secret: Boolean = false, val required: Boolean = false)
 internal fun providerFields(type: String): List<ProviderField> {
     val user = ProviderField("user", de.mm20.launcher2.i18n.R.string.hc_user, required = true)
@@ -32,7 +33,9 @@ internal fun providerFields(type: String): List<ProviderField> {
             ProviderField("key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
         "s3" -> listOf(ProviderField("provider", de.mm20.launcher2.i18n.R.string.net_dns_detail_provider, required = true),
             ProviderField("access_key_id", de.mm20.launcher2.i18n.R.string.hc_account),
-            ProviderField("secret_access_key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true))
+            ProviderField("secret_access_key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true),
+            ProviderField("endpoint", de.mm20.launcher2.i18n.R.string.hc_server),
+            ProviderField("region", de.mm20.launcher2.i18n.R.string.hc_settings))
         "crypt" -> listOf(ProviderField("remote", de.mm20.launcher2.i18n.R.string.au_files_kind_folder, required = true),
             ProviderField("password", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
         else -> emptyList()
@@ -45,8 +48,11 @@ internal fun providerOptions(fields: List<ProviderField>, values: Map<String, St
         require(!field.required || value.isNotBlank())
         require('\n' !in value && '\r' !in value)
         if (field.key == "port" && value.isNotBlank()) require(value.toIntOrNull()?.let { it in 1..65535 } == true)
-        if (field.key == "url" && value.isNotBlank()) require(value.startsWith("https://"))
+        if (field.key in setOf("url", "endpoint") && value.isNotBlank()) require(value.startsWith("https://"))
         if (value.isBlank()) null else "${field.key}=$value"
+    }
+    if (fields.any { it.key == "provider" } && values["provider"] in setOf("Cloudflare", "Minio")) {
+        require(!values["endpoint"].isNullOrBlank())
     }
     val reserved = fields.map { it.key }.toSet()
     require(extra.lineSequence().filter(String::isNotBlank).none { it.substringBefore('=').trim().lowercase() in reserved })

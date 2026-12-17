@@ -82,8 +82,22 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
             } }, enabled = auth != "…") { Text("${stringResource(I18nR.string.ermis_connect)} $type $auth") }
         authFailure?.let { Text(stringResource(it.message), color = MaterialTheme.colorScheme.error) }
     }
+    if (type == "s3") Strip {
+        s3Presets.forEach { (name, provider) ->
+            TelosTechPill(name, values["provider"] == provider, {
+                if (values["provider"] != provider) {
+                    values.remove("endpoint")
+                    values.remove("region")
+                    values.remove("access_key_id")
+                    values.remove("secret_access_key")
+                    values["provider"] = provider
+                }
+            })
+        }
+    }
     fields.forEach { field ->
-        Field(stringResource(field.label), values[field.key].orEmpty(), secret = field.secret) { values[field.key] = it }
+        val suffix = if (type == "s3" && field.key in setOf("endpoint", "region")) " · ${field.key}" else ""
+        Field(stringResource(field.label) + suffix, values[field.key].orEmpty(), secret = field.secret) { values[field.key] = it }
     }
     TextButton({ advanced = !advanced }) { Text(stringResource(I18nR.string.websearch_dialog_advanced)) }
     if (advanced) Field("rclone options · key=value", options, secret = true, lines = 3) { options = it }
@@ -100,7 +114,8 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
                 val value = values[field.key].orEmpty()
                 (field.required && value.isBlank()) || '\n' in value || '\r' in value ||
                     (field.key == "port" && value.isNotBlank() && value.toIntOrNull()?.let { it in 1..65535 } != true) ||
-                    (field.key == "url" && value.isNotBlank() && !value.startsWith("https://"))
+                    (field.key in setOf("url", "endpoint") && value.isNotBlank() && !value.startsWith("https://")) ||
+                    (field.key == "endpoint" && type == "s3" && values["provider"] in setOf("Cloudflare", "Minio") && value.isBlank())
             }?.label
         }
         val message = stringResource(I18nR.string.tsync_error_input)
