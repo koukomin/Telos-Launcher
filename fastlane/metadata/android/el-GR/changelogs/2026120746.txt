@@ -1,2 +1,4 @@
-• Προειδοποίηση πρώτης χρήσης για YouTube και YouTube Music.
-• Η αναζήτηση μουσικής λειτουργεί και χωρίς το φάσμα ήχου.
+- perf(media): scope spectrum flow & notice remember keys; polish docs & Pages
+- fix(music): keep search available without spectrum
+- chore: advance version after release
+- feat(media): show first-use YouTube notices
