@@ -1451,4 +1451,11 @@
     <string name="tsync_error_history">Herstel Kados-items voordat u instellingen importeert.</string>
     <string name="tsync_error_generic">Synchronisatie mislukt. Controleer de afstandsbediening en de verbinding en probeer het opnieuw.</string>
     <string name="tsync_preview_conflicts">Het voorbeeld toont mogelijk niet alle conflictkopieën. Controleer beide mappen vóór het synchroniseren.</string>
+    <string name="tsync_conflicts_label">Conflicterende bestanden</string>
+    <string name="tsync_keep_newest_label">Bewaar het meest recent gewijzigde bestand</string>
+    <string name="tsync_keep_both_label">Bewaar beide bestanden</string>
+    <string name="tsync_prefer_source_label">Gebruik het bronbestand</string>
+    <string name="tsync_prefer_destination_label">Gebruik het doelbestand</string>
+    <string name="tsync_conflict_policy_scope">De gekozen optie is van toepassing op alle conflicterende bestanden in deze synchronisatie.</string>
+    <string name="tsync_file_details">Bestandsdetails</string>
 </resources>

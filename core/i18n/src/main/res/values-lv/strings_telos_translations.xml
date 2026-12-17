@@ -2594,4 +2594,11 @@
     <string name="tsync_error_history">Pirms iestatījumu importēšanas atjaunojiet Kados vienumus.</string>
     <string name="tsync_error_generic">Sinhronizācija neizdevās. Pārbaudiet attālo ierīci un savienojumu un pēc tam mēģiniet vēlreiz.</string>
     <string name="tsync_preview_conflicts">Priekšskatījumā var nebūt konfliktu kopiju. Pirms sinhronizācijas pārbaudiet abas mapes.</string>
+    <string name="tsync_conflicts_label">Konfliktējoši faili</string>
+    <string name="tsync_keep_newest_label">Saglabājiet pēdējo modificēto failu</string>
+    <string name="tsync_keep_both_label">Saglabājiet abus failus</string>
+    <string name="tsync_prefer_source_label">Izmantojiet avota failu</string>
+    <string name="tsync_prefer_destination_label">Izmantojiet mērķa failu</string>
+    <string name="tsync_conflict_policy_scope">Izvēlētā opcija attiecas uz visiem konfliktējošajiem failiem šajā sinhronizācijā.</string>
+    <string name="tsync_file_details">Faila informācija</string>
 </resources>

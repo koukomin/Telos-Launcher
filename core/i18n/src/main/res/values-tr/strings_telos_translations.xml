@@ -1589,4 +1589,11 @@
     <string name="tsync_error_history">Ayarları içe aktarmadan önce Kados öğelerini geri yükleyin.</string>
     <string name="tsync_error_generic">Senkronizasyon başarısız oldu. Uzak sunucuyu ve bağlantıyı kontrol edin, ardından tekrar deneyin.</string>
     <string name="tsync_preview_conflicts">Önizleme çakışan kopyaları göstermeyebilir. Eşitlemeden önce iki klasörü de kontrol edin.</string>
+    <string name="tsync_conflicts_label">Çakışan dosyalar</string>
+    <string name="tsync_keep_newest_label">En son değiştirilen dosyayı sakla</string>
+    <string name="tsync_keep_both_label">Her iki dosyayı da sakla</string>
+    <string name="tsync_prefer_source_label">Kaynak dosyayı kullanın</string>
+    <string name="tsync_prefer_destination_label">Hedef dosyayı kullan</string>
+    <string name="tsync_conflict_policy_scope">Seçilen seçenek bu senkronizasyondaki tüm çakışan dosyalara uygulanır.</string>
+    <string name="tsync_file_details">Dosya ayrıntıları</string>
 </resources>

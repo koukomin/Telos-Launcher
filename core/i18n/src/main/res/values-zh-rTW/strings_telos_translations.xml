@@ -1578,4 +1578,11 @@
     <string name="tsync_error_history">在匯入設定之前，請先還原 Kados 項目。</string>
     <string name="tsync_error_generic">同步失敗。請檢查遠端和連線，然後再試一次。</string>
     <string name="tsync_preview_conflicts">預覽可能不會顯示衝突副本。同步前請檢查兩個資料夾。</string>
+    <string name="tsync_conflicts_label">衝突的文件</string>
+    <string name="tsync_keep_newest_label">保留最近修改的文件</string>
+    <string name="tsync_keep_both_label">保留兩份文件</string>
+    <string name="tsync_prefer_source_label">使用來源檔案</string>
+    <string name="tsync_prefer_destination_label">使用目標文件</string>
+    <string name="tsync_conflict_policy_scope">所选选项适用于本次同步中的所有冲突文件。</string>
+    <string name="tsync_file_details">文件詳情</string>
 </resources>

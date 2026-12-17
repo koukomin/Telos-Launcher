@@ -2209,4 +2209,11 @@
     <string name="tsync_error_history">Відновіть елементи Kados перед імпортуванням налаштувань.</string>
     <string name="tsync_error_generic">Синхронізацію не виконано. Перевірте віддалений пристрій і з’єднання, а потім спробуйте ще раз.</string>
     <string name="tsync_preview_conflicts">У попередньому перегляді можуть бути відсутні конфліктні копії. Перевірте обидві папки перед синхронізацією.</string>
+    <string name="tsync_conflicts_label">Конфліктні файли</string>
+    <string name="tsync_keep_newest_label">Зберігати останній змінений файл</string>
+    <string name="tsync_keep_both_label">Зберігайте обидва файли</string>
+    <string name="tsync_prefer_source_label">Використовуйте вихідний файл</string>
+    <string name="tsync_prefer_destination_label">Використовуйте файл призначення</string>
+    <string name="tsync_conflict_policy_scope">Вибраний параметр застосовується до всіх конфліктуючих файлів у цій синхронізації.</string>
+    <string name="tsync_file_details">Деталі файлу</string>
 </resources>

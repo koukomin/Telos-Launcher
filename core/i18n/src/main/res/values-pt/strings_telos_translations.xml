@@ -1518,4 +1518,11 @@
     <string name="tsync_error_history">Restaure os itens do Kados antes de importar as configurações.</string>
     <string name="tsync_error_generic">Falha na sincronização. Verifique o dispositivo remoto e a conexão e tente novamente.</string>
     <string name="tsync_preview_conflicts">A pré-visualização pode omitir cópias em conflito. Verifique ambas as pastas antes de sincronizar.</string>
+    <string name="tsync_conflicts_label">Arquivos conflitantes</string>
+    <string name="tsync_keep_newest_label">Mantenha o arquivo modificado mais recentemente</string>
+    <string name="tsync_keep_both_label">Mantenha os dois arquivos</string>
+    <string name="tsync_prefer_source_label">Use o arquivo de origem</string>
+    <string name="tsync_prefer_destination_label">Use o arquivo de destino</string>
+    <string name="tsync_conflict_policy_scope">A opção escolhida se aplica a todos os arquivos conflitantes nesta sincronização.</string>
+    <string name="tsync_file_details">Detalhes do arquivo</string>
 </resources>

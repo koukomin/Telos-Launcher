@@ -1580,4 +1580,11 @@
     <string name="tsync_error_history">استعد عناصر Kados قبل استيراد الإعدادات.</string>
     <string name="tsync_error_generic">فشل المزامنة. تحقق من الجهاز البعيد والاتصال، ثم حاول مرة أخرى.</string>
     <string name="tsync_preview_conflicts">قد لا تعرض المعاينة النسخ المتعارضة. تحقق من المجلدين قبل المزامنة.</string>
+    <string name="tsync_conflicts_label">ملفات متضاربة</string>
+    <string name="tsync_keep_newest_label">احتفظ بالملف الذي تم تعديله مؤخرًا</string>
+    <string name="tsync_keep_both_label">احتفظ بكلا الملفين</string>
+    <string name="tsync_prefer_source_label">استخدم الملف المصدر</string>
+    <string name="tsync_prefer_destination_label">استخدم الملف الوجهة</string>
+    <string name="tsync_conflict_policy_scope">ينطبق الخيار المحدد على كافة الملفات المتعارضة في هذه المزامنة.</string>
+    <string name="tsync_file_details">تفاصيل الملف</string>
 </resources>

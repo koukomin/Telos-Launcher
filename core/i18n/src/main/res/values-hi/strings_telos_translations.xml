@@ -2406,4 +2406,11 @@
     <string name="tsync_error_history">सेटिंग इंपोर्ट करने से पहले Kados आइटम को रिस्टोर करें।</string>
     <string name="tsync_error_generic">सिंक नहीं हो सका। रिमोट और कनेक्शन की जाँच करें, फिर दोबारा कोशिश करें।</string>
     <string name="tsync_preview_conflicts">पूर्वावलोकन में टकराव वाली प्रतियां छूट सकती हैं। सिंक करने से पहले दोनों फ़ोल्डर जांचें।</string>
+    <string name="tsync_conflicts_label">परस्पर विरोधी फ़ाइलें</string>
+    <string name="tsync_keep_newest_label">नवीनतम संशोधित फ़ाइल रखें</string>
+    <string name="tsync_keep_both_label">दोनों फ़ाइलें रखें</string>
+    <string name="tsync_prefer_source_label">स्रोत फ़ाइल का उपयोग करें</string>
+    <string name="tsync_prefer_destination_label">गंतव्य फ़ाइल का उपयोग करें</string>
+    <string name="tsync_conflict_policy_scope">चुना गया विकल्प इस सिंक्रनाइज़ेशन में सभी परस्पर विरोधी फ़ाइलों पर लागू होता है।</string>
+    <string name="tsync_file_details">फ़ाइल विवरण</string>
 </resources>

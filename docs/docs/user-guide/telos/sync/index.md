@@ -39,7 +39,13 @@ After saving a remote, use its connection check in the job editor to list the se
 
 <!-- /coderabbit-ai-generated:v1 -->
 3. Choose a direction. Open **Advanced** to set filters, network constraints, deletion limits, retention, and optional versions.
-4. Select **Preview**. The list shows up to 500 operations; the totals may include more. Files may change after the preview. When rclone reports conflict renames, generated copies may be omitted: inspect both folders before continuing. A manual mirror or bidirectional run asks for confirmation.
+4. Select **Preview**. The list shows up to 500 operations; the totals may include more. Files may change after the preview. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af1a7b2f2bbe93d5ffe67dd87bb24aee131614bda11def68f5cbe2b7b544ad8e -->
+
+When rclone reports conflict renames, generated copies may be omitted: inspect both folders before continuing. Open file details to compare each side’s reported size and choose a conflict policy; the chosen policy applies to all conflicting files in that job, not just the displayed file. Saving the policy runs a new preview. A manual mirror or bidirectional run asks for confirmation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

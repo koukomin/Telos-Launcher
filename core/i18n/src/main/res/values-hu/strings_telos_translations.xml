@@ -1576,4 +1576,11 @@
     <string name="tsync_error_history">A beállítások importálása előtt állítsa vissza a Kados-elemeket.</string>
     <string name="tsync_error_generic">A szinkronizálás sikertelen volt. Ellenőrizze a távoli eszközt és a kapcsolatot, majd próbálja újra.</string>
     <string name="tsync_preview_conflicts">Az előnézet kihagyhatja az ütköző másolatokat. Szinkronizálás előtt ellenőrizd mindkét mappát.</string>
+    <string name="tsync_conflicts_label">Ütköző fájlok</string>
+    <string name="tsync_keep_newest_label">Tartsa meg a legutóbb módosított fájlt</string>
+    <string name="tsync_keep_both_label">Tartsa meg mindkét fájlt</string>
+    <string name="tsync_prefer_source_label">Használja a forrásfájlt</string>
+    <string name="tsync_prefer_destination_label">Használja a célfájlt</string>
+    <string name="tsync_conflict_policy_scope">A kiválasztott beállítás a szinkronizálásban szereplő összes ütköző fájlra vonatkozik.</string>
+    <string name="tsync_file_details">Fájl részletei</string>
 </resources>

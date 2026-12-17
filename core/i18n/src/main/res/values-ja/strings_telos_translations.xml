@@ -2194,4 +2194,11 @@
     <string name="tsync_error_history">設定をインポートする前に、Kadosアイテムを復元してください。</string>
     <string name="tsync_error_generic">同期に失敗しました。リモートと接続を確認してから、もう一度お試しください。</string>
     <string name="tsync_preview_conflicts">プレビューには競合したコピーが表示されない場合があります。同期前に両方のフォルダーを確認してください。</string>
+    <string name="tsync_conflicts_label">競合するファイル</string>
+    <string name="tsync_keep_newest_label">最近変更されたファイルを保持する</string>
+    <string name="tsync_keep_both_label">両方のファイルを保持します</string>
+    <string name="tsync_prefer_source_label">ソースファイルを使用する</string>
+    <string name="tsync_prefer_destination_label">宛先ファイルを使用する</string>
+    <string name="tsync_conflict_policy_scope">選択したオプションは、この同期で競合するすべてのファイルに適用されます。</string>
+    <string name="tsync_file_details">ファイルの詳細</string>
 </resources>

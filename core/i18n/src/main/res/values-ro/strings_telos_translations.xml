@@ -1968,4 +1968,11 @@
     <string name="tsync_error_history">Restabiliți elementele Kados înainte de a importa setările.</string>
     <string name="tsync_error_generic">Sincronizarea a eșuat. Verificați dispozitivul la distanță și conexiunea, apoi încercați din nou.</string>
     <string name="tsync_preview_conflicts">Previzualizarea poate omite copiile aflate în conflict. Verifică ambele dosare înainte de sincronizare.</string>
+    <string name="tsync_conflicts_label">Fișiere conflictuale</string>
+    <string name="tsync_keep_newest_label">Păstrați cel mai recent fișier modificat</string>
+    <string name="tsync_keep_both_label">Păstrați ambele fișiere</string>
+    <string name="tsync_prefer_source_label">Utilizați fișierul sursă</string>
+    <string name="tsync_prefer_destination_label">Utilizați fișierul destinație</string>
+    <string name="tsync_conflict_policy_scope">Opțiunea aleasă se aplică tuturor fișierelor aflate în conflict din această sincronizare.</string>
+    <string name="tsync_file_details">Detalii fișier</string>
 </resources>

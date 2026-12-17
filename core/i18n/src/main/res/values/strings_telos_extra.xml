@@ -93,4 +93,11 @@
     <string name="tsync_error_history">Restore Kados items before importing settings.</string>
     <string name="tsync_error_generic">Sync failed. Check the remote and connection, then try again.</string>
     <string name="tsync_preview_conflicts">Preview may omit conflict copies. Review both folders before syncing.</string>
+    <string name="tsync_conflicts_label">Conflicting files</string>
+    <string name="tsync_keep_newest_label">Keep the most recently modified file</string>
+    <string name="tsync_keep_both_label">Keep both files</string>
+    <string name="tsync_prefer_source_label">Use the source file</string>
+    <string name="tsync_prefer_destination_label">Use the destination file</string>
+    <string name="tsync_conflict_policy_scope">The chosen option applies to all conflicting files in this synchronization.</string>
+    <string name="tsync_file_details">File details</string>
 </resources>

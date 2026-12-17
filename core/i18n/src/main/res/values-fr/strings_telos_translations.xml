@@ -1456,4 +1456,11 @@
     <string name="tsync_error_history">Restaurez les éléments Kados avant d\'importer les paramètres.</string>
     <string name="tsync_error_generic">Échec de la synchronisation. Vérifiez la télécommande et la connexion, puis réessayez.</string>
     <string name="tsync_preview_conflicts">L’aperçu peut omettre des copies en conflit. Vérifiez les deux dossiers avant la synchronisation.</string>
+    <string name="tsync_conflicts_label">Fichiers en conflit</string>
+    <string name="tsync_keep_newest_label">Conserver le fichier le plus récemment modifié</string>
+    <string name="tsync_keep_both_label">Conservez les deux fichiers</string>
+    <string name="tsync_prefer_source_label">Utiliser le fichier source</string>
+    <string name="tsync_prefer_destination_label">Utiliser le fichier de destination</string>
+    <string name="tsync_conflict_policy_scope">L\'option choisie s\'applique à tous les fichiers en conflit dans cette synchronisation.</string>
+    <string name="tsync_file_details">Détails du fichier</string>
 </resources>

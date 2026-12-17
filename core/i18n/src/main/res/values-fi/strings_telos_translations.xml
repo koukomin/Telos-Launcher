@@ -2001,4 +2001,11 @@
     <string name="tsync_error_history">Palauta Kados-kohteet ennen asetusten tuontia.</string>
     <string name="tsync_error_generic">Synkronointi epäonnistui. Tarkista etälaite ja yhteys ja yritä sitten uudelleen.</string>
     <string name="tsync_preview_conflicts">Esikatselusta voi puuttua ristiriitakopioita. Tarkista molemmat kansiot ennen synkronointia.</string>
+    <string name="tsync_conflicts_label">Ristiriitaiset tiedostot</string>
+    <string name="tsync_keep_newest_label">Säilytä viimeksi muokattu tiedosto</string>
+    <string name="tsync_keep_both_label">Säilytä molemmat tiedostot</string>
+    <string name="tsync_prefer_source_label">Käytä lähdetiedostoa</string>
+    <string name="tsync_prefer_destination_label">Käytä kohdetiedostoa</string>
+    <string name="tsync_conflict_policy_scope">Valittu vaihtoehto koskee kaikkia ristiriitaisia ​​tiedostoja tässä synkronoinnissa.</string>
+    <string name="tsync_file_details">Tiedoston tiedot</string>
 </resources>

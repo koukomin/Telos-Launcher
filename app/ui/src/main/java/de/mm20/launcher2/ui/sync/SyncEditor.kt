@@ -124,10 +124,7 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         }
     }
     if (job.direction == Direction.BOTH) {
-        TelosCyberSectionLabel("Conflicts")
-        Strip { listOf("Keep newest", "Keep both", "Prioritize local", "Prioritize cloud").forEachIndexed { i, label ->
-            TelosTechPill(label, job.conflict.ordinal == i, { job = job.copy(conflict = Conflict.entries[i]) })
-        } }
+        ConflictSelector(job.conflict) { job = job.copy(conflict = it) }
     } else Toggle("Mirror · off for safe copy", job.mirror) { job = job.copy(mirror = it) }
     if (job.mirror || job.direction == Direction.BOTH) Text("Files missing on one side may be deleted on the other. Preview before syncing.", color = MaterialTheme.colorScheme.error)
     Toggle(stringResource(I18nR.string.hf_store_daily) + " · " + stringResource(I18nR.string.ermis_sync), job.daily) { job = job.copy(daily = it) }

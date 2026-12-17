@@ -57,6 +57,16 @@ class SyncUiTest {
         compose.runOnIdle { assertEquals("internxt", provider) }
     }
 
+    @Test fun conflictSelectorChoosesSourcePolicy() {
+        var selected = Conflict.KEEP_BOTH
+        compose.setContent {
+            MaterialTheme { ConflictSelector(Conflict.KEEP_BOTH) { selected = it } }
+        }
+        val label = InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.tsync_prefer_source_label)
+        compose.onNodeWithText(label).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(Conflict.LOCAL, selected) }
+    }
+
     @Test fun compactJobCardKeepsPreviewAndEditReachableAtLargeFont() {
         var previewed = false
         var edited = false

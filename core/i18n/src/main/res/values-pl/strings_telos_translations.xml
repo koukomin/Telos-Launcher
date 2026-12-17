@@ -1707,4 +1707,11 @@
     <string name="tsync_error_history">Przywróć elementy Kados przed zaimportowaniem ustawień.</string>
     <string name="tsync_error_generic">Synchronizacja nie powiodła się. Sprawdź urządzenie zdalne i połączenie, a następnie spróbuj ponownie.</string>
     <string name="tsync_preview_conflicts">Podgląd może pomijać kopie konfliktów. Sprawdź oba foldery przed synchronizacją.</string>
+    <string name="tsync_conflicts_label">Sprzeczne pliki</string>
+    <string name="tsync_keep_newest_label">Zachowaj ostatnio zmodyfikowany plik</string>
+    <string name="tsync_keep_both_label">Zachowaj oba pliki</string>
+    <string name="tsync_prefer_source_label">Użyj pliku źródłowego</string>
+    <string name="tsync_prefer_destination_label">Użyj pliku docelowego</string>
+    <string name="tsync_conflict_policy_scope">Wybrana opcja dotyczy wszystkich plików będących w konflikcie w tej synchronizacji.</string>
+    <string name="tsync_file_details">Szczegóły pliku</string>
 </resources>

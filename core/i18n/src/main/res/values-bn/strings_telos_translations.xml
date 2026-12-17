@@ -2128,4 +2128,11 @@
     <string name="tsync_error_history">সেটিংস ইম্পোর্ট করার আগে Kados আইটেমগুলি পুনরুদ্ধার করুন।</string>
     <string name="tsync_error_generic">সিঙ্ক করা যায়নি। রিমোট এবং কানেকশন চেক করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="tsync_preview_conflicts">প্রিভিউতে বিরোধপূর্ণ কপি বাদ পড়তে পারে। সিঙ্ক করার আগে উভয় ফোল্ডার পরীক্ষা করুন।</string>
+    <string name="tsync_conflicts_label">পরস্পরবিরোধী ফাইল</string>
+    <string name="tsync_keep_newest_label">অতি সম্প্রতি পরিবর্তিত ফাইল রাখুন</string>
+    <string name="tsync_keep_both_label">উভয় ফাইল রাখুন</string>
+    <string name="tsync_prefer_source_label">উৎস ফাইল ব্যবহার করুন</string>
+    <string name="tsync_prefer_destination_label">গন্তব্য ফাইল ব্যবহার করুন</string>
+    <string name="tsync_conflict_policy_scope">নির্বাচিত বিকল্পটি এই সিঙ্ক্রোনাইজেশনের সমস্ত বিরোধপূর্ণ ফাইলের ক্ষেত্রে প্রযোজ্য।</string>
+    <string name="tsync_file_details">ফাইল বিবরণ</string>
 </resources>

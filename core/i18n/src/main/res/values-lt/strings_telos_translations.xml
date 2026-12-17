@@ -1957,4 +1957,11 @@
     <string name="tsync_error_history">Prieš importuodami nustatymus atkurkite „Kados“ elementus.</string>
     <string name="tsync_error_generic">Sinchronizuoti nepavyko. Patikrinkite nuotolinį įrenginį ir ryšį, tada bandykite dar kartą.</string>
     <string name="tsync_preview_conflicts">Peržiūroje gali nebūti konfliktuojančių kopijų. Prieš sinchronizuodami patikrinkite abu aplankus.</string>
+    <string name="tsync_conflicts_label">Prieštaringi failai</string>
+    <string name="tsync_keep_newest_label">Išsaugokite paskutinį pakeistą failą</string>
+    <string name="tsync_keep_both_label">Saugokite abu failus</string>
+    <string name="tsync_prefer_source_label">Naudokite šaltinio failą</string>
+    <string name="tsync_prefer_destination_label">Naudokite paskirties failą</string>
+    <string name="tsync_conflict_policy_scope">Pasirinkta parinktis taikoma visiems šio sinchronizavimo failų konfliktams.</string>
+    <string name="tsync_file_details">Išsami failo informacija</string>
 </resources>

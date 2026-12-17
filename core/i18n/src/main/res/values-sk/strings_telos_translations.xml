@@ -2594,4 +2594,11 @@
     <string name="tsync_error_history">Pred importovaním nastavení obnovte položky Kados.</string>
     <string name="tsync_error_generic">Synchronizácia zlyhala. Skontrolujte vzdialené zariadenie a pripojenie a skúste to znova.</string>
     <string name="tsync_preview_conflicts">Náhľad nemusí zobraziť kópie konfliktov. Pred synchronizáciou skontrolujte oba priečinky.</string>
+    <string name="tsync_conflicts_label">Konfliktné súbory</string>
+    <string name="tsync_keep_newest_label">Ponechajte naposledy upravený súbor</string>
+    <string name="tsync_keep_both_label">Oba súbory si ponechajte</string>
+    <string name="tsync_prefer_source_label">Použite zdrojový súbor</string>
+    <string name="tsync_prefer_destination_label">Použite cieľový súbor</string>
+    <string name="tsync_conflict_policy_scope">Zvolená možnosť sa vzťahuje na všetky konfliktné súbory v tejto synchronizácii.</string>
+    <string name="tsync_file_details">Podrobnosti súboru</string>
 </resources>

@@ -2042,4 +2042,11 @@
     <string name="tsync_error_history">Enne seadete importimist taastage Kadosi üksused.</string>
     <string name="tsync_error_generic">Sünkroonimine nurjus. Kontrollige kaugseadet ja ühendust ning proovige uuesti.</string>
     <string name="tsync_preview_conflicts">Eelvaates võivad konfliktikoopiad puududa. Kontrollige enne sünkroonimist mõlemat kausta.</string>
+    <string name="tsync_conflicts_label">Vastuolulised failid</string>
+    <string name="tsync_keep_newest_label">Säilitage viimati muudetud fail</string>
+    <string name="tsync_keep_both_label">Hoidke mõlemad failid alles</string>
+    <string name="tsync_prefer_source_label">Kasutage lähtefaili</string>
+    <string name="tsync_prefer_destination_label">Kasutage sihtfaili</string>
+    <string name="tsync_conflict_policy_scope">Valitud suvand kehtib kõigi selles sünkroonimises olevate konfliktsete failide kohta.</string>
+    <string name="tsync_file_details">Faili üksikasjad</string>
 </resources>

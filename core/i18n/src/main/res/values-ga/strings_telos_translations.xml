@@ -2660,4 +2660,11 @@
     <string name="tsync_error_history">Athchóirigh míreanna Kados sula n-allmhaireoidh tú socruithe.</string>
     <string name="tsync_error_generic">Theip ar an sioncronú. Seiceáil an cianrialú agus an nasc, ansin bain triail as arís.</string>
     <string name="tsync_preview_conflicts">D’fhéadfadh cóipeanna coimhlinte a bheith ar lár sa réamhamharc. Seiceáil an dá fhillteán roimh shioncronú.</string>
+    <string name="tsync_conflicts_label">Comhaid achrannacha</string>
+    <string name="tsync_keep_newest_label">Coinnigh an comhad is déanaí a modhnaíodh</string>
+    <string name="tsync_keep_both_label">Coinnigh an dá chomhad</string>
+    <string name="tsync_prefer_source_label">Úsáid an comhad foinse</string>
+    <string name="tsync_prefer_destination_label">Bain úsáid as an gcomhad sprice</string>
+    <string name="tsync_conflict_policy_scope">Baineann an rogha roghnaithe le gach comhad contrártha sa sioncronú seo.</string>
+    <string name="tsync_file_details">Sonraí an chomhaid</string>
 </resources>

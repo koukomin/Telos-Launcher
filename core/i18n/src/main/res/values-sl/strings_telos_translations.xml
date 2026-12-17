@@ -2594,4 +2594,11 @@
     <string name="tsync_error_history">Pred uvozom nastavitev obnovite elemente Kados.</string>
     <string name="tsync_error_generic">Sinhronizacija ni uspela. Preverite oddaljeno napravo in povezavo, nato pa poskusite znova.</string>
     <string name="tsync_preview_conflicts">Predogled morda ne prikaže kopij v sporu. Pred sinhronizacijo preverite obe mapi.</string>
+    <string name="tsync_conflicts_label">Nasprotujoče si datoteke</string>
+    <string name="tsync_keep_newest_label">Ohranite nazadnje spremenjeno datoteko</string>
+    <string name="tsync_keep_both_label">Shranite obe datoteki</string>
+    <string name="tsync_prefer_source_label">Uporabite izvorno datoteko</string>
+    <string name="tsync_prefer_destination_label">Uporabite ciljno datoteko</string>
+    <string name="tsync_conflict_policy_scope">Izbrana možnost velja za vse sporne datoteke v tej sinhronizaciji.</string>
+    <string name="tsync_file_details">Podrobnosti datoteke</string>
 </resources>

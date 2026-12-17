@@ -1450,4 +1450,11 @@
     <string name="tsync_error_history">Restaure los elementos de Kados antes de importar los ajustes.</string>
     <string name="tsync_error_generic">Error de sincronización. Compruebe el dispositivo remoto y la conexión e inténtelo de nuevo.</string>
     <string name="tsync_preview_conflicts">La vista previa puede omitir copias en conflicto. Revisa ambas carpetas antes de sincronizar.</string>
+    <string name="tsync_conflicts_label">Archivos conflictivos</string>
+    <string name="tsync_keep_newest_label">Conservar el archivo modificado más recientemente</string>
+    <string name="tsync_keep_both_label">Mantenga ambos archivos</string>
+    <string name="tsync_prefer_source_label">Utilice el archivo fuente</string>
+    <string name="tsync_prefer_destination_label">Utilice el archivo de destino</string>
+    <string name="tsync_conflict_policy_scope">La opción elegida se aplica a todos los archivos en conflicto en esta sincronización.</string>
+    <string name="tsync_file_details">Detalles del archivo</string>
 </resources>

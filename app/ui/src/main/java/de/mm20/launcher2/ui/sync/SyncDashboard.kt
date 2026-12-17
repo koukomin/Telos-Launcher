@@ -54,6 +54,7 @@ internal fun SyncDashboard() {
     var password by remember { mutableStateOf("") }
     var configPass by remember { mutableStateOf("") }
     var pendingSync by remember { mutableStateOf<SyncJob?>(null) }
+    var reviewing by remember { mutableStateOf<PreviewEntry?>(null) }
     var previewRequest by remember { mutableStateOf<java.util.UUID?>(null) }
     val previewWork by produceState<WorkInfo?>(initialValue = null, previewRequest) {
         value = null
@@ -228,7 +229,12 @@ internal fun SyncDashboard() {
                                         PreviewAction.DELETE -> "−"
                                         PreviewAction.RENAME -> "↪"
                                     }
-                                    Text("$marker  ${entry.path}")
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("$marker  ${entry.path}", Modifier.weight(1f))
+                                        if (entry.action == PreviewAction.RENAME && editing.direction == Direction.BOTH) {
+                                            TextButton({ reviewing = entry }, enabled = running != editing.id) { Text(stringResource(I18nR.string.tsync_file_details)) }
+                                        }
+                                    }
                                 }
                                 if (current.truncated) Text("Showing the first 500 changes.")
                                 Button({ requestSync(setup?.jobs?.find { it.id == editing.id } ?: editing) }) {
@@ -283,6 +289,20 @@ internal fun SyncDashboard() {
                 }
             },
         )
+    }
+    reviewing?.let { entry ->
+        ConflictReview(editing, entry, dismiss = { reviewing = null }) { selected ->
+            val reviewedJob = editing
+            reviewing = null
+            var saved: SyncJob? = null
+            scope.syncAction(context, { saved?.let(::showPreview) }) { current ->
+                val old = current.jobs.single { it.id == reviewedJob.id }
+                require(old.local == reviewedJob.local && old.remote == reviewedJob.remote && old.direction == reviewedJob.direction)
+                val next = old.copy(conflict = selected)
+                SyncStore.save(context, current.save(next))
+                saved = next
+            }
+        }
     }
 }
 

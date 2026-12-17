@@ -1746,4 +1746,11 @@
     <string name="tsync_error_history">Gendan Kados-elementer, før du importerer indstillinger.</string>
     <string name="tsync_error_generic">Synkronisering mislykkedes. Kontrollér fjernserveren og forbindelsen, og prøv derefter igen.</string>
     <string name="tsync_preview_conflicts">Forhåndsvisningen kan udelade konfliktkopier. Kontrollér begge mapper før synkronisering.</string>
+    <string name="tsync_conflicts_label">Modstridende filer</string>
+    <string name="tsync_keep_newest_label">Behold den senest ændrede fil</string>
+    <string name="tsync_keep_both_label">Behold begge filer</string>
+    <string name="tsync_prefer_source_label">Brug kildefilen</string>
+    <string name="tsync_prefer_destination_label">Brug destinationsfilen</string>
+    <string name="tsync_conflict_policy_scope">Den valgte indstilling gælder for alle modstridende filer i denne synkronisering.</string>
+    <string name="tsync_file_details">Fildetaljer</string>
 </resources>

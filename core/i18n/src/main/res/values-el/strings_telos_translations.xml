@@ -86,4 +86,11 @@
     <string name="tsync_error_history">Επαναφορά στοιχείων Kados πριν από την εισαγωγή ρυθμίσεων.</string>
     <string name="tsync_error_generic">Ο συγχρονισμός απέτυχε. Ελέγξτε την απομακρυσμένη συσκευή και τη σύνδεση και, στη συνέχεια, δοκιμάστε ξανά.</string>
     <string name="tsync_preview_conflicts">Η προεπισκόπηση ενδέχεται να παραλείπει αντίγραφα διενέξεων. Ελέγξτε και τους δύο φακέλους πριν από τον συγχρονισμό.</string>
+    <string name="tsync_conflicts_label">Συγκρουόμενα αρχεία</string>
+    <string name="tsync_keep_newest_label">Διατηρήστε το πιο πρόσφατα τροποποιημένο αρχείο</string>
+    <string name="tsync_keep_both_label">Διατηρήστε και τα δύο αρχεία</string>
+    <string name="tsync_prefer_source_label">Χρησιμοποιήστε το αρχείο προέλευσης</string>
+    <string name="tsync_prefer_destination_label">Χρησιμοποιήστε το αρχείο προορισμού</string>
+    <string name="tsync_conflict_policy_scope">Η επιλογή ισχύει για όλες τις διενέξεις αρχείων σε αυτόν τον συγχρονισμό.</string>
+    <string name="tsync_file_details">Λεπτομέρειες αρχείου</string>
 </resources>

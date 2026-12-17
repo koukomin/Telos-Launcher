@@ -1817,4 +1817,11 @@
     <string name="tsync_error_history">Gjenopprett Kados-elementer før du importerer innstillinger.</string>
     <string name="tsync_error_generic">Synkronisering mislyktes. Kontroller fjernkontrollen og tilkoblingen, og prøv på nytt.</string>
     <string name="tsync_preview_conflicts">Forhåndsvisningen kan utelate konfliktkopier. Kontroller begge mappene før synkronisering.</string>
+    <string name="tsync_conflicts_label">Motstridende filer</string>
+    <string name="tsync_keep_newest_label">Behold den sist endrede filen</string>
+    <string name="tsync_keep_both_label">Behold begge filene</string>
+    <string name="tsync_prefer_source_label">Bruk kildefilen</string>
+    <string name="tsync_prefer_destination_label">Bruk målfilen</string>
+    <string name="tsync_conflict_policy_scope">Det valgte alternativet gjelder for alle motstridende filer i denne synkroniseringen.</string>
+    <string name="tsync_file_details">Fildetaljer</string>
 </resources>

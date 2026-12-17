@@ -2594,4 +2594,11 @@
     <string name="tsync_error_history">Vratite stavke iz aplikacije Kados prije uvoza postavki.</string>
     <string name="tsync_error_generic">Sinkronizacija nije uspjela. Provjerite udaljeni uređaj i vezu, a zatim pokušajte ponovno.</string>
     <string name="tsync_preview_conflicts">Pretpregled možda neće prikazati sukobljene kopije. Provjerite obje mape prije sinkronizacije.</string>
+    <string name="tsync_conflicts_label">Sukobne datoteke</string>
+    <string name="tsync_keep_newest_label">Sačuvajte posljednju izmijenjenu datoteku</string>
+    <string name="tsync_keep_both_label">Sačuvajte obje datoteke</string>
+    <string name="tsync_prefer_source_label">Upotrijebi datoteku iz izvora</string>
+    <string name="tsync_prefer_destination_label">Koristite odredišnu datoteku</string>
+    <string name="tsync_conflict_policy_scope">Odabrana opcija primjenjuje se na sve konfliktne datoteke u ovoj sinkronizaciji.</string>
+    <string name="tsync_file_details">Pojedinosti datoteke</string>
 </resources>

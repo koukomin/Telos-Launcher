@@ -2660,4 +2660,11 @@
     <string name="tsync_error_history">Irrestawra l-oġġetti ta\' Kados qabel ma timporta s-settings.</string>
     <string name="tsync_error_generic">Is-sinkronizzazzjoni ma rnexxietx. Iċċekkja r-remote u l-konnessjoni, imbagħad erġa\' pprova.</string>
     <string name="tsync_preview_conflicts">Il-previżjoni tista’ tħalli barra kopji f’kunflitt. Iċċekkja ż-żewġ folders qabel is-sinkronizzazzjoni.</string>
+    <string name="tsync_conflicts_label">Fajls konfliġġenti</string>
+    <string name="tsync_keep_newest_label">Żomm l-aktar fajl modifikat reċentement</string>
+    <string name="tsync_keep_both_label">Żomm iż-żewġ fajls</string>
+    <string name="tsync_prefer_source_label">Uża l-fajl tas-sors</string>
+    <string name="tsync_prefer_destination_label">Uża l-fajl tad-destinazzjoni</string>
+    <string name="tsync_conflict_policy_scope">L-għażla magħżula tapplika għall-fajls konfliġġenti kollha f\'din is-sinkronizzazzjoni.</string>
+    <string name="tsync_file_details">Dettalji tal-fajl</string>
 </resources>

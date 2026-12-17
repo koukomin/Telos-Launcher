@@ -1623,4 +1623,11 @@
     <string name="tsync_error_history">Stellen Sie Kados-Elemente wieder her, bevor Sie Einstellungen importieren.</string>
     <string name="tsync_error_generic">Synchronisierung fehlgeschlagen. Überprüfen Sie das Remote-Gerät und die Verbindung und versuchen Sie es erneut.</string>
     <string name="tsync_preview_conflicts">Die Vorschau zeigt möglicherweise nicht alle Konfliktkopien. Prüfe vor dem Synchronisieren beide Ordner.</string>
+    <string name="tsync_conflicts_label">Widersprüchliche Dateien</string>
+    <string name="tsync_keep_newest_label">Behalten Sie die zuletzt geänderte Datei</string>
+    <string name="tsync_keep_both_label">Behalten Sie beide Dateien</string>
+    <string name="tsync_prefer_source_label">Verwenden Sie die Quelldatei</string>
+    <string name="tsync_prefer_destination_label">Verwenden Sie die Zieldatei</string>
+    <string name="tsync_conflict_policy_scope">Die gewählte Option gilt für alle in Konflikt stehenden Dateien in dieser Synchronisierung.</string>
+    <string name="tsync_file_details">Dateidetails</string>
 </resources>

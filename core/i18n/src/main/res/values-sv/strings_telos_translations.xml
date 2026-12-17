@@ -2196,4 +2196,11 @@
     <string name="tsync_error_history">Återställ Kados-objekt innan du importerar inställningar.</string>
     <string name="tsync_error_generic">Synkroniseringen misslyckades. Kontrollera fjärrenheten och anslutningen och försök igen.</string>
     <string name="tsync_preview_conflicts">Förhandsvisningen kan utelämna konfliktkopior. Kontrollera båda mapparna före synkronisering.</string>
+    <string name="tsync_conflicts_label">Motstridiga filer</string>
+    <string name="tsync_keep_newest_label">Behåll den senast ändrade filen</string>
+    <string name="tsync_keep_both_label">Behåll båda filerna</string>
+    <string name="tsync_prefer_source_label">Använd källfilen</string>
+    <string name="tsync_prefer_destination_label">Använd målfilen</string>
+    <string name="tsync_conflict_policy_scope">Det valda alternativet gäller alla motstridiga filer i denna synkronisering.</string>
+    <string name="tsync_file_details">Fildetaljer</string>
 </resources>
