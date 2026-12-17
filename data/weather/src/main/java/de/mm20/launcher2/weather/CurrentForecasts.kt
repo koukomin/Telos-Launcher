@@ -5,14 +5,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 
 /** Forecast for the current time followed by future entries; raw repository history is preserved. */
-fun currentForecastWindow(forecasts: List<Forecast>, now: Long, limit: Int? = null): List<Forecast> {
-    if (forecasts.isEmpty()) return emptyList()
-    val sorted = forecasts.sortedBy { it.timestamp }
-    val current = sorted.indexOfLast { it.timestamp <= now }.coerceAtLeast(0)
-    val window = sorted.drop(current)
-    return if (limit != null && limit >= 0) window.take(limit) else window
+fun currentForecastWindow(forecasts: List<Forecast>, now: Long, limit: Int? = null): List<Forecast> =
+    forecasts.sortedBy { it.timestamp }.windowAt(now, limit)
+
+// INVARIANT: the input is chronological; select the current hour before applying the limit.
+private fun List<Forecast>.windowAt(now: Long, limit: Int?): List<Forecast> {
+    if (isEmpty()) return emptyList()
+    val current = indexOfLast { it.timestamp <= now }.coerceAtLeast(0)
+    val remaining = size - current
+    val count = if (limit != null && limit >= 0) minOf(limit, remaining) else remaining
+    return subList(current, current + count).toList()
 }
 
 /** Re-evaluate at minute boundaries even when the provider has not delivered another update. */
@@ -24,6 +29,7 @@ fun WeatherRepository.getCurrentForecasts(limit: Int? = null): Flow<List<Forecas
             delay(60_000L - Math.floorMod(now, 60_000L))
         }
     }
-    return combine(getForecasts(), ticks) { forecasts, now -> currentForecastWindow(forecasts, now, limit) }
+    val sorted = getForecasts().map { forecasts -> forecasts.sortedBy { it.timestamp } }
+    return combine(sorted, ticks) { forecasts, now -> forecasts.windowAt(now, limit) }
         .distinctUntilChanged()
 }
