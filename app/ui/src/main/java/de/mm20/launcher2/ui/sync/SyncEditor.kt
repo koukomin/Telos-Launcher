@@ -76,6 +76,7 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
     var folderError by remember { mutableStateOf(false) }
     var attemptedSave by remember { mutableStateOf(false) }
     var browsingRemote by remember { mutableStateOf(false) }
+    var browsingSource by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -86,13 +87,21 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
     }
     Column(Modifier.fillMaxWidth().telosTechSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Field(stringResource(I18nR.string.telos_sync_folder_label), job.name) { job = job.copy(name = it) }
-        Field(stringResource(I18nR.string.telos_sync_folder_path), job.local) { job = job.copy(local = it) }
-        OutlinedButton({ folderTarget = false; picker.launch(null) }) { Text(stringResource(I18nR.string.hc_browse)) }
+        Field(stringResource(I18nR.string.hf_store_source), job.local) { job = job.copy(local = it) }
+        if (remotes.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            remotes.forEach { name -> TelosTechPill(name, job.local.substringBefore(':') == name, { job = job.copy(local = "$name:") }) }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({ folderTarget = false; picker.launch(null) }) { Text(stringResource(I18nR.string.hc_browse) + " · " + stringResource(I18nR.string.preference_search_localfiles)) }
+            if (job.local.substringBefore(':') in remotes && ':' in job.local) {
+                OutlinedButton({ browsingSource = true }) { Text(stringResource(I18nR.string.hc_browse) + " · " + stringResource(I18nR.string.au_files_cloud_default_name)) }
+            }
+        }
         if (remotes.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             remotes.forEach { name -> TelosTechPill(name, job.remote.substringBefore(':') == name, { job = job.copy(remote = "$name:") }) }
         }
-        Field("Destination · remote:folder or /path", job.remote) { job = job.copy(remote = it) }
-        if (job.provider == "local" || job.remote.startsWith('/')) {
+        Field(stringResource(I18nR.string.netfw_l_d_destination), job.remote) { job = job.copy(remote = it) }
+        if (job.remote.startsWith('/') || ':' !in job.remote) {
             OutlinedButton({ folderTarget = true; picker.launch(null) }) { Text(stringResource(I18nR.string.hc_browse)) }
         } else if (job.remote.substringBefore(':') in remotes && ':' in job.remote) {
             OutlinedButton({ browsingRemote = true }) { Text(stringResource(I18nR.string.hc_browse)) }
@@ -100,7 +109,7 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         if (folderError) Text(stringResource(I18nR.string.pdft_save_choose_folder), color = MaterialTheme.colorScheme.error)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Direction.entries.forEachIndexed { i, direction ->
-                val label = syncDirectionLabel(direction)
+                val label = syncDirectionLabel(direction, !job.local.startsWith('/') && ':' in job.local)
                 TelosTechPill(label, job.direction.ordinal == i, { job = job.copy(direction = Direction.entries[i]) })
             }
         }
@@ -165,7 +174,8 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
     if (attemptedSave && !valid) {
         val field = when {
             job.name.isBlank() -> I18nR.string.telos_sync_folder_label
-            !job.local.startsWith('/') || job.local == "/" || java.io.File(job.local).parent == "/" || ':' in job.local -> I18nR.string.telos_sync_folder_path
+            job.local.isBlank() || (job.local.startsWith('/') && (job.local == "/" || java.io.File(job.local).parent == "/" || ':' in job.local)) ||
+                (!job.local.startsWith('/') && !job.local.matches(Regex("[a-zA-Z0-9_-]+:.+"))) -> I18nR.string.hf_store_source
             job.remote.isBlank() || (!job.remote.startsWith('/') && !job.remote.matches(Regex("[a-zA-Z0-9_-]+:.+"))) -> I18nR.string.hf_remote_server_folder
             job.remote.startsWith('/') && (job.remote == "/" || java.io.File(job.remote).parent == "/" || ':' in job.remote ||
                 "${job.local}/".startsWith("${job.remote}/") || "${job.remote}/".startsWith("${job.local}/")) -> I18nR.string.hf_remote_server_folder
@@ -179,6 +189,12 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         RemoteFolderPicker(job.remote.substringBefore(':')) { path ->
             browsingRemote = false
             if (path != null) job = job.copy(remote = path)
+        }
+    }
+    if (browsingSource) {
+        RemoteFolderPicker(job.local.substringBefore(':')) { path ->
+            browsingSource = false
+            if (path != null) job = job.copy(local = path)
         }
     }
 }
@@ -227,9 +243,9 @@ private fun RemoteFolderPicker(remote: String, close: (String?) -> Unit) {
 }
 
 @Composable
-internal fun syncDirectionLabel(direction: Direction): String {
-    val local = stringResource(I18nR.string.preference_search_localfiles)
-    val cloud = stringResource(I18nR.string.au_files_cloud_default_name)
+internal fun syncDirectionLabel(direction: Direction, sourceRemote: Boolean = false): String {
+    val local = stringResource(if (sourceRemote) I18nR.string.hf_store_source else I18nR.string.preference_search_localfiles)
+    val cloud = stringResource(if (sourceRemote) I18nR.string.netfw_l_d_destination else I18nR.string.au_files_cloud_default_name)
     return when (direction) {
         Direction.UPLOAD -> "$local ➔ $cloud"
         Direction.DOWNLOAD -> "$cloud ➔ $local"

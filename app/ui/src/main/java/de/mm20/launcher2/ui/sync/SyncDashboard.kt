@@ -202,7 +202,8 @@ internal fun SyncDashboard() {
                             if (old != null && (old.local != job.local || old.remote != job.remote)) {
                                 require(current.items.none { it.jobId == job.id } && current.pending.none { it.job.id == job.id } && current.moving?.jobId != job.id)
                             }
-                            current.save(job.copy(provider = current.providerFor(job.remote)))
+                            current.save(job.copy(provider = current.providerFor(job.remote),
+                                sourceProvider = if (job.local.startsWith('/')) "" else current.providerFor(job.local)))
                         }
                     }
                     Page.HISTORY -> SyncHistory(editing.id)
@@ -212,8 +213,7 @@ internal fun SyncDashboard() {
                         when {
                             current != null && previewWork?.state == WorkInfo.State.SUCCEEDED -> {
                                 Text(current.summary.toString(), style = MaterialTheme.typography.headlineSmall)
-                                if (editing.direction == Direction.BOTH) Text(syncDirectionLabel(Direction.BOTH), style = MaterialTheme.typography.labelMedium)
-                                else Text(syncDirectionLabel(editing.direction), style = MaterialTheme.typography.labelMedium)
+                                Text(syncDirectionLabel(editing.direction, !editing.local.startsWith('/')), style = MaterialTheme.typography.labelMedium)
                                 Text("Files may change after this preview.", style = MaterialTheme.typography.bodySmall)
                                 if (current.hasRenames) {
                                     Text(stringResource(I18nR.string.tsync_preview_conflicts), color = MaterialTheme.colorScheme.error)

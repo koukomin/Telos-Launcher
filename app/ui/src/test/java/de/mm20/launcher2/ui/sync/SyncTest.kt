@@ -94,6 +94,21 @@ class SyncTest {
         assertThrows(IllegalArgumentException::class.java) { relative("../gone") }
     }
 
+    @Test fun cloudEndpointsKeepArchivesSeparateAndRequireNetwork() {
+        val cloud = job.copy(local = "first:photos", remote = "second:backup", sourceProvider = "internxt", direction = Direction.BOTH)
+        cloud.validate()
+        assertTrue(cloud.requiresNetwork)
+        assertTrue(cloud.command("stamp", false, 0, "/work").containsAll(listOf(
+            "--compare=size", "--backup-dir1=first:.telos_kados/${job.id}/source/stamp",
+            "--backup-dir2=second:.telos_kados/${job.id}/destination/stamp")))
+        assertFalse(job.copy(remote = "/sdcard/Backup").requiresNetwork)
+        assertTrue(cloud.copy(remote = "/sdcard/Backup").requiresNetwork)
+        assertThrows(IllegalArgumentException::class.java) { cloud.copy(remote = "first:photos/subfolder").validate() }
+        assertThrows(IllegalArgumentException::class.java) { cloud.copy(remote = "FIRST:/PHOTOS").validate() }
+        assertThrows(IllegalArgumentException::class.java) { cloud.copy(local = "first:../unsafe").validate() }
+        job.copy(local = "/sdcard/a", remote = "/sdcard/A").validate()
+    }
+
     @Test fun retentionAndVersionLimits() {
         val day = 86400000L
         val global = Retention(2, PeriodUnit.WEEKS)
@@ -126,7 +141,7 @@ class SyncTest {
         assumeTrue(File(binary).canExecute())
         val password = randomBytes(32).base64()
         val config = temp.newFile("rclone.conf")
-        config.writeText(NativeConfig.encrypt("[fixture]\ntype = local\n", password))
+        config.writeText(NativeConfig.encrypt("[fixture]\ntype = local\n[second]\ntype = local\n", password))
         assertFalse(config.readText().contains("fixture"))
         val cli = Cli { args, log ->
             val pb = ProcessBuilder(listOf(binary, "--config=$config", "--ask-password=false") + args)
@@ -138,7 +153,7 @@ class SyncTest {
             child.errorStream.bufferedReader().forEachLine(log)
             Output(child.waitFor(), output)
         }
-        assertEquals("fixture:", cli.call("listremotes").checked().trim())
+        assertEquals(setOf("fixture:", "second:"), cli.call("listremotes").checked().lines().filter { it.isNotBlank() }.toSet())
         val left = temp.newFolder("conflict-left")
         val right = temp.newFolder("conflict-right")
         File(left, "notes.txt").writeText("base")
@@ -208,6 +223,21 @@ class SyncTest {
         assertEquals("much longer contents", File(cloud, "notes.md").readText())
         assertTrue(items.last().cloud && items.last().version)
         assertTrue(items.last().stored.startsWith("fixture:.telos_versions/"))
+
+        val remoteSource = temp.newFolder("remote-source")
+        val remoteDestination = temp.newFolder("remote-destination")
+        File(remoteSource, "report.txt").writeText("new contents")
+        val report = File(remoteDestination, "report.txt").apply { writeText("old contents") }
+        val cloudJob = job.copy(local = "fixture:${remoteSource.path}", remote = "second:${remoteDestination.path}", mirror = true)
+        val destinationBatch = cloudJob.batch(cloudJob.remote, 6000, null, 30)
+        cli.run(cloudJob.command(destinationBatch.stamp, false, 1, temp.root.path)) {}.checked()
+        assertEquals("new contents", report.readText())
+        val archived = mutableListOf<HistoryItem>()
+        val cloudHistory = History(cli) { archived.add(it) }
+        cloudHistory.index(destinationBatch)
+        assertTrue(archived.single().stored.startsWith("second:.telos_kados/${job.id}/destination/"))
+        cloudHistory.restore(destinationBatch.copy(time = 7000), archived.single(), false)
+        assertEquals("old contents", report.readText())
     }
     @Test fun wrappedRemoteAndSetupRoundTrip() {
         val setup = Setup(global = Retention(14)).addRemote("safe", "internxt", "email=test@example.invalid\npass=example", "long example", { "obscured" })

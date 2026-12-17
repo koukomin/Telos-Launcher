@@ -73,7 +73,7 @@ internal fun SyncJobCard(
         }
         Surface(shape = RoundedCornerShape(14.dp), color = virtualAppPopup()) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SyncEndpoint(BaseR.drawable.folder_24px, job.local)
+                SyncEndpoint(if (job.local.startsWith('/')) BaseR.drawable.folder_24px else BaseR.drawable.cloud_20px, job.local)
                 Text(
                     when (job.direction) { Direction.UPLOAD -> "↓"; Direction.DOWNLOAD -> "↑"; Direction.BOTH -> "↕" },
                     Modifier.padding(start = 7.dp), color = colors.primary,

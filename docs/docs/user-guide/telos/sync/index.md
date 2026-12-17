@@ -13,7 +13,13 @@ Telos Sync can copy, mirror or synchronize two folders with rclone. Copy preserv
 1. Open **Remotes**, choose a provider, and enter its connection details or import an rclone configuration. Guided fields are available for supported providers; use Advanced for additional options. For S3, presets are available for Cloudflare R2, Wasabi, MinIO and Storj. Enter the provider’s HTTPS endpoint and region when required. Changing presets clears the entered S3 credentials and endpoint.
 
 <!-- /coderabbit-ai-generated:v1 -->
-2. Add a sync job, choose a device-storage folder, and browse to a folder in the remote. Android restricts some folders in its system picker; another document provider may not expose a filesystem path that rclone can use.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1bca4f4960d6d63c31f45572f924e3bd15497c9d7eeb370385bd7d08decfcb7b -->
+
+2. Add a sync job and choose each endpoint. You can browse a device-storage folder or select a configured remote for either side. Android restricts some folders in its system picker; another document provider may not expose a filesystem path that rclone can use. Transfers between different services may pass through the device and use mobile data.
+
+<!-- /coderabbit-ai-generated:v1 -->
 3. Choose a direction. Open **Advanced** to set filters, network constraints, deletion limits, retention, and optional versions.
 4. Select **Preview**. The list shows up to 500 operations; the totals may include more. Files may change after the preview. When rclone reports conflict renames, generated copies may be omitted: inspect both folders before continuing. A manual mirror or bidirectional run asks for confirmation.
 

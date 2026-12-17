@@ -37,7 +37,9 @@ internal data class SyncJob(
     val excludes: List<String> = emptyList(), val flags: String = "",
     val daily: Boolean = false, val wifi: Boolean = false, val charging: Boolean = false,
     val ssid: String = "", val battery: Int = 0, val status: String = "",
+    val sourceProvider: String = "",
 ) {
+    val requiresNetwork get() = !local.startsWith('/') || !remote.startsWith('/')
     val sides get() = when (direction) {
         Direction.UPLOAD -> listOf(remote)
         Direction.DOWNLOAD -> listOf(local)
@@ -46,15 +48,19 @@ internal data class SyncJob(
 
     fun validate() {
         require(UUID.fromString(id).toString() == id && name.isNotBlank())
-        require(local.startsWith('/') && File(local).parent != "/" && ':' !in local)
-        require(remote.startsWith('/') || remote.matches(Regex("[a-zA-Z0-9_-]+:.+")))
         for (root in listOf(local, remote)) {
+            if (root.startsWith('/')) require(File(root).parent != "/" && ':' !in root)
+            else require(root.matches(Regex("[a-zA-Z0-9_-]+:.+")))
             require(root.none { it.isISOControl() } && '\\' !in root)
             require(root.substringAfter(':').trimStart('/').split('/').none { it in reserved })
         }
-        if (remote.startsWith('/')) {
-            require(File(remote).parent != "/" && ':' !in remote)
-            require(!"$local/".startsWith("$remote/") && !"$remote/".startsWith("$local/"))
+        val comparable = (local.startsWith('/') && remote.startsWith('/')) ||
+            (!local.startsWith('/') && !remote.startsWith('/') && local.substringBefore(':').equals(remote.substringBefore(':'), true))
+        if (comparable) {
+            val left = if (local.startsWith('/')) local else local.substringAfter(':').trimStart('/')
+            val right = if (remote.startsWith('/')) remote else remote.substringAfter(':').trimStart('/')
+            val ignoreCase = !local.startsWith('/')
+            require(!"$left/".startsWith("$right/", ignoreCase) && !"$right/".startsWith("$left/", ignoreCase))
         }
         require(maxDelete in 0..100 && maxVersions > 0 && (maxAgeDays ?: 1) in 1..36500)
         require((quotaMb ?: 1) in 1..Long.MAX_VALUE / 1048576 && battery in 0..100)
@@ -68,7 +74,11 @@ internal data class SyncJob(
     fun archive(root: String, versions: Boolean): String {
         val parent = if (root.startsWith('/')) File(root).parent!! + "/" else root.substringBefore(':') + ":"
         // Local-to-local siblings need disjoint histories even when both paths change in one run.
-        val side = if (root == remote && remote.startsWith('/') && File(local).parent == File(remote).parent) "/destination" else ""
+        val side = when {
+            !local.startsWith('/') && !remote.startsWith('/') -> if (root == local) "/source" else "/destination"
+            root == remote && remote.startsWith('/') && File(local).parent == File(remote).parent -> "/destination"
+            else -> ""
+        }
         return parent + (if (versions) ".telos_versions" else ".telos_kados") + "/$id$side"
     }
 
@@ -83,7 +93,7 @@ internal data class SyncJob(
                 if (conflict != Conflict.KEEP_BOTH) add("--resync-mode=${conflict.flag}")
             }
             addAll(listOf("--workdir=$work/$id", "--recover", "--resilient", "--conflict-resolve=${conflict.flag}", "--max-delete=$maxDelete"))
-            if (provider == "internxt") addAll(listOf("--compare=size", "--size-only", "--ignore-checksum"))
+            if (provider == "internxt" || sourceProvider == "internxt") addAll(listOf("--compare=size", "--size-only", "--ignore-checksum"))
         } else if (mirror) add("--max-delete=${destinationCount.toLong() * maxDelete / 100}")
         if (!preview) {
             sides.forEachIndexed { i, root ->
