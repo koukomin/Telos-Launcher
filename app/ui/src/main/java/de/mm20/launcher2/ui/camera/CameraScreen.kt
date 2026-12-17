@@ -20,6 +20,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
@@ -41,6 +42,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.media.photos.photoFilterLabels
+import de.mm20.launcher2.ui.media.photos.photoFilterMatrix
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
@@ -90,6 +94,23 @@ fun CameraScreen() {
     var histogram by remember { mutableStateOf(false) }
     var flash by remember { mutableStateOf(false) }
     var discreet by remember { mutableStateOf(false) }
+    var videoOptions by remember { mutableStateOf(CameraVideoOptions(
+        CameraVideoQuality.fromPreference(preferences.getString("video_quality", null)),
+        preferences.getInt("video_fps", 0),
+        preferences.getBoolean("video_cinematic", false),
+        preferences.getBoolean("video_hevc", false),
+    )) }
+    var videoSupport by remember { mutableStateOf(CameraVideoSupport()) }
+    val landscapeVideo = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    var framing by remember { mutableStateOf(CameraPhotoFraming.fromPreference(preferences.getString("photo_framing", null))) }
+    fun setFraming(value: CameraPhotoFraming) {
+        framing = value
+        preferences.edit().putString("photo_framing", value.name).apply()
+    }
+    var photoFilter by remember { mutableIntStateOf(preferences.getInt("photo_filter", 0).coerceIn(photoFilterLabels.indices)) }
+    var highResolution by remember { mutableStateOf(preferences.getBoolean("photo_high_resolution", false)) }
+    var watermarkEnabled by remember { mutableStateOf(preferences.getBoolean("photo_watermark", false)) }
+    var watermark by remember { mutableStateOf(preferences.getString("photo_watermark_text", DEFAULT_CAMERA_WATERMARK) ?: DEFAULT_CAMERA_WATERMARK) }
     var keepExif by remember { mutableStateOf(preferences.getBoolean("exif", true)) }
     var audio by remember { mutableStateOf(true) }
     var format by remember { mutableStateOf(preferences.getString("format", "JPEG") ?: "JPEG") }
@@ -119,7 +140,9 @@ fun CameraScreen() {
     var message by remember { mutableStateOf<String?>(null) }
     var lastPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     var detectedCode by remember { mutableStateOf<CameraCode?>(null) }
-    val preview = remember { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
+    val preview = remember { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+        scaleType = PreviewView.ScaleType.FILL_CENTER
+    } }
     val camera = remember(owner) { NativeCamera(context, owner) }
     var webcam by remember { mutableStateOf<CameraWebcam?>(null) }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -167,10 +190,20 @@ fun CameraScreen() {
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(permission, front, mode, rebind, resumed) {
+    val usePhotoOptions = mode != NativeCamera.MODE_VIDEO && !scanMode && !raw && !panorama
+    val highResolutionActive = usePhotoOptions && highResolution
+    val previewFilter = if (usePhotoOptions) photoFilter else 0
+    LaunchedEffect(preview, previewFilter) {
+        val paint = if (previewFilter == 0) null else android.graphics.Paint().apply {
+            colorFilter = android.graphics.ColorMatrixColorFilter(photoFilterMatrix(previewFilter))
+        }
+        preview.setLayerType(if (paint == null) android.view.View.LAYER_TYPE_NONE else android.view.View.LAYER_TYPE_HARDWARE, paint)
+    }
+    LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions) {
         if (!permission || !resumed) return@LaunchedEffect
         ready = false; manual = false; zoom = 1f; exposure = 0f
-        camera.bind(preview, front, mode, onReady = {
+        camera.bind(preview, front, mode, highResolutionActive, videoOptions, landscapeVideo,
+            onVideoSupport = { videoSupport = it }, onReady = {
             supported = it
             if (mode != NativeCamera.MODE_PHOTO || !camera.rawAvailable) raw = false
             if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && mode !in it) {
@@ -226,6 +259,13 @@ fun CameraScreen() {
                 onError = { if (canFinish(token)) error(it) },
             )
         } else {
+            val photoOptions = if (usePhotoOptions) CameraPhotoOptions(
+                aspect = if (framing != CameraPhotoFraming.Standard && preview.width > 0 && preview.height > 0)
+                    framing.aspect(preview.width.toFloat() / preview.height) else null,
+                watermark = if (watermarkEnabled) watermark else null,
+                filter = photoFilter,
+                highResolution = highResolutionActive,
+            ) else CameraPhotoOptions()
             busy = true
             captureJob = scope.launch {
                 for (second in timer downTo 1) { countdown = second; delay(1000) }
@@ -240,7 +280,7 @@ fun CameraScreen() {
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                     catch (failure: Exception) { if (canFinish(token)) error(failure.message.orEmpty()) }
                     finally { if (canFinish(token)) rebind++ }
-                } else camera.capture(format, keepExif, flash, hidden, freshLocation(), onDone = { uri ->
+                } else camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions, onDone = { uri ->
                     if (canFinish(token)) {
                         if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
                             if (!hidden && uri != null) lastPhoto = uri.toString()
@@ -315,6 +355,21 @@ fun CameraScreen() {
                 IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
             }
         }, actions = {
+            if (usePhotoOptions && permission) {
+                var framingMenu by remember { mutableStateOf(false) }
+                Box {
+                    TextButton(onClick = { framingMenu = true }, enabled = !busy && !recording,
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+                        Text(cameraFramingLabel(framing), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
+                    DropdownMenu(expanded = framingMenu, onDismissRequest = { framingMenu = false }) {
+                        CameraPhotoFraming.entries.forEach { choice ->
+                            DropdownMenuItem(text = { Text(cameraFramingLabel(choice)) },
+                                onClick = { setFraming(choice); framingMenu = false })
+                        }
+                    }
+                }
+            }
             IconButton(onClick = { timer = when (timer) { 0 -> 3; 3 -> 5; 5 -> 10; else -> 0 } }, enabled = !recording && !busy) {
                 BadgedBox(badge = { if (timer > 0) Badge { Text(timer.toString()) } }) {
                     CameraToggleGlyph(BaseR.drawable.timer_24px, stringResource(I18nR.string.camera_native_timer), timer > 0)
@@ -329,7 +384,10 @@ fun CameraScreen() {
                 }
             }
             IconButton(onClick = { settings = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.camera_native_settings), tint = Color.White) }
-        }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black))
+        }, colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = if (permission) Color.Black.copy(alpha = 0.56f) else Color.Black,
+            actionIconContentColor = Color.White,
+        ))
     }) { padding ->
         if (!permission) {
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
@@ -337,8 +395,10 @@ fun CameraScreen() {
                 Button(onClick = ::requestPermission) { Text(stringResource(I18nR.string.hc_allow)) }
                 AppPermissionSettingsButton { context.openPermissionSettings() }
             }
-        } else BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
-            val landscape = maxWidth > maxHeight
+        } else BoxWithConstraints(Modifier.fillMaxSize()) {
+            val cameraWidth = maxWidth
+            val cameraHeight = maxHeight
+            val landscape = cameraWidth > cameraHeight
             @Composable fun Viewfinder(modifier: Modifier) {
                 Box(modifier.background(Color.Black)) {
                     AndroidView(factory = { preview }, modifier = Modifier.fillMaxSize())
@@ -368,61 +428,90 @@ fun CameraScreen() {
                         )
                     }
                     if (countdown > 0) Text(countdown.toString(), Modifier.align(Alignment.Center), style = MaterialTheme.typography.displayLarge, color = Color.White)
-                    message?.let { Text(it, Modifier.align(Alignment.TopCenter).background(Color.Black.copy(alpha = .8f)).padding(12.dp), color = Color.White) }
+                    message?.let { Text(it, Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding()).background(Color.Black.copy(alpha = .8f)).padding(12.dp), color = Color.White) }
                     if (!ready) CircularProgressIndicator(Modifier.align(Alignment.Center))
                 }
             }
             @Composable fun Controls(modifier: Modifier) {
-                Column(modifier.verticalScroll(rememberScrollState()).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val modes = buildList<Pair<Int, Int>> {
-                            add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video); add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
-                            if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
-                            if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
+                Column(modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val modes = buildList<Pair<Int, Int>> {
+                                add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video); add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
+                                if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
+                                if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
+                            }
+                            @Composable fun ModeChip(label: String, selected: Boolean, action: () -> Unit) {
+                                Surface(
+                                    onClick = action, enabled = !recording && !busy,
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                    color = if (selected) Color.White else Color.Transparent,
+                                    contentColor = if (selected) Color.Black else Color.White.copy(alpha = 0.8f),
+                                    modifier = Modifier.heightIn(min = 48.dp).semantics { selectedSemantics = selected },
+                                ) {
+                                    Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                        Text(label.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                    }
+                                }
+                            }
+                            modes.forEach { (value, label) ->
+                                ModeChip(stringResource(label), mode == value && !scanMode) {
+                                    message = null
+                                    scanMode = false
+                                    if (value != NativeCamera.MODE_PHOTO) {
+                                        raw = false
+                                        panorama = false
+                                        slices.clear()
+                                    }
+                                    mode = value
+                                }
+                            }
+                            ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) { scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO }
                         }
-                        @Composable fun ModeChip(label: String, selected: Boolean, action: () -> Unit) {
-                            Surface(
-                                onClick = action, enabled = !recording && !busy,
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                                color = if (selected) Color.White else Color.Transparent,
-                                contentColor = if (selected) Color.Black else Color.White.copy(alpha = 0.8f),
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) {
-                                Box(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                    Text(label.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        val zoomRange = camera.camera?.cameraInfo?.zoomState?.value
+                        val minZoom = zoomRange?.minZoomRatio ?: 1f
+                        val maxZoom = zoomRange?.maxZoomRatio?.coerceAtLeast(minZoom + 0.01f) ?: 4f
+                        if (ready && zoomRange != null) {
+                            val presets = buildList {
+                                if (minZoom < 0.99f) add(minZoom)
+                                if (1f in minZoom..zoomRange.maxZoomRatio) add(1f)
+                                if (zoomRange.maxZoomRatio >= 2f) add(2f)
+                            }
+                            if (presets.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                presets.forEach { target ->
+                                    FilterChip(kotlin.math.abs(zoom - target) < .05f,
+                                        { zoom = target; camera.zoom(target) },
+                                        { Text("${"%.1f".format(target)}×") },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            labelColor = Color.White, selectedLabelColor = Color.Black,
+                                            selectedContainerColor = Color.White,
+                                        ))
                                 }
                             }
                         }
-                        modes.forEach { (value, label) ->
-                            ModeChip(stringResource(label), mode == value && !scanMode) {
-                                message = null
-                                scanMode = false
-                                if (value != NativeCamera.MODE_PHOTO) {
-                                    raw = false
-                                    panorama = false
-                                    slices.clear()
-                                }
-                                mode = value
-                            }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${"%.1f".format(zoom)}×", color = Color.White)
+                            Slider(value = zoom.coerceIn(minZoom, maxZoom), onValueChange = { zoom = it; camera.zoom(it) },
+                                modifier = Modifier.weight(1f), valueRange = minZoom..maxZoom, enabled = ready,
+                                colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
+                                    inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
                         }
-                        ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) { scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${"%.1f".format(zoom)}×", color = Color.White)
-                        Slider(value = zoom, onValueChange = { zoom = it; camera.zoom(it) }, modifier = Modifier.weight(1f), valueRange = 1f..(camera.camera?.cameraInfo?.zoomState?.value?.maxZoomRatio?.coerceAtLeast(1.01f) ?: 4f), colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
-                    }
-                    if (panorama) {
-                        Text(stringResource(I18nR.string.camera_native_panorama_hint), color = Color.White, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = {
-                            busy = true
-                            scope.launch {
-                                try { withContext(Dispatchers.IO) { CameraPanorama.stitch(context, slices.toList()) }; slices.clear(); saved() }
-                                catch (failure: Exception) { error(failure.message.orEmpty()) }
-                            }
-                        }, enabled = slices.size >= 2 && !busy) { Text(stringResource(I18nR.string.camera_pano_done, slices.size)) }
+                        if (panorama) {
+                            Text(stringResource(I18nR.string.camera_native_panorama_hint), color = Color.White, style = MaterialTheme.typography.bodySmall)
+                            Button(onClick = {
+                                busy = true
+                                scope.launch {
+                                    try { withContext(Dispatchers.IO) { CameraPanorama.stitch(context, slices.toList()) }; slices.clear(); saved() }
+                                    catch (failure: Exception) { error(failure.message.orEmpty()) }
+                                }
+                            }, enabled = slices.size >= 2 && !busy) { Text(stringResource(I18nR.string.camera_pano_done, slices.size)) }
+                        }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { front = !front }, enabled = !busy && !recording, modifier = Modifier.size(56.dp)) {
+                        IconButton(onClick = { front = !front }, enabled = !busy && !recording, modifier = Modifier.size(48.dp)) {
                             CameraSwitchGlyph()
                         }
                         val captureLabel = stringResource(if (recording) I18nR.string.camera_native_stop else if (mode == NativeCamera.MODE_VIDEO) I18nR.string.camera_native_record else I18nR.string.camera_native_capture)
@@ -432,7 +521,7 @@ fun CameraScreen() {
                                 if (recording) Box(Modifier.size(22.dp).background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
                             }
                         }
-                        IconButton(onClick = { disabledApps?.let { runCatching { context.startActivity(cameraGalleryIntent(context, it)) } } }, enabled = disabledApps != null, modifier = Modifier.size(56.dp)) {
+                        IconButton(onClick = { disabledApps?.let { runCatching { context.startActivity(cameraGalleryIntent(context, it)) } } }, enabled = disabledApps != null && !recording && !busy, modifier = Modifier.size(48.dp)) {
                             Box(Modifier.size(48.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
                                 Icon(painterResource(BaseR.drawable.photo_24px), if (lastPhoto == null) stringResource(I18nR.string.camera_native_gallery) else null, tint = Color.White, modifier = Modifier.size(28.dp))
                                 if (lastPhoto != null) coil.compose.AsyncImage(model = lastPhoto, contentDescription = stringResource(I18nR.string.camera_native_gallery),
@@ -442,8 +531,31 @@ fun CameraScreen() {
                     }
                 }
             }
-            if (landscape) Row(Modifier.fillMaxSize()) { Viewfinder(Modifier.weight(1f).fillMaxHeight()); Controls(Modifier.widthIn(max = 300.dp).fillMaxHeight()) }
-            else Column(Modifier.fillMaxSize()) { Viewfinder(Modifier.weight(1f).fillMaxWidth()); Controls(Modifier.fillMaxWidth().heightIn(max = 260.dp)) }
+            val windowAspect = cameraWidth.value / cameraHeight.value.coerceAtLeast(1f)
+            val photoAspect = when {
+                mode == NativeCamera.MODE_VIDEO -> (if (videoOptions.cinematic) 21f / 9f else 16f / 9f).let {
+                    if (landscapeVideo) it else 1f / it
+                }
+                usePhotoOptions -> framing.aspect(windowAspect)
+                else -> null
+            }
+            val frame = when {
+                photoAspect == null || (usePhotoOptions && framing == CameraPhotoFraming.Full) -> Modifier.fillMaxSize()
+                photoAspect >= windowAspect -> Modifier.fillMaxWidth().aspectRatio(photoAspect)
+                else -> Modifier.fillMaxHeight().aspectRatio(photoAspect, matchHeightConstraintsFirst = true)
+            }
+            Viewfinder(frame.align(Alignment.Center))
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                val translucent = Modifier.background(Color.Black.copy(alpha = 0.56f))
+                if (landscape) {
+                    Controls(Modifier.align(Alignment.CenterEnd).widthIn(max = minOf(300.dp, cameraWidth * 0.46f))
+                        .fillMaxHeight().then(translucent))
+                } else {
+                    Controls(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .heightIn(max = minOf(280.dp, (cameraHeight - padding.calculateTopPadding() -
+                            padding.calculateBottomPadding()).coerceAtLeast(0.dp) * 0.55f)).then(translucent))
+                }
+            }
         }
     }
     if (settings) ModalBottomSheet(onDismissRequest = { settings = false }) {
@@ -456,6 +568,16 @@ fun CameraScreen() {
                 val rawSupported = camera.rawAvailable
                 if (rawSupported && !hidden) Toggle(I18nR.string.camera_raw, raw) { raw = it; if (it) panorama = false }
                 Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
+            }
+            if (usePhotoOptions) {
+                CameraPhotoSettings(
+                    framing, onFraming = ::setFraming,
+                    photoFilter, onFilter = { photoFilter = it; preferences.edit().putInt("photo_filter", it).apply() },
+                    highResolution, onHighResolution = { highResolution = it; preferences.edit().putBoolean("photo_high_resolution", it).apply() },
+                    watermarkEnabled, onWatermarkEnabled = { watermarkEnabled = it; preferences.edit().putBoolean("photo_watermark", it).apply() },
+                    watermark, onWatermark = { watermark = it; preferences.edit().putString("photo_watermark_text", it).apply() },
+                    enabled = !busy && !recording,
+                )
             }
             if (webcamUrl == null) Button(onClick = {
                 webcamStarting = true
@@ -501,7 +623,14 @@ fun CameraScreen() {
             Toggle(I18nR.string.camera_discreet, discreet) { discreet = it }
             if (discreet) Text(stringResource(I18nR.string.camera_native_discreet_hint), style = MaterialTheme.typography.bodySmall)
             if (camera.camera?.cameraInfo?.hasFlashUnit() == true) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(I18nR.string.camera_native_flash), Modifier.weight(1f)); Switch(flash, { flash = it }, enabled = !recording) }
-            if (mode == NativeCamera.MODE_VIDEO) Toggle(I18nR.string.camera_native_audio, audio) { audio = it }
+            if (mode == NativeCamera.MODE_VIDEO) {
+                Toggle(I18nR.string.camera_native_audio, audio) { audio = it }
+                CameraVideoSettings(videoOptions, videoSupport, enabled = !recording && !busy) {
+                    videoOptions = it
+                    preferences.edit().putString("video_quality", it.quality.name).putInt("video_fps", it.fps)
+                        .putBoolean("video_cinematic", it.cinematic).putBoolean("video_hevc", it.hevc).apply()
+                }
+            }
             Text(stringResource(I18nR.string.camera_native_timer))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(0, 3, 5, 10).forEach { seconds -> FilterChip(timer == seconds, { timer = seconds }, { Text("${seconds}s") }) } }
             Text(stringResource(I18nR.string.camera_format))
@@ -526,8 +655,19 @@ fun CameraScreen() {
                 if (manual) {
                     camera.isoRange?.let { range -> Text("${stringResource(I18nR.string.camera_native_iso)} · ${iso.toInt()}"); Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()), { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat()) }
                     camera.exposureRange?.let { range ->
-                        val low = (range.lower / 1_000_000f).coerceAtLeast(.01f); val high = (range.upper / 1_000_000f).coerceAtMost(1000f).coerceAtLeast(low + .01f)
-                        Text("${stringResource(I18nR.string.camera_native_shutter)} · ${"%.1f".format(shutter)}"); Slider(shutter.coerceIn(low, high), { shutter = it }, valueRange = low..high)
+                        val low = (range.lower / 1_000_000f).coerceAtLeast(.01f); val high = (range.upper / 1_000_000f).coerceAtMost(30_000f).coerceAtLeast(low + .01f)
+                        val actual = shutter.coerceIn(low, high)
+                        Text("${stringResource(I18nR.string.camera_native_shutter)} · ${"%.1f".format(actual)}")
+                        Slider(kotlin.math.ln(actual), { shutter = kotlin.math.exp(it) },
+                            valueRange = kotlin.math.ln(low)..kotlin.math.ln(high))
+                        val longExposures = listOf(8, 15, 30).filter { (it * 1000f) in low..high }
+                        if (longExposures.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            longExposures.forEach { seconds ->
+                                val duration = seconds * 1000f
+                                FilterChip(shutter == duration, { shutter = duration }, { Text("${seconds}s") })
+                            }
+                        }
                     }
                 }
             }

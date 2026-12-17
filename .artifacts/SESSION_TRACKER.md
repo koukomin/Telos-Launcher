@@ -14,7 +14,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:48c37037d46dfd01cdae8dbb1b1e67138d82dca331fe611ae1edec4c4f83b5ba -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d8e34bc888ee1c42a0639107752f1897aff24d17244b4c13da89b9144d417bd -->
+
+## Camera framing and capture options
+
+Check the full screen photo crop against the live preview on Android in portrait and landscape. Verify the watermark and retained JPEG metadata, unmodified RAW and PDF paths, and actual resolution, frame rate, aspect ratio and encoder for video. The native CameraX, encoder and sensor checks need physical hardware; browser Preview is for documentation and illustration.
+
 ## Camera gallery follow-up
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Camera opens the Photos tab in the existing Viewer task, or asks Android for a gallery when Viewer is switched off. Viewer applies its configured app and tab locks. Verify Camera capture and gallery handoff, warm-task navigation, tab locks and cancellation, rotation, and accessibility at large font sizes on an Android device.
 

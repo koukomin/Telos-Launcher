@@ -2228,7 +2228,15 @@ Stremio playback uses the exact saved position when available and falls back to 
 
 <!-- coderabbit-ai-generated-section:v1:f96a1f21d23fe039e1d585bba33148aae96bcbb2da20d02f17d5eb64fc499444 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7b4174f9d0041e2c5475ee3f20b48508e034488ce9510eb668e79fd01c123ab -->
+
 Camera’s gallery button opens the Photos tab in Telos Viewer, or an Android gallery when Viewer is switched off. The Viewer library honors its configured app and tab locks.
+
+Camera overlays its controls on the viewfinder and offers a full screen photo crop, Viewer photo filters, higher resolution on supported cameras, and an optional custom watermark. Video settings include resolution, frame rate, cinematic framing and HEVC where supported.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
