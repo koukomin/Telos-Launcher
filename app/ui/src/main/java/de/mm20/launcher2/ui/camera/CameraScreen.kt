@@ -49,6 +49,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.koinInject
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +72,8 @@ fun CameraScreen() {
     var scanMode by remember { mutableStateOf(false) }
     var reviewScan by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val commsSettings: de.mm20.launcher2.preferences.comms.CommsSettings = koinInject()
+    val disabledApps by remember(commsSettings) { commsSettings.disabledVirtualApps }.collectAsStateWithLifecycle(initialValue = null)
     val owner = LocalLifecycleOwner.current
     val backStack = LocalBackStack.current
     val scope = rememberCoroutineScope()
@@ -428,7 +432,7 @@ fun CameraScreen() {
                                 if (recording) Box(Modifier.size(22.dp).background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
                             }
                         }
-                        IconButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*")) } }, modifier = Modifier.size(56.dp)) {
+                        IconButton(onClick = { disabledApps?.let { runCatching { context.startActivity(cameraGalleryIntent(context, it)) } } }, enabled = disabledApps != null, modifier = Modifier.size(56.dp)) {
                             Box(Modifier.size(48.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
                                 Icon(painterResource(BaseR.drawable.photo_24px), if (lastPhoto == null) stringResource(I18nR.string.camera_native_gallery) else null, tint = Color.White, modifier = Modifier.size(28.dp))
                                 if (lastPhoto != null) coil.compose.AsyncImage(model = lastPhoto, contentDescription = stringResource(I18nR.string.camera_native_gallery),

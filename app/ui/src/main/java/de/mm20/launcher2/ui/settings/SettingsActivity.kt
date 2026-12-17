@@ -437,6 +437,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.media.docs.ViewerRoute> {
                 de.mm20.launcher2.ui.media.docs.ViewerScreen()
             }
+            entry<de.mm20.launcher2.ui.camera.CameraGalleryRoute> {
+                de.mm20.launcher2.ui.media.docs.ViewerScreen(initialTab = 0)
+            }
             entry<de.mm20.launcher2.ui.media.hub.MediaHubRoute> {
                 de.mm20.launcher2.ui.media.hub.MediaHubScreen(
                     it.space, it.link, it.requestId, it.stremioDetailType, it.stremioDetailId,

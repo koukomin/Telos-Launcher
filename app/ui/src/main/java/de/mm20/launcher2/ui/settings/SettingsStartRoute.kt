@@ -75,7 +75,7 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsActivity.ROUTE_MEDIA -> de.mm20.launcher2.ui.media.hub.MediaHubRoute(
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_MEDIA_SPACE).orEmpty()
         )
-        SettingsActivity.ROUTE_PHOTOS -> de.mm20.launcher2.ui.media.docs.ViewerRoute
+        SettingsActivity.ROUTE_PHOTOS -> de.mm20.launcher2.ui.camera.cameraGalleryRoute(intent) ?: de.mm20.launcher2.ui.media.docs.ViewerRoute
         SettingsDeepLinkContract.ROUTE_VIEWER -> de.mm20.launcher2.ui.media.docs.ViewerRoute
         SettingsActivity.ROUTE_FILES -> de.mm20.launcher2.ui.files.FilesRoute
         "settings/akou" -> de.mm20.launcher2.ui.media.akou.AkouRoute

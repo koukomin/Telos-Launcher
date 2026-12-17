@@ -110,13 +110,25 @@ not indexed.
 
 ## Settings
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:766653da342069d9e782a54b2da04dc9256cf773fdffba66731ae9e18f58bd66 -->
+
 Telos Viewer has **no settings page of its own**. Its behavior depends on the system permissions above and on your
-[App Lock](../launcher/privacy-protection#app-lock) settings.
+[App Lock](../launcher/privacy-protection#app-lock) settings. The configured Viewer lock protects the library, and separate Photos and Documents locks protect their respective tabs.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Item | Where | Default | Effect |
 | --- | --- | --- | --- |
 | Enable or disable the app | [Telos Store](../store/) | on | Hides or shows the icon and disables the screens |
-| App lock | Launcher settings | off | The editor registers with the launcher's app lock for Telos apps |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4fcf13294308e6404495ae384e5d8bfc4ea647714b6f4387bf4a9659806708de -->
+
+| App lock | Launcher settings | off | Authentication protects Viewer or the selected locked tab |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Privacy
 

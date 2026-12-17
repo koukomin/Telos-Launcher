@@ -2220,7 +2220,21 @@ Stremio playback uses the exact saved position when available and falls back to 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e544e3683b44c448af0e5205977098e16fec2fdc9e22bf041dec19dc04d90290 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f96a1f21d23fe039e1d585bba33148aae96bcbb2da20d02f17d5eb64fc499444 -->
+
+Camera’s gallery button opens the Photos tab in Telos Viewer, or an Android gallery when Viewer is switched off. The Viewer library honors its configured app and tab locks.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Camera recognizes QR and common barcodes and offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale. Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Release validation and device/account limitations are recorded in [the integration record](docs/docs/developer-guide/system-network-integration-work.md). The current PR is not a published release.
 

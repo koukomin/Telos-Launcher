@@ -10,7 +10,17 @@
 
 <!-- coderabbit-ai-generated-section:v1:f571a8e87b15658c8e5b7e337f67a6cbd93b5498d3669bb64b6e56b41a677d0b -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48c37037d46dfd01cdae8dbb1b1e67138d82dca331fe611ae1edec4c4f83b5ba -->
+
+## Camera gallery follow-up
+
+Camera opens the Photos tab in the existing Viewer task, or asks Android for a gallery when Viewer is switched off. Viewer applies its configured app and tab locks. Verify Camera capture and gallery handoff, warm-task navigation, tab locks and cancellation, rotation, and accessibility at large font sizes on an Android device.
+
 ## Telos app handoffs
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Downloads uses its existing virtual task for share and internal links. Repeating a handoff uses a fresh navigation request; rotating preserves the existing navigation state. Media owns video launch intents shared by Files, Viewer and Screen Recorder. Verify same-link delivery to a warm Downloads task and recording playback with both process settings on an Android device.
 
