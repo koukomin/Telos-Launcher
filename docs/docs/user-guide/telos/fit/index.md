@@ -10,7 +10,13 @@
 
 **Today** shows steps, activity, food, water, sleep and body measurements in cards. Use the bottom bar to move between **Today**, **Exercise**, **Nutrition** and **Trends**. Open **Sources** from the link button in the top bar or the Sources card on Today.
 
-Use **Customize Today** to move a card up or down, pin it to the top, or hide it. The layout is saved on this device. **Weekly review** compares the last seven days with the preceding seven for steps, calories, sleep and local training. Averages count reported days only. The calorie comparison omits days where an entry lacks calories. Tap a date to inspect its value and see its food or workout entries.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:66c44f6f6fd3de123a67dbf885bb9a0fb38936b55b829277a69f419e12f913f6 -->
+
+Use **Customize Today** to move a card up or down, pin it to the top, or hide it. The layout is saved on this device. **Weekly review** compares the last seven days with the preceding seven for steps, calories, sleep and training. Averages count reported days only. The calorie comparison omits days where an entry lacks calories. For training, choose Telos Fit or Health Connect to see their separate totals; the same workout may be present in both. Health Connect uses your app priorities for overlapping Activity data. If the read fails, retry in the review. Tap a date to inspect its value and entries.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Bedtime** lets you pick a time, enable an optional Android reminder, or start a guided breathing session. The reminder may be delayed by Android. The breathing timer runs offline and displays when to breathe in and out.
 
@@ -77,7 +83,13 @@ Steps, heart rate, sleep, weight, calories and distance start empty until Health
 
 <!-- coderabbit-ai-generated-section:v1:a5a54000fbb4b207cce53a5112a1980b9346fc1c1a96247677d773b13e85c437 -->
 
-**Nutrition** is a local diary. Saved food matches appear as you type, and [Open Food Facts](https://world.openfoodfacts.org) and [USDA FoodData Central](https://fdc.nal.usda.gov/) results appear independently. You can also scan a barcode with Telos Camera. Choose the correct product, enter the serving in grams, and review the source and nutrition before logging it. A catalog can temporarily limit requests; saved foods and manual logging remain available. Recent catalog matches are also kept in a bounded local cache for offline search. Exact names and Greek accent-insensitive matches appear first; catalog values may have changed since they were cached.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a4c88b9d14f45511f3328b24d6cfc2be6444c641ad5f4067f7d649ba3e4f9e0 -->
+
+**Nutrition** is a local diary. Saved food matches appear as you type, and [Open Food Facts](https://world.openfoodfacts.org) and [USDA FoodData Central](https://fdc.nal.usda.gov/) results appear independently. You can also scan a barcode with Telos Camera. Choose the correct product, enter the serving in grams, and review the source and nutrition before logging it. A catalog can temporarily limit requests; saved foods and manual logging remain available. Recent catalog matches are also kept in a bounded local cache for offline search. Cached results show their source and the time Fit last checked the catalog, when known. Choose **Refresh** on a cached result to search for current values and review the returned matches. Past diary entries keep their saved values. Exact names and Greek accent-insensitive matches appear first.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -147,7 +159,13 @@ In **Exercise → Strength coach**, choose a push-up or pull-up variation and en
 
 ### Trends
 
-Choose **Trends** and a 7-, 30- or 90-day window for energy, protein, weight, steps or sleep. The chart leaves gaps where no value was recorded, and the daily average uses the days with data. The details list shows individual days. Weight can be entered locally. Steps, weight and sleep can also use data from Health Connect. The older part of a Health Connect chart may be empty until you grant the optional history permission on supported devices.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:31beae7e212cc845046f09cd37291884d46af68f80e2177434d6ccd58bacfafc -->
+
+Choose **Trends** and a 7-, 30- or 90-day window for energy, protein, weight, steps or sleep. The chart leaves gaps where no value was recorded. Energy and protein averages use days where every food entry reports that nutrient; the details list shows partial amounts and how many entries reported them. A reported zero remains a value. Other averages use days with data. Weight can be entered locally. Steps, weight and sleep can also use data from Health Connect. The older part of a Health Connect chart may be empty until you grant the optional history permission on supported devices.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
