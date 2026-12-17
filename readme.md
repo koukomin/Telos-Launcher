@@ -1653,7 +1653,15 @@ Viewer uses the file type supplied by Android to open supported documents withou
 
 <!-- coderabbit-ai-generated-section:v1:f46c5e9aaab081be33d93c799df69afe6647158582b18d097ff3a69d63bf3e38 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbd74f23c16177729ebe06269b03fe34b68865c7aca84657ed4f48833ef4efc9 -->
+
 **PDF tools** (21 tools, all on the device; feature set adapted from [PaperKnife+](https://github.com/potatameister/PaperKnifePlus)). Viewer provides PDF search, page preview, printing, and a tools shortcut. **Compress to ZIP** exports one PDF per page; **Compress** can preview the result size before saving.
+
+Telos Video offers **Open with** after a local video playback error, so you can try another installed player.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
