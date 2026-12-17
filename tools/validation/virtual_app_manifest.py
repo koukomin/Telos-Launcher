@@ -27,13 +27,15 @@ assert legacy.get(android + 'targetActivity') == '.settings.TelosAppActivity'
 assert legacy.get(android + 'exported') == 'false'
 assert legacy.get(android + 'label') == '@string/settings'
 assert legacy.get(android + 'icon') == '@drawable/ic_app_system_full'
+# Index drawable names once instead of recursively searching for every alias.
+drawable_names = {path.name for path in root.glob('*/**/src/main/res/drawable/*.xml')}
 for identity, alias in active_aliases.items():
     assert alias.get(android + 'targetActivity') == '.settings.TelosAppActivity', identity
     assert alias.get(android + 'exported') == 'false', identity
     assert alias.get(android + 'label', '').startswith('@string/'), identity
     assert alias.get(android + 'label') not in {'@string/settings', '@string/app_name'}, identity
     icon = alias.get(android + 'icon', '').removeprefix('@drawable/')
-    assert icon and any(root.glob(f'*/**/src/main/res/drawable/{icon}.xml')), identity
+    assert icon and f'{icon}.xml' in drawable_names, identity
 print(f'Static Recents metadata verified for {len(active_aliases)} virtual-app task identities and one legacy alias.')
 
 ui = root / 'app/ui/src/main/java/de/mm20/launcher2/ui'
