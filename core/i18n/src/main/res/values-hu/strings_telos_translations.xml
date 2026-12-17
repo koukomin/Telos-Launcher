@@ -1632,4 +1632,16 @@
     <string name="tsync_capability_server">A szerveroldali áthelyezések és másolások a tárolási szolgáltatástól és az Ön engedélyeitől függenek.</string>
     <string name="tsync_capability_history">A verzióelőzmények nem kötelezőek, és ehhez a feladathoz engedélyezni kell. A fájlok visszaállításához írási jogosultság és megőrzött másolatok szükségesek.</string>
     <string name="tsync_capability_comparison">Ha mindkét szolgáltatás nem biztosítja ugyanazt az ellenőrző összeget, a fájl összehasonlítása méretet vagy módosítási időt vehet igénybe.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Fagyasztásra kész alkalmazások: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Zárolt alkalmazások: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Zárolt webalkalmazások: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fényképek: %1$d</item>
+    </plurals>
 </resources>

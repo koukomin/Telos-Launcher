@@ -2697,4 +2697,16 @@
     <string name="tsync_capability_server">Преместванията и копията от страната на сървъра зависят от услугата за съхранение и вашите разрешения.</string>
     <string name="tsync_capability_history">Историята на версиите не е задължителна и трябва да бъде активирана за тази работа. Възстановяването на файлове изисква достъп за запис и запазени копия.</string>
     <string name="tsync_capability_comparison">Ако и двете услуги не предоставят една и съща контролна сума, сравнението на файлове може да използва размера или времето за модификация.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Приложения, готови за замразяване: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Заключени приложения: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Заключени уеб приложения: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Снимки: %1$d</item>
+    </plurals>
 </resources>

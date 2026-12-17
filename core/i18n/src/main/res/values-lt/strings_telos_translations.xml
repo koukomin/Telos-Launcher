@@ -2013,4 +2013,16 @@
     <string name="tsync_capability_server">Serverio perkėlimai ir kopijos priklauso nuo saugojimo paslaugos ir jūsų leidimų.</string>
     <string name="tsync_capability_history">Versijų istorija yra neprivaloma ir turi būti įjungta atliekant šią užduotį. Norint atkurti failus, reikia rašymo prieigos ir išsaugotų kopijų.</string>
     <string name="tsync_capability_comparison">Jei abi paslaugos nepateikia tos pačios kontrolinės sumos, failų palyginimui gali būti naudojamas dydis arba modifikavimo laikas.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Užšaldyti paruoštos programos: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Užrakintos programos: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Užrakintos žiniatinklio programos: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Nuotraukos: %1$d</item>
+    </plurals>
 </resources>

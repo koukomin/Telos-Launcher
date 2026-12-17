@@ -1636,4 +1636,16 @@
     <string name="tsync_capability_server">تعتمد عمليات النقل والنسخ من جانب الخادم على خدمة التخزين والأذونات الخاصة بك.</string>
     <string name="tsync_capability_history">سجل الإصدارات اختياري ويجب تفعيله لهذه المهمة. تتطلب استعادة الملفات صلاحية الكتابة ووجود نسخ محفوظة.</string>
     <string name="tsync_capability_comparison">إذا لم توفر كلتا الخدمتين نفس المجموع الاختباري، فقد تستخدم مقارنة الملفات الحجم أو وقت التعديل.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">التطبيقات الجاهزة للتجميد: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">التطبيقات المقفلة: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">تطبيقات الويب المقفلة: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">الصور: %1$d</item>
+    </plurals>
 </resources>

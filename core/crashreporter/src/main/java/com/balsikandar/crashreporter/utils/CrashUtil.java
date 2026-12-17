@@ -53,8 +53,6 @@ public class CrashUtil {
         String filename = getCrashLogTime() + Constants.CRASH_SUFFIX + Constants.FILE_EXTENSION;
         writeToFile(crashReportPath, filename, getStackTrace(throwable));
 
-        //if (crashReportPath.isEmpty()) crashReportPath = getDefaultPath();
-
         try {
             showNotification(throwable.getLocalizedMessage(), filename);
         } catch (UnsupportedEncodingException e) {

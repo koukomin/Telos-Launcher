@@ -1645,4 +1645,16 @@
     <string name="tsync_capability_server">Sunucu tarafı taşımaları ve kopyalamaları, depolama hizmetine ve izinlerinize bağlıdır.</string>
     <string name="tsync_capability_history">Sürüm geçmişi isteğe bağlıdır ve bu iş için etkinleştirilmesi gerekir. Dosyaları geri yüklemek, yazma erişimini ve saklanan kopyaları gerektirir.</string>
     <string name="tsync_capability_comparison">Her iki hizmet de aynı sağlama toplamını sağlamıyorsa dosya karşılaştırmasında boyut veya değişiklik süresi kullanılabilir.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Dondurulmaya hazır uygulamalar: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Kilitli uygulamalar: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Kilitli web uygulamaları: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotoğraflar: %1$d</item>
+    </plurals>
 </resources>

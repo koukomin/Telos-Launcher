@@ -2716,4 +2716,16 @@
     <string name="tsync_capability_server">Braitheann aistrithe agus cóipeanna ar thaobh an fhreastalaí ar an tseirbhís stórála agus ar do cheadanna.</string>
     <string name="tsync_capability_history">Tá stair na leaganacha roghnach agus ní mór í a chumasú don phost seo. Teastaíonn rochtain scríofa agus cóipeanna coinnithe chun comhaid a athchóiriú.</string>
     <string name="tsync_capability_comparison">Mura gcuireann an dá sheirbhís an tsuim sheiceála chéanna ar fáil, féadfaidh an chomparáid méid an chomhaid nó an t-am modhnaithe a úsáid.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aipeanna réidh le reo: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Aipeanna faoi ghlas: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Aipeanna gréasáin faoi ghlas: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Grianghraif: %1$d</item>
+    </plurals>
 </resources>

@@ -2098,4 +2098,16 @@
     <string name="tsync_capability_server">Serveripoolsed liigutused ja koopiad sõltuvad salvestusteenusest ja teie lubadest.</string>
     <string name="tsync_capability_history">Versiooniajalugu on valikuline ja see tuleb selle töö jaoks lubada. Failide taastamiseks on vaja kirjutamisõigust ja säilitatud koopiaid.</string>
     <string name="tsync_capability_comparison">Kui mõlemad teenused ei paku sama kontrollsummat, võib failide võrdlemisel kasutada suurust või muutmisaega.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Külmutamiseks valmis rakendused: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Lukustatud rakendused: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Lukustatud veebirakendused: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotod: %1$d</item>
+    </plurals>
 </resources>

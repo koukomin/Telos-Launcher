@@ -1873,4 +1873,16 @@
     <string name="tsync_capability_server">Flyttinger og kopier på serversiden avhenger av lagringstjenesten og tillatelsene dine.</string>
     <string name="tsync_capability_history">Versjonshistorikk er valgfritt og må være aktivert for denne jobben. Gjenoppretting av filer krever skrivetilgang og beholdte kopier.</string>
     <string name="tsync_capability_comparison">Hvis begge tjenestene ikke gir samme kontrollsum, kan filsammenligning bruke størrelse eller endringstid.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Apper klare for frysing: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Låste apper: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Låste nettapper: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Bilder: %1$d</item>
+    </plurals>
 </resources>
