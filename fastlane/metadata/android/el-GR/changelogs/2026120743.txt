@@ -1,4 +1,3 @@
 - Κάμερα: Super Macro, StarBurst, Tilt-Shift, πορτρέτο & νυχτερινό βίντεο, Timelapse & Hyperlapse.
 - Συγχρονισμός & Shizuku: διόρθωση ουράς προεπισκόπησης και ανάκτησης Shizuku.
 - Εφαρμογές & Ασφάλεια: αγαπημένα ραδιο/TV, κλείδωμα web apps & patch Wire.
-- Προαιρετικό στυλ Telos στα web apps, αγαπημένα ραδιο/TV στο συρτάρι και κάρτες/μενού System.

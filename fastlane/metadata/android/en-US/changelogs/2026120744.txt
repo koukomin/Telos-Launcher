@@ -1,0 +1,3 @@
+• Optional Telos theme for embedded web apps, with accessible switching.
+• Radio and TV favorites in the launcher drawer.
+• System settings cards, with search and text size in the menu.
