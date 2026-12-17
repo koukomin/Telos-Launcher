@@ -132,25 +132,16 @@ fun StremioScreen(
             onProgressConsumed()
         }
     }
-    androidx.compose.runtime.LaunchedEffect(addonRequestId, initialAddon, initialDetailType, initialDetailId) {
-        val fromLink = initialAddon?.let { de.mm20.launcher2.comms.stremio.StremioProtocol.parseDeepLink(it) }
-        val type = initialDetailType?.trim().orEmpty().ifBlank {
-            (fromLink as? de.mm20.launcher2.comms.stremio.StremioDeepLink.Detail)?.type.orEmpty()
+    androidx.compose.runtime.LaunchedEffect(addonRequestId, initialAddon, initialDetailType, initialDetailId, accepted) {
+        when (val request = stremioPendingLink(accepted, initialAddon, initialDetailType, initialDetailId)) {
+            is de.mm20.launcher2.comms.stremio.StremioDeepLink.Detail ->
+                vm.open(de.mm20.launcher2.comms.stremio.MetaPreview(id = request.id, type = request.type, name = request.id))
+            is de.mm20.launcher2.comms.stremio.StremioDeepLink.AddonInstall -> {
+                showAddons = true
+                vm.addAddon(request.url) { }
+            }
+            null -> Unit
         }
-        val id = initialDetailId?.trim().orEmpty().ifBlank {
-            (fromLink as? de.mm20.launcher2.comms.stremio.StremioDeepLink.Detail)?.id.orEmpty()
-        }
-        if (type.isNotBlank() && id.isNotBlank()) {
-            vm.acceptNotice(false)
-            vm.open(de.mm20.launcher2.comms.stremio.MetaPreview(id = id, type = type, name = id))
-            return@LaunchedEffect
-        }
-        val url = (fromLink as? de.mm20.launcher2.comms.stremio.StremioDeepLink.AddonInstall)?.url
-            ?: initialAddon?.trim().orEmpty()
-        if (url.isBlank()) return@LaunchedEffect
-        vm.acceptNotice(false)
-        showAddons = true
-        vm.addAddon(url) { }
     }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     androidx.compose.runtime.DisposableEffect(lifecycle, vm) {

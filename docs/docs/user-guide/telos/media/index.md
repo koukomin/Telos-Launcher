@@ -249,7 +249,13 @@ Streams of the torrent kind go through the same torrent player as Telos Video, s
 - **Home:** one row of posters for every catalog of every add-on (catalogs that need extra input are left out), with a search
   field that asks all searchable catalogs. **Continue watching** shows what you played last, with a progress bar and remaining time; tapping it opens the title and the stream list for that episode.
 - **Calendar / History:** upcoming catalog episodes for saved series, plus local watch history. Optional notifications for new library episodes can be turned off in Stremio Fork settings.
-- **`stremio://` links:** add-on manifests still install; `stremio:///detail/{type}/{id}` opens that title. Add-ons with a configuration page show **Configure** in the add-on list.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b671b331d0df7ef06d8f5989af83849c02b9b9eb1eed80fe55176d5fb18aefeb -->
+
+- **`stremio://` links:** accept the first-use notice before an incoming link installs an add-on or opens a title. The request remains pending while the notice is shown. Add-ons with a configuration page show **Configure** in the add-on list.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Streams:** besides Play, a stream can **Open with** another player (http(s) or magnet) or be sent to Telos Downloads. The overflow menu reports whether the shared streaming server at `127.0.0.1:11470` answers. Without a Stremio account, named **Profiles** keep separate local libraries.
 - **Detail page:** artwork, year, runtime, rating, genres, description and cast. A movie has **Play**; a series has seasons
   and episodes. **Save** puts the title in your **Library** tab (stored on this phone only).

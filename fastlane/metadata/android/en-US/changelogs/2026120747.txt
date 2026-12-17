@@ -1,1 +1,2 @@
 • Manage the Stremio HTTP cache using available storage.
+• Show the add-on notice before handling Stremio links.
