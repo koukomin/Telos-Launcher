@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Ladataan viestejä…</string>
+    <string name="messages_searching">Haetaan viestejä…</string>
+    <string name="messages_no_loaded_matches">Ei osumia ladatuissa viesteissä</string>
+</resources>

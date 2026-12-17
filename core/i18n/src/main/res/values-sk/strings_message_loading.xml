@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Načítavajú sa správy…</string>
+    <string name="messages_searching">Prebieha vyhľadávanie správ…</string>
+    <string name="messages_no_loaded_matches">Žiadne zhody v načítaných správach</string>
+</resources>

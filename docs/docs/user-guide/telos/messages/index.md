@@ -33,16 +33,16 @@ has not been tried on many devices and carriers. Sending and receiving pictures 
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:7bd5ddf2d1d7f9161b5c28f5cfb892efff77e3badb00b515ef34ed31593fee09 -->
+<!-- coderabbit-ai-generated-section:v1:756741a601cb2c6819936fa478c6f01bbe4b034dbd0884e388e99497888c48da -->
 
 | Element | What it does |
 | --- | --- |
 | Banner "Make Telos your SMS app ..." with **Set** | Shown while Telos is not the default SMS app. **Set** opens Android's confirmation |
 | **New message** button | Asks for a number, then opens the conversation. An existing conversation with that number is reused |
-| Search messages | Searches the current list of conversations and their texts |
+| Search messages | Searches conversations and their texts. A progress indicator stays visible while the search is running |
 | A conversation row | Contact photo or initials, name or number, a snippet, date and unread count. Tap the row to reply, or use its menu to pin or archive it |
 | Archived and blocked messages | Open either list from the inbox menu when available. Use Back to return |
-| Empty state | "No conversations. Your messages appear here." |
+| Loading and empty states | A progress indicator appears while messages load; an empty message appears after loading finishes |
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Se încarcă mesajele…</string>
+    <string name="messages_searching">Se caută mesaje...</string>
+    <string name="messages_no_loaded_matches">Nu există potriviri în mesajele încărcate</string>
+</resources>

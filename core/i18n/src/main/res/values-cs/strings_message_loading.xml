@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Načítání zpráv…</string>
+    <string name="messages_searching">Vyhledávání zpráv…</string>
+    <string name="messages_no_loaded_matches">Žádné shody v načtených zprávách</string>
+</resources>

@@ -273,7 +273,21 @@ fun MessagesScreen(
         }
     }
     var all by remember { mutableStateOf<List<SmsConversation>?>(null) }
-    LaunchedEffect(refresh, isDefault) { all = withContext(Dispatchers.IO) { SmsThreads.conversations(context) } }
+    var inboxFailed by remember { mutableStateOf(false) }
+    val inboxLoadToken = remember(refresh, isDefault) { Any() }
+    var completedInboxLoad by remember { mutableStateOf<Any?>(null) }
+    val inboxLoading = completedInboxLoad !== inboxLoadToken
+    LaunchedEffect(inboxLoadToken) {
+        inboxFailed = false
+        try {
+            all = withContext(Dispatchers.IO) { SmsThreads.conversations(context) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            inboxFailed = true
+        }
+        completedInboxLoad = inboxLoadToken
+    }
     var openAddress by rememberSaveable { mutableStateOf<String?>(null) }
     var openSearchQuery by rememberSaveable { mutableStateOf("") }
     val drafts: MessageDraftsViewModel = viewModel()
@@ -318,25 +332,32 @@ fun MessagesScreen(
     fun isArchived(c: SmsConversation) = archived.containsKey(convKey(c.address))
     fun isPinned(c: SmsConversation) = pinned.containsKey(convKey(c.address))
     val matches = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
-    LaunchedEffect(refresh, searchQuery, all, hidden, unlocked) {
+    val searchToken = remember(refresh, searchQuery, all, hidden, unlocked) { Any() }
+    var activeSearch by remember { mutableStateOf<Any?>(null) }
+    var completedSearch by remember { mutableStateOf<Any?>(null) }
+    val searchLoading = messageSearchPending(searchQuery, all != null, searchToken, completedSearch)
+    LaunchedEffect(searchToken) {
         matches.clear()
-        val list = all ?: return@LaunchedEffect
-        if (searchQuery.isBlank()) return@LaunchedEffect
-        for (c in list) {
-            if (!unlocked && isHidden(c)) continue
-            val found = withContext(Dispatchers.IO) {
-                try { SmsThreads.matchesConversation(context, c, searchQuery) }
-                catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (_: Exception) { de.mm20.launcher2.comms.search.TelosSearch.matches(searchQuery, c.name, c.address, c.snippet) }
+        activeSearch = searchToken
+        val list = all
+        if (list != null && searchQuery.isNotBlank()) {
+            for (c in list) {
+                if (!unlocked && isHidden(c)) continue
+                val found = withContext(Dispatchers.IO) {
+                    try { SmsThreads.matchesConversation(context, c, searchQuery) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { de.mm20.launcher2.comms.search.TelosSearch.matches(searchQuery, c.name, c.address, c.snippet) }
+                }
+                matches[c.threadId.toString() + ":" + c.address] = found
             }
-            matches[c.threadId.toString() + ":" + c.address] = found
         }
+        completedSearch = searchToken
     }
     val visibleAll = all?.filter { unlocked || !isHidden(it) }
         ?.filter { if (showArchived) isArchived(it) else !isArchived(it) }
     val searched = if (visibleAll == null || searchQuery.isBlank()) visibleAll else
         visibleAll.filter { c ->
-            matches[c.threadId.toString() + ":" + c.address]
+            (if (messageSearchResultsCurrent(searchToken, activeSearch)) matches[c.threadId.toString() + ":" + c.address] else null)
                 ?: de.mm20.launcher2.comms.search.TelosSearch.matches(searchQuery, c.name, c.address, c.snippet)
         }
     val unreadOnTop by settings.unreadOnTop.collectAsStateWithLifecycle(true)
@@ -462,8 +483,26 @@ fun MessagesScreen(
                     }
                 }
             }
+        if (inboxLoading && shown != null) MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
+        if (searchLoading && !shown.isNullOrEmpty()) MessageLoadingIndicator(stringResource(I18nR.string.messages_searching))
+        if (inboxFailed && !shown.isNullOrEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(I18nR.string.hc_failed_try_again), modifier = Modifier.weight(1f).padding(16.dp),
+                color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = { refresh++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+        }
         when {
-            shown == null -> Box(Modifier.fillMaxSize())
+            inboxFailed && shown.isNullOrEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(I18nR.string.hc_failed_try_again), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { refresh++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+                }
+            }
+            shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
+            }
+            shown.isEmpty() && searchLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                MessageLoadingIndicator(stringResource(I18nR.string.messages_searching))
+            }
             shown.isEmpty() && searchQuery.isNotBlank() -> SearchEmptyState(searchQuery)
             shown.isEmpty() -> EmptyCommsTab(stringResource(I18nR.string.au_messages_no_conversations), stringResource(I18nR.string.au_messages_no_conversations_hint))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
@@ -662,5 +701,14 @@ fun MessagesScreen(
             dismissButton = { TextButton(onClick = { newMessage = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
         )
     }
+    }
+}
+
+@Composable
+internal fun MessageLoadingIndicator(label: String) {
+    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

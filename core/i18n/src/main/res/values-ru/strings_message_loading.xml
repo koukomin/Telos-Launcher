@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Загрузка сообщений…</string>
+    <string name="messages_searching">Поиск сообщений…</string>
+    <string name="messages_no_loaded_matches">Нет совпадений в загруженных сообщениях</string>
+</resources>

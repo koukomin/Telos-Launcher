@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">メッセージを読み込んでいます…</string>
+    <string name="messages_searching">メッセージを検索中…</string>
+    <string name="messages_no_loaded_matches">ロードされたメッセージに一致するものはありません</string>
+</resources>

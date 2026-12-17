@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">טוען הודעות...</string>
+    <string name="messages_searching">מחפש הודעות...</string>
+    <string name="messages_no_loaded_matches">אין התאמות בהודעות שנטענו</string>
+</resources>

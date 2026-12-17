@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">กำลังโหลดข้อความ...</string>
+    <string name="messages_searching">กำลังค้นหาข้อความ...</string>
+    <string name="messages_no_loaded_matches">ไม่มีรายการที่ตรงกันในข้อความที่โหลด</string>
+</resources>

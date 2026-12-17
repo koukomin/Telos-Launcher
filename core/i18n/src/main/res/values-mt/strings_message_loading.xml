@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Qiegħed il-messaġġi...</string>
+    <string name="messages_searching">Qed tfittex messaġġi...</string>
+    <string name="messages_no_loaded_matches">Ebda taqbila f\'messaġġi mgħobbija</string>
+</resources>

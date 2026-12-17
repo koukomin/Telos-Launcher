@@ -368,7 +368,8 @@ fun ThreadView(
                 val currentIndex = matchingKeys.indexOf(selectedMatch)
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (matchingKeys.isEmpty()) stringResource(I18nR.string.ts_no_results, threadQuery)
+                        if (searchingOlder || completedPages == 0) stringResource(I18nR.string.messages_searching)
+                        else if (matchingKeys.isEmpty()) stringResource(I18nR.string.messages_no_loaded_matches)
                         else "${(currentIndex + 1).coerceAtLeast(1)} / ${matchingKeys.size}",
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.weight(1f),
@@ -390,6 +391,9 @@ fun ThreadView(
             Modifier.weight(1f).fillMaxWidth(), state = listState,
             verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(12.dp),
         ) {
+            if (completedPages == 0) item(key = "messages-loading") {
+                MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
+            }
             if (hasOlder) item(key = "older-messages") {
                 TextButton(
                     enabled = completedPages == historyPages && !searchingOlder,
