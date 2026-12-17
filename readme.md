@@ -1649,7 +1649,13 @@ Viewer uses the file type supplied by Android to open supported documents withou
 - Old `.doc`, `.xls` and `.ppt` open read-only (own OLE2 reader); **Convert to .docx/.xlsx/.pptx and edit** makes a new file
 - Reads documents handed to it from Telos Files or other apps' "Open with", with an **Open with** button
 
-**PDF tools** (20 tools, all on the device; feature set adapted from [PaperKnife+](https://github.com/potatameister/PaperKnifePlus))
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f46c5e9aaab081be33d93c799df69afe6647158582b18d097ff3a69d63bf3e38 -->
+
+**PDF tools** (21 tools, all on the device; feature set adapted from [PaperKnife+](https://github.com/potatameister/PaperKnifePlus)). Viewer provides PDF search, page preview, printing, and a tools shortcut. **Compress to ZIP** exports one PDF per page; **Compress** can preview the result size before saving.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Organize: merge, split, rotate, rearrange, delete pages, bookmarks. Optimize: compress, grayscale, repair. Security: protect, unlock. Edit: watermark, page numbers, sign, metadata. Convert: images to PDF, PDF to images, extract images, PDF to text. View: preview pages, compare two PDFs
 - Results are saved to a folder you choose, can be shared or chained into another tool, and are listed in a history

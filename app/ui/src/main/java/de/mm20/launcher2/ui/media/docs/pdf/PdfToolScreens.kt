@@ -107,6 +107,14 @@ fun ToolRouter(vm: PdfToolsViewModel, tool: PdfTool, snackbar: SnackbarHostState
         PdfTool.METADATA -> SinglePdfTool(vm, tool, snackbar) { MetadataBody(vm, it) }
         PdfTool.IMAGES_TO_PDF -> ImagesToPdfScreen(vm, snackbar)
         PdfTool.PDF_TO_IMAGES -> SinglePdfTool(vm, tool, snackbar) { PdfToImagesBody(vm, it) }
+        PdfTool.PDF_TO_ZIP -> SinglePdfTool(vm, tool, snackbar) { src ->
+            Box(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                Text(stringResource(I18nR.string.pdft_split_each))
+            }
+            ActionBar(stringResource(I18nR.string.hc_compress_to_zip), src.pageCount > 0, onClick = {
+                vm.run(PdfTool.PDF_TO_ZIP, src.sizeBytes) { p -> PdfEngine.pagesToZip(vm.context, src, p) }
+            })
+        }
         PdfTool.EXTRACT_IMAGES -> SinglePdfTool(vm, tool, snackbar) { ExtractImagesBody(vm, it) }
         PdfTool.PDF_TO_TEXT -> SinglePdfTool(vm, tool, snackbar) { PdfToTextBody(vm, it) }
         PdfTool.PREVIEW -> SinglePdfTool(vm, tool, snackbar) { PreviewBody(it) }
@@ -526,7 +534,22 @@ private fun ColumnScope.BookmarksBody(vm: PdfToolsViewModel, src: PdfSource) {
 
 @Composable
 private fun ColumnScope.CompressBody(vm: PdfToolsViewModel, src: PdfSource) {
-    var level by remember { mutableStateOf(CompressLevel.MEDIUM) }
+    var level by remember(src.id) { mutableStateOf(CompressLevel.MEDIUM) }
+    var estimateRequest by remember(src.id, level) { mutableIntStateOf(0) }
+    val estimate by key(src.id, level, estimateRequest) {
+        androidx.compose.runtime.produceState<Result<Long>?>(null) {
+            if (estimateRequest > 0) {
+                value = try {
+                    Result.success(PdfEngine.compressionEstimate(vm.context, src, level))
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
+                }
+            }
+        }
+    }
+    val estimating = estimateRequest > 0 && estimate == null
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         SectionLabel(stringResource(I18nR.string.pdft_compress_level))
         ChoiceRow(
@@ -543,8 +566,29 @@ private fun ColumnScope.CompressBody(vm: PdfToolsViewModel, src: PdfSource) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        val bytes = estimate?.getOrNull()
+        if (bytes != null) {
+            val saved = ((1.0 - bytes.toDouble() / src.sizeBytes.coerceAtLeast(1)) * 100).toInt()
+            Text(
+                if (bytes < src.sizeBytes) stringResource(
+                    I18nR.string.pdft_compress_result, formatBytes(vm.context, src.sizeBytes),
+                    formatBytes(vm.context, bytes), saved,
+                ) else stringResource(
+                    I18nR.string.pdft_compress_no_gain, formatBytes(vm.context, src.sizeBytes),
+                    formatBytes(vm.context, bytes),
+                ),
+            )
+        } else if (estimating) {
+            androidx.compose.material3.CircularProgressIndicator(Modifier.padding(8.dp))
+        } else {
+            val failure = estimate?.exceptionOrNull()
+            if (failure != null) Text(stringResource(I18nR.string.pdft_error_failed, failure.localizedMessage.orEmpty()))
+            TextButton(onClick = { estimateRequest++ }) {
+                Text(stringResource(if (failure == null) I18nR.string.pdft_preview else I18nR.string.hc_retry))
+            }
+        }
     }
-    ActionBar(stringResource(I18nR.string.pdft_apply), true, onClick = {
+    ActionBar(stringResource(I18nR.string.pdft_apply), !estimating, onClick = {
         val l = level
         vm.run(PdfTool.COMPRESS, src.sizeBytes) { p -> PdfEngine.compress(vm.context, src, l, p) }
     })

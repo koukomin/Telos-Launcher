@@ -97,13 +97,25 @@ text can never be written back over the original. Open long files in another app
 
 <!-- coderabbit-ai-generated-section:v1:ddc6c63bed22dd964775bb95e19e2f8faa5d0a72e052d16190cf8fc2e3079e47 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:41af04671cddc9cd1816ec4ffaa550db67adcee59c7234caf6d9ea0ba8b88ff8 -->
+
 The PDF reader and tools preserve each page’s proportions, including documents with mixed page sizes. If a page fails to render in the reader, use **Retry** on that page. For PDFs with some non-embedded CID fonts, the reader uses the file’s Unicode map to find the right glyphs in a substitute font. It does not change the original file.
+
+In PDFs, the bottom bar opens **Search in PDF**, **Preview**, and **PDF tools** for the current file. Editable text and Office files offer **Edit** and **Open with** in the same area.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
 ## Limits and behavior
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:defec4cbc5d30242be401acda6694afbc14c2f3766a3941bebf434eeb71cd6a6 -->
 
 | Topic | Detail |
 | --- | --- |
@@ -113,9 +125,11 @@ The PDF reader and tools preserve each page’s proportions, including documents
 | Cache | The document is copied into the app cache (`doc_view`) because a PDF needs a real file. Copies older than two hours are deleted |
 | Searching in a document | In a PDF (**Search in PDF**) |
 | Annotations | Not available |
-| Printing | Not available. Use **Open with** |
+| Printing | Use **Printing** in the PDF reader menu. For other formats, use **Open with**. |
 | Layout of Office files | Not reproduced |
 | Images inside documents | Not shown |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Privacy and permissions
 

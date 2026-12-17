@@ -256,6 +256,44 @@ object PdfEngine {
         results
     }
 
+    /** Export each page as its own PDF without rasterizing its text or filling the heap. */
+    suspend fun pagesToZip(context: Context, src: PdfSource, progress: Progress): List<ResultFile> =
+        withContext(Dispatchers.IO) {
+            val base = baseName(src.name)
+            val result = newResult(context, "${base}_pages.zip", "application/zip")
+            val temp = File.createTempFile("zip_page_", ".pdf", workDir(context))
+            try {
+                openDoc(context, src.file).use { doc ->
+                    val count = doc.numberOfPages
+                    require(count > 0)
+                    ZipOutputStream(result.file.outputStream().buffered()).use { zip ->
+                        for (index in 0 until count) {
+                            currentCoroutineContext().ensureActive()
+                            PDDocument(memory(context)).use { page ->
+                                val srcPage = doc.getPage(index)
+                                val imported = page.importPage(srcPage)
+                                // Resources can be inherited from a page tree that won't be copied.
+                                imported.resources = srcPage.resources
+                                save(page, temp)
+                            }
+                            val entry = java.nio.file.Paths.get("${base}_p${index + 1}.pdf")
+                            require(!entry.isAbsolute && entry.normalize().nameCount == 1)
+                            zip.putNextEntry(ZipEntry(entry.toString()))
+                            temp.inputStream().use { it.copyTo(zip) }
+                            zip.closeEntry()
+                            progress(index + 1, count)
+                        }
+                    }
+                }
+                listOf(result)
+            } catch (failure: Exception) {
+                result.file.delete()
+                throw failure
+            } finally {
+                temp.delete()
+            }
+        }
+
     /** Keeps exactly the pages in [order], in that order. Used for rearranging and deleting. */
     suspend fun reorder(context: Context, src: PdfSource, order: List<Int>, suffix: String, progress: Progress): List<ResultFile> =
         withContext(Dispatchers.IO) {
@@ -435,6 +473,17 @@ object PdfEngine {
             listOf(out)
         }
 
+    /** Measure the actual encoded result without leaving a second copy behind. */
+    suspend fun compressionEstimate(context: Context, src: PdfSource, level: CompressLevel): Long =
+        withContext(Dispatchers.IO) {
+            val file = compress(context, src, level) { _, _ -> }.single().file
+            try {
+                file.length()
+            } finally {
+                file.delete()
+            }
+        }
+
     /**
      * Rebuilds the document from rendered pages, in colour or grayscale. The text is not selectable
      * afterwards. Needs a file the system PDF renderer can open.
@@ -450,6 +499,7 @@ object PdfEngine {
     ): List<ResultFile> = withContext(Dispatchers.IO) {
         PdfTools.ensureInit(context)
         val out = newResult(context, "${baseName(src.name)}_$suffix.pdf", "application/pdf")
+        val fallback = PdfFontFallback(context, src.file)
         ParcelFileDescriptor.open(src.file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             val renderer = PdfRenderer(fd)
             try {
@@ -459,7 +509,8 @@ object PdfEngine {
                         currentCoroutineContext().ensureActive()
                         progress(i, total)
                         renderer.openPage(i).use { page ->
-                            val bmp = PdfBitmaps.renderPdfPage(page, scale)
+                            val bmp = fallback.renderIfNeeded(i, (page.width * scale).toInt().coerceAtLeast(1))
+                                ?: PdfBitmaps.renderPdfPage(page, scale)
                             val finalBmp = if (gray) PdfBitmaps.toGray(bmp).also { bmp.recycle() } else bmp
                             val img = JPEGFactory.createFromImage(target, finalBmp, jpegQuality)
                             val pdPage = PDPage(PDRectangle(page.width.toFloat(), page.height.toFloat()))
@@ -473,6 +524,7 @@ object PdfEngine {
                     save(target, out.file)
                 }
             } finally {
+                fallback.close()
                 runCatching { renderer.close() }
             }
         }
@@ -784,6 +836,7 @@ object PdfEngine {
         val base = baseName(src.name)
         val results = ArrayList<ResultFile>()
         val zip = if (asZip) newResult(context, "${base}_images.zip", "application/zip") else null
+        val fallback = PdfFontFallback(context, src.file)
         val zos: ZipOutputStream? = zip?.let { ZipOutputStream(BufferedOutputStream(FileOutputStream(it.file))) }
         zos?.setLevel(Deflater.BEST_SPEED)
         try {
@@ -794,7 +847,8 @@ object PdfEngine {
                         currentCoroutineContext().ensureActive()
                         progress(n, pages.size)
                         renderer.openPage(index).use { page ->
-                            val bmp = PdfBitmaps.renderPdfPage(page, scale)
+                            val bmp = fallback.renderIfNeeded(index, (page.width * scale).toInt().coerceAtLeast(1))
+                                ?: PdfBitmaps.renderPdfPage(page, scale)
                             val name = "${base}_page_${(index + 1).toString().padStart(3, '0')}.${format.ext}"
                             if (zos != null) {
                                 zos.putNextEntry(ZipEntry(name))
@@ -814,6 +868,7 @@ object PdfEngine {
             }
             zos?.finish()
         } finally {
+            fallback.close()
             runCatching { zos?.close() }
         }
         progress(pages.size, pages.size)

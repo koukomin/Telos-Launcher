@@ -81,6 +81,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
+import de.mm20.launcher2.ui.component.virtualAppElevated
+import de.mm20.launcher2.ui.component.virtualAppGlass
+import de.mm20.launcher2.ui.component.virtualAppSurface
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -390,10 +395,14 @@ fun ToolFrame(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val blur = rememberVirtualAppBlur()
+    val bar = virtualAppElevated()
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = virtualAppSurface(),
         topBar = {
             TopAppBar(
+                modifier = Modifier.virtualAppGlass(blur, bar),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { TelosCyberHeading {  Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)  } },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

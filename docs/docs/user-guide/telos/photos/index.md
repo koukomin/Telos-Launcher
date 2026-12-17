@@ -17,11 +17,17 @@ Shared files are copied to Telos' private share cache and handed off with tempor
 
 A photo gallery, a metadata (EXIF) tool, a simple photo editor and a document viewer in one app.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:47c645356fca5fe292d1a2f35e1f3a5ef2f3ab78f80421e02a9c5955d2d93b2d -->
+
 ::: tip At a glance
 Gallery by date and by folder, full screen viewer with pinch zoom and glass chrome, EXIF viewer and editor, removal of location,
 sharing without metadata, a non-destructive editor, PDF with text highlight, comics (CBZ/CBR/CBT/CB7), SVG/PSD/AI/CDR previews,
-and a viewer and editor for text, Office, OpenDocument, RTF and EPUB, with 20 PDF tools.
+and a viewer and editor for text, Office, OpenDocument, RTF and EPUB, with 21 PDF tools.
 :::
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: info This section
 - This page: what it is, permissions, the gallery, entry points, privacy and the feature matrix.
@@ -146,6 +152,10 @@ Telos Viewer has **no settings page of its own**. Its behavior depends on the sy
 
 <!-- coderabbit-ai-generated-section:v1:f21dea22aedf6d2ef7daa0fb91bf95a8ec008265655e692ba200e40920a567c4 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc29417c757022546f4d2c02debfbbcaccba9386c623c52f113826fd4b31a15d -->
+
 | Feature | Where | Notes |
 | --- | --- | --- |
 | Photos by date | Photos tab | |
@@ -162,11 +172,13 @@ Telos Viewer has **no settings page of its own**. Its behavior depends on the sy
 | Editor with rotate, flip, crop ratio, adjustments, filters | Edit | Saves a copy in `Pictures/Telos` |
 | Document viewer and editor | Open with | PDF, text, Office, OpenDocument, RTF, EPUB; Office and text are editable |
 | Search in a PDF | Document viewer | Greek, accents and Greeklish, see [Office editing and PDF search](./office-editing) |
-| PDF tools | Document viewer | 20 tools, see [PDF tools](./pdf-tools) |
+| PDF tools | Document viewer | 21 tools, see [PDF tools](./pdf-tools) |
 | Search the gallery | Photos tab | By file name, folder and date, see [Search in the apps](../search-in-apps) |
 | Slideshow | Viewer overflow | Full gallery selection, timing and shuffle |
 | PDF bookmarks | Document reader overflow | Jump to existing entries |
 | Cloud albums and face recognition | | Not available |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

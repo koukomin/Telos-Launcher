@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -112,7 +113,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import de.mm20.launcher2.ui.media.docs.office.SaveOutcome
 import de.mm20.launcher2.ui.media.docs.office.WriteResult
-import de.mm20.launcher2.ui.media.docs.pdf.PdfToolsActivity
+import de.mm20.launcher2.ui.media.docs.pdf.PdfTool
+import de.mm20.launcher2.ui.media.docs.pdf.PdfTools
+import de.mm20.launcher2.ui.media.docs.pdf.printViewerPdf
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
@@ -308,6 +311,10 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     fun savedMessage() { message = context.getString(I18nR.string.od_saved) }
     fun failedMessage() { message = context.getString(I18nR.string.od_save_failed) }
 
+    fun openPdfTool(tool: PdfTool? = null) {
+        runCatching { PdfTools.start(context, curUri, curName, tool) }.onFailure { failedMessage() }
+    }
+
     fun openWith() {
         val mime = runCatching { context.contentResolver.getType(curUri) }.getOrNull() ?: "*/*"
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(curUri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -392,6 +399,44 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     val bar = virtualAppElevated()
     Scaffold(
         containerColor = virtualAppSurface(),
+        bottomBar = {
+            val s = state
+            val showActions = s is DocState.Pdf || (s is DocState.Text && !editing) ||
+                (s is DocState.Office && !s.controller.editing && s.controller.canEdit)
+            if (showActions) {
+                Surface(tonalElevation = 3.dp) {
+                    Row(
+                        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (s is DocState.Pdf) {
+                            TextButton(onClick = { showSearch = true }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.od_search_pdf))
+                            }
+                            TextButton(onClick = { openPdfTool(PdfTool.PREVIEW) }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.pdft_preview))
+                            }
+                            TextButton(onClick = { openPdfTool() }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.od_pdf_tools))
+                            }
+                        } else {
+                            TextButton(onClick = { openWith() }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.hc_open_with))
+                            }
+                            TextButton(onClick = {
+                                when (s) {
+                                    is DocState.Text -> { editText = s.text; editing = true }
+                                    is DocState.Office -> s.controller.editing = true
+                                    else -> Unit
+                                }
+                            }, modifier = Modifier.weight(1f)) {
+                                Text(stringResource(I18nR.string.hc_edit))
+                            }
+                        }
+                    }
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 modifier = Modifier.virtualAppGlass(blur, bar),
@@ -401,30 +446,25 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 actions = {
                     val s = state
                     when {
-                        s is DocState.Text && !editing -> TextButton(onClick = { editText = s.text; editing = true }) { Text(stringResource(I18nR.string.hc_edit)) }
                         s is DocState.Text && editing -> {
                             TextButton(onClick = { saveText(s) }) { Text(stringResource(I18nR.string.hc_save)) }
                             TextButton(onClick = { editing = false; if (s.copyOf != null) state = DocState.BigText(s.copyOf) }) { Text(stringResource(I18nR.string.hc_cancel)) }
                         }
-                        s is DocState.Pdf -> TextButton(onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(context, PdfToolsActivity::class.java).setData(curUri).putExtra("name", curName)
-                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
-                                )
-                            }
-                        }) { Text(stringResource(I18nR.string.od_pdf_tools)) }
                         s is DocState.Office && s.controller.editing -> {
                             TextButton(onClick = { saveOffice(s.controller) }) { Text(stringResource(I18nR.string.hc_save)) }
                             TextButton(onClick = { if (s.controller.isDirty) confirmDiscard = true else s.controller.discard() }) { Text(stringResource(I18nR.string.hc_cancel)) }
                         }
-                        s is DocState.Office && s.controller.canEdit -> TextButton(onClick = { s.controller.editing = true }) { Text(stringResource(I18nR.string.hc_edit)) }
                     }
                     Box {
                         IconButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (s is DocState.Pdf) {
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_search_pdf)) }, onClick = { menu = false; showSearch = true })
+                                DropdownMenuItem(text = { Text(stringResource(I18nR.string.pdft_allow_print)) }, onClick = {
+                                    menu = false
+                                    runCatching { printViewerPdf(context, s.doc.file, curName, s.doc.count) }
+                                        .onFailure { failedMessage() }
+                                })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.pdft_tool_bookmarks)) }, onClick = { menu = false; showBookmarks = true })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_go_to_page)) }, onClick = { menu = false; showJump = true })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.viewer_pdf_night)) }, onClick = { menu = false; pdfNight = !pdfNight })
