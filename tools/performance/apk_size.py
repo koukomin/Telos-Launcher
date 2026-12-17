@@ -2,6 +2,7 @@
 """Report APK ZIP sizes without extracting or loading entry payloads into memory."""
 import argparse
 import hashlib
+from heapq import nsmallest
 import json
 from pathlib import Path
 import zipfile
@@ -38,16 +39,19 @@ def report(path, top=30):
             row['entries'] += 1
             row['compressed_bytes'] += entry.compress_size
             row['uncompressed_bytes'] += entry.file_size
-        compressed = sum(entry.compress_size for entry in entries)
-        largest = sorted(entries, key=lambda entry: (-entry.compress_size, entry.filename))[:top]
+        compressed = sum(row['compressed_bytes'] for row in categories.values())
+        # A negative top still follows Python's slice semantics for direct callers.
+        limit = max(0, len(entries) + top) if top < 0 else top
+        largest = nsmallest(limit, entries, key=lambda entry: (-entry.compress_size, entry.filename))
+        apk_bytes = path.stat().st_size
         return {
             'schema': 1,
             'apk': path.name,
             'sha256': digest.hexdigest(),
-            'apk_bytes': path.stat().st_size,
+            'apk_bytes': apk_bytes,
             'zip_entry_bytes': compressed,
             # Includes central directory, alignment, signing block and ZIP headers.
-            'container_overhead_bytes': path.stat().st_size - compressed,
+            'container_overhead_bytes': apk_bytes - compressed,
             'categories': dict(sorted(categories.items())),
             'largest_entries': [{
                 'path': entry.filename,
