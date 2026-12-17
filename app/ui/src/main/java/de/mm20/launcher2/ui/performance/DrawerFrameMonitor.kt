@@ -43,6 +43,10 @@ internal class DrawerFrameMonitor(
     private var thread: HandlerThread? = null
     private var session: AtomicBoolean? = null
     private val reset = Runnable { releaseWorker(); resetPolicy() }
+    private val publisher = FrameWindowPublisher(
+        post = { action -> main.post(action) },
+        publish = { result -> reduced = result.reduced; DrawerPerformanceTelemetry.record(result) },
+    )
 
     var reduced by mutableStateOf(false)
         private set
@@ -80,6 +84,7 @@ internal class DrawerFrameMonitor(
         val refreshRate = activity.window.decorView.display?.refreshRate?.takeIf { it > 0f } ?: 60f
         val refreshBudget = (1_000_000_000.0 / refreshRate).toLong()
         val active = AtomicBoolean(true)
+        val epoch = publisher.epoch()
         val worker = thread ?: workerFactory().apply { start() }.also { thread = it }
         val callback = Window.OnFrameMetricsAvailableListener { _, metrics, dropped ->
             if (active.get()) {
@@ -95,12 +100,7 @@ internal class DrawerFrameMonitor(
                     if (Log.isLoggable("TelosFrameStats", Log.DEBUG)) {
                         Log.d("TelosFrameStats", "frames=${result.frames} late=${result.lateFrames} mean_ns=${result.averageNanos} p95_ns=${result.percentile95Nanos} dropped_reports=${result.droppedReports} reduced=${result.reduced}")
                     }
-                    main.post {
-                        if (active.get()) {
-                            reduced = result.reduced
-                            DrawerPerformanceTelemetry.record(result)
-                        }
-                    }
+                    publisher.schedule(epoch, result)
                 }
             }
         }
@@ -128,6 +128,7 @@ internal class DrawerFrameMonitor(
     }
 
     private fun resetPolicy() {
+        publisher.invalidate()
         synchronized(lock) { policy.reset() }
         reduced = false
         DrawerPerformanceTelemetry.effectsRestored()
