@@ -59,6 +59,10 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import de.mm20.launcher2.comms.model.RadioStation
+import de.mm20.launcher2.comms.radio.RadioLogoFallbacks
+import de.mm20.launcher2.comms.radio.RadioLogoLookup
+import de.mm20.launcher2.comms.radio.RadioSettings
+import de.mm20.launcher2.comms.repository.RadioRepository
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.comms.radioStationSubtitle
@@ -67,6 +71,8 @@ import de.mm20.launcher2.ui.component.telosTechSurface
 import org.koin.compose.koinInject
 
 enum class RadioChip { All, Recent, Mine, Browser }
+
+private val radioLogoLookup = RadioLogoLookup()
 
 /** Average colour of a station logo, used to tint the card of the playing station. Null when unavailable. */
 @Composable
@@ -128,15 +134,34 @@ fun RadioEqualizer(animate: Boolean, color: Color, modifier: Modifier = Modifier
 
 @Composable
 internal fun RadioLogo(station: RadioStation, modifier: Modifier, corner: Dp = 20.dp, pad: Dp = 12.dp) {
+    val context = LocalContext.current
+    val repository: RadioRepository = koinInject()
+    val settings by remember(context) { RadioSettings(context).values }.collectAsStateWithLifecycle()
+    var failed by remember(station.id, station.faviconUrl, station.streamUrl) { mutableStateOf(emptySet<String>()) }
+    var lookedUp by remember(station.id, station.name, station.streamUrl) { mutableStateOf<String?>(null) }
+    val candidates = remember(station, settings.updateImages, lookedUp, failed) {
+        listOfNotNull(
+            station.faviconUrl.takeIf { it.isNotBlank() },
+            RadioLogoFallbacks.knownLogo(station).takeIf { settings.updateImages },
+            lookedUp.takeIf { settings.updateImages },
+        ).distinct().filterNot { it in failed }
+    }
+    val image = candidates.firstOrNull()
+    LaunchedEffect(station.id, station.name, station.streamUrl, station.nameManuallySet, settings.updateImages, image, failed) {
+        if (image == null && settings.updateImages) {
+            lookedUp = radioLogoLookup.resolve(station, failed, repository::searchStations)
+        }
+    }
     Box(
         modifier.clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
-        if (station.faviconUrl.isNotBlank()) {
+        if (image != null) {
             AsyncImage(
-                model = station.faviconUrl,
+                model = image,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
+                onError = { failed = failed + image },
                 modifier = Modifier.fillMaxSize().padding(pad),
             )
         } else {

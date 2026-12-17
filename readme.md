@@ -1963,7 +1963,14 @@ Internet radio with your own station collection. Behavior and logic follow [Tran
 **Stations**
 
 - Station collection with add by address, rename and remove
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3ec58d04caa32aaff93ad15df0918762986c1df65342e06287581b96511e6790 -->
+
 - Station discovery through [Radio-Browser](https://www.radio-browser.info/) with mirror fallback (the 50 most popular matches, broken streams hidden)
+- With automatic station images enabled, missing or broken directory logos are looked up by station name and matched by ID or exact stream and name. Custom or renamed station names are not sent for these lookups.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Tabs Collection, Search and History
 
 **Import, export and backup**

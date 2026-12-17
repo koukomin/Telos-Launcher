@@ -1,6 +1,7 @@
 package de.mm20.launcher2.data.comms.radio
 
 import de.mm20.launcher2.comms.model.RadioStation
+import de.mm20.launcher2.comms.radio.RadioLogoFallbacks
 import io.ktor.client.*
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.plugins.timeout
@@ -74,7 +75,7 @@ class RadioBrowserClient(private val httpClient: HttpClient) {
                     kotlinx.serialization.builtins.ListSerializer(RadioBrowserStation.serializer()), text
                 )
 
-                return response
+                return RadioLogoFallbacks.fillMissing(response
                     .filter { it.url_resolved.isNotBlank() || it.url.isNotBlank() }
                     .map {
                         RadioStation(
@@ -83,7 +84,7 @@ class RadioBrowserClient(private val httpClient: HttpClient) {
                             streamUrl = it.url_resolved.ifBlank { it.url },
                             faviconUrl = it.favicon.orEmpty()
                         )
-                    }
+                    })
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
