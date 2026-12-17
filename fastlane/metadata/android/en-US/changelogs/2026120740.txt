@@ -1,5 +1,5 @@
-- Telos apps send links to one Downloads task. Sending the same link again reopens confirmation.
-- Screen Recorder and Viewer use Telos Video and honor its separate process setting.
-- Camera opens Telos Viewer Photos; the library applies its configured app and tab locks.
-- Camera: full screen photos, custom watermark, photo filters, high resolution, and cinematic video options.
-- Camera: Super Macro, StarBurst and Tilt-Shift.
+- Telos apps share one Downloads task. Repeat links reopen confirmation.
+- Screen Recorder and Viewer share Telos Video and honor its separate process setting.
+- Camera opens Viewer Photos with the library's configured locks.
+- Camera: full screen photos, custom watermark, photo filters, high resolution and cinematic video.
+- Camera: Super Macro, StarBurst, Tilt-Shift, Video Portrait, Nightscape Video, Timelapse and stabilized Hyperlapse.

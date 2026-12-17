@@ -3,4 +3,8 @@
     <string name="camera_super_macro">超级微距</string>
     <string name="camera_starburst">星芒</string>
     <string name="camera_tilt_shift">移轴</string>
+    <string name="camera_video_portrait">人像视频</string>
+    <string name="camera_nightscape_video">夜景视频</string>
+    <string name="camera_timelapse">延时摄影</string>
+    <string name="camera_hyperlapse">移动延时</string>
 </resources>

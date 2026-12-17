@@ -232,6 +232,9 @@ dependencies {
     implementation(libs.androidx.media3.dash)
     implementation(libs.androidx.media3.rtsp)
     implementation(libs.androidx.media3.common)
+    implementation(libs.androidx.media3.effect)
+    implementation(libs.androidx.media3.transformer)
+    implementation(libs.litert.camera)
     implementation(libs.androidx.exifinterface)
     implementation(libs.guava.android)
 

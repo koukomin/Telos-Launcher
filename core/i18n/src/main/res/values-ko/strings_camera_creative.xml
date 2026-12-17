@@ -3,4 +3,8 @@
     <string name="camera_super_macro">슈퍼 매크로</string>
     <string name="camera_starburst">별빛 효과</string>
     <string name="camera_tilt_shift">틸트 시프트</string>
+    <string name="camera_video_portrait">인물 동영상</string>
+    <string name="camera_nightscape_video">야간 동영상</string>
+    <string name="camera_timelapse">타임랩스</string>
+    <string name="camera_hyperlapse">하이퍼랩스</string>
 </resources>

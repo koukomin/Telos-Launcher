@@ -50,7 +50,15 @@ Document the reason before dismissing a false positive. Reject GPL-incompatible 
 Dependabot version updates (`.github/dependabot.yml`) cover GitHub Actions,
 Gradle and the docs npm lockfile on a daily Europe/Athens schedule.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3b785ea7ad339620e33de2d4e78a783597b765450ae29ae67099b4aaddb0dd1c -->
+
 ## Verify dependency upgrades
+
+Camera uses Media3 Effect and Transformer at the shared Media3 version. LiteRT is pinned separately for the bundled Apache-licensed MediaPipe selfie segmentation model. When updating either dependency, verify Android packaging in the F-Droid variant and test the creative export path on a device.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Guava is pinned to **33.8.0** and jsoup to **1.24.1**. The app uses Guava's
 `-android` artifact; Gradle's plugin classpath uses `-jre`. Update both the

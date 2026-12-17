@@ -57,7 +57,23 @@ The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched o
 <!-- /coderabbit-ai-generated:v1 -->
 - Portrait and night: shown only when the device supplies the corresponding CameraX OEM extension. Telos does not emulate a proprietary computational photography engine.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6368b151e3e57323293d4e08da2fbb06b73ed90eae0bba36f99bdfbcc0c05d57 -->
+
+### Creative video
+
+Select **Video**, then open **Capture settings**.
+
+- **Video Portrait** keeps detected people sharp and blurs the background. Person detection runs on the device; footage with no detected person is left sharp.
+- **Nightscape Video** brightens shadows and smooths some low light noise in the saved clip. It works with the recorded frames, so it cannot recover details the sensor did not capture.
+- **Timelapse** makes silent videos at 5×, 10× or 30×. **Hyperlapse** makes silent videos at 5× with camera stabilization and appears only for lenses that support it. Very short recordings can use a lower speed to keep enough frames to play.
+
+Creative modes save H.264 at up to 1080p and process the clip after recording. Portrait and Nightscape can record up to one minute per clip. Keep Camera in the foreground until saving finishes. Standard Video retains its usual recording settings.
+
 ## RAW and panorama
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On cameras advertising RAW capability, the RAW option captures DNG and JPEG through a separate one-shot Camera2 session, then restores the viewfinder. RAW uses that session's automatic exposure, rather than the CameraX manual settings. Hardware-dependent RAW behavior requires device testing.
 

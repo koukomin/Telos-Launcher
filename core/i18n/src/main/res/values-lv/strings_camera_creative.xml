@@ -3,4 +3,8 @@
     <string name="camera_super_macro">Supermakro</string>
     <string name="camera_starburst">Zvaigžņu stari</string>
     <string name="camera_tilt_shift">Noliece un nobīde</string>
+    <string name="camera_video_portrait">Portreta video</string>
+    <string name="camera_nightscape_video">Nakts video</string>
+    <string name="camera_timelapse">Paātrināts video</string>
+    <string name="camera_hyperlapse">Hiperlapsa video</string>
 </resources>

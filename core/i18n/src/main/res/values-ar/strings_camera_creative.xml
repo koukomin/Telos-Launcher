@@ -3,4 +3,8 @@
     <string name="camera_super_macro">ماكرو فائق</string>
     <string name="camera_starburst">تأثير النجوم</string>
     <string name="camera_tilt_shift">إمالة وإزاحة</string>
+    <string name="camera_video_portrait">فيديو بورتريه</string>
+    <string name="camera_nightscape_video">فيديو ليلي</string>
+    <string name="camera_timelapse">تصوير زمني متسارع</string>
+    <string name="camera_hyperlapse">تصوير زمني متسارع متحرك</string>
 </resources>

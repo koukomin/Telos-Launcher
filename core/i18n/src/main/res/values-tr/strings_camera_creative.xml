@@ -3,4 +3,8 @@
     <string name="camera_super_macro">Süper makro</string>
     <string name="camera_starburst">Yıldız parlamaları</string>
     <string name="camera_tilt_shift">Eğme ve kaydırma</string>
+    <string name="camera_video_portrait">Portre videosu</string>
+    <string name="camera_nightscape_video">Gece videosu</string>
+    <string name="camera_timelapse">Hızlandırılmış çekim</string>
+    <string name="camera_hyperlapse">Hareketli hızlandırılmış çekim</string>
 </resources>

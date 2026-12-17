@@ -22,17 +22,39 @@ internal enum class CameraVideoQuality(val quality: Quality, val label: String) 
     }
 }
 
+internal enum class CameraVideoMode(val label: Int, val silent: Boolean = false) {
+    Standard(I18nR.string.camera_mode_video),
+    Portrait(I18nR.string.camera_video_portrait),
+    Nightscape(I18nR.string.camera_nightscape_video),
+    Timelapse(I18nR.string.camera_timelapse, silent = true),
+    Hyperlapse(I18nR.string.camera_hyperlapse, silent = true);
+
+    fun speedForClip(durationNanos: Long, timelapseSpeed: Int): Float {
+        val requested = when (this) {
+            Timelapse -> timelapseSpeed.toFloat()
+            Hyperlapse -> 5f
+            else -> 1f
+        }
+        // Reserve at least 200 ms of output when the source is long enough.
+        return requested.coerceAtMost((durationNanos / 200_000_000f).coerceAtLeast(1f))
+    }
+}
+
 internal data class CameraVideoOptions(
     val quality: CameraVideoQuality = CameraVideoQuality.FHD,
     val fps: Int = 0,
     val cinematic: Boolean = false,
     val hevc: Boolean = false,
+    val mode: CameraVideoMode = CameraVideoMode.Standard,
+    val timelapseSpeed: Int = 10,
 )
 
 internal data class CameraVideoSupport(
     val qualities: Set<Quality> = emptySet(),
     val frameRates: Set<Int> = emptySet(),
     val hevc: Boolean = false,
+    val stabilization: Boolean = false,
+    val portrait: Boolean = false,
 )
 
 @Composable
@@ -42,26 +64,49 @@ internal fun CameraVideoSettings(
     enabled: Boolean,
     onChange: (CameraVideoOptions) -> Unit,
 ) {
+    VideoOptionRow {
+        CameraVideoMode.entries.filter {
+            when (it) {
+                CameraVideoMode.Portrait -> support.portrait
+                CameraVideoMode.Hyperlapse -> support.stabilization
+                else -> true
+            }
+        }.forEach { mode ->
+            FilterChip(options.mode == mode, { onChange(options.copy(mode = mode)) },
+                { Text(stringResource(mode.label)) }, enabled = enabled)
+        }
+    }
+    if (options.mode == CameraVideoMode.Timelapse) VideoOptionRow {
+        listOf(5, 10, 30).forEach { speed ->
+            FilterChip(options.timelapseSpeed == speed, { onChange(options.copy(timelapseSpeed = speed)) },
+                { Text("${speed}×") }, enabled = enabled)
+        }
+    }
+    val standard = options.mode == CameraVideoMode.Standard
     Text(stringResource(I18nR.string.screenrec_resolution))
     VideoOptionRow {
-        CameraVideoQuality.entries.filter { it.quality in support.qualities || it == options.quality }.forEach { quality ->
+        CameraVideoQuality.entries.filter {
+            (it.quality in support.qualities || it == options.quality) && (standard || it != CameraVideoQuality.UHD)
+        }.forEach { quality ->
             FilterChip(options.quality == quality, { onChange(options.copy(quality = quality)) },
                 { Text(quality.label) }, enabled = enabled && quality.quality in support.qualities)
         }
     }
-    Text(stringResource(I18nR.string.screenrec_fps))
-    VideoOptionRow {
-        (listOf(0) + support.frameRates.sorted()).forEach { fps ->
-            FilterChip(options.fps == fps, { onChange(options.copy(fps = fps)) },
-                { Text(if (fps == 0) stringResource(I18nR.string.preference_system_bar_icons_auto) else fps.toString()) },
-                enabled = enabled)
+    if (standard) {
+        Text(stringResource(I18nR.string.screenrec_fps))
+        VideoOptionRow {
+            (listOf(0) + support.frameRates.sorted()).forEach { fps ->
+                FilterChip(options.fps == fps, { onChange(options.copy(fps = fps)) },
+                    { Text(if (fps == 0) stringResource(I18nR.string.preference_system_bar_icons_auto) else fps.toString()) },
+                    enabled = enabled)
+            }
         }
     }
     VideoOptionRow {
         FilterChip(!options.cinematic, { onChange(options.copy(cinematic = false)) }, { Text("16:9") }, enabled = enabled)
         FilterChip(options.cinematic, { onChange(options.copy(cinematic = true)) }, { Text("21:9") }, enabled = enabled)
     }
-    if (support.hevc || options.hevc) {
+    if (standard && (support.hevc || options.hevc)) {
         Text(stringResource(I18nR.string.camera_format))
         VideoOptionRow {
             FilterChip(!options.hevc, { onChange(options.copy(hevc = false)) }, { Text("H.264") }, enabled = enabled)

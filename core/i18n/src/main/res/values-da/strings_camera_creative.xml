@@ -3,4 +3,8 @@
     <string name="camera_super_macro">Supermakro</string>
     <string name="camera_starburst">Stjernestråler</string>
     <string name="camera_tilt_shift">Tilt-shift</string>
+    <string name="camera_video_portrait">Portrætvideo</string>
+    <string name="camera_nightscape_video">Natvideo</string>
+    <string name="camera_timelapse">Tidsforløb</string>
+    <string name="camera_hyperlapse">Hyperlapse</string>
 </resources>

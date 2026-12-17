@@ -24,7 +24,13 @@
 
 <!-- coderabbit-ai-generated-section:v1:0a2a8332b279095ef189759c3f33ed0b366242863fa41d5c2fdaabbefe8033f8 -->
 
-Check the full screen photo crop against the live preview on Android in portrait and landscape. Verify the watermark and retained JPEG metadata, unmodified RAW and PDF paths, and actual resolution, frame rate, aspect ratio and encoder for video. The native CameraX, encoder and sensor checks need physical hardware; browser Preview is for documentation and illustration. Verify Super Macro on a camera reporting macro autofocus and compare the saved Tilt-Shift band with the guide in portrait and landscape.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54589e4fd24800f41c68ab27eb6e0f841e503fd845fc413fe03888d25bfc1748 -->
+
+Check the full screen photo crop against the live preview on Android in portrait and landscape. Verify the watermark and retained JPEG metadata, unmodified RAW and PDF paths, and actual resolution, frame rate, aspect ratio and encoder for video. The native CameraX, encoder and sensor checks need physical hardware; browser Preview is for documentation and illustration. Verify Super Macro on a camera reporting macro autofocus and compare the saved Tilt-Shift band with the guide in portrait and landscape. On a device, verify portrait masks in both orientations, Nightscape shadow detail, exported durations and audio, and Hyperlapse stabilization across lens changes. Stop recording before leaving Camera to finish a creative export.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

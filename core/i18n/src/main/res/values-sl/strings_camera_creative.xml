@@ -3,4 +3,8 @@
     <string name="camera_super_macro">Super makro</string>
     <string name="camera_starburst">Zvezdasti odsevi</string>
     <string name="camera_tilt_shift">Nagib in premik</string>
+    <string name="camera_video_portrait">Portretni video</string>
+    <string name="camera_nightscape_video">Nočni video</string>
+    <string name="camera_timelapse">Pospešeni posnetek</string>
+    <string name="camera_hyperlapse">Hiperlaps</string>
 </resources>

@@ -3,4 +3,8 @@
     <string name="camera_super_macro">सुपर मैक्रो</string>
     <string name="camera_starburst">तारों जैसी चमक</string>
     <string name="camera_tilt_shift">टिल्ट-शिफ़्ट</string>
+    <string name="camera_video_portrait">पोर्ट्रेट वीडियो</string>
+    <string name="camera_nightscape_video">रात का वीडियो</string>
+    <string name="camera_timelapse">टाइमलैप्स</string>
+    <string name="camera_hyperlapse">हाइपरलैप्स</string>
 </resources>

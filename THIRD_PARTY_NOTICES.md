@@ -435,7 +435,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 [AppOpsNext](https://github.com/1zumiii/AppOpsNext), by 1zumiii, GPL-3.0. The complete upstream application source, tests and native daemon are adapted under `libs/appops-next`; the exact source commit and version are recorded in its `UPSTREAM.md`, with the full GPL license retained. The source is embedded in Telos rather than depending on an installed companion. Its Phosphor icon license is retained in `src/main/assets/licenses/phosphor-icons.txt`. Telos-specific changes include host-owned lifecycle/storage, internal per-package navigation, shared Shizuku UserService process transport and inherited Telos typography. The native ARM64 daemon is built from source; other ABIs retain the UserService backend. Integration validation and additional locale coverage are in progress; this notice is not a device-validation claim.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39755db35c61954bc34df422e4e22395138813d73d1ee6d6ec00c99735166b3e -->
+
+## Camera video processing
+
+- [AndroidX Media3 Effect and Transformer](https://developer.android.com/media/media3/transformer), Android Open Source Project, Apache-2.0. Used at the existing Media3 version for local creative video export.
+- [LiteRT 1.4.2](https://github.com/google-ai-edge/LiteRT), Google LLC and contributors, Apache-2.0. Executes the camera portrait mask model locally.
+- [MediaPipe Selfie Segmenter](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square/tree/051d3732aad8fd018433520029e00ade7463aaea), Google LLC and contributors, Apache-2.0. The unmodified square model is bundled at `app/ui/src/main/assets/camera/selfie_segmenter.tflite`, SHA-256 `191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b`. The Apache-2.0 license is retained alongside it.
+
 ## Camera recognition and searchable PDF
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - [Tesseract4Android 4.9.0](https://github.com/adaptech-cz/Tesseract4Android/tree/4.9.0), Copyright Adaptech s.r.o., Robert Pösel, Google Inc., Robert Theis and contributors, Apache-2.0. Used as a pinned Android dependency for local OCR and searchable PDF rendering. The Apache-2.0, Leptonica, libpng and Independent JPEG Group license texts are retained explicitly in `app/app/src/main/assets/licenses/tesseract4android-4.9.0-NOTICES.txt`, independently of META-INF packaging exclusions.
 - [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd), Tesseract contributors, Apache-2.0. Language models are optional verified downloads, not bundled APK assets. The glyphless PDF font comes from [tessconfigs](https://github.com/tesseract-ocr/tessconfigs/tree/3decf1c8252ba6dbeef0bf908f4b0aab7f18d113), under its upstream Apache-2.0 distribution.

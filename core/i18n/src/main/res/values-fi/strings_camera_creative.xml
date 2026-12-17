@@ -3,4 +3,8 @@
     <string name="camera_super_macro">Supermakro</string>
     <string name="camera_starburst">Tähtisäteet</string>
     <string name="camera_tilt_shift">Tilt-shift</string>
+    <string name="camera_video_portrait">Muotokuvavideo</string>
+    <string name="camera_nightscape_video">Yövideo</string>
+    <string name="camera_timelapse">Ajastettu kuvaus</string>
+    <string name="camera_hyperlapse">Liikkuva ajastettu kuvaus</string>
 </resources>
