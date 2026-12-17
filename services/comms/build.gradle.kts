@@ -103,7 +103,7 @@ dependencies {
     implementation(libs.taglib)
     
     testImplementation(libs.bundles.tests)
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)

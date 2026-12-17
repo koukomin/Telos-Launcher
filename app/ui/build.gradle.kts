@@ -242,7 +242,7 @@ dependencies {
     // Compact offline Unicode romanization; works on minSdk 26 without ICU API 29.
     implementation("com.anyascii:anyascii:0.3.3")
     testImplementation(libs.bundles.tests)
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     
     implementation(project(":services:keepasstl"))
     implementation(project(path = ":libs:kotpass", configuration = "shadow"))
