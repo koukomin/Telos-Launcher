@@ -7,12 +7,9 @@ import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
@@ -21,6 +18,9 @@ import de.mm20.launcher2.webapp.WebAppLaunchContract
 import de.mm20.launcher2.webapp.WebAppLockLaunchContract
 import de.mm20.launcher2.webappshortcuts.CustomTabsBrowsers
 import org.koin.android.ext.android.inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * The biometric prompt for a locked web app shortcut, redirected into from
@@ -29,11 +29,7 @@ import org.koin.android.ext.android.inject
  * our own foreground Activity) rather than a background foreground-app watcher, so there's no
  * BAL restriction to work around and no overlay needed - a plain Activity launch is enough.
  *
- * On success, performs the same open-shortcut dispatch [de.mm20.launcher2.webappshortcuts.WebAppShortcutImpl.launch]
- * would have (Custom Tabs if a working renderer package was set, the embedded WebView activity
- * otherwise) - duplicated here rather than reusing that private logic, since this activity only
- * has the shortcut's plain launch parameters (url/label/renderer), not the shortcut object
- * itself, once they've crossed the intent boundary.
+ * Resolves the saved lock before dispatching to Custom Tabs or the embedded WebView.
  */
 class WebAppLockActivity : BaseActivity() {
 
@@ -45,7 +41,8 @@ class WebAppLockActivity : BaseActivity() {
 
         val url = intent.getStringExtra(WebAppLockLaunchContract.EXTRA_URL)
         val label = intent.getStringExtra(WebAppLockLaunchContract.EXTRA_LABEL)
-        if (url == null || label == null) {
+        val key = intent.getStringExtra(WebAppLockLaunchContract.EXTRA_KEY)
+        if (url == null || label == null || key == null) {
             finish()
             return
         }
@@ -56,29 +53,38 @@ class WebAppLockActivity : BaseActivity() {
             finish()
         }
 
-        setContent {
-            ProvideCompositionLocals {
-                LauncherTheme {
-                    val lockMethod by remember { appLockSettings.lockMethod }
-                        .collectAsState(SettingsLockMethod.DeviceCredential)
-
-                    AppLockGateScreen(
-                        appLabel = label,
-                        lockMethod = lockMethod,
-                        onUnlocked = {
-                            openShortcut(url, label, rendererPackage, customCss)
-                            finish()
-                        },
-                        onCancelled = {
-                            finish()
-                        },
-                    )
+        lifecycleScope.launch {
+            try {
+                if (key !in appLockSettings.lockedWebAppShortcuts.first()) {
+                    openShortcut(key, url, label, rendererPackage, customCss, authenticated = false)
+                    finish()
+                    return@launch
                 }
+                val lockMethod = appLockSettings.lockMethod.first()
+                setContent {
+                    ProvideCompositionLocals {
+                        LauncherTheme {
+                            AppLockGateScreen(
+                                appLabel = label,
+                                lockMethod = lockMethod,
+                                onUnlocked = {
+                                    openShortcut(key, url, label, rendererPackage, customCss, authenticated = true)
+                                    finish()
+                                },
+                                onCancelled = { finish() },
+                            )
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                finish() // Fail closed when the persisted lock cannot be read.
             }
         }
     }
 
-    private fun openShortcut(url: String, label: String, rendererPackage: String?, customCss: String?) {
+    private fun openShortcut(key: String, url: String, label: String, rendererPackage: String?, customCss: String?, authenticated: Boolean) {
         if (rendererPackage != null &&
             CustomTabsBrowsers.isInstalled(this, rendererPackage) &&
             CustomTabsBrowsers.isCustomTabsSupported(this, rendererPackage)
@@ -94,10 +100,11 @@ class WebAppLockActivity : BaseActivity() {
         }
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setClassName(packageName, WebAppLaunchContract.ACTIVITY_CLASS_NAME)
-            putExtra(WebAppLaunchContract.EXTRA_KEY, this@WebAppLockActivity.intent.getStringExtra(WebAppLockLaunchContract.EXTRA_KEY))
+            putExtra(WebAppLaunchContract.EXTRA_KEY, key)
             putExtra(WebAppLaunchContract.EXTRA_URL, url)
             putExtra(WebAppLaunchContract.EXTRA_LABEL, label)
             putExtra(WebAppLaunchContract.EXTRA_CUSTOM_CSS, customCss)
+            if (authenticated) putExtra(WEB_APP_AUTH_GRANT, WebAppOpenGrants.issue(key))
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         tryStartActivity(intent)

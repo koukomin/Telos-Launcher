@@ -4,6 +4,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Intent
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,14 +23,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.model.RadioStation
 import de.mm20.launcher2.comms.repository.RadioRepository
 import de.mm20.launcher2.comms.tv.TvChannel
 import de.mm20.launcher2.comms.tv.TvLibrary
+import de.mm20.launcher2.comms.tv.TvPlayerController
+import de.mm20.launcher2.applock.SettingsDeepLinkContract
+import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.telosTechCard
@@ -47,6 +51,9 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val radioRepository: RadioRepository = koinInject()
     val tvLibrary: TvLibrary = koinInject()
+    val tvPlayer: TvPlayerController = koinInject()
+    val radioPlayer: RadioViewModel = viewModel()
+    LaunchedEffect(context) { radioPlayer.initialize(context.applicationContext) }
 
     val radioFavorites by radioRepository.observeFavorites().collectAsStateWithLifecycle(emptyList())
     val tvFavorites by tvLibrary.observeFavorites().collectAsStateWithLifecycle(emptyList())
@@ -54,21 +61,17 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
     val totalFavorites = radioFavorites.size + tvFavorites.size
 
     Column(modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             TelosCyberHeading {
                 Text(
-                    text = "FAVORITE MEDIA",
+                    text = stringResource(I18nR.string.hc_favorites),
                     style = MaterialTheme.typography.titleLarge,
                     color = TelosCyber.NeonCyan,
                     fontWeight = FontWeight.Bold
                 )
             }
             Text(
-                text = "$totalFavorites items",
+                text = stringResource(I18nR.string.au_viewer_items, totalFavorites),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -77,7 +80,7 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
         if (totalFavorites == 0) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    text = "No favorite media channels or stations yet.\nAdd favorites in Telos Radio or TV to see them here.",
+                    text = stringResource(I18nR.string.au14_tvhome_empty_favorites_title),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -100,15 +103,7 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
                         )
                     }
                     items(radioFavorites, key = { "radio_${it.id}" }) { station ->
-                        RadioFavoriteCard(station) {
-                            val intent = Intent(context, de.mm20.launcher2.ui.settings.SettingsActivity::class.java).apply {
-                                putExtra(de.mm20.launcher2.ui.settings.SettingsActivity.EXTRA_ROUTE, "media_hub")
-                                putExtra("space", "radio")
-                                putExtra("station_id", station.id)
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            context.startActivity(intent)
-                        }
+                        RadioFavoriteCard(station) { radioPlayer.toggleStation(station) }
                     }
                 }
 
@@ -124,13 +119,8 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
                     }
                     items(tvFavorites, key = { "tv_${it.id}" }) { channel ->
                         TvFavoriteCard(channel) {
-                            val intent = Intent(context, de.mm20.launcher2.ui.settings.SettingsActivity::class.java).apply {
-                                putExtra(de.mm20.launcher2.ui.settings.SettingsActivity.EXTRA_ROUTE, "media_hub")
-                                putExtra("space", "tv")
-                                putExtra("channel_id", channel.id)
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            context.startActivity(intent)
+                            tvPlayer.play(channel, tvFavorites)
+                            context.startActivity(favoriteTvIntent(context, channel.id))
                         }
                     }
                 }
@@ -138,6 +128,15 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
         }
     }
 }
+
+// INVARIANT: The player starts the channel; the shared route opens Telos Media on its TV space.
+internal fun favoriteTvIntent(context: Context, channelId: String): Intent =
+    Intent().setClassName(context.packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME).apply {
+        putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_MEDIA)
+        putExtra(SettingsDeepLinkContract.EXTRA_MEDIA_SPACE, "tv")
+        putExtra(SettingsDeepLinkContract.EXTRA_MEDIA_CHANNEL, channelId)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
 
 @Composable
 private fun RadioFavoriteCard(station: RadioStation, onClick: () -> Unit) {
@@ -174,8 +173,6 @@ private fun RadioFavoriteCard(station: RadioStation, onClick: () -> Unit) {
                 text = station.name,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -216,8 +213,6 @@ private fun TvFavoriteCard(channel: TvChannel, onClick: () -> Unit) {
                 text = channel.name,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
             )
         }
     }

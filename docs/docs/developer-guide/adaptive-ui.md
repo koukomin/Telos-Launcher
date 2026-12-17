@@ -140,10 +140,22 @@ and embedded app hosts protect horizontal cutouts and IME, while screens retain 
 vertical system-bar handling. Test both entry paths. Do not add bottom keyboard height into a
 measured search/filter *content* height.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0e0d967b957ac58a4281d69dd49ac5311f60315f98a9abefc8a17eb7691a8b6 -->
+
 Keep drafts, selected tabs, modes and scroll state in the existing ViewModels, `rememberSaveable`,
 Navigation3 back stacks / state holders. Layout branches must not mutate user navigation or clear
 an editor. Do not store Activities in layout policies. Recreation, live resize and process death
 are different cases and need explicit validation.
+
+Provide a visible, labeled control for every swipe-only destination or action. Keep it reachable
+with large text, TalkBack, keyboard and D-pad in both standalone and embedded hosts. Verify swipe
+behavior alongside nested carousels and scrolling lists, and in RTL, without stealing their gestures
+or changing the meaning of the visible control. Check Back, rotation and resize preserve the
+selected destination; record device or screenshot evidence separately from compilation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Completion criteria and evidence
 
