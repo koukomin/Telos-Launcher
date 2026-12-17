@@ -136,7 +136,8 @@ internal fun MediaCrossSearch(
         }
     }
     var query by rememberSaveable { mutableStateOf("") }
-    val youtubeNotice = remember(context) { YouTubeNoticePreferences(context) }
+    val appContext = context.applicationContext
+    val youtubeNotice = remember(appContext) { YouTubeNoticePreferences(appContext) }
     var pendingYouTubeNotice by remember { mutableStateOf<Boolean?>(null) }
     var videoOnline by remember { mutableStateOf(OnlineResults<YouTubeEntry>()) }
     var musicOnline by remember { mutableStateOf(OnlineResults<YouTubeEntry>()) }
