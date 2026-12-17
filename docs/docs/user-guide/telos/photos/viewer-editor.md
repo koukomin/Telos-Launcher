@@ -172,7 +172,13 @@ re-encoded and is the safe option.
 
 <!-- coderabbit-ai-generated-section:v1:a4896f21c7c6a135eeb4a6351581c57de81dfd1655c2ec47e83cf2f4edb08f82 -->
 
-- The preview shows the same crop and adjustments that are saved. Choose Original to compare it with the unedited picture. Undo restores up to 30 previous edits.
+- The preview shows the same crop and adjustments that are saved. Choose Original to compare it with the unedited picture. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fa748edf6aee71528b1b7dc790476e49458411853d09696466d41d6898700a7e -->
+
+Undo restores up to 30 previous edits; Redo reapplies undone edits. Making a new edit clears the redo history.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->

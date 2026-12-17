@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -221,20 +222,20 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var bottom by rememberSaveable { mutableFloatStateOf(1f) }
     var compare by rememberSaveable { mutableStateOf(false) }
     var undo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var redo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var dragging by remember { mutableStateOf(false) }
     fun snapshot() = org.json.JSONArray().put(rotation).put(flipH).put(brightness.toDouble()).put(contrast.toDouble())
         .put(saturation.toDouble()).put(filter).put(aspectIndex).put(left.toDouble()).put(right.toDouble())
         .put(top.toDouble()).put(bottom.toDouble()).toString()
-    fun record() { undo = ArrayList((undo + snapshot()).takeLast(30)) }
+    fun record() { undo = ArrayList((undo + snapshot()).takeLast(30)); redo = arrayListOf() }
     fun beginDrag() { if (!dragging) { record(); dragging = true } }
-    fun restore() {
-        val values = org.json.JSONArray(undo.last())
+    fun restore(snapshot: String) {
+        val values = org.json.JSONArray(snapshot)
         rotation = values.getInt(0); flipH = values.getBoolean(1)
         brightness = values.getDouble(2).toFloat(); contrast = values.getDouble(3).toFloat(); saturation = values.getDouble(4).toFloat()
         filter = values.getInt(5); aspectIndex = values.getInt(6)
         left = values.getDouble(7).toFloat(); right = values.getDouble(8).toFloat()
         top = values.getDouble(9).toFloat(); bottom = values.getDouble(10).toFloat()
-        undo = ArrayList(undo.dropLast(1))
     }
     var png by rememberSaveable { mutableStateOf(false) }
     var jpegQuality by rememberSaveable { mutableIntStateOf(95) }
@@ -286,8 +287,17 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
             } else CircularProgressIndicator()
         }
         Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(enabled = undo.isNotEmpty(), onClick = { restore() }, label = { Text(stringResource(I18nR.string.action_undo)) })
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(enabled = undo.isNotEmpty(), onClick = {
+                    photoHistoryMove(undo, redo, snapshot())?.let { move ->
+                        restore(move.snapshot); undo = move.remaining; redo = move.opposite
+                    }
+                }, label = { Text(stringResource(I18nR.string.action_undo)) })
+                AssistChip(enabled = redo.isNotEmpty(), onClick = {
+                    photoHistoryMove(redo, undo, snapshot())?.let { move ->
+                        restore(move.snapshot); redo = move.remaining; undo = move.opposite
+                    }
+                }, label = { Text(stringResource(I18nR.string.viewer_redo)) })
                 FilterChip(selected = compare, onClick = { compare = !compare }, label = { Text(stringResource(I18nR.string.pdft_compare_original)) })
             }
             Text(stringResource(I18nR.string.camera_scan_crop_width), style = MaterialTheme.typography.labelMedium)

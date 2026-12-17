@@ -185,7 +185,13 @@ shortcuts to Applications, Network, Flashlight and Keyboard, search and text siz
 
 <!-- coderabbit-ai-generated-section:v1:eb2552754eb33ce1e1cddd5c83f89c4ce8b44339298a8e249dc21c3107d27a91 -->
 
-immersive viewer with floating photo controls, EXIF, editor with adjustable JPEG quality, multi-file sharing
+immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:466bc69752b4221b356b4cb0e90104f9e7aa0039065e816d7355991aca6f61a9 -->
+
+editor with undo, redo and adjustable JPEG quality, multi-file sharing
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
 
