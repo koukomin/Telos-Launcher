@@ -64,9 +64,17 @@ not scan a port range or connect to other devices.
    disables wireless debugging after a failed start. A later restart may require enabling
    Wireless debugging again.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7259bf7997f745de9018096e9fb2e5bb897f03392a5d8f6a3408c37049dd489f -->
+
 The watchdog reads the opt-in before starting from a receiver and stops if the setting is disabled.
-Failed retries back off from one minute to five minutes; a running server is checked every 30
-seconds. Start attempts are serialized with manual/pairing starts. Background service restrictions
+If reattachment fails after a server was previously connected, it attempts an automatic start that
+preserves any server still running for another Android user. Root or an authorized wireless ADB
+connection is still required to start a missing server. Failed retries back off from one minute to
+five minutes; a running server is checked every 30 seconds. Start attempts are serialized with manual/pairing starts.
+
+<!-- /coderabbit-ai-generated:v1 --> Background service restrictions
 are caught; each return to the foreground ensures the enabled watchdog is requested again,
 without repeating scripts. Autostart changes are persisted before starting the watchdog.
 The watchdog is requested before awaiting the server, while the launcher is foreground. Receiver work is bounded to
