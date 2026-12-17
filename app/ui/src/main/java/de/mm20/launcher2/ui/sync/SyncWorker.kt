@@ -30,12 +30,14 @@ internal fun scheduleSync(context: Context, setup: Setup) {
         }
     }
 }
+// INVARIANT: Every preview ID returned to the UI must identify enqueued work, even if the job is busy.
 internal fun enqueue(context: Context, job: SyncJob, preview: Boolean): java.util.UUID {
     val constraints = Constraints.Builder().setRequiresCharging(job.charging)
         .setRequiredNetworkType(if (!job.requiresNetwork && !job.wifi && job.ssid.isBlank()) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED)
     val request = OneTimeWorkRequestBuilder<SyncWorker>().setConstraints(constraints.build())
         .setInputData(workDataOf("job" to job.id, "preview" to preview)).build()
-    WorkManager.getInstance(context).enqueueUniqueWork("telos-sync-${job.id}", ExistingWorkPolicy.KEEP, request)
+    val policy = if (preview) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP
+    WorkManager.getInstance(context).enqueueUniqueWork("telos-sync-${job.id}", policy, request)
     return request.id
 }
 

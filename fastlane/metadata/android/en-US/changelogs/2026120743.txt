@@ -1,0 +1,1 @@
+• Fix Sync previews waiting forever when a job is already queued.
