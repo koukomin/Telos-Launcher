@@ -48,7 +48,13 @@ Open Weather to see current conditions, the hourly forecast, daily temperature r
 
 <!-- coderabbit-ai-generated-section:v1:e7ab08504a2e3775a2b4c3578a36498a8178312d9b7ce0cd3be1a7fa54a7662c -->
 
-Tap **Details** under hourly for up to 48 available forecast entries, or tap a day for that day’s detailed readings. The provider controls how frequently those entries are spaced and which measurements are available.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:843a8078e31b19f44fde4b044b59a855c8e48f520c2f63344aa519658399ec7a -->
+
+The daily strip starts with the current available forecast day and keeps that day’s earlier readings for its high and low. Tap **Details** under hourly for up to 48 available forecast entries, or tap a day for that day’s detailed readings.
+
+<!-- /coderabbit-ai-generated:v1 --> The provider controls how frequently those entries are spaced and which measurements are available.
 
 <!-- /coderabbit-ai-generated:v1 --> Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
 
