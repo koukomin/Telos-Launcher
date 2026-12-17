@@ -102,4 +102,5 @@
     <string name="fit_inhale">Tarik napas</string>
     <string name="fit_exhale">Embuskan napas</string>
     <string name="fit_trend_complete_days">Rata-rata menggunakan %1$d hari lengkap dari %2$d.</string>
+    <string name="fit_workout_totals_separate">Total terpisah dan mungkin tumpang tindih.</string>
 </resources>

@@ -102,4 +102,5 @@
     <string name="fit_inhale">Vdih</string>
     <string name="fit_exhale">Izdih</string>
     <string name="fit_trend_complete_days">Povprečje uporablja %1$d popolnih dni od %2$d.</string>
+    <string name="fit_workout_totals_separate">Skupni vrednosti sta ločeni in se lahko prekrivata.</string>
 </resources>

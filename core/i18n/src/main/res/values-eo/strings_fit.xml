@@ -102,4 +102,5 @@
     <string name="fit_inhale">Enspiru</string>
     <string name="fit_exhale">Elspiru</string>
     <string name="fit_trend_complete_days">La mezumo uzas %1$d kompletajn tagojn el %2$d.</string>
+    <string name="fit_workout_totals_separate">La totaloj estas apartaj kaj povas interkovri.</string>
 </resources>

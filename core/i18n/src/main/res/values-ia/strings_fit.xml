@@ -102,4 +102,5 @@
     <string name="fit_inhale">Inhalar</string>
     <string name="fit_exhale">Exhalar</string>
     <string name="fit_trend_complete_days">Le media usa %1$d dies complete de %2$d.</string>
+    <string name="fit_workout_totals_separate">Le totales es separate e pote superponer se.</string>
 </resources>

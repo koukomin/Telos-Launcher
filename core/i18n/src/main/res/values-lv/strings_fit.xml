@@ -102,4 +102,5 @@
     <string name="fit_inhale">Ieelpa</string>
     <string name="fit_exhale">Izelpa</string>
     <string name="fit_trend_complete_days">Vidējā vērtībā izmanto %1$d pilnas dienas no %2$d.</string>
+    <string name="fit_workout_totals_separate">Summas ir atsevišķas un var pārklāties.</string>
 </resources>

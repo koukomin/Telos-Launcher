@@ -125,13 +125,15 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
     val workouts by remember(repository, today) { repository.observeExerciseRange(dates.first().toString(), today.toString()) }
         .collectAsStateWithLifecycle(emptyList())
     val canReadWorkouts = FitWeeklyWorkouts.canRead(health)
-    val imported by key(context, today, canReadWorkouts, health.metricSources[FitMetric.Exercise]) {
-        produceState(emptyList<FitImportedWorkout>()) {
+    var workoutSource by rememberSaveable { mutableIntStateOf(0) }
+    var retryWorkouts by remember { mutableIntStateOf(0) }
+    val imported by key(context, today, canReadWorkouts, health.metricSources[FitMetric.Exercise], retryWorkouts) {
+        produceState(FitWeekHealth()) {
             if (canReadWorkouts) value = FitWeeklyWorkouts.fetch(context, dates.first(), today)
         }
     }
-    val weeklyWorkouts = remember(workouts, imported, canReadWorkouts, context) {
-        FitWeeklyWorkouts.byDay(workouts, imported, context.packageName, health)
+    val localWorkouts = remember(workouts) {
+        workouts.groupBy { it.day }
     }
     val ext by produceState(emptyMap<FitTrendMetric, FitTrendHistory>(), health.grantedMetrics, today) {
         value = if (!health.sdkAvailable) emptyMap() else coroutineScope {
@@ -150,7 +152,7 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
     }
     var metric by rememberSaveable { mutableIntStateOf(0) }
     var day by rememberSaveable { mutableStateOf(today.toString()) }
-    val signals = remember(meals, weeklyWorkouts, ext, localSteps, metric, dates, goals.useKj) {
+    val signals = remember(meals, localWorkouts, imported, canReadWorkouts, workoutSource, ext, localSteps, metric, dates, goals.useKj) {
         dates.map { date ->
             when (metric) {
                 0 -> ext[FitTrendMetric.Steps]?.values?.get(date) ?: localSteps[date]?.toDouble()
@@ -158,7 +160,7 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
                     ?.let { FitNutritionFacts.totals(it)["kcal"]?.toDouble() }
                     ?.let { if (goals.useKj) it * 4.184 else it }
                 2 -> ext[FitTrendMetric.Sleep]?.values?.get(date)
-                else -> FitWeeklyWorkouts.minutes(weeklyWorkouts[date.toString()])
+                else -> FitWeeklyWorkouts.dailyMinutes(date.toString(), localWorkouts, imported, canReadWorkouts, workoutSource)
             }
         }
     }
@@ -175,6 +177,30 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         label.forEachIndexed { i, resource -> FilterChip(metric == i, { metric = i }, { Text(stringResource(resource)) }) }
+                    }
+                    if (metric == 3) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(workoutSource == 0, { workoutSource = 0 }, { Text("Telos Fit") })
+                            FilterChip(workoutSource == 1, { workoutSource = 1 }, {
+                                Text(stringResource(I18nR.string.fit_source_health_connect))
+                            })
+                        }
+                        Text(stringResource(I18nR.string.fit_workout_totals_separate))
+                        if (workoutSource == 1) {
+                            when {
+                                health.connection == FitConnection.Checking -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                                health.connection == FitConnection.Slow -> Text(stringResource(I18nR.string.fit_health_slow))
+                                health.connection in setOf(FitConnection.Error, FitConnection.Unavailable, FitConnection.UpdateRequired) ->
+                                    Text(stringResource(I18nR.string.fit_health_read_error))
+                                !canReadWorkouts -> Text(stringResource(I18nR.string.fit_source_grant))
+                                imported.issue == FitWeekReadIssue.Slow -> Text(stringResource(I18nR.string.fit_health_slow))
+                                imported.issue == FitWeekReadIssue.Permission -> Text(stringResource(I18nR.string.fit_source_grant))
+                                imported.issue != null -> Text(stringResource(I18nR.string.fit_health_read_error))
+                            }
+                            if (canReadWorkouts && imported.issue != null) {
+                                TextButton(onClick = { retryWorkouts++ }) { Text(stringResource(I18nR.string.dl_retry)) }
+                            }
+                        }
                     }
                     FitBars(active)
                     listOf(previous, active).forEachIndexed { i, samples ->
@@ -194,9 +220,11 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
                     Text(day, style = MaterialTheme.typography.titleMedium)
                     FitSummaryValue(label[metric], signals.getOrNull(i)?.let { FitServing.display(it) + " " + unit })
                     if (metric == 1) meals[day].orEmpty().forEach { Text(it.name) }
-                    if (metric == 3) weeklyWorkouts[day].orEmpty().forEach { workout ->
-                        val title = workout.title ?: stringResource(I18nR.string.fit_training)
-                        Text(if (workout.imported) "$title · " + stringResource(I18nR.string.fit_source_health_connect) else title)
+                    if (metric == 3 && workoutSource == 0) localWorkouts[day].orEmpty().forEach { Text(it.name) }
+                    if (metric == 3 && workoutSource == 1 && canReadWorkouts) {
+                        imported.records.filter { it.day == day }.distinctBy { it.recordId }.forEach { workout ->
+                            Text((workout.title ?: stringResource(I18nR.string.fit_training)) + " · " + workout.origin)
+                        }
                     }
                 }
             }

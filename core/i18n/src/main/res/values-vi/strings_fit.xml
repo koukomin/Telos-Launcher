@@ -102,4 +102,5 @@
     <string name="fit_inhale">Hít vào</string>
     <string name="fit_exhale">Thở ra</string>
     <string name="fit_trend_complete_days">Trung bình dùng %1$d ngày đầy đủ trong %2$d ngày.</string>
+    <string name="fit_workout_totals_separate">Các tổng được tách riêng và có thể trùng lặp.</string>
 </resources>

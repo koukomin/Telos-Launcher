@@ -102,4 +102,5 @@
     <string name="fit_inhale">Inspirez</string>
     <string name="fit_exhale">Expirez</string>
     <string name="fit_trend_complete_days">La moyenne utilise %1$d jours complets sur %2$d.</string>
+    <string name="fit_workout_totals_separate">Les totaux sont séparés et peuvent se chevaucher.</string>
 </resources>

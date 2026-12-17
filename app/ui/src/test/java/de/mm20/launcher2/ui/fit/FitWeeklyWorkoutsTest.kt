@@ -3,6 +3,7 @@ package de.mm20.launcher2.ui.fit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlinx.coroutines.runBlocking
 
 class FitWeeklyWorkoutsTest {
     private val day = "2026-12-16"
@@ -12,6 +13,30 @@ class FitWeeklyWorkoutsTest {
     )
     private val provider = FitImportedWorkout("provider-id", "fixture.watch", null, day, "Watch workout", 30.0)
     private val manual = LoggedExercise("local-1", "Manual workout", 30, 100, day, endedAt = 12345)
+
+    @Test
+    fun overlappingProvidersUseTheirAggregatedTotalSeparatelyFromManualEntries() {
+        val local = mapOf(day to listOf(manual, manual.copy(id = "local-2")))
+        val health = FitWeekHealth(records = listOf(provider, provider.copy(recordId = "second")),
+            minutes = mapOf(day to 30.0))
+        assertEquals(60.0, FitWeeklyWorkouts.dailyMinutes(day, local, health, true, 0))
+        assertEquals(30.0, FitWeeklyWorkouts.dailyMinutes(day, local, health, true, 1))
+        assertNull(FitWeeklyWorkouts.dailyMinutes(day, local, health, false, 1))
+    }
+
+    @Test
+    fun providerFailuresAndRetriesDoNotChangeLocalEntries() = runBlocking {
+        val local = mapOf(day to listOf(manual))
+        val denied = FitWeeklyWorkouts.attempt { throw SecurityException() }
+        val failed = FitWeeklyWorkouts.attempt { throw IllegalStateException() }
+        assertEquals(FitWeekReadIssue.Permission, denied.issue)
+        assertEquals(FitWeekReadIssue.Failed, failed.issue)
+        assertEquals(30.0, FitWeeklyWorkouts.dailyMinutes(day, local, denied, true, 0))
+        assertNull(FitWeeklyWorkouts.dailyMinutes(day, local, failed, true, 1))
+        val retried = FitWeeklyWorkouts.attempt { FitWeekHealth(listOf(provider), mapOf(day to 30.0)) }
+        assertEquals(30.0, FitWeeklyWorkouts.dailyMinutes(day, local, retried, true, 1))
+        assertEquals(30.0, FitWeeklyWorkouts.dailyMinutes(day, local, retried, true, 0))
+    }
 
     @Test
     fun repeatedProviderReadsCountOneRecordButDifferentProviderIdsCountSeparately() {

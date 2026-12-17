@@ -102,4 +102,5 @@
     <string name="fit_inhale">Tarik nafas</string>
     <string name="fit_exhale">Hembus nafas</string>
     <string name="fit_trend_complete_days">Purata menggunakan %1$d hari lengkap daripada %2$d.</string>
+    <string name="fit_workout_totals_separate">Jumlah adalah berasingan dan mungkin bertindih.</string>
 </resources>
