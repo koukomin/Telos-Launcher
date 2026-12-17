@@ -32,9 +32,13 @@ class DrawerBaselineStoreUnitTest {
         } as SharedPreferences
         val first = DrawerBaselineStore(prefs)
         assertNull(first.read())
-        assertTrue(first.save(ScrollFramePolicy.Window(60, 12, 18_000_000, false)))
+        values["frames"] = 60
+        values["late"] = 12
+        values["average_nanos"] = 18_000_000L
+        assertEquals(DrawerBaseline(60, 12, 18_000_000), first.read()) // old saved data
+        assertTrue(first.save(ScrollFramePolicy.Window(60, 12, 18_000_000, false, 25_000_000, 3)))
         val second = DrawerBaselineStore(prefs)
-        assertEquals(DrawerBaseline(60, 12, 18_000_000), second.read())
+        assertEquals(DrawerBaseline(60, 12, 18_000_000, 25_000_000, 3), second.read())
         values["late"] = 61
         assertNull(second.read())
         values["frames"] = "corrupt"

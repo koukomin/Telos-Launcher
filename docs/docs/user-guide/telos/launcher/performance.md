@@ -246,7 +246,13 @@ Connect the device with USB debugging enabled and use the package installed on t
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Under **Drawer comparison**, scroll until a sample is available, then choose **Save** to keep it as a baseline. Scroll again and return to compare the latest sample. One user-saved aggregate persists locally across app restarts and updates; **Clear** removes it. It is excluded from Android cloud backup and device transfer. Compare equivalent scrolling, screen refresh rates, settings and device conditions; the numbers do not prove a cause or improvement.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d2efd963d859b0d7a270ae14f3253058a7907676e67db444b0da40d1e1ba76af -->
+
+Under **Drawer comparison**, scroll until a sample is available, then choose **Save** to keep it as a baseline. Scroll again and return to compare the latest sample, including the 95th percentile and dropped metric reports. Baselines saved before these details were added show them as unknown. One user-saved aggregate persists locally across app restarts and updates; **Clear** removes it. It is excluded from Android cloud backup and device transfer. Compare equivalent scrolling, screen refresh rates, settings and device conditions; the numbers do not prove a cause or improvement.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

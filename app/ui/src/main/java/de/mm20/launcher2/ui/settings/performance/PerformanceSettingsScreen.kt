@@ -121,6 +121,12 @@ fun PerformanceSettingsScreen() {
                     millis(baseline?.averageNanos), baseline?.lateFrames?.toString() ?: unknown,
                     baseline?.frames?.toString() ?: unknown, millis(latest?.averageNanos),
                     latest?.lateFrames?.toString() ?: unknown, latest?.frames?.toString() ?: unknown))
+                val saved = stringResource(I18nR.string.au22_stremio_saved)
+                val recent = stringResource(I18nR.string.hf_store_latest)
+                SettingHint(saved + "\n" + stringResource(I18nR.string.preference_performance_frame_details,
+                    millis(baseline?.percentile95Nanos), baseline?.droppedReports?.toString() ?: unknown))
+                SettingHint(recent + "\n" + stringResource(I18nR.string.preference_performance_frame_details,
+                    millis(latest?.percentile95Nanos?.takeIf { it > 0 }), latest?.droppedReports?.toString() ?: unknown))
                 Row(modifier = androidx.compose.ui.Modifier.padding(start = 8.dp)) {
                     TextButton(onClick = { latest?.let(viewModel::saveBaseline) }, enabled = latest != null) {
                         Text(stringResource(I18nR.string.hc_save))

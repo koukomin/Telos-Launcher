@@ -18,9 +18,9 @@ class DrawerBaselineStoreTest {
         val store = DrawerBaselineStore(prefs)
         assertTrue(store.clear())
         assertNull(store.read())
-        assertTrue(store.save(ScrollFramePolicy.Window(60, 17, 20_000_000, true)))
+        assertTrue(store.save(ScrollFramePolicy.Window(60, 17, 20_000_000, true, 30_000_000, 2)))
         val restored = DrawerBaselineStore(prefs)
-        assertEquals(DrawerBaseline(60, 17, 20_000_000), restored.read())
+        assertEquals(DrawerBaseline(60, 17, 20_000_000, 30_000_000, 2), restored.read())
         assertTrue(restored.clear())
         assertNull(DrawerBaselineStore(prefs).read())
     }

@@ -39,7 +39,7 @@ class PerformanceSettingsScreenVM : ViewModel(), KoinComponent {
         viewModelScope.launch {
             baselineMutex.withLock {
                 if (withContext(Dispatchers.IO) { baselineStore.save(window) }) {
-                    baselineState.value = DrawerBaseline(window.frames, window.lateFrames, window.averageNanos)
+                    baselineState.value = DrawerBaseline.from(window)
                 }
             }
         }
