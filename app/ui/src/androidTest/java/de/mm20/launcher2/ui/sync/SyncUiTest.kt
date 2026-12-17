@@ -83,6 +83,18 @@ class SyncUiTest {
         compose.runOnIdle { assertEquals(job, previewed) }
     }
 
+    @Test fun guidedSetupKeepsFoldersWhenMovingBetweenSteps() {
+        val job = SyncJob(name = "Photos", local = "/storage/emulated/0/Photos", remote = "drive:Photos")
+        compose.setContent {
+            MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { JobEditor(job, listOf("drive"), guided = true) {} } }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.onNodeWithText(context.getString(I18nR.string.action_next)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(I18nR.string.websearch_dialog_advanced), substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(I18nR.string.hc_back)).performScrollTo().performClick()
+        compose.onNodeWithText(job.local).performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun compactJobCardKeepsPreviewAndEditReachableAtLargeFont() {
         var previewed = false
         var edited = false

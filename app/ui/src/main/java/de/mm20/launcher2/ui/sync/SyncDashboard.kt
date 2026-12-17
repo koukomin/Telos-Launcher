@@ -215,7 +215,7 @@ internal fun SyncDashboard() {
                         }) { current -> SyncStore.save(context, current.addRemote(name, provider, options, vault, RemoteTools(context)::obscure)) }
                     }
                     Page.JOB -> JobEditor(editing, remember(setup?.config) { setup?.plain()?.let(::sections).orEmpty() },
-                        preview = { saveJob(it, true) }) { job -> saveJob(job, false) }
+                        guided = editing.name.isBlank(), preview = { saveJob(it, true) }) { job -> saveJob(job, false) }
                     Page.HISTORY -> SyncHistory(editing.id)
                     Page.ACTIVITY -> SyncActivity(setup?.activity.orEmpty())
                     Page.PREVIEW -> {
