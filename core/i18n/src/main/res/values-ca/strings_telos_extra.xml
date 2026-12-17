@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">Desactivat usa la vora final segons la direcció de la llengua.</string>
     <string name="drawer_alphabet_index">Índex d\'aplicacions</string>
     <string name="drawer_current_section">Secció: %1$s</string>
+    <string name="telos_youtube_use_notice">L\'accés no oficial a YouTube pot infringir-ne les condicions i posar en risc el vostre compte. Fes-ne ús sota la teva responsabilitat. Els desenvolupadors no se\'n fan responsables. Les restriccions regionals poden requerir una VPN o un servidor intermediari; els canvis de DNS poden ser útils.</string>
 </resources>

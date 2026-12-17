@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">Disactivate usa le bordo final secundo le direction del lingua.</string>
     <string name="drawer_alphabet_index">Indice de applicationes</string>
     <string name="drawer_current_section">Section: %1$s</string>
+    <string name="telos_youtube_use_notice">Le accesso non official a YouTube pote violar su terminos e poner tu conto in risco. Usa lo a tu proprie risco. Le disveloppatores non es responsabile. Restrictiones regional pote requirer un VPN o un proxy; modificar le DNS pote adjutar.</string>
 </resources>

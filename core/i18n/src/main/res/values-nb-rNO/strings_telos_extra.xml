@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Av bruker sluttkanten. Retningen følger språket.</string>
     <string name="drawer_alphabet_index">Appindeks</string>
     <string name="drawer_current_section">Seksjon: %1$s</string>
+    <string name="telos_youtube_use_notice">Uoffisiell tilgang til YouTube kan være i strid med vilkårene og utsette kontoen din for risiko. Bruk på eget ansvar. Utviklerne er ikke ansvarlige. Regionale restriksjoner kan kreve et VPN eller en proxy. DNS-endringer kan være til hjelp.</string>
 </resources>

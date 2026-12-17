@@ -148,4 +148,5 @@
     <string name="weather_no_active_storms">Nenhuma tempestade tropical ativa</string>
     <string name="weather_flat_icons">Ícones de clima planos</string>
     <string name="drawer_current_section">Seção: %1$s</string>
+    <string name="telos_youtube_use_notice">O acesso não oficial ao YouTube pode violar os termos dele e colocar sua conta em risco. Use por sua conta e risco. Os desenvolvedores não se responsabilizam. As restrições regionais podem exigir uma VPN ou um proxy; alterações no DNS podem ajudar.</string>
 </resources>

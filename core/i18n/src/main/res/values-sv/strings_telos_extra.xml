@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Av använder slutkanten. Riktningen följer språket.</string>
     <string name="drawer_alphabet_index">Appindex</string>
     <string name="drawer_current_section">Avsnitt: %1$s</string>
+    <string name="telos_youtube_use_notice">Officiell åtkomst till YouTube kan bryta mot dess villkor och äventyra ditt konto. Använd på egen risk. Utvecklarna ansvarar inte. Regionala begränsningar kan kräva en VPN eller proxy; DNS-ändringar kan hjälpa.</string>
 </resources>

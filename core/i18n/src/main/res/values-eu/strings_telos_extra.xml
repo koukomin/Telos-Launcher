@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">Itzalita amaierako ertza erabiltzen da hizkuntzaren norabidearen arabera.</string>
     <string name="drawer_alphabet_index">Aplikazioen aurkibidea</string>
     <string name="drawer_current_section">Atala: %1$s</string>
+    <string name="telos_youtube_use_notice">YouTube-rako sarbide ez-ofizialak bere baldintzak urra ditzake eta zure kontua arriskuan jar dezake. Erabili zure erantzukizunpean. Garatzaileak ez dira erantzule. Eskualde-murrizketek VPN edo proxy bat behar izan dezakete; DNS aldaketek lagun dezakete.</string>
 </resources>

@@ -12,4 +12,5 @@
     <string name="preference_drawer_search_start_summary">כשהאפשרות כבויה נעשה שימוש בקצה הסיום לפי כיוון השפה.</string>
     <string name="drawer_alphabet_index">אינדקס יישומים</string>
     <string name="drawer_current_section">מדור: %1$s</string>
+    <string name="telos_youtube_use_notice">גישה לא רשמית ל-YouTube עלולה להפר את התנאים שלה ולסכן את החשבון שלכם. השימוש הוא באחריותכם בלבד. המפתחים אינם נושאים באחריות. ייתכן שהגבלות אזוריות יחייבו שימוש ב-VPN או בשרת Proxy; ייתכן ששינויים ב-DNS יעזרו.</string>
 </resources>

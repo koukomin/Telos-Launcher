@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Išjungus naudojamas pabaigos kraštas pagal kalbos kryptį.</string>
     <string name="drawer_alphabet_index">Programų rodyklė</string>
     <string name="drawer_current_section">Skyrius: %1$s</string>
+    <string name="telos_youtube_use_notice">Neoficiali prieiga prie „YouTube“ gali pažeisti jos sąlygas ir kelti pavojų jūsų paskyrai. Naudokitės savo atsakomybe. Kūrėjai neprisiima atsakomybės. Dėl regioninių apribojimų gali prireikti VPN arba tarpinio serverio; gali padėti DNS pakeitimai.</string>
 </resources>

@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Kapalıyken dil yönüne göre bitiş kenarı kullanılır.</string>
     <string name="drawer_alphabet_index">Uygulama dizini</string>
     <string name="drawer_current_section">Bölüm: %1$s</string>
+    <string name="telos_youtube_use_notice">Resmî olmayan YouTube erişimi, YouTube\'un şartlarını ihlal edebilir ve hesabınızı riske atabilir. Kullanım riski size aittir. Geliştiriciler sorumlu değildir. Bölgesel kısıtlamalar nedeniyle bir VPN veya proxy gerekebilir; DNS değişiklikleri yardımcı olabilir.</string>
 </resources>

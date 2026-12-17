@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">বন্ধ থাকলে ভাষার দিক অনুযায়ী শেষ প্রান্ত ব্যবহৃত হয়।</string>
     <string name="drawer_alphabet_index">অ্যাপ সূচি</string>
     <string name="drawer_current_section">বিভাগ: %1$s</string>
+    <string name="telos_youtube_use_notice">অননুমোদিতভাবে YouTube অ্যাক্সেস করা হলে তার শর্তাবলী লঙ্ঘন হতে পারে এবং আপনার অ্যাকাউন্ট ঝুঁকির মধ্যে পড়তে পারে। আপনার নিজের ঝুঁকিতে ব্যবহার করুন। ডেভেলপাররা দায়বদ্ধ নন। আঞ্চলিক বিধিনিষেধের কারণে একটি VPN বা প্রক্সির প্রয়োজন হতে পারে; DNS পরিবর্তন করা সাহায্য করতে পারে।</string>
 </resources>

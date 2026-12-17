@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">При изключване се използва крайният ръб според посоката на езика.</string>
     <string name="drawer_alphabet_index">Указател на приложенията</string>
     <string name="drawer_current_section">Раздел: %1$s</string>
+    <string name="telos_youtube_use_notice">Неофициалният достъп до YouTube може да наруши условията му и да изложи на риск акаунта ви. Използвайте на свой собствен риск. Разработчиците не носят отговорност. Регионалните ограничения може да изискват VPN или прокси сървър; промените в DNS може да помогнат.</string>
 </resources>

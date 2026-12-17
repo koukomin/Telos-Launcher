@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Kikapcsolva a végső szélt használja a nyelv iránya szerint.</string>
     <string name="drawer_alphabet_index">Alkalmazásmutató</string>
     <string name="drawer_current_section">Szakasz: %1$s</string>
+    <string name="telos_youtube_use_notice">A nem hivatalos YouTube-hozzáférés sértheti a YouTube feltételeit, és veszélyeztetheti a fiókját. A használata saját felelősségre történik. A fejlesztők nem vállalnak felelősséget. A regionális korlátozások miatt szükség lehet VPN-re vagy proxyra; a DNS-módosítások segíthetnek.</string>
 </resources>

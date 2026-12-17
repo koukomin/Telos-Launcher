@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Meta mitfi juża t-tarf tat-tmiem skont id-direzzjoni tal-lingwa.</string>
     <string name="drawer_alphabet_index">Indiċi tal-apps</string>
     <string name="drawer_current_section">Taqsima: %1$s</string>
+    <string name="telos_youtube_use_notice">L-aċċess mhux uffiċjali għal YouTube jista\' jikser it-termini tiegħu u jpoġġi l-kont tiegħek f\'riskju. Uża għar-riskju tiegħek. L-iżviluppaturi mhumiex responsabbli. Ir-restrizzjonijiet reġjonali jistgħu jeħtieġu VPN jew proxy; il-bidliet fid-DNS jistgħu jgħinu.</string>
 </resources>

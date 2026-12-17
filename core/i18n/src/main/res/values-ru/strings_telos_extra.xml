@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Иначе используется конечный край. Направление зависит от языка.</string>
     <string name="drawer_alphabet_index">Указатель приложений</string>
     <string name="drawer_current_section">Раздел: %1$s</string>
+    <string name="telos_youtube_use_notice">Неофициальный доступ к YouTube может нарушать его условия и представлять риск для вашего аккаунта. Используйте на свой страх и риск. Разработчики не несут ответственности. Из-за региональных ограничений может потребоваться VPN или прокси-сервер; изменение DNS может помочь.</string>
 </resources>

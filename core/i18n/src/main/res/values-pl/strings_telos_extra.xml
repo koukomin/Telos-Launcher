@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Po wyłączeniu używana jest krawędź końcowa zgodnie z kierunkiem języka.</string>
     <string name="drawer_alphabet_index">Indeks aplikacji</string>
     <string name="drawer_current_section">Sekcja: %1$s</string>
+    <string name="telos_youtube_use_notice">Nieoficjalny dostęp do YouTube może naruszać jego warunki i narazić Twoje konto na ryzyko. Korzystaj na własne ryzyko. Programiści nie ponoszą odpowiedzialności. Ograniczenia regionalne mogą wymagać użycia sieci VPN lub serwera proxy; pomocne mogą być zmiany DNS.</string>
 </resources>

@@ -151,4 +151,5 @@
     <string name="preference_drawer_search_start_summary">Väljalülitatult kasutatakse lõppserva vastavalt keele suunale.</string>
     <string name="drawer_alphabet_index">Rakenduste register</string>
     <string name="drawer_current_section">Jaotis: %1$s</string>
+    <string name="telos_youtube_use_notice">Mitteametlik juurdepääs YouTube\'ile võib rikkuda selle tingimusi ja ohustada teie kontot. Kasutage omal vastutusel. Arendajad ei vastuta. Piirkondlike piirangute tõttu võib olla vaja VPN-i või puhverserverit; DNS-i muutmine võib aidata.</string>
 </resources>

@@ -55,6 +55,17 @@ import de.mm20.launcher2.ui.R
 @Composable
 fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = null, linkRequestId: Long = 0L) {
     val context = LocalContext.current
+    val notice = remember(context) { YouTubeNoticePreferences(context) }
+    var noticeSeen by remember(music) { mutableStateOf(notice.seen(music)) }
+    if (!noticeSeen) {
+        fun acknowledge() {
+            notice.acknowledge(music)
+            noticeSeen = true
+        }
+        YouTubeUseNoticeDialog(onAcknowledge = ::acknowledge, onDismiss = ::acknowledge)
+        return
+    }
+    LaunchedEffect(music) { vm.reconnect(context) }
     val scope = rememberCoroutineScope()
     val gridState = rememberLazyGridState()
     var query by rememberSaveable(music) { mutableStateOf("") }

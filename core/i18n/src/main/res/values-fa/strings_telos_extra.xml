@@ -75,4 +75,5 @@
     <string name="preference_drawer_search_start_summary">در حالت خاموش از لبهٔ پایان مطابق جهت زبان استفاده می‌شود.</string>
     <string name="drawer_alphabet_index">نمایه برنامه‌ها</string>
     <string name="drawer_current_section">بخش: %1$s</string>
+    <string name="telos_youtube_use_notice">دسترسی غیررسمی به YouTube ممکن است شرایط آن را نقض کند و حساب شما را در معرض خطر قرار دهد. استفاده به عهده خودتان است. توسعه‌دهندگان مسئولیتی ندارند. محدودیت‌های منطقه‌ای ممکن است به VPN یا پروکسی نیاز داشته باشند؛ تغییرات DNS ممکن است کمک کند.</string>
 </resources>

@@ -159,4 +159,5 @@
     <string name="preference_drawer_search_start_summary">Se disattivato usa il bordo finale. La direzione segue la lingua.</string>
     <string name="drawer_alphabet_index">Indice delle app</string>
     <string name="drawer_current_section">Sezione: %1$s</string>
+    <string name="telos_youtube_use_notice">L\'accesso non ufficiale a YouTube potrebbe violare i suoi termini e mettere a rischio il tuo account. Utilizza a tuo rischio e pericolo. Gli sviluppatori non sono responsabili. Le restrizioni regionali potrebbero richiedere una VPN o un proxy; le modifiche al DNS potrebbero essere utili.</string>
 </resources>
