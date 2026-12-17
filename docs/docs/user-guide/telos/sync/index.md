@@ -23,7 +23,13 @@ For S3, presets are available for Cloudflare R2, Wasabi, MinIO and Storj. Enter 
 
 <!-- coderabbit-ai-generated-section:v1:1bca4f4960d6d63c31f45572f924e3bd15497c9d7eeb370385bd7d08decfcb7b -->
 
-2. Add a sync job and choose each endpoint. You can browse a device-storage folder or select a configured remote for either side. Android restricts some folders in its system picker; another document provider may not expose a filesystem path that rclone can use. Transfers between different services may pass through the device and use mobile data.
+2. Add a sync job and choose each endpoint. You can browse a device-storage folder or select a configured remote for either side. Android restricts some folders in its system picker; another document provider may not expose a filesystem path that rclone can use. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dce356e81b116d403e0d8c1e1bc830b3bb6b5b0bc165074030d37a1c27f5d904 -->
+
+Transfers between different services may pass through the device and use mobile data. After saving a remote, use its connection check in the job editor to list the selected folder without changing its files. Some providers may refuse a root listing even when a specific folder is accessible.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 3. Choose a direction. Open **Advanced** to set filters, network constraints, deletion limits, retention, and optional versions.

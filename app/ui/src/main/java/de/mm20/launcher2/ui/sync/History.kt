@@ -63,6 +63,9 @@ internal fun interface Cli {
     fun run(args: List<String>, log: (String) -> Unit): Output
 }
 internal fun Cli.call(vararg args: String) = run(args.toList()) {}
+internal fun Cli.checkConnection(root: String) {
+    call("lsjson", root, "--max-depth=1", "--dirs-only", "--no-modtime", "--no-mimetype", "--contimeout=10s", "--timeout=30s").checked()
+}
 internal fun Cli.files(root: String): Map<String, Long> {
     val result = call("lsjson", root, "--recursive", "--files-only", "--no-modtime", "--no-mimetype")
     if (result.code == 3) return emptyMap()

@@ -67,6 +67,15 @@ class SyncTest {
         assertEquals("job", report.jobId)
     }
 
+    @Test fun connectionCheckListsWithoutMutatingTheRemote() {
+        var command: List<String>? = null
+        val cli = Cli { args, _ -> command = args; Output(0, "[]") }
+        cli.checkConnection("example:")
+        assertEquals(listOf("lsjson", "example:"), command!!.take(2))
+        assertTrue(command!!.containsAll(listOf("--max-depth=1", "--dirs-only", "--contimeout=10s", "--timeout=30s")))
+        assertThrows(SyncProblem::class.java) { Cli { _, _ -> Output(4, "") }.checkConnection("example:") }
+    }
+
     @Test fun previewBoundsDisplayedEntriesWithoutLosingCounts() {
         val parser = SyncLog()
         repeat(510) { parser.parse("""{"skipped":"copy","object":"file$it"}""") }
@@ -209,6 +218,8 @@ class SyncTest {
         assertEquals("current", gone.readText())
 
         val cloud = temp.newFolder("cloud")
+        cli.checkConnection("fixture:${cloud.path}")
+        assertTrue(cloud.list()!!.isEmpty())
         val remote = "fixture:${cloud.path}"
         val twoWay = sync.copy(remote = remote, provider = "internxt", direction = Direction.BOTH)
         File(cloud, "cloud-only").writeText("first")

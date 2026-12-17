@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -97,6 +98,11 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
                 OutlinedButton({ browsingSource = true }) { Text(stringResource(I18nR.string.hc_browse) + " · " + stringResource(I18nR.string.au_files_cloud_default_name)) }
             }
         }
+        if (job.local.substringBefore(':') in remotes && ':' in job.local) {
+            key(job.local) {
+                RemoteConnectionCheck(job.local, stringResource(I18nR.string.hf_store_source))
+            }
+        }
         if (remotes.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             remotes.forEach { name -> TelosTechPill(name, job.remote.substringBefore(':') == name, { job = job.copy(remote = "$name:") }) }
         }
@@ -105,6 +111,9 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
             OutlinedButton({ folderTarget = true; picker.launch(null) }) { Text(stringResource(I18nR.string.hc_browse)) }
         } else if (job.remote.substringBefore(':') in remotes && ':' in job.remote) {
             OutlinedButton({ browsingRemote = true }) { Text(stringResource(I18nR.string.hc_browse)) }
+            key(job.remote) {
+                RemoteConnectionCheck(job.remote, stringResource(I18nR.string.netfw_l_d_destination))
+            }
         }
         if (folderError) Text(stringResource(I18nR.string.pdft_save_choose_folder), color = MaterialTheme.colorScheme.error)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -197,6 +206,33 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
             if (path != null) job = job.copy(local = path)
         }
     }
+}
+
+@Composable
+private fun RemoteConnectionCheck(remote: String, label: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var testing by remember { mutableStateOf(false) }
+    var tested by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<SyncFailure?>(null) }
+    OutlinedButton({
+        testing = true
+        failure = null
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    SyncStore.lock.withLock { AndroidCli(context).apply { detect() }.checkConnection(remote) }
+                }
+                tested = true
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { tested = false; failure = syncFailure(e) }
+            finally { testing = false }
+        }
+    }, enabled = !testing) {
+        Text("$label · " + stringResource(I18nR.string.hc_test) + " " + stringResource(I18nR.string.hc_connection) +
+            if (testing) " · …" else if (tested) " · ✓" else "")
+    }
+    failure?.let { Text(stringResource(it.message), color = MaterialTheme.colorScheme.error) }
 }
 
 @Composable

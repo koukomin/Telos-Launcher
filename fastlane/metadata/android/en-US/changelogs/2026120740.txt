@@ -4,3 +4,4 @@
 - Add guided S3 presets with secure endpoint and region fields.
 - Configure sync jobs between two cloud folders.
 - Add FTPS and guided Box, Google Cloud Storage, Azure and NAS setup.
+- Check saved remote connections from the job editor.
