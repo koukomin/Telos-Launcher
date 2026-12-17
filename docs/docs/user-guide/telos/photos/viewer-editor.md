@@ -15,7 +15,13 @@ Open a picture from the gallery, from Telos Files, or from another app's "Open w
 | Double tap | Zooms to 2.5x, or back to fit when already zoomed |
 | Drag while zoomed | Pans the picture, limited to its edges |
 | Swipe down (not zoomed) | Closes the viewer |
-| Tap once | Hides or shows the glass chrome (blur follows the launcher theme) |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92e82e949f87145649a0d51a11f68eb42117066c8eb1b563f5fc97c0ba126b04 -->
+
+| Tap once | Hides or shows the viewer controls |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Back arrow (top left) | Closes the viewer |
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -52,7 +58,15 @@ Choose **Slideshow** in the overflow menu to play photos every 3, 5 or 10 second
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:407986e7dd9ace6f68be681f2aec54086d3b538f630840a6c6212b5e88f987ff -->
+
 ### Bottom bar
+
+The floating bar offers Share, Favorite, Edit, Delete (when supported) and Details. Swipe the bar sideways if the labels need more room. On Android 12 and newer it uses a blurred, low-resolution rendering of an open local still photo; video, animated GIFs and older versions use the theme surface. OCR is in the top overflow menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Button | Action |
 | --- | --- |
@@ -60,7 +74,14 @@ Choose **Slideshow** in the overflow menu to play photos every 3, 5 or 10 second
 | Edit | Opens the [editor](#the-editor) for a still picture |
 | Details | Shows and edits [metadata](#metadata-exif) |
 | Favorite | Stars the item in the Recents / Favorites strip of the gallery |
-| Overflow | Set as wallpaper, and Delete (Android 11+, media library) |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e831a8bb5b594120f8446b4b9014c755ff6ef697debb2410701ffc390b12827b -->
+
+| Overflow | OCR for pictures, slideshow, wallpaper and other actions |
+| Delete | Requests deletion for media-library items on Android 11 and later |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 After a confirmed delete the viewer closes. The system delete request removes the picture for good.
 

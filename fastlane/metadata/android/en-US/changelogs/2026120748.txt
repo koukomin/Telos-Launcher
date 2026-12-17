@@ -4,5 +4,5 @@
 • Unified Media settings and Stremio account sign-in.
 • Choose Stremio audio and subtitles, including the video default.
 • Recover creative videos when saving fails.
-• Improve Media settings for large text.
+• Improve Media settings and Viewer controls for large text.
 • Correct weather timing and refresh the dashboard and notification.

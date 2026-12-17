@@ -167,7 +167,15 @@ Check `docs/docs/developer-guide/` before structural changes. Do not describe an
 
 <!-- coderabbit-ai-generated-section:v1:a6536511a1ec001bc25b98bb0c1292046c43d2907148e9abf3b86e3f4df2ebcc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:46d9e6f3eaccdd9f4a8beb9f4263d2b14d179b77bd91eae90702f7fa0f005cc2 -->
+
 ## UI design rules for every agent
+
+The image-first Telos Viewer uses rounded floating controls over the open photo as an authorized exception to the general Cyber-Tech bar style. On Android 12+ the photo toolbar may blur a small local copy of the displayed still; use an opaque, theme-paired fallback on older Android and for video. Keep labels readable, minimum 48dp touch targets, all actions reachable by scrolling and system insets applied once. Test large text, portrait, short landscape and tablet layouts; do not claim device verification from compilation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Settings across Telos use the shared preference cards and the active theme. Show the current choice under each language or list setting; give every option a readable, localized label and a reachable selection dialog. At large font scales and narrow widths, wrap labels, stack controls and scroll content instead of clipping or shrinking text. Keep destructive actions accurate and functional. Verify phone portrait, short landscape and tablet windows, including 2× text and TalkBack; compilation alone is not visual evidence.
 

@@ -96,7 +96,15 @@ button. Keep 48dp targets. See `AGENTS.md` Command HUD.
 
 Settings in every Telos app should use the shared preference cards, colors and typography. Display the selected value for language and other list preferences, and use a scrollable choice dialog when choices do not fit. Wrap titles and summaries, stack switches below text as needed, and keep every action reachable without shrinking fonts. Labels and states must describe the operation that actually runs; do not report success for an unimplemented action. Check 2× text in portrait, short landscape and tablet layouts and verify TalkBack semantics on a device.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b44555ea227c952084e95f6ad3e088800a45a5788ba5c22abb14f9002074458e -->
+
 ## Layout rules
+
+In the image-first Viewer, use a rounded floating action bar over still photos. Blur a small local rendering only where supported and provide an opaque, theme-paired fallback for older devices and video. Let actions scroll horizontally when needed, preserve touch targets and font scaling, and apply navigation insets once.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
