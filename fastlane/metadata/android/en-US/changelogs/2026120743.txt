@@ -1,6 +1,7 @@
-• Fix Sync previews waiting forever when a job is already queued.
-• Retry Shizuku recovery when reconnecting to a previously running server fails.
-• Play saved radio and TV favorites from Applications.
-• Protect locked web apps on launch, swipe and notification taps.
-• Optional Telos styling for embedded web apps.
-• Open favorite radio and TV stations from the launcher drawer.
+• Fix stuck Sync previews when work is queued.
+• Retry recovery after Shizuku fails to reconnect.
+• Play favorite Radio and TV in Applications.
+• Protect locked web apps on launch, swipe and notifications.
+• Optional Telos theme for embedded web apps.
+• Radio and TV favorites in the launcher drawer.
+• System settings cards, with search and text size in the menu.

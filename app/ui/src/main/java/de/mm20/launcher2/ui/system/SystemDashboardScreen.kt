@@ -13,6 +13,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.SystemClock
 import android.text.format.Formatter
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -22,7 +23,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,9 +39,11 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +57,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,7 +77,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.ui.UiSettings
-import de.mm20.launcher2.ui.component.TelosCommandHud
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
@@ -82,12 +84,15 @@ import de.mm20.launcher2.ui.component.TelosDeviceHero
 import de.mm20.launcher2.ui.component.TelosFeatureCard
 import de.mm20.launcher2.ui.component.TelosFeatureSection
 import de.mm20.launcher2.ui.component.TelosHubFeature
-import de.mm20.launcher2.ui.component.TelosTechPill
+import de.mm20.launcher2.ui.component.PerAppFontScaleDialog
+import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.component.telosTechSurface
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import kotlinx.serialization.Serializable
@@ -124,8 +129,17 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
     }
     var appliedRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
     var hubQuery by rememberSaveable { mutableStateOf("") }
+    var showHubSearch by rememberSaveable { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
+    var showFontSize by remember { mutableStateOf(false) }
+    val homeListState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val tabHistory = rememberVirtualTabHistory(currentTab) { currentTab = it }
     val tabDispatcher = LocalVirtualTabBackDispatcher.current
+    val hostRoute = remember(backStack) { backStack.lastOrNull() }
+    BackHandler(enabled = currentTab != 0 && !tabHistory.canGoBack && backStack.lastOrNull() == hostRoute) {
+        currentTab = 0
+    }
     androidx.compose.runtime.LaunchedEffect(initialTab, requestId) {
         if (appliedRequestId == requestId) return@LaunchedEffect
         appliedRequestId = requestId
@@ -171,61 +185,46 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
         }
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (backStack.isNotEmpty()) {
-                    IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) {
+                if (backStack.isNotEmpty() || currentTab != 0) {
+                    IconButton(onClick = {
+                        if (tabDispatcher?.back(backStack.lastOrNull()) != true) {
+                            if (currentTab != 0) currentTab = 0 else backStack.removeLastOrNull()
+                        }
+                    }) {
                         Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back))
                     }
                 }
                 TelosCyberAppBarTitle(
-                    title = stringResource(I18nR.string.telos_system_label),
+                    title = stringResource(when (currentTab) {
+                        1 -> I18nR.string.preference_screen_tweaks
+                        2 -> I18nR.string.security_hub_tab_title
+                        3 -> I18nR.string.telos_shizuku_title
+                        4 -> I18nR.string.battery_tab
+                        5 -> I18nR.string.privacy_watchdog_title
+                        else -> I18nR.string.telos_system_label
+                    }),
                     status = stringResource(I18nR.string.net_hub_status),
                     statusColor = TelosCyber.NeonCyan,
                     modifier = Modifier.weight(1f).padding(start = if (backStack.isNotEmpty()) 0.dp else 8.dp),
                 )
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TelosTechPill(
-                    text = stringResource(I18nR.string.telos_system_label),
-                    isSelected = currentTab == 0,
-                    onClick = { tabHistory.select(0) },
-                    accentColor = TelosCyber.NeonCyan,
-                )
-                TelosTechPill(
-                    text = stringResource(I18nR.string.preference_screen_tweaks),
-                    isSelected = currentTab == 1,
-                    onClick = { tabHistory.select(1) },
-                    accentColor = TelosCyber.NeonOrange,
-                )
-                TelosTechPill(
-                    text = stringResource(I18nR.string.security_hub_tab_title),
-                    isSelected = currentTab == 2,
-                    onClick = { tabHistory.select(2) },
-                    accentColor = TelosCyber.NeonMagenta,
-                )
-                TelosTechPill(
-                    text = stringResource(I18nR.string.telos_shizuku_title),
-                    isSelected = currentTab == 3,
-                    onClick = { tabHistory.select(3) },
-                    accentColor = TelosCyber.NeonCyan,
-                )
-                TelosTechPill(
-                    text = stringResource(I18nR.string.battery_tab),
-                    isSelected = currentTab == 4,
-                    onClick = { tabHistory.select(4) },
-                    accentColor = TelosCyber.NeonOrange,
-                )
-                TelosTechPill(
-                    text = stringResource(I18nR.string.privacy_watchdog_title),
-                    isSelected = currentTab == 5,
-                    onClick = { tabHistory.select(5) },
-                    accentColor = TelosCyber.NeonGreen,
-                )
+                Box {
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.au3_searchset_more_options))
+                    }
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }, containerColor = virtualAppPopup()) {
+                        if (currentTab == 0) {
+                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_search)) }, onClick = {
+                                showMenu = false
+                                showHubSearch = true
+                                scope.launch { homeListState.animateScrollToItem(1) }
+                            })
+                        }
+                        DropdownMenuItem(text = { Text(stringResource(I18nR.string.per_app_font_size)) }, onClick = {
+                            showMenu = false
+                            showFontSize = true
+                        })
+                    }
+                }
             }
             if (currentTab == 1) {
                 de.mm20.launcher2.ui.settings.tweaks.TweaksSettingsScreen()
@@ -242,10 +241,10 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = homeListState,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { de.mm20.launcher2.ui.component.PerAppFontScaleSetting(appKey = "system") }
                 item {
                     var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
                     LaunchedEffect(Unit) {
@@ -273,13 +272,17 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                         batteryLine = null,
                     )
                 }
-                item {
-                    TelosCommandHud(
-                        actions = emptyList(),
-                        searchQuery = hubQuery,
-                        onSearchQueryChange = { hubQuery = it },
-                        searchPlaceholder = stringResource(I18nR.string.search_bar_placeholder),
-                        status = stringResource(I18nR.string.system_hub_status),
+                if (showHubSearch) item {
+                    TelosSearchBar(
+                        value = hubQuery,
+                        onValueChange = { hubQuery = it },
+                        placeholder = stringResource(I18nR.string.search_bar_placeholder),
+                        autoFocus = true,
+                        trailing = {
+                            IconButton(onClick = { hubQuery = ""; showHubSearch = false }) {
+                                Icon(painterResource(BaseR.drawable.close_24px), stringResource(I18nR.string.hc_close))
+                            }
+                        },
                     )
                 }
                 item {
@@ -378,6 +381,13 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             }
             }
         }
+    }
+    if (showFontSize) {
+        PerAppFontScaleDialog(
+            appKey = "system",
+            appName = stringResource(I18nR.string.telos_system_label),
+            onDismiss = { showFontSize = false },
+        )
     }
     }
 }
