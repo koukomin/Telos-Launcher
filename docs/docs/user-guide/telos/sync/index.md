@@ -27,7 +27,13 @@ For S3, presets are available for Cloudflare R2, Wasabi, MinIO and Storj. Enter 
 
 <!-- coderabbit-ai-generated-section:v1:dce356e81b116d403e0d8c1e1bc830b3bb6b5b0bc165074030d37a1c27f5d904 -->
 
-Transfers between different services may pass through the device and use mobile data. After saving a remote, use its connection check in the job editor to list the selected folder without changing its files. Some providers may refuse a root listing even when a specific folder is accessible.
+Transfers between different services may pass through the device and use mobile data. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9b0a6c5ff931f8248df44761182918509651a282c046cd8edffa4576998f601 -->
+
+After saving a remote, use its connection check in the job editor to list the selected folder without changing its files. Some providers may refuse a root listing even when a specific folder is accessible. When available, the check also shows rclone-reported server-side move, copy and checksum features. These are backend capabilities, not a guarantee of access: restore and version history need appropriate write permissions, retention and storage. Without a shared checksum, comparisons may rely on size or modification time; archives may require data transfer when server-side moves are unavailable.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

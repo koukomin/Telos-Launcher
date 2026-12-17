@@ -6,3 +6,4 @@
 - Add FTPS and guided Box, Google Cloud Storage, Azure and NAS setup.
 - Check saved remote connections from the job editor.
 - Search and filter recent sync activity.
+- Show provider move, copy and checksum capabilities.

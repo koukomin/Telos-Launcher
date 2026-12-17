@@ -215,17 +215,23 @@ private fun RemoteConnectionCheck(remote: String, label: String) {
     var testing by remember { mutableStateOf(false) }
     var tested by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<SyncFailure?>(null) }
+    var capabilities by remember { mutableStateOf<BackendCapabilities?>(null) }
     OutlinedButton({
         testing = true
         failure = null
         scope.launch {
             try {
-                withContext(Dispatchers.IO) {
-                    SyncStore.lock.withLock { AndroidCli(context).apply { detect() }.checkConnection(remote) }
+                val detected = withContext(Dispatchers.IO) {
+                    SyncStore.lock.withLock {
+                        val cli = AndroidCli(context).apply { detect() }
+                        cli.checkConnection(remote)
+                        runCatching { cli.capabilities(remote) }.getOrNull()
+                    }
                 }
+                capabilities = detected
                 tested = true
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { tested = false; failure = syncFailure(e) }
+            catch (e: Exception) { capabilities = null; tested = false; failure = syncFailure(e) }
             finally { testing = false }
         }
     }, enabled = !testing) {
@@ -233,6 +239,14 @@ private fun RemoteConnectionCheck(remote: String, label: String) {
             if (testing) " · …" else if (tested) " · ✓" else "")
     }
     failure?.let { Text(stringResource(it.message), color = MaterialTheme.colorScheme.error) }
+    capabilities?.let { info ->
+        fun mark(value: Boolean?) = when (value) { true -> "✓"; false -> "×"; null -> "?" }
+        Text(stringResource(I18nR.string.hc_server) + " · " + stringResource(I18nR.string.au7_vidfolders_move) + " ${mark(info.move)} · " +
+            stringResource(I18nR.string.hc_copy) + " ${mark(info.copy)}", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(I18nR.string.hc_checksums) + " · " + (info.hashes?.joinToString()?.ifEmpty {
+            stringResource(I18nR.string.shortcut_label_unavailable)
+        } ?: "?"), style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 @Composable

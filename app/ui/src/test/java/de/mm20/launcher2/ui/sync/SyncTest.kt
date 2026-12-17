@@ -88,6 +88,15 @@ class SyncTest {
         assertThrows(SyncProblem::class.java) { Cli { _, _ -> Output(4, "") }.checkConnection("example:") }
     }
 
+    @Test fun capabilitiesPreserveUnknownFeatures() {
+        val cli = Cli { args, _ ->
+            assertEquals(listOf("backend", "features", "example:"), args.take(3))
+            Output(0, """{"Features":{"Move":true,"Copy":false},"Hashes":["md5"]}""")
+        }
+        assertEquals(BackendCapabilities(true, false, listOf("md5")), cli.capabilities("example:"))
+        assertEquals(BackendCapabilities(null, null, null), Cli { _, _ -> Output(0, "{}") }.capabilities("example:"))
+    }
+
     @Test fun previewBoundsDisplayedEntriesWithoutLosingCounts() {
         val parser = SyncLog()
         repeat(510) { parser.parse("""{"skipped":"copy","object":"file$it"}""") }
@@ -232,6 +241,8 @@ class SyncTest {
         val cloud = temp.newFolder("cloud")
         cli.checkConnection("fixture:${cloud.path}")
         assertTrue(cloud.list()!!.isEmpty())
+        val features = cli.capabilities("fixture:${cloud.path}")
+        assertNotNull(features.hashes)
         val remote = "fixture:${cloud.path}"
         val twoWay = sync.copy(remote = remote, provider = "internxt", direction = Direction.BOTH)
         File(cloud, "cloud-only").writeText("first")

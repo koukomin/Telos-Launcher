@@ -66,6 +66,15 @@ internal fun Cli.call(vararg args: String) = run(args.toList()) {}
 internal fun Cli.checkConnection(root: String) {
     call("lsjson", root, "--max-depth=1", "--dirs-only", "--no-modtime", "--no-mimetype", "--contimeout=10s", "--timeout=30s").checked()
 }
+internal data class BackendCapabilities(val move: Boolean?, val copy: Boolean?, val hashes: List<String>?)
+internal fun Cli.capabilities(root: String): BackendCapabilities {
+    val json = JSONObject(call("backend", "features", root, "--json", "--contimeout=10s", "--timeout=30s").checked())
+    val features = json.optJSONObject("Features")
+    fun feature(name: String) = if (features?.has(name) == true && !features.isNull(name)) features.getBoolean(name) else null
+    val array = json.optJSONArray("Hashes")
+    val hashes = array?.let { (0 until it.length()).map { index -> it.getString(index) } }
+    return BackendCapabilities(feature("Move"), feature("Copy"), hashes)
+}
 internal fun Cli.files(root: String): Map<String, Long> {
     val result = call("lsjson", root, "--recursive", "--files-only", "--no-modtime", "--no-mimetype")
     if (result.code == 3) return emptyMap()
