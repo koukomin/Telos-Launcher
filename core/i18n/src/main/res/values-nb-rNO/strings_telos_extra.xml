@@ -139,4 +139,16 @@
     <string name="weather_storm_tracks">Baner for tropiske stormer</string>
     <string name="weather_no_active_storms">Ingen aktive tropiske stormer</string>
     <string name="weather_flat_icons">Flate værikoner</string>
+    <string name="preference_automatic_device_optimization">Automatisk enhetsoptimalisering</string>
+    <string name="preference_automatic_device_optimization_summary">Reduserer innlasting av ikoner i bakgrunnen på enheter med lite minne eller få prosessorkjerner. Reduserer også dekorative effekter midlertidig ved vedvarende treg rulling.</string>
+    <string name="preference_performance_status_title">Ytelsesstatus</string>
+    <string name="preference_performance_status_summary">Siste måling fra appskuffen: %1$s ms · %2$s/%3$s forsinkede\nEffekter redusert nå: %4$s\nForhåndslasting begrenset: %5$s\nLedig RAM ved åpning: %6$s / %7$s\nIkonbuffer ved åpning / gjeldende grense: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Sammenligning av appskuff</string>
+    <string name="preference_drawer_baseline_help">Rull og lagre en måling som utgangspunkt. Rull igjen for å sammenligne.</string>
+    <string name="preference_drawer_baseline_summary">Utgangspunkt: %1$s ms · %2$s/%3$s forsinkede\nSiste: %4$s ms · %5$s/%6$s forsinkede</string>
+    <string name="preference_performance_frame_details">95. persentil: %1$s ms\nTapte bilderapporter: %2$s</string>
+    <string name="preference_drawer_search_start">Nettbrettsøk ved startkanten</string>
+    <string name="preference_drawer_search_start_summary">Av bruker sluttkanten. Retningen følger språket.</string>
+    <string name="drawer_alphabet_index">Appindeks</string>
+    <string name="drawer_current_section">Seksjon: %1$s</string>
 </resources>

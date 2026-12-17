@@ -390,3 +390,78 @@ The IME decor and each input view expose the service lifecycle, saved-state and 
 The IME service and its metadata live with its implementation in `:app:ui`, so the production APK and library instrumentation host merge the same declaration. `LauncherTheme` retains its default glass behavior; the IME opts out and supplies immediate keyboard content while its theme loads. An additional Android test selects the real service, opens its input window and commits text into a native EditText across hide/show, restoring the previous IME and hardware-keyboard setting afterward.
 
 Release validation for 1.45.57: commit `72f888c18` passed 514 JVM tests and all eight Android regressions, including selecting the production IME, opening its real window, typing into a native editor and typing again after hide/show. [GitHub validation run](https://github.com/koukomin/Telos-Launcher/actions/runs/43799757594). The hardware icon, enrollment, privileged task-removal and continuous font-drag regressions also passed. Physical OnePlus/Android 17 validation and a complete per-screen visual review remain outstanding.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0315330c63cf7bea036e8f2019d7fa6d64c6e1f7ef11f1255f20e43bd3693121 -->
+
+### Rendered launcher icon cache
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d04870551456058bdf485390ae55d90a81c2206effc8035be787b489d3d6a689 -->
+
+Launcher icon rendering uses a shared cache keyed by icon instance and render settings. Automatic mode selects a 1–8 MiB limit from memory class and Android memory signals, caps low-memory devices at 2 MiB, and drops to 1 MiB under pressure; manual mode uses 4 MiB. A revision guard prevents an older memory read from undoing a pressure event. Published bitmaps are never redrawn in place, and visible surfaces can retain them after cache eviction.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c1b0088a425e750c49b28f8c2bdc827684c159d9fbf95f445cdc1daef21a9709 -->
+
+### Adaptive drawer and device profile
+
+Drawer columns use the measured available width, icon size and font scale, preserving a custom count when it fits. Search filters can share a wide, sufficiently tall window with results; smaller windows retain the single-pane flow. A local low-resource profile avoids background preloading of all app icons when automatic optimization is enabled. Device visual, accessibility and performance verification remain outstanding.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d488ca841a9a4dcde947b7130b38a0a30e179f0b12f7ba9158c7d59b5d745e27 -->
+
+### Scroll frame feedback
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0a7c5c6afa7104da7fdc2f157e73ad88234efe5e6d9af84cb507d4f28db9f75 -->
+
+While a launcher drawer is scrolling in a resumed activity, a lifecycle-bound Android frame-metrics listener records duration against the current frame deadline. Its background worker is reused between nearby scrolls and released after 30 seconds idle, on pause or when automatic optimization is disabled. Two slow 60-frame windows reduce decorative border motion and glass highlights; four fast windows or 30 seconds without scrolling restore them. Pausing the activity or disabling automatic optimization stops the listener and restores effects. This policy does not modify saved preferences or wallpaper blur. Device timing and visual verification remain outstanding.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b2b2c9b5a9f9c1ad4e287b5b6a72b9545f56cdf435a642d4a7695298b2f659ad -->
+
+Drawer layout regression tests exercise the real adaptive container and search filters at landscape and enlarged text sizes, including filter touch targets. They are included in the core Android emulator suite. Tests were compiled but need a running Android device for execution and visual review.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7536acc9bcf8bd195b4768d3dc15c7a7707c93241affc92687de85a1af49fd45 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b316da11b066732173daf4a95bbf626e8c4df513bb729c0b9288a0426266f18 -->
+
+Icon cache keys include the requested pixel size along with searchable, custom-icon, provider and transformation identities. Preloading uses the configured drawer size in pixels. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:529a249ebfb0946d7a98ffcfbcb3d94533caa133f14f83a57e04179284ef998e -->
+
+Search grids use stable row keys and bounded movable content for unique item keys to retain state across moves between composed rows.
+
+<!-- /coderabbit-ai-generated:v1 --> The registry holds at most 500 entries and duplicate keys fall back to row content. Cross-row behavior has an Android regression test awaiting device execution.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->

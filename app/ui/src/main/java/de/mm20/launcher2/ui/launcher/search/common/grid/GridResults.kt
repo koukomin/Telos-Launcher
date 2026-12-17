@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.search.SavableSearchable
@@ -57,21 +58,12 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
     }
 
     val rows = ceil(items.size / columns.toFloat()).toInt()
+    val seen = HashSet<String>()
+    val duplicates = HashSet<String>()
+    for (item in items) if (!seen.add(item.key)) duplicates.add(item.key)
     items(
         rows,
-        key = { row ->
-            val start = row * columns
-            val end = minOf(start + columns, items.size)
-            buildString {
-                append(key)
-                append('-')
-                append(row)
-                for (i in start until end) {
-                    append('|')
-                    append(items[i].key)
-                }
-            }
-        },
+        key = { row -> "$key-row-$row" },
         contentType = { key }
     ) {
 
@@ -106,11 +98,14 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
                 for (i in 0 until columns) {
                     val item = items.getOrNull(it * columns + i)
                     if (item != null) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            itemContent(item)
+                        androidx.compose.runtime.key(item.key) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                val registry = LocalGridMovableItems.current
+                                if (registry != null && item.key !in duplicates) {
+                                    val movable = remember(registry, key, item.key) { registry.content("$key:${item.key}") }
+                                    movable { itemContent(item) }
+                                } else itemContent(item)
+                            }
                         }
                     } else {
                         Spacer(modifier = Modifier.weight(1f))

@@ -63,4 +63,16 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">Optimització automàtica del dispositiu</string>
+    <string name="preference_automatic_device_optimization_summary">Redueix la càrrega d’icones en segon pla en dispositius amb poca memòria o pocs nuclis. També redueix temporalment els efectes decoratius quan el desplaçament és lent de manera sostinguda.</string>
+    <string name="preference_performance_status_title">Estat del rendiment</string>
+    <string name="preference_performance_status_summary">Darrera mostra del calaix: %1$s ms · %2$s/%3$s tardans\nEfectes reduïts ara: %4$s\nPrecàrrega limitada: %5$s\nRAM disponible en obrir: %6$s / %7$s\nMemòria cau d’icones en obrir / límit actual: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Comparació del calaix</string>
+    <string name="preference_drawer_baseline_help">Desplaça’t per registrar una mostra i desa-la com a referència. Torna a desplaçar-te per comparar.</string>
+    <string name="preference_drawer_baseline_summary">Referència: %1$s ms · %2$s/%3$s tardans\nDarrera: %4$s ms · %5$s/%6$s tardans</string>
+    <string name="preference_performance_frame_details">Percentil 95: %1$s ms\nInformes de fotogrames perduts: %2$s</string>
+    <string name="preference_drawer_search_start">Cerca de tauleta a la vora inicial</string>
+    <string name="preference_drawer_search_start_summary">Desactivat usa la vora final segons la direcció de la llengua.</string>
+    <string name="drawer_alphabet_index">Índex d\'aplicacions</string>
+    <string name="drawer_current_section">Secció: %1$s</string>
 </resources>

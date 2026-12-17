@@ -26,6 +26,13 @@ object AdaptiveLayoutPolicy {
         width >= 2f * 320f * fontScale.coerceAtLeast(1f) + Gap &&
             height >= 320f * fontScale.coerceAtLeast(1f)
 
+    /** Drawer columns retain the explicit choice when it fits; automatic mode fills wide windows. */
+    fun drawerColumns(width: Float, iconSize: Float, fontScale: Float, preferred: Int, automatic: Boolean): Int {
+        val minimumCell = maxOf(iconSize + 40f, 96f * fontScale.coerceAtLeast(1f))
+        val capacity = columns(width, minimumCell, 12)
+        return if (automatic && width >= 600f) capacity else minOf(preferred.coerceAtLeast(1), capacity)
+    }
+
     fun keypadWidth(width: Float, columns: Int, fontScale: Float): Float =
         maxOf(width, columns * (72f * fontScale + 8f) + 24f)
 

@@ -233,6 +233,11 @@ class UiSettings internal constructor(
         launcherDataStore.update { it.copy(grid = it.grid.copy(widgetsGlassBackground = enabled)) }
     }
 
+    val drawerSearchAtStart get() = launcherDataStore.data.map { it.grid.drawerSearchAtStart }.distinctUntilChanged()
+    fun setDrawerSearchAtStart(enabled: Boolean) {
+        launcherDataStore.update { it.copy(grid = it.grid.copy(drawerSearchAtStart = enabled)) }
+    }
+
     val drawerBackgroundColor
         get() = launcherDataStore.data.map { it.grid.drawerBackgroundColor }.distinctUntilChanged()
 

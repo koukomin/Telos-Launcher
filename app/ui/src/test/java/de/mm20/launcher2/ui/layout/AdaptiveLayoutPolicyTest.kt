@@ -6,6 +6,14 @@ import org.junit.Test
 class AdaptiveLayoutPolicyTest {
     private val scales = listOf(0.85f, 1f, 1.3f, 2f)
 
+    @Test fun drawerColumnsRespectCustomChoicesAndAvailableSpace() {
+        assertEquals(4, AdaptiveLayoutPolicy.drawerColumns(960f, 48f, 1f, 4, false))
+        assertEquals(10, AdaptiveLayoutPolicy.drawerColumns(960f, 48f, 1f, 4, true))
+        assertEquals(5, AdaptiveLayoutPolicy.drawerColumns(960f, 48f, 2f, 12, false))
+        assertEquals(3, AdaptiveLayoutPolicy.drawerColumns(320f, 48f, 1f, 5, false))
+        assertEquals(1, AdaptiveLayoutPolicy.drawerColumns(0f, 48f, 1f, 5, true))
+    }
+
     @Test fun gridFitsAvailableWidthAcrossWindowFontAndDisplayScales() {
         for (physicalWidth in listOf(480f, 960f, 1440f, 2400f)) {
             for (density in listOf(1f, 1.5f, 2f)) for (scale in scales) {

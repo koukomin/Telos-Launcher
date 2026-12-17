@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
 import android.util.Log
-import android.util.LruCache
 import de.mm20.launcher2.data.customattrs.AdaptifiedLegacyIcon
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.data.customattrs.CustomIcon
@@ -38,6 +37,7 @@ import de.mm20.launcher2.icons.transformations.transform
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ui.IconSettings
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
+import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.Tag
@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.flatMap
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 
 class IconService(
     val context: Context,
@@ -63,6 +64,7 @@ class IconService(
     private val customAttributesRepository: CustomAttributesRepository,
     private val performanceSettings: PerformanceSettings,
     private val searchableRepository: de.mm20.launcher2.searchable.SavableSearchableRepository,
+    private val uiSettings: UiSettings,
 ) {
 
     private val appReceiver = object : BroadcastReceiver() {
@@ -73,7 +75,7 @@ class IconService(
 
     private val scope = CoroutineScope(Job() + TelosDispatchers.Icon)
 
-    private val cache = LruCache<String, LauncherIcon>(2000)
+    private val cache = IconMemoryCache(2000)
 
     private val iconProviders: MutableStateFlow<List<IconProvider>> = MutableStateFlow(listOf())
 
@@ -91,6 +93,12 @@ class IconService(
         scope.launch {
             performanceSettings.iconCacheSize.collectLatest { size ->
                 cache.resize(size.coerceAtLeast(1))
+            }
+        }
+        scope.launch {
+            performanceSettings.automaticDeviceOptimization.collectLatest { automatic ->
+                de.mm20.launcher2.icons.RenderedLauncherIconCache.setAutomatic(automatic)
+                de.mm20.launcher2.icons.RenderedLauncherIconCache.refreshBudget(context)
             }
         }
         requestIconPackListUpdate()
@@ -155,7 +163,7 @@ class IconService(
                     }
                     providers.add(SystemIconProvider(context, settings.themedIcons))
                     providers.add(fallbackProvider)
-                    cache.evictAll()
+                    cache.clear()
 
                     val transformations = mutableListOf<LauncherIconTransformation>()
 
@@ -166,20 +174,40 @@ class IconService(
 
                     iconProviders.value = providers
                     this@IconService.transformations.value = transformations
-                    scope.launch { precacheInstalledApps() }
+                }
+            }
+        }
+        scope.launch {
+            val constrained = de.mm20.launcher2.base.DevicePerformanceProfile.limitIconPreloading(context)
+            combine(iconProviders, performanceSettings.automaticDeviceOptimization,
+                uiSettings.drawerGridSettings.map { it.iconSize }.distinctUntilChanged()) { providers, automatic, iconDp ->
+                Triple(providers, automatic, iconDp)
+            }.collectLatest { (providers, automatic, iconDp) ->
+                if (providers.isNotEmpty() && (!automatic || !constrained)) {
+                    val size = drawerPreloadPixels(iconDp, context.resources.displayMetrics.density)
+                    precacheInstalledApps(size)
                 }
             }
         }
     }
 
-    private suspend fun precacheInstalledApps() {
-        kotlin.runCatching {
+    private suspend fun precacheInstalledApps(size: Int) {
+        try {
             val apps = searchableRepository.get(includeTypes = listOf("application")).first()
             for (app in apps) {
-                kotlin.runCatching {
-                    getIcon(app, 192).first()
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                try {
+                    getIcon(app, size).first()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // An unavailable icon must not stop the rest of the warmup.
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Icons will still be loaded on demand.
         }
     }
 
@@ -209,25 +237,15 @@ class IconService(
             // own mutable icon-affecting fields (e.g. WebAppShortcut.iconUri/faviconUrl/iconSource)
             // - keying on the key alone meant editing a web app shortcut's icon kept serving the
             // pre-edit LauncherIcon from cache indefinitely, since the key never changes.
-            val cacheKey = searchable.key + searchable.hashCode() + customIcon.hashCode() + providers.hashCode() + transformations.hashCode()
-            var icon: LauncherIcon? = cache.get(cacheKey)
-            if (icon != null) {
-                return@combine icon
+            val cacheKey = IconCacheKey(searchable.key, searchable.hashCode(), customIcon.hashCode(),
+                providers.hashCode(), transformations.hashCode(), size)
+            cache.getOrLoad(cacheKey) {
+                val defaults = if (searchable.getSerializer() is de.mm20.launcher2.search.VirtualAppSerializer)
+                    listOf(SystemIconProvider(context, false)) + providers else providers
+                val provs = if (customIcon != null) getProviders(customIcon) + defaults else defaults
+                val transforms = getTransformations(customIcon) ?: transformations
+                provs.getFirstIcon(searchable, size)?.transform(transforms)
             }
-
-            val defaults = if (searchable.getSerializer() is de.mm20.launcher2.search.VirtualAppSerializer)
-                listOf(SystemIconProvider(context, false)) + providers else providers
-            val provs = if (customIcon != null) getProviders(customIcon) + defaults else defaults
-            val transforms = getTransformations(customIcon) ?: transformations
-
-            icon = provs.getFirstIcon(searchable, size)
-
-            if (icon != null) {
-                icon = icon.transform(transforms)
-
-                cache.put(cacheKey, icon)
-            }
-            return@combine icon
         }
     }
 

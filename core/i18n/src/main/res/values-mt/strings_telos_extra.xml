@@ -139,4 +139,16 @@
     <string name="weather_storm_tracks">Rotot tal-maltempati tropikali</string>
     <string name="weather_no_active_storms">L-ebda maltempata tropikali attiva</string>
     <string name="weather_flat_icons">Ikoni ċatti tat-temp</string>
+    <string name="preference_automatic_device_optimization">Ottimizzazzjoni awtomatika tal-apparat</string>
+    <string name="preference_automatic_device_optimization_summary">Tnaqqas it-tagħbija tal-ikoni fl-isfond fuq apparati bi ftit memorja jew qlub tal-proċessur. Inaqqas ukoll temporanjament l-effetti dekorattivi meta l-iskrolljar jibqa’ bil-mod.</string>
+    <string name="preference_performance_status_title">Stat tal-prestazzjoni</string>
+    <string name="preference_performance_status_summary">L-aħħar kampjun tal-kexxun: %1$s ms · %2$s/%3$s tard\nEffetti mnaqqsa issa: %4$s\nTagħbija minn qabel limitata: %5$s\nRAM disponibbli fil-ftuħ: %6$s / %7$s\nCache tal-ikoni fil-ftuħ / limitu attwali: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Tqabbil tal-kexxun</string>
+    <string name="preference_drawer_baseline_help">Skrollja u ssejvja kampjun bħala bażi. Erġa’ skrollja biex tqabbel.</string>
+    <string name="preference_drawer_baseline_summary">Bażi: %1$s ms · %2$s/%3$s tard\nL-aħħar: %4$s ms · %5$s/%6$s tard</string>
+    <string name="preference_performance_frame_details">95 perċentil: %1$s ms\nRapporti tal-frejms mitlufa: %2$s</string>
+    <string name="preference_drawer_search_start">Fittex fuq it-tablet fit-tarf tal-bidu</string>
+    <string name="preference_drawer_search_start_summary">Meta mitfi juża t-tarf tat-tmiem skont id-direzzjoni tal-lingwa.</string>
+    <string name="drawer_alphabet_index">Indiċi tal-apps</string>
+    <string name="drawer_current_section">Taqsima: %1$s</string>
 </resources>

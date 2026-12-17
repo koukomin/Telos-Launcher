@@ -147,4 +147,16 @@
     <string name="weather_storm_tracks">Trajectoires des tempêtes tropicales</string>
     <string name="weather_no_active_storms">Aucune tempête tropicale active</string>
     <string name="weather_flat_icons">Icônes météo plates</string>
+    <string name="preference_automatic_device_optimization">Optimisation automatique de l’appareil</string>
+    <string name="preference_automatic_device_optimization_summary">Réduit le chargement des icônes en arrière-plan sur les appareils avec peu de mémoire ou de cœurs. Réduit aussi temporairement les effets décoratifs lorsque le défilement reste lent.</string>
+    <string name="preference_performance_status_title">État des performances</string>
+    <string name="preference_performance_status_summary">Dernier échantillon du tiroir: %1$s ms · %2$s/%3$s en retard\nEffets actuellement réduits: %4$s\nPréchargement limité: %5$s\nRAM disponible à l’ouverture: %6$s / %7$s\nCache des icônes à l’ouverture / limite actuelle: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Comparaison du tiroir</string>
+    <string name="preference_drawer_baseline_help">Faites défiler pour obtenir un échantillon et enregistrez-le comme référence. Défilez à nouveau pour comparer.</string>
+    <string name="preference_drawer_baseline_summary">Référence: %1$s ms · %2$s/%3$s en retard\nDernier: %4$s ms · %5$s/%6$s en retard</string>
+    <string name="preference_performance_frame_details">95e percentile : %1$s ms\nRapports de trames perdus : %2$s</string>
+    <string name="preference_drawer_search_start">Recherche tablette au bord initial</string>
+    <string name="preference_drawer_search_start_summary">Désactivé utilise le bord final. La direction suit la langue.</string>
+    <string name="drawer_alphabet_index">Index des applications</string>
+    <string name="drawer_current_section">Section : %1$s</string>
 </resources>

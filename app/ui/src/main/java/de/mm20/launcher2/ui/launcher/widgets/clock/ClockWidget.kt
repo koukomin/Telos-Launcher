@@ -65,6 +65,7 @@ import de.mm20.launcher2.preferences.ClockWidgetColors
 import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.ui.base.LocalTime
+import de.mm20.launcher2.ui.base.LocalMinuteTime
 import de.mm20.launcher2.ui.component.Banner
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.preferences.Preference
@@ -281,11 +282,11 @@ fun Clock(
     compact: Boolean,
     darkColors: Boolean = false
 ) {
-    val time = LocalTime.current
     val timeFormat = LocalTimeFormat.current
     val context = LocalContext.current
     val clockSettings: ClockWidgetSettings = koinInject()
     val showSeconds by clockSettings.showSeconds.collectAsState(initial = false)
+    val time = if (clockNeedsSecondUpdates(style, showSeconds)) LocalTime.current else LocalMinuteTime.current
     val monospaced by clockSettings.monospaced.collectAsState(initial = false)
     val useThemeColor by clockSettings.useThemeColor.collectAsState(initial = false)
 
@@ -374,6 +375,9 @@ fun Clock(
         }
     }
 }
+
+internal fun clockNeedsSecondUpdates(style: ClockWidgetStyle?, showSeconds: Boolean): Boolean =
+    showSeconds || style is ClockWidgetStyle.Analog || style is ClockWidgetStyle.Orbit || style is ClockWidgetStyle.Segment
 
 @Composable
 fun DynamicZone(

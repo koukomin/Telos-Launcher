@@ -72,10 +72,12 @@ class AtAGlanceWidgetVM : ViewModel(), KoinComponent {
         }
     }
 
+    private val timedCalendarFlow = calendarFlow.withTicksWhilePresent { ticker }
+
     private val batteryFlow: Flow<GlanceContent.Battery> =
         batteryWidgetReadings(context, { level, charging, fullIn -> GlanceContent.Battery(level, charging, fullIn) })
 
-    val content = combine(weatherFlow, calendarFlow, batteryFlow, ticker) { weather, calendar, battery, _ ->
+    val content = combine(weatherFlow, timedCalendarFlow, batteryFlow) { weather, calendar, battery ->
         val candidates = listOfNotNull(
             weather?.let { it to WEATHER_SCORE },
             batteryScore(battery)?.let { battery to it },
@@ -113,3 +115,8 @@ class AtAGlanceWidgetVM : ViewModel(), KoinComponent {
         private const val UPCOMING_THRESHOLD_MINUTES = 120
     }
 }
+
+/** No periodic scoring is needed while there is no time-dependent calendar candidate. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun <T : Any> Flow<T?>.withTicksWhilePresent(ticker: () -> Flow<Unit>): Flow<T?> =
+    flatMapLatest { value -> if (value == null) flowOf(null) else ticker().map { value } }

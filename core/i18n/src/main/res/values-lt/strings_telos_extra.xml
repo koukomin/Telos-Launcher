@@ -139,4 +139,16 @@
     <string name="weather_storm_tracks">Tropinių audrų trajektorijos</string>
     <string name="weather_no_active_storms">Aktyvių tropinių audrų nėra</string>
     <string name="weather_flat_icons">Plokščios orų piktogramos</string>
+    <string name="preference_automatic_device_optimization">Automatinis įrenginio optimizavimas</string>
+    <string name="preference_automatic_device_optimization_summary">Sumažina piktogramų įkėlimą fone įrenginiuose, turinčiuose mažai atminties ar procesoriaus branduolių. Ilgai lėtai slenkant taip pat laikinai sumažina dekoratyvinius efektus.</string>
+    <string name="preference_performance_status_title">Našumo būsena</string>
+    <string name="preference_performance_status_summary">Paskutinis programėlių sąrašo mėginys: %1$s ms · %2$s/%3$s vėluojančių\nEfektai dabar sumažinti: %4$s\nIšankstinis įkėlimas apribotas: %5$s\nLaisva RAM atidarant: %6$s / %7$s\nPiktogramų talpykla atidarant / dabartinė riba: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Programėlių sąrašo palyginimas</string>
+    <string name="preference_drawer_baseline_help">Slinkite ir išsaugokite mėginį kaip atskaitą. Norėdami palyginti, slinkite dar kartą.</string>
+    <string name="preference_drawer_baseline_summary">Atskaita: %1$s ms · %2$s/%3$s vėluojančių\nPaskutinis: %4$s ms · %5$s/%6$s vėluojančių</string>
+    <string name="preference_performance_frame_details">95-asis procentilis: %1$s ms\nPrarastos kadrų ataskaitos: %2$s</string>
+    <string name="preference_drawer_search_start">Planšetės paieška pradžios krašte</string>
+    <string name="preference_drawer_search_start_summary">Išjungus naudojamas pabaigos kraštas pagal kalbos kryptį.</string>
+    <string name="drawer_alphabet_index">Programų rodyklė</string>
+    <string name="drawer_current_section">Skyrius: %1$s</string>
 </resources>

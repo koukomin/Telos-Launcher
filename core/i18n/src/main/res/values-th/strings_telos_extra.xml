@@ -63,4 +63,16 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">เพิ่มประสิทธิภาพอุปกรณ์อัตโนมัติ</string>
+    <string name="preference_automatic_device_optimization_summary">ลดการโหลดไอคอนเบื้องหลังบนอุปกรณ์ที่มีหน่วยความจำหรือแกน CPU น้อย ลดเอฟเฟกต์ตกแต่งชั่วคราวเมื่อการเลื่อนช้าอย่างต่อเนื่องด้วย</string>
+    <string name="preference_performance_status_title">สถานะประสิทธิภาพ</string>
+    <string name="preference_performance_status_summary">ตัวอย่างลิ้นชักแอปล่าสุด: %1$s ms · %2$s/%3$s เฟรมล่าช้า\nลดเอฟเฟกต์อยู่: %4$s\nจำกัดการโหลดล่วงหน้า: %5$s\nRAM ที่พร้อมใช้เมื่อเปิด: %6$s / %7$s\nแคชไอคอนเมื่อเปิด / ขีดจำกัดปัจจุบัน: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">เปรียบเทียบลิ้นชักแอป</string>
+    <string name="preference_drawer_baseline_help">เลื่อนเพื่อบันทึกตัวอย่างแล้วบันทึกเป็นค่าฐาน เลื่อนอีกครั้งเพื่อเปรียบเทียบ</string>
+    <string name="preference_drawer_baseline_summary">ค่าฐาน: %1$s ms · %2$s/%3$s เฟรมล่าช้า\nล่าสุด: %4$s ms · %5$s/%6$s เฟรมล่าช้า</string>
+    <string name="preference_performance_frame_details">เปอร์เซ็นไทล์ที่ 95: %1$s ms\nรายงานเฟรมที่สูญหาย: %2$s</string>
+    <string name="preference_drawer_search_start">วางการค้นหาแท็บเล็ตที่ขอบเริ่มต้น</string>
+    <string name="preference_drawer_search_start_summary">เมื่อปิดจะใช้ขอบสิ้นสุดตามทิศทางของภาษา</string>
+    <string name="drawer_alphabet_index">ดัชนีแอป</string>
+    <string name="drawer_current_section">หมวด: %1$s</string>
 </resources>

@@ -147,4 +147,16 @@
     <string name="weather_storm_tracks">Tropikal fırtına rotaları</string>
     <string name="weather_no_active_storms">Etkin tropikal fırtına yok</string>
     <string name="weather_flat_icons">Düz hava durumu simgeleri</string>
+    <string name="preference_automatic_device_optimization">Otomatik cihaz optimizasyonu</string>
+    <string name="preference_automatic_device_optimization_summary">Belleği veya işlemci çekirdeği az olan cihazlarda arka planda simge yüklemeyi azaltır. Kaydırma sürekli yavaşsa dekoratif efektleri de geçici olarak azaltır.</string>
+    <string name="preference_performance_status_title">Performans durumu</string>
+    <string name="preference_performance_status_summary">Son uygulama çekmecesi örneği: %1$s ms · %2$s/%3$s geciken\nEfektler şu anda azaltıldı: %4$s\nÖn yükleme sınırlandı: %5$s\nAçılışta kullanılabilir RAM: %6$s / %7$s\nAçılışta simge önbelleği / geçerli sınır: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Uygulama çekmecesi karşılaştırması</string>
+    <string name="preference_drawer_baseline_help">Örnek almak için kaydırın ve başlangıç olarak kaydedin. Karşılaştırmak için yeniden kaydırın.</string>
+    <string name="preference_drawer_baseline_summary">Başlangıç: %1$s ms · %2$s/%3$s geciken\nSon: %4$s ms · %5$s/%6$s geciken</string>
+    <string name="preference_performance_frame_details">95. yüzdelik: %1$s ms\nKaybolan kare raporları: %2$s</string>
+    <string name="preference_drawer_search_start">Tablet aramasını başlangıç kenarına yerleştir</string>
+    <string name="preference_drawer_search_start_summary">Kapalıyken dil yönüne göre bitiş kenarı kullanılır.</string>
+    <string name="drawer_alphabet_index">Uygulama dizini</string>
+    <string name="drawer_current_section">Bölüm: %1$s</string>
 </resources>

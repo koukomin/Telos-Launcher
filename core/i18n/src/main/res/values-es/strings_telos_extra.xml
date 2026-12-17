@@ -147,4 +147,16 @@
     <string name="weather_storm_tracks">Trayectorias de tormentas tropicales</string>
     <string name="weather_no_active_storms">No hay tormentas tropicales activas</string>
     <string name="weather_flat_icons">Iconos del tiempo planos</string>
+    <string name="preference_automatic_device_optimization">Optimización automática del dispositivo</string>
+    <string name="preference_automatic_device_optimization_summary">Reduce la carga de iconos en segundo plano en dispositivos con poca memoria o pocos núcleos. También reduce temporalmente los efectos decorativos cuando el desplazamiento es lento de forma sostenida.</string>
+    <string name="preference_performance_status_title">Estado de rendimiento</string>
+    <string name="preference_performance_status_summary">Última muestra del cajón: %1$s ms · %2$s/%3$s tardíos\nEfectos reducidos ahora: %4$s\nPrecarga limitada: %5$s\nRAM disponible al abrir: %6$s / %7$s\nCaché de iconos al abrir / límite actual: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Comparación del cajón</string>
+    <string name="preference_drawer_baseline_help">Desplázate para obtener una muestra y guárdala como referencia. Desplázate de nuevo para comparar.</string>
+    <string name="preference_drawer_baseline_summary">Referencia: %1$s ms · %2$s/%3$s tardíos\nÚltima: %4$s ms · %5$s/%6$s tardíos</string>
+    <string name="preference_performance_frame_details">Percentil 95: %1$s ms\nInformes de fotogramas perdidos: %2$s</string>
+    <string name="preference_drawer_search_start">Búsqueda de tableta en el borde inicial</string>
+    <string name="preference_drawer_search_start_summary">Desactivado usa el borde final. La dirección sigue el idioma.</string>
+    <string name="drawer_alphabet_index">Índice de aplicaciones</string>
+    <string name="drawer_current_section">Sección: %1$s</string>
 </resources>

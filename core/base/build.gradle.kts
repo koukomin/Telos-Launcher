@@ -70,4 +70,5 @@ dependencies {
     api(project(":core:shared"))
 
     testImplementation(libs.bundles.tests)
+    testImplementation(libs.robolectric)
 }

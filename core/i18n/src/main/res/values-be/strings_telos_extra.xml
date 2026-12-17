@@ -63,4 +63,16 @@
 <string name="keyboard_scale_title">Keyboard size</string>
 <string name="keyboard_key_height_title">Key height</string>
 <string name="keyboard_key_font_title">Key text size</string>
+    <string name="preference_automatic_device_optimization">Аўтаматычная аптымізацыя прылады</string>
+    <string name="preference_automatic_device_optimization_summary">Памяншае фонавую загрузку значкоў на прыладах з малой памяццю або невялікай колькасцю ядраў. Таксама часова памяншае дэкаратыўныя эфекты пры працяглай павольнай пракрутцы.</string>
+    <string name="preference_performance_status_title">Стан прадукцыйнасці</string>
+    <string name="preference_performance_status_summary">Апошняя выбарка меню: %1$s ms · %2$s/%3$s са спазненнем\nЭфекты зараз зменшаны: %4$s\nПапярэдняя загрузка абмежавана: %5$s\nДаступная АЗП пры адкрыцці: %6$s / %7$s\nКэш значкоў пры адкрыцці / бягучы ліміт: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Параўнанне меню</string>
+    <string name="preference_drawer_baseline_help">Пракруціце меню і захавайце выбарку як пачатковую. Пракруціце зноў для параўнання.</string>
+    <string name="preference_drawer_baseline_summary">Пачатковая: %1$s ms · %2$s/%3$s са спазненнем\nАпошняя: %4$s ms · %5$s/%6$s са спазненнем</string>
+    <string name="preference_performance_frame_details">95-ы працэнтыль: %1$s мс\nСтрачана справаздач пра кадры: %2$s</string>
+    <string name="preference_drawer_search_start">Пошук планшэта з пачатковага краю</string>
+    <string name="preference_drawer_search_start_summary">Інакш выкарыстоўваецца канчатковы край паводле кірунку мовы.</string>
+    <string name="drawer_alphabet_index">Паказальнік праграм</string>
+    <string name="drawer_current_section">Раздзел: %1$s</string>
 </resources>

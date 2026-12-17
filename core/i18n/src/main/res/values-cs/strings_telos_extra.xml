@@ -147,4 +147,16 @@
     <string name="weather_storm_tracks">Dráhy tropických bouří</string>
     <string name="weather_no_active_storms">Žádné aktivní tropické bouře</string>
     <string name="weather_flat_icons">Ploché ikony počasí</string>
+    <string name="preference_automatic_device_optimization">Automatická optimalizace zařízení</string>
+    <string name="preference_automatic_device_optimization_summary">Omezuje načítání ikon na pozadí na zařízeních s malou pamětí nebo malým počtem jader. Při dlouhodobě pomalém posouvání také dočasně omezí dekorativní efekty.</string>
+    <string name="preference_performance_status_title">Stav výkonu</string>
+    <string name="preference_performance_status_summary">Poslední vzorek seznamu aplikací: %1$s ms · %2$s/%3$s opožděných\nEfekty nyní omezeny: %4$s\nPřednačítání omezeno: %5$s\nDostupná RAM při otevření: %6$s / %7$s\nMezipaměť ikon při otevření / aktuální limit: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Porovnání seznamu aplikací</string>
+    <string name="preference_drawer_baseline_help">Posuňte seznam a uložte vzorek jako základ. Dalším posunutím získáte porovnání.</string>
+    <string name="preference_drawer_baseline_summary">Základ: %1$s ms · %2$s/%3$s opožděných\nPoslední: %4$s ms · %5$s/%6$s opožděných</string>
+    <string name="preference_performance_frame_details">95. percentil: %1$s ms\nZtracená hlášení snímků: %2$s</string>
+    <string name="preference_drawer_search_start">Hledání tabletu u počátečního okraje</string>
+    <string name="preference_drawer_search_start_summary">Při vypnutí se použije koncový okraj podle směru jazyka.</string>
+    <string name="drawer_alphabet_index">Rejstřík aplikací</string>
+    <string name="drawer_current_section">Sekce: %1$s</string>
 </resources>
