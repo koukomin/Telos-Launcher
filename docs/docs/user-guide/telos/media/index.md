@@ -325,23 +325,9 @@ The supplemental greektvm3u source uses its current `main` branch. TV Refresh ch
 
 Υλοποίηση βασισμένη σε επιλεγμένα GPL components του [Flow](https://github.com/Flow-Tube/Flow) και στο [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor). Η δυνατότητα εξαγωγής ροών εξαρτάται από τις αλλαγές του YouTube και δεν αντικαθιστά ολόκληρη την εφαρμογή Flow.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:425e6738f1a3c7199441b5d75623c4cd199d0ac0a987dc3bfbae779370a6cc91 -->
-
 ### YouTube playback
 
-Telos shows a first-use notice separately for YouTube and YouTube Music, including when an online
-Media search opens either source. Unofficial access may violate YouTube's terms and can put an account
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:16092f82ab869aab9db81cdeff736d2ebf81a91f3092fd7366a843f1f6991176 -->
-
-at risk. Service availability varies by region; VPN, proxy or DNS changes may help in some cases.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
+Telos shows a first-use notice separately for YouTube and YouTube Music, including when an online Media search opens either source. Unofficial access may violate YouTube's terms and can put an account at risk. Service availability varies by region; VPN, proxy or DNS changes may help in some cases.
 
 Choose YouTube Music under Listen or YouTube under Video. Search or paste a video link; both sources use one native Media3 session with background playback and notification controls. Account integration is still in development. The implementation adapts selected Flow components and uses NewPipeExtractor; it does not embed the whole Flow app.
 

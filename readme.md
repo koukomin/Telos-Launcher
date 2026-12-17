@@ -539,17 +539,11 @@ Video and TV only resume interrupted audio after confirmed playback, when the op
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:c8de3a6e309a24ffef0802801d83d1fbcdd4e79ce88dc7679cb38e7505ef09f1 -->
-
 ### YouTube in Telos Media
 
 > **Warning:** Telos accesses YouTube and YouTube Music through unofficial clients. This may violate YouTube's Terms of Service and put your account at risk. Use is at your own risk; you are responsible for the consequences, and Telos contributors are not liable. Availability varies by region. A VPN or proxy in a supported region may help; changing DNS may help with some blocks but is not guaranteed. Account safety cannot be guaranteed.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
-Telos YouTube and Telos YouTube Music provide video/music search, direct video links and a shared native Media3 background player. The Media hub groups local music, radio and YouTube Music under Listen; local video and YouTube under Video, alongside TV and Stremio Fork. Launcher search suggests both YouTube features with distinct Telos icons. Searching **Stremio** opens the Stremio Fork Rondo icon and that Media space (not TV). Selected link parsing, audio selection and the downloader adapter are adapted from [Flow](https://github.com/Flow-Tube/Flow), with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor). This is a focused integration, not the entire Flow application. An optional [browser account panel](docs/docs/user-guide/telos/media/youtube-account.md) opens YouTube and YouTube Music in the same browser profile. The native player does not import browser accounts; native account integration remains unfinished.
+Telos shows a separate first-use notice for YouTube and YouTube Music, including when opening either source from shared Media search. Telos YouTube and Telos YouTube Music provide video/music search, direct video links and a shared native Media3 background player. The Media hub groups local music (with search always available even when the optional audio spectrum visualizer is off), radio and YouTube Music under Listen; local video and YouTube under Video, alongside TV and Stremio Fork. Launcher search suggests both YouTube features with distinct Telos icons. Searching **Stremio** opens the Stremio Fork Rondo icon and that Media space (not TV). Selected link parsing, audio selection and the downloader adapter are adapted from [Flow](https://github.com/Flow-Tube/Flow), with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor). This is a focused integration, not the entire Flow application. An optional [browser account panel](docs/docs/user-guide/telos/media/youtube-account.md) opens YouTube and YouTube Music in the same browser profile. The native player does not import browser accounts; native account integration remains unfinished.
 
 <!-- coderabbit-ai-generated:v1 -->
 
