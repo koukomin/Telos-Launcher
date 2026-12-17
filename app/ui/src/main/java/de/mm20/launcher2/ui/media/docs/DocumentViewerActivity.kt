@@ -6,7 +6,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color as AndroidColor
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Bundle
@@ -64,6 +63,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -200,7 +200,8 @@ private sealed interface ViewItem {
 private class ProtectedPdfException(cause: SecurityException) : Exception(cause)
 
 /** A PDF opened with the system's renderer. Only one page can be open at a time. */
-private class PdfDoc(val file: File) {
+private class PdfDoc(context: Context, val file: File) {
+    private val fallback = de.mm20.launcher2.ui.media.docs.pdf.PdfFontFallback(context.applicationContext, file)
     private val fd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     private val renderer = try {
         PdfRenderer(fd)
@@ -212,23 +213,13 @@ private class PdfDoc(val file: File) {
     val count: Int = renderer.pageCount
 
     @Synchronized
-    fun aspect(page: Int): Float = renderer.openPage(page).use { it.width.toFloat() / it.height }
-
-    @Synchronized
-    fun render(page: Int, width: Int): Bitmap = renderer.openPage(page).use { p ->
-        // a zoomed page must not need more than ~16 megapixels (64 MB), or several visible pages run out of memory
-        val ratio = p.height / p.width.toFloat()
-        val w = minOf(width.toFloat(), kotlin.math.sqrt(16_000_000f / ratio)).toInt().coerceAtLeast(1)
-        val height = (w * ratio).toInt().coerceAtLeast(1)
-        Bitmap.createBitmap(w, height, Bitmap.Config.ARGB_8888).also {
-            it.eraseColor(AndroidColor.WHITE)
-            p.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        }
+    fun render(page: Int, width: Int): Bitmap = fallback.renderIfNeeded(page, width) ?: renderer.openPage(page).use { p ->
+        de.mm20.launcher2.ui.media.docs.pdf.PdfBitmaps.renderPdfPage(p, width.toFloat() / p.width)
     }
 
     // waits for a page that is being drawn: closing the renderer under it crashes
     @Synchronized
-    fun close() { runCatching { renderer.close() }; runCatching { fd.close() } }
+    fun close() { fallback.close(); runCatching { renderer.close() } }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -720,7 +711,7 @@ private fun load(context: Context, uri: Uri, name: String): DocState = runCatchi
     val file = File(dir, "${System.nanoTime()}_" + name.replace('/', '_'))
     context.contentResolver.openInputStream(uri)!!.use { input -> file.outputStream().use { input.copyTo(it) } }
     when {
-        DocumentTypes.isPdf(name) || (DocumentTypes.ext(name) == "ai" && GraphicPreviews.isAiPdf(file)) -> DocState.Pdf(PdfDoc(file))
+        DocumentTypes.isPdf(name) || (DocumentTypes.ext(name) == "ai" && GraphicPreviews.isAiPdf(file)) -> DocState.Pdf(PdfDoc(context, file))
         DocumentTypes.isComic(name) -> {
             val pagesDir = File(dir, "comic_${file.name}")
             val pages = ComicArchive.extract(file, name, pagesDir)
@@ -845,7 +836,7 @@ private fun PdfView(
             },
         ) {
             LazyColumn(Modifier.width(with(density) { widthPx.toDp() }), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-                items(doc.count) { index -> PdfPage(doc, index, widthPx, night, highlight, fileKey) }
+                items(doc.count) { index -> key(doc) { PdfPage(doc, index, widthPx, night, highlight, fileKey) } }
             }
         }
         Surface(Modifier.align(Alignment.BottomEnd).padding(16.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.85f)) {
@@ -864,10 +855,12 @@ private fun PdfPage(
     fileKey: String,
 ) {
     val context = LocalContext.current
-    val bitmap by produceState<Bitmap?>(null, index, widthPx) {
-        value = withContext(Dispatchers.Default) { runCatching { doc.render(index, widthPx) }.getOrNull() }
+    var retry by remember(index) { mutableStateOf(0) }
+    val rendered by produceState<Result<Bitmap>?>(null, index, widthPx, retry) {
+        value = withContext(Dispatchers.IO) { runCatching { doc.render(index, widthPx) } }
     }
-    val aspect = remember(index) { runCatching { doc.aspect(index) }.getOrDefault(0.7f) }
+    val bitmap = rendered?.getOrNull()
+    val aspect = bitmap?.let { it.width.toFloat() / it.height } ?: 0.7f
     var marks by remember(fileKey, index) { mutableStateOf(ViewerLibrary.marks(context, fileKey).filter { it.page == index }) }
     val density = LocalDensity.current
     val invert = remember {
@@ -926,11 +919,15 @@ private fun PdfPage(
                         )
                     } else Modifier,
                 ),
-                contentScale = ContentScale.FillWidth,
+                contentScale = ContentScale.Fit,
                 colorFilter = if (night) invert else null,
             )
         } else {
-            Box(Modifier.fillMaxSize().background(if (night) Color.Black else Color.White), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize().background(if (night) Color.Black else Color.White), contentAlignment = Alignment.Center) {
+                if (rendered?.isFailure == true) {
+                    TextButton(onClick = { retry++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+                } else CircularProgressIndicator()
+            }
         }
         marks.forEach { m ->
             Box(

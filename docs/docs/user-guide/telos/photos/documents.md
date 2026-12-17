@@ -89,7 +89,21 @@ Text files are read only up to **2 MB**. If a file is longer, the **Edit** butto
 text can never be written back over the original. Open long files in another app to edit them.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c4aa2ebb27e0b160af150a009a7990aebe4a38b7492a3ecccd9b689f9e14366 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ddc6c63bed22dd964775bb95e19e2f8faa5d0a72e052d16190cf8fc2e3079e47 -->
+
+The PDF reader and tools preserve each page’s proportions, including documents with mixed page sizes. If a page fails to render in the reader, use **Retry** on that page. For PDFs with some non-embedded CID fonts, the reader uses the file’s Unicode map to find the right glyphs in a substitute font. It does not change the original file.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Limits and behavior
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Topic | Detail |
 | --- | --- |
