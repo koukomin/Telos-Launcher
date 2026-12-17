@@ -1,34 +1,44 @@
 package de.mm20.launcher2.comms.tv
 
-/**
- * PNG logos for Greek channels whose iptv-org / playlist URL is empty or an SVG Coil cannot paint.
- * Wikimedia FilePath serves a rasterized PNG.
- */
-object TvLogoFallbacks {
-    private fun wm(file: String) =
-        "https://commons.wikimedia.org/wiki/Special:FilePath/${file.replace(" ", "_")}?width=256"
+import java.util.Locale
 
+/** Catalog-backed fallback logos for channels whose supplied image is missing or fails to load. */
+object TvLogoFallbacks {
+    // These are the PNG URLs in the iptv-org logo catalog. Keep aliases exact: a different
+    // channel with a similar name must not inherit the wrong station's identity.
     private val byKey = mapOf(
-        "skai" to wm("Skai_TV.svg"),
-        "ert1" to wm("ERT1_logo_2018.svg"),
-        "ert2" to wm("ERT2_logo_2018.svg"),
-        "ert3" to wm("ERT3_logo_2018.svg"),
-        "ertnews" to wm("ERT_News_logo.svg"),
-        "ant1" to wm("ANT1_logo.svg"),
-        "alpha" to wm("Alpha_TV_Logo_2020.svg"),
-        "mega" to wm("Mega_Channel_logo.svg"),
-        "star" to wm("Star_Channel_(Greece).svg"),
-        "open" to wm("Open_TV_Logo.svg"),
-        "epsilon" to wm("Epsilon_TV_logo.svg"),
-        "mad" to wm("MAD_TV_logo.svg"),
+        "skai" to "https://i.imgur.com/mrKRFnf.png",
+        "skaitv" to "https://i.imgur.com/mrKRFnf.png",
+        "ert1" to "https://i.imgur.com/UKbCtC1.png",
+        "ert2" to "https://i.imgur.com/nMHKG3A.png",
+        "ert3" to "https://i.imgur.com/f2l9bDR.png",
+        "ertnews" to "https://i.imgur.com/HXbsPfB.png",
+        "ant1" to "https://i.imgur.com/ItxKvVS.png",
+        "alpha" to "https://i.imgur.com/6twzd38.png",
+        "alphatv" to "https://i.imgur.com/6twzd38.png",
+        "mega" to "https://i.imgur.com/UsyFADE.png",
+        "megachannel" to "https://i.imgur.com/UsyFADE.png",
+        "meganews" to "https://i.imgur.com/Z3k7iA0.png",
+        "star" to "https://i.imgur.com/6NUpxhr.png",
+        "starchannel" to "https://i.imgur.com/6NUpxhr.png",
+        "open" to "https://opentv-static.siliconweb.com/images/Mac-512pt.png",
+        "opentv" to "https://opentv-static.siliconweb.com/images/Mac-512pt.png",
+        "epsilon" to "https://i.imgur.com/ZiiPNf6.png",
+        "epsilontv" to "https://i.imgur.com/ZiiPNf6.png",
+        "mad" to "https://i.imgur.com/W3sGgWd.png",
+        "madtv" to "https://i.imgur.com/W3sGgWd.png",
     )
 
     fun urlFor(name: String, id: String = ""): String {
-        val fromId = id.substringBefore('.').lowercase().filter { it.isLetterOrDigit() }
+        val fromId = id.substringBefore('.').lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
         byKey[fromId]?.let { return it }
-        val key = TvExtraMerge.nameKey(name)
-        byKey[key]?.let { return it }
-        byKey.entries.firstOrNull { key.startsWith(it.key) || it.key.startsWith(key) }?.value?.let { return it }
-        return ""
+        return byKey[TvExtraMerge.nameKey(name)].orEmpty()
     }
+
+    /** INVARIANT: Keep a supplied logo first and try only an exact known fallback on failure. */
+    fun candidates(name: String, id: String = "", primary: String = ""): List<String> =
+        listOf(primary.trim(), urlFor(name, id)).filter { it.isNotEmpty() }.distinct()
+
+    /** The catalog's MEGA PNG is transparent with white lettering. */
+    fun needsDarkPlate(url: String?): Boolean = url != null && url == byKey["mega"]
 }

@@ -37,6 +37,7 @@ import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.telosTechCard
+import de.mm20.launcher2.ui.media.tv.TvLogo
 import org.koin.compose.koinInject
 import kotlin.collections.*
 import kotlin.text.*
@@ -194,21 +195,7 @@ private fun TvFavoriteCard(channel: TvChannel, onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val logo = channel.logoUrl.takeIf { it.isNotBlank() } ?: channel.displayLogoUrl.takeIf { it.isNotBlank() }
-            if (logo != null) {
-                AsyncImage(
-                    model = logo,
-                    contentDescription = channel.name,
-                    modifier = Modifier.size(48.dp).clip(CircleShape)
-                )
-            } else {
-                Box(
-                    modifier = Modifier.size(48.dp).clip(CircleShape).background(TelosCyber.NeonGreen.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(painterResource(BaseR.drawable.ic_glyph_tv), contentDescription = null, tint = TelosCyber.NeonGreen)
-                }
-            }
+            TvLogo(channel, modifier = Modifier.size(48.dp), corner = 24.dp, plate = false)
             Text(
                 text = channel.name,
                 style = MaterialTheme.typography.labelMedium,

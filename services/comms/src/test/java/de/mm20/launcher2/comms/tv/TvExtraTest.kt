@@ -32,10 +32,18 @@ class TvExtraTest {
     }
 
     @Test fun greekLogoFallbacksCoverSkaiAndMajors() {
-        assertTrue(TvLogoFallbacks.urlFor("Σκάι", "Skai.gr").contains("Skai"))
-        assertTrue(TvLogoFallbacks.urlFor("SKAI HD").isNotBlank())
+        assertEquals("https://i.imgur.com/mrKRFnf.png", TvLogoFallbacks.urlFor("Σκάι", "Skai.gr"))
+        assertEquals(TvLogoFallbacks.urlFor("Σκάι"), TvLogoFallbacks.urlFor("SKAI HD"))
+        assertEquals("https://i.imgur.com/UsyFADE.png", TvLogoFallbacks.urlFor("MEGA", "MegaChannel.gr"))
+        assertEquals("https://i.imgur.com/Z3k7iA0.png", TvLogoFallbacks.urlFor("Mega News", "MegaNews.gr"))
+        assertTrue(TvLogoFallbacks.needsDarkPlate(TvLogoFallbacks.urlFor("MEGA")))
+        assertFalse(TvLogoFallbacks.needsDarkPlate(TvLogoFallbacks.urlFor("SKAI")))
         assertTrue(TvLogoFallbacks.urlFor("ANT1").isNotBlank())
         assertTrue(TvLogoFallbacks.urlFor("Unknown Local").isEmpty())
+        assertTrue(TvLogoFallbacks.urlFor("").isEmpty())
+        assertTrue(TvLogoFallbacks.urlFor("Mega Sports").isEmpty())
+        assertEquals(listOf("https://example.test/custom.png", TvLogoFallbacks.urlFor("SKAI")),
+            TvLogoFallbacks.candidates("SKAI", primary = "https://example.test/custom.png"))
     }
 
     @Test fun mergeFillsBlankLogoFromExtra() {

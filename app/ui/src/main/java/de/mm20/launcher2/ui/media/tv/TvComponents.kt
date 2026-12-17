@@ -83,17 +83,21 @@ val LocalTvCardInfo = compositionLocalOf { TvCardInfo() }
 @Composable
 fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp, plate: Boolean = true) {
     val context = LocalContext.current
-    val resolved = remember(channel.id, channel.logoUrl, channel.name) {
-        channel.logoUrl.ifBlank { TvLogoFallbacks.urlFor(channel.name, channel.id) }
+    val candidates = remember(channel.id, channel.logoUrl, channel.name) {
+        TvLogoFallbacks.candidates(channel.name, channel.id, channel.logoUrl)
     }
-    var failed by remember(resolved) { mutableStateOf(false) }
+    var candidateIndex by remember(candidates) { mutableStateOf(0) }
+    val resolved = candidates.getOrNull(candidateIndex)
+    val darkPlate = TvLogoFallbacks.needsDarkPlate(resolved)
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
-            .then(if (plate) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier),
+            .then(if (plate || darkPlate) Modifier.background(
+                if (darkPlate) Color(0xFF302C34) else MaterialTheme.colorScheme.surfaceContainerHighest,
+            ) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        if (resolved.isBlank() || failed) {
+        if (resolved == null) {
             Text(
                 channel.name.trim().take(1).uppercase(),
                 style = MaterialTheme.typography.headlineSmall,
@@ -113,7 +117,9 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 16.dp
                 model = request,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                onError = { failed = true },
+                onError = {
+                    if (candidates.getOrNull(candidateIndex) == resolved) candidateIndex++
+                },
                 modifier = Modifier.fillMaxSize().padding(if (plate) 10.dp else 2.dp),
             )
         }
