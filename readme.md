@@ -999,7 +999,13 @@ Refreshing in Telos Weather keeps the last forecast while it waits for new data.
 
 <!-- coderabbit-ai-generated-section:v1:0ab8a814c7f0d35a9a7ce6a5aaaa851209d3f58469084442111895dcbd3c5531 -->
 
-a scrollable hourly forecast with detailed readings, daily temperature ranges, a precipitation chart
+a scrollable hourly forecast with detailed readings, <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4c94b531fd90f1f58d27a12fc58772d2bed1bca093add031d0d27585bf9fb097 -->
+
+daily temperature ranges starting with the current available day, a precipitation chart
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 --> and forecast alerts. Its image-led layout has open sections and grouped readings that follow the selected theme. Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
 

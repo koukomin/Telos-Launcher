@@ -151,7 +151,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                 storedDaily.takeIf { all ->
                     val first = all.firstOrNull()?.hourlyForecasts?.firstOrNull()
                     first?.updateTime == currentForecast?.updateTime && first?.location == currentForecast?.location
-                }.orEmpty()
+                }?.let { dailyForecastWindow(it, currentForecast?.timestamp, ZoneId.systemDefault()) }.orEmpty()
             }
             val alerts = remember(dailyForecasts, alertConfig) {
                 alertConfig?.let { config ->
