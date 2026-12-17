@@ -96,14 +96,15 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
         }
     }
     fields.forEach { field ->
-        val suffix = if (type == "s3" && field.key in setOf("endpoint", "region")) " · ${field.key}" else ""
+        val suffix = if ((type == "s3" && field.key in setOf("endpoint", "region")) ||
+            (type == "sftp" && field.key == "host_keys") || (type == "smb" && field.key == "domain")) " · ${field.key}" else ""
         Field(stringResource(field.label) + suffix, values[field.key].orEmpty(), secret = field.secret) { values[field.key] = it }
     }
     TextButton({ advanced = !advanced }) { Text(stringResource(I18nR.string.websearch_dialog_advanced)) }
     if (advanced) Field("rclone options · key=value", options, secret = true, lines = 3) { options = it }
     if (type != "crypt") Toggle("Zero-knowledge encryption", vault) { vault = it }
     if (vault) Field("Vault password · 10+ characters", password, true) { password = it }
-    val input = runCatching { providerOptions(fields, values, options) }.getOrNull()
+    val input = runCatching { providerOptions(fields, values, options, type) }.getOrNull()
     val valid = name.matches(Regex("[a-zA-Z][a-zA-Z0-9_-]{1,63}")) && input != null &&
         (!vault || password.length >= 10) && (token.isBlank() || options.lineSequence().none { it.substringBefore('=').trim() == "token" })
     if (attempted && !valid) {

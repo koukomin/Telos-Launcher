@@ -10,7 +10,13 @@ Telos Sync can copy, mirror or synchronize two folders with rclone. Copy preserv
 
 <!-- coderabbit-ai-generated-section:v1:de1cc4e84705aade680ee890c6e12d7bdb34f2a02c56eae716a6d10fdda84813 -->
 
-1. Open **Remotes**, choose a provider, and enter its connection details or import an rclone configuration. Guided fields are available for supported providers; use Advanced for additional options. For S3, presets are available for Cloudflare R2, Wasabi, MinIO and Storj. Enter the provider’s HTTPS endpoint and region when required. Changing presets clears the entered S3 credentials and endpoint.
+1. Open **Remotes**, choose a provider, and enter its connection details or import an rclone configuration. Guided fields are available for supported providers; use Advanced for additional options. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e6d855c3b343ac0a8237ad2f7f5e881c8a9c7bde5ac8ee549b266e0e1ee51f94 -->
+
+For S3, presets are available for Cloudflare R2, Wasabi, MinIO and Storj. Enter the provider’s HTTPS endpoint and region when required. Changing presets clears the entered S3 credentials and endpoint. FTPS uses explicit TLS with certificate verification. For Synology and QNAP, select SMB or SFTP; SFTP can verify a server public key using the host_keys field. Box and Google Cloud Storage use browser sign-in; Azure Blob accepts a storage account and key. These provider flows still require Android and live-provider verification.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->

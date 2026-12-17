@@ -10,12 +10,13 @@ import org.json.JSONObject
 
 internal val gallery = linkedMapOf(
     "Popular cloud" to linkedMapOf("drive" to "Google Drive", "mega" to "MEGA", "onedrive" to "OneDrive",
-        "dropbox" to "Dropbox", "protondrive" to "Proton Drive", "pcloud" to "pCloud"),
+        "dropbox" to "Dropbox", "box" to "Box", "gcs" to "Google Cloud Storage", "azureblob" to "Azure Blob",
+        "protondrive" to "Proton Drive", "pcloud" to "pCloud"),
     "Self-hosted & privacy" to linkedMapOf("internxt" to "Internxt", "webdav" to "Nextcloud / WebDAV",
-        "sftp" to "SFTP / SSH", "smb" to "SMB / NAS", "s3" to "S3", "b2" to "Backblaze B2"),
+        "sftp" to "SFTP / SSH", "smb" to "SMB / NAS (Synology, QNAP)", "ftp" to "FTPS", "s3" to "S3", "b2" to "Backblaze B2"),
     "Special" to linkedMapOf("crypt" to "Encrypted vault", "local" to "Local folder"),
 )
-internal val oauthProviders = setOf("drive", "dropbox", "onedrive", "pcloud")
+internal val oauthProviders = setOf("drive", "dropbox", "onedrive", "pcloud", "box", "gcs")
 internal val s3Presets = linkedMapOf("Cloudflare R2" to "Cloudflare", "Wasabi" to "Wasabi", "MinIO" to "Minio", "Storj" to "Storj")
 internal data class ProviderField(val key: String, val label: Int, val secret: Boolean = false, val required: Boolean = false)
 internal fun providerFields(type: String): List<ProviderField> {
@@ -28,7 +29,14 @@ internal fun providerFields(type: String): List<ProviderField> {
         "protondrive" -> listOf(ProviderField("username", de.mm20.launcher2.i18n.R.string.keepass_entry_username, required = true),
             ProviderField("password", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
         "webdav" -> listOf(ProviderField("url", de.mm20.launcher2.i18n.R.string.hc_server, required = true), user.copy(required = false), password.copy(required = false))
-        "sftp", "smb" -> listOf(host, user.copy(required = false), password.copy(required = false), ProviderField("port", de.mm20.launcher2.i18n.R.string.dl_proxy_port))
+        "sftp", "smb", "ftp" -> listOf(host, user.copy(required = type == "ftp"), password.copy(required = type == "ftp"),
+            ProviderField("port", de.mm20.launcher2.i18n.R.string.dl_proxy_port)) + when (type) {
+                "sftp" -> listOf(ProviderField("host_keys", de.mm20.launcher2.i18n.R.string.hc_server))
+                "smb" -> listOf(ProviderField("domain", de.mm20.launcher2.i18n.R.string.hc_server))
+                else -> emptyList()
+            }
+        "azureblob" -> listOf(ProviderField("account", de.mm20.launcher2.i18n.R.string.hc_account, required = true),
+            ProviderField("key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
         "b2" -> listOf(ProviderField("account", de.mm20.launcher2.i18n.R.string.hc_account, required = true),
             ProviderField("key", de.mm20.launcher2.i18n.R.string.hc_password, secret = true, required = true))
         "s3" -> listOf(ProviderField("provider", de.mm20.launcher2.i18n.R.string.net_dns_detail_provider, required = true),
@@ -42,7 +50,7 @@ internal fun providerFields(type: String): List<ProviderField> {
     }
 }
 
-internal fun providerOptions(fields: List<ProviderField>, values: Map<String, String>, extra: String): String {
+internal fun providerOptions(fields: List<ProviderField>, values: Map<String, String>, extra: String, type: String = ""): String {
     val lines = fields.mapNotNull { field ->
         val value = values[field.key].orEmpty()
         require(!field.required || value.isNotBlank())
@@ -56,7 +64,12 @@ internal fun providerOptions(fields: List<ProviderField>, values: Map<String, St
     }
     val reserved = fields.map { it.key }.toSet()
     require(extra.lineSequence().filter(String::isNotBlank).none { it.substringBefore('=').trim().lowercase() in reserved })
-    return (lines + extra.lineSequence().filter(String::isNotBlank)).joinToString("\n")
+    if (type == "ftp") {
+        val restricted = setOf("explicit_tls", "tls", "no_check_certificate", "allow_insecure_tls_ciphers", "disable_tls13")
+        require(extra.lineSequence().filter(String::isNotBlank).none { it.substringBefore('=').trim().lowercase() in restricted })
+    }
+    return (lines + (if (type == "ftp") listOf("explicit_tls=true") else emptyList()) +
+        extra.lineSequence().filter(String::isNotBlank)).joinToString("\n")
 }
 internal fun providerMark(type: String) = when (type) {
     "internxt" -> "I⁕"

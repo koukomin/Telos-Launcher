@@ -41,4 +41,25 @@ class ProviderSetupTest {
         assertTrue(options.contains("endpoint=https://example.invalid"))
         assertTrue(options.contains("region=auto"))
     }
+
+    @Test fun ftpsRequiresEncryptedTransportAndCredentials() {
+        val fields = providerFields("ftp")
+        val values = mapOf("host" to "server.invalid", "user" to "user", "pass" to "password")
+        val options = providerOptions(fields, values, "", "ftp")
+        assertTrue(options.contains("explicit_tls=true"))
+        assertThrows(IllegalArgumentException::class.java) { providerOptions(fields, values - "pass", "", "ftp") }
+        for (option in listOf("explicit_tls=false", "tls=false", "no_check_certificate=true", "allow_insecure_tls_ciphers=true")) {
+            assertThrows(IllegalArgumentException::class.java) { providerOptions(fields, values, option, "ftp") }
+        }
+    }
+
+    @Test fun additionalCloudAndNasFieldsAreAvailable() {
+        assertTrue(setOf("box", "gcs").all { it in oauthProviders })
+        assertTrue(providerFields("azureblob").map { it.key }.containsAll(listOf("account", "key")))
+        assertTrue(providerFields("sftp").any { it.key == "host_keys" })
+        assertTrue(providerFields("smb").any { it.key == "domain" })
+        val azure = providerOptions(providerFields("azureblob"), mapOf("account" to "example", "key" to "secret"), "", "azureblob")
+        val setup = Setup().addRemote("azure", "azureblob", azure, null) { it }
+        assertFalse(setup.config.contains("secret"))
+    }
 }
