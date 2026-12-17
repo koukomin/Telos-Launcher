@@ -345,7 +345,13 @@ The supplemental greektvm3u source uses its current `main` branch. TV Refresh ch
 
 <!-- coderabbit-ai-generated-section:v1:0972dab887463416a88e0cd4f9ba8e69d1546f198a6f89ca19e6e9181b7e7ae2 -->
 
-Telos shows a first-use notice separately for YouTube and YouTube Music, including when an online Media search opens either source. Unofficial access may violate YouTube's terms and can put an account at risk. Service availability varies by region; VPN, proxy or DNS changes may help in some cases.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:52fac7f111e5450f01f894d6b1139a46d61c6accb85b346288c88bacbc754fdc -->
+
+Telos shows a first-use notice separately for YouTube and YouTube Music, including when an online Media search opens either source. Unofficial access may violate YouTube's terms and can put an account at risk. Service availability varies by region; VPN, proxy or DNS changes may help in some cases. The player connection and stream resolution run in parallel; startup time still depends on the service, network and device.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

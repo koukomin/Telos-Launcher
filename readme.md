@@ -545,7 +545,15 @@ Video and TV only resume interrupted audio after confirmed playback, when the op
 
 <!-- coderabbit-ai-generated-section:v1:5af0e224838597833f9d9ca62de55b69f2506e593642ac8338bdf3322c988274 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42a34071fefb3d0e2c589c6adfddc87610d3aeb7cc7e1fc674f1cacb55e1cb30 -->
+
 > **Warning:** Telos accesses YouTube and YouTube Music through unofficial clients. This may violate YouTube's Terms of Service and put your account at risk. Use is at your own risk; you are responsible for the consequences, and Telos contributors are not liable. Availability varies by region. A VPN or proxy in a supported region may help; changing DNS may help with some blocks but is not guaranteed. Account safety cannot be guaranteed.
+
+The player connection and stream resolution run in parallel; startup time depends on the service, network and device.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
