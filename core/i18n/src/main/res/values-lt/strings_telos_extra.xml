@@ -152,4 +152,7 @@
     <string name="drawer_alphabet_index">Programų rodyklė</string>
     <string name="drawer_current_section">Skyrius: %1$s</string>
     <string name="telos_youtube_use_notice">Neoficiali prieiga prie „YouTube“ gali pažeisti jos sąlygas ir kelti pavojų jūsų paskyrai. Naudokitės savo atsakomybe. Kūrėjai neprisiima atsakomybės. Dėl regioninių apribojimų gali prireikti VPN arba tarpinio serverio; gali padėti DNS pakeitimai.</string>
+    <string name="telos_stremio_continue_recommended">Tęsti su rekomenduojamais priedais</string>
+    <string name="telos_stremio_continue_without">Tęsti be priedų</string>
+    <string name="telos_stremio_tor_udp_warning">„Tor“ nepalaiko UDP. Prieš pradėdami transliaciją patikrinkite savo VPN ir torrentų nukreipimą.</string>
 </resources>

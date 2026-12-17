@@ -152,4 +152,7 @@
     <string name="drawer_alphabet_index">Appindeks</string>
     <string name="drawer_current_section">Sektion: %1$s</string>
     <string name="telos_youtube_use_notice">Uofficiel adgang til YouTube kan være i strid med YouTubes vilkår og udgøre en risiko for din konto. Brug på eget ansvar. Udviklerne er ikke ansvarlige. Regionale begrænsninger kan kræve et VPN eller en proxy; DNS-ændringer kan hjælpe.</string>
+    <string name="telos_stremio_continue_recommended">Fortsæt med anbefalede tilføjelser</string>
+    <string name="telos_stremio_continue_without">Fortsæt uden tilføjelser</string>
+    <string name="telos_stremio_tor_udp_warning">Tor understøtter ikke UDP. Tjek din VPN- og torrent-routing, før du streamer.</string>
 </resources>

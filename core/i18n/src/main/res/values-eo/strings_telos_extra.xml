@@ -76,4 +76,7 @@
     <string name="drawer_alphabet_index">Indekso de aplikaĵoj</string>
     <string name="drawer_current_section">Sekcio: %1$s</string>
     <string name="telos_youtube_use_notice">Neoficiala aliro al YouTube eble malobservas ĝiajn kondiĉojn kaj endanĝerigas vian konton. Uzu je propra risko. Programistoj ne respondecas. Regionaj limigoj eble postulas VPN-on aŭ prokurilon; DNS-ŝanĝoj eble helpas.</string>
+    <string name="telos_stremio_continue_recommended">Daŭrigi kun la rekomenditaj aldonaĵoj</string>
+    <string name="telos_stremio_continue_without">Daŭrigi sen aldonaĵoj</string>
+    <string name="telos_stremio_tor_udp_warning">Tor ne subtenas UDP. Kontrolu vian VPN-on kaj torentan itinerigon antaŭ ol streami.</string>
 </resources>

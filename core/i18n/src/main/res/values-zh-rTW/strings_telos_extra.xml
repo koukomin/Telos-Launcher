@@ -160,4 +160,7 @@
     <string name="drawer_alphabet_index">應用程式索引</string>
     <string name="drawer_current_section">群組：%1$s</string>
     <string name="telos_youtube_use_notice">非官方的 YouTube 存取方式可能會違反其條款，並使您的帳號面臨風險。使用風險自負。開發人員概不負責。區域限制可能需要 VPN 或代理伺服器；變更 DNS 可能有幫助。</string>
+    <string name="telos_stremio_continue_recommended">使用建議的附加元件繼續</string>
+    <string name="telos_stremio_continue_without">不使用附加元件繼續</string>
+    <string name="telos_stremio_tor_udp_warning">Tor 不支援 UDP。播放前請檢查 VPN 與種子流量的路由。</string>
 </resources>

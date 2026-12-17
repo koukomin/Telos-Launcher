@@ -152,4 +152,7 @@
     <string name="drawer_alphabet_index">Lietotņu rādītājs</string>
     <string name="drawer_current_section">Sadaļa: %1$s</string>
     <string name="telos_youtube_use_notice">Neoficiāla piekļuve YouTube var pārkāpt tā noteikumus un apdraudēt jūsu kontu. Izmantojiet uz savu atbildību. Izstrādātāji nav atbildīgi. Reģionālo ierobežojumu dēļ var būt nepieciešams VPN vai starpniekserveris; var palīdzēt DNS maiņa.</string>
+    <string name="telos_stremio_continue_recommended">Turpināt ar ieteiktajiem papildinājumiem</string>
+    <string name="telos_stremio_continue_without">Turpināt bez papildinājumiem</string>
+    <string name="telos_stremio_tor_udp_warning">Tor neatbalsta UDP. Pirms straumēšanas pārbaudiet savu VPN un torrentu maršrutēšanu.</string>
 </resources>

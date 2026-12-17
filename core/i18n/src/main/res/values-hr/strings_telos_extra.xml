@@ -152,4 +152,7 @@
     <string name="drawer_alphabet_index">Kazalo aplikacija</string>
     <string name="drawer_current_section">Odjeljak: %1$s</string>
     <string name="telos_youtube_use_notice">Neslužbeni pristup YouTubeu može predstavljati kršenje njegovih uvjeta i ugroziti vaš račun. Koristite na vlastitu odgovornost. Programeri nisu odgovorni. Regionalna ograničenja mogu zahtijevati VPN ili proxy; promjene DNS-a mogu pomoći.</string>
+    <string name="telos_stremio_continue_recommended">Nastavite s preporučenim dodacima</string>
+    <string name="telos_stremio_continue_without">Nastavi bez dodataka</string>
+    <string name="telos_stremio_tor_udp_warning">Tor ne podržava UDP. Prije pokretanja prijenosa provjerite svoju VPN vezu i usmjeravanje torrenta.</string>
 </resources>

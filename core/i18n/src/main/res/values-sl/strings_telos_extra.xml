@@ -152,4 +152,7 @@
     <string name="drawer_alphabet_index">Kazalo aplikacij</string>
     <string name="drawer_current_section">Razdelek: %1$s</string>
     <string name="telos_youtube_use_notice">Neuradni dostop do YouTuba lahko krši njegove pogoje in ogrozi vaš račun. Uporabljajte na lastno odgovornost. Razvijalci niso odgovorni. Zaradi regionalnih omejitev boste morda potrebovali VPN ali proxy strežnik; spremembe DNS-a so lahko v pomoč.</string>
+    <string name="telos_stremio_continue_recommended">Nadaljuj s priporočenimi dodatki</string>
+    <string name="telos_stremio_continue_without">Nadaljuj brez dodatkov</string>
+    <string name="telos_stremio_tor_udp_warning">Tor ne podpira protokola UDP. Pred predvajanjem preverite svoj VPN in usmerjanje torrentov.</string>
 </resources>

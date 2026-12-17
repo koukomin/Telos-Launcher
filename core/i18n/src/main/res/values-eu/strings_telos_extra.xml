@@ -76,4 +76,7 @@
     <string name="drawer_alphabet_index">Aplikazioen aurkibidea</string>
     <string name="drawer_current_section">Atala: %1$s</string>
     <string name="telos_youtube_use_notice">YouTube-rako sarbide ez-ofizialak bere baldintzak urra ditzake eta zure kontua arriskuan jar dezake. Erabili zure erantzukizunpean. Garatzaileak ez dira erantzule. Eskualde-murrizketek VPN edo proxy bat behar izan dezakete; DNS aldaketek lagun dezakete.</string>
+    <string name="telos_stremio_continue_recommended">Jarraitu gomendatutako gehigarriekin</string>
+    <string name="telos_stremio_continue_without">Jarraitu osagarririk gabe</string>
+    <string name="telos_stremio_tor_udp_warning">Tor-ek ez du UDP onartzen. Egiaztatu zure VPNa eta torrent-en bideratzea erreproduzitu aurretik.</string>
 </resources>

@@ -253,7 +253,15 @@ Streams of the torrent kind go through the same torrent player as Telos Video, s
 
 <!-- coderabbit-ai-generated-section:v1:b671b331d0df7ef06d8f5989af83849c02b9b9eb1eed80fe55176d5fb18aefeb -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9bb0b4ae6484fb3530be1394f8d0d507f06ba5b4d4b8acdbbfde6683a2735337 -->
+
 - **`stremio://` links:** accept the first-use notice before an incoming link installs an add-on or opens a title. The request remains pending while the notice is shown. Add-ons with a configuration page show **Configure** in the add-on list.
+
+Tor does not support UDP; check the VPN and torrent routing in your setup before streaming.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 - **Streams:** besides Play, a stream can **Open with** another player (http(s) or magnet) or be sent to Telos Downloads. The overflow menu reports whether the shared streaming server at `127.0.0.1:11470` answers. Without a Stremio account, named **Profiles** keep separate local libraries.

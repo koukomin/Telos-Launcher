@@ -160,4 +160,7 @@
     <string name="drawer_alphabet_index">فهرس التطبيقات</string>
     <string name="drawer_current_section">القسم: %1$s</string>
     <string name="telos_youtube_use_notice">قد يؤدي الوصول غير الرسمي إلى YouTube إلى انتهاك شروطه وتعريض حسابك للخطر. استخدمه على مسؤوليتك الخاصة. المطورون غير مسؤولين. قد تتطلب القيود الإقليمية استخدام VPN أو وكيل؛ وقد تساعد تغييرات DNS.</string>
+    <string name="telos_stremio_continue_recommended">المتابعة مع الإضافات الموصى بها</string>
+    <string name="telos_stremio_continue_without">المتابعة بدون إضافات</string>
+    <string name="telos_stremio_tor_udp_warning">لا يدعم Tor بروتوكول UDP. تحقق من VPN وتوجيه التورنت قبل البث.</string>
 </resources>

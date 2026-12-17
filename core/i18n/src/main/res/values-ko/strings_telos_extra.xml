@@ -160,4 +160,7 @@
     <string name="drawer_alphabet_index">앱 색인</string>
     <string name="drawer_current_section">섹션: %1$s</string>
     <string name="telos_youtube_use_notice">비공식적인 YouTube 액세스는 YouTube 약관을 위반하고 계정을 위험에 빠뜨릴 수 있습니다. 사용 시 모든 책임은 사용자에게 있습니다. 개발자는 책임을 지지 않습니다. 지역 제한으로 인해 VPN 또는 프록시가 필요할 수 있습니다. DNS 변경이 도움이 될 수 있습니다.</string>
+    <string name="telos_stremio_continue_recommended">추천 애드온으로 계속</string>
+    <string name="telos_stremio_continue_without">애드온 없이 계속</string>
+    <string name="telos_stremio_tor_udp_warning">Tor는 UDP를 지원하지 않습니다. 스트리밍하기 전에 VPN 및 토렌트 라우팅을 확인하세요.</string>
 </resources>

@@ -163,4 +163,7 @@
     <string name="tsync_capability_history">Version history is optional and must be enabled for this job. Restoring files requires write access and retained copies.</string>
     <string name="tsync_capability_comparison">If both services do not provide the same checksum, file comparison may use size or modification time.</string>
     <string name="telos_youtube_use_notice">Unofficial YouTube access may violate its terms and risk your account. Use at your own risk. Developers are not liable. Regional restrictions may require a VPN or proxy; DNS changes may help.</string>
+    <string name="telos_stremio_continue_recommended">Continue with recommended add-ons</string>
+    <string name="telos_stremio_continue_without">Continue without add-ons</string>
+    <string name="telos_stremio_tor_udp_warning">Tor does not support UDP. Check your VPN and torrent routing before streaming.</string>
 </resources>

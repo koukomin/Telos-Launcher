@@ -76,4 +76,7 @@
     <string name="drawer_alphabet_index">Паказальнік праграм</string>
     <string name="drawer_current_section">Раздзел: %1$s</string>
     <string name="telos_youtube_use_notice">Неафіцыйны доступ да YouTube можа парушаць яго ўмовы і ствараць рызыку для вашага ўліковага запісу. Выкарыстоўвайце на свой страх і рызыку. Распрацоўшчыкі не нясуць адказнасці. Рэгіянальныя абмежаванні могуць патрабаваць выкарыстання VPN або проксі-сервера; змены DNS могуць дапамагчы.</string>
+    <string name="telos_stremio_continue_recommended">Працягнуць з рэкамендаванымі дадатковымі кампанентамі</string>
+    <string name="telos_stremio_continue_without">Працягнуць без дадатковых кампанентаў</string>
+    <string name="telos_stremio_tor_udp_warning">Tor не падтрымлівае UDP. Перад праглядам стрымінгу праверце свой VPN і маршрутызацыю тарэнтаў.</string>
 </resources>

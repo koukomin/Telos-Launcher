@@ -225,7 +225,7 @@ fun StremioScreen(
 }
 
 @Composable
-private fun NoticeCard(onAccept: (Boolean) -> Unit) {
+internal fun NoticeCard(onAccept: (Boolean) -> Unit) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.Center) {
         Card(Modifier.fillMaxWidth()) {
@@ -240,18 +240,18 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "⚠️ Privacy & P2P Stream Warning",
+                            stringResource(I18nR.string.tweaks_warning_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                         Text(
-                            "Community add-ons (OpenSubtitles v3, TorrentsDB, Cinemata, Torrentio, Comet, TMDB) retrieve video streams directly from peer-to-peer (P2P) networks. Streaming P2P torrents exposes your public IP address on the swarm and may stream copyrighted content.",
+                            stringResource(I18nR.string.au22_stremio_p2p_warning),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                         Text(
-                            "Recommendation: Protect your network privacy by using Proton VPN (available in Telos Store) or turning on Tor Onion Routing in Telos Network.",
+                            stringResource(I18nR.string.telos_stremio_tor_udp_warning),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onErrorContainer
@@ -259,9 +259,9 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                     }
                 }
 
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -271,7 +271,7 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                             }
                             context.startActivity(intent)
                         },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Proton VPN")
                     }
@@ -283,9 +283,9 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                             }
                             context.startActivity(intent)
                         },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Network / Tor")
+                        Text(stringResource(I18nR.string.net_hub_title))
                     }
                 }
 
@@ -293,14 +293,14 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                     onClick = { onAccept(true) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Enable Recommended Addons & Continue")
+                    Text(stringResource(I18nR.string.telos_stremio_continue_recommended))
                 }
 
                 OutlinedButton(
                     onClick = { onAccept(false) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Continue Without Addons")
+                    Text(stringResource(I18nR.string.telos_stremio_continue_without))
                 }
             }
         }

@@ -152,4 +152,7 @@
     <string name="drawer_alphabet_index">Indexul aplicațiilor</string>
     <string name="drawer_current_section">Secțiune: %1$s</string>
     <string name="telos_youtube_use_notice">Accesul neoficial la YouTube poate încălca termenii săi și vă poate pune în pericol contul. Utilizați pe propriul risc. Dezvoltatorii nu sunt răspunzători. Restricțiile regionale pot necesita un VPN sau un proxy; modificările DNS pot fi de ajutor.</string>
+    <string name="telos_stremio_continue_recommended">Continuați cu extensiile recomandate</string>
+    <string name="telos_stremio_continue_without">Continuați fără extensii</string>
+    <string name="telos_stremio_tor_udp_warning">Tor nu acceptă UDP. Verificați-vă VPN-ul și rutarea torrentului înainte de redare în flux.</string>
 </resources>

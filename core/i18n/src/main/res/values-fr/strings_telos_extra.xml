@@ -160,4 +160,7 @@
     <string name="drawer_alphabet_index">Index des applications</string>
     <string name="drawer_current_section">Section : %1$s</string>
     <string name="telos_youtube_use_notice">L\'accès non officiel à YouTube peut enfreindre ses conditions et mettre votre compte en danger. Utilisez-le à vos risques et périls. Les développeurs ne sont pas responsables. Les restrictions régionales peuvent nécessiter un VPN ou un proxy ; des modifications du DNS peuvent être utiles.</string>
+    <string name="telos_stremio_continue_recommended">Continuer avec les extensions recommandées</string>
+    <string name="telos_stremio_continue_without">Continuer sans extensions</string>
+    <string name="telos_stremio_tor_udp_warning">Tor ne prend pas en charge l’UDP. Vérifiez votre VPN et le routage de vos torrents avant de regarder des vidéos en streaming.</string>
 </resources>

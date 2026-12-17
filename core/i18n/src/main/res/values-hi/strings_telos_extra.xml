@@ -152,4 +152,7 @@
     <string name="drawer_alphabet_index">ऐप अनुक्रमणिका</string>
     <string name="drawer_current_section">अनुभाग: %1$s</string>
     <string name="telos_youtube_use_notice">YouTube तक अनौपचारिक ऐक्सेस से उसके नियमों का उल्लंघन हो सकता है और आपके अकाउंट को जोखिम हो सकता है। अपने जोखिम पर इस्तेमाल करें। डेवलपर्स ज़िम्मेदार नहीं हैं। क्षेत्रीय प्रतिबंधों के कारण VPN या प्रॉक्सी की ज़रूरत पड़ सकती है; DNS में बदलाव करने से मदद मिल सकती है।</string>
+    <string name="telos_stremio_continue_recommended">सुझाए गए ऐड-ऑन के साथ जारी रखें</string>
+    <string name="telos_stremio_continue_without">ऐड-ऑन के बिना जारी रखें</string>
+    <string name="telos_stremio_tor_udp_warning">Tor, UDP को सपोर्ट नहीं करता। स्ट्रीमिंग से पहले अपना VPN और टॉरेंट रूटिंग चेक करें।</string>
 </resources>

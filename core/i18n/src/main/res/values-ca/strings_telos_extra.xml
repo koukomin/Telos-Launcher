@@ -76,4 +76,7 @@
     <string name="drawer_alphabet_index">Índex d\'aplicacions</string>
     <string name="drawer_current_section">Secció: %1$s</string>
     <string name="telos_youtube_use_notice">L\'accés no oficial a YouTube pot infringir-ne les condicions i posar en risc el vostre compte. Fes-ne ús sota la teva responsabilitat. Els desenvolupadors no se\'n fan responsables. Les restriccions regionals poden requerir una VPN o un servidor intermediari; els canvis de DNS poden ser útils.</string>
+    <string name="telos_stremio_continue_recommended">Continua amb els complements recomanats</string>
+    <string name="telos_stremio_continue_without">Continua sense complements</string>
+    <string name="telos_stremio_tor_udp_warning">Tor no és compatible amb UDP. Comprova la VPN i l\'encaminament de torrents abans de reproduir continguts en línia.</string>
 </resources>

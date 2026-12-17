@@ -2429,7 +2429,13 @@ Stremio Fork adds ordered primary/secondary audio and subtitle preferences (incl
 
 <!-- coderabbit-ai-generated-section:v1:11ed66470f0ca9f0f6e860994f5e1283003abb1ce112216d93d616a2509945f3 -->
 
-The cache settings show available device space; the HTTP cache evicts older fragments during playback when its budget or free-space reserve is reached. Seeking backwards can require re-downloading. Shared streaming servers manage their own storage. Incoming Stremio links wait for the first-use add-on notice before opening a title or installing an add-on.
+The cache settings show available device space; the HTTP cache evicts older fragments during playback when its budget or free-space reserve is reached. Seeking backwards can require re-downloading. Shared streaming servers manage their own storage. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bb4d555dd237fc6f626e58743a36a8b796ff5c10d50d7a4e1f39991faec7b0aa -->
+
+Incoming Stremio links wait for the first-use add-on notice before opening a title or installing an add-on. Tor does not support UDP; check VPN and torrent routing before streaming.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
