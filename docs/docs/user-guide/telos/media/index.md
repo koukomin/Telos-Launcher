@@ -109,6 +109,10 @@ correct section. Each built-in media service has its own notification ID.
 
 ## Playback engine
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0a31e3258fa7868ab21507ca350c80dc5da255b96627a970cda369f43c16ef24 -->
+
 Music, Radio, YouTube, YouTube Music, local Video, TV and Stremio streams use **Media3 / ExoPlayer**
 inside Telos. Official **NextLib** (`io.github.anilbeesetti:nextlib-media3ext` on Maven Central) adds
 FFmpeg software decoders (AC3, E-AC3, DTS, TrueHD and more) when the phone has no hardware decoder.
@@ -116,6 +120,10 @@ There is no separate player APK. Photos and documents stay in [Telos Viewer](../
 `mp4 mkv webm avi mov 3gp m4v ts flv wmv mpg mpeg m2ts mts vob ogv asf hevc h265 hvc hvc1`. Audio formats include
 `mp3 m4a aac ogg oga opus flac wav wma amr mid midi aiff aif ape mka ac3`. Extra codecs (AC3, DTS, TrueHD, HEVC
 when the SoC has no hardware decoder) come from NextLib.
+
+If a local video opened through Android file access fails to play, use **Retry** or **Open with** to choose another installed player, such as VLC.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## What is kept when you switch
 

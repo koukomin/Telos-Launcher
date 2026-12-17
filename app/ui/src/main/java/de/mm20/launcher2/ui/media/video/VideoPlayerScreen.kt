@@ -5,7 +5,10 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.ui.res.stringResource
 import android.content.Context
+import android.content.ComponentName
+import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1023,7 +1026,9 @@ private fun PlayerContent(
                 )
             }
         } else if (playbackError && !inPictureInPicture) {
-            val remote = player.currentMediaItem?.localConfiguration?.uri?.let { RemoteVideo.isRemote(it) } == true
+            val failedUri = player.currentMediaItem?.localConfiguration?.uri
+            val remote = failedUri?.let(RemoteVideo::isRemote) == true
+            val externalUri = failedUri?.takeIf { it.scheme == "content" && !remote && !isTorrent && !stremio }
             Column(
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp)
                     .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
@@ -1046,6 +1051,23 @@ private fun PlayerContent(
                     enabled = !managedNetwork || networkAllowed,
                 ) {
                     Text(stringResource(I18nR.string.hc_retry), color = if (!managedNetwork || networkAllowed) Color.White else Color.LightGray)
+                }
+                if (externalUri != null) {
+                    TextButton(onClick = {
+                        val view = Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(externalUri, "video/*")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        val chooser = Intent.createChooser(view, context.getString(I18nR.string.hc_open_with))
+                            .putExtra(
+                                Intent.EXTRA_EXCLUDE_COMPONENTS,
+                                arrayOf(ComponentName(context, VideoPlayerActivity::class.java)),
+                            )
+                        runCatching { context.startActivity(chooser) }.onFailure {
+                            Toast.makeText(context, I18nR.string.au_video_playback_error, Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        Text(stringResource(I18nR.string.hc_open_with), color = Color.White)
+                    }
                 }
             }
         }

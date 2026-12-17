@@ -103,7 +103,13 @@ text can never be written back over the original. Open long files in another app
 
 The PDF reader and tools preserve each page’s proportions, including documents with mixed page sizes. If a page fails to render in the reader, use **Retry** on that page. For PDFs with some non-embedded CID fonts, the reader uses the file’s Unicode map to find the right glyphs in a substitute font. It does not change the original file.
 
-In PDFs, the bottom bar opens **Search in PDF**, **Preview**, and **PDF tools** for the current file. Editable text and Office files offer **Edit** and **Open with** in the same area.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b1f101b0d7fca3d6847f9cc188e4daa513e446d05af51826dd1d87836fb28304 -->
+
+In PDFs, the bottom bar opens **Search in PDF**, **Preview**, and **PDF tools** for the current file. Editable text and Office files offer **Edit** and **Open with** in the same area. DOCX and ODT also offer a styled **Preview**. It remains separate from editing.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

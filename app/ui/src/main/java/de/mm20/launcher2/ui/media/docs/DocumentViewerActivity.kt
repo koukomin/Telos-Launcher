@@ -96,6 +96,8 @@ import de.mm20.launcher2.ui.media.docs.office.BigTextFile
 import de.mm20.launcher2.ui.media.docs.office.DocFiles
 import de.mm20.launcher2.ui.media.docs.office.OfficeController
 import de.mm20.launcher2.ui.media.docs.office.OfficeDocs
+import de.mm20.launcher2.ui.media.docs.office.OfficeLayoutPreview
+import de.mm20.launcher2.ui.media.docs.office.OfficePreview
 import de.mm20.launcher2.ui.media.docs.office.OfficeView
 import de.mm20.launcher2.ui.media.docs.office.PdfHit
 import de.mm20.launcher2.ui.media.docs.office.PdfPageText
@@ -299,6 +301,9 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     }
 
     val office = (state as? DocState.Office)?.controller
+    val officeExtension = DocumentTypes.ext(curName)
+    var officePreview by remember(office, curUri) { mutableStateOf(false) }
+    BackHandler(enabled = officePreview) { officePreview = false }
     BackHandler(enabled = editing || office?.editing == true) {
         if (office != null) { if (office.isDirty) confirmDiscard = true else office.discard() }
         else {
@@ -316,7 +321,10 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
     }
 
     fun openWith() {
-        val mime = runCatching { context.contentResolver.getType(curUri) }.getOrNull() ?: "*/*"
+        val reportedMime = runCatching { context.contentResolver.getType(curUri) }.getOrNull()
+        val officeMime = DocFiles.mimeFor(curName)
+        val mime = if (office != null && officeMime != "application/octet-stream") officeMime
+            else reportedMime ?: "*/*"
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(curUri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { context.startActivity(Intent.createChooser(view, curName)) }
     }
@@ -423,10 +431,18 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                             TextButton(onClick = { openWith() }, modifier = Modifier.weight(1f)) {
                                 Text(stringResource(I18nR.string.hc_open_with))
                             }
+                            if (s is DocState.Office && OfficePreview.supports(officeExtension)) {
+                                TextButton(onClick = { officePreview = !officePreview }, modifier = Modifier.weight(1f)) {
+                                    Text(stringResource(if (officePreview) I18nR.string.hc_close else I18nR.string.pdft_preview))
+                                }
+                            }
                             TextButton(onClick = {
                                 when (s) {
                                     is DocState.Text -> { editText = s.text; editing = true }
-                                    is DocState.Office -> s.controller.editing = true
+                                    is DocState.Office -> {
+                                        officePreview = false
+                                        s.controller.editing = true
+                                    }
                                     else -> Unit
                                 }
                             }, modifier = Modifier.weight(1f)) {
@@ -561,7 +577,11 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                 is DocState.Graphic -> GraphicView(s)
                 is DocState.Blocks -> BlocksView(s.items, if (DocumentTypes.ext(curName) == "epub") epubStyle else null)
                 is DocState.BigText -> BigTextView(s.big)
-                is DocState.Office -> OfficeView(s.controller, onConvert = { convertLegacy(s.controller) })
+                is DocState.Office -> if (officePreview && !s.controller.editing && OfficePreview.supports(officeExtension)) {
+                    androidx.compose.runtime.key(s.controller.doc.file) {
+                        OfficeLayoutPreview(s.controller.doc.file, officeExtension)
+                    }
+                } else OfficeView(s.controller, onConvert = { convertLegacy(s.controller) })
                 is DocState.Text -> if (editing) {
                     Column(Modifier.fillMaxSize()) {
                         if (s.copyOf != null) Text(stringResource(I18nR.string.od_copy_hint), Modifier.padding(12.dp, 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

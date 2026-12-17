@@ -35,6 +35,10 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6c276498d01936ccf5770ec32c3ab51dcbd76d00208f49349c82a7ae16a7c68 -->
+
 | Project | License | Copyright notice found in the project |
 | --- | --- | --- |
 | [Essentials](https://github.com/sameerasw/essentials) | MIT | Copyright (c) 2025 Sameera Sandakelum. Hub layout ideas (device hero, searchable feature cards) adapted in Telos System; no Essentials source or assets were copied. |
@@ -88,6 +92,7 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 | [Dhizuku-API](https://github.com/iamr0s/Dhizuku-API) | MIT | Copyright (c) 2023 R0S. Device-owner delegation for freeze |
 | [WiFi Password Manager](https://github.com/Khh-vu/wifi-password-manager) | MIT | Copyright (c) 2025-2026 Khh-vu. Privileged Wi-Fi management approach used in Telos System |
 | [TagLib wrapper (Kyant0/taglib)](https://github.com/Kyant0/taglib) | Apache-2.0 | Copyright 2025 Kyant. Bundles TagLib (LGPL-2.1 / MPL-1.1 upstream) |
+| [DocForge](https://github.com/RonovaMain/DocForge) | GPL-3.0 | RonovaDev, revision [3be336c](https://github.com/RonovaMain/DocForge/tree/3be336c5d95edf71e4cb39b6309a182c4f684f07). Adapted DOCX and ODT renderers and XML/HTML helpers; Telos keeps its own editor. See [upstream license](https://github.com/RonovaMain/DocForge/blob/3be336c5d95edf71e4cb39b6309a182c4f684f07/LICENSE). |
 | [PaperKnife+](https://github.com/potatameister/PaperKnifePlus) | GPL-3.0-or-later | Copyright (C) potatameister and PaperKnife+ contributors. PDF tools of Telos Viewer (feature set, tool logic) adapted from it |
 | [LibreCuts](https://github.com/tharunbirla/LibreCuts) | GPL-3.0 | Copyright (c) Tharun Birla. Video and audio trimming, speed control and clip editing features adapted from it |
 | [Open Camera](https://opencamera.org.uk/) | GPL-3.0 | Feature ideas only for Telos Camera; no source copied |
@@ -101,6 +106,8 @@ The eight arcade games and score tests were adapted from [Morphe Manager’s min
 | [Papirus icon theme](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) | GPL-3.0 | Copyright (C) Papirus Development Team. Optional desktop download catalog entry only; not bundled. |
 | [Tela icon theme](https://github.com/vinceliuice/Tela-icon-theme) | GPL-3.0 | Copyright (C) vinceliuice. Optional desktop download catalog entry only; not bundled. |
 | [candy-icons](https://github.com/EliverLara/candy-icons) | GPL-3.0 | Copyright (C) Eliver Lara. Optional desktop download catalog entry only; not bundled. Distinct from Telos built-in CandyCyber Compose glyphs. |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Trademarks
 
