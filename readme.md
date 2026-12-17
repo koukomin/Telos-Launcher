@@ -1025,7 +1025,15 @@ daily temperature ranges starting with the current available day, charts for pre
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:44e540caa41618aa08cc3a63cba39e6af0f4bb6c36edd31c0decfc6d86816826 -->
+
 <!-- /coderabbit-ai-generated:v1 --> and forecast alerts. Its image-led layout has open sections and grouped readings that follow the selected theme. Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
+
+If a weather provider cannot find a place name, the default location label shows latitude and longitude rounded to the nearest minute.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
