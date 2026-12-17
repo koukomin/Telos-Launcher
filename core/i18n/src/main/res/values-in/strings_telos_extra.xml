@@ -87,4 +87,7 @@
     <string name="telos_stremio_continue_recommended">Lanjutkan dengan add-on yang direkomendasikan</string>
     <string name="telos_stremio_continue_without">Lanjutkan tanpa add-on</string>
     <string name="telos_stremio_tor_udp_warning">Tor tidak mendukung UDP. Periksa VPN dan perutean torrent Anda sebelum melakukan streaming.</string>
+    <string name="stremio_audio_media_default">Trek audio bawaan video</string>
+    <string name="stremio_audio_no_primary">Tidak ada bahasa audio utama</string>
+    <string name="stremio_audio_media_default_summary">Menggunakan trek audio yang ditandai sebagai default dalam video, bila tersedia.</string>
 </resources>

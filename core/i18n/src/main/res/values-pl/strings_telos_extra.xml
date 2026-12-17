@@ -163,4 +163,7 @@
     <string name="telos_stremio_continue_recommended">Kontynuuj z zalecanymi dodatkami</string>
     <string name="telos_stremio_continue_without">Kontynuuj bez dodatków</string>
     <string name="telos_stremio_tor_udp_warning">Tor nie obsługuje protokołu UDP. Przed rozpoczęciem streamingu sprawdź swoje VPN i trasowanie torrentów.</string>
+    <string name="stremio_audio_media_default">Domyślna ścieżka audio wideo</string>
+    <string name="stremio_audio_no_primary">Brak podstawowego języka audio</string>
+    <string name="stremio_audio_media_default_summary">Używa ścieżki dźwiękowej oznaczonej jako domyślna w filmie, jeśli jest dostępna.</string>
 </resources>

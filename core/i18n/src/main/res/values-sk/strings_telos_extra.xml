@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">Pokračovať s odporúčanými doplnkami</string>
     <string name="telos_stremio_continue_without">Pokračovať bez doplnkov</string>
     <string name="telos_stremio_tor_udp_warning">Tor nepodporuje UDP. Pred streamovaním skontrolujte svoje VPN a smerovanie torrentov.</string>
+    <string name="stremio_audio_media_default">Predvolená zvuková stopa videa</string>
+    <string name="stremio_audio_no_primary">Žiadny primárny jazyk zvuku</string>
+    <string name="stremio_audio_media_default_summary">Použije zvukovú stopu označenú ako predvolenú vo videu, ak je k dispozícii.</string>
 </resources>

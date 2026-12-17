@@ -163,4 +163,7 @@
     <string name="telos_stremio_continue_recommended">المتابعة مع الإضافات الموصى بها</string>
     <string name="telos_stremio_continue_without">المتابعة بدون إضافات</string>
     <string name="telos_stremio_tor_udp_warning">لا يدعم Tor بروتوكول UDP. تحقق من VPN وتوجيه التورنت قبل البث.</string>
+    <string name="stremio_audio_media_default">مسار الصوت الافتراضي للفيديو</string>
+    <string name="stremio_audio_no_primary">لا توجد لغة صوتية أساسية</string>
+    <string name="stremio_audio_media_default_summary">يستخدم المسار الصوتي المعيّن كافتراضي في الفيديو عند توفره.</string>
 </resources>

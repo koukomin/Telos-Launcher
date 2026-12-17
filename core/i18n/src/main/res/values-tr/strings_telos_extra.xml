@@ -163,4 +163,7 @@
     <string name="telos_stremio_continue_recommended">Önerilen eklentilerle devam edin</string>
     <string name="telos_stremio_continue_without">Eklentiler olmadan devam et</string>
     <string name="telos_stremio_tor_udp_warning">Tor, UDP\'yi desteklemez. Akış yapmadan önce VPN\'inizi ve torrent yönlendirmenizi kontrol edin.</string>
+    <string name="stremio_audio_media_default">Video varsayılan ses parçası</string>
+    <string name="stremio_audio_no_primary">Birincil ses dili yok</string>
+    <string name="stremio_audio_media_default_summary">Mümkün olduğunda videoda varsayılan olarak işaretlenen ses parçasını kullanır.</string>
 </resources>

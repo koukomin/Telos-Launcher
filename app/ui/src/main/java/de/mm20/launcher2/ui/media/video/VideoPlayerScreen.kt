@@ -277,17 +277,11 @@ private fun PlayerContent(
             val audioLangs = playbackRuntime?.first?.audioLanguages?.toTypedArray() ?: expandLangs(resolvedAudioLang)
             val subLangs = playbackRuntime?.first?.subtitleLanguages?.toTypedArray() ?: expandLangs(resolvedSubLang)
 
-            val trackBuilder = trackSelectionParameters.buildUpon()
-            if (audioLangs.isNotEmpty()) {
-                trackBuilder.setPreferredAudioLanguages(*audioLangs)
-            }
-            if (prefSub == VideoPrefs.LANG_OFF && playbackRuntime == null) {
-                trackBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-            } else if (subLangs.isNotEmpty()) {
-                trackBuilder.setPreferredTextLanguages(*subLangs)
-                trackBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-            }
-            trackSelectionParameters = trackBuilder.build()
+            trackSelectionParameters = videoTrackLanguages(
+                trackSelectionParameters, audioLangs, subLangs,
+                subtitlesDisabled = (playbackRuntime == null && prefSub == VideoPrefs.LANG_OFF) ||
+                    playbackRuntime?.first?.subtitles?.isBlank() == true,
+            )
             setVideoChangeFrameRateStrategy(
                 if (VideoPrefs.matchFrameRate(context)) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
                 else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF

@@ -79,4 +79,7 @@
     <string name="telos_stremio_continue_recommended">Працягнуць з рэкамендаванымі дадатковымі кампанентамі</string>
     <string name="telos_stremio_continue_without">Працягнуць без дадатковых кампанентаў</string>
     <string name="telos_stremio_tor_udp_warning">Tor не падтрымлівае UDP. Перад праглядам стрымінгу праверце свой VPN і маршрутызацыю тарэнтаў.</string>
+    <string name="stremio_audio_media_default">Гукавая дарожка відэа па змаўчанні</string>
+    <string name="stremio_audio_no_primary">Няма асноўнай мовы гуку</string>
+    <string name="stremio_audio_media_default_summary">Выкарыстоўвае гукавую дарожку, пазначаную па змаўчанні ў відэа, калі яна даступная.</string>
 </resources>

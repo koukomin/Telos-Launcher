@@ -79,4 +79,7 @@
     <string name="telos_stremio_continue_recommended">Daŭrigi kun la rekomenditaj aldonaĵoj</string>
     <string name="telos_stremio_continue_without">Daŭrigi sen aldonaĵoj</string>
     <string name="telos_stremio_tor_udp_warning">Tor ne subtenas UDP. Kontrolu vian VPN-on kaj torentan itinerigon antaŭ ol streami.</string>
+    <string name="stremio_audio_media_default">Video defaŭlta sontrako</string>
+    <string name="stremio_audio_no_primary">Neniu ĉefa sonlingvo</string>
+    <string name="stremio_audio_media_default_summary">Uzas la sontrakon markitan kiel defaŭlta en la video, kiam disponebla.</string>
 </resources>

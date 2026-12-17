@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">প্রস্তাবিত অ্যাড-অনগুলি নিয়ে চালিয়ে যান</string>
     <string name="telos_stremio_continue_without">অ্যাড-অন ছাড়াই চালিয়ে যান</string>
     <string name="telos_stremio_tor_udp_warning">Tor UDP সাপোর্ট করে না। স্ট্রিমিং করার আগে আপনার VPN এবং টরেন্ট রাউটিং চেক করুন।</string>
+    <string name="stremio_audio_media_default">ভিডিও ডিফল্ট অডিও ট্র্যাক</string>
+    <string name="stremio_audio_no_primary">কোনো প্রাথমিক অডিও ভাষা নেই</string>
+    <string name="stremio_audio_media_default_summary">ভিডিওতে ডিফল্ট হিসেবে চিহ্নিত অডিও ট্র্যাক ব্যবহার করে, যখন উপলব্ধ থাকে।</string>
 </resources>

@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">Fortsett med anbefalte tillegg</string>
     <string name="telos_stremio_continue_without">Fortsett uten tillegg</string>
     <string name="telos_stremio_tor_udp_warning">Tor støtter ikke UDP. Sjekk VPN-en og torrent-rutingen før du strømmer.</string>
+    <string name="stremio_audio_media_default">Video standard lydspor</string>
+    <string name="stremio_audio_no_primary">Ikke noe primært lydspråk</string>
+    <string name="stremio_audio_media_default_summary">Bruker lydsporet som er merket som standard i videoen, når det er tilgjengelig.</string>
 </resources>

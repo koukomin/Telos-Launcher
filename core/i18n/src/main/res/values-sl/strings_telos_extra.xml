@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">Nadaljuj s priporočenimi dodatki</string>
     <string name="telos_stremio_continue_without">Nadaljuj brez dodatkov</string>
     <string name="telos_stremio_tor_udp_warning">Tor ne podpira protokola UDP. Pred predvajanjem preverite svoj VPN in usmerjanje torrentov.</string>
+    <string name="stremio_audio_media_default">Privzeti zvočni posnetek videa</string>
+    <string name="stremio_audio_no_primary">Ni primarnega zvočnega jezika</string>
+    <string name="stremio_audio_media_default_summary">Uporabi zvočni posnetek, ki je v videu označen kot privzeti, ko je na voljo.</string>
 </resources>

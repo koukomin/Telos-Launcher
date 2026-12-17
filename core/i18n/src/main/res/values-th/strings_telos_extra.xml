@@ -79,4 +79,7 @@
     <string name="telos_stremio_continue_recommended">ดำเนินการต่อด้วยส่วนเสริมที่แนะนำ</string>
     <string name="telos_stremio_continue_without">ดำเนินการต่อโดยไม่มีส่วนเสริม</string>
     <string name="telos_stremio_tor_udp_warning">Tor ไม่รองรับ UDP ตรวจสอบ VPN และการกำหนดเส้นทางทอร์เรนต์ของคุณก่อนสตรีม</string>
+    <string name="stremio_audio_media_default">แทร็กเสียงเริ่มต้นของวิดีโอ</string>
+    <string name="stremio_audio_no_primary">ไม่มีภาษาเสียงหลัก</string>
+    <string name="stremio_audio_media_default_summary">ใช้แทร็กเสียงที่ทำเครื่องหมายเป็นค่าเริ่มต้นในวิดีโอ เมื่อพร้อมใช้งาน</string>
 </resources>

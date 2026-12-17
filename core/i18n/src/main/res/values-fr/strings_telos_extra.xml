@@ -163,4 +163,7 @@
     <string name="telos_stremio_continue_recommended">Continuer avec les extensions recommandées</string>
     <string name="telos_stremio_continue_without">Continuer sans extensions</string>
     <string name="telos_stremio_tor_udp_warning">Tor ne prend pas en charge l’UDP. Vérifiez votre VPN et le routage de vos torrents avant de regarder des vidéos en streaming.</string>
+    <string name="stremio_audio_media_default">Piste audio vidéo par défaut</string>
+    <string name="stremio_audio_no_primary">Aucune langue audio principale</string>
+    <string name="stremio_audio_media_default_summary">Utilise la piste audio marquée par défaut dans la vidéo, lorsqu\'elle est disponible.</string>
 </resources>

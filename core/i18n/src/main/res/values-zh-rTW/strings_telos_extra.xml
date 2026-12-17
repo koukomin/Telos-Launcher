@@ -163,4 +163,7 @@
     <string name="telos_stremio_continue_recommended">使用建議的附加元件繼續</string>
     <string name="telos_stremio_continue_without">不使用附加元件繼續</string>
     <string name="telos_stremio_tor_udp_warning">Tor 不支援 UDP。播放前請檢查 VPN 與種子流量的路由。</string>
+    <string name="stremio_audio_media_default">影片預設音軌</string>
+    <string name="stremio_audio_no_primary">無主要音訊語言</string>
+    <string name="stremio_audio_media_default_summary">使用影片中標記為預設的音軌（如果可用）。</string>
 </resources>

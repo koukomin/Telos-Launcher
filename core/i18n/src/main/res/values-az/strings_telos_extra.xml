@@ -79,4 +79,7 @@
     <string name="telos_stremio_continue_recommended">Tövsiyə edilən əlavələrlə davam et</string>
     <string name="telos_stremio_continue_without">Əlavələr olmadan davam et</string>
     <string name="telos_stremio_tor_udp_warning">Tor UDP-ni dəstəkləmir. Yayım etməzdən əvvəl VPN və torrent yönləndirmənizi yoxlayın.</string>
+    <string name="stremio_audio_media_default">Video standart audio trek</string>
+    <string name="stremio_audio_no_primary">Əsas audio dili yoxdur</string>
+    <string name="stremio_audio_media_default_summary">Mövcud olduqda videoda defolt olaraq qeyd edilmiş audio treki istifadə edir.</string>
 </resources>

@@ -2581,7 +2581,13 @@ On ColorOS-family devices, Telos leaves launcher scheduling and process importan
 
 <!-- coderabbit-ai-generated-section:v1:3850324c50c1a60af2833f419e2d3cbd58d44c174df8f5762325cdf3466d4b45 -->
 
-Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback). Shared Media settings show audio and subtitle language choices in adaptive cards.
+Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback). <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4177beb098d55294e641528e329c9785965f1e1dcf30a5ef9d4941736d8686ab -->
+
+Shared Media settings show audio and subtitle language choices in adaptive cards. Stremio Fork also offers a video-default audio track and independent subtitle language preferences.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

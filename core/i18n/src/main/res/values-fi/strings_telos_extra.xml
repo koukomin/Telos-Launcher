@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">Jatka suositeltujen lisäosien kanssa</string>
     <string name="telos_stremio_continue_without">Jatka ilman lisäosia</string>
     <string name="telos_stremio_tor_udp_warning">Tor ei tue UDP:tä. Tarkista VPN-yhteytesi ja torrent-reitityksesi ennen suoratoistoa.</string>
+    <string name="stremio_audio_media_default">Videon oletusääniraita</string>
+    <string name="stremio_audio_no_primary">Ei ensisijaista äänen kieltä</string>
+    <string name="stremio_audio_media_default_summary">Käyttää videossa oletukseksi merkittyä ääniraitaa, jos se on saatavilla.</string>
 </resources>

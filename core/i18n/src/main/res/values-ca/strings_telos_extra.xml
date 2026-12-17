@@ -79,4 +79,7 @@
     <string name="telos_stremio_continue_recommended">Continua amb els complements recomanats</string>
     <string name="telos_stremio_continue_without">Continua sense complements</string>
     <string name="telos_stremio_tor_udp_warning">Tor no és compatible amb UDP. Comprova la VPN i l\'encaminament de torrents abans de reproduir continguts en línia.</string>
+    <string name="stremio_audio_media_default">Pista d\'àudio predeterminada de vídeo</string>
+    <string name="stremio_audio_no_primary">No hi ha cap idioma d\'àudio principal</string>
+    <string name="stremio_audio_media_default_summary">Utilitza la pista d\'àudio marcada com a predeterminada al vídeo, quan estigui disponible.</string>
 </resources>

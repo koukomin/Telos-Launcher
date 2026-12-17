@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">Продължаване с препоръчаните допълнения</string>
     <string name="telos_stremio_continue_without">Продължаване без добавки</string>
     <string name="telos_stremio_tor_udp_warning">Tor не поддържа UDP. Проверете своя VPN и маршрутизирането на торенти, преди да започнете стрийминг.</string>
+    <string name="stremio_audio_media_default">Аудиозапис по подразбиране на видео</string>
+    <string name="stremio_audio_no_primary">Няма основен аудио език</string>
+    <string name="stremio_audio_media_default_summary">Използва аудио записа, маркиран като стандартен във видеоклипа, когато е наличен.</string>
 </resources>

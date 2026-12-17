@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">Jätka soovitatud lisadega</string>
     <string name="telos_stremio_continue_without">Jätka ilma lisadeta</string>
     <string name="telos_stremio_tor_udp_warning">Tor ei toeta UDP-d. Enne voogesitust kontrollige oma VPN-i ja torrenti marsruutimist.</string>
+    <string name="stremio_audio_media_default">Video vaikehelirada</string>
+    <string name="stremio_audio_no_primary">Peamine helikeel puudub</string>
+    <string name="stremio_audio_media_default_summary">Kasutab videos vaikeseadeks märgitud heliriba, kui see on saadaval.</string>
 </resources>

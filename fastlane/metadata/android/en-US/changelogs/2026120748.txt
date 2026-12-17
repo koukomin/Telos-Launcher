@@ -1,9 +1,7 @@
-• Manage the Stremio HTTP cache using available storage.
-• Show the add-on notice before handling Stremio links.
-• Clarify torrent routing risks and translate notice choices.
-• Connect YouTube playback while resolving streams.
-• Simplify Media source navigation for large text.
-• Combine Media settings in one menu.
-• Make Stremio account sign-in available from its menu.
+• Adapt the Stremio HTTP cache to free space.
+• Show the add-on notice before opening links; clarify torrent risks.
+• Faster YouTube startup and simpler Media navigation.
+• Unified Media settings and Stremio account sign-in.
+• Choose Stremio audio and subtitles, including the video default.
 • Recover creative videos when saving fails.
 • Improve Media settings for large text.

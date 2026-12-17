@@ -163,4 +163,7 @@
     <string name="telos_stremio_continue_recommended">Continuar con los complementos recomendados</string>
     <string name="telos_stremio_continue_without">Continuar sin complementos</string>
     <string name="telos_stremio_tor_udp_warning">Tor no es compatible con UDP. Comprueba tu VPN y el enrutamiento de torrents antes de reproducir contenidos en «streaming».</string>
+    <string name="stremio_audio_media_default">Pista de audio predeterminada de vídeo</string>
+    <string name="stremio_audio_no_primary">Sin idioma de audio principal</string>
+    <string name="stremio_audio_media_default_summary">Usa la pista de audio marcada como predeterminada en el vídeo, si está disponible.</string>
 </resources>

@@ -87,4 +87,7 @@
     <string name="telos_stremio_continue_recommended">Tiếp tục với tiện ích bổ sung được đề xuất</string>
     <string name="telos_stremio_continue_without">Tiếp tục không có tiện ích bổ sung</string>
     <string name="telos_stremio_tor_udp_warning">Tor không hỗ trợ UDP. Hãy kiểm tra định tuyến VPN và torrent trước khi phát.</string>
+    <string name="stremio_audio_media_default">Đoạn âm thanh mặc định của video</string>
+    <string name="stremio_audio_no_primary">Không có ngôn ngữ âm thanh chính</string>
+    <string name="stremio_audio_media_default_summary">Sử dụng bản âm thanh được đánh dấu là mặc định trong video, nếu có.</string>
 </resources>

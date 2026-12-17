@@ -155,4 +155,7 @@
     <string name="telos_stremio_continue_recommended">Continuați cu extensiile recomandate</string>
     <string name="telos_stremio_continue_without">Continuați fără extensii</string>
     <string name="telos_stremio_tor_udp_warning">Tor nu acceptă UDP. Verificați-vă VPN-ul și rutarea torrentului înainte de redare în flux.</string>
+    <string name="stremio_audio_media_default">Pista audio implicită video</string>
+    <string name="stremio_audio_no_primary">Fără limbă audio principală</string>
+    <string name="stremio_audio_media_default_summary">Folosește pista audio marcată ca implicită în videoclip, atunci când este disponibilă.</string>
 </resources>

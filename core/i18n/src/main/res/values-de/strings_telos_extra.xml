@@ -163,4 +163,7 @@
     <string name="telos_stremio_continue_recommended">Mit empfohlenen Add-ons fortfahren</string>
     <string name="telos_stremio_continue_without">Ohne Add-ons fortfahren</string>
     <string name="telos_stremio_tor_udp_warning">Tor unterstützt kein UDP. Überprüfe dein VPN und dein Torrent-Routing, bevor du streamst.</string>
+    <string name="stremio_audio_media_default">Standard-Audiospur für Video</string>
+    <string name="stremio_audio_no_primary">Keine primäre Audiosprache</string>
+    <string name="stremio_audio_media_default_summary">Verwendet die im Video als Standard markierte Audiospur, sofern verfügbar.</string>
 </resources>
