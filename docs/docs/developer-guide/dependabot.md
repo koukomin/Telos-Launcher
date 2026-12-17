@@ -52,7 +52,7 @@ Gradle and the docs npm lockfile on a daily Europe/Athens schedule.
 
 ## Verify dependency upgrades
 
-Guava is pinned to **33.8.0** and jsoup to **1.24.1**. The app uses Guava's
+Guava is pinned to **33.8.0**, jsoup to **1.24.1**, and Wire runtime (`com.squareup.wire:wire-runtime` / `wire-runtime-jvm`, pulled transitively by `:baselineprofile` via `androidx.benchmark:benchmark-traceprocessor-android`) to **6.4.5** (CVE-2026-63126 / GHSA-9rm7-3qhh-h2mc). The app uses Guava's
 `-android` artifact; Gradle's plugin classpath uses `-jre`. Update both the
 `telosPluginCvePins` list and its `eachDependency` rules in `settings.gradle.kts`,
 as well as the catalog entries. Leaving an old resolution rule behind silently
