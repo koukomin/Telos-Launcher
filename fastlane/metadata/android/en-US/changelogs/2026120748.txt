@@ -5,3 +5,4 @@
 • Choose Stremio audio and subtitles, including the video default.
 • Recover creative videos when saving fails.
 • Improve Media settings for large text.
+• Show the current available weather forecast.

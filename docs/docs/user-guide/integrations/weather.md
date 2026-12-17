@@ -36,7 +36,13 @@ manually using the following format: `<lat> <lon> <display name>`. For example: 
 
 ## Weather dashboard
 
-Open Weather to see current conditions, the hourly forecast, daily temperature ranges and the precipitation chart. Tap a day for its hourly readings. Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:13d8ba0b1c43096849a39d42701983b46bd539d61a8563e5a2d7c4635cb94b72 -->
+
+Open Weather to see current conditions, the hourly forecast, daily temperature ranges and the precipitation chart. The dashboard and launcher use the latest forecast at or before the current time, followed by later forecasts; when the stored data is out of date, its latest available value remains visible until refresh succeeds. Tap a day for its hourly readings. Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Forecast alerts appear in the dashboard when enabled in the weather settings. With Open-Meteo, the dashboard can show feels-like temperature, dew point, visibility, wind gusts, 15-minute precipitation amounts for the next hour, US AQI, pollen readings, sunrise and sunset, and local moon times and phases. Missing readings stay hidden or appear as a dash.
 

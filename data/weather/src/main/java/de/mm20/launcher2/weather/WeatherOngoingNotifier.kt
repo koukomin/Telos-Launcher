@@ -43,7 +43,7 @@ class WeatherOngoingNotifier(
 
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
 
-        val forecasts = database.weatherDao().getForecasts().first().map { Forecast(it) }
+        val forecasts = currentForecastWindow(database.weatherDao().getForecasts().first().map { Forecast(it) }, System.currentTimeMillis())
         if (forecasts.isEmpty()) {
             manager.cancel(NOTIFICATION_ID)
             return
@@ -103,7 +103,7 @@ class WeatherOngoingNotifier(
             val t = formatTemp(fc.temperature - KELVIN, isImperial)
             val iconEmoji = when (fc.icon) {
                 Forecast.RAIN, Forecast.HEAVY_RAIN, Forecast.LIGHT_RAIN -> "🌧"
-                Forecast.CLEAR -> "☀️"
+                Forecast.CLEAR -> if (fc.night) "🌙" else "☀️"
                 Forecast.SNOW -> "❄️"
                 Forecast.THUNDER, Forecast.THUNDERSTORM -> "🌩"
                 else -> "☁️"
