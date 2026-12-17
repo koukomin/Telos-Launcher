@@ -101,4 +101,5 @@
     <string name="fit_breathing">Gvidata spirado</string>
     <string name="fit_inhale">Enspiru</string>
     <string name="fit_exhale">Elspiru</string>
+    <string name="fit_trend_complete_days">La mezumo uzas %1$d kompletajn tagojn el %2$d.</string>
 </resources>

@@ -101,4 +101,5 @@
     <string name="fit_breathing">تنفّس موجّه</string>
     <string name="fit_inhale">شهيق</string>
     <string name="fit_exhale">زفير</string>
+    <string name="fit_trend_complete_days">يستخدم المتوسط %1$d من أصل %2$d أيام مكتملة.</string>
 </resources>

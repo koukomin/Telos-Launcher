@@ -101,4 +101,5 @@
     <string name="fit_breathing">निर्देशित श्वसन</string>
     <string name="fit_inhale">साँस लें</string>
     <string name="fit_exhale">साँस छोड़ें</string>
+    <string name="fit_trend_complete_days">औसत में %2$d में से %1$d पूरे दिन शामिल हैं।</string>
 </resources>

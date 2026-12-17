@@ -101,4 +101,5 @@
     <string name="fit_breathing">Дыхание по подсказкам</string>
     <string name="fit_inhale">Вдох</string>
     <string name="fit_exhale">Выдох</string>
+    <string name="fit_trend_complete_days">Среднее учитывает %1$d полных дней из %2$d.</string>
 </resources>

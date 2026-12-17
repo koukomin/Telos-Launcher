@@ -101,4 +101,5 @@
     <string name="fit_breathing">تنفس هدایت‌شده</string>
     <string name="fit_inhale">دم</string>
     <string name="fit_exhale">بازدم</string>
+    <string name="fit_trend_complete_days">میانگین از %1$d روز کامل از %2$d روز استفاده می‌کند.</string>
 </resources>

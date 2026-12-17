@@ -101,4 +101,5 @@
     <string name="fit_breathing">引导呼吸</string>
     <string name="fit_inhale">吸气</string>
     <string name="fit_exhale">呼气</string>
+    <string name="fit_trend_complete_days">平均值使用 %2$d 天中完整的 %1$d 天。</string>
 </resources>

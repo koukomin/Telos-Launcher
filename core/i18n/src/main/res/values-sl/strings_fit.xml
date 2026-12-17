@@ -101,4 +101,5 @@
     <string name="fit_breathing">Vodeno dihanje</string>
     <string name="fit_inhale">Vdih</string>
     <string name="fit_exhale">Izdih</string>
+    <string name="fit_trend_complete_days">Povprečje uporablja %1$d popolnih dni od %2$d.</string>
 </resources>

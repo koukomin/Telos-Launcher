@@ -101,4 +101,5 @@
     <string name="fit_breathing">Vezetett légzés</string>
     <string name="fit_inhale">Belégzés</string>
     <string name="fit_exhale">Kilégzés</string>
+    <string name="fit_trend_complete_days">Az átlag %1$d teljes napot használ %2$d napból.</string>
 </resources>

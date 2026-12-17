@@ -101,4 +101,5 @@
     <string name="fit_breathing">Водено дишане</string>
     <string name="fit_inhale">Вдишай</string>
     <string name="fit_exhale">Издишай</string>
+    <string name="fit_trend_complete_days">Средната стойност включва %1$d пълни дни от %2$d.</string>
 </resources>

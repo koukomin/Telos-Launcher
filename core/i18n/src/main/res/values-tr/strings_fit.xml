@@ -101,4 +101,5 @@
     <string name="fit_breathing">Rehberli nefes</string>
     <string name="fit_inhale">Nefes al</string>
     <string name="fit_exhale">Nefes ver</string>
+    <string name="fit_trend_complete_days">Ortalama %2$d günün %1$d tam gününü kullanır.</string>
 </resources>

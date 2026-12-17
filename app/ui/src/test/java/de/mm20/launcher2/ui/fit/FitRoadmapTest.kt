@@ -16,6 +16,21 @@ class FitRoadmapTest {
     }
 
     @Test
+    fun nutritionTrendsExcludePartialDaysFromAveragesButKeepTheirCoverage() {
+        val reported = LoggedMeal(name = "Reported", calories = 100, protein = 5f, carbs = 0f, fat = 0f,
+            category = "lunch", facts = mapOf("kcal" to 100f, "protein" to 5f))
+        val unknown = reported.copy(name = "Unknown", facts = emptyMap())
+        val zero = reported.copy(facts = mapOf("kcal" to 0f, "protein" to 0f))
+        assertNull(FitTrendData.nutritionDay(emptyList(), "kcal"))
+        assertEquals(FitNutritionDay(100.0, 1, 2), FitTrendData.nutritionDay(listOf(reported, unknown), "kcal"))
+        assertFalse(FitTrendData.nutritionDay(listOf(reported, unknown), "protein")!!.complete)
+        assertEquals(FitNutritionDay(null, 0, 1), FitTrendData.nutritionDay(listOf(unknown), "kcal"))
+        assertEquals(FitNutritionDay(0.0, 1, 1), FitTrendData.nutritionDay(listOf(zero), "protein"))
+        assertTrue(FitTrendData.nutritionDay(listOf(zero), "protein")!!.complete)
+        assertEquals(418.4, FitTrendData.nutritionDay(listOf(reported), "kcal", 4.184)!!.total!!, 0.001)
+    }
+
+    @Test
     fun personalLabelsScaleToServingAndBackupRetainsExplicitZeros() {
         val barcode = personalBarcode(" 5203159030651 ")
         val food = personalFood(null, " Sample ", barcode, 50.0, mapOf("kcal" to 160f, "fiber" to 0f))

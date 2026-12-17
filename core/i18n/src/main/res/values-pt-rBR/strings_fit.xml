@@ -101,4 +101,5 @@
     <string name="fit_breathing">Respiração guiada</string>
     <string name="fit_inhale">Inspire</string>
     <string name="fit_exhale">Expire</string>
+    <string name="fit_trend_complete_days">A média usa %1$d dias completos de %2$d.</string>
 </resources>

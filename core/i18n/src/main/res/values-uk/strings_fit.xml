@@ -101,4 +101,5 @@
     <string name="fit_breathing">Кероване дихання</string>
     <string name="fit_inhale">Вдих</string>
     <string name="fit_exhale">Видих</string>
+    <string name="fit_trend_complete_days">Середнє враховує %1$d повних днів із %2$d.</string>
 </resources>

@@ -101,4 +101,5 @@
     <string name="fit_breathing">নির্দেশিত শ্বাস</string>
     <string name="fit_inhale">শ্বাস নিন</string>
     <string name="fit_exhale">শ্বাস ছাড়ুন</string>
+    <string name="fit_trend_complete_days">গড়ে %2$d দিনের মধ্যে %1$dটি পূর্ণ দিন ব্যবহৃত হয়েছে।</string>
 </resources>

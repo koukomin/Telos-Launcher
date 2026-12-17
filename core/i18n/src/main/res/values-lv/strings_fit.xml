@@ -101,4 +101,5 @@
     <string name="fit_breathing">Vadīta elpošana</string>
     <string name="fit_inhale">Ieelpa</string>
     <string name="fit_exhale">Izelpa</string>
+    <string name="fit_trend_complete_days">Vidējā vērtībā izmanto %1$d pilnas dienas no %2$d.</string>
 </resources>

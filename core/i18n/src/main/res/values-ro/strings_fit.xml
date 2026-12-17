@@ -101,4 +101,5 @@
     <string name="fit_breathing">Respirație ghidată</string>
     <string name="fit_inhale">Inspiră</string>
     <string name="fit_exhale">Expiră</string>
+    <string name="fit_trend_complete_days">Media folosește %1$d zile complete din %2$d.</string>
 </resources>

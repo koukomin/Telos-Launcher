@@ -101,4 +101,5 @@
     <string name="fit_breathing">Ohjattu hengitys</string>
     <string name="fit_inhale">Hengitä sisään</string>
     <string name="fit_exhale">Hengitä ulos</string>
+    <string name="fit_trend_complete_days">Keskiarvo käyttää %1$d täydellistä päivää %2$d päivästä.</string>
 </resources>

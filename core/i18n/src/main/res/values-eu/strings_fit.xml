@@ -101,4 +101,5 @@
     <string name="fit_breathing">Arnasketa gidatua</string>
     <string name="fit_inhale">Hartu arnasa</string>
     <string name="fit_exhale">Bota arnasa</string>
+    <string name="fit_trend_complete_days">Batez bestekoak %2$d egunetatik %1$d egun oso erabiltzen ditu.</string>
 </resources>

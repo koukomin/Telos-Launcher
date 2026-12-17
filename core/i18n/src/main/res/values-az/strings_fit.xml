@@ -101,4 +101,5 @@
     <string name="fit_breathing">Təlimatlı nəfəs</string>
     <string name="fit_inhale">Nəfəs al</string>
     <string name="fit_exhale">Nəfəs ver</string>
+    <string name="fit_trend_complete_days">Ortalama %2$d gündən %1$d tam günü istifadə edir.</string>
 </resources>

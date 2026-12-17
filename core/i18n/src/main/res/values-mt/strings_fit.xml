@@ -101,4 +101,5 @@
     <string name="fit_breathing">Nifs iggwidat</string>
     <string name="fit_inhale">Ħu nifs</string>
     <string name="fit_exhale">Oħroġ nifs</string>
+    <string name="fit_trend_complete_days">Il-medja tuża %1$d ijiem kompluti minn %2$d.</string>
 </resources>

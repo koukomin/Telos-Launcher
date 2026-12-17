@@ -101,4 +101,5 @@
     <string name="fit_breathing">Καθοδηγούμενη αναπνοή</string>
     <string name="fit_inhale">Εισπνοή</string>
     <string name="fit_exhale">Εκπνοή</string>
+    <string name="fit_trend_complete_days">Ο μέσος όρος χρησιμοποιεί %1$d πλήρεις ημέρες από %2$d.</string>
 </resources>

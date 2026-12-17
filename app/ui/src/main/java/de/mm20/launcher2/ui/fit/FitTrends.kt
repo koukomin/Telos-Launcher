@@ -48,7 +48,19 @@ internal data class FitTrendHistory(
     val needsPermission: Boolean = false,
 )
 
+internal data class FitNutritionDay(val total: Double?, val reported: Int, val entries: Int) {
+    val complete: Boolean get() = entries > 0 && reported == entries
+}
+
 internal object FitTrendData {
+    // INVARIANT: An average may use a nutrition day only when every entry reports the nutrient.
+    fun nutritionDay(meals: List<LoggedMeal>?, nutrient: String, multiplier: Double = 1.0): FitNutritionDay? {
+        if (meals.isNullOrEmpty()) return null
+        val reported = FitNutritionFacts.coverage(meals)[nutrient] ?: 0
+        val total = FitNutritionFacts.totals(meals)[nutrient]?.toDouble()?.times(multiplier)
+        return FitNutritionDay(total, reported, meals.size)
+    }
+
     const val historyPermission = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
 
     fun dates(today: LocalDate, days: Int): List<LocalDate> =
@@ -167,13 +179,20 @@ internal fun FitTrendsPane(
         }
     }
     val history by historyState
-    val values = remember(metric, dates, food, local, history, goals.useKj) {
+    val nutrition = remember(metric, dates, food, goals.useKj) {
         dates.map { date ->
             when (metric) {
-                FitTrendMetric.Energy -> food[date.toString()]?.let { meals ->
-                    FitNutritionFacts.totals(meals)["kcal"]?.toDouble()?.let { if (goals.useKj) it * 4.184 else it }
-                }
-                FitTrendMetric.Protein -> food[date.toString()]?.let { FitNutritionFacts.totals(it)["protein"]?.toDouble() }
+                FitTrendMetric.Energy -> FitTrendData.nutritionDay(food[date.toString()], "kcal", if (goals.useKj) 4.184 else 1.0)
+                FitTrendMetric.Protein -> FitTrendData.nutritionDay(food[date.toString()], "protein")
+                else -> null
+            }
+        }
+    }
+    val values = remember(metric, dates, nutrition, local, history) {
+        dates.mapIndexed { index, date ->
+            when (metric) {
+                FitTrendMetric.Energy, FitTrendMetric.Protein ->
+                    nutrition[index]?.takeIf { it.complete }?.total
                 else -> history.values[date] ?: local[date]
             }
         }
@@ -233,7 +252,10 @@ internal fun FitTrendsPane(
             }
         }
         item {
-            Text(stringResource(I18nR.string.fit_trend_coverage, observed, count))
+            if (metric == FitTrendMetric.Energy || metric == FitTrendMetric.Protein) {
+                Text(stringResource(I18nR.string.fit_trend_complete_days, observed, count))
+                if (nutrition.any { it != null && !it.complete }) Text(stringResource(I18nR.string.fit_facts_known))
+            } else Text(stringResource(I18nR.string.fit_trend_coverage, observed, count))
             if (metric == FitTrendMetric.Weight) TextButton(onClick = { weightEntry = local[today]?.let { FitServing.display(it) }.orEmpty() }) {
                 Text(stringResource(I18nR.string.hc_add) + " · " + stringResource(I18nR.string.fit_weight))
             }
@@ -257,7 +279,12 @@ internal fun FitTrendsPane(
         if (showTable) items(dates.indices.reversed().toList(), key = { dates[it].toString() }) { index ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(dates[index].format(formatter))
-                Text(values[index]?.let(::format)?.trim() ?: "—")
+                Column {
+                    Text((nutrition[index]?.total ?: values[index])?.let(::format)?.trim() ?: "—")
+                    nutrition[index]?.takeIf { !it.complete }?.let {
+                        Text(stringResource(I18nR.string.fit_reported_entries, it.reported, it.entries))
+                    }
+                }
             }
         }
     }

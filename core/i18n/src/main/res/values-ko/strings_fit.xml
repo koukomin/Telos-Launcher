@@ -101,4 +101,5 @@
     <string name="fit_breathing">호흡 안내</string>
     <string name="fit_inhale">들이쉬기</string>
     <string name="fit_exhale">내쉬기</string>
+    <string name="fit_trend_complete_days">평균에는 %2$d일 중 완전한 %1$d일의 데이터가 사용됩니다.</string>
 </resources>

@@ -101,4 +101,5 @@
     <string name="fit_breathing">ガイド付き呼吸</string>
     <string name="fit_inhale">吸う</string>
     <string name="fit_exhale">吐く</string>
+    <string name="fit_trend_complete_days">平均には%2$d日中%1$d日の完全なデータを使用します。</string>
 </resources>
