@@ -131,7 +131,17 @@ In PDFs, the bottom bar opens **Search in PDF**, **Preview**, and **PDF tools** 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b1bc279f8574820d6b47e01f8dfe12e2f067c2bd540ba216b768d4d97a1be2e8 -->
+
+## Try the multilingual preview
+
+Open the [Telos Viewer workspace demo](/demos/telos-viewer-workspace.html) and choose a sample language. The PDF and document views include Arabic and Hebrew with right-to-left text, as well as Greek, Ukrainian, Hindi, Simplified Chinese, Japanese, and Korean. The demo uses sample text and does not open or upload files.
+
 ## Privacy and permissions
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - The viewer needs no storage permission: the sender hands it the file.
 - Nothing is uploaded. The copy in the cache stays on the device.
