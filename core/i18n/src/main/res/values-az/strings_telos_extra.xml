@@ -79,4 +79,6 @@
     <string name="telos_stremio_continue_recommended">Tövsiyə edilən əlavələrlə davam et</string>
     <string name="telos_stremio_continue_without">Əlavələr olmadan davam et</string>
     <string name="telos_stremio_tor_udp_warning">Tor UDP-ni dəstəkləmir. Yayım etməzdən əvvəl VPN və torrent yönləndirmənizi yoxlayın.</string>
+    <string name="au_media_pip_on_leave">Çıxarkən mini ekran</string>
+    <string name="telos_media_settings">Telos Media ayarları</string>
 </resources>

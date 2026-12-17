@@ -155,4 +155,6 @@
     <string name="telos_stremio_continue_recommended">Kompli bl-add-ons rakkomandati</string>
     <string name="telos_stremio_continue_without">Kompli mingħajr add-ons</string>
     <string name="telos_stremio_tor_udp_warning">Tor ma jappoġġjax UDP. Iċċekkja l-VPN u r-routing tat-torrent tiegħek qabel ma tibda tistrimja.</string>
+    <string name="au_media_pip_on_leave">Skrin żgħir meta toħroġ</string>
+    <string name="telos_media_settings">Settings ta’ Telos Media</string>
 </resources>

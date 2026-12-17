@@ -87,4 +87,6 @@
     <string name="telos_stremio_continue_recommended">Lanjutkan dengan add-on yang direkomendasikan</string>
     <string name="telos_stremio_continue_without">Lanjutkan tanpa add-on</string>
     <string name="telos_stremio_tor_udp_warning">Tor tidak mendukung UDP. Periksa VPN dan perutean torrent Anda sebelum melakukan streaming.</string>
+    <string name="au_media_pip_on_leave">Layar mini saat keluar</string>
+    <string name="telos_media_settings">Setelan Telos Media</string>
 </resources>

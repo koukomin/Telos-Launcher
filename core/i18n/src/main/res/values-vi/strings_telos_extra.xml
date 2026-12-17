@@ -87,4 +87,6 @@
     <string name="telos_stremio_continue_recommended">Tiếp tục với tiện ích bổ sung được đề xuất</string>
     <string name="telos_stremio_continue_without">Tiếp tục không có tiện ích bổ sung</string>
     <string name="telos_stremio_tor_udp_warning">Tor không hỗ trợ UDP. Hãy kiểm tra định tuyến VPN và torrent trước khi phát.</string>
+    <string name="au_media_pip_on_leave">Màn hình nhỏ khi thoát</string>
+    <string name="telos_media_settings">Cài đặt Telos Media</string>
 </resources>

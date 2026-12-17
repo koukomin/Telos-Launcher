@@ -16,4 +16,6 @@
     <string name="telos_stremio_continue_recommended">המשך עם התוספים המומלצים</string>
     <string name="telos_stremio_continue_without">המשך ללא תוספות</string>
     <string name="telos_stremio_tor_udp_warning">Tor לא תומך ב-UDP. יש לבדוק את ה-VPN ואת ניתוב הטורנטים לפני הסטרימינג.</string>
+    <string name="au_media_pip_on_leave">מסך קטן בעת יציאה</string>
+    <string name="telos_media_settings">הגדרות Telos Media</string>
 </resources>

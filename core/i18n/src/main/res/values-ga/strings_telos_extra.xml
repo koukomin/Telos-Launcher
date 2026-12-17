@@ -155,4 +155,6 @@
     <string name="telos_stremio_continue_recommended">Lean ar aghaidh leis na breiseáin mholta</string>
     <string name="telos_stremio_continue_without">Lean ar aghaidh gan bhreiseáin</string>
     <string name="telos_stremio_tor_udp_warning">Ní thacaíonn Tor le UDP. Seiceáil do VPN agus do ródú torrent sula ndéanfaidh tú sruthú.</string>
+    <string name="au_media_pip_on_leave">Mionscáileán agus tú ag imeacht</string>
+    <string name="telos_media_settings">Socruithe Telos Media</string>
 </resources>

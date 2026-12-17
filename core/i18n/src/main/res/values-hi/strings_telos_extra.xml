@@ -155,4 +155,6 @@
     <string name="telos_stremio_continue_recommended">सुझाए गए ऐड-ऑन के साथ जारी रखें</string>
     <string name="telos_stremio_continue_without">ऐड-ऑन के बिना जारी रखें</string>
     <string name="telos_stremio_tor_udp_warning">Tor, UDP को सपोर्ट नहीं करता। स्ट्रीमिंग से पहले अपना VPN और टॉरेंट रूटिंग चेक करें।</string>
+    <string name="au_media_pip_on_leave">बाहर निकलते समय छोटी स्क्रीन</string>
+    <string name="telos_media_settings">Telos Media सेटिंग</string>
 </resources>

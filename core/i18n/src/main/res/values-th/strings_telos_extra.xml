@@ -79,4 +79,6 @@
     <string name="telos_stremio_continue_recommended">ดำเนินการต่อด้วยส่วนเสริมที่แนะนำ</string>
     <string name="telos_stremio_continue_without">ดำเนินการต่อโดยไม่มีส่วนเสริม</string>
     <string name="telos_stremio_tor_udp_warning">Tor ไม่รองรับ UDP ตรวจสอบ VPN และการกำหนดเส้นทางทอร์เรนต์ของคุณก่อนสตรีม</string>
+    <string name="au_media_pip_on_leave">หน้าจอขนาดเล็กเมื่อออก</string>
+    <string name="telos_media_settings">การตั้งค่า Telos Media</string>
 </resources>
