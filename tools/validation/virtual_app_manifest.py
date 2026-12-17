@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
+from nav3_routes import route_names
+
 root = Path(__file__).resolve().parents[2]
 android = '{http://schemas.android.com/apk/res/android}'
 contract = (root / 'core/base/src/main/java/de/mm20/launcher2/applock/SettingsDeepLinkContract.kt').read_text()
@@ -37,8 +39,6 @@ print(f'Static Recents metadata verified for {len(active_aliases)} virtual-app t
 ui = root / 'app/ui/src/main/java/de/mm20/launcher2/ui'
 embedded = (ui / 'launcher/scaffold/components/TelosAppPageComponent.kt').read_text()
 embedded_roots = embedded.split('fun rootRoute(', 1)[1].split('fun canEmbed(', 1)[0]
-def route_names(source):
-    return {entry.rsplit('.', 1)[-1] for entry in re.findall(r'entry<([\w.]+)>', source)}
 
 roots = {route.rsplit('.', 1)[-1]
          for route in re.findall(r'"telos_[^"]+"\s*->\s*([\w.]+)', embedded_roots)}
