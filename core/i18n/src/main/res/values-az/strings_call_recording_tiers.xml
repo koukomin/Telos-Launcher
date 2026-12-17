@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth zəngi: iki tərəfli səs yazmaq üçün Telos System-də Shizuku-nu aktivləşdirin</string>
+    <string name="call_rec_status_title">Yazma statusu</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktivdir (VOICE_CALL, Bluetooth daxil olmaqla iki tərəfli)</string>
+    <string name="call_rec_status_a11y_ready">Əlçatanlıq aktivdir (qulaqlıq/dinamik gücləndirməsi). Bluetooth üçün Shizuku quraşdırın</string>
+    <string name="call_rec_status_mic_only">Yalnız standart mikrofon (Bluetooth-da məhdud). Telos System-də Shizuku quraşdırın</string>
+</resources>

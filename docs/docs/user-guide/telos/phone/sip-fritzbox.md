@@ -81,7 +81,7 @@ translated message that names the switch.
 
 - Text messages, video and Bluetooth routing for SIP calls are not implemented (they are listed as planned in the
   [readme](https://github.com/koukomin/Telos-Launcher#planned)).
-- No call recording, gestures or auto redial for SIP calls.
+- Gestures and auto redial are not implemented for SIP calls. Call recording IS supported natively in both directions (including over Bluetooth) via the **Record** button or **Auto-record calls**.
 - Registration needs the network to be up; the foreground notification cannot be hidden while SIP is on.
 
 ### Troubleshooting

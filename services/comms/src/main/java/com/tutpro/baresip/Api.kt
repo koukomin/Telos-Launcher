@@ -132,4 +132,5 @@ object Api {
 
     external fun AAudio_open_stream(): Int
     external fun AAudio_close_stream()
+    external fun telos_set_recording(enabled: Boolean)
 }

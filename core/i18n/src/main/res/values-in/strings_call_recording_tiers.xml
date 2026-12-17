@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Panggilan Bluetooth: aktifkan Shizuku di Telos System untuk rekaman dua arah</string>
+    <string name="call_rec_status_title">Status perekaman</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktif (VOICE_CALL, dua arah termasuk Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Aksesibilitas aktif (penguatan earpiece/speaker). Ketuk untuk menyiapkan Shizuku untuk Bluetooth</string>
+    <string name="call_rec_status_mic_only">Hanya mikrofon standar (terbatas di Bluetooth). Ketuk untuk menyiapkan Shizuku di Telos System</string>
+</resources>

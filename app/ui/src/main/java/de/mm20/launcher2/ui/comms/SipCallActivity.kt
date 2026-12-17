@@ -22,14 +22,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.mm20.launcher2.comms.recording.RecordingQuality
+import de.mm20.launcher2.comms.recording.SipCallRecorder
 import de.mm20.launcher2.comms.sip.SipAudio
 import de.mm20.launcher2.comms.sip.SipCallState
 import de.mm20.launcher2.comms.sip.SipEngine
 import de.mm20.launcher2.comms.sip.SipUri
+import de.mm20.launcher2.preferences.comms.CommsSettings
+import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import kotlinx.coroutines.delay
+import org.koin.compose.koinInject
 
 /** Call screen for SIP calls: answer or decline, mute, speaker, keypad and hang up. */
 class SipCallActivity : BaseActivity() {
@@ -63,6 +68,9 @@ class SipCallActivity : BaseActivity() {
 @Composable
 private fun SipCallScreen(call: de.mm20.launcher2.comms.sip.SipCall) {
     val context = LocalContext.current
+    val commsSettings: CommsSettings = koinInject()
+    val recording by SipCallRecorder.isRecording.collectAsStateWithLifecycle()
+    val qualityKey by commsSettings.recordingQuality.collectAsStateWithLifecycle("BALANCED")
     val audio = remember { SipAudio(context) }
     // survive a rotation of the screen
     var muted by rememberSaveable { mutableStateOf(false) }
@@ -129,7 +137,7 @@ private fun SipCallScreen(call: de.mm20.launcher2.comms.sip.SipCall) {
             }
 
             if (call.state == SipCallState.Established) {
-                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     ToggleButton(BaseR.drawable.mic_off_24px, stringResource(I18nR.string.comms_mute), muted) {
                         muted = !muted
                         SipEngine.setMuted(muted)
@@ -137,6 +145,17 @@ private fun SipCallScreen(call: de.mm20.launcher2.comms.sip.SipCall) {
                     ToggleButton(BaseR.drawable.volume_up_24px, stringResource(I18nR.string.comms_speaker), speaker) {
                         speaker = !speaker
                         audio.setSpeaker(speaker)
+                    }
+                    ToggleButton(
+                        if (recording) BaseR.drawable.mic_24px else BaseR.drawable.mic_off_24px,
+                        stringResource(if (recording) I18nR.string.au_phoneb_recording_short else I18nR.string.au_phoneb_record),
+                        recording,
+                    ) {
+                        if (recording) {
+                            SipCallRecorder.stop()
+                        } else {
+                            SipCallRecorder.start(context, number, RecordingQuality.fromKey(qualityKey))
+                        }
                     }
                     ToggleButton(BaseR.drawable.dialpad_24px, stringResource(I18nR.string.comms_keypad), keypad) { keypad = !keypad }
                 }

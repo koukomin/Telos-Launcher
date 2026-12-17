@@ -67,6 +67,10 @@ android {
             optIn.add("androidx.media3.common.util.UnstableApi")
         }
     }
+    buildFeatures {
+        aidl = true
+    }
+
     namespace = "de.mm20.launcher2.comms"
 }
 

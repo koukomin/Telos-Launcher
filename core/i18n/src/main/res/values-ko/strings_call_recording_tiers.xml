@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth 통화: 양방향 녹음을 위해 Telos System에서 Shizuku를 활성화하세요</string>
+    <string name="call_rec_status_title">녹음 상태</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku 활성(VOICE_CALL, Bluetooth 포함 양방향)</string>
+    <string name="call_rec_status_a11y_ready">접근성 활성(수화기/스피커 증폭). Bluetooth용 Shizuku를 설정하려면 탭하세요</string>
+    <string name="call_rec_status_mic_only">기본 마이크만 사용(Bluetooth에서는 제한됨). Telos System에서 Shizuku를 설정하려면 탭하세요</string>
+</resources>

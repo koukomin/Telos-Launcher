@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth zvans: iespējojiet Shizuku lietotnē Telos System divvirzienu ierakstam</string>
+    <string name="call_rec_status_title">Ieraksta statuss</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktīvs (VOICE_CALL, divvirzienu, tostarp Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Pieejamība aktīva (klausules/skaļruņa pastiprinājums). Pieskarieties, lai iestatītu Shizuku Bluetooth zvaniem</string>
+    <string name="call_rec_status_mic_only">Tikai standarta mikrofons (ierobežots Bluetooth režīmā). Pieskarieties, lai iestatītu Shizuku lietotnē Telos System</string>
+</resources>

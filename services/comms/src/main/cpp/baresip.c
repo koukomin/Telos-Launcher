@@ -1,9 +1,12 @@
 #include <string.h>
 #include <pthread.h>
+#include <stdatomic.h>
+#include <stdint.h>
 #include <jni.h>
 #include <aaudio/AAudio.h>
 #include <stdlib.h>
 #include <re.h>
+#include <rem.h>
 #include <baresip.h>
 #include "logger.h"
 
@@ -23,6 +26,118 @@ enum
 };
 
 static pthread_key_t g_thread_key;
+
+static JNIEnv *get_jni_env(void);
+
+/* Telos two-way SIP call recording aufilt (TX + RX S16LE PCM -> JNI callback) */
+static atomic_int g_rec_enabled = 0;
+static jmethodID g_on_pcm_mid = NULL;
+static bool g_rec_aufilt_registered = false;
+
+static void telos_rec_deliver(bool rx, const struct auframe *af)
+{
+    if (!atomic_load_explicit(&g_rec_enabled, memory_order_acquire) ||
+        !af || af->fmt != AUFMT_S16LE || !af->sampv || af->sampc == 0)
+        return;
+
+    JNIEnv *env = get_jni_env();
+    if (!env || !g_ctx.mainActivityObj || !g_on_pcm_mid)
+        return;
+
+    uint8_t ch = af->ch > 0 ? af->ch : 1;
+    size_t mono_samples = af->sampc / ch;
+    if (mono_samples == 0 || mono_samples > (size_t)(INT32_MAX / sizeof(int16_t)))
+        return;
+    jsize byte_len = (jsize)(mono_samples * sizeof(int16_t));
+    jbyteArray arr = (*env)->NewByteArray(env, byte_len);
+    if (!arr) {
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        return;
+    }
+
+    if (ch == 1) {
+        (*env)->SetByteArrayRegion(env, arr, 0, byte_len, (const jbyte *)af->sampv);
+    } else {
+        int16_t *mono = (int16_t *)malloc((size_t)byte_len);
+        if (!mono) {
+            (*env)->DeleteLocalRef(env, arr);
+            return;
+        }
+        const int16_t *src = (const int16_t *)af->sampv;
+        for (size_t i = 0; i < mono_samples; i++) {
+            int32_t acc = 0;
+            for (uint8_t c = 0; c < ch; c++) {
+                acc += src[i * ch + c];
+            }
+            mono[i] = (int16_t)(acc / ch);
+        }
+        (*env)->SetByteArrayRegion(env, arr, 0, byte_len, (const jbyte *)mono);
+        free(mono);
+    }
+
+    (*env)->CallVoidMethod(
+            env,
+            g_ctx.mainActivityObj,
+            g_on_pcm_mid,
+            rx ? JNI_TRUE : JNI_FALSE,
+            (jint)af->srate,
+            arr);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    (*env)->DeleteLocalRef(env, arr);
+}
+
+static int telos_rec_enc_update(struct aufilt_enc_st **stp, void **ctx,
+                                const struct aufilt *af, struct aufilt_prm *prm,
+                                const struct audio *au)
+{
+    (void)ctx;
+    (void)prm;
+    (void)au;
+    if (!stp || !af) return EINVAL;
+    if (*stp) return 0;
+    struct aufilt_enc_st *st = mem_zalloc(sizeof(*st), NULL);
+    if (!st) return ENOMEM;
+    *stp = st;
+    return 0;
+}
+
+static int telos_rec_encode(struct aufilt_enc_st *st, struct auframe *af)
+{
+    (void)st;
+    telos_rec_deliver(false, af);
+    return 0;
+}
+
+static int telos_rec_dec_update(struct aufilt_dec_st **stp, void **ctx,
+                                const struct aufilt *af, struct aufilt_prm *prm,
+                                const struct audio *au)
+{
+    (void)ctx;
+    (void)prm;
+    (void)au;
+    if (!stp || !af) return EINVAL;
+    if (*stp) return 0;
+    struct aufilt_dec_st *st = mem_zalloc(sizeof(*st), NULL);
+    if (!st) return ENOMEM;
+    *stp = st;
+    return 0;
+}
+
+static int telos_rec_decode(struct aufilt_dec_st *st, struct auframe *af)
+{
+    (void)st;
+    telos_rec_deliver(true, af);
+    return 0;
+}
+
+static struct aufilt g_telos_rec_aufilt = {
+    .name = "telos_rec",
+    .enabled = true,
+    .encupdh = telos_rec_enc_update,
+    .ench = telos_rec_encode,
+    .decupdh = telos_rec_dec_update,
+    .dech = telos_rec_decode,
+};
 
 static void detach_thread(void *env)
 {
@@ -591,6 +706,14 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_BaresipService_baresipStart(
         goto out;
     }
 
+    g_on_pcm_mid = (*env)->GetMethodID(env, g_ctx.mainActivityClz, "audioFrame", "(ZI[B)V");
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        g_on_pcm_mid = NULL;
+    }
+    aufilt_register(baresip_aufiltl(), &g_telos_rec_aufilt);
+    g_rec_aufilt_registered = true;
+
     err = mqueue_alloc(&mq, mqueue_handler, NULL);
     if (err) {
         LOGW("mqueue_alloc failed (%d)\n", err);
@@ -616,6 +739,12 @@ out:
     mq = mem_deref(mq);
 
     LOGD("closing ...");
+    atomic_store_explicit(&g_rec_enabled, 0, memory_order_release);
+    if (g_rec_aufilt_registered) {
+        aufilt_unregister(&g_telos_rec_aufilt);
+        g_rec_aufilt_registered = false;
+    }
+    g_on_pcm_mid = NULL;
     ua_close();
     module_app_unload();
     conf_close();
@@ -1921,4 +2050,12 @@ Java_com_tutpro_baresip_Api_AAudio_1close_1stream(JNIEnv *env, jobject obj)
         AAudioStream_close(AAudio_stream);
         AAudio_stream = NULL;
     }
+}
+
+JNIEXPORT void JNICALL
+Java_com_tutpro_baresip_Api_telos_1set_1recording(JNIEnv *env, jobject obj, jboolean enabled)
+{
+    (void)env;
+    (void)obj;
+    atomic_store_explicit(&g_rec_enabled, enabled ? 1 : 0, memory_order_release);
 }

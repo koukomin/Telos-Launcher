@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Apel Bluetooth: activează Shizuku în Telos System pentru înregistrare bidirecțională</string>
+    <string name="call_rec_status_title">Stare înregistrare</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku activ (VOICE_CALL, bidirecțional inclusiv Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Accesibilitate activă (amplificare cască/difuzor). Atinge pentru a configura Shizuku pentru Bluetooth</string>
+    <string name="call_rec_status_mic_only">Doar microfon standard (limitat pe Bluetooth). Atinge pentru a configura Shizuku în Telos System</string>
+</resources>

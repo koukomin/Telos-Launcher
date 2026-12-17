@@ -99,12 +99,19 @@ Recording stops when the call ends. Turning on **Auto-record calls** asks for th
 | Root (fallback to microphone) <Badge type="info" text="untested" /> | Root, then microphone | Call audio source through root |
 | Microphone only | Microphone | Only what the microphone hears |
 
-Telos always tries the telephony mix first (`VOICE_CALL`, downlink, uplink), including without root when Telos is the default dialer (the path Skvalex uses on unrooted phones). Shizuku or root also grants `CAPTURE_AUDIO_OUTPUT`. If the file stays silent for a few seconds, Telos switches source. Recording starts when the call becomes **active**, from the in-call service, even if the UI is not on screen. Bluetooth uses the communication mic path.
+Telos uses a three-tier capture pipeline:
 
-| Backend | Both sides? |
-| --- | --- |
-| Shizuku or root | Often, when the device and Android version allow it |
-| Microphone | No. The other party can be faint or silent, even with the speaker on |
+1. **Shizuku UserService (`VOICE_CALL`, no root required):** When Shizuku is active in **Telos System**, Telos binds a privileged `ShizukuAudioCaptureService` running as `com.android.shell` (UID 2000, or UID 0 in root mode) and opens `AudioSource.VOICE_CALL` directly inside that process, streaming PCM back to Telos for AAC encoding and AES-256-GCM encryption. Because `VOICE_CALL` taps the telephony audio HAL before headset encoding, this captures both parties even over **Bluetooth headsets** on devices whose audio HAL allows `VOICE_CALL` capture.
+2. **Accessibility + Microphone fallback (no root, no Shizuku):** If Shizuku is not active or the device HAL zeroes `VOICE_CALL`, Telos automatically advances through `VOICE_RECOGNITION`, `UNPROCESSED`, `VOICE_COMMUNICATION`, and `MIC` using an active Telos AccessibilityService context (when enabled) with gentle speech AGC for earpiece/speaker calls, without overwriting `AudioManager.mode`. Over Bluetooth without Shizuku/root, Android only exposes local mic audio; the call screen displays a subtle reminder to enable Shizuku for two-way Bluetooth capture.
+3. **SIP software mix (zero privileges, full Bluetooth):** SIP calls tap decoded RX and raw TX PCM directly inside `baresip`'s audio filter (`aufilt`), recording both sides cleanly regardless of earpiece, speaker, or Bluetooth routing.
+
+Recording starts when the call becomes **active**, from the in-call service (or `SipService` for SIP calls), even if the UI is not on screen. If a source outputs digital silence during the first ~2.4 seconds, Telos advances to the next candidate source automatically.
+
+| Backend | Both sides? | Bluetooth? |
+| --- | --- | --- |
+| Shizuku (`UserService` UID 2000) or Root | Yes, when the device audio HAL allows `VOICE_CALL` | Yes (device HAL dependent) |
+| Accessibility + Mic | Earpiece / speaker acoustic capture (AGC-boosted) | Local side only |
+| SIP (native `baresip` mix) | Yes (always) | Yes (always) |
 
 ### Quality
 

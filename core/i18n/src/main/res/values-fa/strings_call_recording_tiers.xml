@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">تماس بلوتوث: برای ضبط دوطرفه، Shizuku را در Telos System فعال کنید</string>
+    <string name="call_rec_status_title">وضعیت ضبط</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku فعال است (VOICE_CALL، دوطرفه از جمله بلوتوث)</string>
+    <string name="call_rec_status_a11y_ready">دسترس‌پذیری فعال است (تقویت گوشی/بلندگو). برای تنظیم Shizuku برای بلوتوث ضربه بزنید</string>
+    <string name="call_rec_status_mic_only">فقط میکروفون استاندارد (در بلوتوث محدود). برای تنظیم Shizuku در Telos System ضربه بزنید</string>
+</resources>

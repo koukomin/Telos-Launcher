@@ -66,6 +66,7 @@ fun CallScreen(
     DisposableEffect(state.incoming) { onDispose { onTerminationBounds(null) } }
     val commsSettings: CommsSettings = koinInject()
     val recording by CallAudioRecorder.isRecording.collectAsStateWithLifecycle()
+    val bluetoothLimited by CallAudioRecorder.bluetoothLimited.collectAsStateWithLifecycle()
     val qualityKey by commsSettings.recordingQuality.collectAsStateWithLifecycle("BALANCED")
     val rejectSms by commsSettings.rejectSmsTemplate.collectAsStateWithLifecycle("")
     val notesEnabled by commsSettings.inCallNotes.collectAsStateWithLifecycle(true)
@@ -236,6 +237,15 @@ fun CallScreen(
                 }
             } }
             CallControls(controls)
+            if (bluetoothLimited) {
+                Text(
+                    text = stringResource(I18nR.string.call_rec_bluetooth_needs_shizuku),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
+                )
+            }
             }
             if (state.canSwap && state.secondNumber.isNotBlank()) {
                 Text(state.secondName ?: state.secondNumber, style = MaterialTheme.typography.bodyMedium)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">藍牙通話：請在 Telos System 中啟用 Shizuku 以進行雙向錄音</string>
+    <string name="call_rec_status_title">錄音狀態</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku 已啟用（VOICE_CALL，支援包含藍牙的雙向錄音）</string>
+    <string name="call_rec_status_a11y_ready">無障礙已啟用（聽筒/揚聲器增益）。輕觸即可為藍牙通話設定 Shizuku</string>
+    <string name="call_rec_status_mic_only">僅標準麥克風（藍牙通話受限）。輕觸即可在 Telos System 中設定 Shizuku</string>
+</resources>

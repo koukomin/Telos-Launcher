@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth-hívás: engedélyezze a Shizukut a Telos Systemben a kétirányú rögzítéshez</string>
+    <string name="call_rec_status_title">Rögzítés állapota</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktív (VOICE_CALL, kétirányú, Bluetooth-szal is)</string>
+    <string name="call_rec_status_a11y_ready">Kisegítő lehetőségek aktívak (beszédhangszóró/kihangosító erősítés). Koppintson a Shizuku beállításához Bluetoothhoz</string>
+    <string name="call_rec_status_mic_only">Csak normál mikrofon (Bluetoothon korlátozott). Koppintson a Shizuku beállításához a Telos Systemben</string>
+</resources>

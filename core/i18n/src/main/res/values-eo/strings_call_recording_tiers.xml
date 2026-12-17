@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth-voko: aktivigu Shizuku en Telos System por dudirekta registrado</string>
+    <string name="call_rec_status_title">Registra stato</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktiva (VOICE_CALL, dudirekta inkluzive Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Alirebleco aktiva (plifortigo de aŭdilo/laŭtparolilo). Tuŝu por agordi Shizuku por Bluetooth</string>
+    <string name="call_rec_status_mic_only">Nur norma mikrofono (limigita ĉe Bluetooth). Tuŝu por agordi Shizuku en Telos System</string>
+</resources>

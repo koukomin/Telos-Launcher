@@ -81,6 +81,7 @@ class SipService : Service(), KoinComponent {
     }
 
     override fun onDestroy() {
+        de.mm20.launcher2.comms.recording.SipCallRecorder.stop()
         networkCallback?.let { runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } }
         stopRinging()
         if (inCallAudio) audio.leaveCall()
@@ -152,11 +153,31 @@ class SipService : Service(), KoinComponent {
                 cancel(INCOMING_ID)
                 if (callEstablished == 0L) callEstablished = System.currentTimeMillis()
                 enterCallAudio()
+                maybeStartAutoRecord(callPeer)
                 updateStatus()
             }
             SipCallState.None -> {
+                de.mm20.launcher2.comms.recording.SipCallRecorder.stop()
                 if (callPeer.isNotEmpty()) finishCall()
             }
+        }
+    }
+
+    private fun maybeStartAutoRecord(peerNumber: String) {
+        if (de.mm20.launcher2.comms.recording.SipCallRecorder.isRecording.value) return
+        scope.launch {
+            val snap = settings.snapshot.first()
+            val clean = peerNumber.filter { it.isDigit() || it == '+' }
+            val should = when {
+                clean.isNotEmpty() && clean in snap.recordProhibitedNumbers -> false
+                clean.isNotEmpty() && clean in snap.recordMandatoryNumbers -> true
+                snap.autoRecordMode == "EXCEPTIONS_ONLY" -> false
+                else -> snap.autoRecordCalls
+            }
+            if (!should) return@launch
+            if (SipEngine.call.value.state != SipCallState.Established) return@launch
+            val quality = de.mm20.launcher2.comms.recording.RecordingQuality.fromKey(snap.recordingQuality)
+            de.mm20.launcher2.comms.recording.SipCallRecorder.start(applicationContext, peerNumber, quality)
         }
     }
 

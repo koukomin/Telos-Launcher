@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth কল: দ্বিমুখী রেকর্ডিংয়ের জন্য Telos System-এ Shizuku চালু করুন</string>
+    <string name="call_rec_status_title">ক্যাপচার স্ট্যাটাস</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku সক্রিয় (VOICE_CALL, Bluetooth সহ দ্বিমুখী)</string>
+    <string name="call_rec_status_a11y_ready">অ্যাক্সেসিবিলিটি সক্রিয় (ইয়ারপিস/স্পিকার বুস্ট)। Bluetooth-এর জন্য Shizuku সেট আপ করতে ট্যাপ করুন</string>
+    <string name="call_rec_status_mic_only">শুধুমাত্র স্ট্যান্ডার্ড মাইক (Bluetooth-এ সীমিত)। Telos System-এ Shizuku সেট আপ করতে ট্যাপ করুন</string>
+</resources>

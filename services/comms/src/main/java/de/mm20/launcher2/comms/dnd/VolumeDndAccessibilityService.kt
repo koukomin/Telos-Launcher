@@ -15,6 +15,21 @@ class VolumeDndAccessibilityService : AccessibilityService() {
     private val seq = ArrayDeque<Int>()
     private var lastAt = 0L
 
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.register(this)
+    }
+
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.unregister(this)
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.unregister(this)
+        super.onDestroy()
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
 

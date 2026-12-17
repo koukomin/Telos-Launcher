@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth araması: çift yönlü kayıt için Telos System içinde Shizuku\'yu etkinleştirin</string>
+    <string name="call_rec_status_title">Kayıt durumu</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku etkin (VOICE_CALL, Bluetooth dahil çift yönlü)</string>
+    <string name="call_rec_status_a11y_ready">Erişilebilirlik etkin (ahize/hoparlör güçlendirme). Bluetooth için Shizuku\'yu kurmak üzere dokunun</string>
+    <string name="call_rec_status_mic_only">Yalnızca standart mikrofon (Bluetooth\'ta sınırlı). Telos System\'de Shizuku\'yu kurmak için dokunun</string>
+</resources>

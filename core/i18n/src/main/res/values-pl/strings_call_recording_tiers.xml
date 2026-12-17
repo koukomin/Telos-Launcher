@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Połączenie Bluetooth: włącz Shizuku w Telos System, aby nagrywać obie strony</string>
+    <string name="call_rec_status_title">Stan nagrywania</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktywne (VOICE_CALL, dwukierunkowe z Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Ułatwienia dostępu aktywne (wzmocnienie słuchawki/głośnika). Dotknij, aby skonfigurować Shizuku dla Bluetooth</string>
+    <string name="call_rec_status_mic_only">Tylko standardowy mikrofon (ograniczone przez Bluetooth). Dotknij, aby skonfigurować Shizuku w Telos System</string>
+</resources>

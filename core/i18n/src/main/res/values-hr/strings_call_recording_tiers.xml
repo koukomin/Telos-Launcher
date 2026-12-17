@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth poziv: omogućite Shizuku u Telos Systemu za dvosmjerno snimanje</string>
+    <string name="call_rec_status_title">Status snimanja</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktivan (VOICE_CALL, dvosmjerno uključujući Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Pristupačnost aktivna (pojačanje slušalice/zvučnika). Dodirnite za postavljanje Shizukua za Bluetooth</string>
+    <string name="call_rec_status_mic_only">Samo standardni mikrofon (ograničeno na Bluetoothu). Dodirnite za postavljanje Shizukua u Telos Systemu</string>
+</resources>

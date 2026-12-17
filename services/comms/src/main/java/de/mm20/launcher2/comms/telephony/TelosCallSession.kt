@@ -118,11 +118,13 @@ object TelosCallSession {
 
     fun onAudioStateChanged(audioState: CallAudioState?) {
         val route = audioState?.route ?: return
+        val bluetooth = route == CallAudioState.ROUTE_BLUETOOTH
         _ui.value = _ui.value.copy(
             speaker = route == CallAudioState.ROUTE_SPEAKER,
-            bluetooth = route == CallAudioState.ROUTE_BLUETOOTH,
+            bluetooth = bluetooth,
             muted = audioState.isMuted,
         )
+        de.mm20.launcher2.comms.recording.CallAudioRecorder.updateBluetoothRoute(bluetooth)
     }
 
     fun setIdentity(number: String, identity: CallerIdentity) {
