@@ -1,3 +1,7 @@
-Viewer: επιλεγμένες φωτό, περικοπή, αναίρεση, σύγκριση & προεπισκόπηση DOCX/ODT.
-Κάμερα & Media: πλήρης οθόνη, τοπική αναπαραγωγή, ανάκτηση & Stremio retries.
-Τηλέφωνο, Fit & Sync: ηχογράφηση κλήσεων, Fit/Health Connect, Sync & ασφάλεια.
+- docs(release): update v1.46.86 Fastlane changelogs for merged features
+- fix(ui,db): restore missing Compose imports after branch merges and commit AppDatabase v35 schema
+- feat(camera): add full screen framing and capture controls
+- feat(media): offer local playback fallback and add compatibility fixtures
+- feat(viewer): add local DOCX and ODT layout previews
+- security(docs): bump vite override to 6.4.6 to resolve Dependabot alert #83
+- chore(ci): Automated daily library & dependency check -
