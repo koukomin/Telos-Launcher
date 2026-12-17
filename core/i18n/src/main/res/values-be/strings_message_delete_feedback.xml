@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_delete_failed">Не атрымалася выдаліць. Магчыма, некаторыя паведамленні ўжо былі выдалены.</string>
+</resources>

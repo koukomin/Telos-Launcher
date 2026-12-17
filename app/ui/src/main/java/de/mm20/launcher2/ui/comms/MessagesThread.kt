@@ -158,6 +158,9 @@ fun ThreadView(
         messages = next
         completedPages = historyPages
     }
+    var pendingDelete by remember(conversation.address) { mutableStateOf<SmsMessage?>(null) }
+    var deleteBusy by remember(conversation.address) { mutableStateOf(false) }
+    var deleteFailed by remember(conversation.address) { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     val draftRevision = remember { MessageDraftRevision() }
@@ -217,6 +220,29 @@ fun ThreadView(
     val single = addresses.size == 1
     LaunchedEffect(conversation.address) {
         blocked = single && runCatching { spam.isNumberBlocked(addresses[0]) }.getOrDefault(false)
+    }
+
+    pendingDelete?.let { message ->
+        AlertDialog(
+            onDismissRequest = { if (!deleteBusy) pendingDelete = null },
+            containerColor = virtualAppPopup(),
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_message)) } },
+            text = { if (deleteFailed) Text(stringResource(I18nR.string.messages_delete_failed), color = MaterialTheme.colorScheme.error) },
+            confirmButton = {
+                TextButton(enabled = !deleteBusy, onClick = {
+                    deleteBusy = true
+                    sendScope.launch {
+                        val ok = withContext(Dispatchers.IO) { SmsStore.deleteMessage(context, message.id) }
+                        version++
+                        deleteBusy = false
+                        if (ok) pendingDelete = null else deleteFailed = true
+                    }
+                }) { Text(stringResource(I18nR.string.hc_delete)) }
+            },
+            dismissButton = {
+                TextButton(enabled = !deleteBusy, onClick = { pendingDelete = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+        )
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.TopCenter) {
@@ -400,12 +426,8 @@ fun ThreadView(
                                     text = { Text(stringResource(I18nR.string.comms_delete_message), color = MaterialTheme.colorScheme.error) },
                                     onClick = {
                                         messageMenuOpen = false
-                                        sendScope.launch {
-                                            withContext(Dispatchers.IO) {
-                                                SmsStore.deleteMessage(context, m.id)
-                                            }
-                                            version++
-                                        }
+                                        deleteFailed = false
+                                        pendingDelete = m
                                     },
                                     leadingIcon = { Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error) }
                                 )

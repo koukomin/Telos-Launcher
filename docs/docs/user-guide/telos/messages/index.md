@@ -74,10 +74,11 @@ them here." with an **Allow** button.
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:5a64bfb4eaaaf72873f4159dc7c0d9a3a9849e92a422242b16c971d2852d073c -->
-
+<!-- coderabbit-ai-generated-section:v1:6f55b64e0462fb4ea1a2729fa9e97a61c8fa59fd826485ca2e8add0861af7c6c -->
 
 When an established encrypted SMS session cannot encrypt a message, sending fails and the draft stays available. Text or attachments changed during an earlier send remain in the composer.
+
+Deleting a message or conversation requires confirmation. If deletion fails, the dialog stays open; a conversation may have been partly deleted, so check its remaining messages before retrying.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

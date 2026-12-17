@@ -338,6 +338,37 @@ internal object SentLog {
     }.getOrNull()
 
     @Synchronized
+    fun deleteId(context: Context, id: String): Int {
+        val target = id.toLongOrNull() ?: return 0
+        var removed = false
+        return remove(context) { item ->
+            val match = !removed && item.optLong("id", item.getLong("d")) == target
+            if (match) removed = true
+            match
+        }
+    }
+
+    @Synchronized
+    fun deleteAddress(context: Context, address: String): Int =
+        remove(context) { item -> de.mm20.launcher2.comms.PhoneNumbers.match(item.getString("a"), address) }
+
+    private fun remove(context: Context, matches: (JSONObject) -> Boolean): Int {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val old = JSONArray(prefs.getString(KEY, "[]"))
+        val kept = JSONArray()
+        var removed = 0
+        for (index in 0 until old.length()) {
+            val item = old.getJSONObject(index)
+            if (matches(item)) removed++ else kept.put(item)
+        }
+        if (removed > 0) {
+            check(prefs.edit().putString(KEY, kept.toString()).commit())
+            LocalMessageChanges.changed()
+        }
+        return removed
+    }
+
+    @Synchronized
     fun update(context: Context, row: Uri, type: Int? = null, status: Int? = null) {
         val id = row.lastPathSegment?.toLongOrNull() ?: return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

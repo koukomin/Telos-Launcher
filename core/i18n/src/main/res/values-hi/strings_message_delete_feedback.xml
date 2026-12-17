@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_delete_failed">हटाना विफल रहा. हो सकता है कि कुछ संदेश पहले ही हटा दिए गए हों.</string>
+</resources>

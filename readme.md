@@ -1157,9 +1157,9 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 - Conversation list with unread conversations in bold, a **Reply** button on each thread, **New message** by number, a send button on the composer, message bubbles with pictures and videos inline
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:f3a67a5fc9d2cf4beec34d865f4c7e70d0f69c490fc38ff1bbfe70a35576ba27 -->
+<!-- coderabbit-ai-generated-section:v1:5331bba5c10f7dbe05c0ae49dabdfe1d8af77c303d656347d5a2cc3f12e3df77 -->
 
-- Search conversations and older messages, pin or archive threads, rename or delete them, and sort unread items first. The composer previews attachments, offers speech-to-text, a three-second send delay and date/time scheduling. Message actions include copy, deletion and read-aloud. Signatures, SMS backup/restore, sender blocking, notification actions and popup replies remain available.
+- Search conversations and older messages, pin or archive threads, rename or delete them, and sort unread items first. Message and conversation deletion requires confirmation, and failures are shown. The composer previews attachments, offers speech-to-text, a three-second send delay and date/time scheduling. Message actions include copy and read-aloud. Signatures, SMS backup/restore, sender blocking, notification actions and popup replies remain available.
 
 <!-- /coderabbit-ai-generated:v1 -->
 - Failed messages are marked "not sent"; opening a conversation marks it read

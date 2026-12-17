@@ -278,6 +278,9 @@ fun MessagesScreen(
     var openSearchQuery by rememberSaveable { mutableStateOf("") }
     val drafts: MessageDraftsViewModel = viewModel()
     LaunchedEffect(drafts) { drafts.initialize(context) }
+    var pendingDelete by remember { mutableStateOf<SmsConversation?>(null) }
+    var deleteBusy by remember { mutableStateOf(false) }
+    var deleteFailed by remember { mutableStateOf(false) }
     var newMessage by remember { mutableStateOf(false) }
     var showBlocked by remember { mutableStateOf(false) }
     val spam: SpamRepository = koinInject()
@@ -600,10 +603,8 @@ fun MessagesScreen(
                                             text = { Text(stringResource(I18nR.string.comms_delete_conversation), color = MaterialTheme.colorScheme.error) },
                                             onClick = {
                                                 cardMenuOpen = false
-                                                sendScope.launch {
-                                                    withContext(Dispatchers.IO) { SmsStore.deleteThread(context, c.threadId) }
-                                                    refresh++
-                                                }
+                                                deleteFailed = false
+                                                pendingDelete = c
                                             },
                                             leadingIcon = { Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error) }
                                         )
@@ -617,6 +618,29 @@ fun MessagesScreen(
             }
         }
     }
+    }
+
+    pendingDelete?.let { conversation ->
+        AlertDialog(
+            onDismissRequest = { if (!deleteBusy) pendingDelete = null },
+            containerColor = virtualAppPopup(),
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_conversation)) } },
+            text = { if (deleteFailed) Text(stringResource(I18nR.string.messages_delete_failed), color = MaterialTheme.colorScheme.error) },
+            confirmButton = {
+                TextButton(enabled = !deleteBusy, onClick = {
+                    deleteBusy = true
+                    sendScope.launch {
+                        val ok = withContext(Dispatchers.IO) { SmsStore.deleteThread(context, conversation.threadId, conversation.address) }
+                        refresh++
+                        deleteBusy = false
+                        if (ok) pendingDelete = null else deleteFailed = true
+                    }
+                }) { Text(stringResource(I18nR.string.hc_delete)) }
+            },
+            dismissButton = {
+                TextButton(enabled = !deleteBusy, onClick = { pendingDelete = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+        )
     }
 
     if (newMessage) {
