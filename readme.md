@@ -684,7 +684,14 @@ Conversion units: length (m, km, dm, cm, mm, in, ft, yd, mi, nmi), mass (kg, g, 
 - Usage weight rises with each launch. **Ranking flexibility** sets the step: Stable 0.01, Balanced 0.03 (default), Variable 0.1.
 - **Greek and Greeklish:** Greek matches with or without accents, in any case, and when typed with Latin letters (`kalimera`, `tilefono`, `anazitisi`). Installed apps also match their English / non-localized name when the launcher is in another language. Matches of the typed spelling rank first; Greeklish folds still find Greek labels. Letters that sound alike are merged, so a few similar English words may match too. It covers apps, shortcuts, web apps, contacts, files, calendar, tags, notes, Android / Telos / Telos-app settings, Wikipedia (a second query in Greek letters when needed) and the Telos apps. Plugins that search themselves keep their own rules.
 - Text is lower-cased and accent-stripped; ae, oe and ss are expanded; a **transliterator** (Settings > Language and region) lets non-Latin names match Latin input.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42f51bd85477da0ef85eb94add53873e772a3ccbec374ae143a001d0f0d9ab9c -->
+
 - Places sort by distance when a location is cached. Quick actions keep their configured order. The empty-search drawer is alphabetical per profile (frozen apps can go last). Duplicates by item key are removed.
+- The launcher drawer also has a Media Favorites page for saved Radio stations and TV channels; swipe to it or use the visible page controls.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Radio stations** (optional, off by default; Telos Radio and web videos also reconnect automatically when the connection to a stream is lost): favorite Telos Radio stations whose name matches show as results with their logo and a host/type line (same-name stations are all shown), and play with one tap; a play/pause button with a loading ring sits next to the name here and in the Radio station lists. **Group order, top to bottom:** favorites (empty query only), pending store updates, apps, web apps, app shortcuts, settings, unit converter, calculator, events, reminders, contacts, places, Wikipedia, websites, files, documents, images, video, music, recommended app. **Arrangement of search results** can reverse it for a bottom search bar.
 
