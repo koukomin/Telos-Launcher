@@ -55,7 +55,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.ui.res.painterResource
-import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -176,26 +175,64 @@ fun ThreadView(
         threadQuery = ""
     }
     BackHandler(enabled = searching, onBack = ::closeSearch)
-    val shownMessages = (if (threadQuery.isBlank()) messages else messages.filter {
-        de.mm20.launcher2.comms.search.TelosSearch.matches(threadQuery, it.body)
-    }).filter { !de.mm20.launcher2.comms.sms.EncryptedSms.isHandshake(it.body) }
+    val shownMessages = messages.filter { !de.mm20.launcher2.comms.sms.EncryptedSms.isHandshake(it.body) }
+    val matchingKeys = remember(shownMessages, threadQuery) {
+        if (threadQuery.isBlank()) emptyList() else shownMessages.filter {
+            de.mm20.launcher2.comms.search.TelosSearch.matches(threadQuery, it.body)
+        }.map { it.id + it.date }
+    }
+    var selectedMatch by remember(conversation.address, threadQuery) { mutableStateOf<String?>(null) }
+    var olderSearchKnown by remember(conversation.address) { mutableStateOf<Set<String>>(emptySet()) }
     val hasOlder = hasOlderMessages(
         messages.count { it.id.startsWith("s") }, messages.count { it.id.startsWith("m") }, completedPages,
     )
-    LaunchedEffect(searchingOlder, completedPages, historyPages, shownMessages.size, hasOlder, threadQuery) {
-        if (searchingOlder && completedPages == historyPages) {
-            if (threadQuery.isBlank() || shownMessages.isNotEmpty() || !hasOlder) searchingOlder = false
-            else historyPages = nextHistoryPage(historyPages)
+    var initialScroll by remember(conversation.address) { mutableStateOf(true) }
+    fun jumpTo(key: String) {
+        val index = shownMessages.indexOfFirst { it.id + it.date == key }
+        if (index >= 0) {
+            selectedMatch = key
+            initialScroll = false
+            scrollAfterReload = false
+            scrollAnchor = null
+            sendScope.launch { listState.scrollToItem(index + if (hasOlder) 1 else 0) }
         }
     }
-    var initialScroll by remember(conversation.address) { mutableStateOf(true) }
+    fun loadOlder() {
+        if (completedPages != historyPages) return
+        if (threadQuery.isNotBlank()) {
+            olderSearchKnown = matchingKeys.toSet()
+            searchingOlder = true
+            scrollAnchor = null
+        } else {
+            val anchor = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key != "older-messages" }
+            scrollAnchor = anchor?.let { it.key to -it.offset }
+        }
+        historyPages = nextHistoryPage(historyPages)
+    }
+    LaunchedEffect(searchingOlder, completedPages, historyPages, matchingKeys, hasOlder, threadQuery) {
+        if (searchingOlder && completedPages == historyPages) {
+            val olderMatch = matchingKeys.firstOrNull { it !in olderSearchKnown }
+            when {
+                threadQuery.isBlank() -> searchingOlder = false
+                olderMatch != null -> { searchingOlder = false; jumpTo(olderMatch) }
+                !hasOlder -> searchingOlder = false
+                else -> historyPages = nextHistoryPage(historyPages)
+            }
+        }
+    }
+    LaunchedEffect(threadQuery, matchingKeys, searchingOlder) {
+        if (threadQuery.isNotBlank() && !searchingOlder && matchingKeys.isNotEmpty() && selectedMatch !in matchingKeys) {
+            jumpTo(matchingKeys.last())
+        }
+    }
     LaunchedEffect(shownMessages, hasOlder, completedPages) {
         val anchor = scrollAnchor
         if (anchor != null && completedPages == historyPages) {
             val index = shownMessages.indexOfFirst { it.id + it.date == anchor.first }
             if (index >= 0) listState.scrollToItem(index + if (hasOlder) 1 else 0, anchor.second)
             scrollAnchor = null
-        } else if ((initialScroll || scrollAfterReload) && shownMessages.isNotEmpty()) {
+        } else if ((initialScroll || scrollAfterReload) && shownMessages.isNotEmpty() &&
+            (threadQuery.isBlank() || matchingKeys.isEmpty())) {
             listState.scrollToItem(shownMessages.lastIndex + if (hasOlder) 1 else 0)
             initialScroll = false
             scrollAfterReload = false
@@ -320,33 +357,48 @@ fun ThreadView(
                 }
             }
         }
-        if (searching) TelosSearchBar(
-            value = threadQuery,
-            onValueChange = { threadQuery = it },
-            placeholder = stringResource(I18nR.string.tsp_search_in_conversation),
-            autoFocus = true,
-        )
+        if (searching) {
+            TelosSearchBar(
+                value = threadQuery,
+                onValueChange = { searchingOlder = false; threadQuery = it },
+                placeholder = stringResource(I18nR.string.tsp_search_in_conversation),
+                autoFocus = true,
+            )
+            if (threadQuery.isNotBlank()) {
+                val currentIndex = matchingKeys.indexOf(selectedMatch)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (matchingKeys.isEmpty()) stringResource(I18nR.string.ts_no_results, threadQuery)
+                        else "${(currentIndex + 1).coerceAtLeast(1)} / ${matchingKeys.size}",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(enabled = matchingKeys.isNotEmpty(), onClick = {
+                        jumpTo(matchingKeys[nextMatchIndex(currentIndex, matchingKeys.size, -1)])
+                    }) { Icon(painterResource(BaseR.drawable.keyboard_arrow_up_24px), contentDescription = stringResource(I18nR.string.au3_launcher2_previous)) }
+                    IconButton(enabled = matchingKeys.isNotEmpty(), onClick = {
+                        jumpTo(matchingKeys[nextMatchIndex(currentIndex, matchingKeys.size, 1)])
+                    }) { Icon(painterResource(BaseR.drawable.keyboard_arrow_down_24px), contentDescription = stringResource(I18nR.string.action_next)) }
+                }
+                if (hasOlder) TextButton(enabled = completedPages == historyPages && !searchingOlder, onClick = ::loadOlder) {
+                    if (searchingOlder) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    else Text(stringResource(I18nR.string.comms_search_older_messages))
+                }
+            }
+        }
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(), state = listState,
             verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(12.dp),
         ) {
             if (hasOlder) item(key = "older-messages") {
                 TextButton(
-                    enabled = completedPages == historyPages,
-                    onClick = {
-                        val anchor = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key != "older-messages" }
-                        scrollAnchor = anchor?.let { it.key to -it.offset }
-                        if (threadQuery.isNotBlank() && shownMessages.isEmpty()) searchingOlder = true
-                        historyPages = nextHistoryPage(historyPages)
-                    },
+                    enabled = completedPages == historyPages && !searchingOlder,
+                    onClick = ::loadOlder,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     if (searchingOlder) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                     else Text(stringResource(if (threadQuery.isBlank()) I18nR.string.nd_more else I18nR.string.comms_search_older_messages))
                 }
-            }
-            if (searching && threadQuery.isNotBlank() && shownMessages.isEmpty()) item(key = "search-empty") {
-                SearchEmptyState(threadQuery)
             }
             itemsIndexed(shownMessages, key = { _, message -> message.id + message.date }) { index, m ->
                 if (index == 0 || !sameHistoryDay(shownMessages[index - 1].date, m.date)) {

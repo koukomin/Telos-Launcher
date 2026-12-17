@@ -17,4 +17,11 @@ class HistoryPagingPolicyTest {
         assertEquals(Int.MAX_VALUE, historyPageLimit(500, Int.MAX_VALUE))
         assertEquals(Int.MAX_VALUE, nextHistoryPage(Int.MAX_VALUE))
     }
+
+    @Test fun matchNavigationWrapsAndHandlesMissingSelection() {
+        assertEquals(2, nextMatchIndex(0, 3, -1))
+        assertEquals(0, nextMatchIndex(2, 3, 1))
+        assertEquals(0, nextMatchIndex(-1, 3, 1))
+        assertEquals(2, nextMatchIndex(-1, 3, -1))
+    }
 }

@@ -55,7 +55,7 @@ them here." with an **Allow** button.
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:015bc9929d4c20bb7a2f9cf732ff56d54f99fe1d50ed1e6a49db9f57c07f92bf -->
+<!-- coderabbit-ai-generated-section:v1:cbfeb736a1e4077334b27c2ecda1ae7543d1346bf69652ad0195d0067e601d65 -->
 
 | Element | What it does |
 | --- | --- |
@@ -68,7 +68,7 @@ them here." with an **Allow** button.
 | Send with | Select the SIM when two SIMs and phone permission are available |
 | Encryption | Optional Telos-to-Telos encrypted SMS; start a session from the composer. MMS is not encrypted |
 | Block | Block or unblock a single sender from the conversation menu |
-| History search | Search loaded messages and use **Search older messages** to continue through older pages |
+| History search | Matches are highlighted within the conversation. Use the arrows to move between them or **Search older messages** to find earlier matches |
 
 <!-- /coderabbit-ai-generated:v1 -->
 
