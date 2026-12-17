@@ -19,8 +19,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +34,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
@@ -66,7 +63,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -76,10 +72,8 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -99,7 +93,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.File
-import kotlin.math.max
 
 @Serializable
 data object VoiceRecorderRoute : NavKey
@@ -488,69 +481,7 @@ fun VoiceRecorderScreen() {
                 }
             }
 
-            if (sideBySide) {
-                Column(Modifier.fillMaxSize()) {
-                    if (showFontDialog) {
-                        de.mm20.launcher2.ui.component.PerAppFontScaleDialog(
-                            appKey = "voice",
-                            appName = stringResource(I18nR.string.voice_title),
-                            onDismiss = { showFontDialog = false },
-                        )
-                    }
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (searching) {
-                            TelosSearchTopBar(
-                                value = query,
-                                onValueChange = { query = it },
-                                placeholder = stringResource(I18nR.string.tsp_search_recordings),
-                                modifier = Modifier.weight(1f).padding(start = 8.dp),
-                                autoFocus = true,
-                            )
-                            IconButton(onClick = { searching = false; query = "" }) {
-                                Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.close))
-                            }
-                        } else {
-                            Spacer(Modifier.weight(1f))
-                            IconButton(onClick = { searching = true }) {
-                                Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.voice_search))
-                            }
-                            IconButton(onClick = { showFontDialog = true }) {
-                                Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
-                            }
-                            Box {
-                                IconButton(onClick = { menu = true }) {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.voice_more))
-                                }
-                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = virtualAppPopup()) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(if (speaker) I18nR.string.voice_receiver_mode else I18nR.string.voice_speaker_mode)) },
-                                        onClick = {
-                                            menu = false
-                                            speaker = !speaker
-                                            settings.speaker = speaker
-                                            player.stop()
-                                        },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(I18nR.string.voice_settings)) },
-                                        onClick = { menu = false; backStack.add(VoiceSettingsRoute) },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(0.38f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                            HeaderAndFilters()
-                            chrome()
-                        }
-                        ListPane(Modifier.weight(0.62f).fillMaxHeight())
-                    }
-                }
-            } else {
-                Column(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+            val recorderToolbar: @Composable () -> Unit = {
                 if (showFontDialog) {
                     de.mm20.launcher2.ui.component.PerAppFontScaleDialog(
                         appKey = "voice",
@@ -602,6 +533,22 @@ fun VoiceRecorderScreen() {
                         }
                     }
                 }
+            }
+
+            if (sideBySide) {
+                Column(Modifier.fillMaxSize()) {
+                    recorderToolbar()
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(0.38f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                            HeaderAndFilters()
+                            chrome()
+                        }
+                        ListPane(Modifier.weight(0.62f).fillMaxHeight())
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxSize().then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+                    recorderToolbar()
                     HeaderAndFilters()
                     ListPane(Modifier.then(if (scrollPage) Modifier else Modifier.weight(1f)).fillMaxWidth())
                     chrome()

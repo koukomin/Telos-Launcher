@@ -57,7 +57,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -65,7 +64,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.comms.intent.MessengerIntentUtils
@@ -79,7 +77,6 @@ import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 private sealed class ContactListItem {
@@ -358,19 +355,10 @@ fun ContactsScreen(
         }
 
         pendingCall?.let { number ->
-            AlertDialog(
-                onDismissRequest = { pendingCall = null },
-                title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_place_call))  } },
-                text = { Text(number) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.dial(context, number)
-                        pendingCall = null
-                    }) { Text(stringResource(I18nR.string.search_action_call)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingCall = null }) { Text(stringResource(android.R.string.cancel)) }
-                },
+            CallConfirmationDialog(
+                number = number,
+                onConfirm = { viewModel.dial(context, number) },
+                onDismiss = { pendingCall = null },
             )
         }
         if (showAccounts) AlertDialog(

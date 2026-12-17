@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.searchactions
 
+import de.mm20.launcher2.ui.settings.common.ReorderPreferenceHint
 import de.mm20.launcher2.ui.component.preferences.groupedPreferenceShape
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -13,7 +14,6 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,7 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -166,27 +165,7 @@ fun SearchActionsSettingsScreen() {
             item(
                 key = "disabled-info"
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        painterResource(BaseR.drawable.info_20px), null,
-                        modifier = Modifier
-                            .padding(end = 12.dp)
-                            .size(16.dp),
-                        tint = MaterialTheme.colorScheme.secondary
-                    )
-                    Text(
-                        modifier = Modifier,
-                        text = stringResource(I18nR.string.hint_drag_and_drop_reorder),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
+                ReorderPreferenceHint()
             }
             itemsIndexed(
                 items = searchActions,

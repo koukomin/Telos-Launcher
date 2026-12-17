@@ -1,16 +1,16 @@
 package de.mm20.launcher2.ui.settings.shapes
 import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
+import de.mm20.launcher2.ui.settings.common.AppearanceMenuPreview
+import de.mm20.launcher2.ui.settings.common.AppearancePreviewRow
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,13 +18,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -172,26 +170,11 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
                                 )
                         )
                     }
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = MaterialTheme.shapes.extraSmall,
-                        tonalElevation = 3.dp,
-                        shadowElevation = 3.dp,
-                        modifier = Modifier.wrapContentWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .padding(vertical = 8.dp)
-                                .width(IntrinsicSize.Max),
-                        ) {
-                            DropdownMenuItem(
-                                leadingIcon = {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                },
-                                text = { Text(stringResource(I18nR.string.hc_menu)) },
-                                onClick = { })
-                        }
-                    }
+                    AppearanceMenuPreview(
+                        icon = BaseR.drawable.more_vert_24px,
+                        label = I18nR.string.hc_menu,
+                        contentDescription = { stringResource(I18nR.string.action_more_actions) },
+                    )
                 }
                 ShapePreference(
                     title = stringResource(I18nR.string.hc_extra_small),
@@ -636,16 +619,7 @@ private fun ShapePreview(
     previewShapes: Shapes,
     content: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .horizontalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    AppearancePreviewRow {
         MaterialTheme(
             shapes = previewShapes
         ) {

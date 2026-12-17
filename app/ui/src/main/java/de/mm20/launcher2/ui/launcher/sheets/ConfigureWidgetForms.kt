@@ -3,11 +3,9 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -20,26 +18,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,13 +43,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -87,7 +73,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.map
 import org.koin.compose.koinInject
 import java.text.Collator
-import kotlin.math.roundToInt
 
 @Composable
 fun ColumnScope.ConfigureWeatherWidget(
@@ -341,61 +326,14 @@ fun ColumnScope.ConfigureFavoritesWidget(
                         )
                         Text(stringResource(I18nR.string.select_tag))
                     }
-                    DropdownMenuPopup(
+                    TagPickerMenu(
                         expanded = showAddMenu,
-                        onDismissRequest = { showAddMenu = false }) {
-                        if (availableTags.isNotEmpty()) {
-                            DropdownMenuGroup(
-                                shapes = MenuDefaults.groupShape(0, 2),
-                            ) {
-                                for ((i, tag) in availableTags.withIndex()) {
-                                    DropdownMenuItem(
-                                        shape = if (availableTags.size == 1) MenuDefaults.standaloneItemShape
-                                        else when (i) {
-                                            0 -> MenuDefaults.leadingItemShape
-                                            availableTags.lastIndex -> MenuDefaults.trailingItemShape
-                                            else -> MenuDefaults.middleItemShape
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                painterResource(BaseR.drawable.tag_24px),
-                                                null
-                                            )
-                                        },
-                                        text = { Text(tag) },
-                                        onClick = {
-                                            tagList = (tagList + tag).toImmutableList()
-                                            showAddMenu = false
-                                        })
-                                }
-                            }
-                            Spacer(
-                                modifier = Modifier.height(MenuDefaults.GroupSpacing)
-                            )
-                        }
-                        DropdownMenuGroup(
-                            shapes = MenuDefaults.groupShape(
-                                if (availableTags.isEmpty()) 0 else 1,
-                                if (availableTags.isEmpty()) 1 else 2,
-                            )
-                        ) {
-                            DropdownMenuItem(
-                                shape = MenuDefaults.standaloneItemShape,
-                                leadingIcon = {
-                                    Icon(painterResource(BaseR.drawable.add_24px), null)
-                                },
-                                text = {
-                                    Text(
-                                        stringResource(I18nR.string.edit_favorites_dialog_new_tag),
-                                    )
-                                },
-                                onClick = {
-                                    createTag = true
-                                    showAddMenu = false
-                                }
-                            )
-                        }
-                    }
+                        availableTags = availableTags,
+                        label = { it },
+                        onSelect = { tag -> tagList = (tagList + tag).toImmutableList() },
+                        onCreate = { createTag = true },
+                        onDismiss = { showAddMenu = false },
+                    )
                 }
 
 

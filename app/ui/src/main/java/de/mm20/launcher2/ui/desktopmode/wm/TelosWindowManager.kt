@@ -45,8 +45,6 @@ class TelosWindowManager {
     private val _windows = MutableStateFlow<List<TelosWindowState>>(emptyList())
     val windows: StateFlow<List<TelosWindowState>> = _windows.asStateFlow()
 
-    private var nextZIndex = 10f
-
     fun addWindow(window: TelosWindowState) {
         val current = _windows.value
         val existing = current.firstOrNull { it.id == window.id }

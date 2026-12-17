@@ -1,25 +1,20 @@
 package de.mm20.launcher2.ui.settings.transparencies
 import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
+import de.mm20.launcher2.ui.settings.appearance.BuiltInAppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.surfaceColorAtElevation
@@ -79,38 +74,12 @@ fun TransparencySchemesSettingsScreen() {
                         icon = if (theme.id == selectedTheme) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px,
                         title = theme.name,
                         controls = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
+                            BuiltInAppearanceThemeControls(
+                                expanded = showMenu,
+                                onExpandedChange = { showMenu = it },
+                                onDuplicate = { viewModel.duplicate(theme) },
                             ) {
                                 TransparenciesPreview(wallpaperColors, theme)
-                                IconButton(
-                                    modifier = Modifier.padding(start = 12.dp),
-                                    onClick = { showMenu = true }) {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                }
-                                DropdownMenuPopup(
-                                    expanded = showMenu,
-                                    onDismissRequest = { showMenu = false }
-                                ) {
-                                    DropdownMenuGroup(
-                                        shapes = MenuDefaults.groupShapes(),
-                                    ) {
-                                        DropdownMenuItem(
-                                            shape = MenuDefaults.standaloneItemShape,
-                                            leadingIcon = {
-                                                Icon(
-                                                    painterResource(BaseR.drawable.content_copy_24px),
-                                                    null
-                                                )
-                                            },
-                                            text = { Text(stringResource(I18nR.string.duplicate)) },
-                                            onClick = {
-                                                viewModel.duplicate(theme)
-                                                showMenu = false
-                                            }
-                                        )
-                                    }
-                                }
                             }
                         },
                         onClick = {

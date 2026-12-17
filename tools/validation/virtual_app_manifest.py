@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
+from nav3_routes import route_names
+
 root = Path(__file__).resolve().parents[2]
 android = '{http://schemas.android.com/apk/res/android}'
 contract = (root / 'core/base/src/main/java/de/mm20/launcher2/applock/SettingsDeepLinkContract.kt').read_text()
@@ -25,20 +27,20 @@ assert legacy.get(android + 'targetActivity') == '.settings.TelosAppActivity'
 assert legacy.get(android + 'exported') == 'false'
 assert legacy.get(android + 'label') == '@string/settings'
 assert legacy.get(android + 'icon') == '@drawable/ic_app_system_full'
+# Index drawable names once instead of recursively searching for every alias.
+drawable_names = {path.name for path in root.glob('*/**/src/main/res/drawable/*.xml')}
 for identity, alias in active_aliases.items():
     assert alias.get(android + 'targetActivity') == '.settings.TelosAppActivity', identity
     assert alias.get(android + 'exported') == 'false', identity
     assert alias.get(android + 'label', '').startswith('@string/'), identity
     assert alias.get(android + 'label') not in {'@string/settings', '@string/app_name'}, identity
     icon = alias.get(android + 'icon', '').removeprefix('@drawable/')
-    assert icon and any(root.glob(f'*/**/src/main/res/drawable/{icon}.xml')), identity
+    assert icon and f'{icon}.xml' in drawable_names, identity
 print(f'Static Recents metadata verified for {len(active_aliases)} virtual-app task identities and one legacy alias.')
 
 ui = root / 'app/ui/src/main/java/de/mm20/launcher2/ui'
 embedded = (ui / 'launcher/scaffold/components/TelosAppPageComponent.kt').read_text()
 embedded_roots = embedded.split('fun rootRoute(', 1)[1].split('fun canEmbed(', 1)[0]
-def route_names(source):
-    return {entry.rsplit('.', 1)[-1] for entry in re.findall(r'entry<([\w.]+)>', source)}
 
 roots = {route.rsplit('.', 1)[-1]
          for route in re.findall(r'"telos_[^"]+"\s*->\s*([\w.]+)', embedded_roots)}

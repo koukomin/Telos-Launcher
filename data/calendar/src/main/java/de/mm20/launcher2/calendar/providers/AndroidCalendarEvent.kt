@@ -9,7 +9,6 @@ import de.mm20.launcher2.calendar.AndroidCalendarEventSerializer
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.search.SearchableSerializer
-import androidx.core.net.toUri
 
 internal data class AndroidCalendarEvent(
     override val label: String,

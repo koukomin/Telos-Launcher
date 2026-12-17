@@ -23,9 +23,6 @@ class TelosPackageInstaller(
     private val root = RootInstallBackend()
     private val sessionApi = SessionApiInstallBackend(context)
 
-    /** Ordered, privileged backends tried before falling back to [sessionApi]. */
-    private val privilegedBackends: List<InstallBackend> = listOf(shizuku, root)
-
     override suspend fun isAvailable(): Boolean {
         // sessionApi.isAvailable() is always true - the standard API works unconditionally.
         return true

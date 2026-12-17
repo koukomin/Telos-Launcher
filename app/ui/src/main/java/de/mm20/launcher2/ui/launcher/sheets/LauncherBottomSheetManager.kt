@@ -98,7 +98,6 @@ class LauncherBottomSheetManager(registryOwner: SavedStateRegistryOwner) :
         private const val FAVORITES = "favorites"
         private const val HIDDEN = "hidden"
         private const val TAG = "tag"
-        private const val WIDGETS = "widgets"
 
     }
 }

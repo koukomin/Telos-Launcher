@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ktx.PI
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**

@@ -7,7 +7,6 @@ import de.mm20.launcher2.base.R as BaseR
 
 import android.widget.Toast
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
 import androidx.annotation.StringRes
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
@@ -22,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -49,7 +47,6 @@ import de.mm20.launcher2.ui.theme.transparency.transparency
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import de.mm20.launcher2.ui.settings.comms.CommsSettingsRoute
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject

@@ -1,6 +1,5 @@
 package de.mm20.launcher2.preferences.weather
 
-import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.LatLon
 import de.mm20.launcher2.preferences.LauncherDataStore
 import de.mm20.launcher2.preferences.ProviderSettings

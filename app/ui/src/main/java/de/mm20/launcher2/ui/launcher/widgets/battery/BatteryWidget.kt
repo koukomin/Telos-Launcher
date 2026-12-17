@@ -1,13 +1,9 @@
 package de.mm20.launcher2.ui.launcher.widgets.battery
+import de.mm20.launcher2.ui.launcher.widgets.batteryWidgetReadings
 import de.mm20.launcher2.ui.utils.batteryIcon
 import de.mm20.launcher2.i18n.R as I18nR
 
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.BatteryManager
-import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,13 +23,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.getSystemService
 import de.mm20.launcher2.ui.utils.formatPercent
 import de.mm20.launcher2.widgets.BatteryWidget
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 
 @Composable
 fun BatteryWidget(widget: BatteryWidget) {
@@ -88,32 +80,5 @@ private data class BatteryWidgetInfo(
     val fullIn: Long?,
 )
 
-private fun batteryInfoFlow(context: Context): Flow<BatteryWidgetInfo> = callbackFlow {
-    val batteryManager: BatteryManager = context.getSystemService() ?: run {
-        close()
-        return@callbackFlow
-    }
-
-    fun currentInfo(intent: Intent?) = BatteryWidgetInfo(
-        level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
-        charging = intent?.getIntExtra(
-            BatteryManager.EXTRA_STATUS,
-            BatteryManager.BATTERY_STATUS_UNKNOWN
-        )?.let { it == BatteryManager.BATTERY_STATUS_CHARGING } ?: batteryManager.isCharging,
-        fullIn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            batteryManager.computeChargeTimeRemaining().takeIf { it > 0 }
-        } else null,
-    )
-
-    trySendBlocking(currentInfo(null))
-
-    val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            trySendBlocking(currentInfo(intent))
-        }
-    }
-    context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-    awaitClose {
-        context.unregisterReceiver(receiver)
-    }
-}
+private fun batteryInfoFlow(context: Context): Flow<BatteryWidgetInfo> =
+    batteryWidgetReadings(context, ::BatteryWidgetInfo)

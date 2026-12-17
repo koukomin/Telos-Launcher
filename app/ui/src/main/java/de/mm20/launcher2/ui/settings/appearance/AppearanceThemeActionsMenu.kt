@@ -27,15 +27,7 @@ internal fun AppearanceThemeControls(
     onDelete: () -> Unit,
     preview: @Composable () -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        preview()
-        IconButton(
-            modifier = Modifier.padding(start = 12.dp),
-            onClick = { onExpandedChange(true) }) {
-            Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-        }
+    AppearanceControlsRow(onOpenMenu = { onExpandedChange(true) }, preview = preview) {
         AppearanceThemeActionsMenu(
             expanded = expanded,
             onDismiss = { onExpandedChange(false) },
@@ -43,6 +35,59 @@ internal fun AppearanceThemeControls(
             onDuplicate = onDuplicate,
             onDelete = onDelete,
         )
+    }
+}
+
+@Composable
+internal fun BuiltInAppearanceThemeControls(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onDuplicate: () -> Unit,
+    preview: @Composable () -> Unit,
+) {
+    AppearanceControlsRow(onOpenMenu = { onExpandedChange(true) }, preview = preview) {
+        DropdownMenuPopup(
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) }
+        ) {
+            DropdownMenuGroup(
+                shapes = MenuDefaults.groupShapes(),
+            ) {
+                DropdownMenuItem(
+                    shape = MenuDefaults.standaloneItemShape,
+                    leadingIcon = {
+                        Icon(
+                            painterResource(BaseR.drawable.content_copy_24px),
+                            null
+                        )
+                    },
+                    text = { Text(stringResource(I18nR.string.duplicate)) },
+                    onClick = {
+                        onDuplicate()
+                        onExpandedChange(false)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppearanceControlsRow(
+    onOpenMenu: () -> Unit,
+    preview: @Composable () -> Unit,
+    menu: @Composable () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        preview()
+        IconButton(
+            modifier = Modifier.padding(start = 12.dp),
+            onClick = onOpenMenu) {
+            Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
+        }
+        menu()
     }
 }
 

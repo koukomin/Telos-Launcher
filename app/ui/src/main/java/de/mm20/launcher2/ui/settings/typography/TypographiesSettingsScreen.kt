@@ -1,23 +1,18 @@
 package de.mm20.launcher2.ui.settings.typography
 import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
+import de.mm20.launcher2.ui.settings.appearance.BuiltInAppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,7 +31,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.themes.typography.Typography
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -69,62 +63,20 @@ fun TypographiesSettingsScreen() {
                 for (theme in builtin) {
                     var showMenu by remember(theme.id) { mutableStateOf(false) }
                     val typo = typographyOf(theme)
-                    Preference(
-                        icon = {
-                            Icon(
-                                painterResource(
-                                    if (theme.id == selectedTheme) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px
-                                ),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        },
-                        title = {
-                            Text(
-                                text = theme.name,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                style = typo.titleMedium
-                            )
-                        },
-                        controls = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                TypographyPreview(typo)
-                                IconButton(
-                                    modifier = Modifier.padding(start = 12.dp),
-                                    onClick = { showMenu = true }) {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                }
-                                DropdownMenuPopup(
-                                    expanded = showMenu,
-                                    onDismissRequest = { showMenu = false }
-                                ) {
-                                    DropdownMenuGroup(
-                                        shapes = MenuDefaults.groupShapes(),
-                                    ) {
-                                        DropdownMenuItem(
-                                            shape = MenuDefaults.standaloneItemShape,
-                                            leadingIcon = {
-                                                Icon(
-                                                    painterResource(BaseR.drawable.content_copy_24px),
-                                                    null
-                                                )
-                                            },
-                                            text = { Text(stringResource(I18nR.string.duplicate)) },
-                                            onClick = {
-                                                viewModel.duplicate(theme)
-                                                showMenu = false
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        },
-                        onClick = {
-                            viewModel.selectTypography(theme)
+                    TypographyPresetPreference(
+                        name = theme.name,
+                        selected = theme.id == selectedTheme,
+                        typography = typo,
+                        onClick = { viewModel.selectTypography(theme) },
+                    ) {
+                        BuiltInAppearanceThemeControls(
+                            expanded = showMenu,
+                            onExpandedChange = { showMenu = it },
+                            onDuplicate = { viewModel.duplicate(theme) },
+                        ) {
+                            TypographyPreview(typo)
                         }
-                    )
+                    }
                 }
             }
         }
@@ -134,38 +86,22 @@ fun TypographiesSettingsScreen() {
                     for (theme in user) {
                         var showMenu by remember(theme.id) { mutableStateOf(false) }
                         val typo = typographyOf(theme)
-                        Preference(
-                            icon = {
-                                Icon(
-                                    painterResource(
-                                        if (theme.id == selectedTheme) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px
-                                    ),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
-                            title = {
-                                Text(
-                                    text = theme.name,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    style = typo.titleMedium
-                                )
-                            },
-                            controls = {
-                                AppearanceThemeControls(
-                                    expanded = showMenu,
-                                    onExpandedChange = { showMenu = it },
-                                    onEdit = { backStack.add(TypographySettingsRoute(theme.id)) },
-                                    onDuplicate = { viewModel.duplicate(theme) },
-                                    onDelete = { deleteTypography = theme },
-                                ) {
-                                    TypographyPreview(typo)
-                                }
-                            },
-                            onClick = {
-                                viewModel.selectTypography(theme)
+                        TypographyPresetPreference(
+                            name = theme.name,
+                            selected = theme.id == selectedTheme,
+                            typography = typo,
+                            onClick = { viewModel.selectTypography(theme) },
+                        ) {
+                            AppearanceThemeControls(
+                                expanded = showMenu,
+                                onExpandedChange = { showMenu = it },
+                                onEdit = { backStack.add(TypographySettingsRoute(theme.id)) },
+                                onDuplicate = { viewModel.duplicate(theme) },
+                                onDelete = { deleteTypography = theme },
+                            ) {
+                                TypographyPreview(typo)
                             }
-                        )
+                        }
                     }
                 }
             }
@@ -218,6 +154,36 @@ fun TypographiesSettingsScreen() {
             }
         )
     }
+}
+
+@Composable
+private fun TypographyPresetPreference(
+    name: String,
+    selected: Boolean,
+    typography: androidx.compose.material3.Typography,
+    onClick: () -> Unit,
+    controls: @Composable () -> Unit,
+) {
+    Preference(
+        icon = {
+            Icon(
+                painterResource(
+                    if (selected) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px
+                ),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = {
+            Text(
+                text = name,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = typography.titleMedium
+            )
+        },
+        controls = controls,
+        onClick = onClick,
+    )
 }
 
 @Composable

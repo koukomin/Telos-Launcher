@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.launcher.widgets.clock.clocks
 
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

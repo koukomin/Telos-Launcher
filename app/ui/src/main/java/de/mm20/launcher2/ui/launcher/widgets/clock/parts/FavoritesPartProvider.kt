@@ -7,7 +7,6 @@ import de.mm20.launcher2.ui.theme.rememberWallpaperContentStyle
 import android.content.Context
 import android.appwidget.AppWidgetManager
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,7 +61,6 @@ import de.mm20.launcher2.ui.common.SearchablePicker
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.launcher.sheets.FolderCreationSheet
 import de.mm20.launcher2.widgets.AppWidget
-import org.koin.compose.koinInject
 import de.mm20.launcher2.applications.FolderImpl
 import java.util.UUID
 

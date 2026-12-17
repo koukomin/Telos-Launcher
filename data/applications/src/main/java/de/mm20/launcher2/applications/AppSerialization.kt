@@ -10,7 +10,6 @@ import android.os.UserManager
 import android.util.Log
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.base.R
-import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.SearchableDeserializer
