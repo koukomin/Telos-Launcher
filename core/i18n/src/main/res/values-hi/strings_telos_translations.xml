@@ -2462,4 +2462,16 @@
     <string name="tsync_capability_server">सर्वर-साइड चालें और प्रतिलिपियाँ संग्रहण सेवा और आपकी अनुमतियों पर निर्भर करती हैं।</string>
     <string name="tsync_capability_history">संस्करण इतिहास वैकल्पिक है और इस कार्य के लिए इसे सक्षम किया जाना चाहिए। फ़ाइलों को पुनर्स्थापित करने के लिए लेखन पहुंच और रखी गई प्रतियों की आवश्यकता होती है।</string>
     <string name="tsync_capability_comparison">यदि दोनों सेवाएँ समान चेकसम प्रदान नहीं करती हैं, तो फ़ाइल तुलना में आकार या संशोधन समय का उपयोग किया जा सकता है।</string>
+    <string name="telos_link_router_expand">रीडायरेक्ट का विस्तार करें</string>
+    <string name="context_profile_override_freeze_sweep">उम्मीदवार ऐप्स को स्वचालित रूप से फ़्रीज़ करें</string>
+    <string name="context_profile_override_freeze_sweep_summary">इस प्रोफ़ाइल में प्रवेश करते या छोड़ते समय उम्मीदवार ऐप्स का तत्काल पृष्ठभूमि फ़्रीज़ करें</string>
+    <string name="context_profile_override_tor">Tor प्रॉक्सी</string>
+    <string name="context_profile_override_tor_on">Tor चालू करें</string>
+    <string name="context_profile_override_tor_off">Tor बंद करें</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">नेटवर्क VPN प्रारंभ करें</string>
+    <string name="context_profile_override_vpn_off">नेटवर्क VPN रोकें</string>
+    <string name="context_profile_override_private_dns">निजी DNS</string>
+    <string name="freeze_now_tile_label">अभी फ़्रीज़ करें</string>
+    <string name="freeze_tile_all_frozen">सभी ऐप्स फ़्रीज़ हैं</string>
 </resources>
