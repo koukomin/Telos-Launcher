@@ -148,6 +148,12 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     var webcamUrl by remember { mutableStateOf<String?>(null) }
     var webcamStarting by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    val videoRecovery = remember(context.applicationContext) { CameraVideoRecoveryStore.forContext(context) }
+    var recoveryCount by remember { mutableIntStateOf(0) }
+    var showVideoRecovery by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(resumed, videoRecovery) {
+        if (resumed) recoveryCount = withContext(Dispatchers.IO) { videoRecovery.entries().size }
+    }
     var lastPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     var detectedCode by remember { mutableStateOf<CameraCode?>(null) }
     val preview = remember { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE
@@ -278,7 +284,15 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 onStarted = { if (canFinish(token)) { busy = false; recording = true } },
                 onProcessing = { if (canFinish(token)) { recording = false; busy = true; exportingVideo = true } },
                 onDone = { if (canFinish(token)) saved() },
-                onError = { if (canFinish(token)) error(it) },
+                onError = {
+                    if (canFinish(token)) {
+                        error(it)
+                        scope.launch {
+                            recoveryCount = withContext(Dispatchers.IO) { videoRecovery.entries().size }
+                            if (recoveryCount > 0) showVideoRecovery = true
+                        }
+                    }
+                },
             )
         } else {
             val photoOptions = if (usePhotoOptions) CameraPhotoOptions(
@@ -367,6 +381,11 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 TextButton(onClick = { detectedCode = null }) { Text(stringResource(I18nR.string.hc_close)) }
             } })
     }
+    if (showVideoRecovery) CameraVideoRecoveryDialog(
+        store = videoRecovery,
+        onCountChanged = { recoveryCount = it },
+        onDismiss = { showVideoRecovery = false },
+    )
     Scaffold(containerColor = Color.Black, contentColor = Color.White, topBar = {
         TopAppBar(
             title = {
@@ -380,6 +399,12 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 IconButton(onClick = { backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back), tint = Color.White) }
             }
         }, actions = {
+            if (recoveryCount > 0) IconButton(onClick = { showVideoRecovery = true }, enabled = !busy && !recording) {
+                BadgedBox(badge = { Badge { Text(recoveryCount.toString()) } }) {
+                    Icon(painterResource(BaseR.drawable.save_24px),
+                        stringResource(I18nR.string.hc_export_failed) + " · " + stringResource(I18nR.string.camera_mode_video), tint = Color.White)
+                }
+            }
             if (usePhotoOptions && permission) {
                 var framingMenu by remember { mutableStateOf(false) }
                 Box {
