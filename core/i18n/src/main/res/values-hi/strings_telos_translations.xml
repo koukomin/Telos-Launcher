@@ -2455,4 +2455,6 @@
     <string name="tsync_max_deletions_label">हटाई जा सकने वाली फ़ाइलों का अधिकतम प्रतिशत</string>
     <string name="tsync_command_example">100 गंतव्य फ़ाइलों के लिए उदाहरण</string>
     <string name="tsync_error_delete_limit">हटाने की सीमा पूरी हो गई. पुरालेख चालें इस सीमा तक गिनी जा सकती हैं। कार्य का दोबारा पूर्वावलोकन करें और पुनः प्रयास करने से पहले उसकी सेटिंग्स जांचें।</string>
+    <string name="tsync_sample_hint">पाठ पूर्वावलोकन प्रत्येक फ़ाइल का केवल एक भाग दिखा सकता है। सिंक्रनाइज़ेशन से पहले फ़ाइलें बदल सकती हैं.</string>
+    <string name="tsync_sample_unavailable">इस सामग्री को पाठ के रूप में प्रदर्शित नहीं किया जा सकता.</string>
 </resources>

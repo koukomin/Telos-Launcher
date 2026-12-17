@@ -931,4 +931,6 @@
     <string name="tsync_max_deletions_label">Percentatge màxim de fitxers que es poden suprimir</string>
     <string name="tsync_command_example">Exemple per a 100 fitxers de destinació</string>
     <string name="tsync_error_delete_limit">S\'ha arribat al límit d\'eliminació. Els moviments d\'arxiu poden comptar per a aquest límit. Previsualitzeu de nou la feina i comproveu-ne la configuració abans de tornar-ho a provar.</string>
+    <string name="tsync_sample_hint">Les previsualitzacions de text poden mostrar només una part de cada fitxer. Els fitxers poden canviar abans de la sincronització.</string>
+    <string name="tsync_sample_unavailable">Aquest contingut no es pot mostrar com a text.</string>
 </resources>

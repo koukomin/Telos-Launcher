@@ -1617,4 +1617,6 @@
     <string name="tsync_max_deletions_label">Maximální procento souborů, které lze odstranit</string>
     <string name="tsync_command_example">Příklad pro 100 cílových souborů</string>
     <string name="tsync_error_delete_limit">Bylo dosaženo limitu smazání. Archivní tahy se mohou započítávat do tohoto limitu. Znovu si prohlédněte úlohu a před dalším pokusem zkontrolujte její nastavení.</string>
+    <string name="tsync_sample_hint">Textové náhledy mohou zobrazovat pouze část každého souboru. Soubory se mohou před synchronizací změnit.</string>
+    <string name="tsync_sample_unavailable">Tento obsah nelze zobrazit jako text.</string>
 </resources>

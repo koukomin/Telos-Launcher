@@ -2091,4 +2091,6 @@
     <string name="tsync_max_deletions_label">Maksimaalne kustutatavate failide protsent</string>
     <string name="tsync_command_example">100 sihtfaili näide</string>
     <string name="tsync_error_delete_limit">Kustutuslimiit on täis. Arhiivi liigutused võivad selle limiidi sisse arvestada. Vaadake töö eelvaadet uuesti ja kontrollige enne uuesti proovimist selle sätteid.</string>
+    <string name="tsync_sample_hint">Teksti eelvaates võidakse kuvada ainult osa igast failist. Failid võivad enne sünkroonimist muutuda.</string>
+    <string name="tsync_sample_unavailable">Seda sisu ei saa tekstina kuvada.</string>
 </resources>

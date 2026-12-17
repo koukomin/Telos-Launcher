@@ -1756,4 +1756,6 @@
     <string name="tsync_max_deletions_label">Maksymalny procent plików, które można usunąć</string>
     <string name="tsync_command_example">Przykład dla 100 plików docelowych</string>
     <string name="tsync_error_delete_limit">Osiągnięto limit usuwania. Przeniesienia archiwalne mogą wliczać się do tego limitu. Wyświetl ponownie podgląd zadania i sprawdź jego ustawienia przed ponowną próbą.</string>
+    <string name="tsync_sample_hint">Podgląd tekstu może pokazywać tylko część każdego pliku. Pliki mogą ulec zmianie przed synchronizacją.</string>
+    <string name="tsync_sample_unavailable">Tej treści nie można wyświetlić jako tekstu.</string>
 </resources>

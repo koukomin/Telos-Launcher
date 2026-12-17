@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.sync
 
 import java.io.File
+import java.io.InputStream
 import kotlinx.serialization.Serializable
 import org.json.JSONArray
 import org.json.JSONObject
@@ -65,6 +66,31 @@ internal fun interface Cli {
 internal fun Cli.call(vararg args: String) = run(args.toList()) {}
 internal fun Cli.checkConnection(root: String) {
     call("lsjson", root, "--max-depth=1", "--dirs-only", "--no-modtime", "--no-mimetype", "--contimeout=10s", "--timeout=30s").checked()
+}
+internal fun readBoundedUtf8(input: InputStream, limit: Int): String {
+    require(limit in 1..65536)
+    val data = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        if (data.size() + count > limit) throw SyncProblem(SyncFailure.GENERIC)
+        data.write(buffer, 0, count)
+    }
+    val bytes = data.toByteArray()
+    val decoder = Charsets.UTF_8.newDecoder()
+        .onMalformedInput(java.nio.charset.CodingErrorAction.REPLACE)
+        .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPLACE)
+    val chars = java.nio.CharBuffer.allocate(bytes.size)
+    val complete = bytes.size < limit
+    decoder.decode(java.nio.ByteBuffer.wrap(bytes), chars, complete)
+    if (complete) decoder.flush(chars)
+    chars.flip()
+    return chars.toString()
+}
+internal fun Cli.textSample(path: String): String? {
+    val text = call("cat", path, "--head=8192", "--contimeout=10s", "--timeout=30s", "--retries=1", "--low-level-retries=1").checked().take(8192)
+    return text.takeUnless { sample -> sample.any { it == '\uFFFD' || (it.isISOControl() && it !in "\n\r\t") } }
 }
 internal data class BackendCapabilities(val move: Boolean?, val copy: Boolean?, val hashes: List<String>?)
 internal fun Cli.capabilities(root: String): BackendCapabilities {

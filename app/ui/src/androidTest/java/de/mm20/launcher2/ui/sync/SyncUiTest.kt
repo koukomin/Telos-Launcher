@@ -67,6 +67,15 @@ class SyncUiTest {
         compose.runOnIdle { assertEquals(Conflict.LOCAL, selected) }
     }
 
+    @Test fun fileSamplesShowTextOrUnavailableMessage() {
+        compose.setContent {
+            MaterialTheme { Column { FileSample("Left", "Version A"); FileSample("Right", null) } }
+        }
+        compose.onNodeWithText("Version A").assertIsDisplayed()
+        val message = InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.tsync_sample_unavailable)
+        compose.onNodeWithText(message).assertIsDisplayed()
+    }
+
     @Test fun validJobCanBeSavedAndPreviewed() {
         var previewed: SyncJob? = null
         val job = SyncJob(name = "Photos", local = "/storage/emulated/0/Photos", remote = "drive:Photos")

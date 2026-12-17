@@ -2017,4 +2017,6 @@
     <string name="tsync_max_deletions_label">Procentul maxim de fișiere care pot fi șterse</string>
     <string name="tsync_command_example">Exemplu pentru 100 de fișiere destinație</string>
     <string name="tsync_error_delete_limit">Limita de ștergere a fost atinsă. Mișcările în arhivă pot fi luate în considerare pentru această limită. Previzualizați din nou lucrarea și verificați setările acesteia înainte de a reîncerca.</string>
+    <string name="tsync_sample_hint">Previzualizările text pot afișa doar o parte din fiecare fișier. Fișierele se pot schimba înainte de sincronizare.</string>
+    <string name="tsync_sample_unavailable">Acest conținut nu poate fi afișat ca text.</string>
 </resources>

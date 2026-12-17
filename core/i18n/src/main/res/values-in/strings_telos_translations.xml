@@ -800,4 +800,6 @@
     <string name="tsync_max_deletions_label">Persentase maksimum file yang dapat dihapus</string>
     <string name="tsync_command_example">Contoh untuk 100 file tujuan</string>
     <string name="tsync_error_delete_limit">Batas penghapusan tercapai. Pemindahan arsip dapat diperhitungkan dalam batas ini. Pratinjau kembali pekerjaan tersebut dan periksa pengaturannya sebelum mencoba lagi.</string>
+    <string name="tsync_sample_hint">Pratinjau teks mungkin hanya menampilkan sebagian dari setiap file. File dapat berubah sebelum sinkronisasi.</string>
+    <string name="tsync_sample_unavailable">Konten ini tidak dapat ditampilkan sebagai teks.</string>
 </resources>

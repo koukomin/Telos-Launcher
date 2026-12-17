@@ -1279,7 +1279,13 @@ A send that requires encryption fails if its session is unavailable. Notificatio
 
 ### Telos Sync
 
-Open **Telos Sync → Remotes** to add storage or import an rclone configuration. Supported services offer guided fields; additional options remain available under Advanced. Choose folders on device storage or browse remote folders. Preview a job before running: the screen lists up to 500 changes. Mirror and two-way jobs ask for confirmation before a manual run. A preview is a snapshot and can omit generated conflict copies; review both folders before syncing.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a19d0b24553cc3d61f0171a68490a145accb37ea845229499daac75813fd985b -->
+
+Open **Telos Sync → Remotes** to add storage or import an rclone configuration. Guided setup includes NAS, FTPS, S3 service presets and additional cloud providers. A job can connect local or cloud folders on either side. Check saved connections and view reported backend capabilities before running. Preview a job before running: the screen lists up to 500 changes. Mirror and two-way jobs ask for confirmation before a manual run. A preview is a snapshot and can omit generated conflict copies. Conflict details show file sizes and optional text samples; the selected policy applies to the whole job.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Under **Advanced settings**, choose Kados retention, filters, network constraints and optional versioning. Versions start off. Open **Trash → Telos Sync** for deleted files or **Versions** for previous copies. A quota can evict old files before their expiry. Export encrypted settings before changing devices. The bundle includes credentials and job rules, not the underlying files or sync listings.
 

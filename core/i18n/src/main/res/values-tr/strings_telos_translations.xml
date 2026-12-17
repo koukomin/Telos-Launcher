@@ -1638,4 +1638,6 @@
     <string name="tsync_max_deletions_label">Silinebilecek maksimum dosya yüzdesi</string>
     <string name="tsync_command_example">100 hedef dosya örneği</string>
     <string name="tsync_error_delete_limit">Silme sınırına ulaşıldı. Arşiv hareketleri bu sınıra dahil edilebilir. İşi yeniden önizleyin ve yeniden denemeden önce ayarlarını kontrol edin.</string>
+    <string name="tsync_sample_hint">Metin önizlemeleri her dosyanın yalnızca bir kısmını gösterebilir. Dosyalar senkronizasyondan önce değişebilir.</string>
+    <string name="tsync_sample_unavailable">Bu içerik metin olarak görüntülenemez.</string>
 </resources>

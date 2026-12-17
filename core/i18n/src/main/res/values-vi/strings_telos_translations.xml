@@ -800,4 +800,6 @@
     <string name="tsync_max_deletions_label">Tỷ lệ phần trăm tối đa của tập tin có thể bị xóa</string>
     <string name="tsync_command_example">Ví dụ về 100 tệp đích</string>
     <string name="tsync_error_delete_limit">Đã đạt đến giới hạn xóa. Các lần di chuyển kho lưu trữ có thể được tính vào giới hạn này. Xem trước công việc một lần nữa và kiểm tra cài đặt của nó trước khi thử lại.</string>
+    <string name="tsync_sample_hint">Bản xem trước văn bản có thể chỉ hiển thị một phần của mỗi tệp. Các tập tin có thể thay đổi trước khi đồng bộ hóa.</string>
+    <string name="tsync_sample_unavailable">Nội dung này không thể được hiển thị dưới dạng văn bản.</string>
 </resources>

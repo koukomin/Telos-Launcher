@@ -12,3 +12,4 @@
 - Guide new jobs through folder selection and sync settings.
 - Translate sync settings, recovery and safety messages.
 - Explain when rclone stops after reaching a deletion limit.
+- Preview a bounded text sample from each side of a conflict.

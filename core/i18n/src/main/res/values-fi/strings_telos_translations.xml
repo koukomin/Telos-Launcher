@@ -2050,4 +2050,6 @@
     <string name="tsync_max_deletions_label">Suurin prosenttiosuus tiedostoista, jotka voidaan poistaa</string>
     <string name="tsync_command_example">Esimerkki 100 kohdetiedostosta</string>
     <string name="tsync_error_delete_limit">Poistoraja saavutettiin. Arkistoon siirrot voivat kuluttaa tätä rajaa. Esikatsele synkronointi uudelleen ja tarkista sen asetukset ennen uutta yritystä.</string>
+    <string name="tsync_sample_hint">Tekstin esikatselu voi näyttää vain osan kustakin tiedostosta. Tiedostot voivat muuttua ennen synkronointia.</string>
+    <string name="tsync_sample_unavailable">Tätä sisältöä ei voi näyttää tekstinä.</string>
 </resources>

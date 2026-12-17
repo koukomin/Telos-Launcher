@@ -1623,4 +1623,6 @@
     <string name="tsync_max_deletions_label">可删除文件的最大百分比</string>
     <string name="tsync_command_example">100 个目标文件的示例</string>
     <string name="tsync_error_delete_limit">已达到删除限制。存档移动可以计入此限制。再次预览作业并检查其设置，然后重试。</string>
+    <string name="tsync_sample_hint">文本预览可能仅显示每个文件的一部分。文件在同步之前可能会发生更改。</string>
+    <string name="tsync_sample_unavailable">此内容无法显示为文本。</string>
 </resources>

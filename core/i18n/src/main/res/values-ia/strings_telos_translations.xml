@@ -808,4 +808,6 @@
     <string name="tsync_max_deletions_label">Percentage maxime de files que pote esser delite</string>
     <string name="tsync_command_example">Exemplo pro 100 files de destination</string>
     <string name="tsync_error_delete_limit">Limite de deletion attingite. Le transferentias al archivo pote contar contra iste limite. Previsualisa le synchronisation de novo e verifica su configuration ante reprobar.</string>
+    <string name="tsync_sample_hint">Le previsualisation de texto pote monstrar solmente un parte de cata file. Le files pote cambiar ante le synchronisation.</string>
+    <string name="tsync_sample_unavailable">Iste contento non pote esser monstrate como texto.</string>
 </resources>

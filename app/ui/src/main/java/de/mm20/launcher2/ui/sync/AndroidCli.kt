@@ -37,7 +37,7 @@ internal class AndroidCli(private val context: Context) : Cli {
     }
 
     private fun execute(args: List<String>, env: Map<String, String> = emptyMap(), input: File? = null,
-                        log: (String) -> Unit = {}): Output {
+                        log: (String) -> Unit = {}, outputLimit: Int? = null): Output {
         check(!cancelled)
         val child = spawn(args, env)
         process = child
@@ -47,7 +47,9 @@ internal class AndroidCli(private val context: Context) : Cli {
                 runCatching { child.errorStream.bufferedReader().useLines { it.forEach(log) } }
             }
             child.outputStream.use { out -> input?.inputStream()?.use { it.copyTo(out) } }
-            val text = child.inputStream.bufferedReader().use { it.readText() }
+            val text = child.inputStream.use { stream ->
+                if (outputLimit == null) stream.bufferedReader().readText() else readBoundedUtf8(stream, outputLimit)
+            }
             val code = child.waitFor()
             errors.join()
             check(!cancelled)
@@ -131,7 +133,14 @@ internal class AndroidCli(private val context: Context) : Cli {
         }
     }
 
-    override fun run(args: List<String>, log: (String) -> Unit): Output {
+    override fun run(args: List<String>, log: (String) -> Unit): Output = runInternal(args, log, null)
+
+    fun runBounded(args: List<String>, limit: Int): Output {
+        require(limit in 1..65536)
+        return runInternal(args, {}, limit)
+    }
+
+    private fun runInternal(args: List<String>, log: (String) -> Unit, outputLimit: Int?): Output {
         // Recheck at dispatch, since binder availability may change after the version probe.
         if (tier.beforeDispatch(ShizukuProcesses::available) != tier) useStandard()
         val setup = SyncStore.load(context)
@@ -141,7 +150,7 @@ internal class AndroidCli(private val context: Context) : Cli {
             val config = setup.config.ifEmpty { NativeConfig.encrypt("", setup.password) }
             file.writeText(config)
             val result = execute(listOf(binary, "--config=${file.path}", "--ask-password=false", "--cache-dir=$work") + args,
-                configEnv(setup.password) + ("SSL_CERT_DIR" to "/system/etc/security/cacerts"), log = log)
+                configEnv(setup.password) + ("SSL_CERT_DIR" to "/system/etc/security/cacerts"), log = log, outputLimit = outputLimit)
             val refreshed = file.readText()
             if (refreshed != config) {
                 NativeConfig.decrypt(refreshed, setup.password)

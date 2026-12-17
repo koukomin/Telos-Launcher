@@ -1500,4 +1500,6 @@
     <string name="tsync_max_deletions_label">Maximaal percentage bestanden dat mag worden verwijderd</string>
     <string name="tsync_command_example">Voorbeeld voor 100 doelbestanden</string>
     <string name="tsync_error_delete_limit">Verwijderingslimiet bereikt. Archiefverplaatsingen kunnen meetellen voor deze limiet. Bekijk opnieuw een voorbeeld van de taak en controleer de instellingen voordat u het opnieuw probeert.</string>
+    <string name="tsync_sample_hint">Tekstvoorbeelden tonen mogelijk slechts een deel van elk bestand. Bestanden kunnen vóór synchronisatie veranderen.</string>
+    <string name="tsync_sample_unavailable">Deze inhoud kan niet als tekst worden weergegeven.</string>
 </resources>

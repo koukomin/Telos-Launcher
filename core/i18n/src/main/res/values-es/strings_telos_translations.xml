@@ -1499,4 +1499,6 @@
     <string name="tsync_max_deletions_label">Porcentaje máximo de archivos que se pueden eliminar</string>
     <string name="tsync_command_example">Ejemplo para 100 archivos de destino</string>
     <string name="tsync_error_delete_limit">Se alcanzó el límite de eliminación. Los movimientos de archivo pueden contar para este límite. Obtenga una vista previa del trabajo nuevamente y verifique su configuración antes de volver a intentarlo.</string>
+    <string name="tsync_sample_hint">Las vistas previas de texto pueden mostrar solo una parte de cada archivo. Los archivos pueden cambiar antes de la sincronización.</string>
+    <string name="tsync_sample_unavailable">Este contenido no se puede mostrar como texto.</string>
 </resources>

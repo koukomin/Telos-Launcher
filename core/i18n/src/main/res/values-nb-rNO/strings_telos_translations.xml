@@ -1866,4 +1866,6 @@
     <string name="tsync_max_deletions_label">Maksimal prosentandel av filer som kan slettes</string>
     <string name="tsync_command_example">Eksempel for 100 destinasjonsfiler</string>
     <string name="tsync_error_delete_limit">Slettingsgrensen er nådd. Arkivbevegelser kan telle mot denne grensen. Forhåndsvis jobben på nytt og kontroller innstillingene før du prøver på nytt.</string>
+    <string name="tsync_sample_hint">Tekstforhåndsvisninger kan vise bare deler av hver fil. Filer kan endres før synkronisering.</string>
+    <string name="tsync_sample_unavailable">Dette innholdet kan ikke vises som tekst.</string>
 </resources>

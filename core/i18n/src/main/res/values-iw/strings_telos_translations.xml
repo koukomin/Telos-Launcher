@@ -808,4 +808,6 @@
     <string name="tsync_max_deletions_label">אחוז מקסימלי של קבצים שניתן למחוק</string>
     <string name="tsync_command_example">דוגמה ל-100 קבצי יעד</string>
     <string name="tsync_error_delete_limit">הגעת למגבלת המחיקה. מהלכי ארכיון יכולים להיחשב למגבלה זו. הצג שוב את העבודה בתצוגה מקדימה ובדוק את ההגדרות שלה לפני שתנסה שוב.</string>
+    <string name="tsync_sample_hint">תצוגות מקדימות של טקסט עשויות להציג רק חלק מכל קובץ. קבצים עשויים להשתנות לפני הסנכרון.</string>
+    <string name="tsync_sample_unavailable">לא ניתן להציג תוכן זה כטקסט.</string>
 </resources>

@@ -931,4 +931,6 @@
     <string name="tsync_max_deletions_label">Максімальны працэнт файлаў, якія можна выдаліць</string>
     <string name="tsync_command_example">Прыклад для 100 файлаў прызначэння</string>
     <string name="tsync_error_delete_limit">Deletion limit reached. Архіўныя перамяшчэнні могуць залічвацца ў гэты ліміт. Preview the job again and check its settings before retrying.</string>
+    <string name="tsync_sample_hint">Папярэдні прагляд тэксту можа паказваць толькі частку кожнага файла. Перад сінхранізацыяй файлы могуць быць зменены.</string>
+    <string name="tsync_sample_unavailable">Гэты кантэнт не можа быць адлюстраваны ў выглядзе тэксту.</string>
 </resources>

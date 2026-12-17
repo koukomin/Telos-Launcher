@@ -1629,4 +1629,6 @@
     <string name="tsync_max_deletions_label">الحد الأقصى لنسبة الملفات التي يمكن حذفها</string>
     <string name="tsync_command_example">مثال لـ 100 ملف وجهة</string>
     <string name="tsync_error_delete_limit">Deletion limit reached. يمكن أن يتم احتساب تحركات الأرشيف ضمن هذا الحد. قم بمعاينة المهمة مرة أخرى وتحقق من إعداداتها قبل إعادة المحاولة.</string>
+    <string name="tsync_sample_hint">قد تظهر معاينات النص جزءًا فقط من كل ملف. قد تتغير الملفات قبل المزامنة.</string>
+    <string name="tsync_sample_unavailable">لا يمكن عرض هذا المحتوى كنص.</string>
 </resources>

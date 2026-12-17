@@ -101,6 +101,20 @@ class SyncTest {
         assertThrows(SyncProblem::class.java) { Cli { _, _ -> Output(4, "") }.checkConnection("example:") }
     }
 
+    @Test fun textSampleIsBoundedAndRejectsBinaryData() {
+        var args: List<String>? = null
+        val cli = Cli { command, _ -> args = command; Output(0, "a".repeat(70000)) }
+        assertEquals(8192, cli.textSample("fixture:file")!!.length)
+        assertTrue(args!!.containsAll(listOf("--head=8192", "--retries=1", "--low-level-retries=1")))
+        assertNull(Cli { _, _ -> Output(0, "binary\u0000data") }.textSample("fixture:file"))
+        assertNull(Cli { _, _ -> Output(0, "invalid\uFFFDdata") }.textSample("fixture:file"))
+        assertEquals("abc", readBoundedUtf8("abc".byteInputStream(), 3))
+        assertThrows(SyncProblem::class.java) { readBoundedUtf8("abcd".byteInputStream(), 3) }
+        val split = ByteArray(8192) { 'a'.code.toByte() }.apply { this[lastIndex] = 0xCE.toByte() }
+        assertEquals(8191, readBoundedUtf8(split.inputStream(), 8192).length)
+        assertTrue(readBoundedUtf8(byteArrayOf(0xCE.toByte()).inputStream(), 8192).contains('\uFFFD'))
+    }
+
     @Test fun capabilitiesPreserveUnknownFeatures() {
         val cli = Cli { args, _ ->
             assertEquals(listOf("backend", "features", "example:"), args.take(3))
@@ -256,6 +270,9 @@ class SyncTest {
         assertTrue(cloud.list()!!.isEmpty())
         val features = cli.capabilities("fixture:${cloud.path}")
         assertNotNull(features.hashes)
+        val sampleFile = File(cloud, "sample.txt").apply { writeText("a".repeat(70000)) }
+        assertEquals(8192, cli.textSample(sampleFile.path)!!.length)
+        sampleFile.delete()
         val remote = "fixture:${cloud.path}"
         val twoWay = sync.copy(remote = remote, provider = "internxt", direction = Direction.BOTH)
         File(cloud, "cloud-only").writeText("first")

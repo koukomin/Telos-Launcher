@@ -1945,4 +1945,6 @@
     <string name="tsync_max_deletions_label">삭제할 수 있는 파일의 최대 비율</string>
     <string name="tsync_command_example">100개 대상 파일의 예</string>
     <string name="tsync_error_delete_limit">삭제 한도에 도달했습니다. 아카이브 이동은 이 제한에 포함됩니다. 작업을 다시 미리 보고 재시도하기 전에 해당 설정을 확인하세요.</string>
+    <string name="tsync_sample_hint">텍스트 미리보기에는 각 파일의 일부만 표시될 수 있습니다. 동기화 전에 파일이 변경될 수 있습니다.</string>
+    <string name="tsync_sample_unavailable">이 콘텐츠는 텍스트로 표시할 수 없습니다.</string>
 </resources>

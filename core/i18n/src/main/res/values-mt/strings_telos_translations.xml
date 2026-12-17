@@ -2709,4 +2709,6 @@
     <string name="tsync_max_deletions_label">Perċentwal massimu ta\' fajls li jistgħu jitħassru</string>
     <string name="tsync_command_example">Eżempju għal 100 fajl tad-destinazzjoni</string>
     <string name="tsync_error_delete_limit">Il-limitu tat-tħassir intlaħaq. Iċ-ċaqliq tal-arkivji jistgħu jgħoddu għal dan il-limitu. Erġa\' tipprevedi x-xogħol u ċċekkja s-settings tiegħu qabel terġa\' tipprova.</string>
+    <string name="tsync_sample_hint">Previews tat-test jistgħu juru biss parti minn kull fajl. Il-fajls jistgħu jinbidlu qabel is-sinkronizzazzjoni.</string>
+    <string name="tsync_sample_unavailable">Dan il-kontenut ma jistax jintwera bħala test.</string>
 </resources>

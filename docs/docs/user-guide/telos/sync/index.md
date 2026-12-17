@@ -21,7 +21,13 @@ Android restricts some folders in its system picker; another document provider m
 
 After saving a remote, use its connection check in the job editor to list the selected folder without changing its files. Some providers may refuse a root listing even when a specific folder is accessible. When available, the check also shows rclone-reported server-side move, copy and checksum features. These are backend capabilities, not a guarantee of access: restore and version history need appropriate write permissions, retention and storage. Without a shared checksum, comparisons may rely on size or modification time; archives may require data transfer when server-side moves are unavailable.
 
-When rclone reports conflict renames, generated copies may be omitted: inspect both folders before continuing. Open file details to compare each side’s reported size and choose a conflict policy; the chosen policy applies to all conflicting files in that job, not just the displayed file. Saving the policy runs a new preview. A manual mirror or bidirectional run asks for confirmation.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:146f19878fe06bdf3aba73aa37f97a7084fa926321a19fb7b3246001b67bb885 -->
+
+When rclone reports conflict renames, generated copies may be omitted: inspect both folders before continuing. Open file details to compare each side’s reported size and optionally preview up to the first 8 KiB of text from each file. Binary or invalid text is unavailable for preview, and files may change after inspection. Choose a conflict policy; it applies to all conflicting files in that job, not just the displayed file. Saving the policy runs a new preview. A manual mirror or bidirectional run asks for confirmation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Activity
 

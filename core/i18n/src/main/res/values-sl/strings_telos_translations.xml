@@ -2643,4 +2643,6 @@
     <string name="tsync_max_deletions_label">Največji odstotek datotek, ki jih je mogoče izbrisati</string>
     <string name="tsync_command_example">Primer za 100 ciljnih datotek</string>
     <string name="tsync_error_delete_limit">Dosežena je omejitev brisanja. Arhivski premiki se lahko štejejo k tej omejitvi. Ponovno si oglejte opravilo in preverite njegove nastavitve, preden poskusite znova.</string>
+    <string name="tsync_sample_hint">Predogledi besedila lahko prikazujejo le del posamezne datoteke. Datoteke se lahko spremenijo pred sinhronizacijo.</string>
+    <string name="tsync_sample_unavailable">Te vsebine ni mogoče prikazati kot besedilo.</string>
 </resources>

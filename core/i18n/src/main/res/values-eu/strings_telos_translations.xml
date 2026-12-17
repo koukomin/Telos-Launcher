@@ -931,4 +931,6 @@
     <string name="tsync_max_deletions_label">Ezabatu daitezkeen fitxategien gehieneko ehunekoa</string>
     <string name="tsync_command_example">100 helmuga fitxategiren adibidea</string>
     <string name="tsync_error_delete_limit">Ezabatzeko mugara iritsi da. Artxibo-mugimenduak muga honetarako zenbatu daitezke. Aurreikusi berriro lana eta egiaztatu bere ezarpenak berriro saiatu aurretik.</string>
+    <string name="tsync_sample_hint">Baliteke testuaren aurrebistak fitxategi bakoitzaren zati bat soilik erakustea. Baliteke fitxategiak sinkronizatu aurretik aldatzea.</string>
+    <string name="tsync_sample_unavailable">Eduki hau ezin da testu gisa bistaratu.</string>
 </resources>
