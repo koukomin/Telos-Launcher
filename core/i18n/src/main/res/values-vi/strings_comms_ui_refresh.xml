@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Xóa tin nhắn</string>
+    <string name="comms_search_older_messages">Tìm kiếm tin nhắn cũ hơn</string>
+    <string name="comms_delete_calls_confirm">Xóa các cuộc gọi này?</string>
+    <string name="comms_search_older_calls">Tìm kiếm cuộc gọi cũ hơn</string>
+</resources>

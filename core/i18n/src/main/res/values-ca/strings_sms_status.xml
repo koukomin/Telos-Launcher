@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Enviament</string>
+    <string name="sms_status_sent">Enviat</string>
+    <string name="sms_status_delivered">Lliurat</string>
+    <string name="sms_status_delivery_failed">No lliurat</string>
+    <string name="sms_draft_save_failed">No s\'ha pogut desar l\'esborrany. Torna-ho a provar.</string>
+</resources>

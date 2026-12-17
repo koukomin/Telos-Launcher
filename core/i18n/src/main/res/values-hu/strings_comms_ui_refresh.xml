@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Üzenet törlése</string>
+    <string name="comms_search_older_messages">Keresés a régebbi üzenetekben</string>
+    <string name="comms_delete_calls_confirm">Törli ezeket a hívásokat?</string>
+    <string name="comms_search_older_calls">Régebbi hívások keresése</string>
+</resources>

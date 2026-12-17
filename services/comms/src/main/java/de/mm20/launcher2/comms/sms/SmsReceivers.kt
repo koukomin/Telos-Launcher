@@ -71,9 +71,19 @@ class SmsDeliverReceiver : BroadcastReceiver(), KoinComponent {
 /** The result of sending a text message: the entry in the message store gets its final state. */
 class SmsSentReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val row = intent.data ?: return
-        val type = if (resultCode == Activity.RESULT_OK) Telephony.Sms.MESSAGE_TYPE_SENT else Telephony.Sms.MESSAGE_TYPE_FAILED
-        SmsStore.setType(context, row, type, keepFailed = type == Telephony.Sms.MESSAGE_TYPE_SENT)
+        val result = resultCode
+        val pending = goAsync()
+        containedScope(Dispatchers.IO).launch {
+            try {
+                if (!SmsSendResults.handle(context, intent, result)) {
+                    val row = intent.data ?: return@launch
+                    val type = if (result == Activity.RESULT_OK) Telephony.Sms.MESSAGE_TYPE_SENT else Telephony.Sms.MESSAGE_TYPE_FAILED
+                    SmsStore.setType(context, row, type, keepFailed = type == Telephony.Sms.MESSAGE_TYPE_SENT)
+                }
+            } finally {
+                pending.finish()
+            }
+        }
     }
 }
 

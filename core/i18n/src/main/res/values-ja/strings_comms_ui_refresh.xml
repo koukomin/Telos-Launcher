@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">メッセージを削除する</string>
+    <string name="comms_search_older_messages">古いメッセージを検索する</string>
+    <string name="comms_delete_calls_confirm">これらの通話を削除しますか?</string>
+    <string name="comms_search_older_calls">古い通話を検索する</string>
+</resources>

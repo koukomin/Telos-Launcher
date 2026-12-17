@@ -28,7 +28,7 @@ internal class CallLogRepositoryImpl(
 ) : CallLogRepository {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeRecents(): Flow<List<CallLogEntry>> {
+    override fun observeRecents(limit: Int): Flow<List<CallLogEntry>> {
         return permissionsManager.hasPermission(PermissionGroup.CallLog).flatMapLatest { granted ->
             if (!granted) {
                 flowOf(emptyList())
@@ -52,7 +52,7 @@ internal class CallLogRepositoryImpl(
                         context.contentResolver.unregisterContentObserver(observer)
                     }
                 }.conflate().map {
-                    queryCallLog()
+                    queryCallLog(limit.coerceAtLeast(1))
                 }
             }
         }
@@ -79,7 +79,7 @@ internal class CallLogRepositoryImpl(
                 projection,
                 null,
                 null,
-                "${CallLog.Calls.DATE} DESC LIMIT $limit"
+                "${CallLog.Calls.DATE} DESC, ${CallLog.Calls._ID} DESC LIMIT $limit"
             )
 
             if (cursor == null) return@withContext emptyList()
@@ -132,33 +132,43 @@ internal class CallLogRepositoryImpl(
                 }
             }
             calls
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             emptyList()
         }
     }
 
     override fun observeForNumbers(numbers: List<String>): Flow<List<CallLogEntry>> {
-        return observeRecents().map { recents ->
+        return observeRecents(100).map { recents ->
             recents.filter { entry -> numbers.any { PhoneNumbers.match(it, entry.phoneNumber) } }
         }
     }
 
-    override suspend fun deleteForNumbers(numbers: List<String>) = withContext(Dispatchers.IO) {
-        if (numbers.isEmpty()) return@withContext
-        try {
-            // the whole log, not only the newest entries shown in the recents
-            val recents = queryCallLog(limit = 5000)
-            val ids = recents
-                .filter { entry -> numbers.any { PhoneNumbers.match(it, entry.phoneNumber) } }
-                .map { it.id }
-            for (id in ids) {
-                context.contentResolver.delete(
-                    CallLog.Calls.CONTENT_URI,
-                    "${CallLog.Calls._ID}=?",
-                    arrayOf(id.toString()),
-                )
+    override suspend fun deleteForNumbers(numbers: List<String>): Int = withContext(Dispatchers.IO) {
+        if (numbers.isEmpty()) return@withContext 0
+        val ids = mutableListOf<Long>()
+        val cursor = context.contentResolver.query(
+            CallLog.Calls.CONTENT_URI,
+            arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER),
+            null, null, "${CallLog.Calls._ID} ASC",
+        ) ?: throw IllegalStateException("Call log unavailable")
+        cursor.use {
+            val id = it.getColumnIndexOrThrow(CallLog.Calls._ID)
+            val number = it.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
+            while (it.moveToNext()) {
+                val value = it.getString(number).orEmpty()
+                if (numbers.any { requested -> PhoneNumbers.match(requested, value) }) ids += it.getLong(id)
             }
-        } catch (_: SecurityException) {
+        }
+        deleteCallLogIds(ids) { selection, args ->
+            context.contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, args)
+        }
+    }
+
+    override suspend fun deleteBetween(startMillis: Long?, endMillis: Long): Int = withContext(Dispatchers.IO) {
+        deleteCallLogBetween(startMillis, endMillis) { selection, args ->
+            context.contentResolver.delete(CallLog.Calls.CONTENT_URI, selection, args)
         }
     }
 

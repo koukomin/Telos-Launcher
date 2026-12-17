@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Pošiljanje</string>
+    <string name="sms_status_sent">Poslano</string>
+    <string name="sms_status_delivered">Dostavljeno</string>
+    <string name="sms_status_delivery_failed">Ni dostavljeno</string>
+    <string name="sms_draft_save_failed">Osnutka ni bilo mogoče shraniti. poskusi ponovno</string>
+</resources>

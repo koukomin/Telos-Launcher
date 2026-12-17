@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">संदेश को हटाएं</string>
+    <string name="comms_search_older_messages">पुराने संदेश खोजें</string>
+    <string name="comms_delete_calls_confirm">ये कॉल हटाएं?</string>
+    <string name="comms_search_older_calls">पुरानी कॉल खोजें</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Nalaganje sporočil …</string>
+    <string name="messages_searching">Iskanje sporočil ...</string>
+    <string name="messages_no_loaded_matches">V naloženih sporočilih ni zadetkov</string>
+</resources>

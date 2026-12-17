@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Mesajı silin</string>
+    <string name="comms_search_older_messages">Köhnə mesajları axtarın</string>
+    <string name="comms_delete_calls_confirm">Bu zənglər silinsin?</string>
+    <string name="comms_search_older_calls">Köhnə zəngləri axtarın</string>
+</resources>

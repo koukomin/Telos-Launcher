@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Berichten laden…</string>
+    <string name="messages_searching">Berichten zoeken…</string>
+    <string name="messages_no_loaded_matches">Geen overeenkomsten in geladen berichten</string>
+</resources>

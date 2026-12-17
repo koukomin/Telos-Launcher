@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Ŝargante mesaĝojn...</string>
+    <string name="messages_searching">Serĉante mesaĝojn...</string>
+    <string name="messages_no_loaded_matches">Neniuj kongruoj en ŝarĝitaj mesaĝoj</string>
+</resources>

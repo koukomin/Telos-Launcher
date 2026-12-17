@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,9 +32,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
-import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.material3.AlertDialog
 import de.mm20.launcher2.comms.repository.SpamRepository
 import de.mm20.launcher2.comms.sms.BlockedMessage
@@ -63,6 +67,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -79,6 +85,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.mm20.launcher2.comms.sms.ScheduledSmsStore
 import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.koin.compose.koinInject
 
@@ -181,7 +190,13 @@ fun BlockedMessagesView(onBack: () -> Unit) {
  */
 @Composable
 fun MessagesScreen(
-    searchQuery: String = "",
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    shareConsumed: Boolean,
+    onShareConsumed: () -> Unit,
+    initialHandled: Boolean,
+    onInitialHandled: () -> Unit,
+    onOpenAppMenu: () -> Unit,
     initialNumber: String = "",
     initialBody: String = "",
     initialAttachments: List<String> = emptyList(),
@@ -219,36 +234,65 @@ fun MessagesScreen(
     }
 
     if (!granted) {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(stringResource(I18nR.string.hc_messages), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(I18nR.string.hc_allow_telos_to_read_and_send_text_messag),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 12.dp),
-            )
-            Button(onClick = { if (!isDefault) requestSmsRole() else launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS)) }) { Text(stringResource(I18nR.string.hc_allow)) }
-            AppPermissionSettingsButton { context.openPermissionSettings() }
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(stringResource(I18nR.string.hc_messages), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(I18nR.string.hc_allow_telos_to_read_and_send_text_messag),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
+                Button(onClick = { if (!isDefault) requestSmsRole() else launcher.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS)) }) { Text(stringResource(I18nR.string.hc_allow)) }
+                AppPermissionSettingsButton { context.openPermissionSettings() }
+            }
+            IconButton(onClick = onOpenAppMenu, modifier = Modifier.align(Alignment.TopEnd)) {
+                Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.comms_menu))
+            }
         }
         return
     }
 
-
     var refresh by remember { mutableStateOf(0) }
+    val messageLifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(messageLifecycle, context) {
+        messageLifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            refresh++
+            de.mm20.launcher2.comms.sms.observeMessageChanges(context).collect { refresh++ }
+        }
+    }
     var all by remember { mutableStateOf<List<SmsConversation>?>(null) }
-    LaunchedEffect(refresh, isDefault) { all = withContext(Dispatchers.IO) { SmsThreads.conversations(context) } }
-    var open by remember { mutableStateOf<SmsConversation?>(null) }
+    var inboxFailed by remember { mutableStateOf(false) }
+    val inboxLoadToken = remember(refresh, isDefault) { Any() }
+    var completedInboxLoad by remember { mutableStateOf<Any?>(null) }
+    val inboxLoading = completedInboxLoad !== inboxLoadToken
+    LaunchedEffect(inboxLoadToken) {
+        inboxFailed = false
+        try {
+            all = withContext(Dispatchers.IO) { SmsThreads.conversations(context) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            inboxFailed = true
+        }
+        completedInboxLoad = inboxLoadToken
+    }
+    var openAddress by rememberSaveable { mutableStateOf<String?>(null) }
+    var openSearchQuery by rememberSaveable { mutableStateOf("") }
+    val drafts: MessageDraftsViewModel = viewModel()
+    LaunchedEffect(drafts) { drafts.initialize(context) }
+    var pendingDelete by remember { mutableStateOf<SmsConversation?>(null) }
+    var deleteBusy by remember { mutableStateOf(false) }
+    var deleteFailed by remember { mutableStateOf(false) }
     var newMessage by remember { mutableStateOf(false) }
     var showBlocked by remember { mutableStateOf(false) }
     val spam: SpamRepository = koinInject()
     var blockedCount by remember { mutableStateOf(0) }
     LaunchedEffect(refresh, showBlocked) { blockedCount = withContext(Dispatchers.IO) { BlockedMessages.count(context) } }
-    var body by remember { mutableStateOf(initialBody) }
-    var attachments by remember { mutableStateOf(initialAttachments.map { Uri.parse(it) }) }
 
     fun isHidden(c: SmsConversation) = c.address.split(", ").any { HiddenContacts.matches(it, hidden) }
     // an existing conversation with a number, or a new one. The history of a hidden contact stays
@@ -259,12 +303,20 @@ fun MessagesScreen(
         else SmsConversation(-1, number, null, "", 0, 0)
     }
 
-    // something was shared to Telos Messages: write to that number (once, not again after going back)
-    var initialHandled by remember(initialNumber) { mutableStateOf(false) }
-    LaunchedEffect(initialNumber, all) {
-        if (all == null || initialHandled) return@LaunchedEffect
-        if (initialNumber.isNotBlank() && open == null) open = conversationFor(initialNumber)
-        initialHandled = true
+    fun openConversation(conversation: SmsConversation, query: String = "") {
+        if (!shareConsumed) {
+            drafts.appendShared(conversation.address, initialBody, initialAttachments.map(Uri::parse))
+            onShareConsumed()
+        }
+        openSearchQuery = query
+        openAddress = conversation.address
+    }
+
+    // Restore the selected address and consume a shared payload once per entry.
+    LaunchedEffect(initialNumber, all, initialHandled, drafts.ready) {
+        if (all == null || initialHandled || !drafts.ready) return@LaunchedEffect
+        if (initialNumber.isNotBlank() && openAddress == null) openConversation(conversationFor(initialNumber))
+        onInitialHandled()
     }
     val archived by settings.archivedConversations.collectAsStateWithLifecycle(emptyMap())
     val pinned by settings.pinnedConversations.collectAsStateWithLifecycle(emptyMap())
@@ -272,25 +324,34 @@ fun MessagesScreen(
     fun convKey(address: String) = address.filter { it.isDigit() || it == ',' }
     fun isArchived(c: SmsConversation) = archived.containsKey(convKey(c.address))
     fun isPinned(c: SmsConversation) = pinned.containsKey(convKey(c.address))
-    val listQuery = searchQuery
-    // message texts per thread, loaded in the background while a search is active
-    val bodies = remember { androidx.compose.runtime.mutableStateMapOf<Long, List<String>>() }
-    LaunchedEffect(listQuery.isNotBlank(), all) {
+    val matches = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
+    val searchToken = remember(refresh, searchQuery, all, hidden, unlocked) { Any() }
+    var activeSearch by remember { mutableStateOf<Any?>(null) }
+    var completedSearch by remember { mutableStateOf<Any?>(null) }
+    val searchLoading = messageSearchPending(searchQuery, all != null, searchToken, completedSearch)
+    LaunchedEffect(searchToken) {
+        matches.clear()
+        activeSearch = searchToken
         val list = all
-        if (listQuery.isBlank() || list == null) return@LaunchedEffect
-        for (c in list) {
-            if (c.threadId in bodies) continue
-            val texts = withContext(Dispatchers.IO) {
-                runCatching { SmsThreads.messages(context, c).map { it.body } }.getOrDefault(emptyList())
+        if (list != null && searchQuery.isNotBlank()) {
+            for (c in list) {
+                if (!unlocked && isHidden(c)) continue
+                val found = withContext(Dispatchers.IO) {
+                    try { SmsThreads.matchesConversation(context, c, searchQuery) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { de.mm20.launcher2.comms.search.TelosSearch.matches(searchQuery, c.name, c.address, c.snippet) }
+                }
+                matches[c.threadId.toString() + ":" + c.address] = found
             }
-            bodies[c.threadId] = texts
         }
+        completedSearch = searchToken
     }
     val visibleAll = all?.filter { unlocked || !isHidden(it) }
         ?.filter { if (showArchived) isArchived(it) else !isArchived(it) }
-    val searched = if (visibleAll == null || listQuery.isBlank()) visibleAll else
-        de.mm20.launcher2.comms.search.TelosSearch.filter(visibleAll, listQuery) { c ->
-            listOf(c.name, c.address, c.snippet) + (bodies[c.threadId] ?: emptyList())
+    val searched = if (visibleAll == null || searchQuery.isBlank()) visibleAll else
+        visibleAll.filter { c ->
+            (if (messageSearchResultsCurrent(searchToken, activeSearch)) matches[c.threadId.toString() + ":" + c.address] else null)
+                ?: de.mm20.launcher2.comms.search.TelosSearch.matches(searchQuery, c.name, c.address, c.snippet)
         }
     val unreadOnTop by settings.unreadOnTop.collectAsStateWithLifecycle(true)
     val names by settings.conversationNames.collectAsStateWithLifecycle(emptyMap())
@@ -313,34 +374,97 @@ fun MessagesScreen(
         return
     }
 
-    val current = open
+    if (!drafts.ready) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
+        return
+    }
+    val current = openAddress?.let { address ->
+        all?.firstOrNull { it.address == address && (unlocked || !isHidden(it)) }
+            ?: conversationFor(address)
+    }
     if (current != null) {
-        BackHandler { open = null; refresh++ }
+        val address = current.address
+        val draft = drafts.get(address)
+        BackHandler { openAddress = null; refresh++ }
         ThreadView(
             conversation = current,
             isDefault = isDefault,
-            body = body,
-            onBody = { body = it },
-            attachments = attachments,
-            onAttachments = { attachments = it },
-            onBack = { open = null; refresh++ },
+            draftSaveFailed = drafts.saveFailed,
+            body = draft.body,
+            onBody = { drafts.setBody(address, it) },
+            attachments = draft.attachments,
+            onAttachments = { drafts.setAttachments(address, it) },
+            onBack = { openAddress = null; refresh++ },
+            initialSearchQuery = openSearchQuery,
         )
         return
     }
 
+    BackHandler(enabled = showArchived) { showArchived = false }
+    var inboxMenuOpen by remember { mutableStateOf(false) }
     Scaffold(
-        containerColor = Color.Transparent,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { newMessage = true },
-                containerColor = TelosCyber.NeonCyan,
-                contentColor = Color.Black
-            ) {
-                Icon(painterResource(BaseR.drawable.sms_24px), contentDescription = stringResource(I18nR.string.hc_new_message))
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (showArchived) {
+                        IconButton(onClick = { showArchived = false }) {
+                            Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
+                        }
+                    }
+                    Text(
+                        stringResource(if (showArchived) I18nR.string.comms_archived else I18nR.string.hc_messages),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Box {
+                        IconButton(onClick = { inboxMenuOpen = true }) {
+                            Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.comms_menu))
+                        }
+                        DropdownMenu(
+                            expanded = inboxMenuOpen,
+                            onDismissRequest = { inboxMenuOpen = false },
+                            containerColor = virtualAppPopup(),
+                        ) {
+                            if (!showArchived) DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.comms_archived)) },
+                                onClick = { inboxMenuOpen = false; showArchived = true },
+                            )
+                            if (blockedCount > 0) DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.au2_msg2_blocked_messages_count, blockedCount)) },
+                                onClick = { inboxMenuOpen = false; showBlocked = true },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.comms_menu)) },
+                                onClick = { inboxMenuOpen = false; onOpenAppMenu() },
+                            )
+                        }
+                    }
+                }
+                TelosSearchBar(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    placeholder = stringResource(I18nR.string.tsp_search_messages),
+                )
             }
-        }
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { newMessage = true },
+                icon = { Icon(painterResource(BaseR.drawable.sms_24px), contentDescription = null) },
+                text = { Text(stringResource(I18nR.string.hc_new_message)) },
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 840.dp).fillMaxSize()) {
             if (!isDefault) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -352,23 +476,29 @@ fun MessagesScreen(
                     }
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (blockedCount > 0) TextButton(onClick = { showBlocked = true }) {
-                    Text(stringResource(I18nR.string.au2_msg2_blocked_messages_count, blockedCount))
-                }
-                TextButton(onClick = { showArchived = !showArchived }) {
-                    Text(stringResource(if (showArchived) I18nR.string.comms_unarchive_conversation else I18nR.string.comms_archived))
+        if (inboxLoading && shown != null) MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
+        if (searchLoading && !shown.isNullOrEmpty()) MessageLoadingIndicator(stringResource(I18nR.string.messages_searching))
+        if (inboxFailed && !shown.isNullOrEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(I18nR.string.hc_failed_try_again), modifier = Modifier.weight(1f).padding(16.dp),
+                color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = { refresh++ }) { Text(stringResource(I18nR.string.hc_retry)) }
+        }
+        when {
+            inboxFailed && shown.isNullOrEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(I18nR.string.hc_failed_try_again), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { refresh++ }) { Text(stringResource(I18nR.string.hc_retry)) }
                 }
             }
-        when {
-            shown == null -> Box(Modifier.fillMaxSize())
-            shown.isEmpty() && listQuery.isNotBlank() -> SearchEmptyState(listQuery, onClear = onClearSearch)
+            shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
+            }
+            shown.isEmpty() && searchLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                MessageLoadingIndicator(stringResource(I18nR.string.messages_searching))
+            }
+            shown.isEmpty() && searchQuery.isNotBlank() -> SearchEmptyState(searchQuery, onClear = onClearSearch)
             shown.isEmpty() -> EmptyCommsTab(stringResource(I18nR.string.au_messages_no_conversations), stringResource(I18nR.string.au_messages_no_conversations_hint))
-            else -> LazyColumn(Modifier.fillMaxSize()) {
+            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
                 items(shown, key = { it.threadId.toString() + it.address }) { c ->
                     val dismiss = androidx.compose.material3.rememberSwipeToDismissBoxState(
                         confirmValueChange = { value ->
@@ -415,80 +545,101 @@ fun MessagesScreen(
                                 } else {
                                     painterResource(if (c.unread > 0) BaseR.drawable.draft_24px else BaseR.drawable.search_24px)
                                 }
-                                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+                                Icon(
+                                    icon,
+                                    contentDescription = null,
+                                    tint = if (dismiss.dismissDirection == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart)
+                                        MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondary,
+                                )
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = if (c.unread > 0) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable { open = c },
+                        onClick = { openConversation(c, searchQuery) },
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                                Text((c.name ?: c.address).trim().take(1).uppercase(), Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-                            }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    (if (isPinned(c)) "📌 " else "") + displayName(c),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = if (c.unread > 0) FontWeight.Bold else FontWeight.Normal, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(shortDate(c.date), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                if (c.snippet.isNotBlank()) Text(c.snippet, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                if (c.unread > 0) androidx.compose.material3.Badge { Text(c.unread.toString()) }
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                IconButton(onClick = { open = c }) {
-                                    Icon(painterResource(BaseR.drawable.sms_24px), contentDescription = stringResource(I18nR.string.comms_reply))
+                        Row(
+                            Modifier.heightIn(min = 72.dp).padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CommsAvatar(displayName(c), photoUri = c.photoUri, size = 44.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        highlightedCommsText((if (isPinned(c)) "📌 " else "") + displayName(c), searchQuery),
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = if (c.unread > 0) FontWeight.Bold else FontWeight.Normal,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(shortDate(c.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        highlightedCommsText(c.snippet, searchQuery),
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (c.unread > 0) androidx.compose.material3.Badge { Text(c.unread.toString()) }
+                                }
+                            }
+                            Box {
                                 var cardMenuOpen by remember { mutableStateOf(false) }
-                                Box {
-                                    IconButton(onClick = { cardMenuOpen = true }) {
-                                        Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.comms_menu))
-                                    }
-                                    androidx.compose.material3.DropdownMenu(
-                                        expanded = cardMenuOpen,
-                                        onDismissRequest = { cardMenuOpen = false }
-                                    ) {
+                                IconButton(onClick = { cardMenuOpen = true }) {
+                                    Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.comms_menu))
+                                }
+                                androidx.compose.material3.DropdownMenu(
+                                    expanded = cardMenuOpen,
+                                    onDismissRequest = { cardMenuOpen = false },
+                                    containerColor = virtualAppPopup(),
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(if (isArchived(c)) I18nR.string.comms_unarchive_conversation else I18nR.string.comms_archive_conversation)) },
+                                        onClick = {
+                                            cardMenuOpen = false
+                                            settings.setConversationArchived(c.address, !isArchived(c))
+                                        },
+                                        leadingIcon = { Icon(painterResource(if (isArchived(c)) BaseR.drawable.unarchive_24px else BaseR.drawable.archive_24px), contentDescription = null) },
+                                    )
+                                    androidx.compose.material3.DropdownMenuItem(
+                                        text = { Text(if (isPinned(c)) stringResource(I18nR.string.comms_unpin_conversation) else stringResource(I18nR.string.comms_pin_conversation)) },
+                                        onClick = {
+                                            cardMenuOpen = false
+                                            settings.setConversationPinned(c.address, !isPinned(c))
+                                        },
+                                        leadingIcon = { Icon(painterResource(BaseR.drawable.add_24px), contentDescription = null) }
+                                    )
+                                    if (isDefault) {
                                         androidx.compose.material3.DropdownMenuItem(
-                                            text = { Text(if (isPinned(c)) stringResource(I18nR.string.comms_unpin_conversation) else stringResource(I18nR.string.comms_pin_conversation)) },
+                                            text = { Text(if (c.unread > 0) stringResource(I18nR.string.comms_mark_read) else stringResource(I18nR.string.comms_mark_unread)) },
                                             onClick = {
                                                 cardMenuOpen = false
-                                                settings.setConversationPinned(c.address, !isPinned(c))
+                                                sendScope.launch {
+                                                    withContext(Dispatchers.IO) {
+                                                        if (c.unread > 0) SmsStore.markThreadRead(context, c.threadId)
+                                                        else SmsStore.markThreadUnread(context, c.threadId)
+                                                    }
+                                                    refresh++
+                                                }
                                             },
-                                            leadingIcon = { Icon(painterResource(BaseR.drawable.add_24px), contentDescription = null) }
+                                            leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) }
                                         )
-                                        if (isDefault) {
-                                            androidx.compose.material3.DropdownMenuItem(
-                                                text = { Text(if (c.unread > 0) stringResource(I18nR.string.comms_mark_read) else stringResource(I18nR.string.comms_mark_unread)) },
-                                                onClick = {
-                                                    cardMenuOpen = false
-                                                    sendScope.launch {
-                                                        withContext(Dispatchers.IO) {
-                                                            if (c.unread > 0) SmsStore.markThreadRead(context, c.threadId)
-                                                            else SmsStore.markThreadUnread(context, c.threadId)
-                                                        }
-                                                        refresh++
-                                                    }
-                                                },
-                                                leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) }
-                                            )
-                                            androidx.compose.material3.DropdownMenuItem(
-                                                text = { Text(stringResource(I18nR.string.comms_delete_conversation), color = MaterialTheme.colorScheme.error) },
-                                                onClick = {
-                                                    cardMenuOpen = false
-                                                    sendScope.launch {
-                                                        withContext(Dispatchers.IO) { SmsStore.deleteThread(context, c.threadId) }
-                                                        refresh++
-                                                    }
-                                                },
-                                                leadingIcon = { Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error) }
-                                            )
-                                        }
+                                        androidx.compose.material3.DropdownMenuItem(
+                                            text = { Text(stringResource(I18nR.string.comms_delete_conversation), color = MaterialTheme.colorScheme.error) },
+                                            onClick = {
+                                                cardMenuOpen = false
+                                                deleteFailed = false
+                                                pendingDelete = c
+                                            },
+                                            leadingIcon = { Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error) }
+                                        )
                                     }
                                 }
                             }
@@ -499,22 +650,58 @@ fun MessagesScreen(
             }
         }
     }
+    }
+
+    pendingDelete?.let { conversation ->
+        AlertDialog(
+            onDismissRequest = { if (!deleteBusy) pendingDelete = null },
+            containerColor = virtualAppPopup(),
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_conversation)) } },
+            text = { if (deleteFailed) Text(stringResource(I18nR.string.messages_delete_failed), color = MaterialTheme.colorScheme.error) },
+            confirmButton = {
+                TextButton(enabled = !deleteBusy, onClick = {
+                    deleteBusy = true
+                    sendScope.launch {
+                        val ok = withContext(Dispatchers.IO) { SmsStore.deleteThread(context, conversation.threadId, conversation.address) }
+                        refresh++
+                        deleteBusy = false
+                        if (ok) pendingDelete = null else deleteFailed = true
+                    }
+                }) { Text(stringResource(I18nR.string.hc_delete)) }
+            },
+            dismissButton = {
+                TextButton(enabled = !deleteBusy, onClick = { pendingDelete = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+        )
+    }
 
     if (newMessage) {
         var number by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { newMessage = false },
+            containerColor = virtualAppPopup(),
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_new_message))  } },
-            text = { OutlinedTextField(number, { number = it }, label = { Text(stringResource(I18nR.string.hc_number)) }, singleLine = true) },
+            text = { OutlinedTextField(number, { number = it }, label = { Text(stringResource(I18nR.string.hc_number)) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone),
+                singleLine = true) },
             confirmButton = {
                 TextButton(enabled = number.isNotBlank(), onClick = {
                     val n = number.trim()
                     newMessage = false
-                    open = conversationFor(n)
+                    openConversation(conversationFor(n))
                 }) { Text(stringResource(I18nR.string.hc_write)) }
             },
             dismissButton = { TextButton(onClick = { newMessage = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
         )
     }
+    }
+}
+
+@Composable
+internal fun MessageLoadingIndicator(label: String) {
+    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

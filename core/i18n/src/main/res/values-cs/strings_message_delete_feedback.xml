@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_delete_failed">Smazání se nezdařilo. Některé zprávy již mohly být smazány.</string>
+</resources>

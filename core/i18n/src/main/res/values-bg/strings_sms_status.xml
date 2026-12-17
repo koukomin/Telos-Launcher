@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Изпращане</string>
+    <string name="sms_status_sent">Изпратено</string>
+    <string name="sms_status_delivered">Доставено</string>
+    <string name="sms_status_delivery_failed">Недоставено</string>
+    <string name="sms_draft_save_failed">Черновата не можа да бъде запазена. Опитайте отново.</string>
+</resources>

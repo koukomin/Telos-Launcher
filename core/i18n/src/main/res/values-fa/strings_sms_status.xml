@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">ارسال می شود</string>
+    <string name="sms_status_sent">ارسال شد</string>
+    <string name="sms_status_delivered">تحویل داده شد</string>
+    <string name="sms_status_delivery_failed">تحویل داده نشد</string>
+    <string name="sms_draft_save_failed">پیش نویس ذخیره نشد. دوباره امتحان کنید.</string>
+</resources>

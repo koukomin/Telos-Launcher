@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">刪除留言</string>
+    <string name="comms_search_older_messages">搜尋較舊的訊息</string>
+    <string name="comms_delete_calls_confirm">刪除這些通話？</string>
+    <string name="comms_search_older_calls">搜尋較舊的通話</string>
+</resources>

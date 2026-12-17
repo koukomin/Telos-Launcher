@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">กำลังส่ง</string>
+    <string name="sms_status_sent">ส่งแล้ว</string>
+    <string name="sms_status_delivered">จัดส่งแล้ว</string>
+    <string name="sms_status_delivery_failed">ไม่ได้จัดส่ง</string>
+    <string name="sms_draft_save_failed">ไม่สามารถบันทึกฉบับร่างได้ ลองอีกครั้ง</string>
+</resources>

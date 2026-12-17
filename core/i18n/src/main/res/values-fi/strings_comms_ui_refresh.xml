@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Poista viesti</string>
+    <string name="comms_search_older_messages">Hae vanhoja viestejä</string>
+    <string name="comms_delete_calls_confirm">Poistetaanko nämä puhelut?</string>
+    <string name="comms_search_older_calls">Hae vanhoja puheluita</string>
+</resources>

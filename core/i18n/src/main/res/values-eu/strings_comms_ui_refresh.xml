@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Ezabatu mezua</string>
+    <string name="comms_search_older_messages">Bilatu mezu zaharragoak</string>
+    <string name="comms_delete_calls_confirm">Dei hauek ezabatu nahi dituzu?</string>
+    <string name="comms_search_older_calls">Bilatu dei zaharragoak</string>
+</resources>

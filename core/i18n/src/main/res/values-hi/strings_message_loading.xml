@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">संदेश लोड हो रहे हैं...</string>
+    <string name="messages_searching">संदेश खोजे जा रहे हैं...</string>
+    <string name="messages_no_loaded_matches">लोड किए गए संदेशों में कोई मिलान नहीं</string>
+</resources>

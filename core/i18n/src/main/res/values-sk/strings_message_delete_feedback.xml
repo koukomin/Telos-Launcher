@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_delete_failed">Odstránenie zlyhalo. Niektoré správy už mohli byť odstránené.</string>
+</resources>

@@ -30,13 +30,14 @@ class CallerLookup internal constructor(
     private val _results = kotlinx.coroutines.flow.MutableStateFlow<Map<String, CallerLookupResult>>(emptyMap())
     val results: kotlinx.coroutines.flow.StateFlow<Map<String, CallerLookupResult>> = _results
 
-    /** Only callers/details explicitly opened by the user; never batch-upload the address book/history. */
+    /** Callers must pass privacy checks before request; never batch-upload the address book or history. */
     suspend fun lookup(number: String): CallerLookupResult? {
         if (!enabled.first()) return null
         val canonical = CallerLookupParser.greekNumber(number) ?: return null
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         mutex.lock()
         try {
+            if (!enabled.first()) return@withContext null
             val now = System.nanoTime() / 1_000_000
             cache[canonical]?.takeIf { it.expires > now }?.let { return@withContext it.result }
             val url = "https://www.white-pages.gr/arithmos/$canonical"
@@ -44,9 +45,9 @@ class CallerLookup internal constructor(
             val result = try {
                 response.use outer@{
                     // Follow at most one same-origin canonical redirect; do not disclose a number to another host.
-                    val final = if (it.code in 301..308) {
+                    val final = if (it.isRedirect) {
                         val target = it.header("Location")?.let(it.request.url::resolve)
-                        if (target == null || target.scheme != "https" || target.host != "www.white-pages.gr" ||
+                        if (target == null || target.scheme != "https" || target.host != it.request.url.host || target.port != it.request.url.port ||
                             target.encodedPath.trimEnd('/') != "/arithmos/$canonical") return@outer null
                         fetch(target.toString()) ?: return@outer null
                     } else it
@@ -64,11 +65,13 @@ class CallerLookup internal constructor(
                             output.write(buffer, 0, count)
                         }
                         CallerLookupParser.parse(canonical, output.toString("UTF-8"), page.request.url.toString())
+                            ?.takeIf { result -> result.suggestedName != null || result.likelySpam }
                     }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
               catch (_: IOException) { null }
               catch (_: IllegalArgumentException) { null }
+            if (!enabled.first()) return@withContext null
             cache[canonical] = Cached(result, now + if (result == null) 60_000 else 6 * 60 * 60 * 1000L)
             while (cache.size > 128) cache.remove(cache.keys.first())
             _results.value = cache.mapNotNull { (key, value) ->

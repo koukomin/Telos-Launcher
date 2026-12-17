@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Odosielanie</string>
+    <string name="sms_status_sent">Odoslané</string>
+    <string name="sms_status_delivered">Doručené</string>
+    <string name="sms_status_delivery_failed">Nedoručené</string>
+    <string name="sms_draft_save_failed">Koncept sa nepodarilo uložiť. Skúste to znova.</string>
+</resources>

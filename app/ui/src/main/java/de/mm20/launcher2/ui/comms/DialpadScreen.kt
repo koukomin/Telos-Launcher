@@ -235,7 +235,7 @@ fun DialpadScreen(initialNumber: String = "") {
         val dialpadPanel: @Composable (Modifier) -> Unit = { modifier ->
             Column(
                 modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.Bottom
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
             ) {
                 for (row in DIALPAD_KEYS.chunked(3)) {
                     Row(
@@ -446,7 +446,8 @@ internal fun DialpadKey(
         modifier = Modifier
             .width(size)
             .heightIn(min = size)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .combinedClickable(
                 role = androidx.compose.ui.semantics.Role.Button,
                 onClick = {

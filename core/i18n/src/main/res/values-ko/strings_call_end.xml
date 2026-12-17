@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_end_call_unavailable">지금은 통화를 종료할 수 없습니다.</string>
+</resources>

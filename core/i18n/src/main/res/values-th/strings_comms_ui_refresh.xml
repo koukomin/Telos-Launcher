@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">ลบข้อความ</string>
+    <string name="comms_search_older_messages">ค้นหาข้อความเก่า</string>
+    <string name="comms_delete_calls_confirm">ลบสายเหล่านี้ใช่ไหม</string>
+    <string name="comms_search_older_calls">ค้นหาสายเก่า</string>
+</resources>

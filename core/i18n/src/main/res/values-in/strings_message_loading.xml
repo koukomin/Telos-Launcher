@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Memuat pesan…</string>
+    <string name="messages_searching">Menelusuri pesan…</string>
+    <string name="messages_no_loaded_matches">Tidak ada kecocokan dalam pesan yang dimuat</string>
+</resources>

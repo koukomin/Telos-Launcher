@@ -1,11 +1,16 @@
 # Telos Messages
 
-![Telos Messages](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-14-messages.webp)
+<!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:b1f9e4a480f43072b813cce5bf5a80a47f8f6a0607570484cc1631fc65bef9b0 -->
 
-Telos Messages shows text messages (SMS) and picture messages (MMS) as conversations with a reply field. It is
-part of [Telos Phone](../phone/): open Phone and choose **Messages** from the three-dot menu at the top. Opening
-an `sms:` link, or sharing something to "Telos Messages", jumps straight to that tab.
+Telos Messages shows text messages (SMS) and picture messages (MMS) as conversations with a reply field.
+The inbox and composer take cues from [Google Messages](https://play.google.com/store/apps/details?id=com.google.android.apps.messaging)
+and use the Telos theme. Open Messages from its own launcher entry or from [Telos Phone](../phone/). Opening an `sms:` link, or sharing
+something to "Telos Messages", takes you straight to the conversation. In the standalone inbox, open
+the three-dot menu, choose **Menu**, then choose **Phone** to switch to the dialer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: warning MMS is experimental
 MMS (pictures, videos, group messages) <Badge type="warning" text="experimental" /> <Badge type="info" text="untested" />
@@ -24,16 +29,24 @@ has not been tried on many devices and carriers. Sending and receiving pictures 
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:e16a0d44e1326ed4dd3e05d6087dfc67996cc810b2b17fe44b599ed7925114f5 -->
+<!-- coderabbit-ai-generated-section:v1:3d42b5c0731e6a7d8f65d3e14a0fde66ed09a4fe98ca070beb6273f85d700e06 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:756741a601cb2c6819936fa478c6f01bbe4b034dbd0884e388e99497888c48da -->
 
 | Element | What it does |
 | --- | --- |
 | Banner "Make Telos your SMS app ..." with **Set** | Shown while Telos is not the default SMS app. **Set** opens Android's confirmation |
 | **New message** button | Asks for a number, then opens the conversation. An existing conversation with that number is reused |
-| A conversation row | Contact name or number, a snippet of 2 lines, the date. Unread conversations are bold. Pin and archive sit on the row |
-| Archived | Toggle under the list to show archived threads instead of the inbox |
-| Empty state | "No conversations. Your messages appear here." |
-| Back arrow | Returns to Recents |
+| Search messages | Searches conversations and their texts. A progress indicator stays visible while the search is running |
+| A conversation row | Contact photo or initials, name or number, a snippet, date and unread count. Tap the row to reply, or use its menu to pin or archive it |
+| Archived and blocked messages | Open either list from the inbox menu when available. Use Back to return |
+| Loading and empty states | A progress indicator appears while messages load; an empty message appears after loading finishes |
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -46,31 +59,32 @@ them here." with an **Allow** button. The same screen can open Android app setti
 
 ### A conversation
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbfeb736a1e4077334b27c2ecda1ae7543d1346bf69652ad0195d0067e601d65 -->
+
 | Element | What it does |
 | --- | --- |
-| **Back** and the name | Return to the list. The name is the contact, or the number |
-| Message bubbles | Your messages at the right, theirs at the left, newest at the bottom. Pictures and videos are shown inline |
-| "not sent" next to the date | The message failed. A red "The message could not be sent." appears after a failed attempt |
-| `[type]` | An attachment that is not a picture or video is shown as its file type, for example `[application/pdf]` |
-| **+** | Attach pictures. Only as the default SMS app |
-| "N attached" with **Remove** | Appears after attaching or sharing into Messages |
-| Reply field and **Send** | Sends a text. With attachments, or more than one recipient, it is sent as MMS. If the contact's default is a messenger, Telos opens that app first and falls back to SMS. An optional signature is appended. **3s** delays send; **Schedule** queues a message one hour later |
-| Pin, archive, delete | On each conversation row. Archived threads have their own list |
-| Rename | Tap the conversation title |
-| Speak | Tap a message bubble to hear it |
-| Encrypted SMS | Optional Telos-to-Telos ECDH and AES-GCM over SMS. Enable in Phone settings, then **Start encrypted session**. Safety number plus QR. Optional PIN and encrypted key backup. Both sides need Telos. Not Signal or SMSecure. MMS stays unencrypted |
-| Swipe | Swipe a conversation left to archive. Swipe right to toggle read. Date and time field for scheduled send |
-| **+** | Attach any file (pictures, documents). Only as the default SMS app |
-| Speech and **3s** | Speech-to-text into the field. **3s** waits three seconds before sending so you can cancel by leaving the thread |
-| **Send with** chips | Choose the SIM when two or more SIMs are active and the Phone permission is granted. The last SIM is remembered per conversation |
-| **Block number** / **Unblock** | In the header of a conversation with one recipient. Shares the block list with call blocking, see [SMS and MMS](./sms-mms#blocking-numbers) |
+| Header | Go back, rename the conversation, search or open its actions |
+| Message bubbles | Messages appear by day; outgoing ones show their delivery status. Tap or long-press a message for copy, speak or delete actions |
+| Attachments | Use **+** when Telos is the default SMS app. Image previews appear in the composer; remove one or all before sending |
+| Reply and send | Text goes as SMS; attachments or multiple recipients use MMS. A chosen external messenger can open first, with SMS fallback |
+| Delay send | Waits three seconds before sending |
+| Schedule | Choose the date and time for a one-recipient text |
+| Send with | Select the SIM when two SIMs and phone permission are available |
+| Encryption | Optional Telos-to-Telos encrypted SMS; start a session from the composer. MMS is not encrypted |
+| Block | Block or unblock a single sender from the conversation menu |
+| History search | Matches are highlighted within the conversation. Use the arrows to move between them or **Search older messages** to find earlier matches |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:5a64bfb4eaaaf72873f4159dc7c0d9a3a9849e92a422242b16c971d2852d073c -->
-
+<!-- coderabbit-ai-generated-section:v1:6f55b64e0462fb4ea1a2729fa9e97a61c8fa59fd826485ca2e8add0861af7c6c -->
 
 When an established encrypted SMS session cannot encrypt a message, sending fails and the draft stays available. Text or attachments changed during an earlier send remain in the composer.
+
+Deleting a message or conversation requires confirmation. If deletion fails, the dialog stays open; a conversation may have been partly deleted, so check its remaining messages before retrying.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -144,6 +158,10 @@ your history.
 
 ## Feature matrix
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbf544703c1ad33c0009b076ac2ef41bdd47cdd9eff388e7c25805c545671371 -->
+
 | Feature | Status | Needs default SMS app | Where |
 | --- | --- | --- | --- |
 | Read conversations | stable | no | Messages tab |
@@ -159,8 +177,12 @@ your history.
 | Choose the SIM for a message | stable | no | **Send with** chips (two active SIMs, Phone permission) |
 | Block a number, blocked messages | stable | no (to store and silence them: yes) | Thread header, **Blocked messages** |
 | Hidden contacts stay out of the list | stable | no | Phone settings > Privacy |
-| Search, delete, mute or archive conversations | not available | | |
-| RCS, end-to-end encryption | not available | | |
+| Search and archive conversations | available | no | Inbox and row menu |
+| Delete conversations or messages | available | yes | Row or message menu |
+| RCS | not available | | |
+| Optional encrypted SMS between Telos users | available | no | Phone settings |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Where each setting lives
 
@@ -179,12 +201,29 @@ Messages has no settings screen of its own.
 
 - <Badge type="info" text="untested" /> MMS across devices and carriers.
 - Not the default app: no receiving, storing or notifying, no MMS, text replies only.
-- Attachments: only pictures can be attached from the app; videos and pictures can be shared into it.
-- There is no way to delete, search or archive messages in Telos; use another app or the system messaging app.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b2d3409ca3841e9aff40f7a7bdad35441c9d0b939c75ea8413c3cc8bb3182574 -->
+
 - Blocking: if Telos is not the default SMS app, the system messaging app still stores and notifies about messages from blocked numbers.
-- No RCS and no end-to-end encryption; this is plain SMS and MMS.
-- The conversation list shows the messages Android returns for each thread, with MMS limited to the newest 200 of a
-  thread.
+- RCS is not supported. Optional encrypted SMS works between Telos installations with an established session; ordinary SMS and MMS are not encrypted by that feature.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bc15d0f84df7b72ac629a5b8312a9b2ca98fcf5de549a26386661d21ba2e1639 -->
+
+- Drafts are stored separately per conversation in encrypted, app-private storage and can be restored after process death. A warning appears when saving is unsuccessful.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- MMS requires access to every selected attachment. If a file cannot be read or exceeds the size limit, sending fails and the draft remains available.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:41975ae27f0979f375beb7059b1db10188c0b61623bbdc694fdaf4620d7f2fdc -->
+
+- A thread initially loads the newest 500 SMS and 200 MMS. Use **Load more** at the top to see older messages. Inbox search scans the available local history.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
 

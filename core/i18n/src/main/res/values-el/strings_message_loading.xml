@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Φόρτωση μηνυμάτων…</string>
+    <string name="messages_searching">Αναζήτηση μηνυμάτων…</string>
+    <string name="messages_no_loaded_matches">Δεν βρέθηκαν αποτελέσματα στα φορτωμένα μηνύματα</string>
+</resources>

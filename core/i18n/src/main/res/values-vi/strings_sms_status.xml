@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Đang gửi</string>
+    <string name="sms_status_sent">Đã gửi</string>
+    <string name="sms_status_delivered">Đã giao</string>
+    <string name="sms_status_delivery_failed">Chưa giao</string>
+    <string name="sms_draft_save_failed">Không thể lưu bản nháp. Hãy thử lại.</string>
+</resources>

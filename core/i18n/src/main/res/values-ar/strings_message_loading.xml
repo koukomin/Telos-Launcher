@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">جارٍ تحميل الرسائل...</string>
+    <string name="messages_searching">جارٍ البحث في الرسائل...</string>
+    <string name="messages_no_loaded_matches">لا توجد تطابقات في الرسائل المحملة</string>
+</resources>

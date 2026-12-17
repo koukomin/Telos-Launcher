@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Göndərilir</string>
+    <string name="sms_status_sent">Göndərildi</string>
+    <string name="sms_status_delivered">Çatdırıldı</string>
+    <string name="sms_status_delivery_failed">Çatdırılmadı</string>
+    <string name="sms_draft_save_failed">Qaralama yadda saxlanıla bilmədi. Yenidən cəhd edin.</string>
+</resources>

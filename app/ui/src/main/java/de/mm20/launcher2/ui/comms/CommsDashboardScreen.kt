@@ -7,6 +7,8 @@ import de.mm20.launcher2.base.R as BaseR
 
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.annotation.StringRes
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
@@ -18,7 +20,6 @@ import androidx.compose.ui.Alignment
 import de.mm20.launcher2.ui.component.AdaptiveNavigationBar
 import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
@@ -38,14 +39,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
+import de.mm20.launcher2.ui.component.TelosCyberIcon
 import de.mm20.launcher2.ui.component.TelosSearchBar
-import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.theme.transparency.transparency
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import de.mm20.launcher2.ui.settings.comms.CommsSettingsRoute
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -93,6 +91,9 @@ fun CommsDashboardScreen(
     }
     val tabHistory = rememberVirtualTabHistory(selectedTab) { selectedTab = it }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    var messageQuery by rememberSaveable { mutableStateOf("") }
+    var messageShareConsumed by rememberSaveable(initialNumber, initialBody, initialAttachments) { mutableStateOf(false) }
+    var initialMessageHandled by rememberSaveable(initialNumber) { mutableStateOf(false) }
     var showFilters by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
 
@@ -123,7 +124,6 @@ fun CommsDashboardScreen(
     val recordingsUnlocked by de.mm20.launcher2.comms.privacy.PrivacySession.recordingsUnlocked.collectAsStateWithLifecycle()
     val simNames by commsSettings.simNames.collectAsStateWithLifecycle(emptyMap())
     val backStack = LocalBackStack.current
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(simNames) {
         simNames.forEach { (id, name) ->
@@ -139,7 +139,6 @@ fun CommsDashboardScreen(
     }
 
 
-    val inSubScreen = selectedTab == CommsTab.Keypad
 
     val messengers = remember {
         de.mm20.launcher2.comms.intent.MessengerApps.listLaunchers(context)
@@ -176,227 +175,160 @@ fun CommsDashboardScreen(
                 modifier = Modifier.width(280.dp),
                 drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
             ) {
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    stringResource(I18nR.string.au_phonea_dialer),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-                Text(
-                    stringResource(I18nR.string.hc_messages),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                NavigationDrawerItem(
-                    icon = {
-                        Icon(painterResource(BaseR.drawable.mic_24px), contentDescription = null)
-                    },
-                    label = { Text(stringResource(I18nR.string.hc_call_recordings)) },
-                    selected = selectedTab == CommsTab.Recordings,
-                    onClick = {
-                        coroutineScope.launch { drawerState.close() }
-                        tabHistory.select(CommsTab.Recordings)
-                    },
-                )
-                NavigationDrawerItem(
-                    icon = {
-                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = null)
-                    },
-                    label = { Text(stringResource(I18nR.string.hc_settings)) },
-                    selected = false,
-                    onClick = {
-                        coroutineScope.launch { drawerState.close() }
-                        backStack.add(CommsSettingsRoute)
-                    },
-                )
-                NavigationDrawerItem(
-                    icon = {
-                        Icon(painterResource(BaseR.drawable.text_fields_24px), contentDescription = null)
-                    },
-                    label = { Text("Font Size / Γραμματοσειρά") },
-                    selected = false,
-                    onClick = {
-                        coroutineScope.launch { drawerState.close() }
-                        showFontDialog = true
-                    },
-                )
-                NavigationDrawerItem(
-                    icon = {
-                        Icon(painterResource(BaseR.drawable.delete_24px), contentDescription = null)
-                    },
-                    label = { Text(stringResource(I18nR.string.comms_clear_history)) },
-                    selected = false,
-                    onClick = {
-                        coroutineScope.launch { drawerState.close() }
-                        showClearHistoryDialog = true
-                    },
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                Text(
-                    stringResource(I18nR.string.comms_messengers),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-                if (messagesEnabled) {
-                    NavigationDrawerItem(
-                        icon = { Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null) },
-                        label = { Text(stringResource(I18nR.string.hc_messages)) },
-                        selected = selectedTab == CommsTab.Messages,
-                        onClick = {
-                            coroutineScope.launch { drawerState.close() }
-                            tabHistory.select(CommsTab.Messages)
-                        },
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        stringResource(if (selectedTab == CommsTab.Messages) I18nR.string.hc_messages else I18nR.string.virtual_app_phone),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(horizontal = 24.dp),
                     )
-                }
-                messengers.forEach { app ->
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                    if (selectedTab == CommsTab.Messages) {
+                        NavigationDrawerItem(
+                            icon = { Icon(painterResource(BaseR.drawable.call_24px), contentDescription = null) },
+                            label = { Text(stringResource(I18nR.string.virtual_app_phone)) },
+                            selected = false,
+                            onClick = {
+                                coroutineScope.launch { drawerState.close() }
+                                tabHistory.select(CommsTab.Recents)
+                            },
+                        )
+                    }
                     NavigationDrawerItem(
                         icon = {
-                            Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null)
+                            Icon(painterResource(BaseR.drawable.mic_24px), contentDescription = null)
                         },
-                        label = {
-                            val dual = app.user != android.os.Process.myUserHandle()
-                            Text(
-                                if (dual) "${app.label} · ${stringResource(I18nR.string.comms_dual_app)}" else app.label,
-                                maxLines = 1,
-                            )
+                        label = { Text(stringResource(I18nR.string.hc_call_recordings)) },
+                        selected = selectedTab == CommsTab.Recordings,
+                        onClick = {
+                            coroutineScope.launch { drawerState.close() }
+                            tabHistory.select(CommsTab.Recordings)
                         },
+                    )
+                    NavigationDrawerItem(
+                        icon = {
+                            Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = null)
+                        },
+                        label = { Text(stringResource(I18nR.string.hc_settings)) },
                         selected = false,
                         onClick = {
                             coroutineScope.launch { drawerState.close() }
-                            de.mm20.launcher2.comms.intent.MessengerApps.launch(context, app)
+                            backStack.add(CommsSettingsRoute)
                         },
                     )
+                    NavigationDrawerItem(
+                        icon = {
+                            Icon(painterResource(BaseR.drawable.text_fields_24px), contentDescription = null)
+                        },
+                        label = { Text("Font Size / Γραμματοσειρά") },
+                        selected = false,
+                        onClick = {
+                            coroutineScope.launch { drawerState.close() }
+                            showFontDialog = true
+                        },
+                    )
+                    NavigationDrawerItem(
+                        icon = {
+                            Icon(painterResource(BaseR.drawable.delete_24px), contentDescription = null)
+                        },
+                        label = { Text(stringResource(I18nR.string.comms_clear_history)) },
+                        selected = false,
+                        onClick = {
+                            coroutineScope.launch { drawerState.close() }
+                            showClearHistoryDialog = true
+                        },
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                    Text(
+                        stringResource(I18nR.string.comms_messengers),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    )
+                    if (messagesEnabled) {
+                        NavigationDrawerItem(
+                            icon = { Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null) },
+                            label = { Text(stringResource(I18nR.string.hc_messages)) },
+                            selected = selectedTab == CommsTab.Messages,
+                            onClick = {
+                                coroutineScope.launch { drawerState.close() }
+                                tabHistory.select(CommsTab.Messages)
+                            },
+                        )
+                    }
+                    messengers.forEach { app ->
+                        NavigationDrawerItem(
+                            icon = {
+                                Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null)
+                            },
+                            label = {
+                                val dual = app.user != android.os.Process.myUserHandle()
+                                Text(
+                                    if (dual) "${app.label} · ${stringResource(I18nR.string.comms_dual_app)}" else app.label,
+                                    maxLines = 1,
+                                )
+                            },
+                            selected = false,
+                            onClick = {
+                                coroutineScope.launch { drawerState.close() }
+                                de.mm20.launcher2.comms.intent.MessengerApps.launch(context, app)
+                            },
+                        )
+                    }
                 }
             }
         }
     ) {
         Scaffold(
-            containerColor = Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                Column(Modifier.statusBarsPadding()) {
-                    if (inSubScreen) Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .padding(start = if (inSubScreen) 4.dp else 20.dp, end = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (inSubScreen) {
-                            IconButton(onClick = { if (!tabHistory.back()) backStack.removeLastOrNull() }) {
-                                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
+                if (selectedTab != CommsTab.Messages && selectedTab != CommsTab.Keypad) {
+                    TelosSearchBar(
+                        modifier = Modifier.windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                        ),
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = stringResource(
+                            when (selectedTab) {
+                                CommsTab.Recordings -> I18nR.string.tsp_search_call_recordings
+                                CommsTab.Contacts -> I18nR.string.tsp_search_contacts
+                                else -> I18nR.string.tsp_search_calls
                             }
-                        }
-                        TelosCyberAppBarTitle(
-                            title = stringResource(
-                                if (inSubScreen) selectedTab.label else I18nR.string.au_phonea_dialer
-                            ),
-                            status = stringResource(I18nR.string.au_phonea_dialer),
-                            statusColor = TelosCyber.NeonCyan,
-                            modifier = Modifier.weight(1f).padding(start = if (inSubScreen) 8.dp else 0.dp),
-                        )
-                        IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
-                            Icon(painterResource(BaseR.drawable.menu_24px), contentDescription = stringResource(I18nR.string.comms_menu))
-                        }
-                    }
-                    if (!inSubScreen) {
-                        TelosCyberAppBarTitle(
-                            title = stringResource(I18nR.string.au_phonea_dialer),
-                            status = stringResource(selectedTab.label),
-                            statusColor = when (selectedTab) {
-                                CommsTab.Recents -> TelosCyber.NeonCyan
-                                CommsTab.Contacts -> TelosCyber.NeonGreen
-                                CommsTab.Messages -> TelosCyber.NeonMagenta
-                                CommsTab.Recordings -> TelosCyber.NeonOrange
-                                else -> TelosCyber.NeonCyan
-                            },
-                            modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 2.dp),
-                        )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 12.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            TelosTechPill(
-                                text = stringResource(CommsTab.Recents.label),
-                                isSelected = selectedTab == CommsTab.Recents,
-                                onClick = { tabHistory.select(CommsTab.Recents) },
-                                accentColor = TelosCyber.NeonCyan,
-                            )
-                            TelosTechPill(
-                                text = stringResource(CommsTab.Contacts.label),
-                                isSelected = selectedTab == CommsTab.Contacts,
-                                onClick = { tabHistory.select(CommsTab.Contacts) },
-                                accentColor = TelosCyber.NeonGreen,
-                            )
-                            if (showSmsTab) {
-                                TelosTechPill(
-                                    text = stringResource(CommsTab.Messages.label),
-                                    isSelected = selectedTab == CommsTab.Messages,
-                                    onClick = { tabHistory.select(CommsTab.Messages) },
-                                    accentColor = TelosCyber.NeonMagenta,
-                                )
+                        ),
+                        trailing = {
+                            if (selectedTab == CommsTab.Recents) {
+                                IconToggleButton(checked = showFilters, onCheckedChange = { showFilters = it }) {
+                                    TelosCyberIcon(
+                                        painter = painterResource(BaseR.drawable.filter_alt_24px),
+                                        contentDescription = stringResource(I18nR.string.hc_filter),
+                                        isSelected = showFilters,
+                                        accentColor = TelosCyber.NeonCyan,
+                                        foregroundColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
-                            TelosTechPill(
-                                text = stringResource(CommsTab.Keypad.label),
-                                isSelected = selectedTab == CommsTab.Keypad,
-                                onClick = { tabHistory.select(CommsTab.Keypad) },
-                                accentColor = TelosCyber.NeonOrange,
-                            )
-                        }
-                        TelosSearchBar(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            placeholder = stringResource(
-                                when (selectedTab) {
-                                    CommsTab.Recents -> I18nR.string.tsp_search_calls
-                                    CommsTab.Recordings -> I18nR.string.tsp_search_call_recordings
-                                    CommsTab.Messages -> I18nR.string.tsp_search_messages
-                                    else -> I18nR.string.tsp_search_contacts
-                                }
-                            ),
-                            leading = {
-                                IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
-                                    Icon(painterResource(BaseR.drawable.menu_24px), contentDescription = stringResource(I18nR.string.comms_menu))
-                                }
-                            },
-                            trailing = {
-                                if (selectedTab == CommsTab.Recents) {
-                                    IconButton(onClick = { showFilters = !showFilters }) {
-                                        Icon(
-                                            painterResource(BaseR.drawable.filter_alt_24px),
-                                            contentDescription = stringResource(I18nR.string.hc_filter),
-                                            tint = if (showFilters) TelosCyber.NeonCyan
-                                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            },
-                        )
-                    }
+                            IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
+                                Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.comms_menu))
+                            }
+                        },
+                    )
                 }
             },
             bottomBar = {
-                if (!inSubScreen) {
-                    AdaptiveNavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
+                if (!messagesEntry || selectedTab != CommsTab.Messages) {
+                    AdaptiveNavigationBar {
                         buildList {
-                            add(Triple(CommsTab.Recents, BaseR.drawable.schedule_24px, CommsTab.Recents.label))
-                            add(Triple(CommsTab.Contacts, BaseR.drawable.person_24px, CommsTab.Contacts.label))
-                            if (showSmsTab) {
-                                add(Triple(CommsTab.Messages, BaseR.drawable.sms_24px, CommsTab.Messages.label))
-                            }
-                        }.forEach { (tab, icon, label) ->
+                            add(CommsTab.Recents to BaseR.drawable.home_24px)
+                            add(CommsTab.Keypad to BaseR.drawable.dialpad_24px)
+                            add(CommsTab.Contacts to BaseR.drawable.person_24px)
+                            if (showSmsTab) add(CommsTab.Messages to BaseR.drawable.sms_24px)
+                        }.forEach { (tab, icon) ->
                             AdaptiveNavigationItem(
                                 selected = selectedTab == tab,
                                 onClick = { tabHistory.select(tab) },
                                 onLongClick = when {
-                                    tab == CommsTab.Messages && showSmsTab -> {
+                                    tab == CommsTab.Messages -> {
                                         {
                                             commsSettings.setPhoneShowSmsTab(false)
                                             Toast.makeText(context, context.getString(I18nR.string.comms_sms_tab_hidden), Toast.LENGTH_SHORT).show()
@@ -411,44 +343,29 @@ fun CommsDashboardScreen(
                                     else -> null
                                 },
                                 icon = {
-                                    if (tab == CommsTab.Messages) {
-                                        Icon(painterResource(BaseR.drawable.mail_24px), contentDescription = null)
-                                    } else {
-                                        de.mm20.launcher2.ui.component.TelosCyberIcon(
-                                            painter = painterResource(icon),
-                                            contentDescription = null,
-                                            isSelected = selectedTab == tab,
-                                            accentColor = when (tab) {
-                                                CommsTab.Recents -> de.mm20.launcher2.ui.component.TelosCyber.NeonGreen
-                                                CommsTab.Contacts -> de.mm20.launcher2.ui.component.TelosCyber.NeonCyan
-                                                CommsTab.Messages -> de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta
-                                                else -> de.mm20.launcher2.ui.component.TelosCyber.NeonCyan
-                                            },
-                                            iconSize = 22.dp,
-                                            showIndicator = false,
-                                        )
-                                    }
+                                    TelosCyberIcon(
+                                        painter = painterResource(icon),
+                                        contentDescription = null,
+                                        isSelected = selectedTab == tab,
+                                        accentColor = when (tab) {
+                                            CommsTab.Recents -> TelosCyber.NeonGreen
+                                            CommsTab.Keypad -> TelosCyber.NeonOrange
+                                            CommsTab.Messages -> TelosCyber.NeonMagenta
+                                            else -> TelosCyber.NeonCyan
+                                        },
+                                        iconSize = 22.dp,
+                                        showIndicator = false,
+                                        foregroundColor = LocalContentColor.current,
+                                    )
                                 },
-                                label = { Text(stringResource(label)) },
+                                label = { Text(stringResource(tab.label)) },
                             )
                         }
                     }
                 }
             },
-            floatingActionButton = {
-                if (!inSubScreen && selectedTab != CommsTab.Keypad) {
-                    FloatingActionButton(
-                        onClick = { tabHistory.select(CommsTab.Keypad) },
-                        shape = CircleShape,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ) {
-                        Icon(painterResource(BaseR.drawable.dialpad_24px), contentDescription = stringResource(I18nR.string.hc_dialpad))
-                    }
-                }
-            },
         ) { contentPadding ->
-            Box(modifier = Modifier.padding(contentPadding).fillMaxSize()) {
+            Box(modifier = Modifier.padding(contentPadding).consumeWindowInsets(contentPadding).fillMaxSize()) {
                 when (selectedTab) {
                     CommsTab.Recents -> RecentsScreen(searchQuery = searchQuery, showFilters = showFilters, onClearSearch = { searchQuery = "" })
                     CommsTab.Recordings -> de.mm20.launcher2.ui.component.AuthGate(
@@ -466,9 +383,15 @@ fun CommsDashboardScreen(
                         showAddFab = false,
                         onClearSearch = { searchQuery = "" },
                     )
-                    CommsTab.Keypad -> Box(Modifier.fillMaxSize()) // Rendered in overlay below
+                    CommsTab.Keypad -> DialpadScreen(initialNumber = initialNumber)
                     CommsTab.Messages -> MessagesScreen(
-                        searchQuery = searchQuery,
+                        searchQuery = messageQuery,
+                        onSearchQueryChange = { messageQuery = it },
+                        shareConsumed = messageShareConsumed,
+                        onShareConsumed = { messageShareConsumed = true },
+                        initialHandled = initialMessageHandled,
+                        onInitialHandled = { initialMessageHandled = true },
+                        onOpenAppMenu = { coroutineScope.launch { drawerState.open() } },
                         initialNumber = if (initialTab.lowercase() == "messages") initialNumber else "",
                         initialBody = initialBody,
                         initialAttachments = initialAttachments,
@@ -479,51 +402,59 @@ fun CommsDashboardScreen(
         }
     }
 
-    if (selectedTab == CommsTab.Keypad) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .zIndex(20f),
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ) {
-            Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                DialpadScreen(initialNumber = initialNumber)
-            }
-        }
-    }
-
     if (showClearHistoryDialog) {
-        var selectedInterval by remember { mutableStateOf("All time") }
+        val callLog: de.mm20.launcher2.comms.repository.CallLogRepository = koinInject()
+        val ranges = listOf(
+            I18nR.string.netfw_temp_1h to 3_600_000L,
+            I18nR.string.netstats_day to 86_400_000L,
+            I18nR.string.intruder_photo_retention_7d to 604_800_000L,
+            I18nR.string.intruder_photo_retention_30d to 2_592_000_000L,
+            I18nR.string.filter_all to null,
+        )
+        var selectedIndex by rememberSaveable { mutableIntStateOf(ranges.lastIndex) }
+        var deleting by remember { mutableStateOf(false) }
         AlertDialog(
-            onDismissRequest = { showClearHistoryDialog = false },
+            onDismissRequest = { if (!deleting) showClearHistoryDialog = false },
             containerColor = virtualAppPopup(),
-            title = { TelosCyberHeading {  Text("Clear Call History")  } },
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_clear_history)) } },
             text = {
-                Column {
-                    listOf("Last hour", "Last day", "Last week", "Last month", "All time").forEach { interval ->
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    ranges.forEachIndexed { index, (label, _) ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().clickable { selectedInterval = interval }.padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = !deleting) { selectedIndex = index }.padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            RadioButton(selected = selectedInterval == interval, onClick = { selectedInterval = interval })
+                            RadioButton(selected = selectedIndex == index, onClick = { selectedIndex = index }, enabled = !deleting)
                             Spacer(Modifier.width(8.dp))
-                            Text(interval)
+                            Text(stringResource(label))
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        // Clear history logic based on interval
-                        showClearHistoryDialog = false
-                        Toast.makeText(context, "History cleared ($selectedInterval)", Toast.LENGTH_SHORT).show()
+                TextButton(enabled = !deleting, onClick = {
+                    deleting = true
+                    val end = System.currentTimeMillis()
+                    val start = ranges[selectedIndex].second?.let { (end - it).coerceAtLeast(0L) }
+                    coroutineScope.launch {
+                        try {
+                            callLog.deleteBetween(start, end)
+                            showClearHistoryDialog = false
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_LONG).show()
+                        } finally {
+                            deleting = false
+                        }
                     }
-                ) { Text("Clear") }
+                }) { Text(stringResource(I18nR.string.hc_clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearHistoryDialog = false }) { Text("Cancel") }
-            }
+                TextButton(enabled = !deleting, onClick = { showClearHistoryDialog = false }) {
+                    Text(stringResource(I18nR.string.hc_cancel))
+                }
+            },
         )
     }
     }

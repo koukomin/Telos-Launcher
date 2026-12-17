@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Scrios teachtaireacht</string>
+    <string name="comms_search_older_messages">Cuardaigh teachtaireachtaí níos sine</string>
+    <string name="comms_delete_calls_confirm">An bhfuil fonn ort na glaonna seo a scriosadh?</string>
+    <string name="comms_search_older_calls">Cuardaigh glaonna níos sine</string>
+</resources>

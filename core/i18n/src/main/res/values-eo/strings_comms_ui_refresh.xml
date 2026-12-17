@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Forigi mesaĝon</string>
+    <string name="comms_search_older_messages">Serĉu pli malnovajn mesaĝojn</string>
+    <string name="comms_delete_calls_confirm">Ĉu forigi ĉi tiujn vokojn?</string>
+    <string name="comms_search_older_calls">Serĉu pli malnovajn vokojn</string>
+</resources>

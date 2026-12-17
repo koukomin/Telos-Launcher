@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">正在加載訊息...</string>
+    <string name="messages_searching">正在搜尋訊息...</string>
+    <string name="messages_no_loaded_matches">載入的訊息中沒有匹配項</string>
+</resources>

@@ -13,11 +13,16 @@ and `TelosPages` in `TelosAppPageComponent.kt` lists the subset embeddable in th
 `core/base/.../search/VirtualAppProvider.kt` defines launcher entries. Do not invent capabilities
 for a route or claim that an external application was updated.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f3284a4da2b8f12baf43281f8f86040b749350be4b86e7e5a127e3f3cb72d0db -->
+
 | In-repo route family | UI implementation / scope of this pass |
 | --- | --- |
 | Launcher home, drawer/search, widgets | Actual window dimensions; measured search/actions/filter heights; bounded icon columns and touch targets; scrollable home clock fallback |
 | Settings and app settings | Shared preference rows, headings, toggle semantics, sliders, reading width, safe insets/IME and growing titles |
-| Phone, contacts, messages | Shared search and host protection; growing three-destination navigation; dialpad from available space, naturally tall keys and panning numbers |
+| Phone, contacts, messages | Phone and the Messages inbox own their search rows within the shared virtual app surface. Phone uses one adaptive destination bar; the standalone Messages inbox provides Phone through its drawer. The keypad sizes itself from the available space, with naturally tall keys and panning numbers. |
+
 | Calculator / converter | Constraint-driven two panes, scrolling keys/display, semantic key surfaces, natural key/card heights; saved mode/category remains |
 | Files / connections | Two panes only with enough width **and height** at the active font scale; otherwise active tab remains accessible through workspace tabs; VM state retained |
 | Notes | Shared search; font-aware card columns and theme shape; existing saveable draft retained |
@@ -32,6 +37,8 @@ for a route or claim that an external application was updated.
 | Downloads, store, trash, camera, magnifier | Shared host/theme/search/preferences where used. Hardware, account, loading and permission paths require device review; this pass does not claim every nested editor/player is visually certified |
 | Flashlight / siren / Morse | Theme-aware controls, status and cards; the actual screen-light color remains a functional output, not a theme surface |
 | Termux / web apps | Termux is a separately installed app recommended by Store. No embedded terminal or bootstrap remains. Web content retains its own rendering; host protection does not restyle external apps or web pages |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Assistant/island/floating overlays are launcher capabilities, not additional standalone app modules.
 

@@ -9,11 +9,15 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,9 +29,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Scaffold
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import de.mm20.launcher2.comms.repository.SpamRepository
@@ -36,7 +47,6 @@ import de.mm20.launcher2.comms.sms.SmsSims
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.res.painterResource
-import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -48,13 +58,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.sms.SmsConversation
@@ -79,32 +99,133 @@ import java.util.Date
 fun ThreadView(
     conversation: SmsConversation,
     isDefault: Boolean,
+    draftSaveFailed: Boolean,
     body: String,
     onBody: (String) -> Unit,
     attachments: List<Uri>,
     onAttachments: (List<Uri>) -> Unit,
     onBack: () -> Unit,
+    initialSearchQuery: String = "",
 ) {
     val context = LocalContext.current
     var version by remember { mutableStateOf(0) }
-    var messages by remember { mutableStateOf(emptyList<SmsMessage>()) }
-    LaunchedEffect(version) {
-        withContext(Dispatchers.IO) { SmsStore.markThreadRead(context, conversation.threadId) }
-        messages = withContext(Dispatchers.IO) { SmsThreads.messages(context, conversation) }
+    val listState = rememberLazyListState()
+    var scrollAnchor by remember { mutableStateOf<Pair<Any, Int>?>(null) }
+    var scrollAfterReload by remember { mutableStateOf(false) }
+    var latestIncomingId by remember(conversation.address) { mutableStateOf<String?>(null) }
+    val messageLifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(messageLifecycle, context, conversation.address) {
+        messageLifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            version++
+            de.mm20.launcher2.comms.sms.observeMessageChanges(context).collect { version++ }
+        }
     }
+    var messages by remember(conversation.address) { mutableStateOf(emptyList<SmsMessage>()) }
+    var historyPages by androidx.compose.runtime.saveable.rememberSaveable(conversation.address) { mutableStateOf(1) }
+    val smsLimit = historyPageLimit(500, historyPages)
+    val mmsLimit = historyPageLimit(200, historyPages)
+    var completedPages by remember(conversation.address) { mutableStateOf(0) }
+    LaunchedEffect(conversation.threadId) {
+        withContext(Dispatchers.IO) { SmsStore.markThreadRead(context, conversation.threadId) }
+    }
+    LaunchedEffect(version, conversation.threadId, historyPages) {
+        val next = withContext(Dispatchers.IO) { SmsThreads.messages(context, conversation, smsLimit, mmsLimit) }
+        val newestIncoming = next.lastOrNull { !it.outgoing }?.id
+        if (newestIncoming != null && newestIncoming != latestIncomingId) {
+            latestIncomingId = newestIncoming
+            withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+                SmsStore.markThreadRead(context, conversation.threadId)
+            }
+        }
+        val visibleLast = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+        if (scrollAnchor == null && listState.layoutInfo.totalItemsCount > 0 &&
+            visibleLast >= listState.layoutInfo.totalItemsCount - 2 && next.size > messages.size) {
+            scrollAfterReload = true
+        }
+        messages = next
+        completedPages = historyPages
+    }
+    var pendingDelete by remember(conversation.address) { mutableStateOf<SmsMessage?>(null) }
+    var deleteBusy by remember(conversation.address) { mutableStateOf(false) }
+    var deleteFailed by remember(conversation.address) { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     val draftRevision = remember { MessageDraftRevision() }
     fun updateBody(value: String) { draftRevision.bodyChanged(); onBody(value) }
     fun updateAttachments(value: List<Uri>) { draftRevision.attachmentsChanged(); onAttachments(value) }
     val sendScope = androidx.compose.runtime.rememberCoroutineScope()
-    val listState = rememberLazyListState()
-    var searching by remember { mutableStateOf(false) }
-    var threadQuery by remember { mutableStateOf("") }
-    val shownMessages = (if (threadQuery.isBlank()) messages else messages.filter {
-        de.mm20.launcher2.comms.search.TelosSearch.matches(threadQuery, it.body)
-    }).filter { !de.mm20.launcher2.comms.sms.EncryptedSms.isHandshake(it.body) }
-    LaunchedEffect(shownMessages.size) { if (shownMessages.isNotEmpty()) listState.scrollToItem(shownMessages.lastIndex) }
+    var searching by remember(conversation.address) { mutableStateOf(initialSearchQuery.isNotBlank()) }
+    var threadQuery by remember(conversation.address) { mutableStateOf(initialSearchQuery) }
+    var searchingOlder by remember(conversation.address) { mutableStateOf(false) }
+    fun closeSearch() {
+        searching = false
+        searchingOlder = false
+        threadQuery = ""
+    }
+    BackHandler(enabled = searching, onBack = ::closeSearch)
+    val shownMessages = messages.filter { !de.mm20.launcher2.comms.sms.EncryptedSms.isHandshake(it.body) }
+    val matchingKeys = remember(shownMessages, threadQuery) {
+        if (threadQuery.isBlank()) emptyList() else shownMessages.filter {
+            de.mm20.launcher2.comms.search.TelosSearch.matches(threadQuery, it.body)
+        }.map { it.id + it.date }
+    }
+    var selectedMatch by remember(conversation.address, threadQuery) { mutableStateOf<String?>(null) }
+    var olderSearchKnown by remember(conversation.address) { mutableStateOf<Set<String>>(emptySet()) }
+    val hasOlder = hasOlderMessages(
+        messages.count { it.id.startsWith("s") }, messages.count { it.id.startsWith("m") }, completedPages,
+    )
+    var initialScroll by remember(conversation.address) { mutableStateOf(true) }
+    fun jumpTo(key: String) {
+        val index = shownMessages.indexOfFirst { it.id + it.date == key }
+        if (index >= 0) {
+            selectedMatch = key
+            initialScroll = false
+            scrollAfterReload = false
+            scrollAnchor = null
+            sendScope.launch { listState.scrollToItem(index + if (hasOlder) 1 else 0) }
+        }
+    }
+    fun loadOlder() {
+        if (completedPages != historyPages) return
+        if (threadQuery.isNotBlank()) {
+            olderSearchKnown = matchingKeys.toSet()
+            searchingOlder = true
+            scrollAnchor = null
+        } else {
+            val anchor = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key != "older-messages" }
+            scrollAnchor = anchor?.let { it.key to -it.offset }
+        }
+        historyPages = nextHistoryPage(historyPages)
+    }
+    LaunchedEffect(searchingOlder, completedPages, historyPages, matchingKeys, hasOlder, threadQuery) {
+        if (searchingOlder && completedPages == historyPages) {
+            val olderMatch = matchingKeys.firstOrNull { it !in olderSearchKnown }
+            when {
+                threadQuery.isBlank() -> searchingOlder = false
+                olderMatch != null -> { searchingOlder = false; jumpTo(olderMatch) }
+                !hasOlder -> searchingOlder = false
+                else -> historyPages = nextHistoryPage(historyPages)
+            }
+        }
+    }
+    LaunchedEffect(threadQuery, matchingKeys, searchingOlder) {
+        if (threadQuery.isNotBlank() && !searchingOlder && matchingKeys.isNotEmpty() && selectedMatch !in matchingKeys) {
+            jumpTo(matchingKeys.last())
+        }
+    }
+    LaunchedEffect(shownMessages, hasOlder, completedPages) {
+        val anchor = scrollAnchor
+        if (anchor != null && completedPages == historyPages) {
+            val index = shownMessages.indexOfFirst { it.id + it.date == anchor.first }
+            if (index >= 0) listState.scrollToItem(index + if (hasOlder) 1 else 0, anchor.second)
+            scrollAnchor = null
+        } else if ((initialScroll || scrollAfterReload) && shownMessages.isNotEmpty() &&
+            (threadQuery.isBlank() || matchingKeys.isEmpty())) {
+            listState.scrollToItem(shownMessages.lastIndex + if (hasOlder) 1 else 0)
+            initialScroll = false
+            scrollAfterReload = false
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { picked ->
         if (picked.isNotEmpty()) updateAttachments(attachments + picked)
     }
@@ -126,17 +247,55 @@ fun ThreadView(
         blocked = single && runCatching { spam.isNumberBlocked(addresses[0]) }.getOrDefault(false)
     }
 
-    Column(Modifier.fillMaxSize().imePadding()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-            TextButton(onClick = onBack) { Text(stringResource(I18nR.string.hc_back)) }
+    pendingDelete?.let { message ->
+        AlertDialog(
+            onDismissRequest = { if (!deleteBusy) pendingDelete = null },
+            containerColor = virtualAppPopup(),
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_message)) } },
+            text = { if (deleteFailed) Text(stringResource(I18nR.string.messages_delete_failed), color = MaterialTheme.colorScheme.error) },
+            confirmButton = {
+                TextButton(enabled = !deleteBusy, onClick = {
+                    deleteBusy = true
+                    sendScope.launch {
+                        val ok = withContext(Dispatchers.IO) { SmsStore.deleteMessage(context, message.id) }
+                        version++
+                        deleteBusy = false
+                        if (ok) pendingDelete = null else deleteFailed = true
+                    }
+                }) { Text(stringResource(I18nR.string.hc_delete)) }
+            },
+            dismissButton = {
+                TextButton(enabled = !deleteBusy, onClick = { pendingDelete = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+            },
+        )
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.TopCenter) {
+    val composerMaxHeight = maxHeight * 0.55f
+    Column(Modifier.widthIn(max = 840.dp).fillMaxSize()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(end = 8.dp),
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
+            }
             val names by settings.conversationNames.collectAsStateWithLifecycle(emptyMap())
             val title = names[conversation.address.filter { it.isDigit() || it == ',' }] ?: conversation.name ?: conversation.address
             var rename by remember { mutableStateOf(false) }
-            Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).clickable { rename = true })
+            Row(
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { rename = true }.padding(end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CommsAvatar(title, photoUri = conversation.photoUri, size = 36.dp)
+                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             if (rename) {
                 var draft by remember { mutableStateOf(title) }
                 AlertDialog(
                     onDismissRequest = { rename = false },
+                    containerColor = virtualAppPopup(),
                     title = { TelosCyberHeading {  Text(stringResource(I18nR.string.comms_rename_conversation))  } },
                     text = { OutlinedTextField(draft, { draft = it }, singleLine = true) },
                     confirmButton = {
@@ -147,48 +306,107 @@ fun ThreadView(
                     dismissButton = { TextButton(onClick = { rename = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
                 )
             }
-            if (single) TextButton(onClick = {
-                val number = addresses[0]
-                val block = !blocked
-                sendScope.launch {
-                    withContext(Dispatchers.IO) {
-                        updateBlockedWithFeedback(context, spam, number, block)
-                        blocked = spam.isNumberBlocked(number)
-                        // unblocking returns what was kept while the number was blocked
-                        if (!block) BlockedMessages.restore(context, number)
-                    }
-                    if (!block) version++
-                }
-            }) { Text(stringResource(if (blocked) I18nR.string.au2_msg2_unblock_number else I18nR.string.au2_msg2_block_number)) }
-            IconButton(onClick = { searching = !searching; if (!searching) threadQuery = "" }) {
+            IconButton(onClick = { if (searching) closeSearch() else searching = true }) {
                 Icon(
                     painterResource(if (searching) BaseR.drawable.close_24px else BaseR.drawable.search_24px),
-                    contentDescription = stringResource(I18nR.string.ts_search),
+                    contentDescription = stringResource(if (searching) I18nR.string.hc_close else I18nR.string.ts_search),
                 )
             }
+            var actionsOpen by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { actionsOpen = true }) {
+                    Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.comms_menu))
+                }
+                DropdownMenu(
+                    expanded = actionsOpen,
+                    onDismissRequest = { actionsOpen = false },
+                    containerColor = virtualAppPopup(),
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.comms_rename_conversation)) },
+                        onClick = { actionsOpen = false; rename = true },
+                    )
+                    if (single) DropdownMenuItem(
+                        text = { Text(stringResource(if (blocked) I18nR.string.au2_msg2_unblock_number else I18nR.string.au2_msg2_block_number)) },
+                        onClick = {
+                            actionsOpen = false
+                            val number = addresses[0]
+                            val block = !blocked
+                            sendScope.launch {
+                                withContext(Dispatchers.IO) {
+                                    updateBlockedWithFeedback(context, spam, number, block)
+                                    blocked = spam.isNumberBlocked(number)
+                                    if (!block) BlockedMessages.restore(context, number)
+                                }
+                                if (!block) version++
+                            }
+                        },
+                    )
+                }
+            }
         }
-        if (searching) TelosSearchBar(
-            value = threadQuery,
-            onValueChange = { threadQuery = it },
-            placeholder = stringResource(I18nR.string.tsp_search_in_conversation),
-            autoFocus = true,
-        )
-        if (searching && threadQuery.isNotBlank() && shownMessages.isEmpty()) SearchEmptyState(threadQuery, Modifier.weight(1f), onClear = { threadQuery = "" })
-        else LazyColumn(
+        if (searching) {
+            TelosSearchBar(
+                value = threadQuery,
+                onValueChange = { searchingOlder = false; threadQuery = it },
+                placeholder = stringResource(I18nR.string.tsp_search_in_conversation),
+                autoFocus = true,
+            )
+            if (threadQuery.isNotBlank()) {
+                val currentIndex = matchingKeys.indexOf(selectedMatch)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (searchingOlder || completedPages == 0) stringResource(I18nR.string.messages_searching)
+                        else if (matchingKeys.isEmpty()) stringResource(I18nR.string.messages_no_loaded_matches)
+                        else "${(currentIndex + 1).coerceAtLeast(1)} / ${matchingKeys.size}",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(enabled = matchingKeys.isNotEmpty(), onClick = {
+                        jumpTo(matchingKeys[nextMatchIndex(currentIndex, matchingKeys.size, -1)])
+                    }) { Icon(painterResource(BaseR.drawable.keyboard_arrow_up_24px), contentDescription = stringResource(I18nR.string.au3_launcher2_previous)) }
+                    IconButton(enabled = matchingKeys.isNotEmpty(), onClick = {
+                        jumpTo(matchingKeys[nextMatchIndex(currentIndex, matchingKeys.size, 1)])
+                    }) { Icon(painterResource(BaseR.drawable.keyboard_arrow_down_24px), contentDescription = stringResource(I18nR.string.action_next)) }
+                }
+                if (hasOlder) TextButton(enabled = completedPages == historyPages && !searchingOlder, onClick = ::loadOlder) {
+                    if (searchingOlder) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    else Text(stringResource(I18nR.string.comms_search_older_messages))
+                }
+            }
+        }
+        LazyColumn(
             Modifier.weight(1f).fillMaxWidth(), state = listState,
             verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(12.dp),
         ) {
-            items(shownMessages, key = { it.id + it.date }) { m ->
+            if (completedPages == 0) item(key = "messages-loading") {
+                MessageLoadingIndicator(stringResource(I18nR.string.messages_loading))
+            }
+            if (hasOlder) item(key = "older-messages") {
+                TextButton(
+                    enabled = completedPages == historyPages && !searchingOlder,
+                    onClick = ::loadOlder,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (searchingOlder) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    else Text(stringResource(if (threadQuery.isBlank()) I18nR.string.nd_more else I18nR.string.comms_search_older_messages))
+                }
+            }
+            itemsIndexed(shownMessages, key = { _, message -> message.id + message.date }) { index, m ->
+                if (index == 0 || !sameHistoryDay(shownMessages[index - 1].date, m.date)) {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(m.date)),
+                            modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 var messageMenuOpen by remember { mutableStateOf(false) }
                 Box(Modifier.fillMaxWidth(), contentAlignment = if (m.outgoing) Alignment.CenterEnd else Alignment.CenterStart) {
                     @OptIn(ExperimentalFoundationApi::class)
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(24.dp),
                         color = if (m.outgoing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.widthIn(max = 300.dp).combinedClickable(
-                            onClick = {
-                                if (m.body.isNotBlank()) de.mm20.launcher2.comms.sms.SmsTts.speak(context, m.body)
-                            },
+                            onClick = { messageMenuOpen = true },
                             onLongClick = {
                                 messageMenuOpen = true
                             }
@@ -203,16 +421,33 @@ fun ThreadView(
                                     )
                                 } else Text(stringResource(I18nR.string.au_messages_attachment) + " (${a.mimeType})", style = MaterialTheme.typography.labelSmall)
                             }
-                            if (m.body.isNotBlank()) Text(m.body)
-                            Text(
-                                shortDate(m.date) + if (m.failed) " · " + stringResource(I18nR.string.au_messages_not_sent) else "",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (m.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            if (m.body.isNotBlank()) Text(highlightedCommsText(m.body, threadQuery))
+                            val statusLabel = when (m.status) {
+                                de.mm20.launcher2.comms.sms.SmsMessageStatus.SENDING -> stringResource(I18nR.string.sms_status_sending)
+                                de.mm20.launcher2.comms.sms.SmsMessageStatus.SENT -> stringResource(I18nR.string.sms_status_sent)
+                                de.mm20.launcher2.comms.sms.SmsMessageStatus.DELIVERED -> stringResource(I18nR.string.sms_status_delivered)
+                                de.mm20.launcher2.comms.sms.SmsMessageStatus.DELIVERY_FAILED -> stringResource(I18nR.string.sms_status_delivery_failed)
+                                de.mm20.launcher2.comms.sms.SmsMessageStatus.FAILED -> stringResource(I18nR.string.au_messages_not_sent)
+                                else -> if (m.failed) stringResource(I18nR.string.au_messages_not_sent) else ""
+                            }
+                            val failedStatus = m.failed || m.status == de.mm20.launcher2.comms.sms.SmsMessageStatus.DELIVERY_FAILED
+                            val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(m.date))
+                            if (failedStatus) {
+                                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer) {
+                                    Text(time + " · " + statusLabel, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        style = MaterialTheme.typography.labelSmall)
+                                }
+                            } else {
+                                Text(time + if (statusLabel.isNotEmpty()) " · $statusLabel" else "",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (m.outgoing) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                         androidx.compose.material3.DropdownMenu(
                             expanded = messageMenuOpen,
-                            onDismissRequest = { messageMenuOpen = false }
+                            onDismissRequest = { messageMenuOpen = false },
+                            containerColor = virtualAppPopup(),
                         ) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(I18nR.string.hc_copy)) },
@@ -223,19 +458,20 @@ fun ThreadView(
                                         (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)?.setPrimaryClip(clip)
                                     }
                                 },
-                                leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null) }
+                                leadingIcon = { Icon(painterResource(BaseR.drawable.content_copy_24px), contentDescription = null) }
+                            )
+                            if (m.body.isNotBlank()) DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.comms_speak)) },
+                                onClick = { messageMenuOpen = false; de.mm20.launcher2.comms.sms.SmsTts.speak(context, m.body) },
+                                leadingIcon = { Icon(painterResource(BaseR.drawable.volume_up_24px), contentDescription = null) },
                             )
                             if (isDefault) {
                                 androidx.compose.material3.DropdownMenuItem(
-                                    text = { Text(stringResource(I18nR.string.comms_delete_conversation), color = MaterialTheme.colorScheme.error) },
+                                    text = { Text(stringResource(I18nR.string.comms_delete_message), color = MaterialTheme.colorScheme.error) },
                                     onClick = {
                                         messageMenuOpen = false
-                                        sendScope.launch {
-                                            withContext(Dispatchers.IO) {
-                                                SmsStore.deleteMessage(context, m.id)
-                                            }
-                                            version++
-                                        }
+                                        deleteFailed = false
+                                        pendingDelete = m
                                     },
                                     leadingIcon = { Icon(painterResource(BaseR.drawable.close_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error) }
                                 )
@@ -245,11 +481,46 @@ fun ThreadView(
                 }
             }
         }
+        Column(Modifier.fillMaxWidth().heightIn(max = composerMaxHeight).verticalScroll(rememberScrollState())) {
+        if (draftSaveFailed) Text(stringResource(I18nR.string.sms_draft_save_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
         if (failed) Text(stringResource(I18nR.string.hc_the_message_could_not_be_sent), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
         if (attachments.isNotEmpty()) {
-            Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(I18nR.string.au_messages_attached_count, attachments.size), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                TextButton(onClick = { updateAttachments(emptyList()) }) { Text(stringResource(I18nR.string.hc_remove)) }
+            Text(stringResource(I18nR.string.au_messages_attached_count, attachments.size),
+                modifier = Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.labelMedium)
+            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(attachments) { index, uri ->
+                    Box(Modifier.size(84.dp), contentAlignment = Alignment.TopEnd) {
+                        val preview by produceState<Triple<Boolean, Boolean, android.graphics.Bitmap?>>(Triple(false, false, null), uri) {
+                            value = withContext(Dispatchers.IO) {
+                                val mime = runCatching { context.contentResolver.getType(uri).orEmpty() }.getOrDefault("")
+                                val image = mime.startsWith("image/")
+                                val video = mime.startsWith("video/")
+                                val thumbnail = if ((image || video) && android.os.Build.VERSION.SDK_INT >= 29) runCatching {
+                                    context.contentResolver.loadThumbnail(uri, android.util.Size(168, 168), null)
+                                }.getOrNull() else null
+                                Triple(image, video, thumbnail)
+                            }
+                        }
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxSize()) {
+                            if (preview.first || preview.third != null) AsyncImage(model = preview.third ?: uri,
+                                contentDescription = stringResource(I18nR.string.au_messages_attachment),
+                                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                            else Box(contentAlignment = Alignment.Center) {
+                                Icon(painterResource(if (preview.second) BaseR.drawable.play_circle_24px else BaseR.drawable.mail_24px),
+                                    contentDescription = stringResource(I18nR.string.au_messages_attachment))
+                            }
+                        }
+                        IconButton(onClick = { updateAttachments(attachments.filterIndexed { i, _ -> i != index }) }) {
+                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                                Icon(painterResource(BaseR.drawable.close_24px),
+                                    contentDescription = stringResource(I18nR.string.hc_remove) + " · " + stringResource(I18nR.string.au_messages_attachment) + " " + (index + 1),
+                                    modifier = Modifier.padding(4.dp))
+                            }
+                        }
+                    }
+                }
+                item { TextButton(onClick = { updateAttachments(emptyList()) }) { Text(stringResource(I18nR.string.hc_remove)) } }
             }
         }
         if (sims.size >= 2) SimChooser(sims, simId, { simId = it }, Modifier.padding(horizontal = 12.dp))
@@ -270,21 +541,18 @@ fun ThreadView(
         var sendVia by remember { mutableStateOf<String?>(null) }
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (isDefault) IconButton(onClick = { picker.launch("*/*") }) {
-                Icon(painterResource(BaseR.drawable.add_24px), contentDescription = stringResource(I18nR.string.au_messages_attach))
-            }
-            IconButton(onClick = {
-                runCatching {
-                    speech.launch(
-                        android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        }
-                    )
-                }
-            }) {
-                Icon(painterResource(BaseR.drawable.search_24px), contentDescription = stringResource(I18nR.string.comms_speak))
-            }
-            OutlinedTextField(body, ::updateBody, modifier = Modifier.weight(1f), placeholder = { Text(stringResource(I18nR.string.hc_message)) })
+            OutlinedTextField(
+                body, ::updateBody,
+                modifier = Modifier.weight(1f),
+                placeholder = { Text(stringResource(I18nR.string.hc_message)) },
+                maxLines = 5,
+                shape = RoundedCornerShape(28.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
+            )
             androidx.compose.material3.FilledIconButton(
                 enabled = !sending && (body.isNotBlank() || attachments.isNotEmpty()),
                 onClick = send@{
@@ -348,31 +616,73 @@ fun ThreadView(
                 Icon(painterResource(BaseR.drawable.sms_24px), contentDescription = stringResource(I18nR.string.hc_send))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(selected = delaySend, onClick = { delaySend = !delaySend }, label = { Text("3s") })
-            var scheduleOpen by remember { mutableStateOf(false) }
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isDefault) IconButton(onClick = { picker.launch("*/*") }) {
+                Icon(painterResource(BaseR.drawable.add_24px), contentDescription = stringResource(I18nR.string.au_messages_attach))
+            }
+            IconButton(onClick = {
+                runCatching {
+                    speech.launch(
+                        android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        }
+                    )
+                }
+            }) {
+                Icon(painterResource(BaseR.drawable.mic_24px), contentDescription = stringResource(I18nR.string.comms_speak))
+            }
+            FilterChip(selected = delaySend, onClick = { delaySend = !delaySend },
+                label = { Text(stringResource(I18nR.string.comms_delayed_send) + " · 3 s") })
+            var scheduleOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             FilterChip(selected = false, onClick = { scheduleOpen = true }, label = { Text(stringResource(I18nR.string.comms_schedule_send)) })
             if (scheduleOpen) {
-                val fmt = remember { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()) }
-                var whenText by remember { mutableStateOf(fmt.format(java.util.Date(System.currentTimeMillis() + 3_600_000L))) }
+                var whenMs by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(System.currentTimeMillis() + 3_600_000L) }
+                val cal = java.util.Calendar.getInstance().apply { timeInMillis = whenMs }
                 AlertDialog(
                     onDismissRequest = { scheduleOpen = false },
-                    title = { TelosCyberHeading {  Text(stringResource(I18nR.string.comms_schedule_send))  } },
+                    containerColor = virtualAppPopup(),
+                    title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_schedule_send)) } },
                     text = {
-                        OutlinedTextField(whenText, { whenText = it }, label = { Text("yyyy-MM-dd HH:mm") }, singleLine = true)
+                        Column {
+                            TextButton(onClick = {
+                                android.app.DatePickerDialog(context, { _, year, month, day ->
+                                    val selected = java.util.Calendar.getInstance().apply {
+                                        timeInMillis = whenMs
+                                        set(year, month, day)
+                                    }
+                                    whenMs = selected.timeInMillis
+                                }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
+                            }) { Text(DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(whenMs))) }
+                            TextButton(onClick = {
+                                android.app.TimePickerDialog(context, { _, hour, minute ->
+                                    val selected = java.util.Calendar.getInstance().apply {
+                                        timeInMillis = whenMs
+                                        set(java.util.Calendar.HOUR_OF_DAY, hour)
+                                        set(java.util.Calendar.MINUTE, minute)
+                                        set(java.util.Calendar.SECOND, 0)
+                                        set(java.util.Calendar.MILLISECOND, 0)
+                                    }
+                                    whenMs = selected.timeInMillis
+                                }, cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE),
+                                    android.text.format.DateFormat.is24HourFormat(context)).show()
+                            }) { Text(android.text.format.DateFormat.getTimeFormat(context).format(Date(whenMs))) }
+                        }
                     },
                     confirmButton = {
-                        TextButton(
-                            enabled = body.isNotBlank() && single && e2eOn != null,
-                            onClick = {
-                                val dest = addresses.firstOrNull().orEmpty()
-                                val whenMs = runCatching { fmt.parse(whenText)?.time }.getOrNull() ?: return@TextButton
-                                if (whenMs <= System.currentTimeMillis()) return@TextButton
-                                ScheduledSmsStore.add(context, dest, body, whenMs, if (sims.size >= 2) simId else -1, requireEncryption = encryptedAtClick)
-                                updateBody("")
-                                scheduleOpen = false
-                            },
-                        ) { Text(stringResource(android.R.string.ok)) }
+                        TextButton(enabled = body.isNotBlank() && single && e2eOn != null, onClick = {
+                            if (whenMs <= System.currentTimeMillis()) {
+                                android.widget.Toast.makeText(context, I18nR.string.au_messages_scheduled_past, android.widget.Toast.LENGTH_SHORT).show()
+                                return@TextButton
+                            }
+                            val dest = addresses.firstOrNull().orEmpty()
+                            ScheduledSmsStore.add(context, dest, body, whenMs, if (sims.size >= 2) simId else -1, requireEncryption = encryptedAtClick)
+                            updateBody("")
+                            scheduleOpen = false
+                        }) { Text(stringResource(android.R.string.ok)) }
                     },
                     dismissButton = { TextButton(onClick = { scheduleOpen = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
                 )
@@ -424,7 +734,7 @@ fun ThreadView(
                             shape = RoundedCornerShape(12.dp),
                             color = if (current == id) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = if (current == id) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 2.dp)
+                            modifier = Modifier.padding(vertical = 2.dp).heightIn(min = 48.dp).semantics { selected = current == id }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -453,6 +763,8 @@ fun ThreadView(
         }
     }
     }
+    }
+    }
 }
 
 fun shortDate(ms: Long): String =
@@ -461,15 +773,13 @@ fun shortDate(ms: Long): String =
 /** The SIM that sends: one chip per active SIM (slot and carrier) */
 @Composable
 fun SimChooser(sims: List<SmsSims.Sim>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    androidx.compose.foundation.layout.FlowRow(
+        modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(stringResource(I18nR.string.au2_msg2_send_with), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         sims.forEach { sim ->
-            FilterChip(
-                selected = sim.subId == selected,
-                onClick = { onSelect(sim.subId) },
-                label = { Text(sim.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                modifier = Modifier.weight(1f, fill = false),
-            )
+            FilterChip(selected = sim.subId == selected, onClick = { onSelect(sim.subId) }, label = { Text(sim.label) })
         }
     }
 }

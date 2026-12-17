@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">भेजा जा रहा है</string>
+    <string name="sms_status_sent">भेजा गया</string>
+    <string name="sms_status_delivered">वितरित</string>
+    <string name="sms_status_delivery_failed">वितरित नहीं किया गया</string>
+    <string name="sms_draft_save_failed">ड्राफ्ट सहेजा नहीं जा सका. पुनः प्रयास करें।</string>
+</resources>

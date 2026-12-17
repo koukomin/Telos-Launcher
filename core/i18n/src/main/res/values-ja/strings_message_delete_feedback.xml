@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_delete_failed">削除に失敗しました。一部のメッセージはすでに削除されている可能性があります。</string>
+</resources>

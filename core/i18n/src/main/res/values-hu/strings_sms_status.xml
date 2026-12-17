@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Küldés</string>
+    <string name="sms_status_sent">Elküldve</string>
+    <string name="sms_status_delivered">Szállítva</string>
+    <string name="sms_status_delivery_failed">Nincs kézbesítve</string>
+    <string name="sms_draft_save_failed">A piszkozatot nem sikerült menteni. Próbáld újra.</string>
+</resources>

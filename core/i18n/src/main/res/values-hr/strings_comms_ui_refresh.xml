@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Izbriši poruku</string>
+    <string name="comms_search_older_messages">Pretraži starije poruke</string>
+    <string name="comms_delete_calls_confirm">Izbrisati ove pozive?</string>
+    <string name="comms_search_older_calls">Pretraži starije pozive</string>
+</resources>

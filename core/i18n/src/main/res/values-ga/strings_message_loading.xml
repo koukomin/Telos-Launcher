@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Teachtaireachtaí á lódáil…</string>
+    <string name="messages_searching">Teachtaireachtaí á gcuardach…</string>
+    <string name="messages_no_loaded_matches">Níl aon mheaitseáil i dteachtaireachtaí luchtaithe</string>
+</resources>

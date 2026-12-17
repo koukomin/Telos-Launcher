@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Memuatkan mesej…</string>
+    <string name="messages_searching">Mencari mesej…</string>
+    <string name="messages_no_loaded_matches">Tiada padanan dalam mesej yang dimuatkan</string>
+</resources>

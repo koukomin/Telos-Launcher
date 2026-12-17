@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">বার্তা মুছুন</string>
+    <string name="comms_search_older_messages">পুরানো বার্তা অনুসন্ধান করুন</string>
+    <string name="comms_delete_calls_confirm">এই কলগুলি মুছবেন?</string>
+    <string name="comms_search_older_calls">পুরানো কল অনুসন্ধান করুন</string>
+</resources>
