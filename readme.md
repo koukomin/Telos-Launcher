@@ -2585,7 +2585,15 @@ Telos Media offers headset play routing with individual source choices. Local Vi
 
 Camera releases its viewfinder and stops LAN sharing when you leave the foreground. Capture errors return control to the shutter.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63c02909132cf895830fbd396a97c7c4541a759dffec379b0467f1e616214bd1 -->
+
 **Telos Camera** supports manual perspective crop and monochrome enhancement for multipage PDF scans. Its local code reader routes Wi-Fi setup, app sources and product barcodes to the corresponding Android or Telos screen. [Camera guide](docs/docs/user-guide/telos/camera/)
+
+If a creative-video export fails, Camera offers the retained clip for saving or deletion.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
