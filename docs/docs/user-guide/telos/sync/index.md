@@ -39,7 +39,13 @@ After saving a remote, use its connection check in the job editor to list the se
 
 <!-- /coderabbit-ai-generated:v1 -->
 3. Choose a direction. Open **Advanced** to set filters, network constraints, deletion limits, retention, and optional versions.
-4. Select **Preview**. The list shows up to 500 operations; the totals may include more. Files may change after the preview. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b4b54b62372458fa9221851e48ab99eeb49610fba3baf1acbb681e8451ad1b2 -->
+
+4. Select **Save · Preview** to save the job and immediately run a preview, or save first and choose **Preview** from its card. The list shows up to 500 operations; the totals may include more.
+
+<!-- /coderabbit-ai-generated:v1 --> Files may change after the preview. <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:af1a7b2f2bbe93d5ffe67dd87bb24aee131614bda11def68f5cbe2b7b544ad8e -->
 

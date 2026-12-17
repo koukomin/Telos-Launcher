@@ -67,6 +67,22 @@ class SyncUiTest {
         compose.runOnIdle { assertEquals(Conflict.LOCAL, selected) }
     }
 
+    @Test fun validJobCanBeSavedAndPreviewed() {
+        var previewed: SyncJob? = null
+        val job = SyncJob(name = "Photos", local = "/storage/emulated/0/Photos", remote = "drive:Photos")
+        compose.setContent {
+            MaterialTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    JobEditor(job, listOf("drive"), preview = { previewed = it }) {}
+                }
+            }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val label = context.getString(I18nR.string.hc_save) + " · " + context.getString(I18nR.string.pdft_preview)
+        compose.onNodeWithText(label).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(job, previewed) }
+    }
+
     @Test fun compactJobCardKeepsPreviewAndEditReachableAtLargeFont() {
         var previewed = false
         var edited = false

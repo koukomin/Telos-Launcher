@@ -69,7 +69,7 @@ internal fun RetentionPicker(value: Retention?, change: (Retention?) -> Unit) {
 }
 
 @Composable
-internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) -> Unit) {
+internal fun JobEditor(initial: SyncJob, remotes: List<String>, preview: ((SyncJob) -> Unit)? = null, save: (SyncJob) -> Unit) {
     var job by remember(initial) { mutableStateOf(initial) }
     var advanced by remember { mutableStateOf(false) }
     var command by remember { mutableStateOf(false) }
@@ -190,7 +190,12 @@ internal fun JobEditor(initial: SyncJob, remotes: List<String>, save: (SyncJob) 
         val message = stringResource(I18nR.string.tsync_error_input)
         Text(if (field != null) stringResource(field) + " · " + message else message, color = MaterialTheme.colorScheme.error)
     }
-    Button({ attemptedSave = true; if (valid) save(job) }) { Text(stringResource(I18nR.string.hc_save)) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button({ attemptedSave = true; if (valid) save(job) }) { Text(stringResource(I18nR.string.hc_save)) }
+        if (preview != null) OutlinedButton({ attemptedSave = true; if (valid) preview(job) }) {
+            Text(stringResource(I18nR.string.hc_save) + " · " + stringResource(I18nR.string.pdft_preview))
+        }
+    }
     if (browsingRemote) {
         RemoteFolderPicker(job.remote.substringBefore(':')) { path ->
             browsingRemote = false

@@ -77,6 +77,21 @@ internal fun SyncDashboard() {
             scheduleSync(context, next)
         }
     }
+    fun saveJob(job: SyncJob, preview: Boolean) {
+        var saved: SyncJob? = null
+        scope.syncAction(context, { if (preview) saved?.let(::showPreview) else home() }) { current ->
+            val old = current.jobs.find { it.id == job.id }
+            if (old != null && (old.local != job.local || old.remote != job.remote)) {
+                require(current.items.none { it.jobId == job.id } && current.pending.none { it.job.id == job.id } && current.moving?.jobId != job.id)
+            }
+            val updated = job.copy(provider = current.providerFor(job.remote),
+                sourceProvider = if (job.local.startsWith('/')) "" else current.providerFor(job.local))
+            val next = current.save(updated)
+            SyncStore.save(context, next)
+            scheduleSync(context, next)
+            saved = next.jobs.single { it.id == job.id }
+        }
+    }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) scope.syncAction(context, ::home) {
             val data = SyncStore.export(it, password)
@@ -199,16 +214,8 @@ internal fun SyncDashboard() {
                             page = Page.JOB
                         }) { current -> SyncStore.save(context, current.addRemote(name, provider, options, vault, RemoteTools(context)::obscure)) }
                     }
-                    Page.JOB -> JobEditor(editing, remember(setup?.config) { setup?.plain()?.let(::sections).orEmpty() }) { job ->
-                        persist { current ->
-                            val old = current.jobs.find { it.id == job.id }
-                            if (old != null && (old.local != job.local || old.remote != job.remote)) {
-                                require(current.items.none { it.jobId == job.id } && current.pending.none { it.job.id == job.id } && current.moving?.jobId != job.id)
-                            }
-                            current.save(job.copy(provider = current.providerFor(job.remote),
-                                sourceProvider = if (job.local.startsWith('/')) "" else current.providerFor(job.local)))
-                        }
-                    }
+                    Page.JOB -> JobEditor(editing, remember(setup?.config) { setup?.plain()?.let(::sections).orEmpty() },
+                        preview = { saveJob(it, true) }) { job -> saveJob(job, false) }
                     Page.HISTORY -> SyncHistory(editing.id)
                     Page.ACTIVITY -> SyncActivity(setup?.activity.orEmpty())
                     Page.PREVIEW -> {
