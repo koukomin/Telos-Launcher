@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,9 +93,12 @@ internal fun CyberTechMusicTabStrip(
             Triple(3, BaseR.drawable.person_24px, I18nR.string.au_music_tab_artists),
         )
     }
+    val largeText = LocalDensity.current.fontScale >= 1.75f
+    val scroll = rememberScrollState()
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (largeText) Modifier.horizontalScroll(scroll) else Modifier)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -107,7 +111,7 @@ internal fun CyberTechMusicTabStrip(
                 selectedBorderWidth = 1.5.dp,
                 horizontalPadding = 4.dp,
                 verticalPadding = 8.dp,
-                modifier = Modifier.weight(1f),
+                modifier = if (largeText) Modifier.widthIn(min = 72.dp) else Modifier.weight(1f),
             ) { onTabSelected(index) }
         }
     }

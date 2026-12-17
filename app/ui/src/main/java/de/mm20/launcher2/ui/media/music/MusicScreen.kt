@@ -75,6 +75,7 @@ fun MusicScreen(
     openNowPlaying: Boolean = false,
     onOpenNowPlayingConsumed: () -> Unit = {},
     onNowPlayingOpenChange: (Boolean) -> Unit = {},
+    openLibraryRequest: Long = 0L,
 ) {
     val viewModel: MusicViewModel = viewModel()
     val context = LocalContext.current
@@ -127,6 +128,17 @@ fun MusicScreen(
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var group by remember { mutableStateOf<TrackGroup?>(null) }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
+    var consumedLibraryRequest by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(openLibraryRequest) {
+        if (openLibraryRequest != 0L && openLibraryRequest != consumedLibraryRequest) {
+            consumedLibraryRequest = openLibraryRequest
+            group = null
+            showNowPlaying = false
+            searchExpanded = false
+            query = ""
+            tabHistory.select(1)
+        }
+    }
     LaunchedEffect(showNowPlaying) { onNowPlayingOpenChange(showNowPlaying) }
     val commsSettingsEarly = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
     LaunchedEffect(Unit) {

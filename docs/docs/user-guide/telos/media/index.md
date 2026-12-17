@@ -449,7 +449,13 @@ Stremio poster images keep a stable width rather than growing with the system fo
 
 <!-- coderabbit-ai-generated-section:v1:c5a1d7244f2475387dbd13ee35209bd3bdba78fa9fa7af157877e93d9eb9afa7 -->
 
-Music, Radio and YouTube Music source buttons use labeled icons and filled rounded rectangles. Music library and online music filters share the compact button style. Radio keeps Collection and History buttons; its toolbar magnifier opens online station search. Collection filtering remains in the overflow menu. The radio transparent header retains the active theme tone rather than restoring transparent black. Music search stays available when the optional spectrum visualizer is disabled.
+Music, Radio and YouTube Music source buttons use labeled icons and filled rounded rectangles. Music library and online music filters share the compact button style. Radio keeps Collection and History buttons; its toolbar magnifier opens online station search. Collection filtering remains in the overflow menu. The radio transparent header retains the active theme tone rather than restoring transparent black. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e6d77c63ef772ebe22afee6fb347ba503bb17b2ee4a26a74219323acd1139a9a -->
+
+Music search stays available when the optional spectrum visualizer is disabled. On narrow windows with large text, the current source name opens the source menu, and Library and shared Search sit at the bottom. Library opens songs, the radio collection, or YouTube Music favorites; playlists remain available in YouTube Music.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
