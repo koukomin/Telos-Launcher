@@ -110,7 +110,7 @@
     <string name="desktop_mode_freeform_shizuku_unavailable">Shizuku is not running or not installed. Install and start Shizuku, then try again.</string>
     <string name="desktop_mode_freeform_shizuku_denied">Shizuku permission was denied.</string>
     <string name="freeze_widget_freeze_now">Freeze now</string>
-    <string name="freeze_ready_notification_channel">Ready to freeze</string>
+    <string name="freeze_ready_notification_channel">Aplicații pregătite pentru înghețare</string>
     <string name="freeze_ready_notification_text">Tap to freeze now, without waiting for screen off</string>
     <string name="freeze_widget_candidates_summary">%1$d apps selected</string>
     <string name="freeze_widget_no_candidates">No apps selected. Choose apps to freeze in settings.</string>
@@ -631,12 +631,12 @@
     <string name="preference_app_lock_accessibility">Accessibility service</string>
     <string name="preference_app_lock_accessibility_summary_granted">Enabled - locked apps are caught instantly instead of a moment later.</string>
     <string name="preference_app_lock_accessibility_summary_not_granted">Optional: enabling this catches locked apps the instant they open, instead of a moment later. App Lock still works without it.</string>
-    <string name="preference_category_app_lock_apps">Locked apps</string>
+    <string name="preference_category_app_lock_apps">Aplicații blocate</string>
     <string name="missing_permission_app_lock">Blocking a locked app\'s content requires the display-over-other-apps permission.</string>
     <string name="app_lock_notification_channel">App Lock</string>
     <string name="app_lock_notification_title">App Lock is active</string>
     <string name="app_lock_notification_text">Watching for locked apps</string>
-    <string name="preference_category_app_lock_web_apps">Web apps</string>
+    <string name="preference_category_app_lock_web_apps">Aplicații web</string>
     <string name="preference_app_lock_default_grace_period">Auto-lock timing</string>
     <string name="preference_app_lock_grace_period_override">Auto-lock timing for this app</string>
     <string name="app_lock_grace_period_use_default">Use default</string>
@@ -1921,16 +1921,16 @@
     <string name="auto_backup_enable">Activar copia automática</string>
     <string name="auto_backup_disable">Desactivar copia automática</string>
     <string name="auto_backup_restored_toast">Ajustes y apps Telos restaurados automáticamente.</string>
-    <string name="context_profile_override_freeze_sweep">Congelar candidatos automáticamente</string>
-    <string name="context_profile_override_freeze_sweep_summary">Congelar en segundo plano al entrar o salir de este perfil</string>
+    <string name="context_profile_override_freeze_sweep">Îngheață automat aplicațiile candidate</string>
+    <string name="context_profile_override_freeze_sweep_summary">Executați o înghețare imediată în fundal a aplicațiilor candidate la intrarea sau ieșirea din acest profil</string>
     <string name="context_profile_override_tor">Proxy Tor</string>
-    <string name="context_profile_override_tor_on">Activar Tor</string>
-    <string name="context_profile_override_tor_off">Desactivar Tor</string>
-    <string name="context_profile_override_vpn">VPN de Telos Network</string>
-    <string name="context_profile_override_vpn_on">Iniciar VPN de Network</string>
-    <string name="context_profile_override_vpn_off">Detener VPN de Network</string>
-    <string name="context_profile_override_private_dns">DNS privado</string>
-    <string name="telos_link_router_expand">Ampliar redirección</string>
+    <string name="context_profile_override_tor_on">Porniți Tor</string>
+    <string name="context_profile_override_tor_off">Opriți Tor</string>
+    <string name="context_profile_override_vpn">VPN Telos Network</string>
+    <string name="context_profile_override_vpn_on">Porniți VPN rețea</string>
+    <string name="context_profile_override_vpn_off">Opriți VPN rețea</string>
+    <string name="context_profile_override_private_dns">DNS privat</string>
+    <string name="telos_link_router_expand">Extindeți redirecționarea</string>
     <string name="freeze_download_external_apps">Obtener apps de congelación del Store</string>
     <string name="freeze_download_external_apps_summary">Descargar Shizuku, Dhizuku o Island independientes desde Telos Store</string>
     <string name="dhizuku_hub_title">Centro de política de dispositivo Dhizuku</string>
@@ -1951,8 +1951,8 @@
     <string name="freeze_grace_period_screen_off">Al apagar la pantalla</string>
     <string name="freeze_drain_attribution_title">Candidatos de consumo en segundo plano</string>
     <string name="freeze_drain_attribution_summary">Apps de usuario con mucho tiempo reciente en segundo plano o red</string>
-    <string name="freeze_tile_all_frozen">Todas las apps congeladas</string>
-    <string name="freeze_now_tile_label">Congelar ahora</string>
+    <string name="freeze_tile_all_frozen">Toate aplicațiile sunt înghețate</string>
+    <string name="freeze_now_tile_label">Îngheață acum</string>
     <string name="privacy_watchdog_subtitle">Línea de tiempo de privacidad y acceso en tiempo real</string>
     <string name="privacy_watchdog_screen_off_events">Acceso con pantalla apagada</string>
     <string name="privacy_watchdog_network">Red bloqueada</string>
@@ -2024,4 +2024,16 @@
     <string name="tsync_capability_server">Mutările și copiile pe partea de server depind de serviciul de stocare și de permisiunile dvs.</string>
     <string name="tsync_capability_history">Istoricul versiunilor este opțional și trebuie să fie activat pentru această sarcină. Restaurarea fișierelor necesită acces la scriere și copii păstrate.</string>
     <string name="tsync_capability_comparison">Dacă ambele servicii nu oferă aceeași sumă de verificare, compararea fișierelor poate folosi dimensiunea sau timpul de modificare.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplicații pregătite pentru înghețare: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Aplicații blocate: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Aplicații web blocate: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotografii: %1$d</item>
+    </plurals>
 </resources>
