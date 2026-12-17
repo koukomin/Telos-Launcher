@@ -22,7 +22,6 @@ import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbClient
 import moe.shizuku.manager.adb.AdbKey
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
-import moe.shizuku.manager.start.ConnectFailureKind
 import moe.shizuku.manager.start.MAX_FRESH_PORT_SEARCHES
 import moe.shizuku.manager.start.PortRetryDecision
 import moe.shizuku.manager.start.StartTransport
