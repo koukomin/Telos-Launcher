@@ -807,4 +807,5 @@
     <string name="tsync_preview_conflicts">การแสดงตัวอย่างอาจละเว้นสำเนาที่ขัดแย้งกัน ตรวจสอบทั้งสองโฟลเดอร์ก่อนทำการซิงค์</string>
     <string name="tsync_max_deletions_label">เปอร์เซ็นต์สูงสุดของไฟล์ที่อาจถูกลบ</string>
     <string name="tsync_command_example">ตัวอย่างไฟล์ปลายทาง 100 ไฟล์</string>
+    <string name="tsync_error_delete_limit">ถึงขีดจำกัดการลบแล้ว การย้ายไฟล์เก็บถาวรสามารถนับรวมในขีดจำกัดนี้ได้ ดูตัวอย่างงานอีกครั้งและตรวจสอบการตั้งค่าก่อนลองอีกครั้ง</string>
 </resources>

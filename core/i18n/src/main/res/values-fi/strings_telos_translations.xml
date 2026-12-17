@@ -2049,4 +2049,5 @@
     <string name="tsync_check_inputs">Tarkista polut, vaihtoehdot ja rajat.</string>
     <string name="tsync_max_deletions_label">Suurin prosenttiosuus tiedostoista, jotka voidaan poistaa</string>
     <string name="tsync_command_example">Esimerkki 100 kohdetiedostosta</string>
+    <string name="tsync_error_delete_limit">Poistoraja saavutettiin. Arkistoon siirrot voivat kuluttaa tätä rajaa. Esikatsele synkronointi uudelleen ja tarkista sen asetukset ennen uutta yritystä.</string>
 </resources>

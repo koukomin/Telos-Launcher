@@ -14,6 +14,7 @@ internal enum class SyncFailure(val message: Int) {
     NETWORK(I18nR.string.tsync_error_network),
     INPUT(I18nR.string.tsync_error_input),
     HISTORY(I18nR.string.tsync_error_history),
+    DELETE_LIMIT(I18nR.string.tsync_error_delete_limit),
     GENERIC(I18nR.string.tsync_error_generic),
 }
 

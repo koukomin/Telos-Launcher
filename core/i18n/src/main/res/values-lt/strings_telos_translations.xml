@@ -2005,4 +2005,5 @@
     <string name="tsync_check_inputs">Patikrinkite kelius, parinktis ir ribas.</string>
     <string name="tsync_max_deletions_label">Didžiausias failų, kuriuos galima ištrinti, procentas</string>
     <string name="tsync_command_example">100 paskirties failų pavyzdys</string>
+    <string name="tsync_error_delete_limit">Pasiektas ištrynimo limitas. Į šį limitą gali būti įskaičiuojami archyvo judesiai. Dar kartą peržiūrėkite užduotį ir patikrinkite jos nustatymus prieš bandydami dar kartą.</string>
 </resources>

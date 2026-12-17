@@ -1626,4 +1626,5 @@
     <string name="tsync_check_inputs">檢查路徑、選項和限制。</string>
     <string name="tsync_max_deletions_label">可刪除檔案的最大百分比</string>
     <string name="tsync_command_example">100 個目標檔案的範例</string>
+    <string name="tsync_error_delete_limit">已达到删除限制。存档移动可以计入此限制。再次預覽作業並檢查其設置，然後重試。</string>
 </resources>

@@ -2016,4 +2016,5 @@
     <string name="tsync_check_inputs">Verificați căile, opțiunile și limitele.</string>
     <string name="tsync_max_deletions_label">Procentul maxim de fișiere care pot fi șterse</string>
     <string name="tsync_command_example">Exemplu pentru 100 de fișiere destinație</string>
+    <string name="tsync_error_delete_limit">Limita de ștergere a fost atinsă. Mișcările în arhivă pot fi luate în considerare pentru această limită. Previzualizați din nou lucrarea și verificați setările acesteia înainte de a reîncerca.</string>
 </resources>

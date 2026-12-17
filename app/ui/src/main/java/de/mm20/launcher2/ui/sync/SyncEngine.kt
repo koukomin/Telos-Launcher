@@ -48,7 +48,7 @@ internal class SyncEngine(private val context: Context, private val cli: Android
         }
         val result = cli.run(args) { parser.parse(it)?.let(progress) }
         if (!preview) recover()
-        result.checked()
+        parser.check(result)
         if (!preview) job.sides.forEach(::scan)
         if (preview) SyncStore.preview.value = parser.report(job.id)
         status(job, if (preview) parser.preview.toString() else "✓ ${java.util.Date()}", !preview && both, preview)

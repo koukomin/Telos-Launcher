@@ -1671,4 +1671,5 @@
     <string name="tsync_check_inputs">Prüfen Sie Wege, Optionen und Grenzen.</string>
     <string name="tsync_max_deletions_label">Maximaler Prozentsatz der Dateien, die gelöscht werden dürfen</string>
     <string name="tsync_command_example">Beispiel für 100 Zieldateien</string>
+    <string name="tsync_error_delete_limit">Löschlimit erreicht. Archivverschiebungen können auf dieses Limit angerechnet werden. Sehen Sie sich den Auftrag noch einmal in der Vorschau an und überprüfen Sie seine Einstellungen, bevor Sie es erneut versuchen.</string>
 </resources>

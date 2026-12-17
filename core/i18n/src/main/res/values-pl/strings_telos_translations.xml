@@ -1755,4 +1755,5 @@
     <string name="tsync_check_inputs">Sprawdź ścieżki, opcje i ograniczenia.</string>
     <string name="tsync_max_deletions_label">Maksymalny procent plików, które można usunąć</string>
     <string name="tsync_command_example">Przykład dla 100 plików docelowych</string>
+    <string name="tsync_error_delete_limit">Osiągnięto limit usuwania. Przeniesienia archiwalne mogą wliczać się do tego limitu. Wyświetl ponownie podgląd zadania i sprawdź jego ustawienia przed ponowną próbą.</string>
 </resources>

@@ -1566,4 +1566,5 @@
     <string name="tsync_check_inputs">Verifique caminhos, opções e limites.</string>
     <string name="tsync_max_deletions_label">Porcentagem máxima de arquivos que podem ser excluídos</string>
     <string name="tsync_command_example">Exemplo para 100 arquivos de destino</string>
+    <string name="tsync_error_delete_limit">Limite de exclusão atingido. As movimentações de arquivo podem contar para esse limite. Visualize o trabalho novamente e verifique suas configurações antes de tentar novamente.</string>
 </resources>

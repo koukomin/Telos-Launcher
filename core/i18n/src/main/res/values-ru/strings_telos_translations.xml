@@ -1694,4 +1694,5 @@
     <string name="tsync_check_inputs">Проверьте пути, параметры и ограничения.</string>
     <string name="tsync_max_deletions_label">Максимальный процент файлов, которые могут быть удалены</string>
     <string name="tsync_command_example">Пример для 100 файлов назначения</string>
+    <string name="tsync_error_delete_limit">Достигнут предел удаления. Перемещения архива могут учитываться в этом пределе. Просмотрите задание еще раз и проверьте его настройки перед повторной попыткой.</string>
 </resources>

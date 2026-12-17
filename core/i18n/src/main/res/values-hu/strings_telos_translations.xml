@@ -1624,4 +1624,5 @@
     <string name="tsync_check_inputs">Ellenőrizze az útvonalakat, lehetőségeket és korlátokat.</string>
     <string name="tsync_max_deletions_label">A törölhető fájlok maximális százaléka</string>
     <string name="tsync_command_example">Példa 100 célfájlra</string>
+    <string name="tsync_error_delete_limit">Elérte a törlési korlátot. Az archiválási műveletek beleszámíthatnak ebbe a korlátba. Tekintse meg újra a feladat előnézetét, és ellenőrizze a beállításait, mielőtt újra próbálkozna.</string>
 </resources>

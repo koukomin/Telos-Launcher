@@ -930,4 +930,5 @@
     <string name="tsync_preview_conflicts">Aurrebistak gatazka-kopiak bazter ditzake. Berrikusi bi karpetak sinkronizatu aurretik.</string>
     <string name="tsync_max_deletions_label">Ezabatu daitezkeen fitxategien gehieneko ehunekoa</string>
     <string name="tsync_command_example">100 helmuga fitxategiren adibidea</string>
+    <string name="tsync_error_delete_limit">Ezabatzeko mugara iritsi da. Artxibo-mugimenduak muga honetarako zenbatu daitezke. Aurreikusi berriro lana eta egiaztatu bere ezarpenak berriro saiatu aurretik.</string>
 </resources>

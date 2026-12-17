@@ -2708,4 +2708,5 @@
     <string name="tsync_check_inputs">Iċċekkja mogħdijiet, għażliet u limiti.</string>
     <string name="tsync_max_deletions_label">Perċentwal massimu ta\' fajls li jistgħu jitħassru</string>
     <string name="tsync_command_example">Eżempju għal 100 fajl tad-destinazzjoni</string>
+    <string name="tsync_error_delete_limit">Il-limitu tat-tħassir intlaħaq. Iċ-ċaqliq tal-arkivji jistgħu jgħoddu għal dan il-limitu. Erġa\' tipprevedi x-xogħol u ċċekkja s-settings tiegħu qabel terġa\' tipprova.</string>
 </resources>

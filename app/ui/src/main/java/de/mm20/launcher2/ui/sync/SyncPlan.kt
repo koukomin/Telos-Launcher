@@ -128,6 +128,11 @@ internal class SyncLog(private val existing: Set<String> = emptySet()) {
     private val copies = mutableSetOf<String>()
     private val deletes = mutableSetOf<String>()
     private val renames = mutableSetOf<String>()
+    private var deleteLimitReached = false
+    fun check(result: Output) {
+        if (result.code != 0 && deleteLimitReached) throw SyncProblem(SyncFailure.DELETE_LIMIT)
+        result.checked()
+    }
     val preview get() = Preview(copies.count { it !in existing }, copies.count { it in existing } + renames.count { it !in copies }, deletes.size)
     fun report(jobId: String): PreviewReport {
         val items = copies.map { PreviewEntry(it, if (it in existing) PreviewAction.MODIFY else PreviewAction.ADD) } +
@@ -136,6 +141,9 @@ internal class SyncLog(private val existing: Set<String> = emptySet()) {
     }
     fun parse(line: String): Progress? {
         val json = runCatching { JSONObject(line) }.getOrNull() ?: return null
+        val message = json.optString("msg")
+        if (json.optString("level") == "error" &&
+            (message.contains("--max-delete threshold reached") || message.startsWith("too many deletes (", ignoreCase = true))) deleteLimitReached = true
         val path = json.optString("object")
         if (path.isNotEmpty()) when (json.optString("skipped")) {
             "copy" -> copies.add(path)

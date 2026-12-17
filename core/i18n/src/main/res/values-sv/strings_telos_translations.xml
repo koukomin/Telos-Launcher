@@ -2244,4 +2244,5 @@
     <string name="tsync_check_inputs">Kontrollera vägar, alternativ och gränser.</string>
     <string name="tsync_max_deletions_label">Maximal procentandel av filer som kan tas bort</string>
     <string name="tsync_command_example">Exempel för 100 destinationsfiler</string>
+    <string name="tsync_error_delete_limit">Borttagningsgränsen har nåtts. Arkivflyttningar kan räknas mot denna gräns. Förhandsgranska jobbet igen och kontrollera dess inställningar innan du försöker igen.</string>
 </resources>

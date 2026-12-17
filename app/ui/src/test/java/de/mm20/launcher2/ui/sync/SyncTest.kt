@@ -67,6 +67,19 @@ class SyncTest {
         assertEquals("job", report.jobId)
     }
 
+    @Test fun deleteLimitFailureIsReportedWithoutLeakingProviderOutput() {
+        val log = SyncLog()
+        log.parse("""{"level":"error","msg":"Couldn't move into backup dir: --max-delete threshold reached","object":"private-file"}""")
+        val failure = assertThrows(SyncProblem::class.java) { log.check(Output(7, "private provider output")) }
+        assertEquals(SyncFailure.DELETE_LIMIT, failure.reason)
+        assertNull(failure.message)
+        log.check(Output(0, ""))
+        val bisync = SyncLog()
+        bisync.parse("""{"level":"error","msg":"too many deletes (>50%, 2 of 3) on Path1"}""")
+        assertEquals(SyncFailure.DELETE_LIMIT, assertThrows(SyncProblem::class.java) { bisync.check(Output(1, "")) }.reason)
+        assertEquals(SyncFailure.GENERIC, assertThrows(SyncProblem::class.java) { SyncLog().check(Output(7, "private")) }.reason)
+    }
+
     @Test fun activityIsBoundedAndRetainsSafeStatus() {
         var setup = Setup(jobs = listOf(job))
         repeat(105) { setup = setup.recordStatus(job, if (it == 104) "⚠:NETWORK" else "✓", false, false, it.toLong()) }

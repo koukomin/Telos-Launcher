@@ -2708,4 +2708,5 @@
     <string name="tsync_check_inputs">Seiceáil cosáin, roghanna agus teorainneacha.</string>
     <string name="tsync_max_deletions_label">Uaschéatadán na gcomhad is féidir a scriosadh</string>
     <string name="tsync_command_example">Sampla le haghaidh 100 ceann scríbe</string>
+    <string name="tsync_error_delete_limit">Teorainn scriosta bainte amach. Is féidir bogadh cartlainne a áireamh i dtreo na teorann seo. Réamhamharc ar an bpost arís agus seiceáil a chuid socruithe sula ndéanfaidh tú iarracht eile.</string>
 </resources>

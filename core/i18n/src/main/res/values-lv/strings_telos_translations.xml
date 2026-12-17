@@ -2642,4 +2642,5 @@
     <string name="tsync_check_inputs">Pārbaudiet ceļus, iespējas un ierobežojumus.</string>
     <string name="tsync_max_deletions_label">Maksimālais failu procentuālais daudzums, ko var dzēst</string>
     <string name="tsync_command_example">Piemērs 100 mērķa failiem</string>
+    <string name="tsync_error_delete_limit">Sasniegts dzēšanas ierobežojums. Šajā ierobežojumā var ieskaitīt arhīvu kustības. Vēlreiz priekšskatiet darbu un pārbaudiet tā iestatījumus, pirms mēģināt vēlreiz.</string>
 </resources>

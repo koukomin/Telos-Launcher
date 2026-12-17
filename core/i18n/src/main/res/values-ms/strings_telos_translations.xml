@@ -807,4 +807,5 @@
     <string name="tsync_preview_conflicts">Pratonton mungkin meninggalkan salinan konflik. Semak kedua-dua folder sebelum menyegerak.</string>
     <string name="tsync_max_deletions_label">Peratusan maksimum fail yang mungkin dipadamkan</string>
     <string name="tsync_command_example">Contoh untuk 100 fail destinasi</string>
+    <string name="tsync_error_delete_limit">Had pemadaman dicapai. Pergerakan arkib boleh dikira dalam had ini. Pratonton kerja sekali lagi dan semak tetapannya sebelum mencuba semula.</string>
 </resources>

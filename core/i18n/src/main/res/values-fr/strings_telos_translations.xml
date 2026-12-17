@@ -1504,4 +1504,5 @@
     <string name="tsync_check_inputs">Vérifiez les chemins, les options et les limites.</string>
     <string name="tsync_max_deletions_label">Pourcentage maximum de fichiers pouvant être supprimés</string>
     <string name="tsync_command_example">Exemple pour 100 fichiers de destination</string>
+    <string name="tsync_error_delete_limit">Limite de suppression atteinte. Les déplacements d\'archives peuvent être pris en compte dans cette limite. Prévisualisez à nouveau le travail et vérifiez ses paramètres avant de réessayer.</string>
 </resources>

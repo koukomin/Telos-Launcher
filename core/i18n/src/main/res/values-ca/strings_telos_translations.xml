@@ -930,4 +930,5 @@
     <string name="tsync_preview_conflicts">La previsualització pot ometre les còpies en conflicte. Reviseu les dues carpetes abans de sincronitzar-les.</string>
     <string name="tsync_max_deletions_label">Percentatge màxim de fitxers que es poden suprimir</string>
     <string name="tsync_command_example">Exemple per a 100 fitxers de destinació</string>
+    <string name="tsync_error_delete_limit">S\'ha arribat al límit d\'eliminació. Els moviments d\'arxiu poden comptar per a aquest límit. Previsualitzeu de nou la feina i comproveu-ne la configuració abans de tornar-ho a provar.</string>
 </resources>

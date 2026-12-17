@@ -2642,4 +2642,5 @@
     <string name="tsync_check_inputs">Skontrolujte cesty, možnosti a limity.</string>
     <string name="tsync_max_deletions_label">Maximálne percento súborov, ktoré možno odstrániť</string>
     <string name="tsync_command_example">Príklad pre 100 cieľových súborov</string>
+    <string name="tsync_error_delete_limit">Bol dosiahnutý limit odstránenia. Archívne ťahy sa môžu započítať do tohto limitu. Znova zobrazte ukážku úlohy a pred opätovným pokusom skontrolujte jej nastavenia.</string>
 </resources>

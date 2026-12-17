@@ -11,3 +11,4 @@
 - Save a sync job and preview it in one step.
 - Guide new jobs through folder selection and sync settings.
 - Translate sync settings, recovery and safety messages.
+- Explain when rclone stops after reaching a deletion limit.

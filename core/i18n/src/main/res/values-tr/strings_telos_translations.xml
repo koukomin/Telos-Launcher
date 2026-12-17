@@ -1637,4 +1637,5 @@
     <string name="tsync_check_inputs">Yolları, seçenekleri ve sınırları kontrol edin.</string>
     <string name="tsync_max_deletions_label">Silinebilecek maksimum dosya yüzdesi</string>
     <string name="tsync_command_example">100 hedef dosya örneği</string>
+    <string name="tsync_error_delete_limit">Silme sınırına ulaşıldı. Arşiv hareketleri bu sınıra dahil edilebilir. İşi yeniden önizleyin ve yeniden denemeden önce ayarlarını kontrol edin.</string>
 </resources>

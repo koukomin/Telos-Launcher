@@ -807,4 +807,5 @@
     <string name="tsync_preview_conflicts">Öncədən baxış münaqişə nüsxələrini buraxa bilər. Sinxronizasiyadan əvvəl hər iki qovluğu nəzərdən keçirin.</string>
     <string name="tsync_max_deletions_label">Silinə bilən faylların maksimum faizi</string>
     <string name="tsync_command_example">100 təyinat faylı üçün nümunə</string>
+    <string name="tsync_error_delete_limit">Silinmə limitinə çatdı. Archive moves can count towards this limit. Yenidən cəhd etməzdən əvvəl işə yenidən baxın və onun parametrlərini yoxlayın.</string>
 </resources>

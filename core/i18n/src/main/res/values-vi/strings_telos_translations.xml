@@ -799,4 +799,5 @@
     <string name="tsync_preview_conflicts">Bản xem trước có thể bỏ qua các bản sao xung đột. Xem lại cả hai thư mục trước khi đồng bộ hóa.</string>
     <string name="tsync_max_deletions_label">Tỷ lệ phần trăm tối đa của tập tin có thể bị xóa</string>
     <string name="tsync_command_example">Ví dụ về 100 tệp đích</string>
+    <string name="tsync_error_delete_limit">Đã đạt đến giới hạn xóa. Các lần di chuyển kho lưu trữ có thể được tính vào giới hạn này. Xem trước công việc một lần nữa và kiểm tra cài đặt của nó trước khi thử lại.</string>
 </resources>

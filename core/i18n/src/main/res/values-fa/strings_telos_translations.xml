@@ -807,4 +807,5 @@
     <string name="tsync_preview_conflicts">پیش‌نمایش ممکن است کپی‌های تضاد را حذف کند. قبل از همگام سازی هر دو پوشه را مرور کنید.</string>
     <string name="tsync_max_deletions_label">حداکثر درصد فایل هایی که ممکن است حذف شوند</string>
     <string name="tsync_command_example">مثال برای 100 فایل مقصد</string>
+    <string name="tsync_error_delete_limit">به حد مجاز حذف رسیده است. حرکت‌های بایگانی می‌تواند در این حد حساب شود. کار را دوباره پیش‌نمایش کنید و تنظیمات آن را قبل از تلاش مجدد بررسی کنید.</string>
 </resources>

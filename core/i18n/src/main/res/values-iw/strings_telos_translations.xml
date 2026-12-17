@@ -807,4 +807,5 @@
     <string name="tsync_preview_conflicts">התצוגה המקדימה עשויה להשמיט עותקים מתנגשים. סקור את שתי התיקיות לפני הסנכרון.</string>
     <string name="tsync_max_deletions_label">אחוז מקסימלי של קבצים שניתן למחוק</string>
     <string name="tsync_command_example">דוגמה ל-100 קבצי יעד</string>
+    <string name="tsync_error_delete_limit">הגעת למגבלת המחיקה. מהלכי ארכיון יכולים להיחשב למגבלה זו. הצג שוב את העבודה בתצוגה מקדימה ובדוק את ההגדרות שלה לפני שתנסה שוב.</string>
 </resources>

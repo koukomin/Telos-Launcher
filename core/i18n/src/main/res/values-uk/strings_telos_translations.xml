@@ -2257,4 +2257,5 @@
     <string name="tsync_check_inputs">Перевірте шляхи, параметри та обмеження.</string>
     <string name="tsync_max_deletions_label">Максимальний відсоток файлів, які можна видалити</string>
     <string name="tsync_command_example">Приклад для 100 цільових файлів</string>
+    <string name="tsync_error_delete_limit">Досягнуто ліміту видалення. Архівні переміщення можуть зараховуватися до цього ліміту. Перегляньте завдання ще раз і перевірте його налаштування перед повторною спробою.</string>
 </resources>

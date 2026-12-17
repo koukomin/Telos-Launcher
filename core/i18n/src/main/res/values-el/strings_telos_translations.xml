@@ -134,4 +134,5 @@
     <string name="tsync_check_inputs">Ελέγξτε διαδρομές, επιλογές και όρια.</string>
     <string name="tsync_max_deletions_label">Μέγιστο ποσοστό αρχείων που μπορεί να διαγραφούν</string>
     <string name="tsync_command_example">Παράδειγμα για 100 αρχεία προορισμού</string>
+    <string name="tsync_error_delete_limit">Επιτεύχθηκε το όριο διαγραφών. Οι μετακινήσεις στον χώρο αρχειοθέτησης μπορεί να προσμετρώνται σε αυτό. Κάντε νέα προεπισκόπηση και ελέγξτε τις ρυθμίσεις πριν δοκιμάσετε ξανά.</string>
 </resources>

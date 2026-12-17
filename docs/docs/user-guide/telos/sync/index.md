@@ -33,7 +33,15 @@ Open **Trash → Telos Sync** to see deleted items, or **Versions** for retained
 
 ## Constraints and limitations
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:55dca9bbeb976fab9de02b51a25d6f362796a20a63c9b387c87f96f6dca2e0f8 -->
+
 Many Sync labels and safety messages are available in the app’s supported locales. Translations should receive native-speaker review. Internxt uses size comparison and can miss same-size edits. Device permissions, Shizuku/Root availability, provider authentication and Android background restrictions affect operation. Export an encrypted setup before moving devices; it contains job settings and credentials, not the files or bisync listings. Live provider and physical-device verification remain outstanding.
+
+rclone can count archive moves toward the deletion limit. If it stops at that limit, some changes may already have completed. Review a new preview and the job settings before retrying.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->

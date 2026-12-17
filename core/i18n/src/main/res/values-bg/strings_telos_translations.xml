@@ -2689,4 +2689,5 @@
     <string name="tsync_check_inputs">Проверете пътища, опции и ограничения.</string>
     <string name="tsync_max_deletions_label">Максимален процент файлове, които могат да бъдат изтрити</string>
     <string name="tsync_command_example">Пример за 100 целеви файла</string>
+    <string name="tsync_error_delete_limit">Лимитът за изтриване е достигнат. Архивните ходове могат да се броят към това ограничение. Прегледайте заданието отново и проверете настройките му, преди да опитате отново.</string>
 </resources>

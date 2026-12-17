@@ -1794,4 +1794,5 @@
     <string name="tsync_check_inputs">Tjek stier, muligheder og grænser.</string>
     <string name="tsync_max_deletions_label">Maksimal procentdel af filer, der kan slettes</string>
     <string name="tsync_command_example">Eksempel på 100 destinationsfiler</string>
+    <string name="tsync_error_delete_limit">Sletningsgrænsen er nået. Arkivflytninger kan tælle med i denne grænse. Se et eksempel på jobbet igen, og kontroller dets indstillinger, før du prøver igen.</string>
 </resources>

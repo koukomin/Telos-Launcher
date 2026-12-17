@@ -2176,4 +2176,5 @@
     <string name="tsync_check_inputs">পাথ, বিকল্প এবং সীমা পরীক্ষা করুন।</string>
     <string name="tsync_max_deletions_label">মোছা হতে পারে এমন ফাইলগুলির সর্বাধিক শতাংশ৷</string>
     <string name="tsync_command_example">100টি গন্তব্য ফাইলের উদাহরণ</string>
+    <string name="tsync_error_delete_limit">মুছে ফেলার সীমা পৌঁছেছে। সংরক্ষণাগার সরানো এই সীমার দিকে গণনা করতে পারে। আবার কাজের পূর্বরূপ দেখুন এবং পুনরায় চেষ্টা করার আগে সেটিংস চেক করুন।</string>
 </resources>

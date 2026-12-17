@@ -807,4 +807,5 @@
     <string name="tsync_preview_conflicts">Antaŭrigardo povas preterlasi konfliktajn kopiojn. Revizu ambaŭ dosierujojn antaŭ sinkronigi.</string>
     <string name="tsync_max_deletions_label">Maksimuma procento de dosieroj kiuj povas esti forigitaj</string>
     <string name="tsync_command_example">Ekzemplo por 100 celdosieroj</string>
+    <string name="tsync_error_delete_limit">Limo de forigo atingita. Arkivaj movoj povas kalkuli al ĉi tiu limo. Antaŭrigardu la laboron denove kaj kontrolu ĝiajn agordojn antaŭ reprovi.</string>
 </resources>

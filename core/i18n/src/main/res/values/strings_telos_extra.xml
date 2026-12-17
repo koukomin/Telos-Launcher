@@ -141,4 +141,5 @@
     <string name="tsync_check_inputs">Check paths, options and limits.</string>
     <string name="tsync_max_deletions_label">Maximum percentage of files that may be deleted</string>
     <string name="tsync_command_example">Example for 100 destination files</string>
+    <string name="tsync_error_delete_limit">Deletion limit reached. Archive moves can count towards this limit. Preview the job again and check its settings before retrying.</string>
 </resources>

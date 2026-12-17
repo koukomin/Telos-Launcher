@@ -930,4 +930,5 @@
     <string name="tsync_preview_conflicts">Папярэдні прагляд можа апусціць канфліктныя копіі. Праверце абедзве папкі перад сінхранізацыяй.</string>
     <string name="tsync_max_deletions_label">Максімальны працэнт файлаў, якія можна выдаліць</string>
     <string name="tsync_command_example">Прыклад для 100 файлаў прызначэння</string>
+    <string name="tsync_error_delete_limit">Deletion limit reached. Архіўныя перамяшчэнні могуць залічвацца ў гэты ліміт. Preview the job again and check its settings before retrying.</string>
 </resources>
