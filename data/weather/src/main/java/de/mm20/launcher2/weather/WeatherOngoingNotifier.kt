@@ -72,7 +72,7 @@ class WeatherOngoingNotifier(
         val pressure = current.pressure?.let {
             "${context.getString(I18nR.string.weather_metric_pressure)}: ${it.roundToInt()} hPa"
         }
-        val metrics = listOfNotNull(minMaxStr, humidity, wind, uv, pressure).joinToString("  ")
+        val metrics = listOfNotNull(wind, humidity, uv, pressure).joinToString("  ·  ")
 
         manager.deleteNotificationChannel("weather_ongoing_channel")
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
@@ -89,44 +89,43 @@ class WeatherOngoingNotifier(
             manager.createNotificationChannel(channel)
         }
 
-        // Summary Text
         val title = "$tempStr - $locationName"
         val summaryLine = listOfNotNull(minMaxStr, humidity).joinToString(" | ")
-
-        // Build Hourly Strip for BigText
+        val conditionLine = listOf(current.condition, minMaxStr).filter { it.isNotBlank() }.joinToString(" · ")
         val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
-        val hourlyItems = forecasts.take(8).joinToString("  ") { fc ->
-            val h = try {
-                Instant.ofEpochMilli(fc.timestamp).atZone(ZoneId.systemDefault()).format(timeFormat)
-            } catch (e: Exception) { "12:00" }
-            val precip = fc.precipProbability?.let { "$it% " }.orEmpty()
-            val t = formatTemp(fc.temperature - KELVIN, isImperial)
-            val iconEmoji = when (fc.icon) {
-                Forecast.RAIN, Forecast.HEAVY_RAIN, Forecast.LIGHT_RAIN -> "🌧"
-                Forecast.CLEAR -> if (fc.night) "🌙" else "☀️"
-                Forecast.SNOW -> "❄️"
-                Forecast.THUNDER, Forecast.THUNDERSTORM -> "🌩"
-                else -> "☁️"
-            }
-            "$h: $t ($precip$iconEmoji)"
-        }
-
-        val bigText = "$title\n$metrics\n\n$hourlyItems"
-
         val pendingIntent = weatherNotificationIntent(context, NOTIFICATION_ID)
-
         val smallIconRes = de.mm20.launcher2.base.R.drawable.ic_glyph_weather
+        val fontScale = context.resources.configuration.fontScale
         val compact = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_compact).apply {
-            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_temp, tempStr)
-            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_condition, current.condition.ifBlank { minMaxStr })
-            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_location, locationName)
+            setImageViewResource(de.mm20.launcher2.weather.R.id.weather_notif_icon, notificationWeatherIcon(current.icon, current.night))
+            setContentDescription(de.mm20.launcher2.weather.R.id.weather_notif_icon, current.condition)
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_title, title)
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_summary, conditionLine)
         }
         val expanded = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_expanded).apply {
-            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_temp, tempStr)
-            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_condition, current.condition.ifBlank { minMaxStr })
-            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_location, locationName)
+            setImageViewResource(de.mm20.launcher2.weather.R.id.weather_notif_icon, notificationWeatherIcon(current.icon, current.night))
+            setContentDescription(de.mm20.launcher2.weather.R.id.weather_notif_icon, current.condition)
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_title, title)
+            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_summary, conditionLine)
             setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_metrics, metrics)
-            setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_hourly, hourlyItems)
+            removeAllViews(de.mm20.launcher2.weather.R.id.weather_notif_hours)
+            forecasts.take(notificationHourCount(context.resources.configuration.screenWidthDp, fontScale)).forEach { fc ->
+                val hour = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_hour)
+                val time = runCatching { Instant.ofEpochMilli(fc.timestamp).atZone(ZoneId.systemDefault()).format(timeFormat) }.getOrDefault("—")
+                val probability = fc.precipProbability?.let { "$it%" }.orEmpty()
+                val temp = formatTemp(fc.temperature - KELVIN, isImperial)
+                hour.setTextViewText(de.mm20.launcher2.weather.R.id.weather_hour_time, time)
+                hour.setTextViewText(de.mm20.launcher2.weather.R.id.weather_hour_precip, probability)
+                hour.setImageViewResource(de.mm20.launcher2.weather.R.id.weather_hour_icon, notificationWeatherIcon(fc.icon, fc.night))
+                hour.setContentDescription(de.mm20.launcher2.weather.R.id.weather_hour_icon, fc.condition)
+                if (fontScale >= 1.5f) {
+                    hour.setViewVisibility(de.mm20.launcher2.weather.R.id.weather_hour_precip, android.view.View.GONE)
+                    hour.setTextViewText(de.mm20.launcher2.weather.R.id.weather_hour_temp, listOf(temp, probability).filter { it.isNotBlank() }.joinToString(" · "))
+                } else {
+                    hour.setTextViewText(de.mm20.launcher2.weather.R.id.weather_hour_temp, temp)
+                }
+                addView(de.mm20.launcher2.weather.R.id.weather_notif_hours, hour)
+            }
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)

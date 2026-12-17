@@ -6,3 +6,4 @@
 • Recover creative videos when saving fails.
 • Improve Media settings for large text.
 • Show the current available weather forecast.
+• Improve the hourly weather notification.

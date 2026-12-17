@@ -1,0 +1,36 @@
+package de.mm20.launcher2.ui.weather
+
+import android.app.Application
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.RemoteViews
+import android.widget.TextView
+import de.mm20.launcher2.weather.R as WeatherR
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(manifest = Config.NONE, application = Application::class, sdk = [28])
+class WeatherNotificationViewsTest {
+    @Test fun expandedRemoteViewInflatesAndRendersSeparateHours() {
+        val context = RuntimeEnvironment.getApplication()
+        val views = RemoteViews(context.packageName, WeatherR.layout.weather_notification_expanded)
+        views.setTextViewText(WeatherR.id.weather_notif_title, "10° - Athens")
+        for (time in listOf("20:00", "21:00")) {
+            val hour = RemoteViews(context.packageName, WeatherR.layout.weather_notification_hour)
+            hour.setTextViewText(WeatherR.id.weather_hour_time, time)
+            views.addView(WeatherR.id.weather_notif_hours, hour)
+        }
+        val result = views.apply(context, FrameLayout(context))
+        assertEquals("10° - Athens", result.findViewById<TextView>(WeatherR.id.weather_notif_title).text.toString())
+        val hours = result.findViewById<LinearLayout>(WeatherR.id.weather_notif_hours)
+        assertEquals(2, hours.childCount)
+        assertEquals("21:00", hours.getChildAt(1).findViewById<TextView>(WeatherR.id.weather_hour_time).text.toString())
+        assertNotNull(result.findViewById<android.widget.ImageView>(WeatherR.id.weather_notif_icon))
+    }
+}

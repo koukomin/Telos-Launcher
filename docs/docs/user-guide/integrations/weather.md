@@ -54,7 +54,13 @@ Tap **Open** in the weather radar section for the interactive Windy map. It open
 
 Use **Choose image** in the Weather menu to add a local photo to the current conditions card. Use **Delete photo** to return to the weather illustration, or **Share as image** to send the selected photo with a weather caption. Telos stores a smaller copy without the original metadata; it does not upload the photo. Image sharing is unavailable when Weather is password protected.
 
-In **Settings > Integrations > Weather**, enable **Daily forecast** and tap the time to change it. Android runs the notification around that time when a recent forecast is available. It may run later when battery is low. This is separate from ongoing weather and threshold alerts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0481c51b39e1aa06a3a3df2c846e3085a99076b4e401b799de68fa20561db3ea -->
+
+In **Settings > Integrations > Weather**, enable **Daily forecast** and tap the time to change it. Android runs the notification around that time when a recent forecast is available. It may run later when battery is low. This is separate from ongoing weather and threshold alerts. The ongoing notification shows current conditions and a compact hourly strip; fewer hours are shown at larger text sizes. Android and the device manufacturer control the application name and header icon in the notification shade.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

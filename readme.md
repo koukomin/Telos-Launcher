@@ -965,7 +965,13 @@ Integrations are under **Settings > Integrations**, plugins under **Settings > A
 
 <!-- coderabbit-ai-generated-section:v1:e5f874f4c739d164eaf4b1d90da9c60ec8abaeb77bb61c1c335dd7cc753341d4 -->
 
-Refreshing in Telos Weather keeps the last forecast while it waits for new data. The dashboard, launcher and ongoing notification select the current available forecast instead of the oldest stored hour. Breezy Weather sends its own updates. Tapping a weather alert opens Weather.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e1477ca1692a6ce95503ecb77e96c2408be2187307389bed92e32e3028ca4d1 -->
+
+Refreshing in Telos Weather keeps the last forecast while it waits for new data. The dashboard, launcher and ongoing notification select the current available forecast instead of the oldest stored hour. Breezy Weather sends its own updates. Tapping a weather alert opens Weather. The ongoing notification presents hourly forecasts in columns that adapt to text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
