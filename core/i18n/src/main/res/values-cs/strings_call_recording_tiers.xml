@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth hovor: pro obousměrné nahrávání povolte Shizuku v Telos System</string>
+    <string name="call_rec_status_title">Stav záznamu</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktivní (VOICE_CALL, obousměrný včetně Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Přístupnost aktivní (zesílení sluchátka/reproduktoru). Klepnutím nastavte Shizuku pro Bluetooth</string>
+    <string name="call_rec_status_mic_only">Pouze standardní mikrofon (omezeno u Bluetooth). Klepnutím nastavte Shizuku v Telos System</string>
+</resources>

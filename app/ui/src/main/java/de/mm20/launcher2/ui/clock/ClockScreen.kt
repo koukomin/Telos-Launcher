@@ -36,7 +36,6 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -60,7 +59,6 @@ import de.mm20.launcher2.comms.clock.ClockAlarms
 import de.mm20.launcher2.comms.clock.WorldClockSearch
 import de.mm20.launcher2.comms.clock.WorldClockCity
 import de.mm20.launcher2.comms.repository.RadioRepository
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex

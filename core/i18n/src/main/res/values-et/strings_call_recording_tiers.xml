@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth-kõne: kahepoolseks salvestamiseks luba Telos Systemis Shizuku</string>
+    <string name="call_rec_status_title">Salvestuse olek</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktiivne (VOICE_CALL, kahepoolne sh Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Hõlbustus aktiivne (kuulari/kõlari võimendus). Puuduta Shizuku seadistamiseks Bluetoothi jaoks</string>
+    <string name="call_rec_status_mic_only">Ainult tavamikrofon (Bluetoothis piiratud). Puuduta Shizuku seadistamiseks Telos Systemis</string>
+</resources>

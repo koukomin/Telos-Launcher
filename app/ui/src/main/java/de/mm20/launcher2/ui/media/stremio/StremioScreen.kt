@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.media.MediaTabButton
+import kotlinx.coroutines.flow.first
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyber
@@ -26,13 +28,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -81,6 +81,10 @@ fun StremioScreen(
     addonRequestId: Long = 0L,
     initialDetailType: String? = null,
     initialDetailId: String? = null,
+    initialProgress: de.mm20.launcher2.comms.stremio.WatchProgress? = null,
+    onProgressConsumed: () -> Unit = {},
+    initialPreview: de.mm20.launcher2.comms.stremio.MetaPreview? = null,
+    onPreviewConsumed: () -> Unit = {},
 ) {
     val vm: StremioViewModel = viewModel()
     val accepted by vm.noticeAccepted.collectAsStateWithLifecycle()
@@ -97,8 +101,37 @@ fun StremioScreen(
     var showAccount by remember { mutableStateOf(false) }
     var showTrakt by remember { mutableStateOf(false) }
     var showProfiles by remember { mutableStateOf(false) }
+    var showBackup by rememberSaveable { mutableStateOf(false) }
     val email by vm.accountEmail.collectAsStateWithLifecycle()
+    val resumeHistory by vm.progressHistory.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    if (accepted && showBackup) StremioBackupDialog { showBackup = false }
+    val lockSettings: de.mm20.launcher2.preferences.applock.AppLockSettings = org.koin.compose.koinInject()
+    suspend fun sharedAccessAllowed(): Boolean {
+        val enabled = lockSettings.enabled.first()
+        val lockedTabs = lockSettings.lockedVirtualAppTabs.first()
+        val lockedApps = lockSettings.lockedVirtualApps.first()
+        return de.mm20.launcher2.ui.media.hub.canUseMediaSource(
+            enabled, lockedTabs, lockedApps, "media_stremio", "telos_stremio_app",
+        )
+    }
+    androidx.compose.runtime.LaunchedEffect(initialPreview, accepted) {
+        val preview = initialPreview ?: return@LaunchedEffect
+        if (accepted) {
+            if (sharedAccessAllowed()) vm.open(preview)
+            onPreviewConsumed()
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(initialProgress, accepted, resumeHistory) {
+        val requested = initialProgress ?: return@LaunchedEffect
+        if (accepted) {
+            // Use the current profile's matching entry, never stale data from another account.
+            resumeHistory.takeIf { sharedAccessAllowed() && !de.mm20.launcher2.comms.media.video.VideoPrefs.privateMode(context) }?.firstOrNull {
+                it.type == requested.type && it.id == requested.id && it.videoId == requested.videoId
+            }?.let(vm::openProgress)
+            onProgressConsumed()
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(addonRequestId, initialAddon, initialDetailType, initialDetailId) {
         val fromLink = initialAddon?.let { de.mm20.launcher2.comms.stremio.StremioProtocol.parseDeepLink(it) }
         val type = initialDetailType?.trim().orEmpty().ifBlank {
@@ -156,6 +189,10 @@ fun StremioScreen(
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.dl_settings_rules)) },
                     onClick = { showActions = false; showNetworkRules = true },
+                )
+                if (accepted) androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.preference_screen_backup)) },
+                    onClick = { showActions = false; showBackup = true },
                 )
                 if (email != null) androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.au22_stremio_account)) },
@@ -572,34 +609,17 @@ private fun CyberTechStremioTabStrip(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         tabs.forEach { (index, iconRes, labelRes) ->
-            val isSelected = selectedTab == index
-            val accent = de.mm20.launcher2.ui.component.TelosCyber.accentFor(index)
-            val borderColor = if (isSelected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-            val containerColor = if (isSelected) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
-            val shape = RoundedCornerShape(12.dp)
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(shape)
-                    .background(containerColor)
-                    .telosTechCard(
-                        borderColor = borderColor,
-                        shape = shape,
-                        borderWidth = if (isSelected) 2.dp else 1.dp,
-                        alpha = if (isSelected) 0.9f else 0.4f,
-                    )
-                    .clickable { onTabSelected(index) }
-                    .padding(vertical = 12.dp, horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = stringResource(labelRes),
-                    modifier = Modifier.size(24.dp),
-                    tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            MediaTabButton(
+                index = index,
+                iconRes = iconRes,
+                labelRes = labelRes,
+                selected = selectedTab == index,
+                selectedBorderWidth = 2.dp,
+                horizontalPadding = 4.dp,
+                verticalPadding = 12.dp,
+                modifier = Modifier.weight(1f),
+                showLabel = false,
+            ) { onTabSelected(index) }
         }
     }
 }

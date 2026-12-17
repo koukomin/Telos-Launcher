@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Glao Bluetooth: cumasaigh Shizuku i Telos System le haghaidh taifeadadh déthreo</string>
+    <string name="call_rec_status_title">Stádas gabhála</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku gníomhach (VOICE_CALL, déthreo lena n-áirítear Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Inrochtaineacht ghníomhach (treisiú cluasáin/callaire). Tapáil chun Shizuku a shocrú do Bluetooth</string>
+    <string name="call_rec_status_mic_only">Micreafón caighdeánach amháin (teoranta ar Bluetooth). Tapáil chun Shizuku a shocrú i Telos System</string>
+</resources>

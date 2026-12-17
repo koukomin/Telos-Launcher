@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Chamada Bluetooth: ative o Shizuku no Telos System para gravação bidirecional</string>
+    <string name="call_rec_status_title">Estado da gravação</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku ativo (VOICE_CALL, bidirecional incluindo Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Acessibilidade ativa (reforço do auscultador/altifalante). Toque para configurar o Shizuku para Bluetooth</string>
+    <string name="call_rec_status_mic_only">Apenas microfone padrão (limitado em Bluetooth). Toque para configurar o Shizuku no Telos System</string>
+</resources>

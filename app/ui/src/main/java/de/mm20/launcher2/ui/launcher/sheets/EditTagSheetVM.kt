@@ -12,7 +12,6 @@ import de.mm20.launcher2.data.customattrs.CustomIcon
 import de.mm20.launcher2.icons.IconService
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.search.SavableSearchable
-import de.mm20.launcher2.search.SearchService
 import de.mm20.launcher2.search.Tag
 import de.mm20.launcher2.services.tags.TagsService
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +27,6 @@ import org.koin.core.component.inject
 class EditTagSheetVM : ViewModel(), KoinComponent {
 
     private val tagService: TagsService by inject()
-    private val searchService: SearchService by inject()
     private val iconService: IconService by inject()
     private val appRepository: AppRepository by inject()
 

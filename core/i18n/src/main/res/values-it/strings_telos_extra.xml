@@ -147,4 +147,16 @@
     <string name="weather_storm_tracks">Traiettorie delle tempeste tropicali</string>
     <string name="weather_no_active_storms">Nessuna tempesta tropicale attiva</string>
     <string name="weather_flat_icons">Icone meteo piatte</string>
+    <string name="preference_automatic_device_optimization">Ottimizzazione automatica del dispositivo</string>
+    <string name="preference_automatic_device_optimization_summary">Riduce il caricamento delle icone in background sui dispositivi con poca memoria o pochi core. Riduce temporaneamente anche gli effetti decorativi quando lo scorrimento rimane lento.</string>
+    <string name="preference_performance_status_title">Stato delle prestazioni</string>
+    <string name="preference_performance_status_summary">Ultimo campione del cassetto: %1$s ms · %2$s/%3$s in ritardo\nEffetti ora ridotti: %4$s\nPrecaricamento limitato: %5$s\nRAM disponibile all’apertura: %6$s / %7$s\nCache icone all’apertura / limite attuale: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Confronto del cassetto</string>
+    <string name="preference_drawer_baseline_help">Scorri per ottenere un campione e salvalo come riferimento. Scorri di nuovo per confrontare.</string>
+    <string name="preference_drawer_baseline_summary">Riferimento: %1$s ms · %2$s/%3$s in ritardo\nUltimo: %4$s ms · %5$s/%6$s in ritardo</string>
+    <string name="preference_performance_frame_details">95° percentile: %1$s ms\nRapporti fotogramma persi: %2$s</string>
+    <string name="preference_drawer_search_start">Ricerca tablet sul bordo iniziale</string>
+    <string name="preference_drawer_search_start_summary">Se disattivato usa il bordo finale. La direzione segue la lingua.</string>
+    <string name="drawer_alphabet_index">Indice delle app</string>
+    <string name="drawer_current_section">Sezione: %1$s</string>
 </resources>

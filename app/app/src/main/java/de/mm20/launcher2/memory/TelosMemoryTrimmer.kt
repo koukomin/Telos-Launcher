@@ -72,17 +72,18 @@ class TelosMemoryTrimmer private constructor(
     }
 
     override fun onTrimMemory(level: Int) {
-        when {
-            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> {
+        when (classifyMemoryTrim(level)) {
+            MemoryTrimAction.CRITICAL -> {
                 Log.w(TAG, "onTrimMemory: TRIM_MEMORY_RUNNING_CRITICAL ($level) - Evicting all unpinned caches")
                 purgeNonEssentialCaches(critical = true)
             }
-            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> {
+            MemoryTrimAction.MODERATE -> {
                 purgeNonEssentialCaches(critical = false)
             }
-            level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> {
-                TelosIconCache.trimHalf()
+            MemoryTrimAction.UI_HIDDEN -> {
+                purgeNonEssentialCaches(critical = false)
             }
+            MemoryTrimAction.NONE -> Unit
         }
     }
 
@@ -94,6 +95,7 @@ class TelosMemoryTrimmer private constructor(
     }
 
     private fun purgeNonEssentialCaches(critical: Boolean) {
+        de.mm20.launcher2.icons.RenderedLauncherIconCache.onMemoryPressure()
         // 1. Evict or trim shared Icon Cache
         if (critical) {
             TelosIconCache.evictUnpinned()
@@ -124,4 +126,14 @@ class TelosMemoryTrimmer private constructor(
             }
         }
     }
+}
+
+internal enum class MemoryTrimAction { NONE, UI_HIDDEN, MODERATE, CRITICAL }
+
+// UI_HIDDEN is a visibility signal, although its numeric value exceeds RUNNING_CRITICAL.
+internal fun classifyMemoryTrim(level: Int): MemoryTrimAction = when {
+    level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> MemoryTrimAction.UI_HIDDEN
+    level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL -> MemoryTrimAction.CRITICAL
+    level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> MemoryTrimAction.MODERATE
+    else -> MemoryTrimAction.NONE
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Skickar</string>
+    <string name="sms_status_sent">Skickat</string>
+    <string name="sms_status_delivered">Levereras</string>
+    <string name="sms_status_delivery_failed">Ej levererad</string>
+    <string name="sms_draft_save_failed">Det gick inte att spara utkastet. Försök igen.</string>
+</resources>

@@ -1,0 +1,36 @@
+name: Telos Sync CLI integration
+on:
+  pull_request:
+    paths:
+      - 'app/ui/src/**/ui/sync/**'
+      - 'tools/rclone*'
+      - '.github/workflows/rclone*.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
+      - name: Verify native CLI fixture
+        run: |
+          version=$(sed -n 's/^version=//p' tools/rclone.properties)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd "$RUNNER_TEMP"
+          file="rclone-$version-linux-amd64"
+          curl -fsSLO "https://downloads.rclone.org/$version/$file.zip"
+          curl -fsSLO "https://downloads.rclone.org/$version/SHA256SUMS"
+          awk -v name="$file.zip" '$2 == name' SHA256SUMS | sha256sum -c -
+          unzip -j "$file.zip" "$file/rclone"
+          echo "TELOS_TEST_RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
+      - name: Run sync tests and compile instrumentation suite
+        run: ./gradlew :app:ui:testDefaultDebugUnitTest --tests 'de.mm20.launcher2.ui.sync.*' :app:ui:compileDefaultDebugAndroidTestKotlin :app:app:bundleRclone --max-workers=1 -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process

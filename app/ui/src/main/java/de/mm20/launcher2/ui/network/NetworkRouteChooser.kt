@@ -17,7 +17,6 @@ import de.mm20.launcher2.network.NetworkEngine
 import de.mm20.launcher2.network.NetState
 import de.mm20.launcher2.network.api.NetworkSettings
 import de.mm20.launcher2.network.api.WireguardController
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 

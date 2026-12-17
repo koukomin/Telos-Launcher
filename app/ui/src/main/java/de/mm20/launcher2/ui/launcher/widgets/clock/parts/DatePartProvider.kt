@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.base.LocalTime
+import de.mm20.launcher2.ui.base.LocalMinuteTime
 import de.mm20.launcher2.ui.locals.LocalCalendarSystems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -29,7 +29,7 @@ class DatePartProvider : PartProvider {
 
     @Composable
     override fun Component(compactLayout: Boolean) {
-        val time = LocalTime.current
+        val time = LocalMinuteTime.current
         val date = Date(time)
         val verticalLayout = !compactLayout
         val context = LocalContext.current

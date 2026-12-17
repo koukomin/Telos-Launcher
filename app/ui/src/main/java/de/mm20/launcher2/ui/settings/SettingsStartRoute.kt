@@ -14,6 +14,7 @@ import de.mm20.launcher2.ui.settings.gestures.GesturesSettingsRoute
 import de.mm20.launcher2.ui.settings.hiddenitems.HiddenItemsSettingsRoute
 import de.mm20.launcher2.ui.settings.homescreen.HomescreenSettingsRoute
 import de.mm20.launcher2.ui.comms.CommsDashboardRoute
+import de.mm20.launcher2.ui.downloads.downloadsRouteFromIntent
 import de.mm20.launcher2.ui.store.StoreDashboardRoute
 import de.mm20.launcher2.ui.settings.media.MediaIntegrationSettingsRoute
 import de.mm20.launcher2.ui.settings.search.SearchSettingsRoute
@@ -74,7 +75,7 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsActivity.ROUTE_MEDIA -> de.mm20.launcher2.ui.media.hub.MediaHubRoute(
             intent.getStringExtra(SettingsDeepLinkContract.EXTRA_MEDIA_SPACE).orEmpty()
         )
-        SettingsActivity.ROUTE_PHOTOS -> de.mm20.launcher2.ui.media.docs.ViewerRoute
+        SettingsActivity.ROUTE_PHOTOS -> de.mm20.launcher2.ui.camera.cameraGalleryRoute(intent) ?: de.mm20.launcher2.ui.media.docs.ViewerRoute
         SettingsDeepLinkContract.ROUTE_VIEWER -> de.mm20.launcher2.ui.media.docs.ViewerRoute
         SettingsActivity.ROUTE_FILES -> de.mm20.launcher2.ui.files.FilesRoute
         "settings/akou" -> de.mm20.launcher2.ui.media.akou.AkouRoute
@@ -116,9 +117,7 @@ internal fun resolveSettingsStartRoute(intent: Intent): NavKey? {
         SettingsActivity.ROUTE_SCREENSHOT -> de.mm20.launcher2.ui.screenshot.ScreenshotRoute
         SettingsActivity.ROUTE_NOTES -> de.mm20.launcher2.ui.notes.NotesRoute
         SettingsActivity.ROUTE_CALENDAR -> de.mm20.launcher2.ui.calendar.CalendarRoute
-        SettingsActivity.ROUTE_DOWNLOADS -> de.mm20.launcher2.ui.downloads.DownloadsRoute(
-            initialUrls = intent.getStringArrayListExtra(SettingsDeepLinkContract.EXTRA_DOWNLOAD_URLS).orEmpty(),
-        )
+        SettingsActivity.ROUTE_DOWNLOADS -> downloadsRouteFromIntent(intent)
         SettingsDeepLinkContract.ROUTE_TELOS_PAGE -> {
             val topic = intent.getStringExtra(SettingsDeepLinkContract.EXTRA_HELP_TOPIC)
             if (topic.isNullOrEmpty()) de.mm20.launcher2.ui.help.HelpDashboardRoute

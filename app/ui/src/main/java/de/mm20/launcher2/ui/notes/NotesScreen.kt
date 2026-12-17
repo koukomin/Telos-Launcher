@@ -79,6 +79,9 @@ fun NotesScreen() {
     val filter by vm.filter.collectAsState()
     val label by vm.label.collectAsState()
     val syncing by vm.syncing.collectAsState()
+    val destinationResults by vm.destinationResults.collectAsState()
+    val lastSuccessfulSync by vm.lastSuccessfulSync.collectAsState()
+    val syncHadIssues by vm.syncHadIssues.collectAsState()
     val message by vm.message.collectAsState()
     // saved with the instance state, so that a rotation does not throw away the note that is being written
     var editing by rememberSaveable(stateSaver = noteSaver) { mutableStateOf<Note?>(null) }
@@ -97,6 +100,7 @@ fun NotesScreen() {
         edited = false
     }
     var showSync by rememberSaveable { mutableStateOf(false) }
+    var showPinnedActions by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     val snack = remember { SnackbarHostState() }
@@ -110,6 +114,8 @@ fun NotesScreen() {
         when (p[0]) {
             "import" -> if (p.getOrNull(2)?.toIntOrNull().let { it != null && it > 0 }) stringResource(I18nR.string.notes_imported_skipped, p[1].toInt(), p[2].toInt())
                 else stringResource(I18nR.string.notes_imported, p[1].toInt())
+            "sync_not_configured" -> stringResource(I18nR.string.au3_commsfreeze_not_configured)
+            "sync_incomplete" -> stringResource(I18nR.string.hc_failed_try_again)
             "sync" -> if (p.getOrNull(3)?.toIntOrNull().let { it != null && it > 0 }) stringResource(I18nR.string.notes_synced_skipped, p[1].toInt(), p[2].toInt(), p[3].toInt())
                 else stringResource(I18nR.string.notes_synced, p[1].toInt(), p[2].toInt())
             else -> stringResource(I18nR.string.notes_sync_failed, it.substringAfter(':'))
@@ -117,7 +123,15 @@ fun NotesScreen() {
     }
     // a label filter whose notes are all gone has no chip left to switch it off
     LaunchedEffect(labels, label) { if (label != null && label !in labels) vm.label.value = null }
-    LaunchedEffect(text) { if (text != null) { snack.showSnackbar(text); vm.message.value = null } }
+    val syncSettingsAction = stringResource(I18nR.string.settings)
+    LaunchedEffect(message, text) {
+        if (text != null) {
+            val action = if (message == "sync_not_configured") syncSettingsAction else null
+            val result = snack.showSnackbar(text, actionLabel = action, duration = if (action == null) SnackbarDuration.Short else SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) showSync = true
+            vm.message.value = null
+        }
+    }
 
     BackHandler(enabled = editing != null || searching || filter != NotesFilter.Notes) {
         when {
@@ -160,7 +174,17 @@ fun NotesScreen() {
                             title = stringResource(when (filter) {
                                 NotesFilter.Notes -> I18nR.string.notes_title; NotesFilter.Archive -> I18nR.string.notes_archive; NotesFilter.Trash -> I18nR.string.notes_trash
                             }),
-                            status = stringResource(I18nR.string.notes_title),
+                            status = when {
+                                syncing -> stringResource(I18nR.string.au3_commsfreeze_syncing)
+                                lastSuccessfulSync > 0 || syncHadIssues -> listOfNotNull(
+                                    lastSuccessfulSync.takeIf { it > 0 }?.let {
+                                        stringResource(I18nR.string.au3_commsfreeze_last_sync,
+                                            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)))
+                                    },
+                                    if (syncHadIssues) stringResource(I18nR.string.hc_failed_try_again) else null,
+                                ).joinToString(" · ")
+                                else -> stringResource(I18nR.string.notes_title)
+                            },
                             statusColor = when (filter) {
                                 NotesFilter.Notes -> TelosCyber.NeonCyan
                                 NotesFilter.Archive -> TelosCyber.NeonOrange
@@ -184,8 +208,9 @@ fun NotesScreen() {
                         Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
                     }
                     if (syncing) CircularProgressIndicator(Modifier.size(24.dp)) else Box {
-                        IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.notes_title)) }
+                        IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions)) }
                         DropdownMenu(menu, { menu = false }, containerColor = de.mm20.launcher2.ui.component.virtualAppPopup()) {
+                            DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") }, onClick = { menu = false; showPinnedActions = true })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_sync_now)) }, onClick = { menu = false; vm.syncNow() })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.notes_sync_settings)) }, onClick = { menu = false; showSync = true })
                             DropdownMenuItem(
@@ -214,6 +239,33 @@ fun NotesScreen() {
                         }
                     }
                 }
+                if (!syncing) {
+                    de.mm20.launcher2.ui.component.TelosPinnedActions(
+                        key = "notes.shortcuts",
+                        editing = showPinnedActions,
+                        onDismiss = { showPinnedActions = false },
+                        actions = listOf(
+                            de.mm20.launcher2.ui.component.TelosHudAction("sync", BaseR.drawable.autorenew_24px, stringResource(I18nR.string.notes_sync_now)) { vm.syncNow() },
+                            de.mm20.launcher2.ui.component.TelosHudAction("sync_settings", BaseR.drawable.settings_24px, stringResource(I18nR.string.notes_sync_settings)) { showSync = true },
+                            de.mm20.launcher2.ui.component.TelosHudAction("import", BaseR.drawable.download_24px, stringResource(I18nR.string.notes_import)) { importer.launch(arrayOf("*/*")) },
+                            de.mm20.launcher2.ui.component.TelosHudAction("archive", BaseR.drawable.archive_24px, stringResource(I18nR.string.notes_archive)) { closeEditor(); vm.filter.value = NotesFilter.Archive },
+                            de.mm20.launcher2.ui.component.TelosHudAction("trash", BaseR.drawable.delete_24px, stringResource(I18nR.string.notes_trash)) { closeEditor(); vm.filter.value = NotesFilter.Trash },
+                        ),
+                    )
+                }
+                destinationResults.forEach { (target, hadIssues) ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val destination = stringResource(when (target) {
+                            NotesSyncTarget.Folder -> I18nR.string.notes_sync_folder
+                            NotesSyncTarget.Nextcloud -> I18nR.string.notes_sync_nextcloud
+                        })
+                        val status = stringResource(if (hadIssues) I18nR.string.hc_failed_try_again else I18nR.string.au22_stremio_synced)
+                        Text("$destination · $status", Modifier.weight(1f))
+                        if (hadIssues) TextButton(enabled = !syncing, onClick = { vm.retrySync(target) }) {
+                            Text(stringResource(I18nR.string.hc_retry) + " · " + destination)
+                        }
+                    }
+                }
                 if (labels.isNotEmpty()) LazyRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(labels) { l ->
                         TelosTechPill(
@@ -225,7 +277,7 @@ fun NotesScreen() {
                     }
                 }
                 if (notes.isEmpty() && query.isNotBlank()) {
-                    SearchEmptyState(query)
+                    SearchEmptyState(query, onClear = { vm.query.value = "" })
                 } else if (notes.isEmpty()) {
                     de.mm20.launcher2.ui.kmp.SharedNotesHost(
                         text = "",
@@ -446,6 +498,7 @@ private fun SyncDialog(vm: NotesViewModel, onDismiss: () -> Unit) {
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.notes_sync_settings))  } },
         text = {
             Column(Modifier.verticalScrollCompat(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(I18nR.string.notes_sync_resolution_info), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(I18nR.string.notes_sync_folder), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(I18nR.string.notes_sync_folder_desc), style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -463,6 +516,7 @@ private fun SyncDialog(vm: NotesViewModel, onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = {
             s.folderUri = folder; s.ncUrl = url.trim(); s.ncUser = user.trim(); s.ncPassword = pass
+            vm.refreshDestinationResults()
             onDismiss(); vm.syncNow()
         }) { Text(stringResource(I18nR.string.notes_sync_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.notes_cancel)) } },

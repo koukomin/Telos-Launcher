@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_delete_failed">S\'ha produït un error en la supressió. És possible que alguns missatges ja s\'hagin suprimit.</string>
+</resources>

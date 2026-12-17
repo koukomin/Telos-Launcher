@@ -6,7 +6,37 @@
 
 > **Purpose**: Active state tracking for AI agents. Historical completed tasks are archived in [.artifacts/SESSION_ARCHIVE.md](SESSION_ARCHIVE.md).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f571a8e87b15658c8e5b7e337f67a6cbd93b5498d3669bb64b6e56b41a677d0b -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48c37037d46dfd01cdae8dbb1b1e67138d82dca331fe611ae1edec4c4f83b5ba -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d8e34bc888ee1c42a0639107752f1897aff24d17244b4c13da89b9144d417bd -->
+
+## Camera framing and capture options
+
+Check the full screen photo crop against the live preview on Android in portrait and landscape. Verify the watermark and retained JPEG metadata, unmodified RAW and PDF paths, and actual resolution, frame rate, aspect ratio and encoder for video. The native CameraX, encoder and sensor checks need physical hardware; browser Preview is for documentation and illustration.
+
+## Camera gallery follow-up
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Camera opens the Photos tab in the existing Viewer task, or asks Android for a gallery when Viewer is switched off. Viewer applies its configured app and tab locks. Verify Camera capture and gallery handoff, warm-task navigation, tab locks and cancellation, rotation, and accessibility at large font sizes on an Android device.
+
+## Telos app handoffs
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Downloads uses its existing virtual task for share and internal links. Repeating a handoff uses a fresh navigation request; rotating preserves the existing navigation state. Media owns video launch intents shared by Files, Viewer and Screen Recorder. Verify same-link delivery to a warm Downloads task and recording playback with both process settings on an Android device.
+
 ## Weather dashboard follow-up
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -69,7 +99,15 @@ Physical Android verification is still open for standalone and embedded navigati
 
 ---
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7388ec1d6f2ab488067ee54c743af0e38346005de3d1a8670e6e33efa3e39d0 -->
+
 ## ⏳ Open TODOs
+
+- Phone and Messages: run the visual, font and theme matrix on Android, exercise call-log deletion and incoming calls, and test SMS/MMS send and receive with real carriers and dual SIM. Evaluate tellows partner terms and Greek API coverage; RCS needs a supported consumer client integration. See [communications evaluation](../docs/docs/developer-guide/communications-evaluation.md).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

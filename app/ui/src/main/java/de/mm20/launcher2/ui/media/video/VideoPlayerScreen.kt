@@ -1,12 +1,14 @@
 package de.mm20.launcher2.ui.media.video
 
-import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.ui.res.stringResource
 import android.content.Context
+import android.content.ComponentName
+import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,7 +47,6 @@ import de.mm20.launcher2.comms.media.video.SubtitleService
 import de.mm20.launcher2.comms.media.video.SubtitleResult
 import de.mm20.launcher2.comms.media.video.torrent.TorrentState
 import de.mm20.launcher2.comms.media.video.torrent.TorrentStreamer
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -181,15 +182,14 @@ private fun PlayerContent(
     val titles = media.titles
     val startIndex = media.startIndex
 
-    // music and radio pause while the video plays; the main process decides about resuming them
+    val handoffOwner = remember { android.os.SystemClock.elapsedRealtimeNanos() }
+    val playStateChanged = remember { booleanArrayOf(false) }
     fun videoState(state: String) {
-        de.mm20.launcher2.comms.media.video.PlayerBridge.send(
-            context.applicationContext,
-            de.mm20.launcher2.comms.media.video.PlayerBridge.ACTION_VIDEO,
-        ) { putString("state", state) }
+        de.mm20.launcher2.comms.media.video.PlayerBridge.videoHandoffEvent(context.applicationContext, handoffOwner, state)
     }
 
     val networkGate = remember { de.mm20.launcher2.comms.network.TransferNetworkGate.get(context, "torrent") }
+    val networkAllowed by networkGate.allowed.collectAsStateWithLifecycle()
     val managedNetwork = isTorrent || uris.any { it.scheme in setOf("http", "https") && it.host !in setOf("127.0.0.1", "localhost", "::1", "[::1]") }
     val stremioIntent = remember(context) { context.findActivity()?.intent?.let { android.content.Intent(it) } }
     val stremio = stremioIntent?.getBooleanExtra("stremio_playback", false) == true
@@ -218,7 +218,6 @@ private fun PlayerContent(
         return
     }
     val player = remember {
-        videoState("started")
         val renderers = de.mm20.launcher2.comms.media.MediaDecoderPack.renderersFactory(context)
         // Addresses of network storages (rem://) are read through Telos Files.
         val sourceFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(
@@ -324,7 +323,6 @@ private fun PlayerContent(
                 else if (progress in 0.02f..0.95f) ResumeStore.position(context, resumeKey) else 0L
             setMediaItems(items, startIndex, resumeAt)
             if (!managedNetwork || networkGate.allowed.value) prepare()
-            playWhenReady = true
         }
     }
 
@@ -464,6 +462,16 @@ private fun PlayerContent(
     }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                playStateChanged[0] = true
+                // Once the video releases focus, it can no longer vouch for who is using audio.
+                if (!playWhenReady) videoState("abandoned")
+            }
+
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                videoState("abandoned")
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 saveProgress(force = !isPlaying)
                 onPlayingChanged(isPlaying)
@@ -537,6 +545,10 @@ private fun PlayerContent(
             player.release()
             videoState("stopped")
         }
+    }
+    LaunchedEffect(player) {
+        de.mm20.launcher2.comms.media.video.PlayerBridge.requestVideoHandoff(context.applicationContext, handoffOwner)
+        if (!playStateChanged[0] && player.playerError == null) player.play()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { saveProgress() }
     // VideoPlaybackService owns the media session while the activity is stopped/locked.
@@ -833,7 +845,6 @@ private fun PlayerContent(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .focusable()
             .onKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) {
                     val duration = player.duration.coerceAtLeast(1L)
@@ -855,8 +866,8 @@ private fun PlayerContent(
                         Key.X -> changeDelay(subDelay + 100L)
                         Key.A -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume - 1).coerceAtLeast(0), 0)
                         Key.Pound -> audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (currentVolume + 1).coerceAtMost(maxVolume), 0)
-                        Key.S -> { /* TODO Subtitle switch */ }
-                        Key.J -> { /* TODO Subtitle switch */ }
+                        Key.S -> cycleSubtitle(player, 1)
+                        Key.J -> cycleSubtitle(player, -1)
                         Key.F -> playerView?.resizeMode = if (playerView?.resizeMode == androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
                         Key.O -> showMenu = !showMenu
                         Key.Spacebar -> if (player.isPlaying) player.pause() else player.play()
@@ -865,6 +876,7 @@ private fun PlayerContent(
                     true
                 } else false
             }
+            .focusable()
     ) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -1014,15 +1026,50 @@ private fun PlayerContent(
                 )
             }
         } else if (playbackError && !inPictureInPicture) {
-            val remote = player.currentMediaItem?.localConfiguration?.uri?.let { RemoteVideo.isRemote(it) } == true
-            Text(
-                text = stringResource(if (remote) I18nR.string.vn_network_open_failed else I18nR.string.au_video_playback_error),
-                color = Color.White,
-                style = MaterialTheme.typography.bodyLarge,
+            val failedUri = player.currentMediaItem?.localConfiguration?.uri
+            val remote = failedUri?.let(RemoteVideo::isRemote) == true
+            val externalUri = failedUri?.takeIf { it.scheme == "content" && !remote && !isTorrent && !stremio }
+            Column(
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp)
                     .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                     .padding(horizontal = 20.dp, vertical = 10.dp),
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(if (remote) I18nR.string.vn_network_open_failed else I18nR.string.au_video_playback_error),
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                TextButton(
+                    onClick = {
+                        if (!managedNetwork || networkGate.allowed.value) {
+                            runCatching { player.prepare(); player.play() }
+                                .onSuccess { playbackError = false }
+                                .onFailure { playbackError = true }
+                        }
+                    },
+                    enabled = !managedNetwork || networkAllowed,
+                ) {
+                    Text(stringResource(I18nR.string.hc_retry), color = if (!managedNetwork || networkAllowed) Color.White else Color.LightGray)
+                }
+                if (externalUri != null) {
+                    TextButton(onClick = {
+                        val view = Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(externalUri, "video/*")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        val chooser = Intent.createChooser(view, context.getString(I18nR.string.hc_open_with))
+                            .putExtra(
+                                Intent.EXTRA_EXCLUDE_COMPONENTS,
+                                arrayOf(ComponentName(context, VideoPlayerActivity::class.java)),
+                            )
+                        runCatching { context.startActivity(chooser) }.onFailure {
+                            Toast.makeText(context, I18nR.string.au_video_playback_error, Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        Text(stringResource(I18nR.string.hc_open_with), color = Color.White)
+                    }
+                }
+            }
         }
         gestureHint?.let { hint ->
             Text(

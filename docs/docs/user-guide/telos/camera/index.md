@@ -7,17 +7,47 @@
 
 <!-- coderabbit-ai-generated-section:v1:41e70277267c6414c0c2ae2343915685f88360c8c5841c68714e8edb0e5b4925 -->
 
-Camera opens a native Telos viewfinder. Photos and videos are captured inside Telos using CameraX. Its dark controls include a mode strip, zoom, camera switch, gallery and an orange photo shutter. The controls sit beside the preview in landscape and below it in portrait.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee4310eceb1b48cc44bcb0d8a76835b32f43f23745d7ead00a222cfec0c9070b -->
+
+Camera opens a native Telos viewfinder. Photos and videos are captured inside Telos using CameraX. Its dark controls include a mode strip, zoom, camera switch, gallery and an orange photo shutter. The controls sit beside the preview in landscape and below it in portrait. If camera access is denied, its permission screen offers Android app settings as well as the permission request.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f916ad66a99e345b1838bbb697afe9b17a2031179aaddaa185e406c4c47270de -->
+
+The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched off, it opens an available Android gallery instead.
+
 ## Capture
 
-- Photo: JPEG, PNG or WebP. JPEG can retain camera EXIF metadata; re-encoded PNG/WebP remove metadata. Captures are saved in Pictures/Telos. Still capture targets approximately 5 MP to keep conversion memory bounded; the hardware chooses its nearest supported resolution. PNG/WebP conversion also samples oversized OEM images before decoding to remain within 5 MP.
-- Video: native FHD recording with a supported-quality fallback, optional microphone audio and torch where available. Videos are saved in Movies/Telos. Leaving the foreground stops recording.
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a69ef13ce20f0f23e5175458f0d6c3e60481d0d6447af544ed253490c4fd853 -->
+
+- Photo: JPEG, PNG or WebP, saved in Pictures/Telos. Capture settings include 4:3, 16:9, 1:1 and **Full screen**. Full screen fills the camera area behind translucent controls and center crops the saved photo to the viewfinder shape without stretching it.
+- Photo filters are shared with Telos Viewer. **High** resolution requests more sensor detail when CameraX and the selected camera can provide it. Re-encoded photos are sampled before processing to limit memory. A plain JPEG with metadata enabled can retain its native dimensions.
+- **Watermark** is off by default. Enable it in Capture settings to add **Telos Camera** to the lower right of new photos, or type your own text. Filters, framing and the watermark apply to JPEG, PNG and WebP still photos. RAW, panoramas, PDF scans and video use their own capture settings.
+- Standard JPEG can retain its camera metadata. When JPEG pixels are cropped, filtered or stamped, Telos carries over standard camera tags and any location you allowed, and normalizes orientation. PNG and WebP do not copy capture metadata.
+- Video: choose from the available resolution and frame rate options, 16:9 or cinematic 21:9 framing, and HEVC when supported by the camera and encoder. CameraX can select a lower compatible resolution or a different actual frame rate. Optional microphone audio and torch remain available. Videos are saved in Movies/Telos. Leaving the foreground stops recording.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 - Focus: tap the preview. Zoom: pinch or use the zoom slider. Switch between front and rear cameras with the camera selector.
 - Settings: flash, a 3/5/10-second timer, composition grid, live luminance histogram and exposure compensation. The histogram is available in the standard photo mode when the camera supports the additional analysis stream.
-- Manual sensor exposure: ISO and shutter duration controls appear only when the selected camera advertises manual-sensor support. The camera's own supported ranges constrain both controls.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1976f6a69e605e331518489112c544550d97119c2d5be8168ba49db73e12bd35 -->
+
+- Manual sensor exposure: ISO and shutter duration controls appear only when the selected camera advertises manual sensor support. For tripod shots, the 8, 15 and 30 second presets appear only when the sensor supports them.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Portrait and night: shown only when the device supplies the corresponding CameraX OEM extension. Telos does not emulate a proprietary computational photography engine.
 
 ## RAW and panorama

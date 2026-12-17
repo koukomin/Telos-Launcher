@@ -104,6 +104,8 @@ private fun Filter.matches(t: DownloadTask) = when (this) {
 @Composable
 fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
     val context = LocalContext.current
+    val (compactList, setCompactList) = de.mm20.launcher2.ui.component.rememberCompactList("downloads")
+    val densityLabel = stringResource(I18nR.string.hf_files_list_view) + " · " + stringResource(I18nR.string.desktop_theme_density_compact)
     val manager: DownloadManager = koinInject()
     val torrentController: TorrentController = koinInject()
     val backStack = LocalBackStack.current
@@ -260,6 +262,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 de.mm20.launcher2.ui.component.TelosCommandHud(
+                    pinnedActionsKey = "downloads",
                     searchQuery = query,
                     onSearchQueryChange = { query = it },
                     searchPlaceholder = stringResource(I18nR.string.dl_search),
@@ -291,7 +294,10 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                             accent = TelosCyber.accentFor(idx),
                             onClick = { filterHistory.select(f) },
                         )
-                    },
+                    } + de.mm20.launcher2.ui.component.TelosHudAction(
+                        id = "compact-list", icon = BaseR.drawable.table_rows_24px, label = densityLabel,
+                        selected = compactList, onClick = { setCompactList(!compactList) },
+                    ),
                 )
                 clip?.takeIf { settings.detectClipboard }?.let { c ->
                     ClipboardBanner(c, onAdd = {
@@ -308,7 +314,7 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                 SpeedHeader(tasks)
                 if (filter == Filter.Torrents) TorrentSpeedHeader(tasks)
                 if (visible.isEmpty() && query.isNotBlank() && tasks.isNotEmpty()) {
-                    SearchEmptyState(query)
+                    SearchEmptyState(query, onClear = { query = "" })
                 } else if (filter == Filter.Torrents && visible.isEmpty()) {
                     EmptyState(I18nR.string.dl_t_empty_title, I18nR.string.dl_t_empty_text)
                 } else if (visible.isEmpty()) {
@@ -317,14 +323,15 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                 } else {
                     LazyColumn(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (compactList) 4.dp else 10.dp),
                     ) {
                         items(visible, key = { it.id }) { t ->
                             if (t.type == DownloadType.Torrent && filter == Filter.Torrents) {
-                                TorrentCard(t, manager, onOpenDetails = { detailId = t.id }, onDelete = { deleting = t })
+                                TorrentCard(t, manager, onOpenDetails = { detailId = t.id }, onDelete = { deleting = t }, compact = compactList)
                             } else SwipeableTaskCard(
                                 task = t,
                                 manager = manager,
+                                compact = compactList,
                                 onOpenDetails = { detailId = t.id },
                                 onDelete = { deleting = t },
                             )
@@ -472,7 +479,7 @@ private fun EmptyState(title: Int, text: Int) {
 }
 
 @Composable
-private fun SwipeableTaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit) {
+private fun SwipeableTaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit, compact: Boolean = false) {
     // the state outlives recompositions and keeps the lambda it was created with: read the current task and callback
     val currentTask by androidx.compose.runtime.rememberUpdatedState(task)
     val currentDelete by androidx.compose.runtime.rememberUpdatedState(onDelete)
@@ -506,7 +513,7 @@ private fun SwipeableTaskCard(task: DownloadTask, manager: DownloadManager, onOp
             }
         },
     ) {
-        TaskCard(task, manager, onOpenDetails, onDelete)
+        TaskCard(task, manager, onOpenDetails, onDelete, compact)
     }
 }
 
@@ -519,7 +526,7 @@ private fun togglePause(manager: DownloadManager, t: DownloadTask) {
 }
 
 @Composable
-private fun TaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit) {
+private fun TaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit, compact: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
@@ -529,7 +536,7 @@ private fun TaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onOpenDetails),
     ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(if (compact) 8.dp else 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer),

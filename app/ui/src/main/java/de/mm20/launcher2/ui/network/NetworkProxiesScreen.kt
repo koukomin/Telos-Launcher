@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.network.NetworkEngine
 import de.mm20.launcher2.network.api.*
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable

@@ -17,13 +17,11 @@ import de.mm20.launcher2.comms.media.MusicPlayerService
 import de.mm20.launcher2.comms.media.MusicSleepTimer
 import de.mm20.launcher2.comms.media.MusicTrack
 import de.mm20.launcher2.comms.media.TagEditor
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import de.mm20.launcher2.comms.media.LyricsClient
 import de.mm20.launcher2.comms.media.Lyrics
 import kotlinx.coroutines.flow.first
-import org.koin.core.component.KoinComponent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive

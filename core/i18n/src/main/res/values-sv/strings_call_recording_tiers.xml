@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth-samtal: aktivera Shizuku i Telos System för tvåvägsinspelning</string>
+    <string name="call_rec_status_title">Inspelningsstatus</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktiv (VOICE_CALL, tvåvägs inklusive Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Tillgänglighet aktiv (förstärkning för hörlur/högtalare). Tryck för att ställa in Shizuku för Bluetooth</string>
+    <string name="call_rec_status_mic_only">Endast standardmikrofon (begränsat vid Bluetooth). Tryck för att ställa in Shizuku i Telos System</string>
+</resources>

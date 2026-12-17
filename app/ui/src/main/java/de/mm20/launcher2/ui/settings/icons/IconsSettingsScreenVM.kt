@@ -65,6 +65,8 @@ class IconsSettingsScreenVM(
 
     val drawerFullWidth = uiSettings.drawerFullWidth
     fun setDrawerFullWidth(enabled: Boolean) = uiSettings.setDrawerFullWidth(enabled)
+    val drawerSearchAtStart = uiSettings.drawerSearchAtStart
+    fun setDrawerSearchAtStart(enabled: Boolean) = uiSettings.setDrawerSearchAtStart(enabled)
 
     val drawerBackgroundEnabled = uiSettings.drawerBackgroundEnabled
     val drawerBackgroundColor = uiSettings.drawerBackgroundColor

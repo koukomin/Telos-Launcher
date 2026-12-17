@@ -7,9 +7,7 @@ import android.os.Looper
 import android.telecom.Call
 import android.telecom.DisconnectCause
 import de.mm20.launcher2.preferences.comms.CommsSettings
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent

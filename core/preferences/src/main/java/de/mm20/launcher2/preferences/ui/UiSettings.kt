@@ -1,14 +1,12 @@
 package de.mm20.launcher2.preferences.ui
 
 import de.mm20.launcher2.preferences.ColorScheme
-import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.IconShape
 import de.mm20.launcher2.preferences.LauncherDataStore
 import de.mm20.launcher2.preferences.ScreenOrientation
 import de.mm20.launcher2.preferences.SearchBarColors
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.SystemBarColors
-import de.mm20.launcher2.preferences.WidgetScreenTarget
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import java.util.UUID
@@ -233,6 +231,11 @@ class UiSettings internal constructor(
 
     fun setWidgetsGlassBackground(enabled: Boolean) {
         launcherDataStore.update { it.copy(grid = it.grid.copy(widgetsGlassBackground = enabled)) }
+    }
+
+    val drawerSearchAtStart get() = launcherDataStore.data.map { it.grid.drawerSearchAtStart }.distinctUntilChanged()
+    fun setDrawerSearchAtStart(enabled: Boolean) {
+        launcherDataStore.update { it.copy(grid = it.grid.copy(drawerSearchAtStart = enabled)) }
     }
 
     val drawerBackgroundColor

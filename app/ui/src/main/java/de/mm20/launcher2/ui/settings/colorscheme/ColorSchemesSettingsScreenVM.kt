@@ -10,7 +10,6 @@ import de.mm20.launcher2.themes.DefaultThemeId
 import de.mm20.launcher2.themes.ThemeRepository
 import de.mm20.launcher2.themes.colors.Colors
 import de.mm20.launcher2.themes.toLegacyJson
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

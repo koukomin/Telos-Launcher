@@ -1,75 +1,72 @@
 package de.mm20.launcher2.ui.fit
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
+import java.io.IOException
 import java.net.URLEncoder
+import java.util.Locale
 
-/**
- * USDA FoodData Central search. Public DEMO_KEY from USDA’s API docs (rate-limited).
- * Inspired by FoodYou’s multi-database diary (GPL-3.0), reimplemented against USDA JSON.
- */
+/** USDA FoodData Central Foundation and SR Legacy foods. USDA applies quotas to its public demo key. */
 object UsdaFoods {
     internal fun searchUrl(query: String): String =
         "https://api.nal.usda.gov/fdc/v1/foods/search?query=" +
             URLEncoder.encode(query, "UTF-8") +
             "&pageSize=12&dataType=Foundation,SR%20Legacy&api_key=DEMO_KEY"
 
-    suspend fun search(query: String): List<FoodProduct> = withContext(Dispatchers.IO) {
-        val q = query.trim()
-        if (q.length < 2) return@withContext emptyList()
-        runCatching {
-            val c = URL(searchUrl(q)).openConnection() as HttpURLConnection
-            c.connectTimeout = 8000
-            c.readTimeout = 10000
-            c.setRequestProperty("User-Agent", "TelosLauncher/1.46.44 (https://github.com/koukomin/Telos-Launcher)")
-            try {
-                if (c.responseCode !in 200..299) return@withContext emptyList()
-                val root = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-                val foods = root.optJSONArray("foods") ?: return@withContext emptyList()
-                (0 until foods.length()).mapNotNull { i ->
-                    val o = foods.optJSONObject(i) ?: return@mapNotNull null
-                    val name = o.optString("description").ifBlank { return@mapNotNull null }
-                    val brand = o.optString("brandOwner")
-                    val nutrients = o.optJSONArray("foodNutrients")
-                    fun n(id: Int): Float? {
-                        for (j in 0 until (nutrients?.length() ?: 0)) {
-                            val row = nutrients.optJSONObject(j) ?: continue
-                            if (row.optInt("nutrientId") == id || row.optInt("nutrientNumber") == id) {
-                                return row.optDouble("value").toFloat()
-                            }
-                        }
-                        return null
-                    }
-                    // USDA nutrient numbers: 1008 energy kcal, 1003 protein, 1005 carbs, 1004 fat, 1079 fiber
-                    fun byName(part: String): Float? {
-                        for (j in 0 until (nutrients?.length() ?: 0)) {
-                            val row = nutrients.optJSONObject(j) ?: continue
-                            val nm = row.optString("nutrientName").ifBlank { row.optString("name") }
-                            if (nm.contains(part, ignoreCase = true)) return row.optDouble("value").toFloat()
-                        }
-                        return null
-                    }
-                    FoodProduct(
-                        code = o.optString("fdcId").takeIf { it.isNotBlank() }?.let { "usda:$it" },
-                        product_name = name.take(200),
-                        brands = brand.takeIf { it.isNotBlank() },
-                        nutriments = Nutriments(
-                            energyKcal100g = n(1008) ?: byName("Energy"),
-                            proteins100g = n(1003) ?: byName("Protein"),
-                            carbohydrates100g = n(1005) ?: byName("Carbohydrate"),
-                            fat100g = n(1004) ?: byName("Total lipid"),
-                            fiber100g = n(1079) ?: byName("Fiber"),
-                            sugars100g = byName("Sugars"),
-                            sodium100g = (byName("Sodium") ?: 0f) / 1000f,
-                        ),
-                    )
-                }
-            } finally {
-                c.disconnect()
+    suspend fun search(query: String): List<FoodProduct> = decodeSearch(readCatalogJson(searchUrl(query)))
+
+    internal fun decodeSearch(raw: String): List<FoodProduct> {
+        val foods = JSONObject(raw).optJSONArray("foods") ?: throw IOException("Incomplete USDA response")
+        return (0 until foods.length()).mapNotNull { i ->
+            val food = foods.optJSONObject(i) ?: return@mapNotNull null
+            val name = food.optString("description").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val array = food.optJSONArray("foodNutrients")
+            val rows = (0 until (array?.length() ?: 0)).mapNotNull { array?.optJSONObject(it) }
+                .associateBy { it.optInt("nutrientId") }
+            fun amount(unit: String, vararg ids: Int): Float? = ids.asSequence().firstNotNullOfOrNull { id ->
+                rows[id]?.takeIf { it.optString("unitName").uppercase(Locale.ROOT) == unit }
+                    ?.optDouble("value")?.toFloat()?.takeIf { it.isFinite() && it >= 0f }
             }
-        }.getOrDefault(emptyList())
+            fun g(vararg ids: Int) = amount("G", *ids)
+            fun mg(id: Int) = amount("MG", id)?.div(1_000f)
+            fun ug(id: Int) = amount("UG", id)?.div(1_000_000f)
+            // INVARIANT: Match FDC IDs and declared units, never a name substring (Energy also exists in kJ).
+            val extra = mapOf(
+                "energyKj" to amount("KJ", 1062), "mono" to g(1292), "poly" to g(1293), "trans" to g(1257),
+                "b3" to mg(1167), "b5" to mg(1170), "b7" to ug(1176), "cu" to mg(1098),
+                "mn" to mg(1101), "se" to ug(1103), "i" to ug(1100), "choline" to mg(1180), "caffeine" to mg(1057),
+            ).mapNotNull { (id, value) -> value?.let { id to it } }.toMap()
+            FoodProduct(
+                code = food.optString("fdcId").takeIf(String::isNotBlank)?.let { "usda:$it" },
+                product_name = name.take(200),
+                nutriments = Nutriments(
+                    energyKcal100g = amount("KCAL", 1008, 2048, 2047),
+                    proteins100g = g(1003),
+                    carbohydrates100g = g(1005, 1050),
+                    fat100g = g(1004),
+                    fiber100g = g(1079),
+                    sugars100g = g(2000, 1063),
+                    satFat100g = g(1258),
+                    vitaminA100g = ug(1106),
+                    vitaminC100g = mg(1162),
+                    vitaminD100g = ug(1114),
+                    vitaminE100g = mg(1109),
+                    vitaminK100g = ug(1185),
+                    b1100g = mg(1165),
+                    b2100g = mg(1166),
+                    b6100g = mg(1175),
+                    folate100g = ug(1177),
+                    b12100g = ug(1178),
+                    calcium100g = mg(1087),
+                    iron100g = mg(1089),
+                    magnesium100g = mg(1090),
+                    potassium100g = mg(1092),
+                    zinc100g = mg(1095),
+                    phosphorus100g = mg(1091),
+                    sodium100g = mg(1093),
+                    cholesterol100g = mg(1253),
+                    extra = extra,
+                ),
+            )
+        }
     }
 }

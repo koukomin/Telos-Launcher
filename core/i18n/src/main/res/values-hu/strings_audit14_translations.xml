@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Az eszközön lévő videók itt jelennek meg</string>
     <string name="au15_tvbg_menu_playback">Lejátszás</string>
     <string name="au15_tvbg_title">Lejátszás folytatása a háttérben</string>
-    <string name="au15_tvbg_summary">A csatorna kikapcsolt képernyővel vagy az alkalmazás elhagyása után is tovább szól. Vezérlőkkel ellátott értesítés jelenik meg.</string>
+    <string name="au15_tvbg_summary">A csatorna tovább szól, ha bekapcsolt képernyő mellett kilépsz az alkalmazásból. A képernyő kikapcsolásakor a hang ettől a beállítástól függetlenül folytatódik.</string>
     <string name="au15_tvbg_live">Élő TV</string>
     <string name="au15_tvbg_channel_name">TV-lejátszás</string>
     <string name="au15_tvbg_stop">Leállítás</string>

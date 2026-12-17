@@ -42,7 +42,6 @@ import de.mm20.launcher2.network.api.PrivateDnsMode
 import de.mm20.launcher2.network.api.WifiDnsRule
 import de.mm20.launcher2.network.api.WifiDnsRules
 import de.mm20.launcher2.network.privatedns.WifiDnsAutomationService
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.serialization.Serializable

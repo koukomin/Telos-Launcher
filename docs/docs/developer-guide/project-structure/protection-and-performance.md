@@ -5,7 +5,17 @@ inside the launcher process. That is cheap, but it also means a bug in one of th
 whole launcher down. This page describes what Telos does about that, and how it keeps these apps
 from using memory and CPU while they are not in use.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dff63f69cf8602e86bc0a7fa486bf4bf962e8737e75081ec9c1282459ad2d393 -->
+
+## App handoffs
+
+Use the existing virtual app Intent contract for navigation between Telos apps. Downloads keeps one task for all senders. Its request ID distinguishes a new handoff from a restored route and does not change the task identity. File Manager, Viewer and Screen Recorder use Media's video launch helpers for local playback. Keep Android intents from outside Telos on their existing public entry points.
+
 ## Crash guard
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Code: `core/base/.../base/VirtualAppGuard.kt`, wired up in `LauncherApplication`.
 
@@ -80,6 +90,24 @@ interface between the processes.
 - Opaque wallpaper glass and media thumbnails decode as `RGB_565` and blur after `inSampleSize = 8`. Adaptive icons keep `ARGB_8888`.
 - Package metadata is read from `TelosPackageRepository` on the disk dispatcher; Compose grids use cached labels/icons. `PackageManager` / `LauncherApps` Binder calls stay off the UI thread during scrolling.
 - `app/app/src/main/baseline-prof.txt` plus `androidx.profileinstaller` AOT-compile `de.mm20.launcher2` and `com.telos` launcher classes on install.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4bffe59b343b7e417fea64c9c911a4e83766aa2b73338bfc0303c58685f97fda -->
+
+A repeatable Android frame-stat capture is available in
+`tools/performance/virtual_app_frames.py`; see
+[the measurement protocol](../../../dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:64ff54c56a667ae1814c1331a2500d87da8d0f6e7b9878f5b1622d8b8429132e -->
+
+Device frame timing and battery checks must be reported separately from JVM tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Stealth cloak and privileged daemon
 

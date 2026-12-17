@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.files
 import de.mm20.launcher2.i18n.R as I18nR
 
 import de.mm20.launcher2.ui.files.remote.RemotePath
-import de.mm20.launcher2.ui.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -10,8 +9,8 @@ import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import de.mm20.launcher2.ui.media.photos.PhotoViewerActivity
-import de.mm20.launcher2.ui.media.video.PlayerChoice
-import de.mm20.launcher2.ui.media.video.VideoPlayerActivity
+import de.mm20.launcher2.ui.media.video.RemoteVideo
+import de.mm20.launcher2.ui.media.video.videoPlaylistIntent
 import java.io.File
 import de.mm20.launcher2.comms.media.windowAround
 
@@ -52,12 +51,8 @@ internal object FileActions {
         val allVideos = siblings.filter { it.kind == entry.kind && !it.isDir && RemotePath.isRemote(it.path) }
         val chosen = allVideos.indexOfFirst { it.path == entry.path }
         if (chosen < 0) return
-        val (videos, index) = allVideos.windowAround(chosen)
         context.startActivity(
-            Intent(context, PlayerChoice.playerClass(context))
-                .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, ArrayList(videos.map { de.mm20.launcher2.ui.media.video.RemoteVideo.uriOf(it.path).toString() }))
-                .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, ArrayList(videos.map { it.name.substringBeforeLast('.') }))
-                .putExtra(VideoPlayerActivity.EXTRA_INDEX, index)
+            videoPlaylistIntent(context, allVideos, chosen, { RemoteVideo.uriOf(it.path) }, { it.name.substringBeforeLast('.') }),
         )
     }
 
@@ -86,15 +81,11 @@ internal object FileActions {
                 val chosen = allVideos.indexOfFirst { it.path == entry.path }
                 if (chosen < 0) { toast(context.getString(I18nR.string.au_files_cannot_open_video)); return }
                 val (videos, index) = allVideos.windowAround(chosen)
-                val readable = videos.mapIndexedNotNull { i, e -> uriFor(context, e.path, rootMode, shizukuMode)?.toString()?.let { i to it } }
-                val uris = readable.map { it.second }
+                val readable = videos.mapIndexedNotNull { i, e -> uriFor(context, e.path, rootMode, shizukuMode)?.let { i to it } }
                 val shownIndex = readable.indexOfFirst { it.first == index }
                 if (shownIndex < 0) { toast(context.getString(I18nR.string.au_files_cannot_open_video)); return }
                 context.startActivity(
-                    Intent(context, PlayerChoice.playerClass(context))
-                        .putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, ArrayList(uris))
-                        .putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, ArrayList(readable.map { videos[it.first].name.substringBeforeLast('.') }))
-                        .putExtra(VideoPlayerActivity.EXTRA_INDEX, shownIndex)
+                    videoPlaylistIntent(context, readable, shownIndex, { it.second }, { videos[it.first].name.substringBeforeLast('.') }),
                 )
             }
             else -> {

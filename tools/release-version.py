@@ -7,6 +7,14 @@ import re
 import subprocess
 
 
+RELEASE_TAG_PATTERN = re.compile(r'v[0-9]+\.[0-9]+\.[0-9]+')
+
+
+def parse_properties(text):
+    return dict(line.split('=', 1) for line in text.splitlines()
+                if line and not line.startswith('#'))
+
+
 def version_tuple(value):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value):
         raise ValueError(f"Invalid semantic version: {value}")
@@ -25,7 +33,7 @@ def validate(properties, event, ref, tags):
         raise ValueError(f'Tag must match version.properties: {tag}')
     if event == 'workflow_dispatch' and not (ref.startswith('refs/heads/main') or ref == 'main' or ref.startswith('refs/tags/v') or ref.startswith('v')):
         raise ValueError(f'Release dispatch is allowed only from main or v* tags, got {ref}')
-    versions = [version_tuple(t[1:]) for t in tags if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', t) and int(t.split('.')[2]) < 10000]
+    versions = [version_tuple(t[1:]) for t in tags if RELEASE_TAG_PATTERN.fullmatch(t) and int(t.split('.')[2]) < 10000]
     if publish and versions and current < max(versions):
         raise ValueError('Refusing to publish an older version than an existing tag')
     return tag, publish
@@ -65,8 +73,7 @@ def auto_bump_version(props):
 
 
 def main():
-    props = dict(line.split('=', 1) for line in Path('version.properties').read_text().splitlines()
-                 if line and not line.startswith('#'))
+    props = parse_properties(Path('version.properties').read_text())
     tags = subprocess.check_output(['git', 'tag', '-l', 'v*'], text=True).splitlines()
     tag, publish = validate(props, os.environ.get('GITHUB_EVENT_NAME', 'pull_request'),
                             os.environ.get('GITHUB_REF', ''), tags)
@@ -77,15 +84,14 @@ def main():
             tagged = subprocess.check_output(['git', 'rev-parse', f'{tag}^{{commit}}'], text=True).strip()
             if tagged != head:
                 tag = auto_bump_version(props)
-        previous = sorted((t for t in tags if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', t)
+        previous = sorted((t for t in tags if RELEASE_TAG_PATTERN.fullmatch(t)
                            and version_tuple(t[1:]) < version_tuple(props['versionName'])),
                           key=lambda t: version_tuple(t[1:]))
         if previous:
             old = subprocess.run(['git', 'show', f'{previous[-1]}:version.properties'],
                                  capture_output=True, text=True)
             if old.returncode == 0:
-                old_code = int(dict(line.split('=', 1) for line in old.stdout.splitlines()
-                                    if line and not line.startswith('#'))['versionCode'])
+                old_code = int(parse_properties(old.stdout)['versionCode'])
             else:
                 old_build = subprocess.check_output([
                     'git', 'show', f'{previous[-1]}:app/app/build.gradle.kts'], text=True)

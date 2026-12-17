@@ -4,7 +4,6 @@ import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -49,7 +47,6 @@ import de.mm20.launcher2.downloads.DownloadType
 import de.mm20.launcher2.downloads.TorrentFile
 import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.downloads.logic.SeedRules
-import de.mm20.launcher2.ui.R
 
 internal val TASK_SHAPE = RoundedCornerShape(20.dp)
 
@@ -150,7 +147,7 @@ internal fun TorrentSpeedHeader(tasks: List<DownloadTask>) {
 }
 
 @Composable
-internal fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit) {
+internal fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit, compact: Boolean = false) {
     val d = task.torrent
     val failed = task.state == DownloadState.Failed
     Surface(
@@ -158,7 +155,7 @@ internal fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDet
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth().clip(TASK_SHAPE).clickable(onClick = onOpenDetails),
     ) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(if (compact) 8.dp else 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))

@@ -49,7 +49,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import de.mm20.launcher2.ui.R
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 

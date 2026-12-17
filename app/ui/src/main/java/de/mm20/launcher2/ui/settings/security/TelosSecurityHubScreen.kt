@@ -45,7 +45,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.compose.material3.Checkbox
 import de.mm20.launcher2.appmanagement.clipboard.ClipboardScrubMode
 import de.mm20.launcher2.appmanagement.clipboard.TelosClipboardShield
-import de.mm20.launcher2.appmanagement.hardware.HardwareProfile
 import de.mm20.launcher2.appmanagement.hardware.TelosContextHardwareEngine
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuManager
 import de.mm20.launcher2.appmanagement.stealth.TelosDevOptsCloak

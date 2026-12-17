@@ -1,4 +1,6 @@
 package de.mm20.launcher2.ui.settings.locale
+import de.mm20.launcher2.ui.settings.common.ReorderPreferenceHint
+import de.mm20.launcher2.ui.component.preferences.groupedPreferenceShape
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -8,7 +10,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,10 +36,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.ui.LocaleSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.dragndrop.DraggableItem
 import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropListState
@@ -132,27 +130,7 @@ fun CurrencySettingsScreen() {
                 }
             } else {
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(
-                            painterResource(BaseR.drawable.info_20px), null,
-                            modifier = Modifier
-                                .padding(end = 12.dp)
-                                .size(16.dp),
-                            tint = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            modifier = Modifier,
-                            text = stringResource(I18nR.string.hint_drag_and_drop_reorder),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                    }
+                    ReorderPreferenceHint()
                 }
 
                 itemsIndexed(
@@ -163,7 +141,7 @@ fun CurrencySettingsScreen() {
                         state = dragAndDropListState,
                         key = "currency_$currency"
                     ) {
-                        val shape = getShape(index, currencies!!.size)
+                        val shape = groupedPreferenceShape(index, currencies!!.size)
                         val draggedShape = MaterialTheme.shapes.medium
 
                         val elevation by animateDpAsState(if (it) 4.dp else 0.dp)
@@ -278,32 +256,6 @@ private fun getCurrencySymbol(currencyCode: String): Int? {
 }
 
 @Composable
-private fun getShape(index: Int, total: Int): Shape {
-    if (total == 1) {
-        return MaterialTheme.shapes.medium
-    }
-
-    if (total > 1 && index > 0 && index < total - 1) {
-        return MaterialTheme.shapes.extraSmall
-    }
-
-    val xs = MaterialTheme.shapes.extraSmall
-    val md = MaterialTheme.shapes.medium
-
-    if (index == 0) {
-        return xs.copy(
-            topStart = md.topStart,
-            topEnd = md.topEnd
-        )
-    } else {
-        return xs.copy(
-            bottomStart = md.bottomStart,
-            bottomEnd = md.bottomEnd
-        )
-    }
-}
-
-@Composable
 private fun CurrencyPickerSheet(
     selectedCurrencies: List<String>,
     onCurrencySelected: (String) -> Unit,
@@ -356,7 +308,7 @@ private fun CurrencyPickerSheet(
             itemsIndexed(availableCurrencies) { i, currency ->
                 Box(
                     modifier = Modifier.clip(
-                        shape = getShape(i, availableCurrencies.size)
+                        shape = groupedPreferenceShape(i, availableCurrencies.size)
                     )
                 ) {
                     Preference(

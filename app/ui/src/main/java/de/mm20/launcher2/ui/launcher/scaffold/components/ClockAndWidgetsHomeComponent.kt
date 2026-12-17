@@ -1,16 +1,8 @@
 package de.mm20.launcher2.ui.launcher.scaffold.components
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.icons.TelosIcons
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,12 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -36,16 +22,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import de.mm20.launcher2.preferences.WidgetScreenTarget
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.preferences.ui.GridSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.ktx.toDp
 import de.mm20.launcher2.ui.launcher.scaffold.LauncherScaffoldState
 import de.mm20.launcher2.ui.launcher.widgets.WidgetColumn
@@ -148,38 +130,14 @@ internal class ClockAndWidgetsHomeComponent(
                         )
                     }
                 }
-                if (editMode) {
-                    BackHandler {
+                ScaffoldEditToolbar(
+                    editMode = editMode,
+                    title = I18nR.string.menu_edit_widgets,
+                    onDone = {
                         editMode = false
                         scope.launch { state.unlock() }
-                    }
-                }
-                AnimatedVisibility(
-                    editMode,
-                    modifier = Modifier.zIndex(10f),
-                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-                    exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-                ) {
-                    CenterAlignedTopAppBar(
-                        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.menu_edit_widgets))  } },
-                        navigationIcon = {
-                            IconButton(
-                                onClick = {
-                                    editMode = false
-                                    scope.launch { state.unlock() }
-                                }
-                            ) {
-                                Icon(
-                                    TelosIcons.ArrowBack,
-                                    stringResource(I18nR.string.action_done)
-                                )
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        )
-                    )
-                }
+                    },
+                )
             }
         }
     }

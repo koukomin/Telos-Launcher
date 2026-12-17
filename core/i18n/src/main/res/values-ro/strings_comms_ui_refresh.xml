@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Ștergeți mesajul</string>
+    <string name="comms_search_older_messages">Căutați mesaje mai vechi</string>
+    <string name="comms_delete_calls_confirm">Ștergeți aceste apeluri?</string>
+    <string name="comms_search_older_calls">Căutați apeluri mai vechi</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Inviante</string>
+    <string name="sms_status_sent">Inviate</string>
+    <string name="sms_status_delivered">Liberate</string>
+    <string name="sms_status_delivery_failed">Non liberate</string>
+    <string name="sms_draft_save_failed">Non poteva salveguardar le minuta. Retenta.</string>
+</resources>

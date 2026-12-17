@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">در حال بارگیری پیام ها…</string>
+    <string name="messages_searching">جستجوی پیام‌ها…</string>
+    <string name="messages_no_loaded_matches">هیچ منطبقی در پیام های بارگذاری شده وجود ندارد</string>
+</resources>

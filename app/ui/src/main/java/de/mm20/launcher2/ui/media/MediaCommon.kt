@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.role
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,8 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,7 +31,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
@@ -42,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
@@ -221,11 +217,24 @@ fun VirtualAppGuardEffect(guardKey: String) {
 
 /** Compact filled media filters inspired by music players; selection is also exposed to accessibility. */
 @Composable
-fun MediaFilterButton(selected: Boolean, onClick: () -> Unit, label: String, icon: Int? = null) {
+fun MediaFilterButton(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    icon: Int? = null,
+    role: androidx.compose.ui.semantics.Role? = null,
+) {
     androidx.compose.material3.Surface(
         onClick = onClick,
-        modifier = Modifier.padding(vertical = 4.dp).semantics { this.selected = selected },
-        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.padding(vertical = 4.dp).semantics {
+            this.selected = selected
+            if (role != null) this.role = role
+        },
+        shape = MaterialTheme.shapes.medium,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
     ) {

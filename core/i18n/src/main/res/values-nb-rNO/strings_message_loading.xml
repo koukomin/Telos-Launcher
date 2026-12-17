@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Laster inn meldinger …</string>
+    <string name="messages_searching">Søker etter meldinger …</string>
+    <string name="messages_no_loaded_matches">Ingen treff i innlastede meldinger</string>
+</resources>

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+from android_resources import locale_folder
+
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
 RES = pathlib.Path('core/i18n/src/main/res')
 APP_OPS_RES = pathlib.Path('libs/appops-next/src/main/res')
@@ -21,9 +23,7 @@ def previous(directory, base):
     return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
 
 def locale_directory(root, locale):
-    if root == APP_OPS_RES and locale in {'zh-rCN','zh-rTW'}:
-        return root / ('values-b+zh+Hans' if locale == 'zh-rCN' else 'values-b+zh+Hant')
-    return root / ('values-' + locale)
+    return root / locale_folder(locale, appops=root == APP_OPS_RES)
 
 def inventory(base):
     current, old, core_sources = {}, {}, {}
@@ -42,11 +42,11 @@ def inventory(base):
     locales = {}
     for directory in directories:
         locale = directory.name.removeprefix('values-')
-        localized, old_localized = {}, {}
         core_localized = records(directory.glob('*.xml'),lambda p:p.read_text())
+        localized, old_localized = {}, {}
         for module,root in RESOURCE_MODULES.items():
             path = locale_directory(root,locale)
-            localized.update(records(path.glob('*.xml'),lambda p:p.read_text()))
+            localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
         stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
         missing = sorted((keys - localized.keys()) | stale)

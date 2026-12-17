@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.launcher.widgets.clock.parts
 import com.kieronquinn.app.smartspacer.sdk.client.R as SmartspacerR
-import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Context

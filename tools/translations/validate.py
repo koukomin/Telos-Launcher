@@ -6,9 +6,10 @@ import json
 import hashlib
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from prepare import RES, RESOURCE_MODULES, inventory, records, BASE
+from android_resources import FORMAT_TOKEN_PATTERN
+from prepare import RESOURCE_MODULES, inventory, records, BASE
 
-TOKEN = re.compile(r'%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\{(?:name|ext|n(?::\d+)?)\}')
+TOKEN = re.compile(FORMAT_TOKEN_PATTERN)
 
 def main():
     data = inventory(os.environ.get('TELOS_TRANSLATION_BASE', BASE))

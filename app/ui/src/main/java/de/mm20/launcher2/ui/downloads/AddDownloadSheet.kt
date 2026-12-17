@@ -53,7 +53,6 @@ import de.mm20.launcher2.downloads.logic.LinkKind
 import de.mm20.launcher2.downloads.logic.LinkParser
 import de.mm20.launcher2.downloads.logic.MediaUrls
 import de.mm20.launcher2.downloads.logic.TorrentSources
-import de.mm20.launcher2.ui.R
 import kotlin.math.roundToInt
 
 /** Parses "Name: value" lines into headers */

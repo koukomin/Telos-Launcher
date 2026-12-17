@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.launcher.widgets.clock.parts
+import de.mm20.launcher2.ui.utils.batteryIcon
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.base.R as BaseR
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.preferences.BatteryStatusVisibility
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.utils.formatPercent
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
@@ -70,7 +69,7 @@ class BatteryPartProvider(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        painter = painterResource(getBatteryIcon(it)),
+                        painter = painterResource(batteryIcon(it.level, it.charging)),
                         modifier = Modifier.alignByBaseline(),
                         contentDescription = null
                     )
@@ -98,7 +97,7 @@ class BatteryPartProvider(
                 ) {
                     Icon(
                         modifier = Modifier.padding(end = 12.dp).size(36.dp),
-                        painter = painterResource(getBatteryIcon(it)),
+                        painter = painterResource(batteryIcon(it.level, it.charging)),
                         contentDescription = null
                     )
                     Column {
@@ -121,28 +120,6 @@ class BatteryPartProvider(
         }
     }
 
-    private fun getBatteryIcon(batteryInfo: BatteryInfo): Int {
-        return if (batteryInfo.charging) {
-            when (batteryInfo.level) {
-                in 0..25 -> BaseR.drawable.battery_charging_20_24px
-                in 26..55 -> BaseR.drawable.battery_charging_30_24px
-                in 56..85 -> BaseR.drawable.battery_charging_80_24px
-                in 86..95 -> BaseR.drawable.battery_charging_90_24px
-                else -> BaseR.drawable.battery_charging_full_24px
-            }
-        } else {
-            when (batteryInfo.level) {
-                in 0..12 -> BaseR.drawable.battery_0_bar_24px
-                in 13..25 -> BaseR.drawable.battery_1_bar_24px
-                in 26..37 -> BaseR.drawable.battery_2_bar_24px
-                in 38..50 -> BaseR.drawable.battery_3_bar_24px
-                in 51..63 -> BaseR.drawable.battery_4_bar_24px
-                in 64..75 -> BaseR.drawable.battery_5_bar_24px
-                in 76..88 -> BaseR.drawable.battery_6_bar_24px
-                else -> BaseR.drawable.battery_full_24px
-            }
-        }
-    }
 
     private fun getChargingInfo(context: Context): Flow<BatteryInfo> = callbackFlow {
         val batteryManager: BatteryManager = context.getSystemService() ?: run {

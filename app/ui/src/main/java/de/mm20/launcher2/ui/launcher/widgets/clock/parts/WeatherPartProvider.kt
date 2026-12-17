@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.weather.AnimatedWeatherIcon
 import de.mm20.launcher2.ui.component.weather.WeatherIconDefaults
 import de.mm20.launcher2.ui.launcher.widgets.weather.weatherIconById

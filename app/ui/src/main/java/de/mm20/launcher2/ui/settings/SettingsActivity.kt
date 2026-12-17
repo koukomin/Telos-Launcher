@@ -437,6 +437,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.media.docs.ViewerRoute> {
                 de.mm20.launcher2.ui.media.docs.ViewerScreen()
             }
+            entry<de.mm20.launcher2.ui.camera.CameraGalleryRoute> {
+                de.mm20.launcher2.ui.media.docs.ViewerScreen(initialTab = 0)
+            }
             entry<de.mm20.launcher2.ui.media.hub.MediaHubRoute> {
                 de.mm20.launcher2.ui.media.hub.MediaHubScreen(
                     it.space, it.link, it.requestId, it.stremioDetailType, it.stremioDetailId,
@@ -541,7 +544,15 @@ open class SettingsActivity : BaseActivity() {
                 de.mm20.launcher2.ui.keepass.KeePassDashboardScreen()
             }
             entry<de.mm20.launcher2.ui.fit.FitDashboardRoute> {
-                de.mm20.launcher2.ui.fit.FitDashboardScreen(it.barcode)
+                de.mm20.launcher2.ui.fit.FitDashboardScreen(it.barcode, it.diaryDay)
+            }
+            entry<de.mm20.launcher2.ui.fit.FitScanRoute> { route ->
+                val navigation = LocalBackStack.current
+                de.mm20.launcher2.ui.camera.CameraScreen { barcode ->
+                    if (navigation.lastOrNull() == route) {
+                        navigation[navigation.lastIndex] = de.mm20.launcher2.ui.fit.FitDashboardRoute(barcode, route.day)
+                    }
+                }
             }
             // A previously saved Aether task opens Settings after the client is removed.
             entry<de.mm20.launcher2.ui.aether.AetherDashboardRoute> {

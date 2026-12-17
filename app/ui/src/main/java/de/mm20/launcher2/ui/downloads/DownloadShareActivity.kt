@@ -6,10 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
-import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.downloads.logic.LinkParser
 import de.mm20.launcher2.downloads.logic.TorrentSources
-import de.mm20.launcher2.ui.R
 import java.io.File
 
 /**
@@ -21,6 +19,10 @@ import java.io.File
 class DownloadShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            finish()
+            return
+        }
         val text = when (intent?.action) {
             Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
             Intent.ACTION_VIEW -> intent.dataString.orEmpty()
@@ -52,12 +54,7 @@ class DownloadShareActivity : Activity() {
         if (links.isEmpty()) {
             Toast.makeText(this, I18nR.string.dl_invalid_links, Toast.LENGTH_SHORT).show()
         } else {
-            startActivity(
-                Intent().setClassName(packageName, SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-                    .putExtra(SettingsDeepLinkContract.EXTRA_ROUTE, SettingsDeepLinkContract.ROUTE_DOWNLOADS)
-                    .putStringArrayListExtra(SettingsDeepLinkContract.EXTRA_DOWNLOAD_URLS, links)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+            openInTelosDownloads(this, links)
         }
         finish()
     }

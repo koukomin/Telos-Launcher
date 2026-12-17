@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.comms
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -19,25 +18,30 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.runtime.Composable
@@ -51,6 +55,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,17 +78,21 @@ private enum class RecentsFilter {
     All, Today, Missed, Incoming, Outgoing, Rejected, TalkTime
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
+fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false, onClearSearch: (() -> Unit)? = null) {
     val viewModel: RecentsViewModel = viewModel()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val hasCallLogPermission by viewModel.hasCallLogPermission.collectAsStateWithLifecycle()
+    val canLoadMore by viewModel.canLoadMore.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val backStack = LocalBackStack.current
+    val (compact, setCompact) = de.mm20.launcher2.ui.component.rememberCompactList("phone_recents")
+    var editPins by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var filter by remember { mutableStateOf(RecentsFilter.All) }
     var cabCall by remember { mutableStateOf<GroupedRecent?>(null) }
     var pendingCall by remember { mutableStateOf<String?>(null) }
+    var pendingDelete by remember { mutableStateOf<GroupedRecent?>(null) }
     val tapToCall by viewModel.tapToCall.collectAsStateWithLifecycle()
     val confirmBeforeCall by viewModel.confirmBeforeCall.collectAsStateWithLifecycle()
     val showNumbers by viewModel.showNumbers.collectAsStateWithLifecycle()
@@ -140,15 +150,33 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
         if (searchQuery.isBlank()) emptyList() else ContactSearch.search(searchQuery, contacts)
     }
 
-    Column(Modifier.fillMaxSize()) {
-        if (showFilters || filter != RecentsFilter.All) Row(
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Column(Modifier.widthIn(max = 840.dp).fillMaxSize()) {
+        if (showFilters || filter != RecentsFilter.All) FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.End,
         ) {
+            de.mm20.launcher2.ui.component.ListDensityControl(compact, setCompact)
+            IconButton(onClick = { editPins = true }) {
+                Icon(painterResource(BaseR.drawable.star_24px_outlined), stringResource(I18nR.string.notes_pin))
+            }
             IconButton(onClick = { viewModel.export(context, filtered) }) {
                 Icon(painterResource(BaseR.drawable.share_24px), contentDescription = stringResource(I18nR.string.hc_export))
             }
         }
+        de.mm20.launcher2.ui.component.TelosPinnedActions(
+            key = "phone.recents.shortcuts",
+            editing = editPins,
+            onDismiss = { editPins = false },
+            actions = listOf(
+                de.mm20.launcher2.ui.component.TelosHudAction("missed", BaseR.drawable.rd_ic_call_missed_vector,
+                    stringResource(I18nR.string.filter_missed), selected = filter == RecentsFilter.Missed) {
+                    filter = if (filter == RecentsFilter.Missed) RecentsFilter.All else RecentsFilter.Missed
+                },
+                de.mm20.launcher2.ui.component.TelosHudAction("export", BaseR.drawable.share_24px,
+                    stringResource(I18nR.string.hc_export)) { viewModel.export(context, filtered) },
+            ),
+        )
         if (showFilters || filter != RecentsFilter.All) LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -212,9 +240,9 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
             }
         }
 
-        if (filtered.isEmpty() && matchingContacts.isEmpty() && searchQuery.isNotBlank()) {
-            de.mm20.launcher2.ui.component.SearchEmptyState(searchQuery)
-        } else if (filtered.isEmpty() && searchQuery.isBlank()) {
+        if (filtered.isEmpty() && matchingContacts.isEmpty() && searchQuery.isNotBlank() && !canLoadMore) {
+            de.mm20.launcher2.ui.component.SearchEmptyState(searchQuery, onClear = onClearSearch)
+        } else if (filtered.isEmpty() && searchQuery.isBlank() && !canLoadMore) {
             val isDefaultDialer = remember(context) {
                 val pkg = context.packageName
                 val tm = context.getSystemService(android.telecom.TelecomManager::class.java)
@@ -234,10 +262,17 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
                     Text(stringResource(I18nR.string.au_phonea_recents), Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleSmall)
                 }
-                items(collapsed, key = { it.call.id }) { group ->
+                itemsIndexed(collapsed, key = { _, group -> group.call.id }) { index, group ->
+                    if (index == 0 || !sameHistoryDay(collapsed[index - 1].call.timestamp, group.call.timestamp)) {
+                        Text(java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(Date(group.call.timestamp)),
+                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
+                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     RecentCallRow(
                         call = group.call,
                         count = group.count,
+                        compact = compact,
+                        query = searchQuery,
                         showNumber = showNumbers,
                         simSlot = if (sims.size >= 2) {
                             sims.indexOfFirst { it.handle.id == group.call.simAccountId }.takeIf { it >= 0 }
@@ -255,12 +290,17 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
                             }
                         },
                         onSms = { context.tryStartActivity(MessengerIntentUtils.sms(group.call.phoneNumber)) },
-                        onDelete = { group.calls.forEach { viewModel.delete(it) } },
+                        onDelete = { pendingDelete = group },
                         onDetails = {
                             backStack.add(ContactDetailsRoute(phoneNumber = group.call.phoneNumber))
                         },
                         onLongPress = { cabCall = group },
                     )
+                }
+                if (canLoadMore) item(key = "load-more-calls") {
+                    TextButton(onClick = viewModel::loadMore, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(if (searchQuery.isBlank()) I18nR.string.nd_more else I18nR.string.comms_search_older_calls))
+                    }
                 }
                 if (matchingContacts.isNotEmpty()) item(key = "contacts-heading") {
                     Text(stringResource(I18nR.string.preference_search_contacts), Modifier.padding(16.dp),
@@ -282,21 +322,25 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
                 }
             }
         }
-        pendingCall?.let { number ->
+        pendingDelete?.let { group ->
             AlertDialog(
-                onDismissRequest = { pendingCall = null },
+                onDismissRequest = { pendingDelete = null },
                 containerColor = virtualAppPopup(),
-                title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_place_call))  } },
-                text = { Text(number) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        viewModel.dial(context, number)
-                        pendingCall = null
-                    }) { Text(stringResource(I18nR.string.search_action_call)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { pendingCall = null }) { Text(stringResource(android.R.string.cancel)) }
-                },
+                title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_calls_confirm)) } },
+                text = { Text((group.call.displayName?.ifBlank { null } ?: group.call.phoneNumber) + " (${group.count})") },
+                confirmButton = { TextButton(onClick = {
+                    group.calls.forEach { viewModel.delete(it) }
+                    pendingDelete = null
+                }) { Text(stringResource(I18nR.string.hc_delete)) } },
+                dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+            )
+        }
+        pendingCall?.let { number ->
+            CallConfirmationDialog(
+                number = number,
+                onConfirm = { viewModel.dial(context, number) },
+                onDismiss = { pendingCall = null },
+                containerColor = virtualAppPopup(),
             )
         }
         cabCall?.let { selectedGroup ->
@@ -322,12 +366,13 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
                         )
                     },
                     CommsCabAction(BaseR.drawable.delete_24px, stringResource(I18nR.string.comms_clear_history_confirm), destructive = true) {
-                        selectedGroup.calls.forEach { viewModel.delete(it) }
+                        pendingDelete = selectedGroup
                     },
                 ),
                 onDismiss = { cabCall = null },
             )
         }
+    }
     }
 }
 
@@ -336,6 +381,7 @@ fun RecentsScreen(searchQuery: String = "", showFilters: Boolean = false) {
 internal fun RecentCallRow(
     call: CallLogEntry,
     count: Int = 1,
+    query: String = "",
     showNumber: Boolean = true,
     simSlot: Int? = null,
     simColor: Color = Color.Unspecified,
@@ -344,6 +390,7 @@ internal fun RecentCallRow(
     onDelete: () -> Unit,
     onDetails: () -> Unit,
     onLongPress: () -> Unit = {},
+    compact: Boolean = false,
 ) {
     val missed = call.type == CallType.Missed || call.type == CallType.Rejected
     val nameColor = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
@@ -360,7 +407,7 @@ internal fun RecentCallRow(
                 when (value) {
                     SwipeToDismissBoxValue.EndToStart -> {
                         onDelete()
-                        true
+                        false
                     }
                     SwipeToDismissBoxValue.StartToEnd -> {
                         onSms()
@@ -410,7 +457,7 @@ internal fun RecentCallRow(
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
                 .combinedClickable(onClick = onCall, onLongClick = onLongPress)
-                .heightIn(min = 64.dp)
+                .heightIn(min = if (compact) 48.dp else 64.dp)
                 .padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -423,15 +470,15 @@ internal fun RecentCallRow(
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = if (compact) 4.dp else 12.dp),
                 ) {
                     val callerLabel = if (call.callerNameSuggested && !call.displayName.isNullOrBlank())
                         stringResource(I18nR.string.caller_suggested_name, call.displayName!!) else call.displayName?.ifBlank { null } ?: call.phoneNumber
                     Text(
-                        text = buildString {
+                        text = highlightedCommsText(buildString {
                             append(callerLabel)
                             if (count > 1) append(" ($count)")
-                        },
+                        }, query),
                         style = MaterialTheme.typography.bodyLarge,
                         color = nameColor,
                         maxLines = 1,
@@ -500,7 +547,7 @@ private fun collapseRecents(recents: List<CallLogEntry>): List<GroupedRecent> {
     val out = mutableListOf<GroupedRecent>()
     for (call in recents) {
         val last = out.lastOrNull()
-        if (last != null && PhoneNumbers.match(last.call.phoneNumber, call.phoneNumber)) {
+        if (last != null && sameHistoryDay(last.call.timestamp, call.timestamp) && PhoneNumbers.match(last.call.phoneNumber, call.phoneNumber)) {
             out[out.lastIndex] = last.copy(count = last.count + 1, calls = last.calls + call)
         } else {
             out += GroupedRecent(call, 1, listOf(call))

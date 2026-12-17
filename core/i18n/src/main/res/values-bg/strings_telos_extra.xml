@@ -139,4 +139,16 @@
     <string name="weather_storm_tracks">Траектории на тропически бури</string>
     <string name="weather_no_active_storms">Няма активни тропически бури</string>
     <string name="weather_flat_icons">Плоски икони за времето</string>
+    <string name="preference_automatic_device_optimization">Автоматична оптимизация на устройството</string>
+    <string name="preference_automatic_device_optimization_summary">Намалява фоновото зареждане на икони при малко памет или малко процесорни ядра. Също временно намалява декоративните ефекти при продължително бавно превъртане.</string>
+    <string name="preference_performance_status_title">Състояние на производителността</string>
+    <string name="preference_performance_status_summary">Последна извадка от менюто: %1$s ms · %2$s/%3$s закъснели\nЕфектите са намалени сега: %4$s\nПредварителното зареждане е ограничено: %5$s\nНалична RAM при отваряне: %6$s / %7$s\nКеш на иконите при отваряне / текущ лимит: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Сравнение на менюто</string>
+    <string name="preference_drawer_baseline_help">Превъртете и запазете извадката като основа. Превъртете отново за сравнение.</string>
+    <string name="preference_drawer_baseline_summary">Основа: %1$s ms · %2$s/%3$s закъснели\nПоследна: %4$s ms · %5$s/%6$s закъснели</string>
+    <string name="preference_performance_frame_details">95-и персентил: %1$s ms\nЗагубени отчети за кадри: %2$s</string>
+    <string name="preference_drawer_search_start">Търсене на таблет в началния край</string>
+    <string name="preference_drawer_search_start_summary">При изключване се използва крайният ръб според посоката на езика.</string>
+    <string name="drawer_alphabet_index">Указател на приложенията</string>
+    <string name="drawer_current_section">Раздел: %1$s</string>
 </resources>

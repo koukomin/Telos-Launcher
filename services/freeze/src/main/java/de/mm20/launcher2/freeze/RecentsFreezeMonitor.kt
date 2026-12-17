@@ -141,6 +141,5 @@ class RecentsFreezeMonitor internal constructor(
 
     companion object {
         private const val REFRESH = -1
-        private const val SYSTEM_UID = 1000
     }
 }

@@ -14,10 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
@@ -34,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
@@ -311,7 +306,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
         }
         }
         if (shown.isEmpty() && query.isNotBlank()) {
-            item { de.mm20.launcher2.ui.component.SearchEmptyState(query.trim()) }
+            item { de.mm20.launcher2.ui.component.SearchEmptyState(query.trim(), onClear = { query = "" }) }
         } else if (shown.isEmpty() && refreshing) {
             // the app list is read in the background: show progress instead of a false "no apps"
             item {

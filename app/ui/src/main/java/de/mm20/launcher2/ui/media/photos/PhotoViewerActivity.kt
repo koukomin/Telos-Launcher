@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -74,6 +75,10 @@ import kotlinx.coroutines.withContext
 /** Full screen photo viewer with pinch zoom, EXIF editor and metadata-free sharing. */
 class PhotoViewerActivity : BaseActivity() {
 
+    private var gallery: PhotoViewerSession.Selection? = null
+
+    override fun onRetainCustomNonConfigurationInstance(): Any? = gallery
+
     override fun onStart() {
         super.onStart()
         de.mm20.launcher2.base.VirtualAppGuard.enter(this, "telos_photos_app://photos")
@@ -86,20 +91,21 @@ class PhotoViewerActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        @Suppress("DEPRECATION")
-        val uris = intent.getStringArrayListExtra(EXTRA_URIS)?.map { Uri.parse(it) }
-            ?: intent.data?.let { listOf(it) }
-            // a picture shared to Telos Viewer
-            ?: intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { listOf(it) }
-        if (uris.isNullOrEmpty()) {
-            finish()
-            return
-        }
-        val start = intent.getIntExtra(EXTRA_INDEX, 0).coerceIn(0, uris.size - 1)
-        setContent {
-            ProvideCompositionLocals {
-                LauncherTheme {
-                    PhotoViewer(uris, start, onClose = { finish() })
+        val retained = lastCustomNonConfigurationInstance as? PhotoViewerSession.Selection
+        lifecycleScope.launch {
+            gallery = retained ?: withContext(Dispatchers.IO) {
+                PhotoViewerSession.load(applicationContext, intent.getStringExtra(PhotoViewerSession.EXTRA))
+            }
+            val selection = gallery
+            @Suppress("DEPRECATION")
+            val uris = selection?.items?.map { it.uri } ?: intent.getStringArrayListExtra(EXTRA_URIS)?.map { Uri.parse(it) }
+                ?: intent.data?.let { listOf(it) }
+                ?: intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { listOf(it) }
+            if (uris.isNullOrEmpty()) { finish(); return@launch }
+            val start = (selection?.start ?: intent.getIntExtra(EXTRA_INDEX, 0)).coerceIn(0, uris.size - 1)
+            setContent {
+                ProvideCompositionLocals {
+                    LauncherTheme { PhotoViewer(uris, start, selection?.items, onClose = { finish() }) }
                 }
             }
         }
@@ -314,7 +320,7 @@ private val staticPhotoWallpaperTargets = listOf(
     I18nR.string.preference_wallpaper_set_both to de.mm20.launcher2.wallpapers.StaticWallpaperTarget.Both)
 
 @Composable
-private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
+private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, onClose: () -> Unit) {
     val context = LocalContext.current
     val pager = rememberPagerState(initialPage = start) { uris.size }
     var chrome by remember { mutableStateOf(false) }
@@ -322,6 +328,62 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
     var showOcr by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
+    var slideshowSettings by remember { mutableStateOf(false) }
+    var slideshowRequested by remember { mutableStateOf(false) }
+    var slideshow by remember { mutableStateOf(false) }
+    var slideSeconds by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(5) }
+    var slideShuffle by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val shuffled = remember(uris) { SlideshowOrder() }
+    val photoPages by produceState<List<Int>>(emptyList(), uris, slideshowRequested) {
+        value = if (!slideshowRequested) emptyList()
+        else if (items != null) items.indices.filter { !items[it].isVideo }
+        else withContext(Dispatchers.IO) {
+            uris.indices.filter { index ->
+                runCatching { !context.contentResolver.getType(uris[index]).orEmpty().startsWith("video/") }.getOrDefault(false)
+            }
+        }
+    }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) slideshow = false
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(slideshow, slideSeconds, slideShuffle, photoPages, pager.settledPage, chrome, slideshowSettings) {
+        if (slideshow && !chrome && !slideshowSettings && photoPages.size > 1) {
+            delay(slideSeconds * 1000L)
+            val next = if (slideShuffle) shuffled.next(photoPages, pager.settledPage)
+            else photoPages.firstOrNull { it > pager.currentPage } ?: photoPages.first()
+            pager.animateScrollToPage(next)
+        }
+    }
+    if (slideshowSettings) AlertDialog(
+        onDismissRequest = { slideshowSettings = false },
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.viewer_slideshow)) } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(I18nR.string.hc_delay_seconds))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(3, 5, 10).forEach { seconds ->
+                        FilterChip(selected = slideSeconds == seconds, onClick = { slideSeconds = seconds }, label = { Text(stringResource(I18nR.string.au_capture_seconds, seconds)) })
+                    }
+                }
+                Row(Modifier.fillMaxWidth().clickable { slideShuffle = !slideShuffle }, verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = slideShuffle, onCheckedChange = { slideShuffle = it })
+                    Text(stringResource(I18nR.string.hc_shuffle))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = photoPages.size > 1 || slideshow, onClick = { slideshow = !slideshow; slideshowSettings = false; if (slideshow) chrome = false }) {
+                Text(stringResource(if (slideshow) I18nR.string.music_widget_pause else I18nR.string.music_widget_play))
+            }
+        },
+        dismissButton = { TextButton(onClick = { slideshowSettings = false }) { Text(stringResource(I18nR.string.hc_close)) } },
+    )
     var starred by remember { mutableStateOf(false) }
     var wallpaperTagged by remember { mutableStateOf(false) }
     var wallpaperUri by remember { mutableStateOf<Uri?>(null) }
@@ -349,7 +411,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
             confirmButton = { TextButton(enabled = !settingWallpaper, onClick = { wallpaperUri = null }) { Text(stringResource(I18nR.string.hc_cancel)) } })
     }
     val current = uris[pager.currentPage]
-    val mime = remember(current) { context.contentResolver.getType(current).orEmpty() }
+    val mime = remember(current) { items?.get(pager.currentPage)?.mime ?: runCatching { context.contentResolver.getType(current) }.getOrNull().orEmpty() }
     val isVideo = mime.startsWith("video/")
     val blur = rememberVirtualAppBlur()
     val onWhite = Color.White
@@ -389,7 +451,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
     ) {
         HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
             val uri = uris[page]
-            val pageMime = remember(uri) { context.contentResolver.getType(uri).orEmpty() }
+            val pageMime = remember(uri) { items?.get(page)?.mime ?: runCatching { context.contentResolver.getType(uri) }.getOrNull().orEmpty() }
             if (pageMime.startsWith("video/")) {
                 PagerVideo(uri) { chrome = !chrome }
             } else {
@@ -417,6 +479,10 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more), tint = onWhite)
                     }
                     DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.viewer_slideshow)) },
+                            onClick = { more = false; slideshowRequested = true; slideshowSettings = true },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.viewer_set_wallpaper)) },
                             onClick = {
@@ -485,13 +551,14 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, onClose: () -> Unit) {
             onDismiss = { showInfo = false },
             withWriteAccess = ::withWriteAccess,
             sharingClean = sharingClean,
-            onShareClean = {
+            canShareClean = !isVideo,
+            onShareClean = { png ->
                 val selectedUri = current
                 sharingClean = true
                 wallpaperScope.launch {
                     try {
                         val cleanUri = withContext(Dispatchers.IO) {
-                            PhotoExif.cleanCopy(context, selectedUri)?.let { file ->
+                            PhotoExif.cleanCopy(context, selectedUri, png)?.let { file ->
                                 runCatching {
                                     FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                                 }.getOrElse { file.delete(); null }
@@ -528,7 +595,8 @@ private fun ExifDialog(
     onDismiss: () -> Unit,
     withWriteAccess: (() -> Unit) -> Unit,
     sharingClean: Boolean,
-    onShareClean: () -> Unit,
+    canShareClean: Boolean,
+    onShareClean: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     var reload by remember { mutableIntStateOf(0) }
@@ -586,11 +654,14 @@ private fun ExifDialog(
                                 withWriteAccess { done(PhotoExif.strip(context.contentResolver, uri, gpsOnly = false)) }
                             }, label = { Text(stringResource(I18nR.string.hc_remove_all)) })
                         }
+                    }
+                }
+                if (!editing && canShareClean) {
+                    listOf(false, true).forEach { png ->
                         AssistChip(
-                            onClick = onShareClean,
+                            onClick = { onShareClean(png) },
                             enabled = !sharingClean,
-                            label = { Text(stringResource(I18nR.string.hc_share_without_metadata)) },
-                            modifier = Modifier.padding(top = 4.dp),
+                            label = { Text(stringResource(I18nR.string.hc_share_without_metadata) + if (png) " · PNG" else " · JPEG") },
                         )
                     }
                 }

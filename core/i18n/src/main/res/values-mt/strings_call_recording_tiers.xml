@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Sejħa Bluetooth: attiva Shizuku f\'Telos System għal reġistrazzjoni miż-żewġ naħat</string>
+    <string name="call_rec_status_title">Stat tar-reġistrazzjoni</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku attiv (VOICE_CALL, miż-żewġ naħat inkluż Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Aċċessibbiltà attiva (tisħiħ tal-ispiker). Agħfas biex twaqqaf Shizuku għal Bluetooth</string>
+    <string name="call_rec_status_mic_only">Mikrofonu standard biss (limitat fuq Bluetooth). Agħfas biex twaqqaf Shizuku f\'Telos System</string>
+</resources>

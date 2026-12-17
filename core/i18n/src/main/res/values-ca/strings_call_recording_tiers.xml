@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Trucada Bluetooth: activa Shizuku a Telos System per a la gravació bidireccional</string>
+    <string name="call_rec_status_title">Estat de captura</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku actiu (VOICE_CALL, bidireccional incloent Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Accessibilitat activa (millora d\'auricular/altaveu). Toca per configurar Shizuku per a Bluetooth</string>
+    <string name="call_rec_status_mic_only">Només micròfon estàndard (limitat amb Bluetooth). Toca per configurar Shizuku a Telos System</string>
+</resources>

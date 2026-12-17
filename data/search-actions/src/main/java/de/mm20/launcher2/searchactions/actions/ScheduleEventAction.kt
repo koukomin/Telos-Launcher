@@ -5,7 +5,6 @@ import android.content.Intent
 import android.provider.CalendarContract
 import de.mm20.launcher2.ktx.tryStartActivity
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 

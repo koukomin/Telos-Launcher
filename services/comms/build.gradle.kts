@@ -67,6 +67,10 @@ android {
             optIn.add("androidx.media3.common.util.UnstableApi")
         }
     }
+    buildFeatures {
+        aidl = true
+    }
+
     namespace = "de.mm20.launcher2.comms"
 }
 
@@ -103,7 +107,7 @@ dependencies {
     implementation(libs.taglib)
     
     testImplementation(libs.bundles.tests)
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)

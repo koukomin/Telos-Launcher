@@ -42,7 +42,6 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.TransferListener
 import de.mm20.launcher2.comms.media.video.VideoItem
 import de.mm20.launcher2.comms.media.video.VideoPrefs
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.files.remote.ConnectionStore
 import de.mm20.launcher2.ui.files.remote.RemoteClient
 import de.mm20.launcher2.ui.files.remote.RemoteEntry

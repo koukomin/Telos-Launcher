@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.comms.radio
 
+import de.mm20.launcher2.ui.component.PlaybackSleepTimerDialog
+import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -13,7 +15,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,11 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.model.RadioStation
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.RadioViewModel
-import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
@@ -265,7 +262,7 @@ private fun RadioDashboardContent(
                                 accent = if (isRadioPlaying) TelosCyber.NeonGreen else TelosCyber.NeonCyan,
                             )
                             if (shownFavorites.isEmpty() && favorites.isNotEmpty() && collectionQuery.isNotBlank()) {
-                                de.mm20.launcher2.ui.component.SearchEmptyState(collectionQuery)
+                                de.mm20.launcher2.ui.component.SearchEmptyState(collectionQuery, onClear = { collectionQuery = "" })
                             }
                             if (favorites.isEmpty()) {
                                 RadioEmptyState(stringResource(I18nR.string.hc_no_stations_yet_search_for_a_station_add))
@@ -419,27 +416,12 @@ private fun RadioDashboardContent(
     }
 
     if (showSleep) {
-        AlertDialog(
-            onDismissRequest = { showSleep = false },
-            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sleep_timer))  } },
-            text = {
-                Column {
-                    listOf(15, 30, 45, 60, 90).forEach { minutes ->
-                        TextButton(onClick = {
-                            playerViewModel.setSleepTimer(minutes)
-                            showSleep = false
-                        }) { Text(stringResource(I18nR.string.hc_stop_playback_in_minutes, minutes)) }
-                    }
-                    if (sleepEndsAt > 0) {
-                        TextButton(onClick = {
-                            playerViewModel.cancelSleepTimer()
-                            showSleep = false
-                        }) { Text(stringResource(I18nR.string.hc_turn_timer_off)) }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { showSleep = false }) { Text(stringResource(I18nR.string.hc_close)) } },
+        PlaybackSleepTimerDialog(
+            sleepEndsAt = sleepEndsAt,
+            durationLabel = I18nR.string.hc_stop_playback_in_minutes,
+            onSetTimer = playerViewModel::setSleepTimer,
+            onCancelTimer = { playerViewModel.cancelSleepTimer() },
+            onDismiss = { showSleep = false },
         )
     }
 

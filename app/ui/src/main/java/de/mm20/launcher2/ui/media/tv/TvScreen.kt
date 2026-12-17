@@ -33,8 +33,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -89,7 +87,6 @@ import de.mm20.launcher2.comms.tv.TvChannel
 import de.mm20.launcher2.comms.tv.TvIndex
 import de.mm20.launcher2.comms.tv.TvSaveResult
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.media.MediaFrame
 import de.mm20.launcher2.ui.media.MediaSearchBar

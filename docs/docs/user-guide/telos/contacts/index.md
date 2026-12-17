@@ -10,13 +10,25 @@
 
 <!-- coderabbit-ai-generated-section:v1:68d2b31f0cf75998b013eea103de662ae26fd5b41cc87876677e271811a47e3f -->
 
-Open **Contacts** (**Επαφές** in Greek) from the Telos drawer, launcher search, or Telos Store. It has its own icon and Android Recents entry. Its address book is the one used by [Phone](../phone/), with the accounts already synchronized to the device.
+Open **Contacts** (**Επαφές** in Greek) from the Telos drawer, launcher search, or Telos Store. It has its own icon and Android Recents entry. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5741723ee793747711c20243cf456e7df70e82c042f811d40a848932ac20f86f -->
+
+Its address book is the one used by [Phone](../phone/), with the accounts already synchronized to the device. Use the list control to choose Compact or Comfort spacing, and the star to pin frequently used actions. Standalone Contacts and the Phone tab remember these choices separately.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:29d19338d429f0ea5a081cecdfd5f5cd35287f9445f8cd35b75f1198b8cb74cb -->
 
-Use **More → Google / microG sign-in** to open Android’s account setup. Enable Contacts sync for that account if your installed provider offers it. Telos reads the contacts Android has synchronized after you grant Contacts permission; it does not request a separate Google People API token.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:07c206146c8c96c0637e24b6c2a6c3888f27e7fef2d9a53da34b064bed1a12ba -->
+
+Use **More → Google / microG sign-in** to open Android’s account setup. Enable Contacts sync for that account if your installed provider offers it. Telos reads the contacts Android has synchronized after you grant Contacts permission; it does not request a separate Google People API token. If Contacts access is denied, the permission screen can open Android app settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

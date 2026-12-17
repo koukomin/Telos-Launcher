@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.music
 
+import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -8,11 +9,7 @@ import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.ui.res.stringResource
 import android.Manifest
-import android.app.Activity
-import android.provider.MediaStore
 import android.widget.Toast
-import androidx.activity.result.IntentSenderRequest
-import de.mm20.launcher2.comms.media.TagEditor
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -21,16 +18,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.verticalScroll
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,54 +37,29 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.lazy.items
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.style.TextAlign
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.common.share.ShareMenuItem
-import de.mm20.launcher2.ui.component.FileSelectionBar
 import de.mm20.launcher2.ui.component.dragSelectList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.media3.common.Player
 import androidx.navigation3.runtime.NavKey
-import coil.compose.AsyncImage
 import de.mm20.launcher2.comms.media.MusicTrack
-import de.mm20.launcher2.comms.search.GreekText
 import de.mm20.launcher2.ui.R
 import kotlinx.serialization.Serializable
 
@@ -407,7 +378,7 @@ fun MusicScreen(
         Column(Modifier.fillMaxSize()) {
             if (!hasPermission) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -416,6 +387,7 @@ fun MusicScreen(
                         onClick = { permissionLauncher.launch(permission) },
                         modifier = Modifier.padding(top = 16.dp),
                     ) { Text(stringResource(I18nR.string.hc_allow)) }
+                    AppPermissionSettingsButton { context.openPermissionSettings() }
                 }
             } else {
                 val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
@@ -444,7 +416,7 @@ fun MusicScreen(
                     when {
                         loading -> MusicHomeSkeleton(reduceAnimations)
                         tracks.isEmpty() -> MusicEmptyState(stringResource(I18nR.string.hc_no_music_found_on_this_device), Modifier.fillMaxSize())
-                        filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query)
+                        filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
                         tab == 0 -> MusicHome(
                             allTracks = tracks,
                             tracks = homeTracks,

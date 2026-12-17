@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth通話：双方向録音にはTelos SystemでShizukuを有効にしてください</string>
+    <string name="call_rec_status_title">録音ステータス</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku有効（VOICE_CALL、Bluetoothを含む双方向）</string>
+    <string name="call_rec_status_a11y_ready">ユーザー補助有効（受話口/スピーカー増幅）。タップしてBluetooth用にShizukuを設定</string>
+    <string name="call_rec_status_mic_only">標準マイクのみ（Bluetoothでは制限あり）。タップしてTelos SystemでShizukuを設定</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Cuộc gọi Bluetooth: bật Shizuku trong Telos System để ghi âm hai chiều</string>
+    <string name="call_rec_status_title">Trạng thái ghi âm</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku đang hoạt động (VOICE_CALL, hai chiều gồm cả Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Trợ năng đang hoạt động (khuếch đại loa thoại/loa ngoài). Chạm để thiết lập Shizuku cho Bluetooth</string>
+    <string name="call_rec_status_mic_only">Chỉ dùng mic tiêu chuẩn (hạn chế trên Bluetooth). Chạm để thiết lập Shizuku trong Telos System</string>
+</resources>

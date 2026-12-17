@@ -20,7 +20,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ktx.tryStartActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -738,6 +737,23 @@ fun CommsSettingsScreen() {
                     ),
                     value = recordingBackend,
                     onValueChanged = { if (it != null) viewModel.setRecordingBackend(it) },
+                )
+                val shizukuCaptureReady = remember { de.mm20.launcher2.comms.recording.RecordingCoordinator.isShizukuCaptureReady() }
+                val a11yCaptureReady = remember { de.mm20.launcher2.comms.recording.RecordingCoordinator.isAccessibilityCaptureReady() }
+                Preference(
+                    title = stringResource(I18nR.string.call_rec_status_title),
+                    summary = stringResource(
+                        when {
+                            shizukuCaptureReady -> I18nR.string.call_rec_status_shizuku_ready
+                            a11yCaptureReady -> I18nR.string.call_rec_status_a11y_ready
+                            else -> I18nR.string.call_rec_status_mic_only
+                        }
+                    ),
+                    onClick = {
+                        if (!shizukuCaptureReady) {
+                            backStack.add(de.mm20.launcher2.ui.system.SystemDashboardRoute("shizuku"))
+                        }
+                    },
                 )
                 ListPreference(
                     title = stringResource(I18nR.string.hc_recording_quality),

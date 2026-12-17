@@ -30,6 +30,7 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         connected = true
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.register(this)
         scope.launch {
             TelosShizukuHost.status.collect { status ->
                 if (status.pairing.phase == TelosShizukuHost.PairingPhase.Searching) lastAttempt = null
@@ -81,8 +82,14 @@ class TelosAdbPairingAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.unregister(this)
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
         connected = false
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.unregister(this)
         handler.removeCallbacksAndMessages(null)
         scope.cancel()
         super.onDestroy()

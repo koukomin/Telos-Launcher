@@ -4,7 +4,6 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.provider.CalendarContract
 import androidx.core.net.toUri
 import de.mm20.launcher2.calendar.TasksCalendarEventSerializer
 import de.mm20.launcher2.ktx.tryStartActivity

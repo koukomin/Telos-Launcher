@@ -59,7 +59,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.base.R as BaseR
 import android.content.pm.LauncherApps
 import android.os.Process
-import android.os.UserHandle
 import de.mm20.launcher2.freeze.BloatDescriptions
 import de.mm20.launcher2.freeze.FreezeManager
 import de.mm20.launcher2.profiles.Profile

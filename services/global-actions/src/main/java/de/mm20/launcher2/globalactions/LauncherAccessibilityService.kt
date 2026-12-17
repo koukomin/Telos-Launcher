@@ -40,6 +40,7 @@ class LauncherAccessibilityService: AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = WeakReference(this)
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.register(this)
         permissionManager.reportAccessibilityServiceState(true)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         this.scope = scope
@@ -56,6 +57,7 @@ class LauncherAccessibilityService: AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.unregister(this)
         permissionManager.reportAccessibilityServiceState(false)
         overlay?.setEnabled(false)
         overlay = null
@@ -63,6 +65,11 @@ class LauncherAccessibilityService: AccessibilityService() {
         scope = null
         instance = null
         return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        de.mm20.launcher2.ktx.AccessibilityServiceRegistry.unregister(this)
+        super.onDestroy()
     }
 
     fun openTelosRecents() {

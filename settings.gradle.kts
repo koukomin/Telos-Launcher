@@ -41,10 +41,10 @@ val telosPluginCvePins = listOf(
     "org.apache.commons:commons-lang3:3.22.0",
     "io.opentelemetry:opentelemetry-api:1.69.0",
     "io.opentelemetry:opentelemetry-context:1.69.0",
-    "com.fasterxml.jackson.core:jackson-core:2.23.0",
-    "com.fasterxml.jackson.core:jackson-databind:2.23.0",
+    "com.fasterxml.jackson.core:jackson-core:2.23.1",
+    "com.fasterxml.jackson.core:jackson-databind:2.23.1",
     "com.fasterxml.jackson.core:jackson-annotations:2.23",
-    "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0",
+    "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.1",
 )
 
 val telosPluginCvePinByModule = telosPluginCvePins.associate { coord ->
@@ -69,6 +69,7 @@ gradle.beforeProject {
 
 include(":app:app")
 include(":app:ui")
+include(":baselineprofile")
 
 include(":core:base")
 include(":core:crashreporter")

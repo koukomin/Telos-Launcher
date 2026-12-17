@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.media.akou
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -315,16 +314,7 @@ fun AkouScreen() {
                             text = { Text(stringResource(I18nR.string.menu_share)) },
                             onClick = {
                                 menuSong = null
-                                val shareUrl = akouYoutubeSearchUrl(song)
-                                context.startActivity(
-                                    Intent.createChooser(
-                                        Intent(Intent.ACTION_SEND).apply {
-                                            type = "text/plain"
-                                            putExtra(Intent.EXTRA_TEXT, "${song.artist} - ${song.title}\n$shareUrl")
-                                        },
-                                        song.title,
-                                    ),
-                                )
+                                shareAkouSong(context, song, resolvedUrl = null)
                             },
                         )
                         DropdownMenuItem(

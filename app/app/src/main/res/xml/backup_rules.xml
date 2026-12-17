@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Auto backup (Android 11 and lower). Keeps secrets, tokens and private recordings out of cloud backups. -->
 <full-backup-content>
+    <exclude domain="sharedpref" path="drawer_frame_baseline.xml" />
     <!-- Legacy Aether accounts and encryption keysets remain excluded from backup. -->
     <exclude domain="sharedpref" path="aether_private.xml" />
     <exclude domain="sharedpref" path="telos_vault_prefs.xml" />
+    <exclude domain="sharedpref" path="telos_fit_medications.xml" />
     <exclude domain="sharedpref" path="nextcloud.xml" />
     <exclude domain="sharedpref" path="owncloud.xml" />
     <exclude domain="sharedpref" path="trakt.xml" />

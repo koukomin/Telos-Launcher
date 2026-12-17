@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.AudioAttributes
-import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MimeTypes
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -24,9 +23,7 @@ import de.mm20.launcher2.comms.media.StreamReconnector
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import de.mm20.launcher2.comms.repository.RadioRepository
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -49,7 +46,7 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
     private val idleStop: Runnable = Runnable {
         if (reconnecting.value) {
             handler.postDelayed(idleStop, IDLE_STOP_MS) // the connection is being restored, the user did not stop
-        } else if (PlaybackCoordinator.isWaiting(this, PlaybackCoordinator.KIND_RADIO)) {
+        } else if (PlaybackCoordinator.isWaiting(PlaybackCoordinator.KIND_RADIO)) {
             handler.postDelayed(idleStop, IDLE_STOP_MS) // a video paused the radio, it may continue
         } else if (player?.isPlaying != true && player?.playWhenReady != true) pauseAllPlayersAndStopSelf()
     }
@@ -116,9 +113,7 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
-                    PlaybackCoordinator.onFocusLoss(this@RadioPlayerService, PlaybackCoordinator.KIND_RADIO)
-                }
+                PlaybackCoordinator.onAudioPlayWhenReadyChanged(PlaybackCoordinator.KIND_RADIO, playWhenReady, reason)
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -143,7 +138,10 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
             )
         )
         scrobbler = de.mm20.launcher2.comms.scrobble.RadioScrobbleTracker(this, exo).also { it.attach() }
-        RadioSleepTimer.onExpire = { player?.pause() }
+        RadioSleepTimer.onExpire = {
+            PlaybackCoordinator.onAudioCommand(PlaybackCoordinator.KIND_RADIO)
+            player?.pause()
+        }
         handler.postDelayed(idleStop, IDLE_STOP_MS)
 
         mediaSession = MediaSession.Builder(this, stationSwitchingPlayer(exo))
@@ -160,7 +158,7 @@ class RadioPlayerService : MediaSessionService(), KoinComponent {
      * Next / previous on the notification, lock screen, headset buttons and Android Auto move to the
      * neighbouring station of the collection (as in Transistor), because only one station is queued.
      */
-    private fun stationSwitchingPlayer(exo: ExoPlayer): Player = object : ForwardingPlayer(exo) {
+    private fun stationSwitchingPlayer(exo: ExoPlayer): Player = object : PlaybackCoordinator.AudioSessionPlayer(exo, PlaybackCoordinator.KIND_RADIO) {
         override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon()
             .addAll(
                 Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,

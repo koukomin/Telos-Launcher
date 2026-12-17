@@ -54,14 +54,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
 import de.mm20.launcher2.globalactions.GlobalActionsService
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import de.mm20.launcher2.ui.component.FileSelectionBar
@@ -70,7 +68,6 @@ import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
-import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreferenceItem
@@ -221,7 +218,7 @@ fun ScreenshotScreen() {
                     TelosSearchBar(shotQuery, { shotQuery = it }, stringResource(I18nR.string.tsp_search_screenshots), Modifier.padding(horizontal = 0.dp))
                 }
                 if (shownShots.isEmpty() && shotQuery.isNotBlank()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { SearchEmptyState(shotQuery) }
+                    item(span = { GridItemSpan(maxLineSpan) }) { SearchEmptyState(shotQuery, onClear = { shotQuery = "" }) }
                 }
             }
             items(shownShots, key = { it.uri.toString() }) { shot ->

@@ -6,7 +6,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,16 +27,26 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -42,10 +62,11 @@ import de.mm20.launcher2.search.File
 import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.search.Website
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.launcher.search.appmanagement.FossUpdateResults
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
+import de.mm20.launcher2.ui.launcher.search.common.grid.GridMovableItems
+import de.mm20.launcher2.ui.launcher.search.common.grid.LocalGridMovableItems
 import de.mm20.launcher2.ui.launcher.search.calculator.CalculatorResults
 import de.mm20.launcher2.ui.launcher.search.notes.NoteResults
 import de.mm20.launcher2.ui.launcher.search.radio.RadioResults
@@ -71,7 +92,9 @@ import de.mm20.launcher2.ui.settings.protection.authenticateSettings
 import de.mm20.launcher2.ui.settings.protection.canAuthenticateSettings
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import org.koin.compose.koinInject
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SearchColumn(
     modifier: Modifier = Modifier,
@@ -89,9 +112,10 @@ fun SearchColumn(
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
+    var indexHasFocus by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(state.isScrollInProgress) {
         if (state.isScrollInProgress) {
-            focusManager.clearFocus()
+            if (!indexHasFocus) focusManager.clearFocus()
             keyboardController?.hide()
             onHideKeyboard()
         }
@@ -167,6 +191,15 @@ fun SearchColumn(
     val expandedCategory: SearchCategory? by viewModel.expandedCategory
 
     var selectedAppProfileIndex by viewModel.selectedAppProfileIndex
+    var alphabetExpanded by rememberSaveable { mutableStateOf(false) }
+    val alphabetScope = rememberCoroutineScope()
+    val alphabetLocale = LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
+    val drawerProfiles = remember(profiles) { profiles.filter { it.type != Profile.Type.Clone } }
+    val multiProfileDrawer = isSearchEmpty && drawerProfiles.size > 1 && allAppsEnabled
+    val selectedProfile = drawerProfiles.getOrNull(selectedAppProfileIndex)
+    val profileLocked = multiProfileDrawer && profileStates.getOrNull(
+        profiles.indexOfFirst { it.userHandle == selectedProfile?.userHandle }
+    )?.locked == true
     var selectedAppIndex: Int by remember(query) { mutableIntStateOf(-1) }
     var selectedContactIndex: Int by remember(query) { mutableIntStateOf(-1) }
     var selectedFileIndex: Int by remember(query) { mutableIntStateOf(-1) }
@@ -184,40 +217,37 @@ fun SearchColumn(
 
     val showFilters by viewModel.showFilters
 
-    AnimatedContent(
-        showFilters,
-        modifier = modifier.padding(horizontal = 8.dp),
-    ) {
-        if (it) {
-            BackHandler {
-                viewModel.showFilters.value = false
+    BackHandler(enabled = showFilters) { viewModel.showFilters.value = false }
+    val gridMovableItems = remember { GridMovableItems() }
+    CompositionLocalProvider(LocalGridMovableItems provides gridMovableItems) {
+    DrawerAdaptiveContent(
+        showFilters = showFilters,
+        reverse = reverse,
+        paddingValues = paddingValues,
+        modifier = modifier,
+        filters = { filterModifier ->
+            SearchFilters(modifier = filterModifier, filters = viewModel.filters.value,
+                onFiltersChange = { viewModel.setFilters(it) })
+        },
+        results = { childPadding, wide ->
+            val appInitials = if (wide && isSearchEmpty && allAppsEnabled && !profileLocked) {
+                val visibleApps = when {
+                    multiProfileDrawer && selectedProfile?.type == Profile.Type.Private -> privateApps.toList()
+                    multiProfileDrawer && selectedProfile?.type == Profile.Type.Work -> workApps.toList()
+                    else -> apps.toList()
+                }
+                val indexedApps = remember(visibleApps, showList) { if (showList) visibleApps.distinctBy { it.key } else visibleApps }
+                remember(indexedApps, alphabetLocale) {
+                    indexedApps.map { drawerInitial(it.labelOverride ?: it.label, alphabetLocale) }
+                }
+            } else emptyList()
+            val alphabetLetters = remember(appInitials, alphabetLocale) {
+                indexDrawerInitials(appInitials, alphabetLocale)
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentAlignment = if (reverse) Alignment.BottomCenter else Alignment.TopCenter,
-            ) {
-                SearchFilters(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp),
-                            MaterialTheme.shapes.medium
-                        )
-                        .padding(12.dp),
-                    filters = viewModel.filters.value,
-                    onFiltersChange = {
-                        viewModel.setFilters(it)
-                    }
-                )
-            }
-        } else {
             LazyColumn(
                 state = state,
                 userScrollEnabled = userScrollEnabled,
-                contentPadding = paddingValues,
+                contentPadding = childPadding,
                 reverseLayout = reverse,
             ) {
                 if (!hideFavs && favoritesEnabled) {
@@ -248,7 +278,38 @@ fun SearchColumn(
                     )
                 }
 
-                val drawerProfiles = profiles.filter { it.type != Profile.Type.Clone }
+                if (wide && isSearchEmpty && allAppsEnabled && alphabetLetters.size > 1) {
+                    stickyHeader(key = "drawer-app-index") {
+                        val currentInitial by remember(state, appInitials, columns, showList, multiProfileDrawer) {
+                            derivedStateOf {
+                                val layout = state.layoutInfo
+                                val header = layout.visibleItemsInfo.firstOrNull { it.key == "drawer-app-index" }
+                                    ?: return@derivedStateOf null
+                                val coveredUntil = maxOf(layout.viewportStartOffset, header.offset + header.size)
+                                val firstVisibleApp = layout.visibleItemsInfo.firstOrNull {
+                                    it.contentType == "apps" && it.offset + it.size > coveredUntil &&
+                                        it.offset < layout.viewportEndOffset
+                                } ?: return@derivedStateOf null
+                                val firstAppRow = drawerLetterRow(header.index, 0, columns, showList, multiProfileDrawer)
+                                currentDrawerInitial(appInitials, firstAppRow, firstVisibleApp.index, columns, showList)
+                            }
+                        }
+                        DisposableEffect(Unit) { onDispose { indexHasFocus = false } }
+                        DrawerAlphabetBar(
+                            alphabetLetters, alphabetExpanded, { alphabetExpanded = it },
+                            currentInitial = currentInitial,
+                            modifier = Modifier.onFocusChanged { indexHasFocus = it.hasFocus },
+                        ) { letter ->
+                            val header = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "drawer-app-index" }
+                            if (header != null) alphabetScope.launch {
+                                state.scrollToItem(
+                                    drawerLetterRow(header.index, letter.appIndex, columns, showList, multiProfileDrawer),
+                                    scrollOffset = -header.size,
+                                )
+                            }
+                        }
+                    }
+                }
                 if (isSearchEmpty && drawerProfiles.size > 1 && allAppsEnabled) {
                     AppResults(
                         apps = when (drawerProfiles.getOrNull(selectedAppProfileIndex)?.type) {
@@ -525,8 +586,8 @@ fun SearchColumn(
                 }
 
             }
-        }
-
+        },
+    )
     }
 
 

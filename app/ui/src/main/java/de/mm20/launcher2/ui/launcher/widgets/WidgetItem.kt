@@ -4,7 +4,6 @@ import de.mm20.launcher2.base.R as BaseR
 
 import de.mm20.launcher2.ui.theme.rememberWallpaperContentStyle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import android.appwidget.AppWidgetManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.gestures.DraggableState
@@ -38,7 +37,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.ui.zIndex
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DragResizeHandle
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.component.ResizeAxis

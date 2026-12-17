@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Αποστολή</string>
+    <string name="sms_status_sent">Στάλθηκε</string>
+    <string name="sms_status_delivered">Παραδόθηκε</string>
+    <string name="sms_status_delivery_failed">Δεν παραδόθηκε</string>
+    <string name="sms_draft_save_failed">Δεν ήταν δυνατή η αποθήκευση του προχείρου. Προσπαθήστε ξανά.</string>
+</resources>

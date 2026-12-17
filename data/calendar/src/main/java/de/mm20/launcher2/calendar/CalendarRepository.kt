@@ -11,13 +11,13 @@ import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.plugin.PluginRepository
 import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.preferences.search.CalendarSearchSettings
+import de.mm20.launcher2.search.emitImmutableProviderResults
+import de.mm20.launcher2.search.emitListProviderResults
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.search.SearchableRepository
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.combineTransform
 import kotlinx.coroutines.flow.debounce
@@ -25,9 +25,6 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transform
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
 import kotlin.time.Duration.Companion.days
 
 interface CalendarRepository : SearchableRepository<CalendarEvent> {
@@ -135,28 +132,18 @@ internal class CalendarRepositoryImpl(
         allowNetwork: Boolean = false,
         providers: List<CalendarProvider>,
     ): Flow<ImmutableList<CalendarEvent>> = flow {
-        supervisorScope {
-            val result = MutableStateFlow(persistentListOf<CalendarEvent>())
-
-            for (provider in providers) {
-                launch {
-                    val r = provider.search(
-                        query,
-                        from = intervalStart,
-                        to = intervalEnd,
-                        excludedCalendars = excludeCalendars.mapNotNull {
-                            val parts = it.split(":", limit = 2)
-                            if (parts.size == 2 && parts[0] == provider.namespace) parts[1] else null
-                        },
-                        excludeAllDayEvents = excludeAllDayEvents,
-                        allowNetwork = allowNetwork,
-                    )
-                    result.update {
-                        (it + r).toPersistentList()
-                    }
-                }
-            }
-            emitAll(result)
+        emitImmutableProviderResults(providers) { provider ->
+            provider.search(
+                query,
+                from = intervalStart,
+                to = intervalEnd,
+                excludedCalendars = excludeCalendars.mapNotNull {
+                    val parts = it.split(":", limit = 2)
+                    if (parts.size == 2 && parts[0] == provider.namespace) parts[1] else null
+                },
+                excludeAllDayEvents = excludeAllDayEvents,
+                allowNetwork = allowNetwork,
+            )
         }
     }
 
@@ -203,15 +190,8 @@ internal class CalendarRepositoryImpl(
         }
 
         return providers.transform { providers ->
-            supervisorScope {
-                val result = MutableStateFlow(emptyList<CalendarList>())
-                for (provider in providers) {
-                    launch {
-                        val r = provider.getCalendarLists()
-                        result.update { it + r }
-                    }
-                }
-                emitAll(result)
+            emitListProviderResults(providers) { provider ->
+                provider.getCalendarLists()
             }
         }
 

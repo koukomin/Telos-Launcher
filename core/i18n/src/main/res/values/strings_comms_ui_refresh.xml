@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Delete message</string>
+    <string name="comms_search_older_messages">Search older messages</string>
+    <string name="comms_delete_calls_confirm">Delete these calls?</string>
+    <string name="comms_search_older_calls">Search older calls</string>
+</resources>

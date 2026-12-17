@@ -1,10 +1,14 @@
-import sys,re,glob,json,os
+import glob
+import json
+import re
+import sys
 import xml.etree.ElementTree as ET
-import os
-RES=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','core','i18n','src','main','res')
+
+from resource_catalog import RESOURCE_ROOT
+
 def load(d):
     out={}; plurals={}
-    for f in sorted(glob.glob(f'{RES}/{d}/*.xml')):
+    for f in sorted(glob.glob(f'{RESOURCE_ROOT}/{d}/*.xml')):
         try: root=ET.parse(f).getroot()
         except Exception: continue
         for e in root:

@@ -7,8 +7,8 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import android.provider.ContactsContract
 import android.widget.Toast
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
@@ -65,9 +64,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.comms.intent.MessengerIntentUtils
 import de.mm20.launcher2.comms.model.DialerContact
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.locals.LocalBackStack
-import de.mm20.launcher2.ui.settings.comms.CommsSettingsRoute
 
 private data class DialpadKeySpec(val digit: String, val latin: String, val greek: String, val cyrillic: String)
 
@@ -239,7 +236,7 @@ fun DialpadScreen(initialNumber: String = "") {
         val dialpadPanel: @Composable (Modifier) -> Unit = { modifier ->
             Column(
                 modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.Bottom
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
             ) {
                 for (row in DIALPAD_KEYS.chunked(3)) {
                     Row(
@@ -450,7 +447,8 @@ internal fun DialpadKey(
         modifier = Modifier
             .width(size)
             .heightIn(min = size)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .combinedClickable(
                 role = androidx.compose.ui.semantics.Role.Button,
                 onClick = {

@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Les vidéos de cet appareil s\'afficheront ici</string>
     <string name="au15_tvbg_menu_playback">Lecture</string>
     <string name="au15_tvbg_title">Continuer la lecture en arrière-plan</string>
-    <string name="au15_tvbg_summary">La chaîne continue de jouer écran éteint ou lorsque vous quittez l\'application. Une notification avec des commandes s\'affiche.</string>
+    <string name="au15_tvbg_summary">La chaîne continue de jouer lorsque vous quittez l’application avec l’écran allumé. Quand vous éteignez l’écran, le son continue dans les deux cas.</string>
     <string name="au15_tvbg_live">TV en direct</string>
     <string name="au15_tvbg_channel_name">Lecture TV</string>
     <string name="au15_tvbg_stop">Arrêter</string>

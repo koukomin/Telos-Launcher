@@ -14,7 +14,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Offset
-import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.foundation.clickable
@@ -41,7 +40,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -56,6 +54,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,6 +105,8 @@ fun TrashScreen() {
     var status by remember { mutableStateOf("") }
     var warnPriv by remember { mutableStateOf(false) }
     var showSchedule by remember { mutableStateOf(false) }
+    var trashTab by rememberSaveable { mutableStateOf(0) }
+    val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(trashTab) { trashTab = it }
     var interval by remember { mutableStateOf(cleaner.intervalHours) }
     var charging by remember { mutableStateOf(cleaner.onlyCharging) }
     var skipSave by remember { mutableStateOf(cleaner.skipPowerSave) }
@@ -150,13 +151,15 @@ fun TrashScreen() {
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = { backStack.removeLastOrNull() }) {
+                        IconButton(onClick = { if (!tabHistory.back()) backStack.removeLastOrNull() }) {
                             Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = null)
                         }
                     },
                     actions = {
-                        TextButton(onClick = { showSchedule = !showSchedule }) {
-                            Text(stringResource(I18nR.string.trash_clean_schedule))
+                        if (trashTab == 0) {
+                            TextButton(onClick = { showSchedule = !showSchedule }) {
+                                Text(stringResource(I18nR.string.trash_clean_schedule))
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = bar),
@@ -169,6 +172,10 @@ fun TrashScreen() {
                     Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                item { de.mm20.launcher2.ui.sync.SyncHistoryTabs(trashTab, true, tabHistory::select) }
+                if (trashTab != 0) {
+                    item { de.mm20.launcher2.ui.sync.SyncHistory(selectedTab = trashTab) }
+                } else {
                 item {
                     Spacer(Modifier.height(4.dp))
                     if (sideBySide) {
@@ -375,6 +382,7 @@ fun TrashScreen() {
                     }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
+                }
                 }
             }
         }

@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.completeImageExport
 import java.io.File
 
@@ -114,7 +113,7 @@ object PhotoExif {
     }
 
     /** Creates a copy without any metadata (re-encoded) in the cache and returns it. */
-    fun cleanCopy(context: Context, uri: Uri): File? = runCatching {
+    fun cleanCopy(context: Context, uri: Uri, png: Boolean = false): File? = runCatching {
         // a big photo is scaled down while it is read: a 50 megapixel bitmap does not fit in memory
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, bounds) }
@@ -134,9 +133,9 @@ object PhotoExif {
             val dir = File(context.cacheDir, "photos").apply { mkdirs() }
             // earlier copies were handed to another app long ago
             dir.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 60 * 60_000 }?.forEach { it.delete() }
-            val file = File.createTempFile("clean_", ".jpg", dir)
+            val file = File.createTempFile("clean_", if (png) ".png" else ".jpg", dir)
             val saved = completeImageExport(
-                encode = { file.outputStream().use { rotated.compress(Bitmap.CompressFormat.JPEG, 95, it) } },
+                encode = { file.outputStream().use { rotated.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 95, it) } },
                 discard = { file.delete() },
             )
             file.takeIf { saved }

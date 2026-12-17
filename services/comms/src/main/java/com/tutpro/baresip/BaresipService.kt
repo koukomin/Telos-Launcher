@@ -48,6 +48,11 @@ class BaresipService {
         listener?.onStopped(error)
     }
 
+    @Suppress("unused")
+    fun audioFrame(rx: Boolean, sampleRate: Int, pcm: ByteArray) {
+        de.mm20.launcher2.comms.recording.SipCallRecorder.onAudioFrame(rx, sampleRate, pcm)
+    }
+
     companion object {
         /** False when the app was built without the native SIP libraries. */
         val available: Boolean by lazy {

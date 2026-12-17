@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">ستظهر هنا مقاطع الفيديو الموجودة على هذا الجهاز</string>
     <string name="au15_tvbg_menu_playback">التشغيل</string>
     <string name="au15_tvbg_title">متابعة التشغيل في الخلفية</string>
-    <string name="au15_tvbg_summary">تستمر القناة في التشغيل عند إيقاف الشاشة أو عند مغادرة التطبيق. يظهر إشعار يتضمن عناصر تحكم.</string>
+    <string name="au15_tvbg_summary">يستمر تشغيل القناة عند مغادرة التطبيق والشاشة قيد التشغيل. يستمر الصوت عند إطفاء الشاشة في كلتا الحالتين.</string>
     <string name="au15_tvbg_live">تلفزيون مباشر</string>
     <string name="au15_tvbg_channel_name">تشغيل التلفزيون</string>
     <string name="au15_tvbg_stop">إيقاف</string>

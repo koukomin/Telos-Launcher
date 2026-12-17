@@ -5,7 +5,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import android.text.format.DateUtils
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
@@ -142,6 +141,7 @@ fun FreezeDashboardScreen() {
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                     de.mm20.launcher2.ui.component.TelosCommandHud(
+                        pinnedActionsKey = "freeze_dashboard",
                         actions = listOf(
                             AppFreezeState.Normal,
                             AppFreezeState.Suspended,

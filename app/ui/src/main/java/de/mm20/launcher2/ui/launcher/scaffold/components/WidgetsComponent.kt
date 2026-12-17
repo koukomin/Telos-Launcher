@@ -1,16 +1,8 @@
 package de.mm20.launcher2.ui.launcher.scaffold.components
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.icons.TelosIcons
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,19 +10,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,14 +25,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.preferences.WidgetScreenTarget
 import de.mm20.launcher2.preferences.ui.UiSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.scaffold.LauncherScaffoldState
 import de.mm20.launcher2.ui.launcher.widgets.WidgetColumn
 import de.mm20.launcher2.ui.launcher.widgets.WidgetsTutorialOverlay
@@ -149,35 +128,14 @@ internal class WidgetsComponent(
                 parentId = parentId.toString(),
             )
         }
-        if (editMode) {
-            BackHandler {
+        ScaffoldEditToolbar(
+            editMode = editMode,
+            title = I18nR.string.menu_edit_widgets,
+            onDone = {
                 editMode = false
                 scope.launch { state.unlock() }
-            }
-        }
-        AnimatedVisibility(
-            editMode,
-            modifier = Modifier.zIndex(10f),
-            enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-        ) {
-            CenterAlignedTopAppBar(
-                title = { TelosCyberHeading {  Text(stringResource(I18nR.string.menu_edit_widgets))  } },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            editMode = false
-                            scope.launch { state.unlock() }
-                        }
-                    ) {
-                        Icon(TelosIcons.ArrowBack, stringResource(I18nR.string.action_done))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            )
-        }
+            },
+        )
         if (!tutorialShown) {
             WidgetsTutorialOverlay(onFinished = { uiSettings.setWidgetsTutorialShown(true) })
         }

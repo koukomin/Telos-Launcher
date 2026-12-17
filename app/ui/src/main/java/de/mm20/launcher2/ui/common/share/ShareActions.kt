@@ -18,13 +18,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.contactVcard
 import de.mm20.launcher2.ui.comms.vcardText
 import java.io.File
 import java.io.IOException
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /**
  * One place for handing things to other apps. Files shared through this helper are first copied into

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Κλήση Bluetooth: ενεργοποιήστε το Shizuku στο Telos System για αμφίδρομη εγγραφή</string>
+    <string name="call_rec_status_title">Κατάσταση εγγραφής</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku ενεργό (VOICE_CALL, αμφίδρομη και με Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Προσβασιμότητα ενεργή (ενίσχυση ακουστικού/ηχείου). Πατήστε για ρύθμιση Shizuku για Bluetooth</string>
+    <string name="call_rec_status_mic_only">Μόνο μικρόφωνο (περιορισμένο σε Bluetooth). Πατήστε για ρύθμιση Shizuku στο Telos System</string>
+</resources>

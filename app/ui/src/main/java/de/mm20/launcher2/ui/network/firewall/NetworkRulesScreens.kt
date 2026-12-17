@@ -19,7 +19,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -198,7 +197,7 @@ fun NetworkCustomRulesScreen(appId: Int? = null) {
             de.mm20.launcher2.ui.component.TelosSearchBar(cq, { cq = it }, stringResource(I18nR.string.hc_search))
         }
         if (cq.isNotBlank() && shownDomains.isEmpty() && shownIps.isEmpty()) {
-            item { de.mm20.launcher2.ui.component.SearchEmptyState(cq.trim()) }
+            item { de.mm20.launcher2.ui.component.SearchEmptyState(cq.trim(), onClear = { cq = "" }) }
         }
         item {
             Text(

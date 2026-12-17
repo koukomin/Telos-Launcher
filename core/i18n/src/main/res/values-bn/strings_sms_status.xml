@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">পাঠানো হচ্ছে</string>
+    <string name="sms_status_sent">পাঠানো হয়েছে</string>
+    <string name="sms_status_delivered">বিতরণ করা হয়েছে</string>
+    <string name="sms_status_delivery_failed">বিতরণ করা হয়নি</string>
+    <string name="sms_draft_save_failed">খসড়া সংরক্ষণ করা যায়নি. আবার চেষ্টা করুন</string>
+</resources>

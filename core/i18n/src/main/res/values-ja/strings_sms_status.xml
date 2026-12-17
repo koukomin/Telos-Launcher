@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">送信中</string>
+    <string name="sms_status_sent">送信済み</string>
+    <string name="sms_status_delivered">納品済み</string>
+    <string name="sms_status_delivery_failed">配達されませんでした</string>
+    <string name="sms_draft_save_failed">下書きを保存できませんでした。もう一度やり直してください。</string>
+</resources>

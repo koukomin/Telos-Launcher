@@ -1,7 +1,8 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.media.MediaTabButton
+import de.mm20.launcher2.ui.utils.formatVideoDuration
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
-import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -12,16 +13,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import de.mm20.launcher2.comms.media.windowAround
 import android.os.Build
-import android.util.Size
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,6 +28,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
@@ -59,11 +58,11 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.media.video.EpisodeParser
 import de.mm20.launcher2.comms.media.video.ResumeStore
 import de.mm20.launcher2.comms.media.video.VideoItem
-import de.mm20.launcher2.comms.search.GreekText
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.component.dragSelectGrid
 import de.mm20.launcher2.ui.component.FileSelectionBar
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -100,33 +99,39 @@ internal data class VideoGroup(
 internal fun metaKey(g: VideoGroup) = (if (g.series) "tv:" else "movie:") + g.title.lowercase() + ":" + g.year
 
 internal fun openPlayer(context: Context, fullList: List<VideoItem>, fullIndex: Int) {
-    // a whole library does not fit through an Intent (Binder limit): the player gets the videos around the chosen one
-    val (list, index) = fullList.windowAround(fullIndex)
-    context.startActivity(
-        Intent(context, PlayerChoice.playerClass(context)).apply {
-            putStringArrayListExtra(VideoPlayerActivity.EXTRA_URIS, ArrayList(list.map { it.uri.toString() }))
-            putStringArrayListExtra(VideoPlayerActivity.EXTRA_TITLES, ArrayList(list.map { it.title }))
-            putExtra(VideoPlayerActivity.EXTRA_INDEX, index)
-        }
-    )
+    context.startActivity(videoPlaylistIntent(context, fullList, fullIndex, VideoItem::uri, VideoItem::title))
 }
 
 @Composable
-fun VideoScreen() {
+fun VideoScreen(
+    onContinueStremio: ((de.mm20.launcher2.comms.stremio.WatchProgress) -> Unit)? = null,
+) {
     val viewModel: VideoViewModel = viewModel()
     val context = LocalContext.current
     val items by viewModel.items.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
+    val locks: de.mm20.launcher2.preferences.applock.AppLockSettings = org.koin.compose.koinInject()
+    val lockEnabled by remember(locks) { locks.enabled }.collectAsState(initial = null)
+    val lockedTabs by remember(locks) { locks.lockedVirtualAppTabs }.collectAsState(initial = null)
+    val lockedApps by remember(locks) { locks.lockedVirtualApps }.collectAsState(initial = null)
+    val addonStore: de.mm20.launcher2.comms.stremio.StremioAddons = org.koin.compose.koinInject()
+    val noticeAccepted by addonStore.noticeAccepted.collectAsStateWithLifecycle()
+    val stremioLibrary: de.mm20.launcher2.comms.stremio.StremioLibrary = org.koin.compose.koinInject()
+    val stremioHistory by stremioLibrary.continueWatching.collectAsStateWithLifecycle()
+    val stremioUnlocked = de.mm20.launcher2.ui.media.hub.canUseMediaSource(
+        lockEnabled, lockedTabs, lockedApps, "media_stremio", "telos_stremio_app",
+    )
+    val sharedStremio = if (onContinueStremio != null && stremioUnlocked && noticeAccepted &&
+        !de.mm20.launcher2.comms.media.video.VideoPrefs.privateMode(context)) stremioHistory.filterNot { it.completed }.sortedByDescending { it.watchedAt }
+        .distinctBy { it.type to it.id }.take(10) else emptyList()
 
     val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO
     else Manifest.permission.READ_EXTERNAL_STORAGE
     var hasPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
     }
-    var permissionDenied by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
-        permissionDenied = !granted
         if (granted) viewModel.load(context)
     }
     LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
@@ -354,6 +359,7 @@ fun VideoScreen() {
     }
 
     var showLibraryActions by remember { mutableStateOf(false) }
+    var showPinnedActions by rememberSaveable { mutableStateOf(false) }
     de.mm20.launcher2.ui.media.MediaFrame(stringResource(I18nR.string.au_video_title), guardKey = "telos_video_app://video", actions = {
         if (hasPermission && group == null) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
             if (searchExpanded) query = ""
@@ -364,6 +370,8 @@ fun VideoScreen() {
                 Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
             }
             DropdownMenu(expanded = showLibraryActions, onDismissRequest = { showLibraryActions = false }) {
+                DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") },
+                    onClick = { showLibraryActions = false; showPinnedActions = true })
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_play_from_the_web)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.link_24px), null) },
                     onClick = { showLibraryActions = false; showOpen = true })
@@ -380,11 +388,21 @@ fun VideoScreen() {
     if (showServices) VideoServicesDialog { showServices = false; servicesVersion++; viewModel.load(context) }
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoActions provides videoActions, LocalVideoSelection provides selection) {
     Column(Modifier.fillMaxSize()) {
+    de.mm20.launcher2.ui.component.TelosPinnedActions(
+        key = "video.shortcuts",
+        editing = showPinnedActions,
+        onDismiss = { showPinnedActions = false },
+        actions = listOf(
+            de.mm20.launcher2.ui.component.TelosHudAction("web", BaseR.drawable.link_24px, stringResource(I18nR.string.hc_play_from_the_web)) { showOpen = true },
+            de.mm20.launcher2.ui.component.TelosHudAction("folders", BaseR.drawable.folder_24px, stringResource(I18nR.string.au7_vidfolders_action)) { showOrganize = true },
+            de.mm20.launcher2.ui.component.TelosHudAction("services", BaseR.drawable.settings_24px, stringResource(I18nR.string.hc_video_services)) { showServices = true },
+        ),
+    )
     Box(Modifier.weight(1f)) {
     Column(Modifier.fillMaxSize()) content@{
         if (!hasPermission) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(32.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -392,17 +410,7 @@ fun VideoScreen() {
                 Button(onClick = { permissionLauncher.launch(permission) }, modifier = Modifier.padding(top = 16.dp)) {
                     Text(stringResource(I18nR.string.hc_allow))
                 }
-                if (permissionDenied) {
-                    // after two refusals the system no longer shows its dialog: the switch is in the app settings
-                    TextButton(onClick = {
-                        context.startActivity(
-                            Intent(
-                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.fromParts("package", context.packageName, null),
-                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }) { Text(stringResource(I18nR.string.au_video_open_settings)) }
-                }
+                AppPermissionSettingsButton { context.openPermissionSettings() }
             }
             return@content
         }
@@ -431,10 +439,12 @@ fun VideoScreen() {
         )
         when {
             loading -> VideoSkeleton()
-            items.isEmpty() -> VideoEmptyState(BaseR.drawable.movie_24px, stringResource(I18nR.string.au14_videoui_empty_title), stringResource(I18nR.string.hc_no_videos_found_on_this_device))
-            filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query)
+            items.isEmpty() && sharedStremio.isEmpty() -> VideoEmptyState(BaseR.drawable.movie_24px, stringResource(I18nR.string.au14_videoui_empty_title), stringResource(I18nR.string.hc_no_videos_found_on_this_device))
+            filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             tab == 0 && query.isBlank() -> TintedHeader(null, Modifier.fillMaxSize()) {
-                VideoHome(items, continueWatching, movies, series, others, folders, metas, showContinue = true) { group = it }
+                VideoHome(items, continueWatching, movies, series, others, folders, metas,
+                    showContinue = true, stremioWatching = sharedStremio,
+                    onContinueStremio = onContinueStremio) { group = it }
             }
             tab == 0 -> {
                 val listState = rememberLazyListState()
@@ -492,47 +502,15 @@ private fun CyberTechVideoTabStrip(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         tabs.forEach { (index, iconRes, labelRes) ->
-            val isSelected = selectedTab == index
-            val accent = de.mm20.launcher2.ui.component.TelosCyber.accentFor(index)
-            val borderColor = if (isSelected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-            val containerColor = if (isSelected) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
-            val shape = RoundedCornerShape(12.dp)
-
-            Box(
-                modifier = Modifier
-                    .clip(shape)
-                    .background(containerColor)
-                    .telosTechCard(
-                        borderColor = borderColor,
-                        shape = shape,
-                        borderWidth = if (isSelected) 2.dp else 1.dp,
-                        alpha = if (isSelected) 0.9f else 0.4f,
-                    )
-                    .clickable { onTabSelected(index) }
-                    .padding(vertical = 8.dp, horizontal = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = stringResource(labelRes),
-                        modifier = Modifier.size(20.dp),
-                        tint = if (isSelected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(labelRes),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            MediaTabButton(
+                index = index,
+                iconRes = iconRes,
+                labelRes = labelRes,
+                selected = selectedTab == index,
+                selectedBorderWidth = 2.dp,
+                horizontalPadding = 14.dp,
+                verticalPadding = 8.dp,
+            ) { onTabSelected(index) }
         }
     }
 }
@@ -762,7 +740,7 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(video.title, style = MaterialTheme.typography.titleMedium, color = foreground, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Text(formatDuration(video.durationMs) + " · " + video.folder,
+                    Text(formatVideoDuration(video.durationMs) + " · " + video.folder,
                         style = MaterialTheme.typography.bodySmall, color = secondary)
                 }
                 IconButton(onClick = { menu = true }) {
@@ -794,7 +772,7 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
             Text(video.title, style = MaterialTheme.typography.titleMedium, color = foreground, maxLines = 2, overflow = TextOverflow.Ellipsis)
             VideoMenu(video, menu, seen) { menu = false }
             Text(
-                formatDuration(video.durationMs) + " · " + video.folder.ifBlank { stringResource(I18nR.string.au_video_other_folder) },
+                formatVideoDuration(video.durationMs) + " · " + video.folder.ifBlank { stringResource(I18nR.string.au_video_other_folder) },
                 style = MaterialTheme.typography.labelMedium,
                 color = secondary,
                 maxLines = 1,
@@ -847,14 +825,6 @@ internal fun VideoThumb(video: VideoItem, modifier: Modifier) {
             Image(b.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
     }
-}
-
-internal fun formatDuration(ms: Long): String {
-    val total = (ms / 1000).coerceAtLeast(0)
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
 
 @Composable

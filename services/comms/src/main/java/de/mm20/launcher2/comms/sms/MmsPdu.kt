@@ -125,12 +125,17 @@ object MmsPdu {
 
     private fun readParts(r: Reader): List<MmsPart> {
         val count = r.uintvar()
+        // Every part needs at least a header length and a data length.
+        require(count >= 0 && count <= (r.b.size - r.p) / 2)
         val parts = mutableListOf<MmsPart>()
         repeat(count) { index ->
             val headersLength = r.uintvar()
             val dataLength = r.uintvar()
+            require(headersLength > 0 && dataLength >= 0)
+            require(headersLength.toLong() + dataLength.toLong() <= (r.b.size - r.p).toLong())
             val headersEnd = r.p + headersLength
             val contentType = readContentType(r)
+            require(r.p <= headersEnd)
             var name = ""
             while (r.p < headersEnd) {
                 val h = r.u8()
@@ -139,8 +144,9 @@ object MmsPdu {
                     else -> if (h >= 0x80) r.skipValue() else break
                 }
             }
+            require(r.p <= headersEnd)
             r.p = headersEnd
-            val bytes = r.b.copyOfRange(r.p, minOf(r.b.size, r.p + dataLength))
+            val bytes = r.b.copyOfRange(r.p, r.p + dataLength)
             r.p += dataLength
             val type = if (contentType == "application/octet-stream") sniff(bytes) ?: contentType else contentType
             parts += MmsPart(type, name.ifBlank { "part$index" }, bytes)

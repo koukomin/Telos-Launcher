@@ -5,9 +5,7 @@ import android.content.res.XmlResourceParser
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.RotateDrawable
 import android.util.AttributeSet
-import android.util.Log
 import android.util.Xml
 import android.view.InflateException
 import androidx.core.content.res.ResourcesCompat

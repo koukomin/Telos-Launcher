@@ -234,7 +234,6 @@ class WebAppsPanelManager internal constructor(
         val staticIcon = when (resolved) {
             is StaticLauncherIcon -> resolved
             is DynamicLauncherIcon -> resolved.getIcon(System.currentTimeMillis())
-            else -> return@withContext null
         }
         val bitmap = staticIcon.render(
             LauncherIconRenderSettings(

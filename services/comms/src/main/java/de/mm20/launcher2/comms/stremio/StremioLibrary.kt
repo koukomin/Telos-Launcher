@@ -28,10 +28,13 @@ fun StreamItem.streamKey(): String = "$addonName|${url ?: infoHash ?: ytId ?: ex
 
 /** Account-scoped local mirror. All file IO and mutations are serialized off Main. */
 class StremioLibrary(context: Context) {
+    data class BackupScope internal constructor(internal val generation: Long, val profile: String?, val signedIn: Boolean, val recoveryKey: String)
     private val app = context.applicationContext
     private val mutex = Mutex()
     private var file = File(app.filesDir, "stremio_library.json")
     private var activeSession = "anonymous"
+    private var activeAccount: String? = null
+    private var backupGeneration = 0L
     private var writable = true
     private val ready = CompletableDeferred<Unit>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -46,9 +49,11 @@ class StremioLibrary(context: Context) {
         scope.launch {
             try {
                 mutex.withLock {
+                    backupGeneration = app.getSharedPreferences("stremio_backup_scope", Context.MODE_PRIVATE).getLong("generation", 0L)
                     val prefs = app.getSharedPreferences("stremio_account", Context.MODE_PRIVATE)
                     val email = prefs.getString("email", null)
                     val local = StremioLocalProfiles.accountKey(StremioLocalProfiles(app).active())
+                    activeAccount = email ?: local
                     activeSession = prefs.getString("playback_session", if (email == null) "anonymous" else "legacy").orEmpty()
                     val target = accountFile(email ?: local)
                     // Migrate only into the already signed-in account. Never upload an anonymous/other account's library on login.
@@ -72,6 +77,10 @@ class StremioLibrary(context: Context) {
         ready.await()
         mutex.withLock {
             val target = accountFile(email)
+            if (target != file || session != activeSession) {
+                backupGeneration++
+                check(app.getSharedPreferences("stremio_backup_scope", Context.MODE_PRIVATE).edit().putLong("generation", backupGeneration).commit())
+            }
             if (target != file) {
                 val previousFile = file; val saved = _library.value; val watching = _watching.value; val pending = _pending.value
                 val oldWritable = writable
@@ -83,6 +92,7 @@ class StremioLibrary(context: Context) {
                 }
             }
             activeSession = session
+            activeAccount = email
         }
     }
 
@@ -141,6 +151,69 @@ class StremioLibrary(context: Context) {
             check(writable) { "Stremio library could not be loaded" }
             val saved = _library.value; val watching = _watching.value; val pending = _pending.value
             try { block(); save() } catch (error: Throwable) { _library.value = saved; _watching.value = watching; _pending.value = pending; throw error }
+        }
+    }
+
+    /** Capture the profile before opening a document picker, and reject a later account switch. */
+    suspend fun backupScope(): BackupScope = withContext(Dispatchers.IO) {
+        ready.await()
+        mutex.withLock { check(writable); currentBackupScope() }
+    }
+
+    private fun currentBackupScope(): BackupScope {
+        val fingerprint = MessageDigest.getInstance("SHA-256")
+            .digest((file.name + "\u0000" + activeSession).toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        return BackupScope(backupGeneration, activeAccount?.removePrefix(StremioLocalProfiles.ACCOUNT_PREFIX),
+            StremioBackup.isSignedIn(activeAccount, activeSession), "$backupGeneration:$fingerprint")
+    }
+
+    suspend fun exportBackup(scope: BackupScope): ByteArray = withContext(Dispatchers.IO) {
+        ready.await()
+        mutex.withLock {
+            check(writable && scope == currentBackupScope())
+            StremioBackup.encode(_library.value, _watching.value)
+        }
+    }
+
+    class RestorePreview internal constructor(internal val scope: BackupScope, internal val contents: StremioBackup.Contents) {
+        val libraryCount: Int get() = contents.library.size
+        val historyCount: Int get() = contents.watching.size
+    }
+
+    val maximumBackupBytes: Int get() = StremioBackupEncryption.maxBytes
+
+    fun backupNeedsPassword(bytes: ByteArray): Boolean = StremioBackupEncryption.encrypted(bytes)
+
+    suspend fun exportEncryptedBackup(scope: BackupScope, password: CharArray): ByteArray = withContext(Dispatchers.IO) {
+        val plain = exportBackup(scope)
+        try { StremioBackupEncryption.seal(plain, password) }
+        finally { plain.fill(0) }
+    }
+
+    suspend fun previewBackup(scope: BackupScope, bytes: ByteArray, password: CharArray): RestorePreview = withContext(Dispatchers.IO) {
+        check(backupScope() == scope)
+        val plain = if (backupNeedsPassword(bytes)) StremioBackupEncryption.open(bytes, password) else bytes
+        try { RestorePreview(scope, StremioBackup.decode(plain)) }
+        finally { if (plain !== bytes) plain.fill(0) }
+    }
+
+    /** Merge only into the selected profile. Existing account sync may later upload its local state. */
+    suspend fun importBackup(preview: RestorePreview) {
+        val contents = preview.contents
+        val scope = preview.scope
+        mutate {
+            check(scope == currentBackupScope())
+            val mergedLibrary = (_library.value + contents.library).distinctBy { it.type to it.id }
+            check(mergedLibrary.size <= 10_000)
+            _library.value = mergedLibrary.sortedByDescending { it.addedAt }
+            val existing = _watching.value.associateBy { it.type to it.id }
+            _watching.value = (_watching.value + contents.watching.map { incoming ->
+                val old = existing[incoming.type to incoming.id]
+                if (old != null && old.watchedAt >= incoming.watchedAt) old
+                else incoming.copy(poster = old?.poster, stream = old?.stream?.takeIf { old.videoId == incoming.videoId })
+            }).groupBy { it.type to it.id }.values.map { group -> group.maxBy { it.watchedAt } }
+                .sortedByDescending { it.watchedAt }.take(MAX_HISTORY)
         }
     }
 

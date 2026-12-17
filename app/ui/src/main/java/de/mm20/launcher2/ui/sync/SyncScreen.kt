@@ -26,12 +26,12 @@ data object SyncRoute : NavKey
 @Composable
 fun SyncScreen() {
     VirtualAppWindow {
-        DesktopPairingScreen()
+        SyncDashboard()
     }
 }
 
 @Composable
-private fun DesktopPairingScreen() {
+internal fun DesktopPairingScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pairUri by remember { mutableStateOf("") }
@@ -49,8 +49,6 @@ private fun DesktopPairingScreen() {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(stringResource(I18nR.string.sync_preview_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(I18nR.string.shortcut_label_unavailable), style = MaterialTheme.typography.bodySmall)
         TelosCyberSectionLabel(stringResource(I18nR.string.desktop_lan_pair_android_title), accent = TelosCyber.NeonGreen)
         Column(
             modifier = Modifier

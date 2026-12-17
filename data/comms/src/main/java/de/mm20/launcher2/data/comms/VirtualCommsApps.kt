@@ -4,14 +4,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.UserHandle
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.VirtualApplication
 import de.mm20.launcher2.search.ResultScore
 import de.mm20.launcher2.search.TelosAppKeywords
-import de.mm20.launcher2.search.SavableSearchable
-import de.mm20.launcher2.search.SearchableSerializer
 import de.mm20.launcher2.search.VirtualAppProvider
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.search.VirtualAppIcon

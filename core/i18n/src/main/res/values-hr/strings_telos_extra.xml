@@ -139,4 +139,16 @@
     <string name="weather_storm_tracks">Putanje tropskih oluja</string>
     <string name="weather_no_active_storms">Nema aktivnih tropskih oluja</string>
     <string name="weather_flat_icons">Ravne vremenske ikone</string>
+    <string name="preference_automatic_device_optimization">Automatska optimizacija uređaja</string>
+    <string name="preference_automatic_device_optimization_summary">Smanjuje učitavanje ikona u pozadini na uređajima s malo memorije ili malo jezgri. Također privremeno smanjuje ukrasne efekte pri dugotrajnom sporom pomicanju.</string>
+    <string name="preference_performance_status_title">Stanje performansi</string>
+    <string name="preference_performance_status_summary">Zadnji uzorak ladice: %1$s ms · %2$s/%3$s zakašnjelih\nEfekti su trenutačno smanjeni: %4$s\nPredučitavanje je ograničeno: %5$s\nDostupni RAM pri otvaranju: %6$s / %7$s\nPredmemorija ikona pri otvaranju / trenutačno ograničenje: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Usporedba ladice</string>
+    <string name="preference_drawer_baseline_help">Pomaknite ladicu i spremite uzorak kao osnovu. Ponovno pomaknite za usporedbu.</string>
+    <string name="preference_drawer_baseline_summary">Osnova: %1$s ms · %2$s/%3$s zakašnjelih\nZadnji: %4$s ms · %5$s/%6$s zakašnjelih</string>
+    <string name="preference_performance_frame_details">95. percentil: %1$s ms\nIzgubljena izvješća o okvirima: %2$s</string>
+    <string name="preference_drawer_search_start">Pretraživanje tableta na početnom rubu</string>
+    <string name="preference_drawer_search_start_summary">Isključeno koristi završni rub prema smjeru jezika.</string>
+    <string name="drawer_alphabet_index">Kazalo aplikacija</string>
+    <string name="drawer_current_section">Odjeljak: %1$s</string>
 </resources>

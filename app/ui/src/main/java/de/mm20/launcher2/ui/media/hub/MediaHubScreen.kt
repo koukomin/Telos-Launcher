@@ -6,21 +6,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.NavigationRailItemDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.rememberCoroutineScope
-import de.mm20.launcher2.comms.media.HeadsetPlayback
 import de.mm20.launcher2.ui.component.virtualAppPopup
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -36,24 +25,13 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.State
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -77,27 +55,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.key
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -116,11 +86,9 @@ import de.mm20.launcher2.ui.component.frostedGlass
 import de.mm20.launcher2.ui.component.AdaptiveNavigationBar
 import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechSurface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -130,11 +98,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import coil.compose.AsyncImage
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.comms.radio.RadioDashboardScreen
@@ -270,8 +236,25 @@ fun MediaHubScreen(
         runCatching { youtubeVm.loadHome(context, music = false, refresh = false) }
     }
 
+    var showCrossSearch by rememberSaveable { mutableStateOf(false) }
+    var pendingPreview by remember { mutableStateOf<de.mm20.launcher2.comms.stremio.MetaPreview?>(null) }
+    var pendingContinue by remember { mutableStateOf<de.mm20.launcher2.comms.stremio.WatchProgress?>(null) }
     var openMusicPlayer by remember { mutableStateOf(false) }
     var musicNowPlayingOpen by remember { mutableStateOf(false) }
+    if (showCrossSearch) {
+        MediaCrossSearch(
+            musicVm = musicVm,
+            youtubeVm = youtubeVm,
+            radioVm = radioVm,
+            tvVm = tvVm,
+            onClose = { showCrossSearch = false },
+            onSelectSpace = { tabHistory.select(it.id) },
+            onOpenStremio = { preview ->
+                pendingPreview = preview
+                tabHistory.select(MediaSpace.Stremio.id)
+            },
+        )
+    }
     val stateHolder = rememberSaveableStateHolder()
     val performanceSettings: PerformanceSettings = koinInject()
     // the getter builds a new flow on every call: remember it, or the collection restarts on each recomposition
@@ -366,10 +349,9 @@ fun MediaHubScreen(
                                         current = target,
                                         available = available,
                                         onSelect = { tabHistory.select(it.id) },
+                                        onSearchAll = { showCrossSearch = true },
                                         onBack = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() },
                                         actions = actions,
-                                        haze = hazeState,
-                                        blurRadius = blurRadius,
                                     )
                                 },
                             ) {
@@ -383,7 +365,12 @@ fun MediaHubScreen(
                                     }
                                     MediaSpace.Radio -> TelosMediaErrorBoundary("Radio") { RadioDashboardScreen() }
                                     MediaSpace.Tv -> TelosMediaErrorBoundary("TV") { TvScreen() }
-                                    MediaSpace.Video -> TelosMediaErrorBoundary("Video") { VideoScreen() }
+                                    MediaSpace.Video -> TelosMediaErrorBoundary("Video") {
+                                        VideoScreen(onContinueStremio = { progress ->
+                                            pendingContinue = progress
+                                            tabHistory.select(MediaSpace.Stremio.id)
+                                        })
+                                    }
                                     MediaSpace.YouTube -> TelosMediaErrorBoundary("YouTube") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(false, youtubeVm, initialLink.takeIf { initialSpace == "youtube" }, linkRequestId) }
                                     MediaSpace.YouTubeMusic -> TelosMediaErrorBoundary("YouTube Music") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(true, youtubeVm, initialLink.takeIf { initialSpace == "youtube_music" }, linkRequestId) }
                                     MediaSpace.Stremio -> TelosMediaErrorBoundary("Stremio") {
@@ -392,6 +379,10 @@ fun MediaHubScreen(
                                             addonRequestId = linkRequestId,
                                             initialDetailType = stremioDetailType.takeIf { initialSpace == "stremio" },
                                             initialDetailId = stremioDetailId.takeIf { initialSpace == "stremio" },
+                                            initialProgress = pendingContinue,
+                                            onProgressConsumed = { pendingContinue = null },
+                                            initialPreview = pendingPreview,
+                                            onPreviewConsumed = { pendingPreview = null },
                                         )
                                     }
                                 }
@@ -471,46 +462,52 @@ fun MediaHubScreen(
         }
 }
 
-/** Back, compact destination title, source chips, then the open screen's actions. */
+/** Back, compact source picker, then the open screen's actions. */
 @Composable
 private fun HubToolbar(
     current: MediaSpace,
     available: List<MediaSpace>,
     onSelect: (MediaSpace) -> Unit,
+    onSearchAll: () -> Unit,
     onBack: () -> Unit,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-    haze: de.mm20.launcher2.ui.component.VirtualAppBlur,
-    blurRadius: Int,
 ) {
     var menu by remember { mutableStateOf(false) }
     var headsetSettings by rememberSaveable { mutableStateOf(false) }
     if (headsetSettings) HeadsetSettingsDialog { headsetSettings = false }
-    val t = MaterialTheme.transparency
-    val glass = MaterialTheme.colorScheme.surface.copy(alpha = t.elevatedSurface)
-    Column(Modifier.fillMaxWidth().hubGlass(haze, blurRadius, glass)) {
-        MediaToolbarHeader(
-            title = stringResource(current.label),
-            status = stringResource(current.groupLabel),
-            onBack = onBack,
-            onOpenSources = { menu = true },
-            actions = actions,
-            sourceMenu = {
-                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+    MediaToolbarHeader(
+        title = stringResource(current.label),
+        status = stringResource(current.groupLabel),
+        sourceIcon = current.icon,
+        settingsIcon = when (current) {
+            // These sources already use three dots for their own actions.
+            MediaSpace.Radio, MediaSpace.Tv, MediaSpace.Video, MediaSpace.Stremio -> BaseR.drawable.settings_24px
+            else -> BaseR.drawable.more_vert_24px
+        },
+        onBack = onBack,
+        onOpenSources = { menu = true },
+        actions = actions,
+        sourceMenu = {
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) },
+                    leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
+                    onClick = { menu = false; onSearchAll() },
+                )
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
+                    onClick = { menu = false; headsetSettings = true },
+                )
+                available.forEach { source ->
                     androidx.compose.material3.DropdownMenuItem(
-                        text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
-                        onClick = { menu = false; headsetSettings = true },
+                        text = { Text(stringResource(source.label)) },
+                        leadingIcon = { Icon(painterResource(source.icon), null) },
+                        onClick = { onSelect(source); menu = false }
                     )
-                    available.forEach { source ->
-                        androidx.compose.material3.DropdownMenuItem(
-                            text = { Text(stringResource(source.label)) },
-                            leadingIcon = { Icon(painterResource(source.icon), null) },
-                            onClick = { onSelect(source); menu = false }
-                        )
-                    }
                 }
-            },
-        )
-    }
+            }
+        },
+    )
 }
 
 @Composable

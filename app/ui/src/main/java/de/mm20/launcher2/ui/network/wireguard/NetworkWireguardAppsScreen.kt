@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -128,7 +127,7 @@ fun NetworkWireguardAppsScreen() {
                 Text(stringResource(I18nR.string.nwg_show_system), Modifier.weight(1f))
                 Switch(checked = showSystem, onCheckedChange = { showSystem = it })
             }
-            if (shown.isEmpty() && query.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(query.trim())
+            if (shown.isEmpty() && query.isNotBlank()) de.mm20.launcher2.ui.component.SearchEmptyState(query.trim(), onClear = { query = "" })
             else if (shown.isEmpty() && apps.isEmpty()) Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

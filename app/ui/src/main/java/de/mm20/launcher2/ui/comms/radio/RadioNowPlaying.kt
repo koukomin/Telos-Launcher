@@ -1,27 +1,19 @@
 package de.mm20.launcher2.ui.comms.radio
+import de.mm20.launcher2.ui.component.MediaShimmerBox
+import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +39,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -59,13 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,52 +65,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.comms.model.RadioStation
 import de.mm20.launcher2.comms.radio.RadioRecorder
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.telosTechSurface
 import org.koin.compose.koinInject
 
-/** Click / long click with a spring press scale (0.97). No animation when [reduce]. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun Modifier.pressScale(reduce: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)? = null): Modifier {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        if (pressed && !reduce) 0.97f else 1f,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
-        label = "pressScale",
-    )
-    return this
-        .graphicsLayer { scaleX = scale; scaleY = scale }
-        .combinedClickable(interactionSource = source, indication = null, onLongClick = onLongClick, onClick = onClick)
-}
-
-/** A rounded skeleton box with a moving highlight (static when [reduce]) */
-@Composable
-internal fun RadioShimmerBox(modifier: Modifier, reduce: Boolean, shape: Shape = RoundedCornerShape(24.dp)) {
-    val base = MaterialTheme.colorScheme.surfaceContainerHigh
-    val light = MaterialTheme.colorScheme.surfaceContainerHighest
-    val shift = if (reduce) 0f else {
-        val t = rememberInfiniteTransition(label = "shimmer")
-        val v by t.animateFloat(-1f, 2f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "shimmerShift")
-        v
-    }
-    Box(
-        modifier.clip(shape).drawBehind {
-            val w = size.width.coerceAtLeast(1f)
-            val x = shift * w
-            drawRect(Brush.linearGradient(listOf(base, light, base), Offset(x, 0f), Offset(x + w, 0f)))
-        },
-    )
-}
-
 /** Skeleton rows shown while the Radio Browser search runs */
 @Composable
 internal fun RadioRowsSkeleton(reduce: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        repeat(4) { RadioShimmerBox(Modifier.fillMaxWidth().aspectRatio(5f), reduce, RoundedCornerShape(20.dp)) }
+        repeat(4) { MediaShimmerBox(Modifier.fillMaxWidth().aspectRatio(5f), reduce, RoundedCornerShape(20.dp)) }
     }
 }
 

@@ -5,7 +5,6 @@ Unified command-line interface for AI agents working in this repository.
 """
 
 import sys
-import os
 import json
 import argparse
 import subprocess

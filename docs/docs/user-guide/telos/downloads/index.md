@@ -27,10 +27,18 @@ the private storage of Telos. Switching it off in [Telos Store](../store/) hides
 | From another app | **Share** a link or text to **Telos Downloads**. The add sheet opens with the links, nothing starts before you confirm |
 | Open with | Links to files that the browser hands over as zip, apk, 7z, rar, gz, iso or binary can be opened with Telos Downloads. Magnet links, `.torrent` addresses and `.torrent` files are offered too, next to [Telos Video](../video/streams-torrents-subtitles.md): you choose |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8964c2f01558d32d08f119b9dd3c410e698b7a6b57c1886419962d8b2611f7a9 -->
+
+Sending the same link again reopens the confirmation sheet in the existing Downloads task.
+
 The add sheet also asks for the **folder** (any folder you pick, or `Downloads/Telos`), the **category** (automatic, or Video, Audio,
 Documents, Archives, Programs, Other) and the number of **connections** (default from the settings). **More options**: file name
 (for one link), user agent, referer, cookies, extra headers (`Name: value`), mirrors, a checksum (MD5, SHA-1 or SHA-256, checked when the
 download is done), a speed limit for this download, and adding it paused.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: info Magnet links and .torrent files
 Paste a magnet link or a `.torrent` address into **Add** (or use the **Torrents** tab) and the torrent sheet opens, where you
@@ -45,7 +53,19 @@ Downloads (keeps the files and can seed). The **Video** dialog "Play from the we
 
 ## The list
 
-The command strip groups search and filters. If the icons do not all fit on screen, scroll the strip sideways to reach the rest. Press and hold an icon to see its label.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d083c126f0739dc9570851d0c53c82f224ad3ad910868000af8d7e348840e8e9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2fb81714484166ece5d81ed8411bca7833b621b1619b52dcedd2c396027db40a -->
+
+The command strip groups search and filters. If the icons do not all fit on screen, scroll the strip sideways to reach the rest. Press and hold an icon to see its label. Open Help and tap a star to pin or unpin a filter near the start of the strip. Toggle the Compact list action to change spacing for downloads and torrents.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

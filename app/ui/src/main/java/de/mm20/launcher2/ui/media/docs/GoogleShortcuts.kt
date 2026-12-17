@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import de.mm20.launcher2.ui.R
 import org.json.JSONObject
 
 /**

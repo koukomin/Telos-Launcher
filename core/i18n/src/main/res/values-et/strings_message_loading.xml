@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Sõnumite laadimine…</string>
+    <string name="messages_searching">Sõnumite otsimine…</string>
+    <string name="messages_no_loaded_matches">Laaditud sõnumites pole vasteid</string>
+</resources>

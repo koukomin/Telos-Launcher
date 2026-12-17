@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Saatmine</string>
+    <string name="sms_status_sent">Saadetud</string>
+    <string name="sms_status_delivered">Tarnitud</string>
+    <string name="sms_status_delivery_failed">Ei tarnitud</string>
+    <string name="sms_draft_save_failed">Mustandit ei saanud salvestada. Proovi uuesti.</string>
+</resources>

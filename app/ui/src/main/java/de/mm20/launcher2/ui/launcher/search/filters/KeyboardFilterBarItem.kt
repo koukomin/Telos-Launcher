@@ -5,7 +5,6 @@ import de.mm20.launcher2.base.R as BaseR
 import android.content.Context
 import de.mm20.launcher2.preferences.KeyboardFilterBarItem
 import de.mm20.launcher2.search.SearchFilters
-import de.mm20.launcher2.ui.R
 
 val KeyboardFilterBarItem.iconMedium
     get() = when (this) {

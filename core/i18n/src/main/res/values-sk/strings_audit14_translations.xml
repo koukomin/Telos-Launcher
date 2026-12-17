@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Videá v tomto zariadení sa zobrazia tu</string>
     <string name="au15_tvbg_menu_playback">Prehrávanie</string>
     <string name="au15_tvbg_title">Pokračovať v prehrávaní na pozadí</string>
-    <string name="au15_tvbg_summary">Kanál hrá ďalej pri vypnutej obrazovke alebo po opustení aplikácie. Zobrazí sa upozornenie s ovládacími prvkami.</string>
+    <string name="au15_tvbg_summary">Kanál sa bude prehrávať aj po opustení aplikácie so zapnutou obrazovkou. Po vypnutí obrazovky zvuk pokračuje bez ohľadu na toto nastavenie.</string>
     <string name="au15_tvbg_live">Živé vysielanie</string>
     <string name="au15_tvbg_channel_name">Prehrávanie TV</string>
     <string name="au15_tvbg_stop">Zastaviť</string>

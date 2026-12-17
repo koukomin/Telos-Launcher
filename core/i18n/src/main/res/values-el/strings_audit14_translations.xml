@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Τα βίντεο αυτής της συσκευής θα εμφανίζονται εδώ</string>
     <string name="au15_tvbg_menu_playback">Αναπαραγωγή</string>
     <string name="au15_tvbg_title">Συνέχιση αναπαραγωγής στο παρασκήνιο</string>
-    <string name="au15_tvbg_summary">Το κανάλι συνεχίζει να παίζει με απενεργοποιημένη οθόνη ή όταν φεύγετε από την εφαρμογή. Εμφανίζεται ειδοποίηση με χειριστήρια.</string>
+    <string name="au15_tvbg_summary">Το κανάλι συνεχίζει να παίζει όταν φεύγετε από την εφαρμογή με την οθόνη αναμμένη. Όταν σβήνετε την οθόνη, ο ήχος συνεχίζεται ανεξάρτητα από τη ρύθμιση.</string>
     <string name="au15_tvbg_live">Ζωντανή τηλεόραση</string>
     <string name="au15_tvbg_channel_name">Αναπαραγωγή τηλεόρασης</string>
     <string name="au15_tvbg_stop">Διακοπή</string>

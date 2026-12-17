@@ -10,7 +10,6 @@ Fast static guardrails (<0.2s) scanning changed files and git diffs for:
 """
 
 import argparse
-import os
 import re
 import subprocess
 import sys

@@ -57,7 +57,6 @@ import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.preferences.IconShape
 import de.mm20.launcher2.preferences.NotificationBadgeStyle
 import de.mm20.launcher2.preferences.ui.GridSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.folders.CreateFolderRoute
@@ -88,6 +87,7 @@ fun IconsSettingsScreen() {
     val drawerGrid by viewModel.drawerGrid.collectAsStateWithLifecycle(GridSettings())
 
     val drawerFullWidth by viewModel.drawerFullWidth.collectAsStateWithLifecycle(true)
+    val drawerSearchAtStart by viewModel.drawerSearchAtStart.collectAsStateWithLifecycle(false)
     val drawerBackgroundEnabled by viewModel.drawerBackgroundEnabled.collectAsStateWithLifecycle(true)
     val drawerBackgroundColor by viewModel.drawerBackgroundColor.collectAsStateWithLifecycle(null)
     val drawerBackgroundBlur by viewModel.drawerBackgroundBlur.collectAsStateWithLifecycle(32)
@@ -248,6 +248,12 @@ fun IconsSettingsScreen() {
                     title = stringResource(I18nR.string.preference_drawer_full_width),
                     value = drawerFullWidth,
                     onValueChanged = viewModel::setDrawerFullWidth,
+                )
+                SwitchPreference(
+                    title = stringResource(I18nR.string.preference_drawer_search_start),
+                    summary = stringResource(I18nR.string.preference_drawer_search_start_summary),
+                    value = drawerSearchAtStart,
+                    onValueChanged = viewModel::setDrawerSearchAtStart,
                 )
                 var override by remember { mutableStateOf(false) }
                 LaunchedEffect(drawerGrid) {

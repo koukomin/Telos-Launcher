@@ -4,7 +4,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
-import de.mm20.launcher2.ui.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.comms.model.RadioStation

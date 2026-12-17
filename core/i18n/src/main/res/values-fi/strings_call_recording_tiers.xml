@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth-puhelu: ota Shizuku käyttöön Telos Systemissä kaksisuuntaista tallennusta varten</string>
+    <string name="call_rec_status_title">Tallennustila</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktiivinen (VOICE_CALL, kaksisuuntainen myös Bluetoothilla)</string>
+    <string name="call_rec_status_a11y_ready">Esteettömyys aktiivinen (kuuloke-/kaiutinvahvistus). Napauta määrittääksesi Shizukun Bluetoothia varten</string>
+    <string name="call_rec_status_mic_only">Vain vakiomikrofoni (rajoitettu Bluetoothilla). Napauta määrittääksesi Shizukun Telos Systemissä</string>
+</resources>

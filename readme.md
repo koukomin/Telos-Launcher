@@ -103,7 +103,14 @@ Telos is still a personal fork and a work in progress, shaped by what one person
 Telos combines a launcher and a set of built-in apps. The launcher inherits search, the home screen,
 widgets, icons and themes from Kvaesitso and extends them. The built-in apps run in the launcher
 process and can open from search or the app grid. You can switch them on and off in Telos Store.
-The video player can also run in its own process.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73b7797fc1128a543e0be06f0d5d0eab1134d5a7390d24ac629f9f96aaff59bb -->
+
+The video player can also run in its own process. Play/Pause stays centered at the beginning
+and end of the video queue.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The built-in apps share the Cyber-Tech visual style over a single frosted wallpaper surface.
 App headers show status on a solid Material panel. Hub tiles use your theme's shapes and colors,
@@ -114,6 +121,34 @@ and their descriptions wrap as you increase Android text size.
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:240d2884927ea3f051abb0a105dca5edad40bd5f8e129e3f11dcf6160e519eb3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fe820fb5b8af56e48fb476c6b19ecc9b3aa25b8b956d242b3387836f85d89850 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8abc270d2c69fa5cd4382d5a49b740f4f63bb9aa50468491503c071abe916fe9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:71da5eccdaf1faee7af1351f8f3617e27a8dc52512c8fba2c01e6fb16cd816bb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:896bef1d10874e0199c4ead34b687cb5365770fa6be14fe7251b8a694d11646e -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:08449b8d4d43b523e9756d98eb278723951ec3e81b83d1ad17a25bd4fb4dcb83 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2162f1916a035f4197d0227406fd14edc2ce2a6dc20d8a51636fb6f90a536ebf -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1938daa2d39d276bffd868454c5f6a8672b47a59d9815e220e8f0198de12e938 -->
 
 | Part | What it is | Docs |
 | --- | --- | --- |
@@ -135,7 +170,7 @@ and their descriptions wrap as you increase Android text size.
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
 | **Telos Camera** | Native photo/video camera with capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
 | **Telos Calculator** | Standard and scientific calculator, VAT, unit and currency converter, history | [Calculator](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/) |
-| **Fit** | Health Connect hub: Google Fit/Health, Garmin Connect, Samsung Health, Huawei Health | [Fit](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/fit/) |
+| **Fit** | Custom Today cards, GPS workouts and private routes, strength coach, weekly review, food and label scanning, sleep tools, and Health Connect | [Fit](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/fit/) |
 | **Telos Viewer** | Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, immersive viewer, EXIF, editor, multi-file sharing) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
 | **Telos Media** | Music, Radio, YouTube Music, local Video, YouTube, TV and **Stremio Fork** in one app: **Listen / Watch / Live** tabs with source chips (the last source is remembered), one mini player above the bar, brightness/volume bars on video and TV, home-screen media metadata and controls for built-in playback as well as external players, the older apps open inside it, **TV** with live channels from iptv-org (country, language and category filters, favorites, recents, your own channels and M3U import, automatic failover to another or updated stream, optional extra Greek playlists and a Greek programme guide with now/next, favorites-first home with Browse and localized categories, optional background playback with a notification, automatic reconnecting when the connection is lost, and animated TV static for channels that are offline; **Stremio Fork**: Telos' own client for Stremio add-ons, written from the public add-on protocol, with add-on management and a directory of add-ons, catalogs, search, detail pages with episodes, a stream list (web, torrent with the file an add-on names, YouTube), subtitles from add-ons, a library and continue watching, Stremio account sign-in shown on entry, a separate account panel with sign-out, account sync (unofficial) for add-ons, library and continue watching, watched marks on movies and episodes from Stremio and the connected Trakt account, no add-ons or content included and not affiliated with Stremio), music and radio pause while a video plays, Share from long-press menus (songs, albums, videos, radio stations with a Telos import link, contacts, notes, files, documents, installed APKs); file shares from Files, Viewer, Media and Screenshot use the shared share/grant handling | [Media](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/media/) |
 | **Telos Music** | Local library with a Home tab (genre chips, quick picks, shelves), artwork-tinted Now Playing, sharing, lyrics, scrobbling, tag editor; Media3 plus official NextLib FFmpeg decoders | [Music](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/) |
@@ -143,6 +178,20 @@ and their descriptions wrap as you increase Android text size.
 | **Telos Radio** | Internet radio with station search, sleep timer and stream recording; Media3 plus official NextLib FFmpeg decoders | [Radio](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/radio/) |
 | **Telos Store** | Install and update apps from GitHub, F-Droid and more, manages the Telos apps, and lists Play Store apps when Play is installed. App details show the installer recorded by Android. If an individual update has a different signing certificate, Store opens the recorded installer when available. Opening Store with Play installed goes to Play updates, scans, and **Unfreeze and update in Play Store** thaws frozen apps, can block their network, and opens Play on the updates list | [Store](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/) |
 | **Smart Freeze** | Freeze or hide apps through Shizuku, root, device owner or Island, with a Freeze Now Quick Settings tile (`Freeze Now`) showing thawed app count and on-demand freeze (a launcher feature in Settings, not a Telos app) | [Smart Freeze](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/freeze/) |
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -320,7 +369,23 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 ### Contacts, Media, home and Terminal updates
 
-- **Contacts and Phone:** edit through the Android contact editor, explicitly confirmed deletion, persistent all/selected-account filters, account membership in duplicate-contact groups and live contact photos in recent calls. The large dialer heading is removed; search and menu share the top row.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63aee5641544462cbadf0d97f7ab3a60a3316d9527754baba570712632113916 -->
+
+- **Contacts and Phone:** edit through the Android contact editor, explicitly confirmed deletion, persistent all/selected-account filters, account membership in duplicate-contact groups and live contact photos in recent calls. Search, call filters and the menu share one row; Recents, Keypad and Contacts share one bottom bar with the optional Messages tab. Clear call history removes entries in the selected time window from the Android call log.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fb02628573c12457a1774964885a200ccfd95347e26867f9ebf3181bc2629716 -->
+
+- **Messages:** search local message history, load older messages, and compose from **New message**. Drafts are saved separately in encrypted private storage. Multipart SMS tracks all sent parts and carrier delivery reports; MMS fails safely if an attachment cannot be prepared.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- **Caller ID:** use the optional Greek community lookup or choose a compatible caller ID and spam app in Android settings while keeping Telos as the dialer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Compact Media:** one source/action toolbar replaces stacked source chips and headings; labeled overflow actions and scrolling category tabs leave more space for media and large fonts. TV uses horizontal channel swipes, wrapping now/next programme details and independent Greek playlist fallback when the main catalog is unavailable. Local Video, Music, Radio, TV, YouTube and YouTube Music share one Media3 player stack with official NextLib FFmpeg software decoders from Maven; playback stays in Telos. Telos Viewer (photos and documents) stays built into the launcher.
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -343,7 +408,103 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- coderabbit-ai-generated-section:v1:8357514898dae560faf710840340c66fd2f95649620189a2c31cc1faafb3abba -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b66a849d908bf81b14ca9401b89651c94a3667622b02951745be0a55f8db28cd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4bf5374b60c27b386fb436d57ad206f66eb64e485d801ebe62f09b3575ba0104 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e110eba16bf6defe14195edd6a8b124f08445ae967237621453009436887e4f0 -->
+
 ### Recent Media and Store improvements
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:356f0a2f99f9ab55bfe74cbacd644779d8f272e08883aa48702f92f866981244 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8d29354df39fadcb9ecb66a43bb48726d2a830089d94df2ef70657052bf9c1e2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5703eb2dd8bbc5a4f4ea9b9c08953a0a12730eb7f2a2b19e3ecb9cbaa0ce16f1 -->
+
+- Media combines local Video and Stremio in Continue Watching, streams catalog results into shared search, and supports passphrase protected Stremio backups with a restore preview. Viewer shows scan progress, plays slideshows across the current gallery selection, shares PNG copies without metadata, and opens PDF bookmarks in the reader. Failed Stremio catalogs can be retried per add-on. Viewer restores gallery selections from private cache, supports Android selected-photo access, and offers free crop, undo and original comparison.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- **Telos Mint** and **Telos Mint AMOLED** are built-in color themes inspired by the Media and Viewer preview. The AMOLED theme uses black surfaces in dark mode.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:97a8492d0c129be5afdb5ae35b161b57c60d97a113f7ffcea88e15ffb46540aa -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6c9d26415bbd646530584459838c87f6139c6dbef16a8c6ab158bf7d6c801dd2 -->
+
+- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area. Music, Video and Photos offer Android app settings on their permission screens. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd0535faa8b1a36031c21b9fde1df4ed42e60693b84fa8d3260263ae99a7665d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0fb70db798915312107bf0291e3eabbda3752146d74af99530423411c6ada81 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a82062e8ff37401a925f4ac363b9a22e234b575fe9cd26e135ed09f1dee4df07 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee8b8fbe8799139c1aea2914e26c6a4995e9be54fdf8803b7b309f26b4f4eb48 -->
+
+Notes shows its last successful full sync and each destination’s latest result; failed destinations can be retried individually.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ecae41704155b1561484506b1e392c3bba7ddb892cde4716ee6ed111ec0664ea -->
+
+Ermis offers opt-in encrypted draft autosave with save status and retry.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b52d8519cb6af490ef8318691e84679d15966389edc26add366f6356b7d4c856 -->
+
+Notes, Ermis, Video, Contacts and Phone Recents support reorderable pinned actions; Contacts and Recents also offer compact list spacing. Command strips with pinning support the same ordering and per-screen reset.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b47e57dbe87460ee60551d6702a77165392515ba5e9dadb3a16cca6a1faa43b -->
+
+The Media settings gear distinguishes shared settings from Radio, TV, Video, and Stremio actions. Viewer remembers access to just photos or just videos. Calendar and Notes label their action menus for screen readers, and Notes offers sync settings when no sync destination is configured.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On wide windows, Notes can show the list beside the editor and Ermis can show the inbox beside an open message. Store and Downloads share a command strip that scrolls when its actions do not fit at full touch size.
 
@@ -355,13 +516,29 @@ On wide windows, Notes can show the list beside the editor and Ermis can show th
 - Store filters are in a compact button/dialog. Update checks discover supported non-Play installs using known recommended sources, F-Droid and IzzyOnDroid. Discovered apps start with automatic updates off; individual/bulk Update offers opt-in for the selected apps. Silent automatic installation requires authorized Shizuku, root or Telos configured as device owner; plain device-admin access is insufficient.
 - Large HTTP responses are no longer buffered in memory during APK downloads. Source text has a size limit; custom F-Droid indexes are parsed as a stream.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8fbf4aa872dfe6eb047124d0f6f08a88f163321d57973c214a6a110f3bf6d3aa -->
+
 The new Media, Store and Files UI strings include Greek and English plus all supported base locales. Android XML, placeholders and changed-string coverage are checked in CI.
+
+Video and TV only resume interrupted audio after confirmed playback, when the optional resume setting is on and the handoff is still current.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### YouTube in Telos Media
 
 Telos YouTube and Telos YouTube Music provide video/music search, direct video links and a shared native Media3 background player. The Media hub groups local music, radio and YouTube Music under Listen; local video and YouTube under Video, alongside TV and Stremio Fork. Launcher search suggests both YouTube features with distinct Telos icons. Searching **Stremio** opens the Stremio Fork Rondo icon and that Media space (not TV). Selected link parsing, audio selection and the downloader adapter are adapted from [Flow](https://github.com/Flow-Tube/Flow), with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor). This is a focused integration, not the entire Flow application. An optional [browser account panel](docs/docs/user-guide/telos/media/youtube-account.md) opens YouTube and YouTube Music in the same browser profile. The native player does not import browser accounts; native account integration remains unfinished.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a068d6ae56e376ba927679ec59b8da99fb82f932fe82def4712b566ca86841d -->
+
+TV keeps audio playing when you turn off the screen during playback. The **Playback** switch controls what happens when you leave the app with the screen on; it defaults to on and preserves saved opt-outs.
+
 ### How the built-in apps work
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **They look like normal apps.** Each has an icon in the app grid and shows up in search. Apps opened separately also have their own name and icon in Android Recents, so Files and Media can be switched independently; reopening an app reuses its card. Apps embedded as launcher pages stay in the launcher.
 - **They can be switched on and off.** In Telos Store "install" shows an app's icon and "remove" hides it. Telos Store itself cannot be removed.
@@ -984,6 +1161,38 @@ Each app below is a virtual app. Full pages with troubleshooting tables are in t
 
 ### Search inside the Telos apps
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:179b9e8ecfcbfba115915bd4efe67764192fd0c9b46d4e8f5513c6fa89966d6f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f8260bcc454dd34148f117a3b68c9417e0696bcf77e25785b6bd567c8c7c1213 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c2ad3ac5a74f9493320492d2b2dd8c641832e3604ba83dad4de8eb09c4af1a7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3388d9e67d339454d1f3e2ead9ee4ddadde9711dd5a924961bdd3be80321b3d1 -->
+
+When a search has no matches, the supported app screens offer **Clear** to return to their current list without changing the selected filter. The command strip has a Help button that lists its actions by name and lets you choose one. When Files cannot open a folder, **Retry** tries it again while keeping the existing root access option. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9dc25c676d555afcb7f58923efa1c0766c3eda6e0ee8cd0f52afd2c9ae182663 -->
+
+In Store, Downloads, Watchdog, Freeze and ART Optimizer, the Help list can pin actions near the start of that screen’s strip. Camera, Contacts, Messages and Voice Recorder offer a route to Android app settings when access is needed.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Every Telos app has the same modern search bar (a rounded field with a clear button and room for filters), and each search is limited to what the app is about: Phone searches contacts, call history or messages, Video only videos, Music songs, albums and artists, Radio stations, Viewer pictures and documents, Files the files of the folder you are in, Store apps, Network its apps, DNS providers, rules and logs, and so on. Matching understands Greek with and without accents and the final sigma, and Greeklish in both directions (`giorgos`, `yiorgos` and `Γιώργος` find each other). Phone numbers match without spaces or dashes. The matching is deliberately loose, so occasional extra results are possible.
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -1066,7 +1275,13 @@ Contact ringtones support Silent, Default, and individual ringtones. Merging dup
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-- **Recents:** the newest 100 calls from the system call log (older entries are not listed). Day headers, grouping of repeated calls, SIM badges, swipe right to send a text, swipe left to delete an entry (no undo), long-press sheet. Filters: all, today, missed, incoming, outgoing, rejected, talk time. Call history export as plain text.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:675d9e63aa3fdf8a85f22351c3f4ddc6f812c5fff5681a571115887d582d9f4e -->
+
+- **Recents:** recent calls with date groups, SIM badges and search. Load older calls as needed; swipe to message or request deletion, then confirm deletion. Filters and history export remain available.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Contacts and favorites:** A-Z index, search by name or number, swipe right to text and left to call, long-press sheet (call, message, details, share, block). Only contacts with a phone number are listed. Telos reads and writes the Android contacts and has no contact database of its own.
 - **Contact page:** photo, company, birthday, last 8 calls, one card per number with a per-contact default number, star, vCard text sharing, copy number, "remind me to call back", QR code, speed dial slot, per-contact ringtone, notes, per-number SIM, call over SIP
 - **Chat app buttons:** WhatsApp, Telegram, Signal and Viber, with voice and video entries when the other app has synced them into the contact
@@ -1133,7 +1348,13 @@ Text (SMS) and picture (MMS) messages as conversations with a reply field. It is
 **Conversations**
 
 - Conversation list with unread conversations in bold, a **Reply** button on each thread, **New message** by number, a send button on the composer, message bubbles with pictures and videos inline
-- Search, pin, archive, rename, delete thread, unread on top, attach any file, speech-to-text, tap a bubble to hear it (TTS), optional 3 second delayed send, schedule (+1h), SMS signature, JSON SMS backup/restore, block alphanumeric senders, notification reply / mark read / speak, optional popup reply
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5331bba5c10f7dbe05c0ae49dabdfe1d8af77c303d656347d5a2cc3f12e3df77 -->
+
+- Search conversations and older messages, pin or archive threads, rename or delete them, and sort unread items first. Message and conversation deletion requires confirmation, and failures are shown. The composer previews attachments, offers speech-to-text, a three-second send delay and date/time scheduling. Message actions include copy and read-aloud. Signatures, SMS backup/restore, sender blocking, notification actions and popup replies remain available.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Failed messages are marked "not sent"; opening a conversation marks it read
 - Group messages as MMS (default SMS app only)
 - Per-contact **default message app**: SMS, or Signal / WhatsApp / Telegram (including common forks) / Viber when that app is installed. If the messenger cannot open, Telos sends SMS.
@@ -1206,7 +1427,33 @@ A send that requires encryption fails if its session is unavailable. Notificatio
 
 **Status and limitations:** MMS (pictures, videos, group messages) is experimental and untested across devices and carriers. A video of more than about 2.4 MB is silently left out of a message. There is no RCS and no end-to-end encryption. Messenger calls and chats use the installed app via Intents.
 
-### Telos Files
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65bd04ce099131bec6e5ecab7f16ed3921d0d476f8d963ab350606099efca54b -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:974b0d382c68e1e42ef0483970b0cae3ed33d1ec3c3cecafbed40853b31f47cb -->
+
+### Telos Sync
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a19d0b24553cc3d61f0171a68490a145accb37ea845229499daac75813fd985b -->
+
+Open **Telos Sync → Remotes** to add storage or import an rclone configuration. Guided setup includes NAS, FTPS, S3 service presets and additional cloud providers. A job can connect local or cloud folders on either side. Check saved connections and view reported backend capabilities before running. Preview a job before running: the screen lists up to 500 changes. Mirror and two-way jobs ask for confirmation before a manual run. A preview is a snapshot and can omit generated conflict copies. Conflict details show file sizes and optional text samples; the selected policy applies to the whole job.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Under **Advanced settings**, choose Kados retention, filters, network constraints and optional versioning. Versions start off. Open **Trash → Telos Sync** for deleted files or **Versions** for previous copies. A quota can evict old files before their expiry. Export encrypted settings before changing devices. The bundle includes credentials and job rules, not the underlying files or sync listings.
+
+The default ARM64 APK bundles rclone. Tap the mode indicator to check for a runtime update in privileged modes. Background transfers use a foreground notification. Only interactive browser authorization uses a temporary loopback callback. Internxt compares sizes and can miss edits that keep the same size. Device and live provider verification are still required.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->### Telos Files
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -1335,7 +1582,15 @@ Records the screen to a video with MediaProjection. [Docs](https://koukomin.gith
 <!-- /coderabbit-ai-generated:v1 -->
 - Starts from the app or from the floating launcher
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69213a605ae3aceb7f49da26ca502738f10eab3ec86eb58c48134f3c136bc250 -->
+
+Recordings open in Telos Video when it is available and follow its separate process setting.
+
 **Status and limitations:** Android asks for the capture permission every time, no system sound (only the microphone), protected content is black, no Live Alert or Dynamic Island entry, no editing.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Flashlight and Morse
 
@@ -1383,7 +1638,15 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 **Status and limitations:** month and agenda only (no week or day grid), no guests or tasks, repeating events are edited as a whole series, Telos does not log in to Google or CalDAV itself.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
+
 ### Telos Downloads
+
+Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -1552,7 +1815,21 @@ Viewer uses the file type supplied by Android to open supported documents withou
 - Old `.doc`, `.xls` and `.ppt` open read-only (own OLE2 reader); **Convert to .docx/.xlsx/.pptx and edit** makes a new file
 - Reads documents handed to it from Telos Files or other apps' "Open with", with an **Open with** button
 
-**PDF tools** (20 tools, all on the device; feature set adapted from [PaperKnife+](https://github.com/potatameister/PaperKnifePlus))
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f46c5e9aaab081be33d93c799df69afe6647158582b18d097ff3a69d63bf3e38 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbd74f23c16177729ebe06269b03fe34b68865c7aca84657ed4f48833ef4efc9 -->
+
+**PDF tools** (21 tools, all on the device; feature set adapted from [PaperKnife+](https://github.com/potatameister/PaperKnifePlus)). Viewer provides PDF search, page preview, printing, and a tools shortcut. **Compress to ZIP** exports one PDF per page; **Compress** can preview the result size before saving.
+
+Telos Video offers **Open with** after a local video playback error, so you can try another installed player.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Organize: merge, split, rotate, rearrange, delete pages, bookmarks. Optimize: compress, grayscale, repair. Security: protect, unlock. Edit: watermark, page numbers, sign, metadata. Convert: images to PDF, PDF to images, extract images, PDF to text. View: preview pages, compare two PDFs
 - Results are saved to a folder you choose, can be shared or chained into another tool, and are listed in a history
@@ -1816,6 +2093,47 @@ Some features are new and not tested on every device. This is what the project's
 - SIP: text messages, video and Bluetooth routing, and Android Telecom integration (SIP calls are
   handled by their own call screen for now)
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:24b77957bf20da00a1109391c20d31994a90358d8a29675fa4456ab2349707d4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aebe803dd32799f53516fbc6f6186bab9aec80813b9e2ecc2521bbdaa199a7d6 -->
+
+To compare virtual-app frame timing on an Android device, see the
+[measurement protocol](docs/dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a485aa51072349e12a657e7039f801b77873604679edf2734705c9dd35f1ff8f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b6b21043bcc993a4aaaf35643735562dd0ccdee3fcb8e072272d0212a3a9bbbe -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af7dc09be4327da4b092306059a0542c2cfb795f416fb9fcd24401f6f8e49222 -->
+
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa0d3b77af2843db3b1796e9fda607b0d42c06fba3caa0adf6be05f143d2fba4 -->
+
+Files, Ermis, Store and Downloads offer separate Compact and Comfort list spacing choices.
+
+<!-- /coderabbit-ai-generated:v1 --> Notes sync settings also explain the latest-change conflict rule.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Build
 
 Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). It needs a JDK 21
@@ -1859,6 +2177,10 @@ design, architecture and functionality of this launcher goes to its creator and 
 
 The Telos features below take their design, behaviour or code from these projects. Where code was
 adapted, the original license is respected.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1927fc5c9a3ea867747aa9dd8b9e865c9c67ff88dbbeda808f6e2522644f8878 -->
 
 | Project | License | What Telos uses it for |
 | --- | --- | --- |
@@ -1913,6 +2235,7 @@ adapted, the original license is respected.
 | [Shizuku](https://github.com/RikkaApps/Shizuku), [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) and [Dhizuku](https://github.com/iamr0s/Dhizuku) | Apache-2.0 / see project | Built-in Shizuku server in Telos System; freeze, recording, install, network mode |
 | [baresip](https://github.com/baresip/baresip) and [baresip-studio](https://github.com/juha-h/baresip-studio) | BSD-3-Clause | SIP engine and its JNI bridge |
 | [LRCLIB](https://lrclib.net) | open API | Song lyrics for Telos Music |
+| [DocForge](https://github.com/RonovaMain/DocForge) | GPL-3.0 | Local styled DOCX and ODT preview in Telos Viewer |
 | [Next Player](https://github.com/anilbeesetti/nextplayer) and [NextLib](https://github.com/anilbeesetti/nextlib) | GPL-3.0 | Player gestures and features (design), FFmpeg decoders for Media3 (library, uses FFmpeg under LGPL-2.1) |
 | [LibreCuts](https://github.com/tharunbirla/LibreCuts) | GPL-3.0 | Video and audio trimming, speed control, audio extraction and clip editing features |
 | [mpv-android](https://github.com/mpv-android/mpv-android) and [mpvKt](https://github.com/abdallahmehiz/mpvKt) | MIT / Apache-2.0 | Ideas for gestures, speed presets and sleep timer (no code) |
@@ -1934,6 +2257,8 @@ adapted, the original license is respected.
 | [Solid Explorer](https://play.google.com/store/apps/details?id=pl.solidexplorer2) and [MiXplorer](https://forum.xda-developers.com/t/app-2-2-mixplorer-v6-x-released-fully-featured-file-manager.1523691/) | proprietary / freeware | Layout and feature ideas for Telos Files (no code) |
 | [sshj](https://github.com/hierynomus/sshj), [smbj](https://github.com/hierynomus/smbj), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), [Zip4j](https://github.com/srikanth-lingala/zip4j), [XZ for Java](https://tukaani.org/xz/java.html), [OkHttp](https://square.github.io/okhttp/), [Bouncy Castle](https://www.bouncycastle.org/) | Apache-2.0 / MIT / 0BSD | SFTP, SMB, FTP, archives (password-protected zip, xz and LZMA), WebDAV and cloud HTTP, cryptography (libraries) |
 | [Cryptomator](https://cryptomator.org) vault format | specification (GPL-3.0 reference code, none used) | Reading Cryptomator vaults, implemented from the published format description |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The copyright notices of these projects are kept in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -2106,7 +2431,29 @@ Stremio playback uses the exact saved position when available and falls back to 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e544e3683b44c448af0e5205977098e16fec2fdc9e22bf041dec19dc04d90290 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f96a1f21d23fe039e1d585bba33148aae96bcbb2da20d02f17d5eb64fc499444 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7b4174f9d0041e2c5475ee3f20b48508e034488ce9510eb668e79fd01c123ab -->
+
+Camera’s gallery button opens the Photos tab in Telos Viewer, or an Android gallery when Viewer is switched off. The Viewer library honors its configured app and tab locks.
+
+Camera overlays its controls on the viewfinder and offers a full screen photo crop, Viewer photo filters, higher resolution on supported cameras, and an optional custom watermark. Video settings include resolution, frame rate, cinematic framing and HEVC where supported.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 Camera recognizes QR and common barcodes and offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale. Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Release validation and device/account limitations are recorded in [the integration record](docs/docs/developer-guide/system-network-integration-work.md). The current PR is not a published release.
 
@@ -2139,5 +2486,68 @@ Telos Media offers headset play routing with individual source choices. Local Vi
 Camera releases its viewfinder and stops LAN sharing when you leave the foreground. Capture errors return control to the shutter.
 
 **Telos Camera** supports manual perspective crop and monochrome enhancement for multipage PDF scans. Its local code reader routes Wi-Fi setup, app sources and product barcodes to the corresponding Android or Telos screen. [Camera guide](docs/docs/user-guide/telos/camera/)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01cad9156c2b70fa69936c3884e60236f981ac5f79662582acecc9cb40065f9f -->
+
+Launcher icons use a small, memory-bounded rendered bitmap cache to reduce redraws when scrolling back through the drawer. Android memory-pressure callbacks clear this cache. Device performance still needs measurement.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ed201442b0b748238450edd99f8b9ff969e5e6668e66393d22ad409b904dba1 -->
+
+The launcher adapts drawer columns to the available space and text size while respecting a custom column count when it fits. On sufficiently large windows, search filters and results can be shown side by side; the search bar moves toward the end edge. Automatic device optimization skips background preloading of every app icon on devices with low memory or few CPU cores, and can be turned off in Performance settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a58106ec4a209226ba6c12ccc7ed49b485228c0d526b71fb2c598d3da9ec4728 -->
+
+With automatic device optimization enabled, the launcher samples Android frame durations while the drawer scrolls. Sustained slow frames temporarily simplify decorative borders and glass highlights; saved visual settings remain intact. See the performance guide for device measurement steps.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c57c2cff980c3fd1161042c73016eb37d7bd55fe9fcaa64c7d8e4309292241d7 -->
+
+Performance settings show the latest drawer frame sample, current effect and preloading status, and a memory/cache snapshot. The rendered icon cache adjusts its byte budget to the device and memory pressure in automatic mode. A device capture helper records frame and memory data for comparison; physical Samsung verification remains outstanding.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac6512972efe11b51099a54399792ccda6fe5aa18a86ca2fec3bc1dabf1f6bd9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:749c0d689dd63a920fa78fc1ffd7f580664b548581e143dc77793c3b58797623 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04249b9e1f12a5ce9ef39c8f64e8c121792aa5180ac0902ba7ffc38ac9103ca1 -->
+
+The drawer icon cache distinguishes requested sizes and warms the configured drawer size. A local, user-saved frame baseline can be compared with the latest sample in Performance settings. Drawer diagnostics include 95th-percentile duration and missing frame reports. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf7ea451478a835de7d2b0fd741bbc6df253ae61323d111a64873731a990aa4e -->
+
+Tablet users can choose the search bar edge and open an alphabetical app index with accessible selection feedback.
+
+<!-- /coderabbit-ai-generated:v1 --> Minute-only clocks avoid second-based updates. At a Glance pauses its calendar scoring timer when no event is available; other widget data continues to update. Device validation is still required.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->

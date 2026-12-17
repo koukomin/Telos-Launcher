@@ -26,6 +26,24 @@ object TelosSearch {
      */
     fun score(query: String, vararg fields: String?): Int = compile(query).scoreFields(fields.asList())
 
+    /** Incrementally matches fields without retaining an entire message history. */
+    class StreamingMatcher(query: String) {
+        private val matchers = buildList {
+            TelosTokenScanner.scanWordTokens(query) { start, end -> add(compile(query.substring(start, end))) }
+        }
+        private val found = BooleanArray(matchers.size)
+        private val folded = GreekFold.fold(query)
+        private var fallback = false
+
+        fun add(field: String?) {
+            if (field.isNullOrEmpty()) return
+            for (index in matchers.indices) if (!found[index] && matchers[index].matches(field)) found[index] = true
+            if (!fallback && folded.length >= 2 && GreekFold.matches(field, folded)) fallback = true
+        }
+
+        fun matches(): Boolean = found.all { it } || fallback
+    }
+
     /** Immutable, reusable query for scanning a batch without normalizing it for every item. */
     fun compile(query: String): Query = Query(query)
 

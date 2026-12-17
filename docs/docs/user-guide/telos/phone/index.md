@@ -1,12 +1,15 @@
 # Telos Phone
 
-![Telos Phone](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-13-phone.webp)
+<!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:b7349a807775d3ac0e23562e4a99fd789ddd1d1e98511c1b3ba6a0ac912f3cba -->
 
-Telos Phone is a complete phone app that lives inside the launcher: dialer, recents, contacts, favorites,
-in-call screens, call recording, call screening and a long list of call settings. Its layout follows the
-*Right Dialer* project; several privacy and power-user ideas come from *Secure Dialer* and *Ever Dialer*
-(see the [credits](https://github.com/koukomin/Telos-Launcher#projects-telos-is-based-on)).
+Telos Phone is the built-in dialer, with recents, contacts, favorites, call recording and call screening.
+Its navigation takes cues from [Google Phone](https://play.google.com/store/apps/details?id=com.google.android.dialer)
+and uses the Telos theme. The dialer builds on *Right Dialer*, with privacy and power-user ideas from
+*Secure Dialer* and *Ever Dialer* (see the [credits](https://github.com/koukomin/Telos-Launcher#projects-telos-is-based-on)).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Phone is a [virtual app](../#how-the-built-in-apps-work): it is part of the launcher, not a separate APK.
 Text messages are in the same app, see [Messages](../messages/).
@@ -35,11 +38,15 @@ This is the feature reference of Telos Phone. It is split into pages:
 
 ### Dialer screen (the main screen)
 
-- The title is "Dialer". Under it is a rounded **Search** field that filters the current tab.
-- A bottom bar switches between **Recents**, **Contacts** and **Messages**. The keypad is the round button. If Messages is turned off in [Telos Store](../store/), the SMS icon is hidden from that bar. Long-press **Messages** on that bar to hide the SMS icon; long-press **Recents** to show it again. When another app is the default SMS app and you have not chosen yet, the SMS icon is hidden.
-- The **three-dot menu** and the drawer open **Settings**.
-- On the Recents tab the search field has a **filter** button that shows or hides the filter chips.
-- Back from the Keypad or Messages returns to Recents.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fbab0662f0d082e4749aabe51ad06f985b295776f45be41555397525d9362566 -->
+
+- One rounded search field filters the current list. Its menu opens the drawer for settings, recordings and the other Phone tools. In Recents, the filter icon shows or hides the call filters.
+- The bottom bar switches between **Recents**, **Keypad**, **Contacts** and the optional **Messages** tab. If Messages is turned off in [Telos Store](../store/), its tab is hidden. Touch and hold **Messages** to hide it; touch and hold **Recents** to show it again. When another app is the default SMS app and you have not chosen yet, the Messages tab is hidden.
+- Android Back follows the tabs you visited.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - On phones the keypad stays in portrait. **Phone settings > Allow dialer rotation** lets it follow landscape. Tablets always rotate. Other Telos apps follow the device orientation and reflow for landscape and large fonts.
 
 ### Keypad
@@ -47,7 +54,15 @@ This is the feature reference of Telos Phone. It is split into pages:
 Digits, a live T9 result list, a green call button (or one button per SIM on dual SIM phones), a SIP button
 when a SIP account is ready, and a backspace key. Details are on [Calls](./calls#the-keypad).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1c69b42d54896623c4aaec569c473bd96f1877232be1bb9efe5510732d645a86 -->
+
 ### Recents, Contacts, Favorites
+
+Open the Recents filters to choose **Compact** or **Comfort** spacing and pin export or the missed-call filter. The Contacts list has its own spacing and pinned actions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Recents is the call log; Contacts and Favorites share one list screen, Favorites showing only starred
 contacts. See [Recents and recording](./recents-recording) and [Contacts](./contacts).
@@ -178,11 +193,31 @@ Calls show a large contact photograph without cropping the original; initials ap
 
 Hide Contact protects every listed number, including +30, 0030 and Greek national forms. Contacts hidden by older releases also protect the remaining numbers in history. Existing hide-from-history and authenticated-unlock settings still apply. The toolbar trash beside overflow deletes the contact; use the labelled overflow action to clear its call history.
 
-Online caller identification is optional: enable it in Phone settings → caller identification/privacy, or in an unknown number’s details. It currently uses Greek community pages from white-pages.gr; a result is a suggestion, not a verified identity, and links to its source. No result is guaranteed for an unlisted number or an unavailable provider. Saved and hidden callers are excluded from automatic online lookup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:272cdf6506da94d0ea2777910f7c96ab7f3257c8cf065ca6fd0c30d8b6b2ab8b -->
+
+Enable **Online caller identification** under **Phone settings → Caller identification & blocking** or in an unknown number’s details. Telos uses white-pages.gr for eligible Greek numbers and checks public, unsaved incoming callers while the phone is ringing. A community name is shown as a suggestion with its source. An unlisted number, an unavailable directory or a result without a usable name or spam rating leaves the caller unidentified.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c08a649fdee63e6bf8da94c53926604ecc7f336987383dcaddfee436aecfb4c5 -->
+
+On supported Android versions, go to **Caller identification & blocking → Default apps → Caller ID and spam app**. You can choose an installed provider such as [Truecaller](https://support.truecaller.com/support/solutions/articles/81000401463-caller-id-and-spam-protection) and leave Telos selected as **Phone app**. [Android](https://developer.android.com/reference/android/telecom/CallScreeningService) gives the screening role to one app at a time. The chosen app provides its own caller alerts and screening. Telos does not import the provider's names, and the built-in community lookup has a separate setting.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Deleting a contact requests Android write permission when needed, keeps the confirmation open if deletion fails, and returns from the deleted contact on success. Read-only contacts may still require changes in their source account.
 
-After answer, the background call notification keeps a Hang up action without reopening the full-screen call screen. It is removed when the live call ends or the phone service disconnects; delayed caller-info updates cannot restore an ended call’s notification.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e6ce6506d842623802482ad21fee0fbd255e425f76575ea2b23e57a580b69c47 -->
+
+With Telos set as the default Phone app, **End call** asks Android to disconnect the call shown on screen. If the call has already ended or Android no longer supplies a controllable call, Telos shows a brief message. The background call notification also offers **Hang up** for the call it shows.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 Missed-call popups resolve the current saved contact name even when a short ringing call ends before the in-call lookup completes. Recordings display saved names above their numbers and support name search; legacy filenames that stripped the international plus sign match only complete international numbers. The contact-delete trash action sits immediately beside the overflow menu and uses the existing permission-aware confirmation. Clear history is a separate labeled overflow action, available when history exists.

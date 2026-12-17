@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,11 +42,11 @@ import coil.request.ImageRequest
 import de.mm20.launcher2.comms.recording.CallAudioRecorder
 import de.mm20.launcher2.comms.recording.RecordingCoordinator
 import de.mm20.launcher2.comms.recording.RecordingQuality
+import de.mm20.launcher2.comms.telephony.CallEndResult
 import de.mm20.launcher2.comms.telephony.InCallUiState
 import de.mm20.launcher2.comms.telephony.TelosCallSession
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.preferences.comms.CommsSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.telosTechSurface
@@ -62,12 +61,13 @@ fun CallScreen(
     onFinished: () -> Unit,
     onTerminationBounds: (androidx.compose.ui.geometry.Rect?) -> Unit = {},
     stateSource: kotlinx.coroutines.flow.StateFlow<InCallUiState> = TelosCallSession.ui,
-    onHangup: () -> Unit = { TelosCallSession.hangup() },
+    onHangup: (() -> Unit)? = null,
 ) {
     val state by stateSource.collectAsStateWithLifecycle()
     DisposableEffect(state.incoming) { onDispose { onTerminationBounds(null) } }
     val commsSettings: CommsSettings = koinInject()
     val recording by CallAudioRecorder.isRecording.collectAsStateWithLifecycle()
+    val bluetoothLimited by CallAudioRecorder.bluetoothLimited.collectAsStateWithLifecycle()
     val qualityKey by commsSettings.recordingQuality.collectAsStateWithLifecycle("BALANCED")
     val rejectSms by commsSettings.rejectSmsTemplate.collectAsStateWithLifecycle("")
     val notesEnabled by commsSettings.inCallNotes.collectAsStateWithLifecycle(true)
@@ -112,7 +112,16 @@ fun CallScreen(
         state.active -> formatElapsed(elapsed)
         else -> ""
     }
-    CallScreenContent(publicState, displayName, status, onHangup, onTerminationBounds,
+    val displayedToken = publicState.actionToken
+    val endDisplayedCall = onHangup ?: {
+        val feedback = when (TelosCallSession.hangup(displayedToken)) {
+            CallEndResult.REQUESTED -> null
+            CallEndResult.ALREADY_ENDED -> I18nR.string.au_phoneb_call_ended
+            CallEndResult.UNAVAILABLE -> I18nR.string.comms_end_call_unavailable
+        }
+        if (feedback != null) android.widget.Toast.makeText(context, feedback, android.widget.Toast.LENGTH_SHORT).show()
+    }
+    CallScreenContent(publicState, displayName, status, endDisplayedCall, onTerminationBounds,
         incomingActions = { IncomingCallActions(rejectSms, answerStyle, onTerminationBounds) },
         activeControls = {
             if (showKeypad) {
@@ -238,6 +247,15 @@ fun CallScreen(
                 }
             } }
             CallControls(controls)
+            if (bluetoothLimited) {
+                Text(
+                    text = stringResource(I18nR.string.call_rec_bluetooth_needs_shizuku),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
+                )
+            }
             }
             if (state.canSwap && state.secondNumber.isNotBlank()) {
                 Text(state.secondName ?: state.secondNumber, style = MaterialTheme.typography.bodyMedium)

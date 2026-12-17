@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth call: enable Shizuku in Telos System for two-way recording</string>
+    <string name="call_rec_status_title">Capture status</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku active (VOICE_CALL, two-way including Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Accessibility active (earpiece/speaker boost). Tap to set up Shizuku for Bluetooth</string>
+    <string name="call_rec_status_mic_only">Standard mic only (limited on Bluetooth). Tap to set up Shizuku in Telos System</string>
+</resources>

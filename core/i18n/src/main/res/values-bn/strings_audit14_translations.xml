@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">এই ডিভাইসের ভিডিও এখানে দেখা যাবে</string>
     <string name="au15_tvbg_menu_playback">প্লেব্যাক</string>
     <string name="au15_tvbg_title">ব্যাকগ্রাউন্ডে চালু রাখুন</string>
-    <string name="au15_tvbg_summary">স্ক্রিন বন্ধ থাকলে বা অ্যাপ ছেড়ে গেলেও চ্যানেলটি চলতে থাকে। নিয়ন্ত্রণসহ একটি বিজ্ঞপ্তি দেখানো হয়।</string>
+    <string name="au15_tvbg_summary">স্ক্রিন চালু রেখে অ্যাপ থেকে বের হলে চ্যানেল চলতে থাকবে। স্ক্রিন বন্ধ করলে এই সেটিং চালু বা বন্ধ থাকলেও শব্দ চলতে থাকবে।</string>
     <string name="au15_tvbg_live">লাইভ টিভি</string>
     <string name="au15_tvbg_channel_name">টিভি প্লেব্যাক</string>
     <string name="au15_tvbg_stop">থামান</string>

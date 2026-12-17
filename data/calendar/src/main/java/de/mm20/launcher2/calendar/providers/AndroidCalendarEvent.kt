@@ -3,15 +3,12 @@ package de.mm20.launcher2.calendar.providers
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.CalendarContract
 import de.mm20.launcher2.calendar.AndroidCalendarEventSerializer
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.search.SearchableSerializer
-import java.net.URLEncoder
-import androidx.core.net.toUri
 
 internal data class AndroidCalendarEvent(
     override val label: String,

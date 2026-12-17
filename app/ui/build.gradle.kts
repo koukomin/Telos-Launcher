@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.androidx.compose.foundationlayout)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.uitooling)
+    implementation(libs.androidx.compose.material2)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animationgraphics)
@@ -220,6 +221,7 @@ dependencies {
     implementation(project(":services:downloads"))
     implementation(project(":services:network"))
     implementation(libs.androidx.work)
+    implementation(libs.tweetnacl)
 
     implementation(libs.androidx.biometric)
     implementation(project(":core:devicepose"))
@@ -236,12 +238,13 @@ dependencies {
 
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(project(":data:database"))
+    implementation(project(":data:database"))
     debugImplementation(libs.androidx.compose.uitestmanifest)
     // Compact offline Unicode romanization; works on minSdk 26 without ICU API 29.
     implementation("com.anyascii:anyascii:0.3.3")
     testImplementation(libs.bundles.tests)
-    testImplementation("org.json:json:20260814")
+    testImplementation(libs.robolectric)
+    testImplementation("org.json:json:20261213")
     
     implementation(project(":services:keepasstl"))
     implementation(project(path = ":libs:kotpass", configuration = "shadow"))

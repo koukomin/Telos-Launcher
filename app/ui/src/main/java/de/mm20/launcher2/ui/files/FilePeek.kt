@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragSelectList
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -5,13 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.ShortcutIconResource
 import android.content.pm.PackageManager
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Bundle
 import android.util.Log
 import de.mm20.launcher2.crashreporter.CrashReporter
-import de.mm20.launcher2.icons.*
+import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.ktx.getDrawableOrNull
-import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.search.AppShortcut
 import de.mm20.launcher2.search.SearchableSerializer
@@ -54,38 +52,7 @@ internal data class LegacyShortcut(
             resources.getIdentifier(iconResource.resourceName, "drawable", iconResource.packageName)
         if (drawableId == 0) return null
         val icon = resources.getDrawableOrNull(drawableId) ?: return null
-        if (icon is AdaptiveIconDrawable) {
-            if (themed && isAtLeastApiLevel(33) && icon.monochrome != null) {
-                return StaticLauncherIcon(
-                    foregroundLayer = TintedIconLayer(
-                        scale = 1f,
-                        icon = icon.monochrome!!,
-                    ),
-                    backgroundLayer = ColorLayer()
-                )
-            }
-            return StaticLauncherIcon(
-                foregroundLayer = icon.foreground?.let {
-                    StaticIconLayer(
-                        icon = it,
-                        scale = 1.5f,
-                    )
-                } ?: TransparentLayer,
-                backgroundLayer = icon.background?.let {
-                    StaticIconLayer(
-                        icon = it,
-                        scale = 1.5f,
-                    )
-                } ?: TransparentLayer,
-            )
-        }
-        return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(
-                icon = icon,
-                scale = 1f
-            ),
-            backgroundLayer = TransparentLayer
-        )
+        return shortcutIcon(icon, themed)
     }
 
     override fun getSerializer(): SearchableSerializer {

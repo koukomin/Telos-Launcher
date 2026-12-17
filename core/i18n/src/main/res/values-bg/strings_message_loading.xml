@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Съобщенията се зареждат...</string>
+    <string name="messages_searching">Търсят се съобщения...</string>
+    <string name="messages_no_loaded_matches">Няма съвпадения в заредените съобщения</string>
+</resources>

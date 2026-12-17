@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.settings.searchactions
 
+import de.mm20.launcher2.ui.settings.common.ReorderPreferenceHint
+import de.mm20.launcher2.ui.component.preferences.groupedPreferenceShape
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -12,7 +14,6 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,11 +41,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -57,7 +56,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import de.mm20.launcher2.searchactions.builders.CustomizableSearchActionBuilder
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchActionIcon
 import de.mm20.launcher2.ui.component.dragndrop.DraggableItem
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropColumn
@@ -167,27 +165,7 @@ fun SearchActionsSettingsScreen() {
             item(
                 key = "disabled-info"
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Icon(
-                        painterResource(BaseR.drawable.info_20px), null,
-                        modifier = Modifier
-                            .padding(end = 12.dp)
-                            .size(16.dp),
-                        tint = MaterialTheme.colorScheme.secondary
-                    )
-                    Text(
-                        modifier = Modifier,
-                        text = stringResource(I18nR.string.hint_drag_and_drop_reorder),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
+                ReorderPreferenceHint()
             }
             itemsIndexed(
                 items = searchActions,
@@ -198,7 +176,7 @@ fun SearchActionsSettingsScreen() {
                     key = item.key
                 ) {
 
-                    val shape = getShape(index, searchActions.size)
+                    val shape = groupedPreferenceShape(index, searchActions.size)
                     val draggedShape = MaterialTheme.shapes.medium
 
                     val elevation by animateDpAsState(if (it) 4.dp else 0.dp)
@@ -300,7 +278,7 @@ fun SearchActionsSettingsScreen() {
                 items = disabledActions,
                 key = { _, it -> "disabled-${it.key}" }
             ) { index, item ->
-                val shape = getShape(index, disabledActions.size)
+                val shape = groupedPreferenceShape(index, disabledActions.size)
 
                 Box(
                     modifier = Modifier
@@ -362,30 +340,4 @@ fun SearchActionsSettingsScreen() {
             viewModel.dismissDialogs()
         }
     )
-}
-
-@Composable
-private fun getShape(index: Int, total: Int): Shape {
-    if (total == 1) {
-        return MaterialTheme.shapes.medium
-    }
-
-    if (total > 1 && index > 0 && index < total - 1) {
-        return MaterialTheme.shapes.extraSmall
-    }
-
-    val xs = MaterialTheme.shapes.extraSmall
-    val md = MaterialTheme.shapes.medium
-
-    if (index == 0) {
-        return xs.copy(
-            topStart = md.topStart,
-            topEnd = md.topEnd
-        )
-    } else {
-        return xs.copy(
-            bottomStart = md.bottomStart,
-            bottomEnd = md.bottomEnd
-        )
-    }
 }

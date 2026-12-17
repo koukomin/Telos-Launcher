@@ -26,6 +26,12 @@ data class LoggedMeal(
     val day: String = FitDiary.today(),
     val micros: NutrientAmounts = NutrientAmounts(),
     val favorite: Boolean = false,
+    val facts: Map<String, Float>? = null,
+    val source: String? = null,
+    val catalogId: String? = null,
+    val servingGrams: Double = grams.toDouble(),
+    val household: FitHouseholdServing? = null,
+    val recipePortion: Boolean = false,
 )
 
 data class LoggedExercise(
@@ -34,14 +40,19 @@ data class LoggedExercise(
     val minutes: Int,
     val kcal: Int,
     val day: String = FitDiary.today(),
+    val kind: String? = null,
+    val endedAt: Long? = null,
 )
 
 data class SavedRecipe(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val items: List<LoggedMeal>,
+    val yieldGrams: Double? = null,
+    val servings: Int = 1,
 )
 
+@kotlinx.serialization.Serializable
 data class FitGoals(
     val calories: Int = 2200,
     val protein: Int = 120,
@@ -57,6 +68,7 @@ data class FitGoals(
     val lunchShare: Int = 35,
     val dinnerShare: Int = 25,
     val snackShare: Int = 15,
+    val stepGoal: Int = 10_000,
 )
 
 object FitDiary {
@@ -66,20 +78,67 @@ object FitDiary {
     fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences("telos_fit_diary", Context.MODE_PRIVATE)
 
-    fun loadMeals(context: Context): List<LoggedMeal> = decodeMeals(prefs(context).getString("meals", "[]"))
+    internal fun medicationPrefs(context: Context) =
+        context.applicationContext.getSharedPreferences("telos_fit_medications", Context.MODE_PRIVATE)
 
-    fun loadLibrary(context: Context): List<LoggedMeal> = decodeMeals(prefs(context).getString("library", "[]"))
+    fun loadMedications(context: Context): List<MedicationItem> =
+        decodeMedications(medicationPrefs(context).getString("medications", null))
 
-    fun saveLibrary(context: Context, foods: List<LoggedMeal>) {
-        prefs(context).edit().putString("library", encodeMeals(foods.take(200))).apply()
+    internal fun saveMedications(context: Context, items: List<MedicationItem>, history: List<FitMedEvent>) {
+        medicationPrefs(context).edit().putString("medications", encodeMedications(items))
+            .putString("history", encodeMedEvents(history)).apply()
     }
 
-    fun saveMeals(context: Context, meals: List<LoggedMeal>) {
-        prefs(context).edit().putString("meals", encodeMeals(meals)).apply()
+    internal fun loadMedEvents(context: Context): List<FitMedEvent> {
+        val saved = medicationPrefs(context).getString("history", null)
+        if (saved != null) return runCatching { decodeMedEvents(saved) }.getOrDefault(emptyList())
+        return loadMedications(context).mapNotNull { item ->
+            item.takenDay?.let { FitMedEvent(item.id, item.name, it, FitMedOutcome.Taken) }
+        }
     }
 
-    fun loadExercises(context: Context): List<LoggedExercise> {
-        val array = runCatching { JSONArray(prefs(context).getString("exercises", "[]")) }.getOrDefault(JSONArray())
+    internal fun encodeMedEvents(events: List<FitMedEvent>): String = JSONArray().apply {
+        events.forEach { item ->
+            put(JSONObject().put("medicationId", item.medicationId).put("name", item.name)
+                .put("day", item.day).put("outcome", item.outcome.name))
+        }
+    }.toString()
+
+    internal fun decodeMedEvents(raw: String): List<FitMedEvent> {
+        val array = JSONArray(raw)
+        return (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val state = FitMedOutcome.entries.firstOrNull { it.name == item.optString("outcome") } ?: return@mapNotNull null
+            FitMedEvent(item.getString("medicationId"), item.getString("name"), item.getString("day"), state)
+        }
+    }
+
+    internal fun encodeMedications(items: List<MedicationItem>): String = JSONArray().apply {
+        items.forEach { item ->
+            put(JSONObject().put("id", item.id).put("name", item.name)
+                .put("dosage", item.dosage).put("time", item.time).put("takenDay", item.takenDay)
+                .put("reminderMinute", item.reminderMinute))
+        }
+    }.toString()
+
+    internal fun decodeMedications(raw: String?): List<MedicationItem> {
+        val array = runCatching { JSONArray(raw ?: "[]") }.getOrDefault(JSONArray())
+        return (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val name = item.optString("name").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            MedicationItem(
+                id = item.optString("id").ifBlank { UUID.randomUUID().toString() },
+                name = name,
+                dosage = item.optString("dosage"),
+                time = item.optString("time"),
+                takenDay = item.optString("takenDay").takeIf(String::isNotBlank),
+                reminderMinute = item.optInt("reminderMinute", -1).takeIf { it in 0..1439 },
+            )
+        }
+    }
+
+    internal fun decodeExercises(raw: String): List<LoggedExercise> {
+        val array = JSONArray(raw)
         return (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
             LoggedExercise(
@@ -88,40 +147,48 @@ object FitDiary {
                 minutes = o.optInt("minutes"),
                 kcal = o.optInt("kcal"),
                 day = o.optString("day").ifBlank { today() },
+                kind = o.optString("kind").takeIf(String::isNotBlank),
+                endedAt = o.optLong("endedAt").takeIf { it > 0 },
             )
         }
     }
 
-    fun saveExercises(context: Context, items: List<LoggedExercise>) {
+    internal fun encodeExercises(items: List<LoggedExercise>): String {
         val array = JSONArray()
         items.forEach { e ->
             array.put(
                 JSONObject()
                     .put("id", e.id).put("name", e.name).put("minutes", e.minutes)
-                    .put("kcal", e.kcal).put("day", e.day),
+                    .put("kcal", e.kcal).put("day", e.day).put("kind", e.kind).put("endedAt", e.endedAt),
             )
         }
-        prefs(context).edit().putString("exercises", array.toString()).apply()
+        return array.toString()
     }
 
-    fun loadRecipes(context: Context): List<SavedRecipe> {
-        val array = runCatching { JSONArray(prefs(context).getString("recipes", "[]")) }.getOrDefault(JSONArray())
+    internal fun decodeRecipes(raw: String): List<SavedRecipe> {
+        val array = JSONArray(raw)
         return (0 until array.length()).mapNotNull { i ->
             val o = array.optJSONObject(i) ?: return@mapNotNull null
+            val ingredients = o.optString("items", "[]")
+            val items = decodeMeals(ingredients)
+            check(JSONArray(ingredients).length() == items.size) { "Fit recipe ingredients could not be read" }
             SavedRecipe(
                 id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
                 name = o.optString("name"),
-                items = decodeMeals(o.optString("items", "[]")),
+                items = items,
+                yieldGrams = o.optDouble("yieldGrams").takeIf { it.isFinite() && it > 0.0 },
+                servings = o.optInt("servings", 1).coerceAtLeast(1),
             )
         }
     }
 
-    fun saveRecipes(context: Context, items: List<SavedRecipe>) {
+    internal fun encodeRecipes(items: List<SavedRecipe>): String {
         val array = JSONArray()
         items.forEach { r ->
-            array.put(JSONObject().put("id", r.id).put("name", r.name).put("items", encodeMeals(r.items)))
+            array.put(JSONObject().put("id", r.id).put("name", r.name).put("items", encodeMeals(r.items))
+                .put("yieldGrams", r.yieldGrams).put("servings", r.servings))
         }
-        prefs(context).edit().putString("recipes", array.toString()).apply()
+        return array.toString()
     }
 
     fun loadGoals(context: Context): FitGoals {
@@ -141,6 +208,7 @@ object FitDiary {
             lunchShare = p.getInt("share_lunch", 35),
             dinnerShare = p.getInt("share_dinner", 25),
             snackShare = p.getInt("share_snack", 15),
+            stepGoal = p.getInt("step_goal", 10_000).coerceIn(500, 100_000),
         )
     }
 
@@ -160,6 +228,7 @@ object FitDiary {
             .putInt("share_lunch", goals.lunchShare)
             .putInt("share_dinner", goals.dinnerShare)
             .putInt("share_snack", goals.snackShare)
+            .putInt("step_goal", goals.stepGoal.coerceIn(500, 100_000))
             .apply()
     }
 
@@ -186,7 +255,8 @@ object FitDiary {
     fun exportCsv(meals: List<LoggedMeal>): String {
         val sb = StringBuilder("day,name,category,grams,kcal,protein,carbs,fat\n")
         meals.forEach { m ->
-            sb.append("${m.day},${m.name.replace(',', ' ')},${m.category},${m.grams},${m.calories},${m.protein},${m.carbs},${m.fat}\n")
+            val serving = if (m.servingGrams == m.grams.toDouble()) m.grams.toString() else m.servingGrams.toString()
+            sb.append("${m.day},${m.name.replace(',', ' ')},${m.category},$serving,${m.calories},${m.protein},${m.carbs},${m.fat}\n")
         }
         return sb.toString()
     }
@@ -202,7 +272,12 @@ object FitDiary {
                     .put("grams", m.grams).put("fiber", m.fiber.toDouble())
                     .put("sugars", m.sugars.toDouble()).put("salt", m.salt.toDouble())
                     .put("supplement", m.isSupplement).put("dose", m.dose).put("day", m.day)
-                    .put("micros", m.micros.toJson()).put("favorite", m.favorite),
+                    .put("micros", m.micros.toJson()).put("favorite", m.favorite)
+                    .put("facts", m.facts?.let { JSONObject(it) })
+                    .put("source", m.source).put("catalogId", m.catalogId)
+                    .put("servingGrams", m.servingGrams)
+                    .put("householdName", m.household?.name).put("householdGrams", m.household?.grams)
+                    .put("recipePortion", m.recipePortion),
             )
         }
         return array.toString()
@@ -216,19 +291,32 @@ object FitDiary {
                 id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
                 name = o.optString("name"),
                 calories = o.optInt("calories"),
-                protein = o.optDouble("protein").toFloat(),
-                carbs = o.optDouble("carbs").toFloat(),
-                fat = o.optDouble("fat").toFloat(),
+                protein = o.optDouble("protein", 0.0).toFloat(),
+                carbs = o.optDouble("carbs", 0.0).toFloat(),
+                fat = o.optDouble("fat", 0.0).toFloat(),
                 category = o.optString("category", "snack"),
                 grams = o.optInt("grams", 100),
-                fiber = o.optDouble("fiber").toFloat(),
-                sugars = o.optDouble("sugars").toFloat(),
-                salt = o.optDouble("salt").toFloat(),
+                fiber = o.optDouble("fiber", 0.0).toFloat(),
+                sugars = o.optDouble("sugars", 0.0).toFloat(),
+                salt = o.optDouble("salt", 0.0).toFloat(),
                 isSupplement = o.optBoolean("supplement"),
                 dose = o.optString("dose"),
                 day = o.optString("day").ifBlank { today() },
                 micros = NutrientAmounts.fromJson(o.optJSONObject("micros")),
                 favorite = o.optBoolean("favorite"),
+                facts = o.optJSONObject("facts")?.let { facts ->
+                    facts.keys().asSequence().mapNotNull { key ->
+                        facts.optDouble(key).toFloat().takeIf { it.isFinite() && it >= 0f }?.let { key to it }
+                    }.toMap()
+                },
+                source = o.optString("source").takeIf(String::isNotBlank),
+                catalogId = o.optString("catalogId").takeIf(String::isNotBlank),
+                servingGrams = o.optDouble("servingGrams").takeIf { it.isFinite() && it > 0.0 }
+                    ?: o.optInt("grams", 100).coerceAtLeast(1).toDouble(),
+                household = o.optString("householdName").takeIf { it.isNotBlank() || o.optBoolean("recipePortion") }?.let { name ->
+                    o.optDouble("householdGrams").takeIf { it.isFinite() && it > 0.0 }?.let { FitHouseholdServing(name, it) }
+                },
+                recipePortion = o.optBoolean("recipePortion"),
             )
         }
     }

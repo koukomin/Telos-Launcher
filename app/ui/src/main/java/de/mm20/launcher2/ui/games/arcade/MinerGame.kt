@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R
-import de.mm20.launcher2.ui.layout.UiSpacing
 import kotlin.random.Random
 
 private const val MINE_GRID = 9

@@ -1,0 +1,3 @@
+- Media: clearer scan and search errors, improved Continue Watching, subtitle shortcuts, and Stremio backup.
+- Viewer: resume PDF/comic pages, timed photo playback, PNG editing, and protected Camera gallery handoff.
+- Camera & Video: full-screen framing, custom watermark, filters, high-res & cinematic options, unified Downloads & Video handoff.

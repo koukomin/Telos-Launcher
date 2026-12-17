@@ -147,4 +147,16 @@
     <string name="weather_storm_tracks">Trajecten van tropische stormen</string>
     <string name="weather_no_active_storms">Geen actieve tropische stormen</string>
     <string name="weather_flat_icons">Platte weerpictogrammen</string>
+    <string name="preference_automatic_device_optimization">Automatische apparaatoptimalisatie</string>
+    <string name="preference_automatic_device_optimization_summary">Vermindert het laden van pictogrammen op de achtergrond op apparaten met weinig geheugen of processorkernen. Vermindert ook tijdelijk decoratieve effecten bij aanhoudend langzaam scrollen.</string>
+    <string name="preference_performance_status_title">Prestatiestatus</string>
+    <string name="preference_performance_status_summary">Laatste meting van appoverzicht: %1$s ms · %2$s/%3$s te laat\nEffecten nu verminderd: %4$s\nVoorladen beperkt: %5$s\nBeschikbaar RAM bij openen: %6$s / %7$s\nPictogramcache bij openen / huidige limiet: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Appoverzicht vergelijken</string>
+    <string name="preference_drawer_baseline_help">Scroll en sla een meting op als uitgangspunt. Scroll opnieuw om te vergelijken.</string>
+    <string name="preference_drawer_baseline_summary">Uitgangspunt: %1$s ms · %2$s/%3$s te laat\nLaatste: %4$s ms · %5$s/%6$s te laat</string>
+    <string name="preference_performance_frame_details">95e percentiel: %1$s ms\nVerloren framerapporten: %2$s</string>
+    <string name="preference_drawer_search_start">Tabletzoekbalk aan beginrand</string>
+    <string name="preference_drawer_search_start_summary">Uit gebruikt de eindrand. De richting volgt de taal.</string>
+    <string name="drawer_alphabet_index">Appindex</string>
+    <string name="drawer_current_section">Sectie: %1$s</string>
 </resources>

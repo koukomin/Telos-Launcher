@@ -1,11 +1,7 @@
 package de.mm20.launcher2.preferences.weather
 
-import android.icu.util.LocaleData
-import android.icu.util.ULocale
-import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.LatLon
 import de.mm20.launcher2.preferences.LauncherDataStore
-import de.mm20.launcher2.preferences.MeasurementSystem
 import de.mm20.launcher2.preferences.ProviderSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged

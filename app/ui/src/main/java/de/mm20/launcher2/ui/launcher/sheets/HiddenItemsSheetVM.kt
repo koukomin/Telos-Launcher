@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.launcher.sheets
 
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
 import androidx.lifecycle.ViewModel
 import de.mm20.launcher2.ui.settings.SettingsActivity
 

@@ -38,6 +38,7 @@ object SmsStore {
                 put(Telephony.Sms.READ, 1)
                 put(Telephony.Sms.SEEN, 1)
                 put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+                put(Telephony.Sms.STATUS, Telephony.Sms.STATUS_PENDING)
                 if (subId >= 0) put(Telephony.Sms.SUBSCRIPTION_ID, subId)
             }
             context.contentResolver.insert(Telephony.Sms.Outbox.CONTENT_URI, values)
@@ -53,6 +54,12 @@ object SmsStore {
             } else {
                 context.contentResolver.update(uri, values, null, null)
             }
+        }
+    }
+
+    fun setStatus(context: Context, uri: Uri, status: Int) {
+        runCatching {
+            context.contentResolver.update(uri, ContentValues().apply { put(Telephony.Sms.STATUS, status) }, null, null)
         }
     }
 
@@ -76,21 +83,23 @@ object SmsStore {
         }
     }
 
-    fun deleteThread(context: Context, threadId: Long): Boolean {
-        if (threadId < 0 || !SmsRole.isDefault(context)) return false
+    fun deleteThread(context: Context, threadId: Long, address: String): Boolean {
+        if (address.isBlank() || !SmsRole.isDefault(context)) return false
         val id = threadId.toString()
-        runCatching { context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "${Telephony.Sms.THREAD_ID} = ?", arrayOf(id)) }
-        runCatching { context.contentResolver.delete(Telephony.Mms.CONTENT_URI, "${Telephony.Mms.THREAD_ID} = ?", arrayOf(id)) }
-        return true
+        return deleteConversationStores(
+            deleteSms = { if (threadId < 0) 0 else context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "${Telephony.Sms.THREAD_ID} = ?", arrayOf(id)) },
+            deleteMms = { if (threadId < 0) 0 else context.contentResolver.delete(Telephony.Mms.CONTENT_URI, "${Telephony.Mms.THREAD_ID} = ?", arrayOf(id)) },
+            deletePrivate = { SentLog.deleteAddress(context, address) },
+        )
     }
 
     fun deleteMessage(context: Context, messageId: String): Boolean {
-        if (messageId.isBlank() || !SmsRole.isDefault(context)) return false
-        val id = messageId.filter { it.isDigit() }
-        if (id.isBlank()) return false
-        val deletedSms = runCatching { context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "${Telephony.Sms._ID} = ?", arrayOf(id)) }.getOrDefault(0)
-        val deletedMms = runCatching { context.contentResolver.delete(Telephony.Mms.CONTENT_URI, "${Telephony.Mms._ID} = ?", arrayOf(id)) }.getOrDefault(0)
-        return (deletedSms + deletedMms) > 0
+        if (!SmsRole.isDefault(context)) return false
+        return deleteSelectedMessage(messageId,
+            deleteSms = { id -> context.contentResolver.delete(Telephony.Sms.CONTENT_URI, "${Telephony.Sms._ID} = ?", arrayOf(id)) },
+            deleteMms = { id -> context.contentResolver.delete(Telephony.Mms.CONTENT_URI, "${Telephony.Mms._ID} = ?", arrayOf(id)) },
+            deletePrivate = { id -> SentLog.deleteId(context, id) },
+        )
     }
 
     fun deleteOlderThan(context: Context, olderThanMs: Long) {

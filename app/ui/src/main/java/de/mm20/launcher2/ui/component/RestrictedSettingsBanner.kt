@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.R
 
 /**
  * Explains Android 13+'s "Restricted Settings" mechanism, which silently blocks the first

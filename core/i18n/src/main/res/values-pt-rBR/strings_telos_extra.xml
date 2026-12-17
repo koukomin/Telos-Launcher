@@ -147,4 +147,5 @@
     <string name="weather_storm_tracks">Trajetórias de tempestades tropicais</string>
     <string name="weather_no_active_storms">Nenhuma tempestade tropical ativa</string>
     <string name="weather_flat_icons">Ícones de clima planos</string>
+    <string name="drawer_current_section">Seção: %1$s</string>
 </resources>

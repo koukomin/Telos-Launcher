@@ -39,14 +39,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.youtube.YouTubePlaylistSummary
@@ -100,6 +98,11 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     val resolving by vm.resolving.collectAsStateWithLifecycle()
     val buffering by vm.buffering.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val failedSearch by vm.failedSearch.collectAsStateWithLifecycle()
+    val searchError = stringResource(I18nR.string.telos_youtube_search_failed)
+    val visibleMessage = message?.takeUnless {
+        it == searchError && failedSearch != null && failedSearch?.matches(query, music) == false
+    }
     val controller by vm.controller.collectAsStateWithLifecycle()
     val now by vm.nowPlaying.collectAsStateWithLifecycle()
 
@@ -417,9 +420,28 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                         )
                     }
 
-                    message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    visibleMessage?.let { error ->
+                        val request = failedSearch
+                        val canRetry = request != null && request.matches(query, music) &&
+                            error == stringResource(I18nR.string.telos_youtube_search_failed)
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(error, style = MaterialTheme.typography.bodyMedium)
+                                if (canRetry && request != null) {
+                                    OutlinedButton(onClick = { vm.retrySearch(context, request) }, enabled = !searching) {
+                                        Text(stringResource(I18nR.string.hc_retry))
+                                    }
+                                }
+                            }
+                        }
+                    }
 
-                    if (entries.isEmpty() && !searching) {
+                    if (entries.isEmpty() && !searching && visibleMessage == null) {
                         Text(
                             stringResource(I18nR.string.telos_youtube_intro),
                             style = MaterialTheme.typography.bodyLarge,

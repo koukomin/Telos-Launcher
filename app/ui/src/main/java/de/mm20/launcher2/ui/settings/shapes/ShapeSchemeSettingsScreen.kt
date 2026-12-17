@@ -1,16 +1,16 @@
 package de.mm20.launcher2.ui.settings.shapes
 import de.mm20.launcher2.ui.settings.appearance.ThemeNameDialog
+import de.mm20.launcher2.ui.settings.common.AppearanceMenuPreview
+import de.mm20.launcher2.ui.settings.common.AppearancePreviewRow
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,15 +18,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -63,7 +59,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.serialization.UUIDSerializer
 import de.mm20.launcher2.themes.shapes.CornerStyle
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -175,26 +170,11 @@ fun ShapeSchemeSettingsScreen(themeId: UUID) {
                                 )
                         )
                     }
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = MaterialTheme.shapes.extraSmall,
-                        tonalElevation = 3.dp,
-                        shadowElevation = 3.dp,
-                        modifier = Modifier.wrapContentWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .padding(vertical = 8.dp)
-                                .width(IntrinsicSize.Max),
-                        ) {
-                            DropdownMenuItem(
-                                leadingIcon = {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions))
-                                },
-                                text = { Text(stringResource(I18nR.string.hc_menu)) },
-                                onClick = { })
-                        }
-                    }
+                    AppearanceMenuPreview(
+                        icon = BaseR.drawable.more_vert_24px,
+                        label = I18nR.string.hc_menu,
+                        contentDescription = { stringResource(I18nR.string.action_more_actions) },
+                    )
                 }
                 ShapePreference(
                     title = stringResource(I18nR.string.hc_extra_small),
@@ -418,23 +398,13 @@ fun ShapePreference(
                     .border(
                         2.dp,
                         MaterialTheme.colorScheme.primary,
-                        if ((shape?.corners ?: baseShape.corners
-                            ?: CornerStyle.Rounded) == CornerStyle.Cut
-                        ) {
-                            CutCornerShape(
-                                topStart = topStart.dp,
-                                topEnd = topEnd.dp,
-                                bottomEnd = bottomEnd.dp,
-                                bottomStart = bottomStart.dp
-                            )
-                        } else {
-                            RoundedCornerShape(
-                                topStart = topStart.dp,
-                                topEnd = topEnd.dp,
-                                bottomEnd = bottomEnd.dp,
-                                bottomStart = bottomStart.dp
-                            )
-                        }
+                        previewCornerShape(
+                            cornerStyle = shape?.corners ?: baseShape.corners ?: CornerStyle.Rounded,
+                            topStart = topStart.dp,
+                            topEnd = topEnd.dp,
+                            bottomEnd = bottomEnd.dp,
+                            bottomStart = bottomStart.dp,
+                        )
                     )
             )
         }
@@ -494,24 +464,13 @@ fun ShapePreference(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val previewShape = if ((currentCornerStyle ?: baseShape.corners
-                ?: CornerStyle.Rounded) == CornerStyle.Rounded
-            ) {
-                RoundedCornerShape(
-                    topStart = (currentTopStart ?: baseTopStart).dp,
-                    topEnd = (currentTopEnd ?: baseTopEnd).dp,
-                    bottomEnd = (currentBottomEnd ?: baseBottomEnd).dp,
-                    bottomStart = (currentBottomStart ?: baseBottomStart).dp
-
-                )
-            } else {
-                CutCornerShape(
-                    topStart = (currentTopStart ?: baseTopStart).dp,
-                    topEnd = (currentTopEnd ?: baseTopEnd).dp,
-                    bottomEnd = (currentBottomEnd ?: baseBottomEnd).dp,
-                    bottomStart = (currentBottomStart ?: baseBottomStart).dp
-                )
-            }
+            val previewShape = previewCornerShape(
+                cornerStyle = actualCornerStyle,
+                topStart = actualTopStart.dp,
+                topEnd = actualTopEnd.dp,
+                bottomEnd = actualBottomEnd.dp,
+                bottomStart = actualBottomStart.dp,
+            )
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -570,113 +529,25 @@ fun ShapePreference(
             }
 
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .rotate(-90f)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualTopStart.toFloat(),
-                    onValueChange = {
-                        currentTopStart = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0)
-                )
-                Text(
-                    text = actualTopStart.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualTopEnd.toFloat(),
-                    onValueChange = {
-                        currentTopEnd = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0),
-                )
-                Text(
-                    text = actualTopEnd.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .rotate(90f)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualBottomEnd.toFloat(),
-                    onValueChange = {
-                        currentBottomEnd = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0),
-                )
-                Text(
-                    text = actualBottomEnd.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(BaseR.drawable.rounded_corner_24px),
-                    null,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .rotate(180f)
-                )
-                Slider(
-                    modifier = Modifier
-                        .weight(1f),
-                    value = actualBottomStart.toFloat(),
-                    onValueChange = {
-                        currentBottomStart = it.toInt()
-                    },
-                    valueRange = 0f..maxRadius.toFloat(),
-                    steps = (maxRadius - 1).coerceAtLeast(0),
-                )
-                Text(
-                    text = actualBottomStart.toString(),
-                    modifier = Modifier.width(32.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center,
-                )
-
-            }
+            ShapeCornerRadiusSlider(
+                radius = actualTopStart,
+                maxRadius = maxRadius,
+                iconRotation = -90f,
+            ) { currentTopStart = it }
+            ShapeCornerRadiusSlider(
+                radius = actualTopEnd,
+                maxRadius = maxRadius,
+            ) { currentTopEnd = it }
+            ShapeCornerRadiusSlider(
+                radius = actualBottomEnd,
+                maxRadius = maxRadius,
+                iconRotation = 90f,
+            ) { currentBottomEnd = it }
+            ShapeCornerRadiusSlider(
+                radius = actualBottomStart,
+                maxRadius = maxRadius,
+                iconRotation = 180f,
+            ) { currentBottomStart = it }
 
             HorizontalDivider(
                 modifier = Modifier.padding(top = 16.dp)
@@ -709,20 +580,46 @@ fun ShapePreference(
 }
 
 @Composable
+private fun ShapeCornerRadiusSlider(
+    radius: Int,
+    maxRadius: Int,
+    iconRotation: Float = 0f,
+    onRadiusChanged: (Int) -> Unit,
+) {
+    val iconPadding = Modifier.padding(end = 8.dp)
+    val iconModifier = if (iconRotation == 0f) iconPadding else iconPadding.rotate(iconRotation)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(BaseR.drawable.rounded_corner_24px),
+            null,
+            modifier = iconModifier,
+        )
+        Slider(
+            modifier = Modifier.weight(1f),
+            value = radius.toFloat(),
+            onValueChange = {
+                onRadiusChanged(it.toInt())
+            },
+            valueRange = 0f..maxRadius.toFloat(),
+            steps = (maxRadius - 1).coerceAtLeast(0),
+        )
+        Text(
+            text = radius.toString(),
+            modifier = Modifier.width(32.dp),
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
 private fun ShapePreview(
     previewShapes: Shapes,
     content: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraSmall)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .horizontalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    AppearancePreviewRow {
         MaterialTheme(
             shapes = previewShapes
         ) {

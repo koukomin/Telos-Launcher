@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Šīs ierīces videoklipi tiks rādīti šeit</string>
     <string name="au15_tvbg_menu_playback">Atskaņošana</string>
     <string name="au15_tvbg_title">Turpināt atskaņošanu fonā</string>
-    <string name="au15_tvbg_summary">Kanāls turpina atskaņot, kad ekrāns ir izslēgts vai kad izejat no lietotnes. Tiek rādīts paziņojums ar vadīklām.</string>
+    <string name="au15_tvbg_summary">Kanāls turpina atskaņoties, izejot no lietotnes ar ieslēgtu ekrānu. Izslēdzot ekrānu, skaņa turpinās neatkarīgi no iestatījuma.</string>
     <string name="au15_tvbg_live">Tiešraides TV</string>
     <string name="au15_tvbg_channel_name">TV atskaņošana</string>
     <string name="au15_tvbg_stop">Apturēt</string>

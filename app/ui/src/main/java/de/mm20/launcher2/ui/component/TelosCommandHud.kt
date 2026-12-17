@@ -19,10 +19,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import de.mm20.launcher2.i18n.R as I18nR
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -66,8 +72,15 @@ fun TelosCommandHud(
     searchPlaceholder: String = "",
     status: String? = null,
     fitWidth: Boolean = false,
+    pinnedActionsKey: String? = null,
 ) {
+    val controller = rememberPinnedActionController(pinnedActionsKey)
+    val pinnedIds = controller.state.ids
+    val ids = actions.map { it.id }
+    val pinned = controller.ordered(ids).mapNotNull { id -> actions.firstOrNull { it.id == id } }
+    val orderedActions = pinned + actions.filter { it.id !in pinnedIds }
     var searchOpen by rememberSaveable { mutableStateOf(!searchQuery.isNullOrBlank()) }
+    var helpOpen by androidx.compose.runtime.remember { mutableStateOf(false) }
     val searching = searchOpen || !searchQuery.isNullOrBlank()
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
         if (onSearchQueryChange != null && searchQuery != null) {
@@ -85,58 +98,69 @@ fun TelosCommandHud(
         val count = actions.size + if (canSearch) 1 else 0
         val gap = 4.dp
         val scroll = rememberScrollState()
-        BoxWithConstraints(
+        Row(
             Modifier.fillMaxWidth().telosTechCard(
                 shape = MaterialTheme.shapes.large,
                 alpha = 0.7f,
                 backgroundColor = plate,
             ).padding(horizontal = UiSpacing.Small),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Fill evenly only when each action has its full target and badges have room.
-            val distribute = fitWidth && maxWidth >= UiSpacing.TouchTarget * count +
-                gap * (count - 1).coerceAtLeast(0) + UiSpacing.Small * actions.count { !it.badge.isNullOrBlank() }
-            Row(
-                Modifier.fillMaxWidth().then(if (distribute) Modifier else Modifier.horizontalScroll(scroll)),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = if (distribute) Arrangement.SpaceEvenly else Arrangement.spacedBy(gap),
-            ) {
-                if (onSearchQueryChange != null && searchQuery != null) {
-                    Box(contentAlignment = Alignment.Center) {
-                        TelosHudIcon(
-                            selected = searching,
-                            onClick = {
-                                searchOpen = !searching
-                                if (searching) onSearchQueryChange("")
-                            },
-                            icon = BaseR.drawable.search_24px,
-                            label = searchPlaceholder,
-                        )
+            if (count > 0) {
+                TelosHudIcon(
+                    selected = false,
+                    onClick = { helpOpen = true },
+                    icon = BaseR.drawable.help_24px,
+                    label = stringResource(I18nR.string.help),
+                )
+            }
+            BoxWithConstraints(Modifier.weight(1f)) {
+                // Fill evenly only when each action has its full target and badges have room.
+                val distribute = fitWidth && maxWidth >= UiSpacing.TouchTarget * count +
+                    gap * (count - 1).coerceAtLeast(0) + UiSpacing.Small * actions.count { !it.badge.isNullOrBlank() }
+                Row(
+                    Modifier.fillMaxWidth().then(if (distribute) Modifier else Modifier.horizontalScroll(scroll)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (distribute) Arrangement.SpaceEvenly else Arrangement.spacedBy(gap),
+                ) {
+                    if (onSearchQueryChange != null && searchQuery != null) {
+                        Box(contentAlignment = Alignment.Center) {
+                            TelosHudIcon(
+                                selected = searching,
+                                onClick = {
+                                    searchOpen = !searching
+                                    if (searching) onSearchQueryChange("")
+                                },
+                                icon = BaseR.drawable.search_24px,
+                                label = searchPlaceholder,
+                            )
+                        }
                     }
-                }
-                actions.forEach { action ->
-                    val button = @Composable {
-                        TelosHudIcon(
-                            selected = action.selected,
-                            onClick = action.onClick,
-                            icon = action.icon,
-                            label = action.label,
-                            accent = action.accent,
-                        )
-                    }
-                    val badge = action.badge
-                    Box(contentAlignment = Alignment.Center) {
-                        if (badge.isNullOrBlank()) button()
-                        else BadgedBox(
-                            badge = {
-                                Badge(
-                                    containerColor = action.accent,
-                                    contentColor = readableTechTextColor(action.accent, colors.onPrimary),
-                                ) {
-                                    Text(badge, style = MaterialTheme.typography.labelSmall)
-                                }
-                            },
-                            modifier = Modifier.padding(end = UiSpacing.Small),
-                        ) { button() }
+                    orderedActions.forEach { action ->
+                        val button = @Composable {
+                            TelosHudIcon(
+                                selected = action.selected,
+                                onClick = action.onClick,
+                                icon = action.icon,
+                                label = action.label,
+                                accent = action.accent,
+                            )
+                        }
+                        val badge = action.badge
+                        Box(contentAlignment = Alignment.Center) {
+                            if (badge.isNullOrBlank()) button()
+                            else BadgedBox(
+                                badge = {
+                                    Badge(
+                                        containerColor = action.accent,
+                                        contentColor = readableTechTextColor(action.accent, colors.onPrimary),
+                                    ) {
+                                        Text(badge, style = MaterialTheme.typography.labelSmall)
+                                    }
+                                },
+                                modifier = Modifier.padding(end = UiSpacing.Small),
+                            ) { button() }
+                        }
                     }
                 }
             }
@@ -154,6 +178,63 @@ fun TelosCommandHud(
             )
         }
     }
+    if (helpOpen) {
+        AlertDialog(
+            onDismissRequest = { helpOpen = false },
+            containerColor = virtualAppPopup(),
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.help)) } },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (onSearchQueryChange != null && searchQuery != null) {
+                        TextButton(onClick = {
+                            helpOpen = false
+                            searchOpen = !searching
+                            if (searching) onSearchQueryChange("")
+                        }) {
+                            Icon(painterResource(BaseR.drawable.search_24px), contentDescription = null)
+                            Text(searchPlaceholder, Modifier.padding(start = UiSpacing.Small))
+                        }
+                    }
+                    orderedActions.forEach { action ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                onClick = {
+                                    helpOpen = false
+                                    action.onClick()
+                                },
+                                modifier = Modifier.weight(1f).semantics { selected = action.selected },
+                            ) {
+                                Icon(painterResource(action.icon), contentDescription = null)
+                                Text(action.label, Modifier.padding(start = UiSpacing.Small))
+                            }
+                            if (pinnedActionsKey != null) {
+                                val pinned = action.id in pinnedIds
+                                val pinLabel = stringResource(if (pinned) I18nR.string.menu_favorites_unpin else I18nR.string.notes_pin)
+                                IconButton(onClick = {
+                                    controller.toggle(action.id, ids)
+                                }) {
+                                    Icon(
+                                        painterResource(if (pinned) BaseR.drawable.star_24px_filled else BaseR.drawable.star_24px_outlined),
+                                        contentDescription = "$pinLabel: ${action.label}",
+                                    )
+                                }
+                            }
+                        }
+                        if (pinnedActionsKey != null && action.id in pinnedIds) PinnedActionMoveButtons(controller, action, ids)
+                    }
+                }
+            },
+            dismissButton = if (pinnedActionsKey != null) {
+                { TextButton(onClick = { controller.reset() }, enabled = pinnedIds.isNotEmpty()) { Text(stringResource(I18nR.string.pdft_reset)) } }
+            } else null,
+            confirmButton = {
+                TextButton(onClick = { helpOpen = false }) {
+                    Text(stringResource(I18nR.string.hc_close))
+                }
+            },
+        )
+    }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

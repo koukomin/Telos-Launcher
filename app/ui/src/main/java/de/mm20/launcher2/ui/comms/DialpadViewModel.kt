@@ -3,7 +3,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.comms.model.CallLogEntry
@@ -14,7 +13,6 @@ import de.mm20.launcher2.comms.t9.T9SearchEngine
 import de.mm20.launcher2.comms.AuthManager
 import de.mm20.launcher2.comms.privacy.HiddenContacts
 import de.mm20.launcher2.comms.privacy.PrivacySession
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.Dispatchers
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import android.telephony.PhoneNumberUtils

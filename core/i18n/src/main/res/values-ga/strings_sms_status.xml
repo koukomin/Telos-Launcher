@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Ag seoladh</string>
+    <string name="sms_status_sent">Seolta</string>
+    <string name="sms_status_delivered">Seachadadh</string>
+    <string name="sms_status_delivery_failed">Gan seachadadh</string>
+    <string name="sms_draft_save_failed">Níorbh fhéidir an dréacht a shábháil. Bain triail eile as.</string>
+</resources>

@@ -31,6 +31,7 @@ internal fun ArtOptimizerAppSearch(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
         )
         de.mm20.launcher2.ui.component.TelosCommandHud(
+            pinnedActionsKey = "art_optimizer",
             searchQuery = query,
             onSearchQueryChange = onQueryChange,
             searchPlaceholder = stringResource(I18nR.string.art_optimizer_search_apps_hint),

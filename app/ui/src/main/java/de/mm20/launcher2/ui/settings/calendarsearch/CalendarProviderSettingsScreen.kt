@@ -15,7 +15,6 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.calendar.providers.CalendarList
 import de.mm20.launcher2.plugin.PluginState
 import de.mm20.launcher2.themes.colors.atTone
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.CheckboxPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen

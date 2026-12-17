@@ -15,11 +15,34 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
-import de.mm20.launcher2.ui.R
 import java.util.Locale
 
 private data class SubtitleChoice(val key: String, val group: Tracks.Group, val index: Int,
     val language: String, val label: String, val selected: Boolean)
+
+/** Cycle through supported subtitle tracks and the off state without changing audio selection. */
+internal fun nextSubtitleIndex(current: Int, trackCount: Int, direction: Int): Int {
+    if (trackCount <= 0) return -1
+    val count = trackCount + 1
+    return ((current + 1 + direction) % count + count) % count - 1
+}
+
+internal fun cycleSubtitle(player: Player, direction: Int) {
+    val choices = player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
+        .flatMap { group -> (0 until group.length).filter { group.isTrackSupported(it) }.map { group to it } }
+    if (choices.isEmpty()) return
+    val disabled = C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes
+    val current = if (disabled) -1 else choices.indexOfFirst { (group, index) -> group.isTrackSelected(index) }
+    val next = nextSubtitleIndex(current, choices.size, direction)
+    val builder = player.trackSelectionParameters.buildUpon()
+    if (next < 0) builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+    else {
+        val (group, index) = choices[next]
+        builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
+    }
+    player.trackSelectionParameters = builder.build()
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

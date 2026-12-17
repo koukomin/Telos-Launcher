@@ -78,7 +78,6 @@ import de.mm20.launcher2.badges.Badge
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.Tag
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.TagChip
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.MissingPermissionBanner
@@ -495,61 +494,15 @@ fun ReorderFavoritesGrid(viewModel: EditFavoritesSheetVM, paddingValues: Padding
                                         contentDescription = stringResource(I18nR.string.edit_favorites_dialog_new_tag)
                                     )
                                 }
-                                DropdownMenuPopup(
+                                TagPickerMenu(
                                     expanded = showAddMenu,
-                                    onDismissRequest = { showAddMenu = false }) {
-                                    if (availableTags.isNotEmpty()) {
-                                        DropdownMenuGroup(
-                                            shapes = MenuDefaults.groupShape(0, 2),
-                                        ) {
-                                            for ((i, tag) in availableTags.withIndex()) {
-                                                DropdownMenuItem(
-                                                    shape = if (availableTags.size == 1) MenuDefaults.standaloneItemShape
-                                                    else when (i) {
-                                                        0 -> MenuDefaults.leadingItemShape
-                                                        availableTags.lastIndex -> MenuDefaults.trailingItemShape
-                                                        else -> MenuDefaults.middleItemShape
-                                                    },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                            painterResource(BaseR.drawable.tag_24px),
-                                                            null
-                                                        )
-                                                    },
-                                                    text = { Text(tag.tag) },
-                                                    onClick = {
-                                                        viewModel.pinTag(tag)
-                                                        showAddMenu = false
-                                                    })
-                                            }
-                                        }
-                                    }
-                                    Spacer(
-                                        modifier = Modifier.height(MenuDefaults.GroupSpacing)
-                                    )
-                                    DropdownMenuGroup(
-                                        shapes = MenuDefaults.groupShape(
-                                            if (availableTags.isEmpty()) 0 else 1,
-                                            if (availableTags.isEmpty()) 1 else 2,
-                                        )
-                                    ) {
-                                        DropdownMenuItem(
-                                            shape = MenuDefaults.standaloneItemShape,
-                                            leadingIcon = {
-                                                Icon(painterResource(BaseR.drawable.add_24px), null)
-                                            },
-                                            text = {
-                                                Text(
-                                                    stringResource(I18nR.string.edit_favorites_dialog_new_tag),
-                                                )
-                                            },
-                                            onClick = {
-                                                createTag = true
-                                                showAddMenu = false
-                                            }
-                                        )
-                                    }
-                                }
+                                    availableTags = availableTags,
+                                    label = { it.tag },
+                                    onSelect = { tag -> viewModel.pinTag(tag) },
+                                    onCreate = { createTag = true },
+                                    onDismiss = { showAddMenu = false },
+                                    spaceBeforeCreateWhenEmpty = true,
+                                )
                             }
 
                         }

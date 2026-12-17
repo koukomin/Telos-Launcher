@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">การโทรผ่าน Bluetooth: เปิดใช้ Shizuku ใน Telos System เพื่อบันทึกเสียงทั้งสองฝั่ง</string>
+    <string name="call_rec_status_title">สถานะการบันทึก</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku ทำงานอยู่ (VOICE_CALL สองฝั่งรวมถึง Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">การช่วยการเข้าถึงทำงานอยู่ (ขยายเสียงลำโพง/หูฟัง) แตะเพื่อตั้งค่า Shizuku สำหรับ Bluetooth</string>
+    <string name="call_rec_status_mic_only">ใช้ไมโครโฟนมาตรฐานเท่านั้น (จำกัดบน Bluetooth) แตะเพื่อตั้งค่า Shizuku ใน Telos System</string>
+</resources>

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.sheets
 
+import de.mm20.launcher2.ui.component.DiscardUnsavedChangesDialog
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -34,7 +35,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -42,7 +42,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FlexibleBottomAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -79,7 +78,6 @@ import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.IconPicker
 import de.mm20.launcher2.ui.component.BottomSheet
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
-import de.mm20.launcher2.ui.component.SmallMessage
 import de.mm20.launcher2.ui.component.emojipicker.EmojiPicker
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.locals.LocalGridSettings
@@ -107,26 +105,9 @@ fun EditTagSheet(
         if (viewModel.loading) return@BottomSheet
 
         if (confirmDismiss) {
-            AlertDialog(
-                onDismissRequest = { confirmDismiss = false },
-                dismissButton = {
-                    OutlinedButton(onClick = {
-                        confirmDismiss = false
-                    }) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
-                },
-                confirmButton = {
-                    Button(onClick = {
-                        confirmDismiss = false
-                        onDismiss()
-                    }) {
-                        Text(stringResource(I18nR.string.action_quit))
-                    }
-                },
-                text = {
-                    Text(stringResource(I18nR.string.dialog_discard_unsaved))
-                }
+            DiscardUnsavedChangesDialog(
+                onCancel = { confirmDismiss = false },
+                onDiscard = onDismiss,
             )
         }
 

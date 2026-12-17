@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Filmy z tego urządzenia pojawią się tutaj</string>
     <string name="au15_tvbg_menu_playback">Odtwarzanie</string>
     <string name="au15_tvbg_title">Odtwarzaj w tle</string>
-    <string name="au15_tvbg_summary">Kanał gra dalej przy wyłączonym ekranie lub po opuszczeniu aplikacji. Wyświetlane jest powiadomienie z elementami sterowania.</string>
+    <string name="au15_tvbg_summary">Kanał będzie nadal odtwarzany po opuszczeniu aplikacji przy włączonym ekranie. Po wyłączeniu ekranu dźwięk będzie odtwarzany niezależnie od tego ustawienia.</string>
     <string name="au15_tvbg_live">Telewizja na żywo</string>
     <string name="au15_tvbg_channel_name">Odtwarzanie TV</string>
     <string name="au15_tvbg_stop">Zatrzymaj</string>

@@ -23,6 +23,12 @@ class TvBackgroundPolicyTest {
         assertFalse(TvBackgroundPolicy.pauseWhenLeaving(true))
     }
 
+    @Test fun leavingWhilePausedDoesNotReapplyPauseOrDisturbRecoveryState() {
+        assertFalse(TvBackgroundPolicy.pauseWhenLeaving(false, wantsPlayback = false))
+        assertFalse(TvBackgroundPolicy.pauseWhenLeaving(true, wantsPlayback = false))
+        assertFalse(TvBackgroundPolicy.pauseWhenLeaving(false, screenOff = true, wantsPlayback = false))
+    }
+
     @Test fun videoOffOnlyInBackgroundWhenAllowed() {
         assertTrue(TvBackgroundPolicy.videoDisabled(true, true))
         assertFalse(TvBackgroundPolicy.videoDisabled(true, false))

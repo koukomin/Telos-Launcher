@@ -1,21 +1,14 @@
 package de.mm20.launcher2.ui.launcher.scaffold
 
-import de.mm20.launcher2.i18n.R as I18nR
 import android.app.WallpaperManager
-import android.view.animation.PathInterpolator
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.Spring
 import org.koin.compose.koinInject
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -56,10 +49,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -79,7 +70,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isMetaPressed
@@ -94,7 +84,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -109,16 +98,9 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.ui.backup.AutoBackupSetupSheet
-import de.mm20.launcher2.ui.component.SearchBarLevel
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.SharedLauncherActivity
-import de.mm20.launcher2.ui.launcher.scaffold.animation.Offset3D
-import de.mm20.launcher2.ui.launcher.scaffold.animation.PushScaffoldAnimationController
-import de.mm20.launcher2.ui.launcher.scaffold.animation.RubberbandScaffoldAnimationController
-import de.mm20.launcher2.ui.launcher.scaffold.animation.ScaffoldAnimationController
-import de.mm20.launcher2.ui.launcher.scaffold.animation.ZoomInScaffoldAnimationController
 import de.mm20.launcher2.ui.launcher.scaffold.components.TelosAppPageComponent
-import de.mm20.launcher2.ui.launcher.scaffold.components.ScaffoldComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.WidgetsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.ClockAndWidgetsHomeComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.SearchComponent
@@ -127,11 +109,8 @@ import de.mm20.launcher2.ui.launcher.search.filters.KeyboardFilterBar
 import de.mm20.launcher2.ui.launcher.searchbar.LauncherSearchBar
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.absoluteValue
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -184,6 +163,7 @@ internal fun LauncherScaffold(
 
     val glassSettings = koinInject<de.mm20.launcher2.preferences.ui.UiSettings>()
     val glassWidgets by remember { glassSettings.widgetsGlassBackground }.collectAsState(true)
+    val drawerSearchAtStart by remember { glassSettings.drawerSearchAtStart }.collectAsState(false)
     val desktopModeSettings = koinInject<de.mm20.launcher2.preferences.ui.DesktopModeSettings>()
     val keyboardShortcuts by desktopModeSettings.hardwareKeyboardShortcuts.collectAsState(true)
 
@@ -627,6 +607,12 @@ internal fun LauncherScaffold(
 
             val isSearchOpen = state.currentComponent is SearchComponent && state.isSettledOnSecondaryPage ||
                     config.homeComponent is SearchComponent && !state.isSettledOnSecondaryPage
+            val searchInsets = systemBarInsets.union(WindowInsets.ime)
+            val usableWidthDp = (widthPx - searchInsets.getLeft(density, layoutDirection) - searchInsets.getRight(density, layoutDirection)) / density.density
+            val usableHeightDp = (heightPx - searchInsets.getTop(density) - searchInsets.getBottom(density)) / density.density
+            val compactWideSearch = isSearchOpen && de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.sideBySide(
+                usableWidthDp, usableHeightDp, density.fontScale,
+            )
 
             Box(
                 modifier = Modifier
@@ -643,10 +629,13 @@ internal fun LauncherScaffold(
                 LauncherSearchBar(
                     modifier = Modifier
                         .onSizeChanged { measuredSearchBarHeight = with(searchBarDensity) { it.height.toDp() } }
-                        .widthIn(max = 916.dp)
+                        .widthIn(max = if (compactWideSearch) 480.dp else 916.dp)
                         .align(
-                            if (config.searchBarPosition == SearchBarPosition.Top) Alignment.TopCenter
-                            else Alignment.BottomCenter
+                            if (config.searchBarPosition == SearchBarPosition.Top) {
+                                drawerSearchAlignment(compactWideSearch, drawerSearchAtStart, top = true)
+                            } else {
+                                drawerSearchAlignment(compactWideSearch, drawerSearchAtStart, top = false)
+                            }
                         ),
                     searchBarOffset = { state.currentSearchBarOffset.roundToInt() },
                     style = config.searchBarStyle,

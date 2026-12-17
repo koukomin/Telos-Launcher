@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">حذف پیام</string>
+    <string name="comms_search_older_messages">جستجوی پیام های قدیمی تر</string>
+    <string name="comms_delete_calls_confirm">این تماس ها حذف شود؟</string>
+    <string name="comms_search_older_calls">جستجوی تماس های قدیمی تر</string>
+</resources>

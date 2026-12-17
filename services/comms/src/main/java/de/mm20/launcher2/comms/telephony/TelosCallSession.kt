@@ -6,6 +6,7 @@ import android.os.Looper
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
+import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -118,11 +119,23 @@ object TelosCallSession {
 
     fun onAudioStateChanged(audioState: CallAudioState?) {
         val route = audioState?.route ?: return
+        val bluetooth = route == CallAudioState.ROUTE_BLUETOOTH
         _ui.value = _ui.value.copy(
             speaker = route == CallAudioState.ROUTE_SPEAKER,
-            bluetooth = route == CallAudioState.ROUTE_BLUETOOTH,
+            bluetooth = bluetooth,
             muted = audioState.isMuted,
         )
+        de.mm20.launcher2.comms.recording.CallAudioRecorder.updateBluetoothRoute(bluetooth)
+    }
+
+    /** Only a public, incoming handle can be sent to the optional community directory. */
+    internal fun canStartCallerLookup(number: String): Boolean = calls.any { call ->
+        val details = call.details ?: return@any false
+        val handle = details.handle
+        stateOf(call) == Call.STATE_RINGING &&
+            details.handlePresentation == TelecomManager.PRESENTATION_ALLOWED &&
+            handle?.scheme == "tel" && handle.schemeSpecificPart == number &&
+            details.callerDisplayName.isNullOrBlank()
     }
 
     fun setIdentity(number: String, identity: CallerIdentity) {
@@ -158,30 +171,52 @@ object TelosCallSession {
         }
     }
 
-    fun reject() = hangup()
-
-    fun hangup() {
-        // Re-resolve against live Telecom calls rather than a cached/disconnected primary.
+    fun reject() {
         val selected = pickPrimary() ?: return
-        val current = selected.parent ?: selected
+        if (telecomState(selected) != Call.STATE_RINGING) return
         try {
-            if (stateOf(current) == Call.STATE_RINGING) current.reject(false, "")
-            else current.disconnect()
-        } catch (_: Exception) {
-            runCatching { current.disconnect() }
+            selected.reject(false, "")
+        } catch (_: RuntimeException) {
+            if (telecomState(selected) == Call.STATE_RINGING) runCatching { selected.disconnect() }
         }
-        Handler(Looper.getMainLooper()).postDelayed({
-            val service = inCallService ?: return@postDelayed
-            // Some OEM Telecom adapters ignore the first Call command. Never end a replacement
-            // call, call-waiting call or conference through the global fallback.
-            val live = calls.filter { isLive(it) }
-            if (live.singleOrNull() !== current || service.calls.none { it === current }) return@postDelayed
-            if (Build.VERSION.SDK_INT >= 28) runCatching {
-                @Suppress("DEPRECATION")
-                service.getSystemService(android.telecom.TelecomManager::class.java)?.endCall()
-            }
-        }, 2000)
     }
+
+    /** UI clicks and Telecom callbacks run on the main thread. Never reselect a different call. */
+    fun hangup(expectedToken: Long): CallEndResult {
+        val service = inCallService
+        return requestCallEnd(
+            expectedToken = expectedToken,
+            calls = calls,
+            tokenOf = { System.identityHashCode(it).toLong() },
+            targetOf = { requested ->
+                val target = requested.parent ?: requested
+                if (service == null || inCallService !== service || requested !in calls || target !in calls) null
+                else {
+                    val telecomCalls = service.calls
+                    target.takeIf { telecomCalls.any { it === requested } && telecomCalls.any { it === target } }
+                }
+            },
+            stateOf = ::endState,
+            disconnect = Call::disconnect,
+            retryLater = { retry -> Handler(Looper.getMainLooper()).postDelayed({ retry() }, 2000) },
+        )
+    }
+
+    private fun endState(call: Call): CallEndState {
+        if (states[call] == Call.STATE_DISCONNECTED || states[call] == Call.STATE_DISCONNECTING) {
+            return CallEndState.ENDED
+        }
+        return when (telecomState(call)) {
+            Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> CallEndState.ENDED
+            Call.STATE_NEW, Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_SELECT_PHONE_ACCOUNT,
+            Call.STATE_ACTIVE, Call.STATE_HOLDING, Call.STATE_PULLING_CALL -> CallEndState.CONTROLLABLE
+            else -> CallEndState.UNAVAILABLE
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun telecomState(call: Call): Int =
+        if (Build.VERSION.SDK_INT >= 31) call.details?.state ?: call.state else call.state
 
     fun onServiceDestroyed(service: InCallService) {
         if (inCallService !== service) return

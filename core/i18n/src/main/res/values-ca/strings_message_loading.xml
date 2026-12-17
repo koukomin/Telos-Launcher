@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">S\'estan carregant els missatges...</string>
+    <string name="messages_searching">S\'estan cercant missatges...</string>
+    <string name="messages_no_loaded_matches">No hi ha coincidències als missatges carregats</string>
+</resources>

@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Bu cihazdaki videolar burada görünecek</string>
     <string name="au15_tvbg_menu_playback">Oynatma</string>
     <string name="au15_tvbg_title">Arka planda oynatmaya devam et</string>
-    <string name="au15_tvbg_summary">Kanal, ekran kapalıyken veya uygulamadan çıktığınızda oynatılmaya devam eder. Denetimli bir bildirim gösterilir.</string>
+    <string name="au15_tvbg_summary">Ekran açıkken uygulamadan çıktığınızda kanal oynamaya devam eder. Ekranı kapattığınızda bu ayardan bağımsız olarak ses çalmaya devam eder.</string>
     <string name="au15_tvbg_live">Canlı TV</string>
     <string name="au15_tvbg_channel_name">TV oynatma</string>
     <string name="au15_tvbg_stop">Durdur</string>

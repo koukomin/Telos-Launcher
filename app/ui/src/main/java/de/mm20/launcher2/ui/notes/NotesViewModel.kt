@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.notes
 
-import de.mm20.launcher2.search.GreekFold
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -26,6 +25,9 @@ class NotesViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     val filter = MutableStateFlow(NotesFilter.Notes)
     val label = MutableStateFlow<String?>(null)
     val syncing = MutableStateFlow(false)
+    val destinationResults = MutableStateFlow(sync.settings.destinationStatus)
+    val lastSuccessfulSync = MutableStateFlow(sync.settings.lastSuccessfulSync)
+    val syncHadIssues = MutableStateFlow(sync.settings.lastSyncHadIssues)
     val message = MutableStateFlow<String?>(null)
 
     init { viewModelScope.launch(Dispatchers.IO) { store.load() } }
@@ -65,10 +67,23 @@ class NotesViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         message.value = "import:${fresh.size}:$skipped"
     }
 
-    fun syncNow() = viewModelScope.launch {
+    fun refreshDestinationResults() { destinationResults.value = sync.settings.destinationStatus }
+
+    fun syncNow() = runSync(null)
+    fun retrySync(target: NotesSyncTarget) = runSync(target)
+
+    private fun runSync(target: NotesSyncTarget?) = viewModelScope.launch {
         if (syncing.value) return@launch
         syncing.value = true
-        val r = try { sync.syncAll() } finally { syncing.value = false }
-        message.value = if (r.error != null) "error:${r.error}" else "sync:${r.uploaded}:${r.downloaded}:${r.skippedDeletes}"
+        val r = try { if (target == null) sync.syncAll() else sync.retry(target) } finally { syncing.value = false }
+        refreshDestinationResults()
+        lastSuccessfulSync.value = sync.settings.lastSuccessfulSync
+        syncHadIssues.value = sync.settings.lastSyncHadIssues
+        message.value = when {
+            !r.attempted -> "sync_not_configured"
+            r.error != null -> "error:${r.error}"
+            r.incomplete -> "sync_incomplete"
+            else -> "sync:${r.uploaded}:${r.downloaded}:${r.skippedDeletes}"
+        }
     }
 }

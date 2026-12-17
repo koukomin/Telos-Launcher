@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenuItem
@@ -71,7 +70,6 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ClockWidgetColors
 import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.ui.BuildConfig
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.base.LocalAppWidgetHost
 import de.mm20.launcher2.ui.component.DragResizeHandle
 import de.mm20.launcher2.ui.ktx.toDp
@@ -516,7 +514,6 @@ fun getClockStyleName(context: Context, style: ClockWidgetStyle): String {
         is ClockWidgetStyle.Segment -> context.getString(I18nR.string.clock_style_segment)
         is ClockWidgetStyle.Empty -> context.getString(I18nR.string.clock_style_empty)
         is ClockWidgetStyle.Custom -> context.getString(I18nR.string.clock_style_custom)
-        else -> ""
     }
 }
 

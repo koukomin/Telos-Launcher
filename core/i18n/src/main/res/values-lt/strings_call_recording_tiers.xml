@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">„Bluetooth“ skambutis: įjunkite „Shizuku“ programoje „Telos System“, kad įrašytumėte abi puses</string>
+    <string name="call_rec_status_title">Įrašymo būsena</string>
+    <string name="call_rec_status_shizuku_ready">„Shizuku“ aktyvus (VOICE_CALL, dvipusis įskaitant „Bluetooth“)</string>
+    <string name="call_rec_status_a11y_ready">Prieinamumas aktyvus (ausinės/garsiakalbio stiprinimas). Bakstelėkite, kad nustatytumėte „Shizuku“ su „Bluetooth“</string>
+    <string name="call_rec_status_mic_only">Tik standartinis mikrofonas (ribota su „Bluetooth“). Bakstelėkite, kad nustatytumėte „Shizuku“ per „Telos System“</string>
+</resources>

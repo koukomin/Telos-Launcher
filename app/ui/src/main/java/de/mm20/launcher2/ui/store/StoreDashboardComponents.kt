@@ -3,7 +3,6 @@ package de.mm20.launcher2.ui.store
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -18,7 +17,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -27,16 +25,13 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.store.model.AppSource
 import de.mm20.launcher2.store.model.StoreItem
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.base.R as BaseR
 
 @Composable
 internal fun EmptyMessage(title: String, text: String) {
@@ -57,6 +52,7 @@ internal fun StoreItemRow(
     onClick: () -> Unit,
     onActionClick: () -> Unit,
     onDetailsClick: () -> Unit,
+    compact: Boolean = false,
 ) {
     val item = row.item
     val context = LocalContext.current
@@ -73,7 +69,7 @@ internal fun StoreItemRow(
         shape = RoundedCornerShape(20.dp),
         color = cardColor,
         contentColor = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 4.dp)
             .border(
                 1.dp,
                 if (row.updateAvailable) pink.copy(alpha = 0.6f) else cyan.copy(alpha = 0.3f),
@@ -81,7 +77,7 @@ internal fun StoreItemRow(
             )
             .combinedClickable(onClick = onClick, onLongClick = { menu = true }),
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(if (compact) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 AppIcon(item.packageName, item.displayName, 48, item.installedVersionCode, item.source)
                 Spacer(Modifier.width(12.dp))

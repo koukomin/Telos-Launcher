@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Video\'s op dit apparaat verschijnen hier</string>
     <string name="au15_tvbg_menu_playback">Afspelen</string>
     <string name="au15_tvbg_title">Op de achtergrond blijven afspelen</string>
-    <string name="au15_tvbg_summary">De zender blijft spelen als het scherm uit is of wanneer je de app verlaat. Er wordt een melding met bediening getoond.</string>
+    <string name="au15_tvbg_summary">De zender blijft afspelen als je de app verlaat terwijl het scherm aanstaat. Als je het scherm uitzet, blijft het geluid in beide gevallen spelen.</string>
     <string name="au15_tvbg_live">Live-tv</string>
     <string name="au15_tvbg_channel_name">Tv-weergave</string>
     <string name="au15_tvbg_stop">Stoppen</string>

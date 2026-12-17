@@ -5,6 +5,68 @@ It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff2
 
 ## Implemented patterns
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:065cf923b0055bf5998c4082b3cb7288120bfdb55d6245547adb8a1d9ef0b8b4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c86115ac2427194d154e09db49a4e302a6012234aafef378edead58f25bb331 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4186505e5c6e215f7cc76cafe7b1c0422a53a344e42d1a7f3f959f08ca6d9aa6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c854ffb19e77dad01c9c8736f49fe8a86c030b52a1dfb7733b643e1ebc4f2cba -->
+
+The shared empty search state offers a clear action when its caller can reset the query, including Phone tabs and standalone Contacts. The command HUD offers a Help dialog with the current actions, while preserving the icon controls and their accessible labels. The Files error page offers retry and keeps the root option. The emulator suite selects these recovery and command tests and requires their results; actual execution must be reported separately. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:38486409d0ca947b704a2134a86d1589831b76890419ef69498519134b0fc6b4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a443c70bfe6df7b636f98dc0d9c47e14ce0d51e79684ddfeb2f85b85ff938fea -->
+
+Enabled command strips persist pinned action IDs per screen; the Help dialog can pin and unpin them without changing their callbacks. The pin-order instrumentation test is selected by the emulator suite; compilation is not device execution. Camera, Contacts and Messages offer app settings from their permission gates; Voice Recorder explains microphone access before requesting it. The permission-guide instrumentation test is selected for device execution. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b79cee4b7ce8dd7a37b2ff7a62647679efafc26fbff1330b3ee9f35e1980a80 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:908cd8517f6a0c34aa527cf1ff88f31e7c481b55469f6a1da0dc4c365207ac99 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3843f9a9731504e830960af994cb8866961b49175420b39ba12427226db8fea7 -->
+
+Files, Ermis, Store, Downloads, Phone Recents, and each Contacts entry point persist list spacing separately. On Android, verify on a narrow phone with large text and TalkBack that pin, density and call controls stay reachable and that Back retains the active filter. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb2b2459a865b4bd2f6a9917e8732acd361c8e01ad9b291c1bb83042cb2a94c0 -->
+
+In Radio, TV, Video, and Stremio, open the shared settings gear and the source actions menu independently. Verify TalkBack announces More actions in Notes and Calendar. Reopen Viewer with only videos allowed and verify that the gallery remains available. Run Notes sync without a destination and verify that it offers Settings without reporting success.
+
+<!-- /coderabbit-ai-generated:v1 --> For Ermis, enable Drafts · Automatic, wait for a save, terminate and relaunch the app, and recover the draft; also verify that an opt-out edit is not autosaved. For Notes, run a successful sync followed by an unavailable destination and confirm the successful timestamp is retained. The emulator suite selects Notes and Ermis regressions; confirm actual device results before marking this matrix complete.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 --> Notes sync settings explain the existing latest-change rule; no synchronization conflict behavior is changed.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 See [Adaptive UI contract](./adaptive-ui) for the in-repo scope, component contracts, completion
 criteria and test matrix. Shared Material theme tokens remain the palette/type/shape source;
 no new production library or replacement design framework is introduced.
@@ -238,9 +300,51 @@ The embedded host also registers the freeze hub, statistics and Device Owner set
 
 Audio policy follow-up: System details now include translated focus/playback AppOps lists, with readback before displaying success. Parser tests cover Android shell defaults/history, wrong operation output, UID overrides and command injection. Physical root/Shizuku audio, OEM enforcement and changes to active playback remain unverified.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:03e36d5d6729e834347df1942edaf3082ebc924c61559e4ae7584aca9b4458ce -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a99499b957e0b5ef5f537966b2262f9a0148d17ec4ae29e76139d68545fe1e20 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2fa5c07d6ace9dc98ec14be74a745ff61d954281336d4e74831d1866563ebce8 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:90f4b90a96861c2f7c8b06f14328a5b366f894cfe1855a9f896055f459742bba -->
+
 ## Media redesign follow-up
 
+The Media emulator job includes the Media header and transport fixtures, a PNG export check that verifies alpha and EXIF removal, and Stremio account isolation tests that exercise a stale restore preview. The JVM suite covers a slideshow with more than 400 photos and rejects tampered backups and incorrect passphrases. For a device smoke pass, deny and grant photo access, open a large album and rotate while viewing it, play local media, and disconnect/reconnect before retrying an online search. Check that account changes invalidate the restore preview and that closing the slideshow restores normal navigation.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Media shared search checks loaded lock settings before revealing source results and only sends searches to online providers after a user action. The Video shelf reads the active Stremio profile only when its notice is accepted and the source is unlocked; private playback hides Stremio history. Native playback, source permissions, account changes and offline recovery still require device verification.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+The Telos Mint and Telos Mint AMOLED presets use the same mint accent with teal or black dark surfaces and matching light palettes. Preset parsing, palette contrast, selection and actual appearance across wallpaper, transparency and dark/light mode still require device validation.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Media and Viewer use `MediaLibraryHeader` for a tonal panel, source or tab navigation, and a scrollable action strip. In narrow windows with enough height, the actions move below the title. `MediaChromeTest` covers the Media source picker, search and overflow, plus Viewer tab selection and action reachability after a width and font-size change. The browser comparison is a mockup; device execution remains a separate check.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e8397e03fe14815bbe9338f7c19fd7830cd4c6e0c1f031e75ad1ffce0089cb0 -->
+
 New instrumentation covers the actual call termination target at font scale 2 in a short window, media card play/radio actions and Listen/Watch card screenshots in light/dark at font scales 1/2. Evidence is collected through MediaStore in Pictures/TelosUiValidation and survives test-APK uninstall. Full seven-source account/library/device screenshots remain unverified until reviewed. See media-redesign.md for feature inventory and non-visual limitations.
+
+`VideoTransportControlsTest` checks that playback stays centered for a single video and all
+queue positions at 220, 320 and 600 dp, with unavailable actions absent from the semantics tree.
+The test needs an Android device or emulator; the web design prototype is separate evidence.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The expanded YouTube Music player has portrait/landscape, font 1/2 screenshot fixtures and callback tests for previous/next, pause, stop and queue selection. These are UI/controller-wiring checks; they do not establish live YouTube playback or OEM call/Recents behavior. The first media-card test passed; the initial call-touch test failed because its preferences DI fixture was missing, and that setup was corrected before rerunning.
 
@@ -324,5 +428,127 @@ have not been visually certified. This does not replace the notification pairing
 The UI instrumentation failure was traced using the crash buffer to an unconditional Shizuku
 watchdog boot/install entry point accessing Koin in the standalone library test Application.
 The watchdog now stops when launcher DI is unavailable; boot preference failures are contained.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:299cb4734de53fb7fae8042419f7d20b5666b60d7c37fc1887701e6884f76101 -->
+
 The device-test helper preserves crash-buffer evidence and rejects failed JUnit reports even
 when AGP returns exit code zero. Final rerun results are recorded on PR #81.
+
+### Telos Fit catalog and Health Connect device coverage
+
+The food search and medication dialogs put fields and data inside bounded scrolling content.
+Food search preserves the query, selected result, serving, and meal category on recreation.
+Health Connect feature availability and user-granted permissions are read again on resume.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:824f880c71d4ee44095a030fd4c2dd7358c5c4acc3c2c6db73935cd71ed3ae74 -->
+
+Device checks remain outstanding. Open Fit from the standalone and embedded hosts and
+check both themes in a short landscape window and at large font and display sizes:
+
+1. Pick a past day, scan a barcode, and verify that the match opens on that day. Rotate
+   with an unfinished portion or recipe draft. Save, edit the amount, and undo the edit
+   and a deletion. Verify the widget updates without restarting the launcher.
+2. In Health Connect on a disposable Android device, grant a subset of activity
+   permissions. Use two separate source apps to record overlapping activity and sleep,
+   placing part of the sleep before local midnight. Compare Fit's totals to Health
+   Connect for the same intervals. Change the sleep source priority and refresh. Confirm
+   the overlap is counted once, verify the displayed source and read time, then revoke
+   one permission and confirm its source and values disappear on resume.
+3. Check the medication panel with and without medical record support. Confirm local
+   taken marks persist across restart only for their recorded day.
+
+The Fit journal uses its own Room database. The legacy preference import and its marker
+share one transaction; indexed day queries feed the diary and widget. Robolectric tests
+exercise the first import, a retry after malformed input, and row edits and undo. These
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bdbb1f328431c255fe0e2e911fd07b46c6796c2c2ca0ac5f99cce5327515c15e -->
+
+tests do not establish visual or live Health Connect behavior.
+
+### Fit trends, personal foods, restore, and reminders
+
+On a device, save or correct a product with a barcode and find it again in airplane mode.
+Log only on nonconsecutive days and verify 7-, 30- and 90-day charts leave those gaps.
+Export a backup with and without medication history. Restore the same file twice and compare
+the duplicate preview, goals selection and preserved local barcode overrides. Verify that
+the restore never shares past water or workouts.
+
+Enable Health Connect sharing and grant only hydration. Log water in both the Dashboard and
+the widget, edit the total, and confirm a single Fit hydration record changes. Grant exercise
+access, log a workout, edit its duration, and delete it. Confirm the same record is updated
+and removed. Revoke access, make an edit, then regrant and refresh; verify only the latest
+change is sent. Disable sharing and verify pending changes are discarded.
+
+Set a medication reminder, grant notifications, and confirm the alert omits the medication
+name and dose. Record taken and skipped outcomes, restart the app, and review the history.
+Verify notification denial, disabling a reminder, reboot and a change of time zone. Android
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:141c445af9d6ef547c802bec2c8368388fd7f1ad1c17fe51df05ae2ced2b4b3f -->
+
+runs these reminders inexactly. Actual device validation of these flows is a separate check.
+
+### Fit label capture, meal plans, workout sets, and encrypted backup
+
+- Take and pick clear English and Greek label photos. Test two-column labels, decimal commas, and per-serving or per-100 mL conversions that require a known mass. Correct a recognized value before saving, then log a different portion. Repeat with unavailable camera, poor OCR, and rotation during review.
+- Make a template from diary foods and catalog items with nondefault portions. Plan it for two days and verify it does not count toward the diary. Mark the current plan as eaten twice and verify only one set of foods was added. Undo it, switch weeks, and restart Fit. Confirm editing a template leaves the other planned meal unchanged.
+- Start a routine with two movements. Finish sets with different weights and reps, confirm the countdown and cancel an active timer, then save. Verify the diary has one exercise and History shows the completed sets. Start the same movement again to check the previous set values.
+- Opt into Health Connect sharing, revoke workout write permission, save a workout, reopen Fit and verify that Sources shows it waiting. Grant permission and retry. Confirm one session appears in Health Connect and Sources shows the last successful send. Repeat with a hydration-only grant and with sharing off.
+- Export regular and encrypted backups. Restore onto another device and test a wrong password before using the correct one. Repeat with and without medication history. Verify routines, workouts, templates, plans and linked diary rows survive restore and repeated imports skip duplicates.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bbdf908c41adde69b8dac0c3c39965d85888558905b0b0ec6bba728806b17c0b -->
+
+- Repeat the new dialogs in both Fit hosts with large text, landscape and a short window. Camera, file picker, and Health Connect provider behavior need native Android.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c7fc28caecee68abd0110ba4527b9bca08ceabb8d729619775afd69aba4c0d59 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:acdcd4d6a47e0d5b0f7ee7108ee6ae06c6d402ef05370cafc0096f98c79c30b1 -->
+
+### Fit follow-up: data gaps and interruption recovery
+
+### Fit coach, GPS, and wellness device checks
+
+- Enter zero clean pull-ups and choose the easier variation. Start from 4 strict pull-ups and 12 floor push-ups in separate sessions; verify the displayed totals, animation, rest setting, and eventual records. Record two good sessions and one below target. Confirm variants do not share milestones or charts.
+- Start a GPS workout outdoors with permission denied, approximate-only access, then precise access. Check pause, resume, laps, screen off and the recording notification. Finish and reopen the saved route. Delete its route and confirm time, splits, distance and journal entry remain. Check that Health Connect gets a summary only when sharing is enabled.
+- Reorder, hide and pin Today cards, restore defaults, and verify persistence after restart. In Weekly review, log partial food data and compare a real zero to a missing day.
+- Set a bedtime reminder, change time zone, and try notification denial and reminder off. Test the breathing timer without a connection and after rotation.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- For Today and Exercise, test bottom navigation, the Sources action, and return from the barcode scanner in both Fit hosts. Repeat in Greek, with large text, dark theme and a short landscape window. Check that buttons wrap, sleep details scroll and the selected destination remains understandable.
+- Set a step and water goal, restart, and confirm that the progress indicators use the saved values. Inspect Today with no Health Connect permissions, then with steps explicitly reported as zero. Verify that locally logged exercise and Health Connect active time stay separate.
+- Import sleep with stage data from one source, then test multiple contributing origins, records without stages and a conflicting overlap. Check that any omitted stage breakdown leaves the priority-aware total intact. Grant and revoke body-fat access and verify that the latest source and measurement date match the provided record.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Log one food with calories, one without, and one with explicitly reported zero. Check coverage, remaining calories, and the widget. Complete the missing entry and check that the estimate returns.
+- Search Greek with and without accents, then reopen offline and find a cached catalog result. Confirm its values and source before logging.
+- Scan labels with vitamins and minerals in g, mg and µg. Review missing fields, then correct a value and log a portion.
+- Start a routine, finish a set, close or kill the app, and resume it. Check the completed set and unfinished edits. Try discarding and saving a resumed workout without creating duplicates.
+- Turn rest notifications on and off, grant and deny permission, stop a timer, and let one finish in the background. Android may delay the notification.
+- Revoke Health Connect write access, create a change, close the app, grant access, and wait for Android to run a retry. Confirm the stable record is updated once and disabling sharing clears the queue.
+- Run the Android UI test APK on a device for the label dialog, restored composition and large-text controls. Follow with physical checks in both Fit hosts, landscape, and large display settings.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->

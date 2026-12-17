@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    id("androidx.baselineprofile")
 }
 
 val releaseVersion = Properties().apply {
@@ -68,6 +69,8 @@ android {
         // Extract .so files so the Shizuku starter can be exec'd from nativeLibraryDir
         // (libshizuku.so) and so youtubedl-android can run Python/FFmpeg from disk.
         jniLibs.useLegacyPackaging = true
+        // Preserve the checksum-verified Go executable byte for byte in the APK.
+        jniLibs.keepDebugSymbols.add("**/librclone.so")
         jniLibs.excludes.add("**/libarti_android.so")
         
         // Keep the selected ABI's native libraries; size filtering must not empty a 32-bit APK.
@@ -180,6 +183,8 @@ android {
 
 
 dependencies {
+    testImplementation(libs.junit)
+    baselineProfile(project(":baselineprofile"))
     implementation(libs.bundles.kotlin)
 
     // Android Jetpack & Optimization
@@ -272,4 +277,18 @@ configurations.all {
 tasks.withType<AbstractArchiveTask>().configureEach {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
+}
+
+// Keep prebuilt executables out of the source-only F-Droid flavor.
+val rcloneJni = layout.buildDirectory.dir("generated/rclone/jniLibs")
+val bundleRclone by tasks.registering(Exec::class) {
+    val script = rootProject.file("tools/rclone-bundle.py")
+    val binary = rcloneJni.get().file("arm64-v8a/librclone.so").asFile
+    inputs.files(script, rootProject.file("tools/rclone.properties"))
+    outputs.file(binary)
+    commandLine("python3", script, binary)
+}
+android.sourceSets.getByName("default").jniLibs.srcDir(rcloneJni.get().asFile)
+tasks.configureEach {
+    if (name.startsWith("mergeDefault") && name.endsWith("JniLibFolders")) dependsOn(bundleRclone)
 }

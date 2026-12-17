@@ -5,7 +5,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.app.Activity
-import android.app.PendingIntent
 import android.content.Intent
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -49,16 +48,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
-import de.mm20.launcher2.crashreporter.CrashReporter
-import de.mm20.launcher2.ktx.sendWithBackgroundPermission
 import de.mm20.launcher2.plugin.PluginState
-import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.MainSwitchPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceWithSwitch
-import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.ui.settings.calendarsearch.CalendarProviderSettingsRoute
 import de.mm20.launcher2.ui.settings.weather.WeatherIntegrationSettingsRoute
@@ -317,54 +311,12 @@ fun PluginSettingsScreen(pluginId: String) {
                                 stringResource(I18nR.string.plugin_type_filesearch),
                                 iconPadding = false,
                             ) {
-                                for (plugin in filePlugins) {
-                                    val state = plugin.state
-                                    GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) BaseR.drawable.error_24px else BaseR.drawable.info_24px,
-                                        description = when (state) {
-                                            is PluginState.Error -> {
-                                                stringResource(I18nR.string.plugin_state_error)
-                                            }
-
-                                            is PluginState.SetupRequired -> {
-                                                state.message
-                                                    ?: stringResource(I18nR.string.plugin_state_setup_required)
-                                            }
-
-                                            else -> ""
-                                        },
-                                        onUnlock = if (state is PluginState.SetupRequired) {
-                                            {
-
-                                                try {
-                                                    state.setupActivity.sendWithBackgroundPermission(
-                                                        context
-                                                    )
-                                                } catch (e: PendingIntent.CanceledException) {
-                                                    CrashReporter.logException(e)
-                                                }
-                                            }
-                                        } else null
-                                    ) {
-                                        SwitchPreference(
-                                            title = plugin.plugin.label,
-                                            enabled = enabledFileSearchPlugins != null && state is PluginState.Ready,
-                                            summary = (state as? PluginState.Ready)?.text
-                                                ?: (state as? PluginState.SetupRequired)?.message
-                                                ?: plugin.plugin.description,
-                                            value = enabledFileSearchPlugins?.contains(plugin.plugin.authority) == true && state is PluginState.Ready,
-                                            onValueChanged = {
-                                                viewModel.setFileSearchPluginEnabled(
-                                                    plugin.plugin.authority,
-                                                    it
-                                                )
-                                            },
-                                            iconPadding = false,
-                                        )
-                                    }
-
-                                }
+                                PluginSearchStatusSwitches(
+                                    plugins = filePlugins,
+                                    enabledPlugins = enabledFileSearchPlugins,
+                                    context = context,
+                                    onPluginEnabled = viewModel::setFileSearchPluginEnabled,
+                                )
                             }
                         }
                         if (contactPlugins.isNotEmpty()) {
@@ -372,53 +324,12 @@ fun PluginSettingsScreen(pluginId: String) {
                                 stringResource(I18nR.string.plugin_type_contacts),
                                 iconPadding = false,
                             ) {
-                                for (plugin in contactPlugins) {
-                                    val state = plugin.state
-                                    GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) BaseR.drawable.error_24px else BaseR.drawable.info_24px,
-                                        description = when (state) {
-                                            is PluginState.Error -> {
-                                                stringResource(I18nR.string.plugin_state_error)
-                                            }
-
-                                            is PluginState.SetupRequired -> {
-                                                state.message
-                                                    ?: stringResource(I18nR.string.plugin_state_setup_required)
-                                            }
-
-                                            else -> ""
-                                        },
-                                        onUnlock = if (state is PluginState.SetupRequired) {
-                                            {
-
-                                                try {
-                                                    state.setupActivity.sendWithBackgroundPermission(
-                                                        context
-                                                    )
-                                                } catch (e: PendingIntent.CanceledException) {
-                                                    CrashReporter.logException(e)
-                                                }
-                                            }
-                                        } else null
-                                    ) {
-                                        SwitchPreference(
-                                            title = plugin.plugin.label,
-                                            enabled = enabledContactPlugins != null && state is PluginState.Ready,
-                                            summary = (state as? PluginState.Ready)?.text
-                                                ?: (state as? PluginState.SetupRequired)?.message
-                                                ?: plugin.plugin.description,
-                                            value = enabledContactPlugins?.contains(plugin.plugin.authority) == true && state is PluginState.Ready,
-                                            onValueChanged = {
-                                                viewModel.setContactPluginEnabled(
-                                                    plugin.plugin.authority,
-                                                    it
-                                                )
-                                            },
-                                            iconPadding = false,
-                                        )
-                                    }
-                                }
+                                PluginSearchStatusSwitches(
+                                    plugins = contactPlugins,
+                                    enabledPlugins = enabledContactPlugins,
+                                    context = context,
+                                    onPluginEnabled = viewModel::setContactPluginEnabled,
+                                )
                             }
                         }
                         if (locationPlugins.isNotEmpty()) {
@@ -426,53 +337,12 @@ fun PluginSettingsScreen(pluginId: String) {
                                 stringResource(I18nR.string.plugin_type_locationsearch),
                                 iconPadding = false,
                             ) {
-                                for (plugin in locationPlugins) {
-                                    val state = plugin.state
-                                    GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) BaseR.drawable.error_24px else BaseR.drawable.info_24px,
-                                        description = when (state) {
-                                            is PluginState.Error -> {
-                                                stringResource(I18nR.string.plugin_state_error)
-                                            }
-
-                                            is PluginState.SetupRequired -> {
-                                                state.message
-                                                    ?: stringResource(I18nR.string.plugin_state_setup_required)
-                                            }
-
-                                            else -> ""
-                                        },
-                                        onUnlock = if (state is PluginState.SetupRequired) {
-                                            {
-
-                                                try {
-                                                    state.setupActivity.sendWithBackgroundPermission(
-                                                        context
-                                                    )
-                                                } catch (e: PendingIntent.CanceledException) {
-                                                    CrashReporter.logException(e)
-                                                }
-                                            }
-                                        } else null
-                                    ) {
-                                        SwitchPreference(
-                                            title = plugin.plugin.label,
-                                            enabled = enabledLocationSearchPlugins != null && state is PluginState.Ready,
-                                            summary = (state as? PluginState.Ready)?.text
-                                                ?: (state as? PluginState.SetupRequired)?.message
-                                                ?: plugin.plugin.description,
-                                            value = enabledLocationSearchPlugins?.contains(plugin.plugin.authority) == true && state is PluginState.Ready,
-                                            onValueChanged = {
-                                                viewModel.setLocationSearchPluginEnabled(
-                                                    plugin.plugin.authority,
-                                                    it
-                                                )
-                                            },
-                                            iconPadding = false,
-                                        )
-                                    }
-                                }
+                                PluginSearchStatusSwitches(
+                                    plugins = locationPlugins,
+                                    enabledPlugins = enabledLocationSearchPlugins,
+                                    context = context,
+                                    onPluginEnabled = viewModel::setLocationSearchPluginEnabled,
+                                )
                             }
                         }
                         if (calendarPlugins.isNotEmpty()) {
@@ -500,34 +370,7 @@ fun PluginSettingsScreen(pluginId: String) {
                                                 )
                                             })
                                         }
-                                    GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) BaseR.drawable.error_24px else BaseR.drawable.info_24px,
-                                        description = when (state) {
-                                            is PluginState.Error -> {
-                                                stringResource(I18nR.string.plugin_state_error)
-                                            }
-
-                                            is PluginState.SetupRequired -> {
-                                                state.message
-                                                    ?: stringResource(I18nR.string.plugin_state_setup_required)
-                                            }
-
-                                            else -> ""
-                                        },
-                                        onUnlock = if (state is PluginState.SetupRequired) {
-                                            {
-
-                                                try {
-                                                    state.setupActivity.sendWithBackgroundPermission(
-                                                        context
-                                                    )
-                                                } catch (e: PendingIntent.CanceledException) {
-                                                    CrashReporter.logException(e)
-                                                }
-                                            }
-                                        } else null
-                                    ) {
+                                    PluginStatusPreference(state, context) {
                                         PreferenceWithSwitch(
                                             title = plugin.plugin.label,
                                             enabled = enabledCalendarSearchPlugins != null && state is PluginState.Ready,
@@ -569,34 +412,7 @@ fun PluginSettingsScreen(pluginId: String) {
                             ) {
                                 for (plugin in weatherPlugins) {
                                     val state = plugin.state
-                                    GuardedPreference(
-                                        locked = state is PluginState.Error || state is PluginState.SetupRequired,
-                                        icon = if (state is PluginState.Error) BaseR.drawable.error_24px else BaseR.drawable.info_24px,
-                                        description = when (state) {
-                                            is PluginState.Error -> {
-                                                stringResource(I18nR.string.plugin_state_error)
-                                            }
-
-                                            is PluginState.SetupRequired -> {
-                                                state.message
-                                                    ?: stringResource(I18nR.string.plugin_state_setup_required)
-                                            }
-
-                                            else -> ""
-                                        },
-                                        onUnlock = if (state is PluginState.SetupRequired) {
-                                            {
-
-                                                try {
-                                                    state.setupActivity.sendWithBackgroundPermission(
-                                                        context
-                                                    )
-                                                } catch (e: PendingIntent.CanceledException) {
-                                                    CrashReporter.logException(e)
-                                                }
-                                            }
-                                        } else null
-                                    ) {
+                                    PluginStatusPreference(state, context) {
                                         Preference(
                                             title = plugin.plugin.label,
                                             enabled = state is PluginState.Ready && weatherProviderId != plugin.plugin.authority,

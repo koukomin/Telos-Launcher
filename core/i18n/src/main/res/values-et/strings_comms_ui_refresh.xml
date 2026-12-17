@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Kustuta sõnum</string>
+    <string name="comms_search_older_messages">Otsige vanemaid sõnumeid</string>
+    <string name="comms_delete_calls_confirm">Kas kustutada need kõned?</string>
+    <string name="comms_search_older_calls">Otsige vanemaid kõnesid</string>
+</resources>

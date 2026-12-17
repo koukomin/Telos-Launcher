@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">שיחת Bluetooth: הפעל את Shizuku ב-Telos System להקלטה דו-כיוונית</string>
+    <string name="call_rec_status_title">מצב הקלטה</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku פעיל (VOICE_CALL, דו-כיווני כולל Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">נגישות פעילה (הגברת אפרכסת/רמקול). הקש להגדרת Shizuku עבור Bluetooth</string>
+    <string name="call_rec_status_mic_only">מיקרופון רגיל בלבד (מוגבל ב-Bluetooth). הקש להגדרת Shizuku ב-Telos System</string>
+</resources>

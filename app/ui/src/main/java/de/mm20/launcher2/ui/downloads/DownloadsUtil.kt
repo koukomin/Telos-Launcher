@@ -16,7 +16,6 @@ import de.mm20.launcher2.downloads.DownloadTask
 import de.mm20.launcher2.downloads.MediaStage
 import de.mm20.launcher2.downloads.logic.Formatting
 import de.mm20.launcher2.downloads.logic.LinkParser
-import de.mm20.launcher2.ui.R
 import java.io.File
 
 internal fun categoryIcon(c: DownloadCategory?): Int = when (c) {
@@ -123,14 +122,4 @@ internal fun copyLink(context: Context, link: String) {
     val cm = context.getSystemService(ClipboardManager::class.java)
     cm.setPrimaryClip(android.content.ClipData.newPlainText("link", link))
     Toast.makeText(context, I18nR.string.dl_link_copied, Toast.LENGTH_SHORT).show()
-}
-
-/** Opens Telos Downloads with the add sheet for [url] (the same way the share target does) */
-fun openInTelosDownloads(context: Context, url: String) {
-    context.startActivity(
-        Intent().setClassName(context.packageName, de.mm20.launcher2.applock.SettingsDeepLinkContract.ACTIVITY_CLASS_NAME)
-            .putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_ROUTE, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_DOWNLOADS)
-            .putStringArrayListExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_DOWNLOAD_URLS, arrayListOf(url))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    )
 }

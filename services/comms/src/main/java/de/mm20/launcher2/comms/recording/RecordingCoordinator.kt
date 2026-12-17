@@ -1,10 +1,9 @@
 package de.mm20.launcher2.comms.recording
 
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Process
 import android.util.Log
 import de.mm20.launcher2.comms.telephony.TelosCallSession
+import de.mm20.launcher2.ktx.AccessibilityServiceRegistry
 import de.mm20.launcher2.ktx.TelosShellEngine
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import kotlinx.coroutines.Dispatchers
@@ -14,17 +13,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import rikka.shizuku.Shizuku
 import java.io.File
 
 /**
- * Picks a capture path:
- *  - Shizuku/root grant `CAPTURE_AUDIO_OUTPUT` then [MediaRecorder.AudioSource.VOICE_CALL]
- *    (two-way mix on many OEMs, no announcement).
- *  - Unprivileged [CallAudioRecorder] (VOICE_COMMUNICATION → MIC) always as last resort.
- *
- * User preference [CommsGroup.recordingBackend] is honored; if the chosen privileged
- * backend is missing or the grant/start fails, we fall through to the next option.
+ * Coordinates call recording across non-root and privileged tiers:
+ *  - Tier 1 (`shizuku` / `root`): Captures directly inside [ShizukuAudioCaptureService]
+ *    running as UID 2000 (`com.android.shell`) or UID 0 (`root`), opening `VOICE_CALL`
+ *    so both parties are captured even over Bluetooth HFP/SCO/LE Audio.
+ *  - Tier 2 (`unprivileged`): Uses an active Telos `AccessibilityService` context when enabled
+ *    for concurrent `VOICE_RECOGNITION` + gentle speech AGC (earpiece/speaker), falling back
+ *    to standard app mic capture.
  */
 object RecordingCoordinator : KoinComponent {
     private const val TAG = "RecordingCoordinator"
@@ -64,6 +62,7 @@ object RecordingCoordinator : KoinComponent {
                     if (CallAudioRecorder.isRecording.value) return@withContext true
                     CallAudioRecorder.applyNomedia(appContext, commsSettings.hideCallRecordingsFromMedia.first())
                     purgeOld(appContext)
+                    val bluetooth = TelosCallSession.ui.value.bluetooth
                     val pref = commsSettings.recordingBackend.first()
                     val order = when (pref) {
                         "unprivileged" -> listOf("unprivileged")
@@ -74,14 +73,14 @@ object RecordingCoordinator : KoinComponent {
                     for (backend in order) {
                         if (generation.get() != requestedGeneration) return@withContext false
                         val ok = when (backend) {
-                            "shizuku" -> tryShizuku(appContext, phoneNumber, quality)
-                            "root" -> tryRoot(appContext, phoneNumber, quality)
+                            "shizuku" -> tryShizuku(appContext, phoneNumber, quality, bluetooth)
+                            "root" -> tryRoot(appContext, phoneNumber, quality, bluetooth)
                             else -> CallAudioRecorder.start(
-                                appContext,
-                                phoneNumber,
-                                quality,
+                                context = appContext,
+                                phoneNumber = phoneNumber,
+                                quality = quality,
                                 privilegedCapture = false,
-                                bluetooth = TelosCallSession.ui.value.bluetooth,
+                                bluetooth = bluetooth,
                             )
                         }
                         if (ok) {
@@ -89,8 +88,8 @@ object RecordingCoordinator : KoinComponent {
                                 CallAudioRecorder.stop()
                                 return@withContext false
                             }
-                            _backend.value = backend
-                            Log.i(TAG, "Recording started via $backend")
+                            _backend.value = resolvedBackendName(backend)
+                            Log.i(TAG, "Recording started via ${_backend.value} (mode=${CallAudioRecorder.captureMode.value}, bt=$bluetooth)")
                             return@withContext true
                         }
                         CallAudioRecorder.stop()
@@ -116,17 +115,28 @@ object RecordingCoordinator : KoinComponent {
         return CallAudioRecorder.stop()
     }
 
-    private suspend fun tryShizuku(
+    private fun resolvedBackendName(requested: String): String = when (CallAudioRecorder.captureMode.value) {
+        RecordingCaptureMode.SHIZUKU_VOICE_CALL -> "shizuku"
+        RecordingCaptureMode.ROOT_VOICE_CALL -> "root"
+        RecordingCaptureMode.ACCESSIBILITY_MIC -> "accessibility"
+        RecordingCaptureMode.UNPRIVILEGED_MIC -> "unprivileged"
+        RecordingCaptureMode.SIP_SOFTWARE_MIX -> "sip"
+        RecordingCaptureMode.NONE -> requested
+    }
+
+    private fun tryShizuku(
         context: Context,
         phoneNumber: String,
         quality: RecordingQuality,
+        bluetooth: Boolean,
     ): Boolean {
-        if (!shizukuReady()) return false
-        grantCaptureViaShizuku(context.packageName)
-        return CallAudioRecorder.start(
-            context, phoneNumber, quality,
-            privilegedCapture = true,
-            bluetooth = TelosCallSession.ui.value.bluetooth,
+        if (!ShizukuAudioCaptureClient.isShizukuReady()) return false
+        return CallAudioRecorder.startShizuku(
+            context = context,
+            phoneNumber = phoneNumber,
+            quality = quality,
+            bluetooth = bluetooth,
+            allowLocalFallback = true,
         )
     }
 
@@ -134,51 +144,33 @@ object RecordingCoordinator : KoinComponent {
         context: Context,
         phoneNumber: String,
         quality: RecordingQuality,
+        bluetooth: Boolean,
     ): Boolean {
-        if (!rootReady()) return false
-        grantCaptureViaRoot(context.packageName)
+        // When Shizuku is running (in root UID 0 or shell UID 2000 mode), UserService capture
+        // gives real AudioRecord access without needing invalid pm grant commands.
+        if (ShizukuAudioCaptureClient.isShizukuReady()) {
+            val ok = CallAudioRecorder.startShizuku(
+                context = context,
+                phoneNumber = phoneNumber,
+                quality = quality,
+                bluetooth = bluetooth,
+                allowLocalFallback = false,
+            )
+            if (ok) return true
+        }
+        if (!TelosShellEngine.isRootAvailable()) return false
         return CallAudioRecorder.start(
-            context, phoneNumber, quality,
+            context = context,
+            phoneNumber = phoneNumber,
+            quality = quality,
             privilegedCapture = true,
-            bluetooth = TelosCallSession.ui.value.bluetooth,
+            bluetooth = bluetooth,
         )
     }
 
-    private fun shizukuReady(): Boolean {
-        return try {
-            Shizuku.pingBinder() &&
-                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-        } catch (_: Throwable) {
-            false
-        }
-    }
+    /** True when the device currently has a Bluetooth-capable non-root/privileged capture backend ready. */
+    fun isShizukuCaptureReady(): Boolean = ShizukuAudioCaptureClient.isShizukuReady()
 
-    private suspend fun rootReady(): Boolean = TelosShellEngine.isRootAvailable()
-
-    private suspend fun grantCaptureViaShizuku(packageName: String) {
-        val uid = Process.myUid()
-        val cmd =
-            "appops set --uid $uid $packageName CAPTURE_AUDIO_OUTPUT allow; " +
-                "appops set $packageName CAPTURE_AUDIO_OUTPUT allow; " +
-                "appops set $packageName RECORD_AUDIO allow; " +
-                "pm grant $packageName android.permission.CAPTURE_AUDIO_OUTPUT; " +
-                "cmd appops set $packageName CAPTURE_AUDIO_OUTPUT allow"
-        val res = TelosShellEngine.execResult(cmd, timeoutMs = 10_000L)
-        if (!res.isSuccess) {
-            Log.w(TAG, "Shizuku appops failed: ${res.stderr}")
-        }
-    }
-
-    private suspend fun grantCaptureViaRoot(packageName: String) {
-        val uid = Process.myUid()
-        val cmd =
-            "appops set --uid $uid $packageName CAPTURE_AUDIO_OUTPUT allow; " +
-                "appops set $packageName CAPTURE_AUDIO_OUTPUT allow; " +
-                "pm grant $packageName android.permission.CAPTURE_AUDIO_OUTPUT; " +
-                "cmd appops set $packageName CAPTURE_AUDIO_OUTPUT allow"
-        val res = TelosShellEngine.execRootResult(cmd, timeoutMs = 10_000L)
-        if (!res.isSuccess) {
-            Log.w(TAG, "Root appops failed: ${res.stderr}")
-        }
-    }
+    /** True when an active Telos AccessibilityService can assist unprivileged earpiece recording. */
+    fun isAccessibilityCaptureReady(): Boolean = AccessibilityServiceRegistry.isAnyActive()
 }

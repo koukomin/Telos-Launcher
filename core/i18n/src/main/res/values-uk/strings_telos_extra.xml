@@ -147,4 +147,16 @@
     <string name="weather_storm_tracks">Траєкторії тропічних штормів</string>
     <string name="weather_no_active_storms">Немає активних тропічних штормів</string>
     <string name="weather_flat_icons">Пласкі піктограми погоди</string>
+    <string name="preference_automatic_device_optimization">Автоматична оптимізація пристрою</string>
+    <string name="preference_automatic_device_optimization_summary">Зменшує фонове завантаження значків на пристроях із малою пам’яттю або малою кількістю ядер. Також тимчасово зменшує декоративні ефекти під час тривалого повільного прокручування.</string>
+    <string name="preference_performance_status_title">Стан продуктивності</string>
+    <string name="preference_performance_status_summary">Остання вибірка меню: %1$s ms · %2$s/%3$s із запізненням\nЕфекти зараз зменшено: %4$s\nПопереднє завантаження обмежено: %5$s\nДоступна ОЗП під час відкриття: %6$s / %7$s\nКеш значків під час відкриття / поточний ліміт: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">Порівняння меню</string>
+    <string name="preference_drawer_baseline_help">Прокрутіть меню та збережіть вибірку як початкову. Прокрутіть знову для порівняння.</string>
+    <string name="preference_drawer_baseline_summary">Початкова: %1$s ms · %2$s/%3$s із запізненням\nОстання: %4$s ms · %5$s/%6$s із запізненням</string>
+    <string name="preference_performance_frame_details">95-й процентиль: %1$s мс\nВтрачено звітів про кадри: %2$s</string>
+    <string name="preference_drawer_search_start">Пошук планшета біля початкового краю</string>
+    <string name="preference_drawer_search_start_summary">Інакше використовується кінцевий край. Напрям залежить від мови.</string>
+    <string name="drawer_alphabet_index">Покажчик застосунків</string>
+    <string name="drawer_current_section">Розділ: %1$s</string>
 </resources>

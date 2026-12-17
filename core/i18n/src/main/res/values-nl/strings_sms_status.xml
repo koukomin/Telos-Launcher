@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Verzenden</string>
+    <string name="sms_status_sent">Verzonden</string>
+    <string name="sms_status_delivered">Geleverd</string>
+    <string name="sms_status_delivery_failed">Niet geleverd</string>
+    <string name="sms_draft_save_failed">Concept kan niet worden opgeslagen. Probeer het opnieuw.</string>
+</resources>

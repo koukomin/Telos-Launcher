@@ -160,13 +160,19 @@ window and hides the controls. Paused videos do not enter picture in picture.
 **Video services > Player > Play in a separate process** (off by default) runs the player in its own Android process
 (`:player`). A crash of the player then does not close the launcher.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf64e51aeac3d0404611bd35711b046cccda40ab88c2179bea616ddfa6b22eb6 -->
+
 | Topic | Behavior |
 | --- | --- |
-| Which videos | Videos opened from Telos (library, Files, web address) use it. Videos opened from other apps always use the normal player |
+| Which videos | Videos opened from Telos (library, Files, Viewer, Screen Recorder, web address) use it. Videos opened from other apps always use the normal player |
 | Settings | The player process cannot read the launcher's settings, so a copy of the Video services is mirrored into a private file (keys stay encrypted) |
 | Trakt | The login stays in the main process. The player sends scrobbles to it |
 | Cleanup | When the player closes, the process stops the torrent and ends itself so nothing stays in memory |
 | Cost | A little extra memory and a slightly slower start |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Permissions and privacy
 
@@ -211,12 +217,20 @@ A film needs a real title followed by a standalone year, such as `Title (2010).m
 
 ## On-screen brightness, volume and back
 
-Tap the video to reveal the playback controls. A rounded back button at the top left pauses
-and closes the player, releasing playback and returning to the previous screen. The left vertical
-slider changes this player window’s brightness; the right slider changes media volume. Both have
-icons and percentage values, follow the controls’ visibility and stay visible while dragging.
-Physical volume keys and video gestures update the displayed levels. Closing the player restores
-the previous window brightness without changing the system brightness setting.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e95de7b372b37763ccedc8f97f1222c886565238a3c2d0c06f0c017a46ed2e34 -->
+
+Tap the video to reveal the playback controls. Play/Pause stays at the center of the player
+even when only Previous or Next is available. The back button at the top left pauses and closes
+the player, releasing playback and returning to the previous screen.
+
+The left slider changes this player window’s brightness; the right slider changes media volume.
+Both have icons and percentage values, follow the controls’ visibility and stay visible while
+dragging. Physical volume keys and video gestures update the displayed levels. Closing the player
+restores the previous window brightness without changing the system brightness setting.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The same controls are used for local/remote videos and Stremio Fork streams opened with the
 built-in player. TV has matching sliders and a stop-and-back button, plus a separate minimize

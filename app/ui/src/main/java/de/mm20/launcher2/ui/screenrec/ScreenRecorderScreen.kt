@@ -3,6 +3,7 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -61,6 +62,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
+import androidx.core.net.toFile
 import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -81,6 +84,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.locals.LocalBackStack
+import de.mm20.launcher2.ui.media.video.videoFileIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -277,7 +281,7 @@ fun ScreenRecorderScreen() {
                 item(key = "empty") { Text(stringResource(I18nR.string.screenrec_no_recordings), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp)) }
             } else {
                 item(key = "search") { TelosSearchBar(recQuery, { recQuery = it }, stringResource(I18nR.string.tsp_search_recordings)) }
-                if (shownRecordings.isEmpty() && recQuery.isNotBlank()) item(key = "search-empty") { SearchEmptyState(recQuery) }
+                if (shownRecordings.isEmpty() && recQuery.isNotBlank()) item(key = "search-empty") { SearchEmptyState(recQuery, onClear = { recQuery = "" }) }
                     items(shownRecordings, key = { it.uri.toString() }) { rec ->
                         RecordingRow(
                             rec,
@@ -339,9 +343,17 @@ private fun RecordingRow(
                         onToggleSelected()
                     } else {
                         runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW).setDataAndType(rec.uri, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            )
+                            try {
+                                context.startActivity(videoFileIntent(context, rec.uri))
+                            } catch (_: ActivityNotFoundException) {
+                                val uri = if (rec.uri.scheme == "file") {
+                                    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", rec.uri.toFile())
+                                } else rec.uri
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/mp4")
+                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                                )
+                            }
                         }.onFailure { Toast.makeText(context, I18nR.string.screenrec_cannot_open, Toast.LENGTH_SHORT).show() }
                     }
             }

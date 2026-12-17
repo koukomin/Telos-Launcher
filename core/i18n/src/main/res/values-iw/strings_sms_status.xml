@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">שולח</string>
+    <string name="sms_status_sent">נשלח</string>
+    <string name="sms_status_delivered">נמסר</string>
+    <string name="sms_status_delivery_failed">לא נמסר</string>
+    <string name="sms_draft_save_failed">לא ניתן היה לשמור את הטיוטה. נסה שוב.</string>
+</resources>

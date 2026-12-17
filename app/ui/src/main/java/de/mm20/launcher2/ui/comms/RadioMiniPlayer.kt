@@ -29,7 +29,6 @@ import android.widget.Toast
 import de.mm20.launcher2.comms.radio.RadioRecorder
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.telosTechSurface
-import de.mm20.launcher2.ui.R
 
 @Composable
 fun RadioMiniPlayer(modifier: Modifier = Modifier) {

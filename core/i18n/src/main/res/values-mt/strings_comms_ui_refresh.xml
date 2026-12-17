@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Ħassar il-messaġġ</string>
+    <string name="comms_search_older_messages">Fittex messaġġi anzjani</string>
+    <string name="comms_delete_calls_confirm">Tħassar dawn is-sejħiet?</string>
+    <string name="comms_search_older_calls">Fittex sejħiet anzjani</string>
+</resources>

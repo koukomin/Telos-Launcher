@@ -229,6 +229,7 @@ object SipEngine : BaresipService.Listener {
     }
 
     override fun onStopped(error: String) {
+        de.mm20.launcher2.comms.recording.SipCallRecorder.stop()
         running = false
         uap = 0L
         _registration.value = SipRegistration.Offline

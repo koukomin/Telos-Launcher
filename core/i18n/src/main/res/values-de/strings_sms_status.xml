@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Senden</string>
+    <string name="sms_status_sent">Gesendet</string>
+    <string name="sms_status_delivered">Geliefert</string>
+    <string name="sms_status_delivery_failed">Nicht geliefert</string>
+    <string name="sms_draft_save_failed">Entwurf konnte nicht gespeichert werden. Versuchen Sie es erneut.</string>
+</resources>

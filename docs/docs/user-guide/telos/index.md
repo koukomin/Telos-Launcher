@@ -28,6 +28,32 @@ when you increase Android text size.
 
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:ee105c24e9ba2d3ed766e3563214a318e0cc213991269862d275314d63c6a970 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c208a8a18ecc9591cf5109e1fa4bbb801541602d0d4aca5b936550bdd50215db -->
+
+When a search has no matches in supported built-in app screens, **Clear** removes the query and keeps the current filter. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:263d4f28ed1f284fb11ede37bda62c55d655a21eba70eb60eb123c905fca3477 -->
+
+The question-mark button on command strips lists their current actions by name; selecting an action runs it. Where pinning is available, use the star to pin an action and the arrow buttons to reorder pins. Reset clears pins for that screen. Screens with a Pin · More actions menu provide the same controls.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Apps that use the shared Telos header show status on a solid panel, where it is easier to read over
+your wallpaper. App hub tiles follow your theme and show longer descriptions across multiple lines
+when you increase Android text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:dcfcd5ee4f11a03660d03e859b7e5ecfa3d6833d23edb46e583c083d4a5ac3e8 -->
 
 [Contacts](./contacts/) opens the shared Android address book as its own app, with groups, duplicate review and optional online lookups.
@@ -104,7 +130,14 @@ when you increase Android text size.
 | Telos Camera | Telos camera, RAW, discreet capture, IP webcam | [Camera](./camera/) |
 | Telos Notes | Notes with sync and import | [Notes](./notes/) |
 | Telos Calendar | Calendar with local and synced calendars | [Calendar](./calendar/) |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c0eb10004ba6220b2250e7ce5329a5e9839d0ad13db4e676803e31186c1bc920 -->
+
 | Telos Downloads | Download manager for links with resume and a queue | [Downloads](./downloads/) |
+| Telos Sync | Folder backup and sync with Preview, Kados and optional versions | [Sync](./sync/) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Telos Calculator | Standard and scientific calculator, VAT, converters | [Calculator](./calculator/) |
 | Telos Viewer | Photos, immersive viewer, PDF highlight, comics, SVG/PSD/AI/CDR, Office edit | [Viewer](./photos/) |
 | Telos Media | Music, radio, video and TV in one app | [Media](./media/) |

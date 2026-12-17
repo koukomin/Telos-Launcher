@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">Videos auf diesem Gerät erscheinen hier</string>
     <string name="au15_tvbg_menu_playback">Wiedergabe</string>
     <string name="au15_tvbg_title">Im Hintergrund weiterspielen</string>
-    <string name="au15_tvbg_summary">Der Sender spielt weiter, wenn der Bildschirm aus ist oder du die App verlässt. Eine Benachrichtigung mit Steuerelementen wird angezeigt.</string>
+    <string name="au15_tvbg_summary">Der Sender läuft weiter, wenn du die App bei eingeschaltetem Bildschirm verlässt. Beim Ausschalten des Bildschirms läuft der Ton unabhängig von dieser Einstellung weiter.</string>
     <string name="au15_tvbg_live">Live-TV</string>
     <string name="au15_tvbg_channel_name">TV-Wiedergabe</string>
     <string name="au15_tvbg_stop">Stopp</string>

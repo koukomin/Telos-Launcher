@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Smazat zprávu</string>
+    <string name="comms_search_older_messages">Prohledejte starší zprávy</string>
+    <string name="comms_delete_calls_confirm">Smazat tyto hovory?</string>
+    <string name="comms_search_older_calls">Prohledejte starší hovory</string>
+</resources>

@@ -173,6 +173,14 @@ Keystore, which does not leave the device. Cryptomator passwords are never store
 
 ## Troubleshooting
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26c23187f97cc167fd345006938ae202a3fcb936a71377e72eba65a47065d614 -->
+
+When Files cannot open the current folder, use **Retry** to try again. The root access option remains available when applicable.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 | Problem | Try this |
 | --- | --- |
 | Only the gate screen shows | Tap **Allow access** and enable All files access for Telos |

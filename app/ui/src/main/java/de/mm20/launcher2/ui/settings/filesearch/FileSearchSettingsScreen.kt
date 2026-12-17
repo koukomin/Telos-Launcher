@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.settings.filesearch
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
-import android.app.PendingIntent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
@@ -20,11 +19,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.accounts.AccountType
-import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
-import de.mm20.launcher2.ktx.sendWithBackgroundPermission
-import de.mm20.launcher2.plugin.PluginState
-import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.settings.plugins.SearchPluginSwitches
 import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
@@ -148,37 +144,12 @@ fun FileSearchSettingsScreen() {
                     )
                 }
 
-                for (plugin in plugins) {
-                    val state = plugin.state
-                    GuardedPreference(
-                        locked = state is PluginState.SetupRequired,
-                        onUnlock = {
-                            try {
-                                (state as PluginState.SetupRequired).setupActivity.sendWithBackgroundPermission(
-                                    context
-                                )
-                            } catch (e: PendingIntent.CanceledException) {
-                                CrashReporter.logException(e)
-                            }
-                        },
-                        description = (state as? PluginState.SetupRequired)?.message
-                            ?: stringResource(id = I18nR.string.plugin_state_setup_required),
-                        icon = BaseR.drawable.error_24px,
-                        unlockLabel = stringResource(id = I18nR.string.plugin_action_setup),
-                    ) {
-                        SwitchPreference(
-                            title = plugin.plugin.label,
-                            enabled = enabledPlugins != null && state is PluginState.Ready,
-                            summary = (state as? PluginState.Ready)?.text
-                                ?: (state as? PluginState.SetupRequired)?.message
-                                ?: plugin.plugin.description,
-                            value = enabledPlugins?.contains(plugin.plugin.authority) == true && state is PluginState.Ready,
-                            onValueChanged = {
-                                viewModel.setPluginEnabled(plugin.plugin.authority, it)
-                            },
-                        )
-                    }
-                }
+                SearchPluginSwitches(
+                    plugins = plugins,
+                    enabledPlugins = enabledPlugins,
+                    context = context,
+                    onPluginEnabled = viewModel::setPluginEnabled,
+                )
             }
         }
         item {

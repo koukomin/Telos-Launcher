@@ -20,11 +20,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import de.mm20.launcher2.preferences.SystemBarColors
-import de.mm20.launcher2.preferences.ui.WallpaperSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import org.koin.compose.koinInject
 import kotlin.math.abs
 
 /**

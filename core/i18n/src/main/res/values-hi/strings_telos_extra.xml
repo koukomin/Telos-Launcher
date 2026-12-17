@@ -139,4 +139,16 @@
     <string name="weather_storm_tracks">उष्णकटिबंधीय तूफ़ानों के मार्ग</string>
     <string name="weather_no_active_storms">कोई सक्रिय उष्णकटिबंधीय तूफ़ान नहीं</string>
     <string name="weather_flat_icons">सपाट मौसम आइकन</string>
+    <string name="preference_automatic_device_optimization">डिवाइस का स्वचालित अनुकूलन</string>
+    <string name="preference_automatic_device_optimization_summary">कम मेमोरी या कम CPU कोर वाले डिवाइस पर बैकग्राउंड में आइकन लोड करना घटाता है। स्क्रॉलिंग लगातार धीमी होने पर सजावटी प्रभाव भी अस्थायी रूप से घटाता है।</string>
+    <string name="preference_performance_status_title">प्रदर्शन स्थिति</string>
+    <string name="preference_performance_status_summary">ऐप ड्रॉअर का पिछला नमूना: %1$s ms · %2$s/%3$s देर से\nअभी प्रभाव कम किए गए: %4$s\nप्रीलोडिंग सीमित: %5$s\nखोलते समय उपलब्ध RAM: %6$s / %7$s\nखोलते समय आइकन कैश / मौजूदा सीमा: %8$s / %9$s</string>
+    <string name="preference_drawer_baseline_title">ऐप ड्रॉअर तुलना</string>
+    <string name="preference_drawer_baseline_help">नमूना रिकॉर्ड करने के लिए स्क्रॉल करें और उसे आधार के रूप में सहेजें। तुलना के लिए फिर स्क्रॉल करें।</string>
+    <string name="preference_drawer_baseline_summary">आधार: %1$s ms · %2$s/%3$s देर से\nनवीनतम: %4$s ms · %5$s/%6$s देर से</string>
+    <string name="preference_performance_frame_details">95वाँ प्रतिशतक: %1$s ms\nखोई हुई फ़्रेम रिपोर्ट: %2$s</string>
+    <string name="preference_drawer_search_start">टैबलेट खोज शुरुआती किनारे पर</string>
+    <string name="preference_drawer_search_start_summary">बंद होने पर भाषा की दिशा के अनुसार अंतिम किनारे का उपयोग होता है।</string>
+    <string name="drawer_alphabet_index">ऐप अनुक्रमणिका</string>
+    <string name="drawer_current_section">अनुभाग: %1$s</string>
 </resources>

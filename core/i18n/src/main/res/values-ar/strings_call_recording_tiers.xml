@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">مكالمة Bluetooth: فعّل Shizuku في Telos System للتسجيل ثنائي الاتجاه</string>
+    <string name="call_rec_status_title">حالة التسجيل</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku نشط (VOICE_CALL، ثنائي الاتجاه بما في ذلك Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">إمكانية الوصول نشطة (تحسين السماعة/مكبر الصوت). اضغط لإعداد Shizuku للبلوتوث</string>
+    <string name="call_rec_status_mic_only">الميكروفون القياسي فقط (محدود مع Bluetooth). اضغط لإعداد Shizuku في Telos System</string>
+</resources>

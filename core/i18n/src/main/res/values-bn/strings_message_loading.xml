@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">বার্তা লোড হচ্ছে...</string>
+    <string name="messages_searching">বার্তা অনুসন্ধান করা হচ্ছে...</string>
+    <string name="messages_no_loaded_matches">লোড করা বার্তাগুলিতে কোন মিল নেই৷</string>
+</resources>

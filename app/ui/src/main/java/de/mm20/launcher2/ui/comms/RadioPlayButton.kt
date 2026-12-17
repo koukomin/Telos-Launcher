@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.model.RadioStation
-import de.mm20.launcher2.ui.R
 
 /**
  * Filled tonal play/pause button of a station. The state is matched by station id, never by name:

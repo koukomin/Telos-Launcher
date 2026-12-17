@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth-Anruf: Shizuku in Telos System für zweiseitige Aufnahme aktivieren</string>
+    <string name="call_rec_status_title">Aufnahmestatus</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktiv (VOICE_CALL, beidseitig inkl. Bluetooth)</string>
+    <string name="call_rec_status_a11y_ready">Bedienungshilfen aktiv (Hörer-/Lautsprecher-Verstärkung). Tippen, um Shizuku für Bluetooth einzurichten</string>
+    <string name="call_rec_status_mic_only">Nur Standard-Mikrofon (bei Bluetooth eingeschränkt). Tippen, um Shizuku in Telos System einzurichten</string>
+</resources>

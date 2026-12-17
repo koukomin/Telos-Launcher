@@ -10,10 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Icon
@@ -33,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
@@ -41,7 +41,6 @@ import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.searchable.VisibilityLevel
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
@@ -83,62 +82,7 @@ fun HiddenItemsSettingsScreen() {
                     .height(8.dp)
             )
         }
-        itemsIndexed(apps, key = { i, it -> it.key }) { i, searchable ->
-            val icon by remember(searchable.key) {
-                viewModel.getIcon(searchable, with(density) { 32.dp.roundToPx() })
-            }.collectAsState(null)
-
-            val visibility by remember(searchable.key) {
-                viewModel.getVisibility(searchable)
-            }.collectAsState(null)
-
-            var showDropdown by remember { mutableStateOf(false) }
-
-            val xs = MaterialTheme.shapes.extraSmall
-            val md = MaterialTheme.shapes.medium
-
-            Box(
-                modifier = Modifier
-                    .clip(
-                        xs.copy(
-                            topStart = if (i == 0) md.topStart else xs.topStart,
-                            topEnd = if (i == 0) md.topEnd else xs.topEnd,
-                            bottomStart = if (i == apps.lastIndex) md.bottomStart else xs.bottomStart,
-                            bottomEnd = if (i == apps.lastIndex) md.bottomEnd else xs.bottomEnd
-                        )
-                    )
-                    .background(MaterialTheme.colorScheme.surface)
-            ) {
-                HiddenItem(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (searchable is Application || searchable is CalendarEvent) {
-                                showDropdown = true
-                            } else {
-                                if (visibility == null) return@clickable
-                                viewModel.setVisibility(
-                                    searchable,
-                                    if (visibility == VisibilityLevel.Default) VisibilityLevel.Hidden else VisibilityLevel.Default
-                                )
-                            }
-                        },
-                    icon = icon,
-                    label = searchable.label,
-                    visibility = visibility,
-                )
-                VisibilityDropdown(
-                    expanded = showDropdown,
-                    onDismissRequest = { showDropdown = false },
-                    item = searchable,
-                    value = visibility,
-                    onValueChanged = {
-                        viewModel.setVisibility(searchable, it)
-                        showDropdown = false
-                    }
-                )
-            }
-        }
+        hiddenItemRows(apps, viewModel, density)
 
         item {
             Box(
@@ -148,61 +92,69 @@ fun HiddenItemsSettingsScreen() {
             )
         }
 
-        itemsIndexed(other, key = { i, it -> it.key }) { i, searchable ->
-            val icon by remember(searchable.key) {
-                viewModel.getIcon(searchable, with(density) { 32.dp.roundToPx() })
-            }.collectAsState(null)
+        hiddenItemRows(other, viewModel, density)
+    }
+}
 
-            val visibility by remember(searchable.key) {
-                viewModel.getVisibility(searchable)
-            }.collectAsState(null)
+private fun LazyListScope.hiddenItemRows(
+    items: List<SavableSearchable>,
+    viewModel: HiddenItemsSettingsScreenVM,
+    density: Density,
+) {
+    itemsIndexed(items, key = { _, it -> it.key }) { i, searchable ->
+        val icon by remember(searchable.key) {
+            viewModel.getIcon(searchable, with(density) { 32.dp.roundToPx() })
+        }.collectAsState(null)
 
-            var showDropdown by remember { mutableStateOf(false) }
+        val visibility by remember(searchable.key) {
+            viewModel.getVisibility(searchable)
+        }.collectAsState(null)
 
-            val xs = MaterialTheme.shapes.extraSmall
-            val md = MaterialTheme.shapes.medium
+        var showDropdown by remember { mutableStateOf(false) }
 
-            Box(
-                modifier = Modifier
-                    .clip(
-                        xs.copy(
-                            topStart = if (i == 0) md.topStart else xs.topStart,
-                            topEnd = if (i == 0) md.topEnd else xs.topEnd,
-                            bottomStart = if (i == other.lastIndex) md.bottomStart else xs.bottomStart,
-                            bottomEnd = if (i == other.lastIndex) md.bottomEnd else xs.bottomEnd
-                        )
+        val xs = MaterialTheme.shapes.extraSmall
+        val md = MaterialTheme.shapes.medium
+
+        Box(
+            modifier = Modifier
+                .clip(
+                    xs.copy(
+                        topStart = if (i == 0) md.topStart else xs.topStart,
+                        topEnd = if (i == 0) md.topEnd else xs.topEnd,
+                        bottomStart = if (i == items.lastIndex) md.bottomStart else xs.bottomStart,
+                        bottomEnd = if (i == items.lastIndex) md.bottomEnd else xs.bottomEnd
                     )
-                    .background(MaterialTheme.colorScheme.surface)
-            ) {
-                HiddenItem(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (searchable is Application || searchable is CalendarEvent) {
-                                showDropdown = true
-                            } else {
-                                if (visibility == null) return@clickable
-                                viewModel.setVisibility(
-                                    searchable,
-                                    if (visibility == VisibilityLevel.Default) VisibilityLevel.Hidden else VisibilityLevel.Default
-                                )
-                            }
-                        },
-                    icon = icon,
-                    label = searchable.label,
-                    visibility = visibility,
                 )
-                VisibilityDropdown(
-                    expanded = showDropdown,
-                    onDismissRequest = { showDropdown = false },
-                    item = searchable,
-                    value = visibility,
-                    onValueChanged = {
-                        viewModel.setVisibility(searchable, it)
-                        showDropdown = false
-                    }
-                )
-            }
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            HiddenItem(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        if (searchable is Application || searchable is CalendarEvent) {
+                            showDropdown = true
+                        } else {
+                            if (visibility == null) return@clickable
+                            viewModel.setVisibility(
+                                searchable,
+                                if (visibility == VisibilityLevel.Default) VisibilityLevel.Hidden else VisibilityLevel.Default
+                            )
+                        }
+                    },
+                icon = icon,
+                label = searchable.label,
+                visibility = visibility,
+            )
+            VisibilityDropdown(
+                expanded = showDropdown,
+                onDismissRequest = { showDropdown = false },
+                item = searchable,
+                value = visibility,
+                onValueChanged = {
+                    viewModel.setVisibility(searchable, it)
+                    showDropdown = false
+                }
+            )
         }
     }
 }

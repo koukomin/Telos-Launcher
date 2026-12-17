@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.core.content.getSystemService
-import de.mm20.launcher2.ui.R
 
 /**
  * Volume tray icon + popup slider. Deliberately a plain horizontal Slider rather than a

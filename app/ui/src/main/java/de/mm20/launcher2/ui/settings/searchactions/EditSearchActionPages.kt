@@ -1,20 +1,14 @@
 package de.mm20.launcher2.ui.settings.searchactions
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,44 +23,29 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FlexibleBottomAppBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -84,11 +62,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -96,9 +72,6 @@ import de.mm20.launcher2.searchactions.actions.SearchActionIcon
 import de.mm20.launcher2.searchactions.builders.AppSearchActionBuilder
 import de.mm20.launcher2.searchactions.builders.CustomIntentActionBuilder
 import de.mm20.launcher2.searchactions.builders.CustomWebsearchActionBuilder
-import de.mm20.launcher2.searchactions.builders.CustomizableSearchActionBuilder
-import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.component.BottomSheet
 import de.mm20.launcher2.ui.component.ExperimentalBadge
 import de.mm20.launcher2.ui.component.SearchActionIcon
 import de.mm20.launcher2.ui.component.preferences.ListPreference
@@ -304,27 +277,11 @@ fun CustomizeWebSearch(viewModel: EditSearchActionSheetVM) {
     ) {
 
         if (searchAction != null && searchAction is CustomWebsearchActionBuilder) {
-            Row(
+            SearchActionIdentityFields(
+                viewModel = viewModel,
+                label = searchAction!!.label,
                 modifier = Modifier.padding(bottom = 16.dp),
-                verticalAlignment = Alignment.Bottom
-            ) {
-                SearchActionIconTile(onClick = {
-                    viewModel.openIconPicker()
-                }) {
-                    SearchActionIcon(
-                        builder = searchAction!!, size = 24.dp
-                    )
-                }
-                OutlinedTextField(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp),
-                    value = searchAction!!.label,
-                    onValueChange = { viewModel.setLabel(it) },
-                    label = { Text(stringResource(I18nR.string.search_action_label)) },
-                    singleLine = true,
-                )
-            }
+            )
 
             val placeholderBackground = MaterialTheme.colorScheme.tertiary
             val placeholderColor = MaterialTheme.colorScheme.onTertiary
@@ -446,27 +403,11 @@ fun CustomizeAppSearch(viewModel: EditSearchActionSheetVM) {
 
         if (searchAction != null) {
 
-            Row(
+            SearchActionIdentityFields(
+                viewModel = viewModel,
+                label = searchAction!!.label,
                 modifier = Modifier.padding(bottom = 16.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                SearchActionIconTile(onClick = {
-                    viewModel.openIconPicker()
-                }) {
-                    SearchActionIcon(
-                        builder = searchAction!!, size = 24.dp
-                    )
-                }
-                OutlinedTextField(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp),
-                    value = searchAction!!.label,
-                    onValueChange = { viewModel.setLabel(it) },
-                    label = { Text(stringResource(I18nR.string.search_action_label)) },
-                    singleLine = true,
-                )
-            }
+            )
 
             var showAppDropdown by remember { mutableStateOf(false) }
             Box(
@@ -569,26 +510,10 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.Bottom
-        ) {
-            SearchActionIconTile(onClick = {
-                viewModel.openIconPicker()
-            }) {
-                SearchActionIcon(
-                    builder = searchAction!!, size = 24.dp
-                )
-            }
-            OutlinedTextField(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp),
-                value = action.label,
-                onValueChange = { viewModel.setLabel(it) },
-                label = { Text(stringResource(I18nR.string.search_action_label)) },
-                singleLine = true,
-            )
-        }
+        SearchActionIdentityFields(
+            viewModel = viewModel,
+            label = action.label,
+        )
 
         Text(
             text = stringResource(I18nR.string.au3_searchset_intent_query),
@@ -784,5 +709,34 @@ fun CustomizeCustomIntent(viewModel: EditSearchActionSheetVM) {
         AnimatedVisibility(showAdvanced) {
             IntentExtrasEditor(viewModel)
         }
+    }
+}
+
+@Composable
+private fun SearchActionIdentityFields(
+    viewModel: EditSearchActionSheetVM,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        SearchActionIconTile(onClick = {
+            viewModel.openIconPicker()
+        }) {
+            SearchActionIcon(
+                builder = viewModel.searchAction.value!!, size = 24.dp
+            )
+        }
+        OutlinedTextField(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 16.dp),
+            value = label,
+            onValueChange = { viewModel.setLabel(it) },
+            label = { Text(stringResource(I18nR.string.search_action_label)) },
+            singleLine = true,
+        )
     }
 }

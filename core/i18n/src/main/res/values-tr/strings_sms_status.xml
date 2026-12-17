@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Gönderiliyor</string>
+    <string name="sms_status_sent">Gönderildi</string>
+    <string name="sms_status_delivered">teslim edildi</string>
+    <string name="sms_status_delivery_failed">Teslim edilmedi</string>
+    <string name="sms_draft_save_failed">Taslak kaydedilemedi. Tekrar deneyin.</string>
+</resources>

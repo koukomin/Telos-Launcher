@@ -12,9 +12,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -36,15 +38,25 @@ class TelosInCallService : InCallService(), KoinComponent {
         if (!TelosCallSession.ui.value.hasCall) CallNotification.cancel(this)
         // Resolve in the service so notifications work even when the call activity cannot open.
         callScope.launch {
-            TelosCallSession.ui.map { setOf(it.number, it.secondNumber).filter(String::isNotBlank).toSet() }
-                .distinctUntilChanged().collectLatest { numbers ->
-                    for (number in numbers) {
-                        val identity = withContext(Dispatchers.IO) { lookupCaller(number) }
-                        TelosCallSession.setIdentity(number, identity)
-                        // A saved number is never sent to the optional community lookup.
-                        val settings = commsSettings.snapshot.first()
-                        val hidden = de.mm20.launcher2.comms.privacy.HiddenContacts.matches(number, settings.hiddenNumbers)
-                        if (shouldLookupCaller(identity, de.mm20.launcher2.comms.remote.RemotePhonebook.lookup(number), hidden)) {
+            val numbers = TelosCallSession.ui.map { state ->
+                setOf(state.number, state.secondNumber).filter(String::isNotBlank).toSet()
+            }.distinctUntilChanged()
+            val privacy = commsSettings.snapshot
+                .map { it.onlineCallerLookup to it.hiddenNumbers }
+                // Contacts can resolve while preferences load. Only a real opt-in can start a network request.
+                .onStart { emit(false to emptyMap()) }
+                .distinctUntilChanged()
+            combine(numbers, privacy) { current, policy -> current to policy }
+                .collectLatest { (current, policy) ->
+                    val (online, hiddenNumbers) = policy
+                    coroutineScope {
+                        for (number in current) launch resolve@{
+                            val identity = withContext(Dispatchers.IO) { lookupCaller(number) }
+                            TelosCallSession.setIdentity(number, identity)
+                            if (!online || !TelosCallSession.canStartCallerLookup(number)) return@resolve
+                            val hidden = de.mm20.launcher2.comms.privacy.HiddenContacts.matches(number, hiddenNumbers)
+                            val remote = de.mm20.launcher2.comms.remote.RemotePhonebook.lookup(number)
+                            if (!shouldLookupCaller(identity, remote, hidden)) return@resolve
                             callerLookup.lookup(number)?.let { result ->
                                 TelosCallSession.setIdentity(number, identity.copy(suggestedName = result.suggestedName,
                                     likelySpam = result.likelySpam, sourceUrl = result.sourceUrl))

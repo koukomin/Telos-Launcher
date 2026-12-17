@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.settings.nextcloud
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.settings.cloud.CloudFileSearchPreference
+import de.mm20.launcher2.ui.settings.cloud.CloudSignOutButton
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -14,9 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,13 +22,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -38,11 +31,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
-import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
@@ -112,53 +103,20 @@ fun NextcloudSettingsScreen() {
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    var confirmSignOut by remember { mutableStateOf(false) }
-                    if (confirmSignOut) {
-                        AlertDialog(
-                            onDismissRequest = { confirmSignOut = false },
-                            title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au4_confirms_nc_title))  } },
-                            text = { Text(stringResource(I18nR.string.au4_confirms_nc_message)) },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    confirmSignOut = false
-                                    viewModel.signOut()
-                                }) { Text(stringResource(I18nR.string.au4_confirms_confirm)) }
-                            },
-                            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text(stringResource(I18nR.string.au4_confirms_cancel)) } },
-                        )
-                    }
-                    Button(
-                        modifier = Modifier.padding(top = 32.dp),
-                        onClick = {
-                            confirmSignOut = true
-                        },
-                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                    ) {
-                        Icon(
-                            painterResource(BaseR.drawable.logout_20px),
-                            modifier = Modifier
-                                .padding(end = ButtonDefaults.IconSpacing)
-                                .size(ButtonDefaults.IconSize),
-                            contentDescription = null
-                        )
-                        Text(text = stringResource(I18nR.string.preference_signout))
-                    }
+                    CloudSignOutButton(
+                        dialogTitle = I18nR.string.au4_confirms_nc_title,
+                        dialogMessage = I18nR.string.au4_confirms_nc_message,
+                        onSignOut = viewModel::signOut,
+                    )
                 }
             }
 
             item {
                 PreferenceCategory {
-                    SwitchPreference(
-                        title = stringResource(I18nR.string.plugin_type_filesearch),
-                        summary = stringResource(
-                            I18nR.string.preference_search_cloud_summary,
-                            nextcloudUser!!.userName
-                        ),
-                        value = searchFiles == true,
-                        onValueChanged = {
-                            viewModel.setSearchFiles(it)
-                        },
-                        iconPadding = false,
+                    CloudFileSearchPreference(
+                        userName = nextcloudUser!!.userName,
+                        enabled = searchFiles == true,
+                        onEnabledChange = viewModel::setSearchFiles,
                     )
                 }
             }

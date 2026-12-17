@@ -48,7 +48,7 @@
     <string name="au14_videoui_empty_text">이 기기의 동영상이 여기에 표시됩니다</string>
     <string name="au15_tvbg_menu_playback">재생</string>
     <string name="au15_tvbg_title">백그라운드에서 계속 재생</string>
-    <string name="au15_tvbg_summary">화면이 꺼지거나 앱을 나가도 채널이 계속 재생됩니다. 제어 버튼이 있는 알림이 표시됩니다.</string>
+    <string name="au15_tvbg_summary">화면이 켜진 상태에서 앱을 나가도 채널이 계속 재생됩니다. 화면을 끄면 이 설정과 관계없이 오디오가 계속 재생됩니다.</string>
     <string name="au15_tvbg_live">실시간 TV</string>
     <string name="au15_tvbg_channel_name">TV 재생</string>
     <string name="au15_tvbg_stop">중지</string>

@@ -7,7 +7,25 @@
 
 <!-- coderabbit-ai-generated-section:v1:4ca432ab4396c3809b0631545335180a7b1f2382d931fa12d92644cba178be1b -->
 
-Ermis reads and sends mail natively over IMAP and SMTP. Privacy Mailboxes provide separate shortcuts that open supported webmail in a browser.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0e76efd97049e199c7cb899efa1fb1b8d5aa283e556ce5aa0cf7895239509177 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5f552947ec2f52cbe0e728419b4e8eed58943cd7d4f306dcd301cf562b059421 -->
+
+Ermis reads and sends mail natively over IMAP and SMTP. Privacy Mailboxes provide separate shortcuts that open supported webmail in a browser. After a successful mailbox sync, Ermis shows its time for the selected account and folder. For All accounts, the oldest account time is shown once all accounts have synced. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3af34c77cd2fcc9166e3487ee5653e3ea9c022aa859dcd1e6033e94e96d50de6 -->
+
+The mailbox list control switches between Compact and Comfort spacing independently of Files. Choose Pin · More actions and tap stars to add shortcuts for accounts, starred mail, drafts, sync or folders.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -116,7 +134,19 @@ Move to folder chooses another existing folder within the same account and asks 
 
 Use the Save icon in Compose to keep a draft in the encrypted local vault. The Drafts filter opens saved drafts for editing or deletion. Closing an edited composition asks whether to save, discard or continue editing. Drafts support incomplete recipient text, but sending validates every recipient and header. Up to 25 drafts are stored, with a 200 KB UTF-8 message-body limit and a 4 MB total draft budget; limits reject the operation instead of silently removing older work.
 
-Draft attachments retain Android document-read permission. Providers that refuse persistent access may be used for immediate sending, but the draft cannot be saved with those attachments. If an attachment is removed or permission is revoked, sending fails before SMTP rather than sending an incomplete message. Drafts are local and are not yet synchronized to the Gmail Drafts folder. Saving is explicit; unfinished unsaved compositions are not a guaranteed process-death backup.
+Draft attachments retain Android document-read permission. Providers that refuse persistent access may be used for immediate sending, but the draft cannot be saved with those attachments. If an attachment is removed or permission is revoked, sending fails before SMTP rather than sending an incomplete message. Drafts are local and are not yet synchronized to the Gmail Drafts folder. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:10ce6771dff515e283ed4e0e0666d64fb59bffe16efd2dab95a5f97e8d8c4463 -->
+
+Saving is explicit by default. In Compose, turn on **Drafts · Automatic** for the current draft to save edits to the encrypted local vault after a short pause. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:528d0a74f016e313dcf1dd6a3887f3255a7d3d82aa19caf0cd0ec2aec71d63b9 -->
+
+The composer shows when it is saving or saved. If saving fails, use Retry; for an attachment without continuing access, allow access again or remove it. After an interruption, open **Drafts** to recover the last completed save.
+
+<!-- /coderabbit-ai-generated:v1 --> The existing draft limits and attachment requirements still apply. The last keystrokes may be lost if Android stops Ermis before the save finishes.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Gmail feature coverage
 

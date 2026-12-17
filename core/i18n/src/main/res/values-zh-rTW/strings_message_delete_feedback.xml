@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_delete_failed">刪除失敗。有些訊息可能已被刪除。</string>
+</resources>

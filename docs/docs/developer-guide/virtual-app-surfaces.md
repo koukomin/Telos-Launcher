@@ -42,6 +42,117 @@ Telos video wallpaper glass samples only the service’s own rendered surface wi
 The home clock, transparent resting search bar and dock page dots have no automatic rectangular contrast backing. Wallpaper-aware foreground selection still runs, while the search bar keeps its explicitly selected style and active surface. Other widget/app glass panels and their contrast policy are unchanged. This also removes the extra backing that appeared when wallpaper sampling was unavailable on Android 13 and newer.
 
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c033b645a687b68df3e6ad0c39f87e096a70b1dbb21ccb2ab2cf42356414391 -->
+
+## Virtual-app theming and interaction guidance
+
+Use this guidance with [the adaptive UI contract](./adaptive-ui.md) and
+[UI validation](./ui-validation.md). It applies to built-in app screens, including
+their standalone and embedded hosts. External app and web content keep their own UI.
+
+- **Identity and hierarchy:** Use the existing Material 3 Expressive
+  `LauncherTheme` and Cyber-Tech components. Make the screen title, its main action,
+  status and secondary actions easy to distinguish. Use neon, borders, dot-matrix
+  text and motion in the established chrome; keep dense lists, note and mail text,
+  viewfinders and playback content readable and appropriate to their purpose.
+- **Theme and contrast:** Respect the user's colors, shapes, typography, font and
+  animation choices. Use semantic surface and foreground pairs and the existing
+  wallpaper-aware compositing. Check normal text at 4.5:1 and meaningful controls
+  and icons at 3:1 against their actual composited backgrounds, including selected,
+  disabled, overlay and custom-theme states. Use a readable foreground when a neon
+  accent lacks contrast. Keep status and selection understandable without color alone.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:141a4353b5647ae113317ee3b5f851dfd1c92f58ced284756951302e41468ac8 -->
+
+- **Common controls and discovery:** Reuse `TelosCyberAppBarTitle`,
+  `TelosCommandHud`, `TelosTechPill`, shared navigation, preference and search
+  components where their semantics fit. Keep search expandable from its icon, with
+  accessible labels and tooltips for actions and scrolling when needed. Keep the
+  HUD's visible Help control: its labeled list invokes the same actions, indicates
+  selection and remains usable with large text and TalkBack.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3898a2076c8937416cbeb02b884fcd7bc3fbde8d93a938353e52576c0482efd1 -->
+
+- **Recovery:** Distinguish loading, empty, search-empty, error, permission and
+  disabled states. When the caller can reset a nonblank query, supply `onClear` to
+  `SearchEmptyState` without resetting unrelated filters. Offer a relevant retry or
+  permission action when available; retain existing alternatives and disable repeated
+  retry while an operation is running. Keep errors and progress understandable in text.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ead627cccfa3f03a61a479a494cac7f8e774a3432a4b8b47fef21c21dedbbd1b -->
+
+  Notes displays its existing last-attempt timestamp as a run, not as proof of a successful sync. Ermis timestamps are scoped to the account and folder, and are recorded only after a successful mailbox operation and cache write; optional timing metadata is stored separately outside backups.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+- **Adapt to the task:** Base one or two panes on available width and height after
+  insets and at the active font scale using `AdaptiveLayoutPolicy`. Let text wrap,
+  use 48dp minimum touch targets and scroll when needed. Keep critical actions
+  reachable, and apply system-bar, cutout and keyboard insets once. Preserve the
+  specialized interaction of the keypad, file workspace, editor, camera and player.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:24e22cfa20329cdeecaffcf6941ee6f75b56af334d04efa38217e7cbe40c34cf -->
+
+- **Preserve behavior and state:** Keep existing navigation, tab Back history,
+  app and tab locks, search, actions, selection, scroll position and unsaved drafts
+  through layout changes. Use existing state holders and `rememberVirtualTabHistory`
+  where applicable. Respect reduced motion and the selected border effect.
+- **Measure glass and motion:** Compare the same app interaction with relevant
+  wallpaper and animation settings on physical hardware, after warm-up and repeated
+  runs. Follow the [frame measurement protocol](../../dev-notes/runtime-performance.md#virtual-app-frame-measurements).
+  Report timing and battery observations separately; compilation, emulators and
+  frame duration alone do not establish physical-device smoothness or power use.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- **Verify:** Test the changed entry points and states on Android in compact,
+  short landscape and expanded windows with large text, light/dark/custom themes,
+  wallpaper and keyboard conditions. Exercise screen reader labels, selection,
+  Back, draft retention and feature-specific actions. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:addc11dfd139fbc847204360364ecd80788f092048259a77c9563c751920a890 -->
+
+Record what was actually observed and any states or hardware still untested. Use distinct icons for shared settings and source actions when they share one toolbar. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ef358be3fefff8594869d68f1bb4d23af4a116611ab7c374e8dc910030bf82ee -->
+
+Keep pinned actions and density preferences scoped to their list. Pinned-action editors must preserve temporarily unavailable actions, offer accessible move controls, and reset only the current screen’s pins.
+
+<!-- /coderabbit-ai-generated:v1 --> For sync, preserve the last confirmed success when a later run fails. Any automatic draft recovery must be opt-in and use the existing encrypted draft store.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8522dbcbec61e0bafca18f606468fb1b23b6aaba71d9744999a700b3144a274b -->
+
+### Existing theme and player contracts
+
+- A scoped `MaterialTheme` must provide `LocalContentColor` from its own
+  `onSurface`, so its text and icons inherit the matching foreground.
+- Mini players across Media, Radio, Music, TV and Stremio retain their shared
+  Cyber-Tech styling, playback status and full-surface touch controls. Pair their
+  text and controls with readable backgrounds and preserve playback behavior.
+- Use the existing Cyber-Tech icon system for navigation and controls when the
+  style is enabled. Follow [icon design](../../ICON_DESIGN.md) for launcher app
+  icons and respect the user's selected icon pack.
+
+See Google's [Material 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3),
+[adaptive layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts),
+and [Compose accessibility guidance](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## Cyber-Tech chrome (virtual apps)
 
 Shared kit in `app/ui/.../component/TelosCyber.kt` and `TelosTechBorder.kt`:
@@ -93,7 +204,19 @@ Files workspace chrome uses separate rows for scrollable tabs and fixed actions,
 so large fonts and narrow windows cannot squeeze a selected tab into a sliver.
 Phone Recents search appends ContactSearch results after filtered recent calls in
 one lazy list. It reuses ContactsViewModel privacy filtering, preferred numbers,
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:93abefe19d5ca244674661612275923cfb0d47b18a9081cab4a80b14f11573f6 -->
+
 contact detail rows and existing call confirmation, without changing tabs.
+
+Phone places Recents, Keypad and Contacts (plus optional Messages) in the shared
+adaptive navigation bar. The inbox and thread each own their search controls.
+Conversation rows use an opaque tonal surface, and menus use the shared popup
+surface. The Google Phone and Google Messages layouts inform the navigation and
+visual hierarchy; palette, typography, app identity and artwork come from Telos.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Agent visual checks must include Greek labels, large system fonts, narrow and
 wide windows, light/dark and animated wallpapers, and menus/drawers opened over
@@ -279,3 +402,78 @@ The IME decor and each input view expose the service lifecycle, saved-state and 
 The IME service and its metadata live with its implementation in `:app:ui`, so the production APK and library instrumentation host merge the same declaration. `LauncherTheme` retains its default glass behavior; the IME opts out and supplies immediate keyboard content while its theme loads. An additional Android test selects the real service, opens its input window and commits text into a native EditText across hide/show, restoring the previous IME and hardware-keyboard setting afterward.
 
 Release validation for 1.45.57: commit `72f888c18` passed 514 JVM tests and all eight Android regressions, including selecting the production IME, opening its real window, typing into a native editor and typing again after hide/show. [GitHub validation run](https://github.com/koukomin/Telos-Launcher/actions/runs/43799757594). The hardware icon, enrollment, privileged task-removal and continuous font-drag regressions also passed. Physical OnePlus/Android 17 validation and a complete per-screen visual review remain outstanding.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0315330c63cf7bea036e8f2019d7fa6d64c6e1f7ef11f1255f20e43bd3693121 -->
+
+### Rendered launcher icon cache
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d04870551456058bdf485390ae55d90a81c2206effc8035be787b489d3d6a689 -->
+
+Launcher icon rendering uses a shared cache keyed by icon instance and render settings. Automatic mode selects a 1–8 MiB limit from memory class and Android memory signals, caps low-memory devices at 2 MiB, and drops to 1 MiB under pressure; manual mode uses 4 MiB. A revision guard prevents an older memory read from undoing a pressure event. Published bitmaps are never redrawn in place, and visible surfaces can retain them after cache eviction.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c1b0088a425e750c49b28f8c2bdc827684c159d9fbf95f445cdc1daef21a9709 -->
+
+### Adaptive drawer and device profile
+
+Drawer columns use the measured available width, icon size and font scale, preserving a custom count when it fits. Search filters can share a wide, sufficiently tall window with results; smaller windows retain the single-pane flow. A local low-resource profile avoids background preloading of all app icons when automatic optimization is enabled. Device visual, accessibility and performance verification remain outstanding.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d488ca841a9a4dcde947b7130b38a0a30e179f0b12f7ba9158c7d59b5d745e27 -->
+
+### Scroll frame feedback
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0a7c5c6afa7104da7fdc2f157e73ad88234efe5e6d9af84cb507d4f28db9f75 -->
+
+While a launcher drawer is scrolling in a resumed activity, a lifecycle-bound Android frame-metrics listener records duration against the current frame deadline. Its background worker is reused between nearby scrolls and released after 30 seconds idle, on pause or when automatic optimization is disabled. Two slow 60-frame windows reduce decorative border motion and glass highlights; four fast windows or 30 seconds without scrolling restore them. Pausing the activity or disabling automatic optimization stops the listener and restores effects. This policy does not modify saved preferences or wallpaper blur. Device timing and visual verification remain outstanding.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b2b2c9b5a9f9c1ad4e287b5b6a72b9545f56cdf435a642d4a7695298b2f659ad -->
+
+Drawer layout regression tests exercise the real adaptive container and search filters at landscape and enlarged text sizes, including filter touch targets. They are included in the core Android emulator suite. Tests were compiled but need a running Android device for execution and visual review.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7536acc9bcf8bd195b4768d3dc15c7a7707c93241affc92687de85a1af49fd45 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b316da11b066732173daf4a95bbf626e8c4df513bb729c0b9288a0426266f18 -->
+
+Icon cache keys include the requested pixel size along with searchable, custom-icon, provider and transformation identities. Preloading uses the configured drawer size in pixels. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:529a249ebfb0946d7a98ffcfbcb3d94533caa133f14f83a57e04179284ef998e -->
+
+Search grids use stable row keys and bounded movable content for unique item keys to retain state across moves between composed rows.
+
+<!-- /coderabbit-ai-generated:v1 --> The registry holds at most 500 entries and duplicate keys fall back to row content. Cross-row behavior has an Android regression test awaiting device execution.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comms_delete_message">Διαγραφή μηνύματος</string>
+    <string name="comms_search_older_messages">Αναζήτηση παλαιότερων μηνυμάτων</string>
+    <string name="comms_delete_calls_confirm">Διαγραφή αυτών των κλήσεων;</string>
+    <string name="comms_search_older_calls">Αναζήτηση παλαιότερων κλήσεων</string>
+</resources>

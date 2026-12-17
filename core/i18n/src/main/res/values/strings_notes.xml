@@ -35,4 +35,5 @@
     <string name="notes_sync_user">User name</string>
     <string name="notes_sync_password">App password</string>
     <string name="notes_sync_save">Save and sync</string>
+    <string name="notes_sync_resolution_info">The latest change is kept; edits are not merged.</string>
 </resources>

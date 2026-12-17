@@ -134,4 +134,19 @@ class TelosSearchTest {
         assertEquals(43, TelosSearch.compile("kostas").score("Κώστας"))
         assertEquals(1, TelosSearch.compile("!!!").score(null))
     }
+    @org.junit.Test fun streamedFieldsAgreeWithConversationFilter() {
+        val cases = listOf(
+            "καλη μερα" to listOf("Αλέξης", "2100000000", "Καλή", "μέρα σε όλους"),
+            "giannis" to listOf("Γιάννης", "6900000000", "γειά σου"),
+            "old token" to listOf("Alice", "2100000000", "an old message", "a later token"),
+            "nothing" to listOf("Alice", "2100000000", "unrelated"),
+        )
+        for ((query, fields) in cases) {
+            val streamed = TelosSearch.StreamingMatcher(query)
+            fields.forEach(streamed::add)
+            val expected = TelosSearch.filter(listOf(fields), query) { it }.isNotEmpty()
+            org.junit.Assert.assertEquals(query, expected, streamed.matches())
+        }
+    }
+
 }

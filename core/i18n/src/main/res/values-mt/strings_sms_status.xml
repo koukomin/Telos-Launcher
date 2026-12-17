@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sms_status_sending">Tibgħat</string>
+    <string name="sms_status_sent">Mibgħuta</string>
+    <string name="sms_status_delivered">Mogħtija</string>
+    <string name="sms_status_delivery_failed">Mhux ikkunsinnat</string>
+    <string name="sms_draft_save_failed">L-abbozz ma setax jiġi salvat. Erġa\' pprova.</string>
+</resources>

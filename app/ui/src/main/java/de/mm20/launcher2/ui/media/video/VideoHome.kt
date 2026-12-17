@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.video
+import de.mm20.launcher2.ui.utils.formatVideoDuration
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -12,7 +13,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
@@ -40,6 +39,8 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected as selectedSemantics
 import androidx.compose.ui.unit.dp
 import coil.imageLoader
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import de.mm20.launcher2.comms.media.video.ResumeStore
@@ -47,7 +48,6 @@ import de.mm20.launcher2.comms.media.video.VideoItem
 import kotlin.collections.*
 import de.mm20.launcher2.comms.media.video.VideoMeta
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.dragSelectList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -122,10 +122,16 @@ internal fun VideoHome(
     folders: List<VideoGroup>,
     metas: Map<String, VideoMeta?>,
     showContinue: Boolean,
+    stremioWatching: List<de.mm20.launcher2.comms.stremio.WatchProgress> = emptyList(),
+    onContinueStremio: ((de.mm20.launcher2.comms.stremio.WatchProgress) -> Unit)? = null,
     onOpenGroup: (VideoGroup) -> Unit,
 ) {
     val context = LocalContext.current
     val recent = remember(all) { all.sortedByDescending { it.dateAddedSeconds }.take(60) }
+    val sharedContinue = remember(continueWatching, stremioWatching, libraryVersion.intValue) {
+        (continueWatching.map { ResumeStore.lastWatched(context, it.uri) to it } +
+            stremioWatching.map { it.watchedAt to it }).sortedByDescending { it.first }
+    }
     val unwatched = remember(all, libraryVersion.intValue) { all.filter { ResumeStore.progress(context, it.uri) < 0.02f } }
     val sortedByYear = remember(movies, metas) {
         movies.sortedBy { -(metas[metaKey(it)]?.year?.toIntOrNull() ?: it.year ?: 0) }
@@ -198,7 +204,65 @@ internal fun VideoHome(
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    if (showContinue && continueWatching.isNotEmpty()) {
+                    if (showContinue && stremioWatching.isNotEmpty() && onContinueStremio != null) {
+                        item(key = "shared-continue") {
+                            Column {
+                                ShelfTitle(stringResource(I18nR.string.hc_continue_watching))
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 20.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    items(sharedContinue, key = { (_, item) ->
+                                        when (item) {
+                                            is VideoItem -> "video:${item.uri}"
+                                            is de.mm20.launcher2.comms.stremio.WatchProgress -> "stremio:${item.type}:${item.id}"
+                                            else -> error("Unknown continue-watching item")
+                                        }
+                                    }) { (_, item) ->
+                                        if (item is VideoItem) {
+                                            WideCard(item) { openPlayer(context, continueWatching, continueWatching.indexOf(item)) }
+                                        } else {
+                                        val progress = item as de.mm20.launcher2.comms.stremio.WatchProgress
+                                        Card(
+                                            onClick = { onContinueStremio(progress) },
+                                            modifier = Modifier.width(200.dp),
+                                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        ) {
+                                            if (!progress.poster.isNullOrBlank()) {
+                                                AsyncImage(
+                                                    model = progress.poster,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxWidth().height(112.dp),
+                                                )
+                                            }
+                                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Text(stringResource(I18nR.string.au22_stremio_label), style = MaterialTheme.typography.labelMedium)
+                                                Text(progress.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                if (progress.videoTitle.isNotBlank()) {
+                                                    Text(progress.videoTitle, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                }
+                                                de.mm20.launcher2.comms.stremio.StremioProgressState.resumeUi(
+                                                    progress.positionMs, progress.durationMs, progress.resumePercent,
+                                                )?.let { resume ->
+                                                    val minutes = resume.remainingMs?.let { ((it + 59_999L) / 60_000L).toInt().coerceAtLeast(1) }
+                                                    Text(
+                                                        if (minutes != null) stringResource(I18nR.string.au22_stremio_remaining_min, minutes)
+                                                        else stringResource(I18nR.string.au22_stremio_percent, resume.percent),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                    )
+                                                    LinearProgressIndicator(progress = { resume.fraction }, modifier = Modifier.fillMaxWidth())
+                                                }
+                                            }
+                                        }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (showContinue && continueWatching.isNotEmpty() &&
+                        (stremioWatching.isEmpty() || onContinueStremio == null)) {
                         item(key = "hero") {
                             HeroCard(continueWatching.first()) { openPlayer(context, continueWatching, 0) }
                         }
@@ -303,7 +367,7 @@ private fun HeroCard(video: VideoItem, onPlay: () -> Unit) {
                 }
                 if (progress in 0.02f..0.95f && video.durationMs > 0) {
                     Text(
-                        stringResource(I18nR.string.au10_video_remaining, formatDuration((video.durationMs * (1f - progress)).toLong())),
+                        stringResource(I18nR.string.au10_video_remaining, formatVideoDuration((video.durationMs * (1f - progress)).toLong())),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                         modifier = Modifier.padding(start = 12.dp),
@@ -410,7 +474,7 @@ private fun WideCard(video: VideoItem, width: Int = 260, onClick: () -> Unit) {
         )
         if (progress in 0.02f..0.95f && video.durationMs > 0) {
             Text(
-                stringResource(I18nR.string.au10_video_remaining, formatDuration((video.durationMs * (1f - progress)).toLong())),
+                stringResource(I18nR.string.au10_video_remaining, formatVideoDuration((video.durationMs * (1f - progress)).toLong())),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

@@ -40,7 +40,8 @@ enum class ErmisFolderRole { INBOX, SENT, DRAFTS, TRASH, SPAM, ARCHIVE, ALL, OTH
 data class ErmisFolder(val accountId: String, val id: String, val name: String, val role: ErmisFolderRole)
 
 data class ErmisState(val accounts: List<ErmisAccount> = emptyList(), val messages: List<ErmisMessage> = emptyList(),
-    val loading: Boolean = false, val error: String? = null, val drafts: List<ErmisSavedDraft> = emptyList(), val folders: List<ErmisFolder> = emptyList())
+    val loading: Boolean = false, val error: String? = null, val drafts: List<ErmisSavedDraft> = emptyList(), val folders: List<ErmisFolder> = emptyList(),
+    val syncTimes: Map<String, Long> = emptyMap())
 
 object ErmisValidation {
     private val identifier = Regex("[A-Za-z0-9_-]{1,80}")

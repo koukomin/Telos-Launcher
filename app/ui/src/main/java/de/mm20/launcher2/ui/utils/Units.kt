@@ -8,7 +8,6 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.MeasurementSystem
-import de.mm20.launcher2.ui.R
 import java.text.NumberFormat
 import java.util.Locale
 

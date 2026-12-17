@@ -406,7 +406,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
                     Icon(painterResource(if (searching) BaseR.drawable.close_24px else BaseR.drawable.search_24px), stringResource(I18nR.string.ts_search))
                 }
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), null) }
+                    IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions)) }
                     DropdownMenu(menu, { menu = false }, containerColor = virtualAppPopup()) {
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.per_app_font_size)) },
@@ -452,7 +452,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
                         .filter(searchPool, calQuery) { listOf(it.title, it.location, it.description) }
                         .sortedBy { it.begin }
                 }
-                if (calQuery.isNotBlank() && results.isEmpty()) SearchEmptyState(calQuery)
+                if (calQuery.isNotBlank() && results.isEmpty()) SearchEmptyState(calQuery, onClear = { calQuery = "" })
                 LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(results, key = { "s${it.id}-${it.begin}" }) { ev ->
                         Text(ev.firstDay.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

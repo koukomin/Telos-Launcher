@@ -1,7 +1,6 @@
 package de.mm20.launcher2.ui.common
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.lifecycle.ViewModel
 import de.mm20.launcher2.icons.CustomIconWithPreview
 import de.mm20.launcher2.icons.IconPack
 import de.mm20.launcher2.icons.IconService

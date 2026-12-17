@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_rec_bluetooth_needs_shizuku">Bluetooth deia: gaitu Shizuku Telos System-en bi aldeetako grabaziorako</string>
+    <string name="call_rec_status_title">Grabazio-egoera</string>
+    <string name="call_rec_status_shizuku_ready">Shizuku aktibo (VOICE_CALL, bi aldeetakoa Bluetooth barne)</string>
+    <string name="call_rec_status_a11y_ready">Irisgarritasuna aktibo (entzungailu/bozgorailu indartzea). Sakatu Shizuku konfiguratzeko Bluetooth-erako</string>
+    <string name="call_rec_status_mic_only">Mikrofono estandarra soilik (mugatua Bluetooth-en). Sakatu Shizuku konfiguratzeko Telos System-en</string>
+</resources>

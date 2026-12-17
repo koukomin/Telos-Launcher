@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Mezuak kargatzen…</string>
+    <string name="messages_searching">Mezuak bilatzen…</string>
+    <string name="messages_no_loaded_matches">Ez dago bat-etortzerik kargatutako mezuetan</string>
+</resources>

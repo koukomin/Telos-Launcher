@@ -1,0 +1,3 @@
+Viewer: selected-photo access, gallery recovery, free crop, undo, original comparison & local DOCX/ODT layout previews.
+Camera & Media: full-screen framing/controls, local playback fallback, backup picker recovery & Stremio catalog retries.
+Phone, Fit & Sync: tiered call recording, upgraded Fit nutrition/Health Connect, Sync engine & security updates.

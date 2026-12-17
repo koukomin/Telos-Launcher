@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messages_loading">Đang tải tin nhắn…</string>
+    <string name="messages_searching">Đang tìm kiếm tin nhắn…</string>
+    <string name="messages_no_loaded_matches">Không có kết quả trùng khớp trong tin nhắn đã tải</string>
+</resources>

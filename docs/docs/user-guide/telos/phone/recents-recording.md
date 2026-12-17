@@ -10,24 +10,33 @@ the same log. It needs the call log permission; without it a "Call Log Permissio
 Permission** button is shown.
 
 ::: warning Only the newest 100 entries
-Recents loads the 100 newest calls. Older entries stay in Android's call log but are not listed, filtered or
-exported by Telos.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:56b0010dc600ec30324682d015baad26fd0e4c33cdfa6765722dec2880ae2c96 -->
+
+Recents initially loads the 100 newest calls. Use **Load more** to include older calls in the list, filters and export.
+
+<!-- /coderabbit-ai-generated:v1 -->
 :::
 
 ### The list
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6abe8c2ec39346717038b8065f2eb8030d0fcab8533ec14027d20712d0db784d -->
+
 | Element | What it does |
 | --- | --- |
-| Day headers | "Today", "Yesterday", or a date such as `12 March 2026` |
-| Row | Name (or number), a type icon, duration, and the number label (for example Mobile) or the number. Red for missed and rejected calls |
-| Count in brackets | Consecutive calls with the same number are grouped, "Anna (3)" |
-| SIM badge | A coloured "1" or "2" appears when the phone has two SIMs. Colours are set in **Incoming call** |
-| Tap the row | Calls the number, or opens the contact page when **Tap to call** is off. Honors **Confirm before calling** |
-| Tap the photo | Opens the contact page |
-| Swipe right | Starts a text message to the number |
-| Swipe left | Deletes the entry from the call log. No confirmation, no undo |
-| Long-press | Sheet with Call, Message, Contact Details and Delete |
-| Search field | Filters by name or number. Greek accents and capitals are ignored |
+| Date headings | Separate calls by local calendar day |
+| Call row | Shows the name or number, call type, duration, number label and, when applicable, SIM. Missed and rejected calls use the error color |
+| Count | Consecutive calls to the same number on the same day are grouped |
+| Row or photo | The row calls or opens details according to your settings; the photo opens details |
+| Swipe right | Opens a message to the number |
+| Swipe left | Asks before deleting the displayed call group |
+| Long press | Opens call, message, details, share and delete actions; deletion requires confirmation |
+| Search | Filters names and numbers, highlighting matching text |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The grouping only merges calls that follow each other in the list. A different call in between starts a new
 group.
@@ -45,14 +54,29 @@ Tap the **filter button** in the search field to show the chips. They stay visib
 
 The **share** icon next to the chips exports the call history as plain text, see below.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0f123f10cb1e95e201dc3b83b97628f22725c57730d65837183dd889f1daaea9 -->
+
+### Clear call history
+
+Open the Phone menu and choose **Clear call history**. Select the past hour, 24 hours, 7 days, 30 days or all time, then confirm. This removes matching calls from the Android call log, including hidden callers, and needs call-log write access. An error leaves the dialog open.
+
 ### Export the call history
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 1. Tap the filter button, then the share icon.
 2. Choose an app in Android's share sheet.
 
 The text has one line per call: `date time`, a tab, the call type, a tab, the name (or number), a tab, the number.
-The subject is "Call history". The export always contains the full list of up to 100 entries, not only the
-filtered chips.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:79155822aef2e5efda4809dfcda81431d045850e82616a337aebd5a20d6b33ba -->
+
+The subject is "Call history". The export contains the calls currently included by the selected filter and search, up to the number of entries loaded.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Recents settings
 
@@ -99,12 +123,19 @@ Recording stops when the call ends. Turning on **Auto-record calls** asks for th
 | Root (fallback to microphone) <Badge type="info" text="untested" /> | Root, then microphone | Call audio source through root |
 | Microphone only | Microphone | Only what the microphone hears |
 
-Telos always tries the telephony mix first (`VOICE_CALL`, downlink, uplink), including without root when Telos is the default dialer (the path Skvalex uses on unrooted phones). Shizuku or root also grants `CAPTURE_AUDIO_OUTPUT`. If the file stays silent for a few seconds, Telos switches source. Recording starts when the call becomes **active**, from the in-call service, even if the UI is not on screen. Bluetooth uses the communication mic path.
+Telos uses a three-tier capture pipeline:
 
-| Backend | Both sides? |
-| --- | --- |
-| Shizuku or root | Often, when the device and Android version allow it |
-| Microphone | No. The other party can be faint or silent, even with the speaker on |
+1. **Shizuku UserService (`VOICE_CALL`, no root required):** When Shizuku is active in **Telos System**, Telos binds a privileged `ShizukuAudioCaptureService` running as `com.android.shell` (UID 2000, or UID 0 in root mode) and opens `AudioSource.VOICE_CALL` directly inside that process, streaming PCM back to Telos for AAC encoding and AES-256-GCM encryption. Because `VOICE_CALL` taps the telephony audio HAL before headset encoding, this captures both parties even over **Bluetooth headsets** on devices whose audio HAL allows `VOICE_CALL` capture.
+2. **Accessibility + Microphone fallback (no root, no Shizuku):** If Shizuku is not active or the device HAL zeroes `VOICE_CALL`, Telos automatically advances through `VOICE_RECOGNITION`, `UNPROCESSED`, `VOICE_COMMUNICATION`, and `MIC` using an active Telos AccessibilityService context (when enabled) with gentle speech AGC for earpiece/speaker calls, without overwriting `AudioManager.mode`. Over Bluetooth without Shizuku/root, Android only exposes local mic audio; the call screen displays a subtle reminder to enable Shizuku for two-way Bluetooth capture.
+3. **SIP software mix (zero privileges, full Bluetooth):** SIP calls tap decoded RX and raw TX PCM directly inside `baresip`'s audio filter (`aufilt`), recording both sides cleanly regardless of earpiece, speaker, or Bluetooth routing.
+
+Recording starts when the call becomes **active**, from the in-call service (or `SipService` for SIP calls), even if the UI is not on screen. If a source outputs digital silence during the first ~2.4 seconds, Telos advances to the next candidate source automatically.
+
+| Backend | Both sides? | Bluetooth? |
+| --- | --- | --- |
+| Shizuku (`UserService` UID 2000) or Root | Yes, when the device audio HAL allows `VOICE_CALL` | Yes (device HAL dependent) |
+| Accessibility + Mic | Earpiece / speaker acoustic capture (AGC-boosted) | Local side only |
+| SIP (native `baresip` mix) | Yes (always) | Yes (always) |
 
 ### Quality
 
@@ -144,24 +175,35 @@ backup or a root file manager is the only way to copy them. Because the key is t
 on another phone cannot be decrypted.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7b125473a0f88b3f906ff83091f92ffc665b93ed40e164657e6c5a9bbdd7acf0 -->
+
 ## Limitations
 
-- Only the latest 100 calls are listed.
-- Which audio source works depends on the device and Android version. Many phones block call audio for normal apps.
-- The root backend is <Badge type="info" text="untested" /> on real devices.
-- Recording needs the default dialer role. It does not record SIP calls.
-- Recordings cannot be moved to another phone.
+- Recents loads 100 calls at first; load additional pages to include earlier calls.
+- Call audio capture varies by device and Android version. Many devices restrict it for ordinary apps.
+- Root recording remains untested on physical devices.
+- Recording requires the default Phone role and does not cover SIP calls.
+- Recordings cannot be transferred to another phone.
 
+<!-- /coderabbit-ai-generated:v1 -->
 ## Troubleshooting
 
-| Problem | Try this |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bad3df0fb8b5a9b37cf18cb15abd1e7c011c62cfea44b25efc5eb8e34d1ee6f8 -->
+
+| Issue | What to check |
 | --- | --- |
-| Recents are empty | Allow the call log permission, and make Telos the default dialer for new calls to be logged |
-| A swiped call disappeared | Swipe left deletes the log entry. Restore is not possible |
-| Recording is silent or one-sided | Switch the backend. Microphone only picks up your side on many phones |
-| "Cannot play recording" | No audio player app is installed that handles `audio/mp4`, or the Keystore key is gone after a reset |
-| Auto-record does not start | Grant the microphone permission and check the call became active (answered) |
-| Old recordings do not disappear | Deleting happens when a new recording starts |
+| No recent calls | Grant call-log access and set Telos as the default Phone app for new calls |
+| A call was deleted | Confirmation removes the selected entries, which cannot be restored |
+| Silent or one-sided recording | Try another backend; a microphone often captures only your own voice |
+| Playback fails | Check for an audio player supporting `audio/mp4`; a reset can also remove the encryption key |
+| Automatic recording does not begin | Allow microphone access and confirm the call was answered |
+| Old recordings remain | Retention cleanup runs when a new recording begins |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 While typing in Recents search, matching recent calls appear first, followed by matching contacts in the same list. Contact details and call confirmation remain available without switching tabs.
