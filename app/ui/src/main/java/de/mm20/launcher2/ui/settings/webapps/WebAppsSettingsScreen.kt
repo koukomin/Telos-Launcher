@@ -65,6 +65,7 @@ fun WebAppsSettingsScreen() {
     val direction by viewModel.direction.collectAsState()
     val adBlockEnabled by viewModel.adBlockEnabled.collectAsState()
     val zoomControlsEnabled by viewModel.zoomControlsEnabled.collectAsState()
+    val telosStyleEnabled by viewModel.telosStyleEnabled.collectAsState()
     val trackingParamStrippingEnabled by viewModel.trackingParamStrippingEnabled.collectAsState()
     val topBarAtBottom by viewModel.topBarAtBottom.collectAsState()
     val swipeToSwitchEnabled by viewModel.swipeToSwitchEnabled.collectAsState()
@@ -192,6 +193,12 @@ fun WebAppsSettingsScreen() {
         }
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_category_web_app_browsing)) {
+                SwitchPreference(
+                    title = stringResource(I18nR.string.file_type_launchertheme, "Telos"),
+                    summary = stringResource(I18nR.string.web_app_shortcut_custom_css_summary),
+                    value = telosStyleEnabled,
+                    onValueChanged = { viewModel.setTelosStyleEnabled(it) },
+                )
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_web_app_ad_block),
                     summary = stringResource(I18nR.string.preference_web_app_ad_block_summary),

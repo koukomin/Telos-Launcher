@@ -12,7 +12,18 @@ Context profiles allow customizing launcher gestures, widgets, and freeze profil
 
 ## Web apps
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ddcd58ccc1a25a8eef85aba1e4aadfb5cea7b112ee6070f5c6087c994ce2f33f -->
+
 Web apps allow running progressive web applications directly inside Telos with custom CSS, isolated storage, and quick shortcuts.
+
+In **Settings → Web app shortcuts → Browsing**, enable **Telos theme** to style the embedded
+browser controls and standard website form controls with the current launcher colors. It is off by
+default. Site-specific styles may override it; your custom CSS takes precedence. External Custom
+Tabs browsers are unaffected. Tap the web app name in the toolbar to choose another shortcut.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Dynamic Island
 

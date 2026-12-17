@@ -9,7 +9,19 @@ All search settings live in **Settings > Search**. Some sources open their own s
 "Where" column names that sub page.
 :::
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:544cb098d152fc1df954ee2a3573bb7253052f657cd2fc784cc58d9fe71c42fe -->
+
+## Drawer media favorites
+
+In the launcher drawer, swipe toward the next page or tap **Media · Favorites** to see favorite
+Telos Radio stations and TV channels. Tap **Search** or press Back to return. Typing a search or
+changing a filter returns to search results.
+
 ## Sources at a glance
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Source | What it finds | Needs | Online? | Default |
 | --- | --- | --- | --- | --- |

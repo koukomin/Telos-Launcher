@@ -355,6 +355,7 @@ abstract class SharedLauncherActivity(
                                     val searchComponent = SearchComponent(
                                         reverse = reverseSearchResults,
                                         openKeyboard = searchBarAutofocus,
+                                        showMediaPage = true,
                                     )
 
                                     fun getScaffoldGesture(

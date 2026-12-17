@@ -164,7 +164,13 @@ and their descriptions wrap as you increase Android text size.
 | **Ermis** | Native IMAP/SMTP email with verified TLS, full-screen reading/composition, passive offline HTML with a bounded resident mail cache, existing folders and safe moves, bounded recent server search, reply-all, original-message forwarding, encrypted local drafts, Cc/Bcc, device contact picking, multiple accounts, conversations, attachments, notes and optional Google/microG account consent (provider dependent; not Gmail feature parity) | [Ermis](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/ermis/) |
 | **Telos Calendar** | Month and agenda calendar, local calendar, Google and CalDAV through the system | [Calendar](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calendar/) |
 | **Applications** | Installed packages: freeze, AppOps, per-app firewall rules stored in Telos Network, ART/dex | [Applications](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/apps/) |
-| **Telos System** | Searchable Your Android hub (device card, RAM/storage, feature cards), CPU and RAM gauges, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), shortcuts to Applications, Network, Flashlight and Keyboard, text size on the System tab | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
+| **Telos System** | Searchable Your Android hub (device card, RAM/storage, feature cards), CPU and RAM gauges, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dc9455d9d514dcb3661746f396987676705d71d0d4530a4a60e3e7cca6e93da4 -->
+
+shortcuts to Applications, Network, Flashlight and Keyboard, search and text size in the System menu
+
+<!-- /coderabbit-ai-generated:v1 --> | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
 | **Telos Downloads** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
 | **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, one-tap graphical LibreSpeed test with automatic server selection and optional manual or self-hosted servers. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
@@ -684,7 +690,14 @@ Conversion units: length (m, km, dm, cm, mm, in, ft, yd, mi, nmi), mass (kg, g, 
 - Usage weight rises with each launch. **Ranking flexibility** sets the step: Stable 0.01, Balanced 0.03 (default), Variable 0.1.
 - **Greek and Greeklish:** Greek matches with or without accents, in any case, and when typed with Latin letters (`kalimera`, `tilefono`, `anazitisi`). Installed apps also match their English / non-localized name when the launcher is in another language. Matches of the typed spelling rank first; Greeklish folds still find Greek labels. Letters that sound alike are merged, so a few similar English words may match too. It covers apps, shortcuts, web apps, contacts, files, calendar, tags, notes, Android / Telos / Telos-app settings, Wikipedia (a second query in Greek letters when needed) and the Telos apps. Plugins that search themselves keep their own rules.
 - Text is lower-cased and accent-stripped; ae, oe and ss are expanded; a **transliterator** (Settings > Language and region) lets non-Latin names match Latin input.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42f51bd85477da0ef85eb94add53873e772a3ccbec374ae143a001d0f0d9ab9c -->
+
 - Places sort by distance when a location is cached. Quick actions keep their configured order. The empty-search drawer is alphabetical per profile (frozen apps can go last). Duplicates by item key are removed.
+- The launcher drawer also has a Media Favorites page for saved Radio stations and TV channels; swipe to it or use the visible page controls.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Radio stations** (optional, off by default; Telos Radio and web videos also reconnect automatically when the connection to a stream is lost): favorite Telos Radio stations whose name matches show as results with their logo and a host/type line (same-name stations are all shown), and play with one tap; a play/pause button with a loading ring sits next to the name here and in the Radio station lists. **Group order, top to bottom:** favorites (empty query only), pending store updates, apps, web apps, app shortcuts, settings, unit converter, calculator, events, reminders, contacts, places, Wikipedia, websites, files, documents, images, video, music, recommended app. **Arrangement of search results** can reverse it for a bottom search bar.
 
@@ -1082,7 +1095,16 @@ Telos can draw things in other places than the home screen. Much of this is mark
 
 </details>
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a52ecaa5b6f6db15b4b401defc5cdef45b6cc9b09f0ea3a1e93b1623f065ceef -->
+
+An optional **Telos theme** styles the embedded web app frame and standard website controls using
+the launcher colors. Website styles can override it; custom CSS remains supported.
+
 Full catalogues: [Dynamic Island, web apps and weather](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/home-appearance-catalogue#weather-media-and-web-apps) and [context profiles](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/system-catalogue#context-profiles).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Privacy and protection
 

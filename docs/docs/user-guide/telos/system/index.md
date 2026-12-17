@@ -4,7 +4,13 @@
 
 <!-- coderabbit-ai-generated-section:v1:3236540bb2f20de86e982df1da680adc6104f778ac26ffe93a7b18ce05871c65 -->
 
-Telos System is a virtual app: CPU, RAM, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. The home tab is a searchable **Your Android** hub (device card, RAM/storage, feature cards) that opens Tweaks, Security, Shizuku, Battery, Applications, Network, Flashlight, Keyboard and Dynamic Island. The dashboard shows a dash when the device does not expose CPU or memory readings. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26b2cedabfc417d611dc6366c69b59b787df5fc143c9c7ac8b6b4d51442f4afc -->
+
+Telos System is a virtual app: CPU, RAM, processes, tweaks, Privacy Shield, **Battery**, and the **built-in Shizuku server**. Its **Your Android** home has a device card, RAM/storage and feature cards that open Tweaks, Security, Shizuku, Battery, Applications, Network, Flashlight, Keyboard and Dynamic Island. Open the three-dot menu for search or text size; use Back to return from a feature page. The dashboard shows a dash when the device does not expose CPU or memory readings. Installed-package freeze, AppOps and per-app firewall live in **Applications**. Saved Wi-Fi passwords live under **Telos Network → Settings**. Open System from the app grid or search for System.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

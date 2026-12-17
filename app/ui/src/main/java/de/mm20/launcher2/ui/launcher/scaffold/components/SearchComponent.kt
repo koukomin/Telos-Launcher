@@ -1,5 +1,23 @@
 package de.mm20.launcher2.ui.launcher.scaffold.components
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.apps.FavoriteMediaDrawerPage
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -34,6 +52,7 @@ import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.ui.GridSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
+import de.mm20.launcher2.search.SearchFilters
 import de.mm20.launcher2.ui.launcher.scaffold.Gesture
 import de.mm20.launcher2.ui.launcher.scaffold.LauncherScaffoldState
 import de.mm20.launcher2.ui.launcher.search.SearchColumn
@@ -48,6 +67,7 @@ import de.mm20.launcher2.ui.performance.LocalDrawerFrameMonitor
 internal class SearchComponent(
     private val reverse: Boolean = false,
     private val openKeyboard: Boolean = true,
+    private val showMediaPage: Boolean = false,
 ) : ScaffoldComponent(), KoinComponent {
 
     private val uiSettings: UiSettings by inject()
@@ -144,18 +164,33 @@ internal class SearchComponent(
                     gridSettings.columnCount, gridSettings.adaptiveColumns,
                 ))
                 CompositionLocalProvider(LocalGridSettings provides effectiveGrid) {
-                SearchColumn(
-                    modifier = Modifier.nestedScroll(scrollConnection)
-                        .widthIn(max = if (drawerFullWidth) androidx.compose.ui.unit.Dp.Infinity else 916.dp)
-                        .fillMaxWidth().fillMaxHeight(),
-                    paddingValues = insets,
-                    state = lazyListState,
-                    reverse = reverse,
-                    userScrollEnabled = !state.isDragged,
-                    onHideKeyboard = {
-                        state.isSearchBarFocused = false
+                    val searchContent: @Composable (Modifier, PaddingValues) -> Unit = { contentModifier, contentInsets ->
+                        SearchColumn(
+                            modifier = contentModifier.nestedScroll(scrollConnection),
+                            paddingValues = contentInsets,
+                            state = lazyListState,
+                            reverse = reverse,
+                            userScrollEnabled = !state.isDragged,
+                            onHideKeyboard = { state.isSearchBarFocused = false },
+                        )
                     }
-                )
+                    val contentModifier = Modifier
+                        .widthIn(max = if (drawerFullWidth) androidx.compose.ui.unit.Dp.Infinity else 916.dp)
+                        .fillMaxWidth().fillMaxHeight()
+                    if (!showMediaPage) {
+                        searchContent(contentModifier, insets)
+                    } else {
+                        DrawerMediaPager(
+                            modifier = contentModifier.padding(insets),
+                            query = searchVM.searchQuery.value,
+                            filters = searchVM.filters.value,
+                            isActive = isActive,
+                            searchFocused = state.isSearchBarFocused,
+                            clearSearchFocus = { state.isSearchBarFocused = false },
+                            searchContent = { searchContent(Modifier.fillMaxSize(), PaddingValues(0.dp)) },
+                            mediaContent = { FavoriteMediaDrawerPage(Modifier.fillMaxSize()) },
+                        )
+                    }
             }
         }
     }
@@ -182,5 +217,50 @@ internal class SearchComponent(
     override fun onPreDismiss(state: LauncherScaffoldState) {
         super.onPreDismiss(state)
         state.isSearchBarFocused = false
+    }
+}
+
+@Composable
+internal fun DrawerMediaPager(
+    modifier: Modifier = Modifier,
+    query: String,
+    filters: SearchFilters,
+    isActive: Boolean,
+    searchFocused: Boolean,
+    clearSearchFocus: () -> Unit,
+    searchContent: @Composable () -> Unit,
+    mediaContent: @Composable () -> Unit,
+) {
+    val pager = rememberPagerState(pageCount = { 2 })
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(query, filters) { if (pager.currentPage != 0) pager.scrollToPage(0) }
+    LaunchedEffect(searchFocused) { if (searchFocused && pager.currentPage != 0) pager.scrollToPage(0) }
+    LaunchedEffect(pager.currentPage) { if (pager.currentPage == 1) clearSearchFocus() }
+    LaunchedEffect(isActive) { if (!isActive && pager.currentPage != 0) pager.scrollToPage(0) }
+    BackHandler(enabled = pager.currentPage != 0) { scope.launch { pager.animateScrollToPage(0) } }
+    Column(modifier) {
+        Row(Modifier.fillMaxWidth()) {
+            TextButton(
+                modifier = Modifier.weight(1f).semantics { selected = pager.currentPage == 0 },
+                onClick = { scope.launch { pager.animateScrollToPage(0) } },
+            ) {
+                Text(stringResource(I18nR.string.hc_search), textAlign = TextAlign.Center,
+                    fontWeight = if (pager.currentPage == 0) FontWeight.Bold else FontWeight.Normal)
+            }
+            TextButton(
+                modifier = Modifier.weight(1f).semantics { selected = pager.currentPage == 1 },
+                onClick = {
+                    clearSearchFocus()
+                    scope.launch { pager.animateScrollToPage(1) }
+                },
+            ) {
+                Text("${stringResource(I18nR.string.preference_clockwidget_music_part)} · ${stringResource(I18nR.string.hc_favorites)}",
+                    textAlign = TextAlign.Center,
+                    fontWeight = if (pager.currentPage == 1) FontWeight.Bold else FontWeight.Normal)
+            }
+        }
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
+            if (page == 0) searchContent() else mediaContent()
+        }
     }
 }
