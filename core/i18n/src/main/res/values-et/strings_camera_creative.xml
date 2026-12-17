@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Supermakro</string>
+    <string name="camera_starburst">Tähesära</string>
+    <string name="camera_tilt_shift">Kallutusnihutus</string>
+    <string name="camera_video_portrait">Portreevideo</string>
+    <string name="camera_nightscape_video">Öövideo</string>
+    <string name="camera_timelapse">Aegvõte</string>
+    <string name="camera_hyperlapse">Liikuv aegvõte</string>
+</resources>

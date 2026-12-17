@@ -57,6 +57,9 @@ allprojects {
                 }
                 requested.group == "org.bouncycastle" ->
                     useVersion(libs.versions.bouncycastle.get())
+                requested.group == "com.squareup.wire" &&
+                    requested.name in setOf("wire-runtime", "wire-runtime-jvm") ->
+                    useVersion(libs.versions.wireRuntime.get())
             }
         }
     }

@@ -500,9 +500,18 @@ keep [validation evidence](docs/docs/developer-guide/ui-validation.md) accurate.
   orientation, screen/device class or system display metrics alone.
 - Never clamp/replace system fontScale or shrink essential text to fit. Let text wrap and heights
   grow; reduce columns, collapse panes or scroll. Keep important values/actions reachable.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ab551707c5f3f33e9b0068018002214d64e1d9852dabfb485250d43731bdc38a -->
+
 - Apply/consume Scaffold, cutout/system-bar and IME insets once. Maintain 48dp targets, labeled
   toggle/tab semantics, disabled behavior and non-color-only state. Keep navigation/drafts/scroll
   in existing saveable state/ViewModels across layout changes; do not reset them on resize.
+- Any destination or action available by swipe must also have a visible, labeled control reachable
+  with TalkBack and a keyboard or D-pad. Test it in both hosts, with RTL and nested horizontal
+  lists, so gestures do not steal scrolling or hide the alternative at large text sizes.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Validate compact/medium/expanded and short landscape at font 0.85 (where supported), 1.0, 1.3,
   2.0 plus enlarged display size, both themes, wallpaper contrast and IME. Add behavioral regression
   coverage for changed policies/components. Record commands, commit, screenshots and untested

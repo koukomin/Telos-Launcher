@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Supermakro</string>
+    <string name="camera_starburst">Gwiaździste rozbłyski</string>
+    <string name="camera_tilt_shift">Tilt-shift</string>
+    <string name="camera_video_portrait">Film portretowy</string>
+    <string name="camera_nightscape_video">Film nocny</string>
+    <string name="camera_timelapse">Film poklatkowy</string>
+    <string name="camera_hyperlapse">Hiperlapse</string>
+</resources>

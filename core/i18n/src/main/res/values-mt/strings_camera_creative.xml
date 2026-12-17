@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Super makro</string>
+    <string name="camera_starburst">Raġġi ta’ stilla</string>
+    <string name="camera_tilt_shift">Inklinazzjoni u ċaqliq</string>
+    <string name="camera_video_portrait">Vidjo ta’ ritratt</string>
+    <string name="camera_nightscape_video">Vidjo bil-lejl</string>
+    <string name="camera_timelapse">Vidjo aċċellerat</string>
+    <string name="camera_hyperlapse">Vidjo aċċellerat fil-moviment</string>
+</resources>

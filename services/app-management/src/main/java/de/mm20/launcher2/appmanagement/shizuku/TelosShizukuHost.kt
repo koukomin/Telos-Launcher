@@ -453,7 +453,13 @@ object TelosShizukuHost {
             }
             else -> {
                 Log.i(TAG, "Shizuku server likely still running; reattaching binder")
-                reconnect(context)
+                TelosShizukuBinderLease.reconnectOrStart(
+                    reconnect = { reconnect(context) },
+                    start = {
+                        TelosShizukuDiagnostics.record(context, Event.WATCHDOG_REATTACH_START)
+                        startAutomatically(context, method)
+                    },
+                )
             }
         }
     }

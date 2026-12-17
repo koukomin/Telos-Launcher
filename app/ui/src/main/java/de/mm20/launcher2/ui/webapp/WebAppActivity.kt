@@ -55,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +76,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.preferences.ui.WebAppBrowsingSettings
+import de.mm20.launcher2.preferences.applock.AppLockSettings
+import de.mm20.launcher2.ui.applock.WebAppLockActivity
+import de.mm20.launcher2.ui.applock.WebAppOpenGrants
+import de.mm20.launcher2.ui.applock.WebAppAccess
+import de.mm20.launcher2.ui.applock.WEB_APP_AUTH_GRANT
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideSettings
 import de.mm20.launcher2.ui.overlays.OverlayHost
@@ -83,12 +89,16 @@ import de.mm20.launcher2.ui.settings.webapps.EditWebAppShortcutSheet
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.webappspanel.WebAppsPanelManager
 import de.mm20.launcher2.webapp.WebAppLaunchContract
+import de.mm20.launcher2.webapp.WebAppLockLaunchContract
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.koin.core.component.get
 import org.koin.compose.koinInject
+import org.koin.android.ext.android.inject
 
 /**
  * The embedded WebView renderer for a WebAppShortcut (the default, and the silent fallback when
@@ -97,6 +107,8 @@ import org.koin.compose.koinInject
  * [de.mm20.launcher2.webappshortcuts.WebAppShortcutImpl.launch].
  */
 class WebAppActivity : BaseActivity() {
+    private val appLockSettings: AppLockSettings by inject()
+    private var authenticatedKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,11 +118,40 @@ class WebAppActivity : BaseActivity() {
         val customCss = intent.getStringExtra(WebAppLaunchContract.EXTRA_CUSTOM_CSS)
         val shortcutKey = intent.getStringExtra(WebAppLaunchContract.EXTRA_KEY)
 
-        // All embedded launches (including the app-lock gate) enter this dispatcher. Do not
-        // register the renderer until its same-APK host implements the complete v1 contract.
         lifecycleScope.launch {
-            showWebView(url, label, customCss, shortcutKey)
+            try {
+                val locked = if (shortcutKey == null) emptySet() else appLockSettings.lockedWebAppShortcuts.first()
+                when (WebAppOpenGrants.access(shortcutKey, locked, savedInstanceState?.getString(AUTHENTICATED_KEY),
+                    intent.getStringExtra(WEB_APP_AUTH_GRANT))) {
+                    WebAppAccess.NeedsAuthentication -> {
+                        requestUnlock(requireNotNull(shortcutKey), url, label, customCss)
+                        return@launch
+                    }
+                    WebAppAccess.Authenticated -> authenticatedKey = shortcutKey
+                    WebAppAccess.Unlocked -> Unit
+                }
+                showWebView(url, label, customCss, shortcutKey)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                finish() // Never load a saved shortcut if its lock state could not be read.
+            }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        authenticatedKey?.let { outState.putString(AUTHENTICATED_KEY, it) }
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun requestUnlock(key: String, url: String, label: String, customCss: String?) {
+        startActivity(Intent(this, WebAppLockActivity::class.java).apply {
+            putExtra(WebAppLockLaunchContract.EXTRA_KEY, key)
+            putExtra(WebAppLockLaunchContract.EXTRA_URL, url)
+            putExtra(WebAppLockLaunchContract.EXTRA_LABEL, label)
+            putExtra(WebAppLockLaunchContract.EXTRA_CUSTOM_CSS, customCss)
+        })
+        finish()
     }
 
     private fun showWebView(url: String, label: String, customCss: String?, shortcutKey: String?) {
@@ -130,6 +171,8 @@ class WebAppActivity : BaseActivity() {
                             label = label,
                             customCss = customCss,
                             shortcutKey = shortcutKey,
+                            initialAuthenticated = shortcutKey != null && authenticatedKey == shortcutKey,
+                            onLockRequired = { key -> requestUnlock(key, url, label, customCss) },
                             onOpenExternally = { openExternally(it) },
                             onClose = { finish() },
                         )
@@ -159,7 +202,9 @@ class WebAppActivity : BaseActivity() {
 
     inner class WebAppNotificationBridge(
         private val label: String,
-        private val shortcutKey: String?
+        private val shortcutKey: String?,
+        private val shortcutUrl: String,
+        private val shortcutCss: String?,
     ) {
         @JavascriptInterface
         fun showNotification(title: String, body: String, tag: String?) {
@@ -176,10 +221,20 @@ class WebAppActivity : BaseActivity() {
                 }
             }
 
-            val launchIntent = Intent(this@WebAppActivity, WebAppActivity::class.java).apply {
+            val launchIntent = if (shortcutKey == null) {
+                Intent(this@WebAppActivity, WebAppActivity::class.java).apply { putExtras(intent) }
+            } else {
+                Intent(this@WebAppActivity, WebAppLockActivity::class.java).apply {
+                    putExtra(WebAppLockLaunchContract.EXTRA_KEY, shortcutKey)
+                    putExtra(WebAppLockLaunchContract.EXTRA_URL, shortcutUrl)
+                    putExtra(WebAppLockLaunchContract.EXTRA_LABEL, label)
+                    putExtra(WebAppLockLaunchContract.EXTRA_CUSTOM_CSS, shortcutCss)
+                }
+            }.apply {
                 action = Intent.ACTION_VIEW
-                putExtras(intent)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                data = android.net.Uri.Builder().scheme("telos-webapp-notification")
+                    .authority(packageName).appendPath(shortcutKey ?: shortcutUrl).build()
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
             
             val pendingIntent = PendingIntent.getActivity(
@@ -205,6 +260,7 @@ class WebAppActivity : BaseActivity() {
 
     companion object {
         private const val CHANNEL_ID = "web_app_notifications"
+        private const val AUTHENTICATED_KEY = "de.mm20.launcher2.webapp.AUTHENTICATED_KEY"
     }
 }
 
@@ -215,6 +271,8 @@ private fun WebAppScreen(
     label: String,
     customCss: String?,
     shortcutKey: String?,
+    initialAuthenticated: Boolean,
+    onLockRequired: (String) -> Unit,
     onOpenExternally: (String) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -229,8 +287,10 @@ private fun WebAppScreen(
     var swipeIndex by remember { mutableStateOf<Int?>(null) }
 
     val context = LocalContext.current
+    val switchScope = rememberCoroutineScope()
     val density = LocalDensity.current
     val browsingSettings: WebAppBrowsingSettings = koinInject()
+    val appLockSettings: AppLockSettings = koinInject()
     val webAppShortcutRepository: WebAppShortcutRepository = koinInject()
     val panelManager: WebAppsPanelManager = koinInject()
 
@@ -244,6 +304,15 @@ private fun WebAppScreen(
     val swipeToSwitchEnabled by browsingSettings.swipeToSwitchEnabled.collectAsStateWithLifecycle(true)
     val groupsEnabled by browsingSettings.groupsEnabled.collectAsStateWithLifecycle(false)
     val groups by browsingSettings.groups.collectAsStateWithLifecycle(emptyList())
+    val lockedShortcuts by remember(appLockSettings) {
+        appLockSettings.lockedWebAppShortcuts.map<Set<String>, Set<String>?> { it }
+    }.collectAsStateWithLifecycle(initialValue = null)
+    LaunchedEffect(shortcutKey, lockedShortcuts, initialAuthenticated) {
+        if (shortcutKey != null && !initialAuthenticated && shortcutKey in lockedShortcuts.orEmpty()) {
+            onLockRequired(shortcutKey)
+        }
+    }
+    if (shortcutKey != null && !initialAuthenticated && shortcutKey in lockedShortcuts.orEmpty()) return
 
     val userAgentMode by browsingSettings.userAgentMode.collectAsStateWithLifecycle("default")
     val customUserAgent by browsingSettings.customUserAgent.collectAsStateWithLifecycle("")
@@ -273,10 +342,13 @@ private fun WebAppScreen(
             allEmbedded.filter { currentGroup.appKeys.contains(it.key) }
         }
     }
+    val currentEmbeddedShortcuts = rememberUpdatedState(embeddedShortcuts)
     val initialIndex = remember(embeddedShortcuts, shortcutKey) {
         embeddedShortcuts.indexOfFirst { it.key == shortcutKey }.coerceAtLeast(0)
     }
-    val activeShortcut = swipeIndex?.let { embeddedShortcuts.getOrNull(it) }
+    val activeShortcut = swipeIndex?.let { embeddedShortcuts.getOrNull(it) }?.takeIf {
+        it.key == shortcutKey || (lockedShortcuts != null && it.key !in lockedShortcuts!!)
+    }
     val editTarget = activeShortcut
         ?: embeddedShortcuts.find { it.key == shortcutKey }
 
@@ -385,7 +457,7 @@ private fun WebAppScreen(
                     // the bar's own content (icons, title) until it clipped against the WebView.
                     .windowInsetsPadding(if (topBarAtBottom) WindowInsets.navigationBars else WindowInsets.statusBars)
                     .height(64.dp)
-                    .pointerInput(embeddedShortcuts, swipeToSwitchEnabled) {
+                    .pointerInput(embeddedShortcuts, swipeToSwitchEnabled, lockedShortcuts) {
                         if (!swipeToSwitchEnabled || embeddedShortcuts.size <= 1) return@pointerInput
                         var dragAccumulator = 0f
                         detectHorizontalDragGestures(
@@ -395,12 +467,33 @@ private fun WebAppScreen(
                             change.consume()
                             dragAccumulator += dragAmount
                             val base = swipeIndex ?: initialIndex
+                            fun switchTo(index: Int) {
+                                val target = embeddedShortcuts[index]
+                                if (target.key == shortcutKey) {
+                                    swipeIndex = index
+                                } else {
+                                    switchScope.launch {
+                                        try {
+                                            if (target.key in appLockSettings.lockedWebAppShortcuts.first()) {
+                                                target.launch(context, null)
+                                            } else {
+                                                val currentIndex = currentEmbeddedShortcuts.value.indexOfFirst { it.key == target.key }
+                                                if (currentIndex >= 0) swipeIndex = currentIndex
+                                            }
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (_: Exception) {
+                                            // Keep the current page if the lock state cannot be read.
+                                        }
+                                    }
+                                }
+                            }
                             if (dragAccumulator > swipeThresholdPx) {
                                 dragAccumulator = 0f
-                                swipeIndex = (base - 1 + embeddedShortcuts.size) % embeddedShortcuts.size
+                                switchTo((base - 1 + embeddedShortcuts.size) % embeddedShortcuts.size)
                             } else if (dragAccumulator < -swipeThresholdPx) {
                                 dragAccumulator = 0f
-                                swipeIndex = (base + 1) % embeddedShortcuts.size
+                                switchTo((base + 1) % embeddedShortcuts.size)
                             }
                         }
                     },
@@ -548,7 +641,11 @@ private fun WebAppScreen(
                             if (keyNotificationsEnabled) {
                                 val bridgeKey = if (key == initialKey) shortcutKey else key
                                 addJavascriptInterface(
-                                    activity.WebAppNotificationBridge(labelForKey(key), bridgeKey),
+                                    activity.WebAppNotificationBridge(
+                                        labelForKey(key), bridgeKey,
+                                        if (key == initialKey) url else shortcutForKey(key)?.url ?: url,
+                                        cssForKey(key),
+                                    ),
                                     "WebAppNotificationBridge"
                                 )
                             }

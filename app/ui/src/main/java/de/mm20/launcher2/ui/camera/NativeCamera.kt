@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.camera
 
+import android.app.ActivityManager
 import android.content.ContentValues
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
@@ -28,6 +29,7 @@ import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -48,6 +50,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     var manualAvailable = false; private set
     var rawAvailable = false; private set
     var analysisAvailable = false; private set
+    var macroAvailable = false; private set
     var awbModes: List<Int> = emptyList(); private set
     var aeLockAvailable = false; private set
     private var extensionActive = false
@@ -55,6 +58,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     private val binding = CameraSessionToken()
     private var boundUseCases = emptyList<UseCase>()
     private var videoSession: Any? = null
+    private var videoExport: CameraVideoExport? = null
     var faceAvailable = false; private set
     @Volatile var onFace: (() -> Unit)? = null
     @Volatile var onMotion: (() -> Unit)? = null
@@ -121,12 +125,21 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             val hevc = MediaFormat.MIMETYPE_VIDEO_HEVC
                             val hevcQualities = Recorder.getVideoCapabilities(cameraInfo, hevc)
                                 ?.getSupportedQualities(DynamicRange.SDR).orEmpty()
-                            val useHevc = videoOptions.hevc && hevcQualities.isNotEmpty()
-                            val qualities = if (useHevc) hevcQualities
-                                else Recorder.getVideoCapabilities(cameraInfo, avc)?.getSupportedQualities(DynamicRange.SDR).orEmpty()
-                            val fps = cameraInfo.supportedFrameRateRanges
-                                .filter { it.upper == 30 || it.upper == 60 }
-                            onVideoSupport(CameraVideoSupport(qualities.toSet(), fps.map { it.upper }.toSet(), hevcQualities.isNotEmpty()))
+                            val standard = videoOptions.mode == CameraVideoMode.Standard
+                            val avcCapabilities = Recorder.getVideoCapabilities(cameraInfo, avc)
+                            val avcQualities = avcCapabilities?.getSupportedQualities(DynamicRange.SDR).orEmpty()
+                            val ranges = cameraInfo.supportedFrameRateRanges
+                            val creativeRate = ranges.filter { it.upper in 1..30 }.maxOfOrNull { it.upper }
+                            // CameraX only guarantees stabilization up to 1080p and 30 fps.
+                            val stabilization = avcCapabilities?.isStabilizationSupported == true &&
+                                creativeRate != null && avcQualities.any { it == Quality.HD || it == Quality.FHD || it == Quality.SD }
+                            val portrait = (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+                                .deviceConfigurationInfo.reqGlEsVersion >= 0x30000
+                            val useHevc = standard && videoOptions.hevc && hevcQualities.isNotEmpty()
+                            val qualities = if (useHevc) hevcQualities else avcQualities
+                            val fps = ranges.filter { it.upper == 30 || it.upper == 60 }
+                            onVideoSupport(CameraVideoSupport(qualities.toSet(), fps.map { it.upper }.toSet(), hevcQualities.isNotEmpty(),
+                                stabilization, portrait))
                             val requestedQuality = videoOptions.quality.quality
                             val recorder = Recorder.Builder().apply {
                                 setQualitySelector(QualitySelector.from(requestedQuality, FallbackStrategy.lowerQualityOrHigherThan(requestedQuality)))
@@ -135,7 +148,16 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             }.build()
                             video = VideoCapture.Builder(recorder).apply {
                                 setTargetRotation(view.display?.rotation ?: Surface.ROTATION_0)
-                                fps.filter { it.upper == videoOptions.fps }.maxByOrNull { it.lower }?.let(::setTargetFrameRate)
+                                val target = if (standard) videoOptions.fps else creativeRate
+                                val matching = ranges.filter { it.upper == target }
+                                val range = if (videoOptions.mode == CameraVideoMode.Nightscape) {
+                                    // A variable rate lets auto exposure use longer frames in dim scenes.
+                                    matching.minByOrNull { it.lower }
+                                } else matching.maxByOrNull { it.lower }
+                                range?.let(::setTargetFrameRate)
+                                if (stabilization && videoOptions.mode == CameraVideoMode.Hyperlapse) {
+                                    setVideoStabilizationEnabled(true)
+                                }
                             }.build()
                         }
                         val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
@@ -200,6 +222,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         val info = Camera2CameraInfo.from(camera!!.cameraInfo)
                         val capabilities = info.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES) ?: intArrayOf()
                         rawAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_RAW in capabilities
+                        macroAvailable = mode == MODE_PHOTO && CaptureRequest.CONTROL_AF_MODE_MACRO in
+                            (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())
                         extensionActive = mode in modes
                         awbModes = if (extensionActive) emptyList() else info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList().orEmpty()
                         aeLockAvailable = !extensionActive && info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true
@@ -222,10 +246,13 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         camera?.cameraControl?.setZoomRatio(ratio.coerceIn(state.minZoomRatio, state.maxZoomRatio))
     }
     fun exposure(index: Int) { camera?.cameraControl?.setExposureCompensationIndex(index) }
-    fun manual(enabled: Boolean, iso: Int, durationMs: Float, aeLock: Boolean, whiteBalance: Int) {
+    fun manual(enabled: Boolean, iso: Int, durationMs: Float, aeLock: Boolean, whiteBalance: Int, macro: Boolean) {
         val control = camera?.let { Camera2CameraControl.from(it.cameraControl) } ?: return
         if (extensionActive) return
         val options = CaptureRequestOptions.Builder()
+        if (macro && macroAvailable) {
+            options.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_MACRO)
+        }
         if (aeLockAvailable) options.setCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK, aeLock)
         if (whiteBalance in awbModes) options.setCaptureRequestOption(CaptureRequest.CONTROL_AWB_MODE, whiteBalance)
         if (enabled && manualAvailable) {
@@ -267,7 +294,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         val uri = if (hiddenFile != null) Uri.fromFile(hiddenFile) else context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Media storage unavailable")
                         try {
                             val passthrough = format == "JPEG" && keepExif &&
-                                options.aspect == null && options.watermark == null && options.filter == 0
+                                options.aspect == null && options.watermark == null && options.filter == 0 &&
+                                options.effect == CameraPhotoEffect.None
                             val encoded = if (passthrough) temporary else File.createTempFile("camera-export", ".tmp", context.cacheDir)
                             try {
                                 if (!passthrough) encodeCameraPhoto(temporary, encoded, format, keepExif, location, options)
@@ -305,12 +333,14 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     }
 
     @Suppress("MissingPermission")
-    fun startVideo(audio: Boolean, flash: Boolean, onStarted: () -> Unit, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
+    fun startVideo(options: CameraVideoOptions, audio: Boolean, flash: Boolean, onStarted: () -> Unit,
+        onProcessing: () -> Unit, onDone: (Uri?) -> Unit, onError: (String) -> Unit) {
         val capture = video ?: run { onError("Camera not ready"); return }
-        if (recording != null) return
+        if (recording != null || videoExport != null) return
         val boundToken = binding.snapshot()
         val recordingToken = Any()
         val control = camera?.cameraControl
+        var staging: File? = null
         try {
             capture.targetRotation = viewfinder?.display?.rotation ?: android.view.Surface.ROTATION_0
             control?.enableTorch(flash)
@@ -319,7 +349,14 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                 put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
                 if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Telos")
             }
-            var pending = capture.output.prepareRecording(context, MediaStoreOutputOptions.Builder(
+            val standard = options.mode == CameraVideoMode.Standard
+            val source = if (standard) null else File(context.cacheDir, "telos-video-capture-${UUID.randomUUID()}.mp4")
+            staging = source
+            var pending = if (source != null) {
+                val fileOptions = FileOutputOptions.Builder(source).setFileSizeLimit(512L * 1024 * 1024)
+                if (!options.mode.silent) fileOptions.setDurationLimitMillis(60_000)
+                capture.output.prepareRecording(context, fileOptions.build())
+            } else capture.output.prepareRecording(context, MediaStoreOutputOptions.Builder(
                 context.contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
             ).setContentValues(values).build())
             if (audio) pending = pending.withAudioEnabled()
@@ -333,14 +370,35 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             videoSession = null
                             if (!closed && binding.accepts(boundToken)) {
                                 control?.enableTorch(false)
-                                if (event.hasError()) onError(event.cause?.message ?: event.error.toString())
-                                else onDone(event.outputResults.outputUri)
-                            }
+                                val reachedLimit = source != null && event.recordingStats.numBytesRecorded > 0 &&
+                                    (event.error == VideoRecordEvent.Finalize.ERROR_FILE_SIZE_LIMIT_REACHED ||
+                                        event.error == VideoRecordEvent.Finalize.ERROR_DURATION_LIMIT_REACHED)
+                                if (event.hasError() && !reachedLimit) {
+                                    CameraVideoExport.deleteStaging(source)
+                                    onError(event.cause?.message ?: event.error.toString())
+                                } else if (source == null) {
+                                    onDone(event.outputResults.outputUri)
+                                } else {
+                                    onProcessing()
+                                    videoExport = CameraVideoExport(
+                                        context, source, values, options,
+                                        options.mode.speedForClip(event.recordingStats.recordedDurationNanos, options.timelapseSpeed),
+                                        onDone = {
+                                            if (binding.accepts(boundToken)) { videoExport = null; onDone(it) }
+                                        },
+                                        onError = {
+                                            if (binding.accepts(boundToken)) { videoExport = null; onError(it) }
+                                        },
+                                    )
+                                    videoExport?.start()
+                                }
+                            } else CameraVideoExport.deleteStaging(source)
                         }
                     }
-                }
+                } else if (event is VideoRecordEvent.Finalize) CameraVideoExport.deleteStaging(source)
             }
         } catch (error: Exception) {
+            CameraVideoExport.deleteStaging(staging)
             videoSession = null
             recording = null
             runCatching { control?.enableTorch(false) }
@@ -350,6 +408,8 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     val cameraId: String? get() = camera?.let { Camera2CameraInfo.from(it.cameraInfo).cameraId }
     fun unbind() {
         binding.invalidate()
+        runCatching { videoExport?.cancel() }
+        videoExport = null
         if (recording != null) runCatching { camera?.cameraControl?.enableTorch(false) }
         recording?.stop()
         recording = null
@@ -359,6 +419,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         camera = null
         photo = null
         video = null
+        macroAvailable = false
     }
 
     fun close() {

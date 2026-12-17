@@ -33,7 +33,14 @@ The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched o
 
 - Photo: JPEG, PNG or WebP, saved in Pictures/Telos. Capture settings include 4:3, 16:9, 1:1 and **Full screen**. Full screen fills the camera area behind translucent controls and center crops the saved photo to the viewfinder shape without stretching it.
 - Photo filters are shared with Telos Viewer. **High** resolution requests more sensor detail when CameraX and the selected camera can provide it. Re-encoded photos are sampled before processing to limit memory. A plain JPEG with metadata enabled can retain its native dimensions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2d80a029464fed359519d396c74cfcba9e3248b8842e1c7ffda7276b0f787a0f -->
+
 - **Watermark** is off by default. Enable it in Capture settings to add **Telos Camera** to the lower right of new photos, or type your own text. Filters, framing and the watermark apply to JPEG, PNG and WebP still photos. RAW, panoramas, PDF scans and video use their own capture settings.
+- **Super Macro** uses close focus on cameras that report macro autofocus. **StarBurst** adds rays to isolated bright lights. **Tilt-Shift** blurs above and below a focus band; tap the viewfinder to move it. StarBurst and Tilt-Shift appear in the saved photo.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Standard JPEG can retain its camera metadata. When JPEG pixels are cropped, filtered or stamped, Telos carries over standard camera tags and any location you allowed, and normalizes orientation. PNG and WebP do not copy capture metadata.
 - Video: choose from the available resolution and frame rate options, 16:9 or cinematic 21:9 framing, and HEVC when supported by the camera and encoder. CameraX can select a lower compatible resolution or a different actual frame rate. Optional microphone audio and torch remain available. Videos are saved in Movies/Telos. Leaving the foreground stops recording.
 
@@ -50,7 +57,23 @@ The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched o
 <!-- /coderabbit-ai-generated:v1 -->
 - Portrait and night: shown only when the device supplies the corresponding CameraX OEM extension. Telos does not emulate a proprietary computational photography engine.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6368b151e3e57323293d4e08da2fbb06b73ed90eae0bba36f99bdfbcc0c05d57 -->
+
+### Creative video
+
+Select **Video**, then open **Capture settings**.
+
+- **Video Portrait** keeps detected people sharp and blurs the background. Person detection runs on the device; footage with no detected person is left sharp.
+- **Nightscape Video** brightens shadows and smooths some low light noise in the saved clip. It works with the recorded frames, so it cannot recover details the sensor did not capture.
+- **Timelapse** makes silent videos at 5×, 10× or 30×. **Hyperlapse** makes silent videos at 5× with camera stabilization and appears only for lenses that support it. Very short recordings can use a lower speed to keep enough frames to play.
+
+Creative modes save H.264 at up to 1080p and process the clip after recording. Portrait and Nightscape can record up to one minute per clip. Keep Camera in the foreground until saving finishes. Standard Video retains its usual recording settings.
+
 ## RAW and panorama
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 On cameras advertising RAW capability, the RAW option captures DNG and JPEG through a separate one-shot Camera2 session, then restores the viewfinder. RAW uses that session's automatic exposure, rather than the CameraX manual settings. Hardware-dependent RAW behavior requires device testing.
 

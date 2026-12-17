@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Super makro</string>
+    <string name="camera_starburst">Zvjezdani odsjaj</string>
+    <string name="camera_tilt_shift">Nagib i pomak</string>
+    <string name="camera_video_portrait">Portretni video</string>
+    <string name="camera_nightscape_video">Noćni video</string>
+    <string name="camera_timelapse">Vremenski ubrzana snimka</string>
+    <string name="camera_hyperlapse">Hiperlaps</string>
+</resources>

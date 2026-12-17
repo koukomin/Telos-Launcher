@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="camera_super_macro">Σούπερ μακροφωτογραφία</string>
+    <string name="camera_starburst">Αστέρια φωτός</string>
+    <string name="camera_tilt_shift">Κλίση-μετατόπιση</string>
+    <string name="camera_video_portrait">Βίντεο πορτρέτου</string>
+    <string name="camera_nightscape_video">Νυχτερινό βίντεο</string>
+    <string name="camera_timelapse">Χρονοεπιτάχυνση</string>
+    <string name="camera_hyperlapse">Χρονοεπιτάχυνση σε κίνηση</string>
+</resources>
