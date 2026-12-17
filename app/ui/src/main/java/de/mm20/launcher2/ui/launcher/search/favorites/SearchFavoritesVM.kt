@@ -1,10 +1,8 @@
 package de.mm20.launcher2.ui.launcher.search.favorites
 
-import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.preferences.ui.UiState
 import de.mm20.launcher2.ui.common.FavoritesVM
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.shareIn
 import org.koin.core.component.inject
 
 class SearchFavoritesVM : FavoritesVM() {

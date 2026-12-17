@@ -21,7 +21,6 @@ import de.mm20.launcher2.ui.component.AdaptiveNavigationBar
 import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
