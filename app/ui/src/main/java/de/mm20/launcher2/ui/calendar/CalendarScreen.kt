@@ -406,7 +406,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
                     Icon(painterResource(if (searching) BaseR.drawable.close_24px else BaseR.drawable.search_24px), stringResource(I18nR.string.ts_search))
                 }
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), null) }
+                    IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions)) }
                     DropdownMenu(menu, { menu = false }, containerColor = virtualAppPopup()) {
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.per_app_font_size)) },

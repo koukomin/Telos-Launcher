@@ -479,6 +479,11 @@ private fun HubToolbar(
         title = stringResource(current.label),
         status = stringResource(current.groupLabel),
         sourceIcon = current.icon,
+        settingsIcon = when (current) {
+            // These sources already use three dots for their own actions.
+            MediaSpace.Radio, MediaSpace.Tv, MediaSpace.Video, MediaSpace.Stremio -> BaseR.drawable.settings_24px
+            else -> BaseR.drawable.more_vert_24px
+        },
         onBack = onBack,
         onOpenSources = { menu = true },
         actions = actions,

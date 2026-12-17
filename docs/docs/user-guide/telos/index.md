@@ -34,7 +34,13 @@ when you increase Android text size.
 
 <!-- coderabbit-ai-generated-section:v1:c208a8a18ecc9591cf5109e1fa4bbb801541602d0d4aca5b936550bdd50215db -->
 
-When a search has no matches in supported built-in app screens, **Clear** removes the query and keeps the current filter. The question-mark button on command strips lists their current actions by name; selecting an action runs it.
+When a search has no matches in supported built-in app screens, **Clear** removes the query and keeps the current filter. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:263d4f28ed1f284fb11ede37bda62c55d655a21eba70eb60eb123c905fca3477 -->
+
+The question-mark button on command strips lists their current actions by name; selecting an action runs it. Where pinning is available, use the star to pin an action and the arrow buttons to reorder pins. Reset clears pins for that screen. Screens with a Pin · More actions menu provide the same controls.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

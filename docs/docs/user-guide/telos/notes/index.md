@@ -28,7 +28,13 @@ To use your Google account’s notes, open **More → Google Keep**. This opens 
 
 ## Writing notes
 
-When enough width and height are available, Notes keeps the list beside the editor. Selecting a different note saves the current draft the same way Back does. The editor and list fit into one pane in a smaller window.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:26a017c708dcb05f69ed0dc12931df890e942b093aa9f58c8d2bf7d5baf58cce -->
+
+When enough width and height are available, Notes keeps the list beside the editor. Selecting a different note saves the current draft the same way Back does. The editor and list fit into one pane in a smaller window. In More, choose Pin · More actions and tap stars to add or remove shortcuts beneath the header.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -59,7 +65,25 @@ Back saves your edits. If you only read a note, closing it does not change its m
 
 <!-- coderabbit-ai-generated-section:v1:c9357f79a1ed591f384e4d2d32784bae9f235c93350c999812888db8b4b0bae7 -->
 
-The header shows when sync is running and the time of its last run. A run may have failed or skipped work; check the result message for details. Sync settings explain that the latest change is kept and edits are not merged.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1be0c69d668dfb12150ef542518472f95aef977f26856dfaf194a3231cb16f24 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6954dc39e93a734c876c9cc446efa6b947550cc2b9ed69864c900a7463113b93 -->
+
+The header shows when sync is running, the last successful sync, and a separate retry message when the latest attempt failed or skipped work. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37c4e82689c03ff7e56d51a4a8b3fadc64f14578a6c57a17571d32ac8f603702 -->
+
+If Sync now has no configured destination, Notes reports that and offers a shortcut to sync settings. Notes also shows the latest result for each configured destination. Use Retry beside a failed destination to sync only that destination; the combined last-success timestamp changes only after a successful full sync.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 --> Older run timestamps are not treated as successes. Sync settings explain that the latest change is kept and edits are not merged.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

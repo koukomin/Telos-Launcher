@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import de.mm20.launcher2.base.R
 import de.mm20.launcher2.i18n.R as I18nR
@@ -17,6 +18,42 @@ import org.junit.Test
 
 class HudDiscoveryTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun overflowShortcutsPersistAndKeepTheirAction() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val key = "shortcut_test_" + java.util.UUID.randomUUID()
+        val prefs = context.getSharedPreferences("telos_hud_pins", android.content.Context.MODE_PRIVATE)
+        val editing = mutableStateOf(true)
+        val visible = mutableStateOf(true)
+        val currentKey = mutableStateOf(key)
+        var calls = 0
+        try {
+            compose.setContent {
+                MaterialTheme {
+                    if (visible.value) TelosPinnedActions(
+                        key = currentKey.value,
+                        actions = listOf(TelosHudAction("action", R.drawable.search_24px, "Shortcut") { calls++ }),
+                        editing = editing.value,
+                        onDismiss = { editing.value = false },
+                    )
+                }
+            }
+            compose.onNodeWithContentDescription(context.getString(I18nR.string.notes_pin) + ": Shortcut").performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
+            compose.onNodeWithContentDescription("Shortcut").performClick()
+            compose.runOnIdle { assertEquals(1, calls); visible.value = false }
+            compose.runOnIdle { visible.value = true }
+            compose.onNodeWithContentDescription("Shortcut").assertIsDisplayed()
+            compose.runOnIdle { currentKey.value = key + "_other" }
+            compose.onNodeWithContentDescription("Shortcut").assertDoesNotExist()
+            compose.runOnIdle { currentKey.value = key; editing.value = true }
+            compose.onNodeWithText(context.getString(I18nR.string.pdft_reset)).performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
+            compose.onNodeWithContentDescription("Shortcut").assertDoesNotExist()
+        } finally {
+            prefs.edit().remove(key).remove("$key.order").remove(key + "_other").remove(key + "_other.order").commit()
+        }
+    }
 
     @Test fun helpListsTheCurrentActionsAndRunsTheChosenAction() {
         var selected = ""
@@ -65,11 +102,19 @@ class HudDiscoveryTest {
             assertTrue(left("Action A") < left("Action B"))
             compose.runOnIdle { currentKey.value = key }
             compose.onNodeWithContentDescription(help).performClick()
-            compose.onNodeWithContentDescription(context.getString(I18nR.string.menu_favorites_unpin) + ": Action B").performClick()
+            compose.onNodeWithContentDescription("$pin: Action A").performScrollTo().performClick()
+            compose.onNodeWithContentDescription(context.getString(I18nR.string.pdft_move_up) + ": Action A").performScrollTo().performClick()
             compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
             assertTrue(left("Action A") < left("Action B"))
+            compose.runOnIdle { visible.value = false }
+            compose.runOnIdle { visible.value = true }
+            assertTrue(left("Action A") < left("Action B"))
+            compose.onNodeWithContentDescription(help).performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.pdft_reset)).performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.hc_close)).performClick()
+            assertTrue(prefs.getStringSet(key, emptySet()).isNullOrEmpty())
         } finally {
-            prefs.edit().remove(key).remove(otherKey).commit()
+            prefs.edit().remove(key).remove("$key.order").remove(otherKey).remove("$otherKey.order").commit()
         }
     }
 

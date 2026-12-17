@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.shadow
@@ -61,6 +62,8 @@ import de.mm20.launcher2.comms.media.video.VideoItem
 import de.mm20.launcher2.ui.component.dragSelectList
 import de.mm20.launcher2.ui.component.dragSelectGrid
 import de.mm20.launcher2.ui.component.FileSelectionBar
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -136,10 +139,8 @@ fun VideoScreen(
     var hasPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED)
     }
-    var permissionDenied by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
-        permissionDenied = !granted
         if (granted) viewModel.load(context)
     }
     LaunchedEffect(Unit) { if (hasPermission) viewModel.load(context) }
@@ -367,6 +368,7 @@ fun VideoScreen(
     }
 
     var showLibraryActions by remember { mutableStateOf(false) }
+    var showPinnedActions by rememberSaveable { mutableStateOf(false) }
     de.mm20.launcher2.ui.media.MediaFrame(stringResource(I18nR.string.au_video_title), guardKey = "telos_video_app://video", actions = {
         if (hasPermission && group == null) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
             if (searchExpanded) query = ""
@@ -377,6 +379,8 @@ fun VideoScreen(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
             }
             DropdownMenu(expanded = showLibraryActions, onDismissRequest = { showLibraryActions = false }) {
+                DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") },
+                    onClick = { showLibraryActions = false; showPinnedActions = true })
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_play_from_the_web)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.link_24px), null) },
                     onClick = { showLibraryActions = false; showOpen = true })
@@ -393,11 +397,21 @@ fun VideoScreen(
     if (showServices) VideoServicesDialog { showServices = false; servicesVersion++; viewModel.load(context) }
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoActions provides videoActions, LocalVideoSelection provides selection) {
     Column(Modifier.fillMaxSize()) {
+    de.mm20.launcher2.ui.component.TelosPinnedActions(
+        key = "video.shortcuts",
+        editing = showPinnedActions,
+        onDismiss = { showPinnedActions = false },
+        actions = listOf(
+            de.mm20.launcher2.ui.component.TelosHudAction("web", BaseR.drawable.link_24px, stringResource(I18nR.string.hc_play_from_the_web)) { showOpen = true },
+            de.mm20.launcher2.ui.component.TelosHudAction("folders", BaseR.drawable.folder_24px, stringResource(I18nR.string.au7_vidfolders_action)) { showOrganize = true },
+            de.mm20.launcher2.ui.component.TelosHudAction("services", BaseR.drawable.settings_24px, stringResource(I18nR.string.hc_video_services)) { showServices = true },
+        ),
+    )
     Box(Modifier.weight(1f)) {
     Column(Modifier.fillMaxSize()) content@{
         if (!hasPermission) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(32.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -405,17 +419,7 @@ fun VideoScreen(
                 Button(onClick = { permissionLauncher.launch(permission) }, modifier = Modifier.padding(top = 16.dp)) {
                     Text(stringResource(I18nR.string.hc_allow))
                 }
-                if (permissionDenied) {
-                    // after two refusals the system no longer shows its dialog: the switch is in the app settings
-                    TextButton(onClick = {
-                        context.startActivity(
-                            Intent(
-                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.fromParts("package", context.packageName, null),
-                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }) { Text(stringResource(I18nR.string.au_video_open_settings)) }
-                }
+                AppPermissionSettingsButton { context.openPermissionSettings() }
             }
             return@content
         }

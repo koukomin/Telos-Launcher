@@ -52,6 +52,7 @@ internal fun StoreItemRow(
     onClick: () -> Unit,
     onActionClick: () -> Unit,
     onDetailsClick: () -> Unit,
+    compact: Boolean = false,
 ) {
     val item = row.item
     val context = LocalContext.current
@@ -68,7 +69,7 @@ internal fun StoreItemRow(
         shape = RoundedCornerShape(20.dp),
         color = cardColor,
         contentColor = de.mm20.launcher2.ui.component.readableTechTextColor(cardColor, MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 2.dp else 4.dp)
             .border(
                 1.dp,
                 if (row.updateAvailable) pink.copy(alpha = 0.6f) else cyan.copy(alpha = 0.3f),
@@ -76,7 +77,7 @@ internal fun StoreItemRow(
             )
             .combinedClickable(onClick = onClick, onLongClick = { menu = true }),
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(if (compact) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 AppIcon(item.packageName, item.displayName, 48, item.installedVersionCode, item.source)
                 Spacer(Modifier.width(12.dp))

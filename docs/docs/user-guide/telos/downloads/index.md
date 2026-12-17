@@ -49,7 +49,13 @@ Downloads (keeps the files and can seed). The **Video** dialog "Play from the we
 
 <!-- coderabbit-ai-generated-section:v1:d083c126f0739dc9570851d0c53c82f224ad3ad910868000af8d7e348840e8e9 -->
 
-The command strip groups search and filters. If the icons do not all fit on screen, scroll the strip sideways to reach the rest. Press and hold an icon to see its label. Open Help and tap a star to pin or unpin a filter near the start of the strip.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2fb81714484166ece5d81ed8411bca7833b621b1619b52dcedd2c396027db40a -->
+
+The command strip groups search and filters. If the icons do not all fit on screen, scroll the strip sideways to reach the rest. Press and hold an icon to see its label. Open Help and tap a star to pin or unpin a filter near the start of the strip. Toggle the Compact list action to change spacing for downloads and torrents.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

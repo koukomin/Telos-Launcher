@@ -1,2 +1,4 @@
-Viewer: full gallery slideshow, PNG sharing without metadata, scan progress and PDF bookmark navigation.
-Media: incremental Stremio catalog search, encrypted backups and restore previews.
+- Viewer: full gallery slideshow, PNG sharing without metadata, scan progress, PDF bookmark navigation, and resume support.
+- Media: incremental Stremio catalog search, encrypted backups, restore previews, clearer errors, subtitles, and permission recovery.
+- Compact lists in Store, Downloads, Phone, and Contacts; reorder and reset pinned actions per screen.
+- Notes per-destination sync status & retry; Ermis encrypted draft autosave status & retry.

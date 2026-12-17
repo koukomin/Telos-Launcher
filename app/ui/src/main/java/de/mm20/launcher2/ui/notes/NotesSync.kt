@@ -20,13 +20,25 @@ class NotesSyncSettings(context: Context) {
     private val prefs = context.getSharedPreferences("telos_notes_sync", Context.MODE_PRIVATE)
     var folderUri: String?
         get() = prefs.getString("folder", null)
-        set(v) = prefs.edit().putString("folder", v).apply()
+        set(v) {
+            prefs.edit().putString("folder", v).apply {
+                if (prefs.getString("folder", null) != v) remove("status_folder")
+            }.apply()
+        }
     var ncUrl: String
         get() = prefs.getString("nc_url", "") ?: ""
-        set(v) = prefs.edit().putString("nc_url", v).apply()
+        set(v) {
+            prefs.edit().putString("nc_url", v).apply {
+                if (prefs.getString("nc_url", "").orEmpty() != v) remove("status_nextcloud")
+            }.apply()
+        }
     var ncUser: String
         get() = prefs.getString("nc_user", "") ?: ""
-        set(v) = prefs.edit().putString("nc_user", v).apply()
+        set(v) {
+            prefs.edit().putString("nc_user", v).apply {
+                if (prefs.getString("nc_user", "").orEmpty() != v) remove("status_nextcloud")
+            }.apply()
+        }
     /**
      * The Nextcloud password is stored encrypted with the Android Keystore ([SecretBox]). A plain value written
      * by an older version is encrypted on the first read and the plain value is deleted. If the Keystore is not
@@ -46,18 +58,55 @@ class NotesSyncSettings(context: Context) {
             return if (enc.isEmpty()) "" else SecretBox.decrypt(enc)
         }
         set(v) {
+            val changed = ncPassword != v
             val enc = if (v.isEmpty()) "" else try { SecretBox.encrypt(v) } catch (e: Exception) { return }
-            prefs.edit().remove("nc_pass").putString("nc_pass_enc", enc).apply()
+            prefs.edit().remove("nc_pass").putString("nc_pass_enc", enc).apply {
+                if (changed) remove("status_nextcloud")
+            }.apply()
         }
-    var lastSync: Long
-        get() = prefs.getLong("last", 0)
-        set(v) = prefs.edit().putLong("last", v).apply()
+    private fun statusKey(target: NotesSyncTarget) = when (target) {
+        NotesSyncTarget.Folder -> "status_folder"
+        NotesSyncTarget.Nextcloud -> "status_nextcloud"
+    }
+
+    /** Persist only success/failure, never the server error or credentials. */
+    val destinationStatus: Map<NotesSyncTarget, Boolean>
+        get() = NotesSyncTarget.entries.mapNotNull { target ->
+            val key = statusKey(target)
+            if (prefs.contains(key)) target to prefs.getBoolean(key, false) else null
+        }.toMap()
+
+    internal fun recordDestinationStatus(target: NotesSyncTarget, hadIssues: Boolean) {
+        prefs.edit().putBoolean(statusKey(target), hadIssues).apply()
+    }
+
+    val lastSuccessfulSync: Long get() = prefs.getLong("last_success", 0)
+    val lastSyncHadIssues: Boolean get() = prefs.getBoolean("last_had_issues", false)
+
+    internal fun recordSyncResult(timestamp: Long, hadIssues: Boolean) {
+        prefs.edit().putLong("last", timestamp).putBoolean("last_had_issues", hadIssues).apply {
+            if (!hadIssues) putLong("last_success", timestamp)
+        }.apply()
+    }
+
     val nextcloudReady get() = ncUrl.isNotBlank() && ncUser.isNotBlank() && ncPassword.isNotBlank()
 }
 
 private const val MAX_DOC_BYTES = 8 * 1024 * 1024
 
-data class SyncResult(val uploaded: Int, val downloaded: Int, val error: String? = null, val skippedDeletes: Int = 0)
+enum class NotesSyncTarget { Folder, Nextcloud }
+
+data class SyncResult(
+    val uploaded: Int,
+    val downloaded: Int,
+    val error: String? = null,
+    val skippedDeletes: Int = 0,
+    val incomplete: Boolean = false,
+    val attempted: Boolean = true,
+    val destinations: Map<NotesSyncTarget, SyncResult> = emptyMap(),
+) {
+    val hadIssues: Boolean get() = error != null || incomplete || skippedDeletes > 0
+}
 
 /**
  * Two way sync of the local notes with a folder of Markdown files (any Storage Access Framework folder:
@@ -74,18 +123,42 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
     private fun readDoc(uri: Uri): String? =
         context.contentResolver.openInputStream(uri)?.use { NotesImport.readLimited(it, MAX_DOC_BYTES) }?.toString(Charsets.UTF_8)
 
-    suspend fun syncAll(): SyncResult = syncMutex.withLock { doSyncAll() }
+    suspend fun syncAll(): SyncResult = syncMutex.withLock { doSync(null) }
 
-    private suspend fun doSyncAll(): SyncResult = withContext(Dispatchers.IO) {
+    /** Retry only one configured destination. The combined success timestamp is updated by full runs only. */
+    suspend fun retry(target: NotesSyncTarget): SyncResult = syncMutex.withLock { doSync(target) }
+
+    private suspend fun doSync(only: NotesSyncTarget?): SyncResult = withContext(Dispatchers.IO) {
         var up = 0; var down = 0; var skipped = 0; var err: String? = null
-        settings.folderUri?.let {
-            try { syncFolder(Uri.parse(it)).also { r -> up += r.uploaded; down += r.downloaded; skipped += r.skippedDeletes } } catch (e: Exception) { err = e.message ?: "folder" }
+        var incomplete = false
+        val destinations = mutableMapOf<NotesSyncTarget, SyncResult>()
+        fun collect(target: NotesSyncTarget, sync: () -> SyncResult) {
+            val result = try {
+                sync()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                SyncResult(0, 0, error = e.message ?: target.name)
+            }
+            destinations[target] = result
+            settings.recordDestinationStatus(target, result.hadIssues)
+            up += result.uploaded
+            down += result.downloaded
+            skipped += result.skippedDeletes
+            incomplete = incomplete || result.incomplete
+            if (result.error != null) err = result.error
         }
-        if (settings.nextcloudReady) {
-            try { syncNextcloud().also { r -> up += r.uploaded; down += r.downloaded } } catch (e: Exception) { err = e.message ?: "nextcloud" }
+        if (only == null || only == NotesSyncTarget.Folder) settings.folderUri?.let { folder ->
+            collect(NotesSyncTarget.Folder) { syncFolder(Uri.parse(folder)) }
         }
-        settings.lastSync = System.currentTimeMillis()
-        SyncResult(up, down, err, skipped)
+        if ((only == null || only == NotesSyncTarget.Nextcloud) && settings.nextcloudReady) {
+            collect(NotesSyncTarget.Nextcloud) { syncNextcloud() }
+        }
+        val attempted = destinations.isNotEmpty()
+        if (attempted && only == null) {
+            settings.recordSyncResult(System.currentTimeMillis(), hadIssues = err != null || incomplete || skipped > 0)
+        }
+        SyncResult(up, down, err, skipped, incomplete, attempted, destinations)
     }
 
     // ---- folder ----------------------------------------------------------------------------
@@ -128,12 +201,15 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
         // a failed listing throws, the folder is then left alone
         val listed = listFolder(tree)
         // notes deleted for good here: their file goes too, and is not imported again
+        var incomplete = false
         val pending = store.pendingRemoteDeletes()
         for (rf in listed.filter { it.docId in pending }) {
-            try { DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, rf.docId)) } catch (e: Exception) { continue }
+            val deleted = runCatching { DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, rf.docId)) }.getOrDefault(false)
+            if (!deleted) { incomplete = true; continue }
             store.clearRemoteDelete(rf.docId)
         }
         val reachable = listed.isNotEmpty() || rootReachable(tree)
+        if (!reachable) incomplete = true
         // (a file that is already gone needs no deleting)
         pending.filter { id -> listed.none { it.docId == id } }.forEach { if (reachable) store.clearRemoteDelete(it) }
         val files = listed.filter { it.docId !in pending }.associateBy { it.docId }
@@ -146,7 +222,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
             if (rf != null) {
                 seen += rf.docId
                 if (rf.modified > n.modifiedAt + 1000) {
-                    val text = readDoc(DocumentsContract.buildDocumentUriUsingTree(tree, rf.docId)) ?: continue
+                    val text = readDoc(DocumentsContract.buildDocumentUriUsingTree(tree, rf.docId)) ?: run { incomplete = true; continue }
                     val parsed = NotesImport.parseMarkdown(rf.name.removeSuffix(".md"), text)
                     store.update(n.id, expected = n.modifiedAt) { it.copy(title = parsed.title, body = parsed.body, labels = parsed.labels, pinned = parsed.pinned, modifiedAt = rf.modified) }
                     down++
@@ -158,7 +234,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
             } else if (n.remoteId == null) {
                 // (a note whose document is gone was deleted in the folder, that is handled below)
                 val parentUri = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-                val created = DocumentsContract.createDocument(cr, parentUri, "text/markdown", fileName(n)) ?: continue
+                val created = DocumentsContract.createDocument(cr, parentUri, "text/markdown", fileName(n)) ?: run { incomplete = true; continue }
                 write(tree, created, n)
                 val docId = DocumentsContract.getDocumentId(created)
                 createdIds += docId
@@ -170,7 +246,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
         val known = store.notes.value.mapNotNull { it.remoteId }.toSet()
         for (rf in files.values) {
             if (rf.docId in known || rf.docId in seen) continue
-            val text = readDoc(DocumentsContract.buildDocumentUriUsingTree(tree, rf.docId)) ?: continue
+            val text = readDoc(DocumentsContract.buildDocumentUriUsingTree(tree, rf.docId)) ?: run { incomplete = true; continue }
             val p = NotesImport.parseMarkdown(rf.name.removeSuffix(".md"), text)
             store.save(p.copy(remoteId = rf.docId, modifiedAt = rf.modified, createdAt = rf.modified), touch = false)
             down++
@@ -178,11 +254,12 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
         // Notes that were deleted in the folder go to the trash here, but never because of an empty or failed listing
         val decision = NotesSyncLogic.folderDeletions(store.notes.value, files.keys, createdIds, true, reachable)
         for (id in decision.toTrash) store.update(id) { it.copy(trashed = true, remoteId = null) }
-        return SyncResult(up, down, skippedDeletes = decision.skipped)
+        return SyncResult(up, down, skippedDeletes = decision.skipped, incomplete = incomplete)
     }
 
     private fun write(tree: Uri, doc: Uri, n: Note) {
-        context.contentResolver.openOutputStream(doc, "wt")?.use { it.write(NotesImport.toMarkdown(n).toByteArray()) }
+        val output = context.contentResolver.openOutputStream(doc, "wt") ?: error("folder")
+        output.use { it.write(NotesImport.toMarkdown(n).toByteArray()) }
     }
 
     // ---- Nextcloud Notes -------------------------------------------------------------------
@@ -198,10 +275,11 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
             if (!it.isSuccessful) error("Nextcloud ${it.code}")
             JSONArray(it.body!!.string())
         }
+        var incomplete = false
         // notes deleted for good here are deleted on the server first
         for (id in store.pendingNcDeletes()) {
             val ok = http.newCall(ncRequest("${ncBase()}/$id").delete().build()).execute().use { it.isSuccessful || it.code == 404 }
-            if (ok) store.clearNcDelete(id)
+            if (ok) store.clearNcDelete(id) else incomplete = true
         }
         val pendingNc = store.pendingNcDeletes()
         val remoteById = (0 until remote.length()).filter { remote.getJSONObject(it).getLong("id").toString() !in pendingNc }.associate { val o = remote.getJSONObject(it); o.getLong("id").toString() to o }
@@ -224,7 +302,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
                         val id = created.getLong("id").toString()
                         // the server sets the modification time: take it over, or the next sync reads the note back
                         store.update(n.id, expected = n.modifiedAt) { it.copy(ncId = id, modifiedAt = maxOf(it.modifiedAt, created.optLong("modified") * 1000)) }; up++
-                    }
+                    } else incomplete = true
                 }
             } else {
                 val rm = r.getLong("modified") * 1000
@@ -245,7 +323,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
                             val newMod = runCatching { JSONObject(resp.body!!.string()).optLong("modified") * 1000 }.getOrDefault(0)
                             store.update(n.id, expected = n.modifiedAt) { it.copy(modifiedAt = maxOf(it.modifiedAt, newMod)) }
                             up++
-                        }
+                        } else incomplete = true
                     }
                 }
             }
@@ -260,6 +338,6 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
             ), touch = false)
             down++
         }
-        return SyncResult(up, down)
+        return SyncResult(up, down, incomplete = incomplete)
     }
 }

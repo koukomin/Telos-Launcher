@@ -31,6 +31,7 @@ internal fun MediaToolbarHeader(
     sourceMenu: @Composable () -> Unit = {},
     status: String? = null,
     sourceIcon: Int = BaseR.drawable.video_library_24px,
+    settingsIcon: Int = BaseR.drawable.more_vert_24px,
 ) {
     val backStack = LocalBackStack.current
     var showGlobalSettings by rememberSaveable { mutableStateOf(false) }
@@ -59,7 +60,7 @@ internal fun MediaToolbarHeader(
         actions = {
             actions()
             IconButton(onClick = { showGlobalSettings = true }) {
-                Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.telos_media_settings))
+                Icon(painterResource(settingsIcon), stringResource(I18nR.string.telos_media_settings))
             }
         },
     )

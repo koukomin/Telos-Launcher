@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -85,7 +87,7 @@ private sealed class ContactListItem {
 }
 
 @Composable
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 fun ContactsScreen(
     searchQuery: String = "",
     starredOnly: Boolean = false,
@@ -104,6 +106,8 @@ fun ContactsScreen(
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
     val accountPrefs = remember(context) { context.getSharedPreferences("contact_account_filter", android.content.Context.MODE_PRIVATE) }
     var selectedAccounts by remember { mutableStateOf(accountPrefs.getStringSet("accounts", null)?.toSet()) }
+    val (compact, setCompact) = de.mm20.launcher2.ui.component.rememberCompactList(if (standalone) "contacts" else "phone_contacts")
+    var editPins by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showAccounts by remember { mutableStateOf(false) }
     val accounts = remember(contacts) { contacts.flatMap { it.accounts }.distinctBy { it.key }.sortedBy { it.name.orEmpty() } }
     var localQuery by remember { mutableStateOf("") }
@@ -230,17 +234,34 @@ fun ContactsScreen(
                     }
                 }
             }
-            if (showLocalSearch) Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                IconButton(onClick = { gridMode = !gridMode }) {
+                if (!gridMode) de.mm20.launcher2.ui.component.ListDensityControl(compact, setCompact)
+                IconButton(onClick = { editPins = true }) {
+                    Icon(painterResource(BaseR.drawable.star_24px_outlined), stringResource(I18nR.string.notes_pin))
+                }
+                if (showLocalSearch) IconButton(onClick = { gridMode = !gridMode }) {
                     Icon(
                         painterResource(if (gridMode) BaseR.drawable.person_24px else BaseR.drawable.apps_24px),
                         contentDescription = stringResource(I18nR.string.au_phonea_toggle_grid),
                     )
                 }
             }
+            de.mm20.launcher2.ui.component.TelosPinnedActions(
+                key = if (standalone) "contacts.shortcuts" else "phone.contacts.shortcuts",
+                editing = editPins,
+                onDismiss = { editPins = false },
+                actions = buildList {
+                    add(de.mm20.launcher2.ui.component.TelosHudAction("accounts", BaseR.drawable.person_24px,
+                        stringResource(I18nR.string.contacts_accounts)) { showAccounts = true })
+                    if (!starredOnly) add(de.mm20.launcher2.ui.component.TelosHudAction("starred", BaseR.drawable.star_24px,
+                        stringResource(I18nR.string.filter_starred), selected = starredFilter) { localStarred = !localStarred })
+                    if (showLocalSearch) add(de.mm20.launcher2.ui.component.TelosHudAction("grid", BaseR.drawable.apps_24px,
+                        stringResource(I18nR.string.au_phonea_toggle_grid), selected = gridMode) { gridMode = !gridMode })
+                },
+            )
             if (filtered.isEmpty() && query.isNotBlank()) {
                 SearchEmptyState(query, onClear = if (showLocalSearch) ({ localQuery = "" }) else onClearSearch)
             } else if (filtered.isEmpty()) {
@@ -307,6 +328,7 @@ fun ContactsScreen(
                                     val number = viewModel.numberFor(item.contact)
                                     ContactRow(
                                         contact = item.contact,
+                                        compact = compact,
                                         query = query,
                                         onOpen = {
                                             backStack.add(ContactDetailsRoute(contactId = item.contact.id))
@@ -444,6 +466,7 @@ fun ContactRow(
     onCall: () -> Unit,
     onSms: () -> Unit,
     onLongPress: () -> Unit,
+    compact: Boolean = false,
 ) {
     val dismissState = rememberSwipeToDismissBoxState()
     SwipeToDismissBox(
@@ -484,8 +507,8 @@ fun ContactRow(
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.background)
                 .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
-                .heightIn(min = 64.dp)
-                .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                .heightIn(min = if (compact) 48.dp else 64.dp)
+                .padding(start = 16.dp, end = 4.dp, top = if (compact) 2.dp else 8.dp, bottom = if (compact) 2.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CommsAvatar(

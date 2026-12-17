@@ -103,7 +103,10 @@ internal fun StoreCommandHud(
     onUpdateAll: () -> Unit,
     filters: List<StoreFilter> = StoreFilter.entries.toList(),
     status: String? = null,
+    compactList: Boolean = false,
+    onCompactListChange: (Boolean) -> Unit = {},
 ) {
+    val densityLabel = stringResource(I18nR.string.hf_files_list_view) + " · " + stringResource(I18nR.string.desktop_theme_density_compact)
     val actions = buildList {
         if (updateCount > 0) {
             add(
@@ -117,6 +120,10 @@ internal fun StoreCommandHud(
                 )
             )
         }
+        add(de.mm20.launcher2.ui.component.TelosHudAction(
+            id = "compact-list", icon = BaseR.drawable.table_rows_24px, label = densityLabel,
+            selected = compactList, onClick = { onCompactListChange(!compactList) },
+        ))
         filters.forEach { f ->
             add(
                 de.mm20.launcher2.ui.component.TelosHudAction(
@@ -179,11 +186,14 @@ internal fun AppsTab(
     lastCheck: Long = 0L,
 ) {
     val context = LocalContext.current
+    val (compactList, setCompactList) = de.mm20.launcher2.ui.component.rememberCompactList("store")
     val scope = rememberCoroutineScope()
     val freezeManager: de.mm20.launcher2.freeze.FreezeManager = koinInject()
 
     Column(Modifier.fillMaxSize()) {
         StoreCommandHud(
+            compactList = compactList,
+            onCompactListChange = setCompactList,
             query = query,
             onQuery = onQuery,
             filter = filter,
@@ -247,6 +257,7 @@ internal fun AppsTab(
                     }
                     items(telosUpdates, key = { it.item.id }) { row ->
                         StoreItemRow(
+                            compact = compactList,
                             row = row,
                             installState = installStates[row.item.id] ?: StoreInstallUiState.Idle,
                             onClick = { onOpen(row) },
@@ -270,6 +281,7 @@ internal fun AppsTab(
                             }.getOrNull()
                         }
                         StoreItemRow(
+                            compact = compactList,
                             row = row,
                             installState = installStates[row.item.id] ?: StoreInstallUiState.Idle,
                             onClick = { onOpen(row) },
@@ -301,6 +313,7 @@ internal fun AppsTab(
                     }
                     items(playStoreUpdates, key = { it.item.id }) { row ->
                         StoreItemRow(
+                            compact = compactList,
                             row = row,
                             installState = installStates[row.item.id] ?: StoreInstallUiState.Idle,
                             onClick = { onOpen(row) },
@@ -323,6 +336,7 @@ internal fun AppsTab(
                     }
                     items(rest, key = { it.item.id }) { row ->
                         StoreItemRow(
+                            compact = compactList,
                             row = row,
                             installState = installStates[row.item.id] ?: StoreInstallUiState.Idle,
                             onClick = { onOpen(row) },

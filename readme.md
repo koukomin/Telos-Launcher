@@ -390,7 +390,61 @@ Built-in apps display short localized names such as **Phone / Τηλέφωνο**
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:97a8492d0c129be5afdb5ae35b161b57c60d97a113f7ffcea88e15ffb46540aa -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6c9d26415bbd646530584459838c87f6139c6dbef16a8c6ab158bf7d6c801dd2 -->
+
+- Telos Media and Telos Viewer share a rounded library header. Viewer keeps Photos and Documents tabs in the header, with search and document actions in the same area. Music, Video and Photos offer Android app settings on their permission screens. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd0535faa8b1a36031c21b9fde1df4ed42e60693b84fa8d3260263ae99a7665d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0fb70db798915312107bf0291e3eabbda3752146d74af99530423411c6ada81 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a82062e8ff37401a925f4ac363b9a22e234b575fe9cd26e135ed09f1dee4df07 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee8b8fbe8799139c1aea2914e26c6a4995e9be54fdf8803b7b309f26b4f4eb48 -->
+
+Notes shows its last successful full sync and each destination’s latest result; failed destinations can be retried individually.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ecae41704155b1561484506b1e392c3bba7ddb892cde4716ee6ed111ec0664ea -->
+
+Ermis offers opt-in encrypted draft autosave with save status and retry.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b52d8519cb6af490ef8318691e84679d15966389edc26add366f6356b7d4c856 -->
+
+Notes, Ermis, Video, Contacts and Phone Recents support reorderable pinned actions; Contacts and Recents also offer compact list spacing. Command strips with pinning support the same ordering and per-screen reset.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b47e57dbe87460ee60551d6702a77165392515ba5e9dadb3a16cca6a1faa43b -->
+
+The Media settings gear distinguishes shared settings from Radio, TV, Video, and Stremio actions. Viewer remembers access to just photos or just videos. Calendar and Notes label their action menus for screen readers, and Notes offers sync settings when no sync destination is configured.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -1942,7 +1996,13 @@ To compare virtual-app frame timing on an Android device, see the
 
 <!-- coderabbit-ai-generated-section:v1:af7dc09be4327da4b092306059a0542c2cfb795f416fb9fcd24401f6f8e49222 -->
 
-Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. Files and Ermis offer separate Compact and Comfort list spacing choices. Notes sync settings also explain the latest-change conflict rule.
+Notes shows when sync is running and the time of its last run; the result message reports errors or skipped deletions. Ermis shows the last successful sync for the selected mailbox and account. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa0d3b77af2843db3b1796e9fda607b0d42c06fba3caa0adf6be05f143d2fba4 -->
+
+Files, Ermis, Store and Downloads offer separate Compact and Comfort list spacing choices.
+
+<!-- /coderabbit-ai-generated:v1 --> Notes sync settings also explain the latest-change conflict rule.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

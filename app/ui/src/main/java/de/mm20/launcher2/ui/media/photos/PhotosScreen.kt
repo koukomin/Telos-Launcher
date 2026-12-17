@@ -20,11 +20,15 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.input.pointer.pointerInput
 import de.mm20.launcher2.ui.component.TelosCyber
+import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
@@ -60,6 +64,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -468,7 +474,7 @@ fun PhotosScreen(
                 de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
             } else if (!hasPermission) {
                 Column(
-                    Modifier.fillMaxSize().padding(32.dp),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -477,6 +483,7 @@ fun PhotosScreen(
                         onClick = { launcher.launch(requested) },
                         modifier = Modifier.padding(top = 16.dp),
                     ) { Text(stringResource(I18nR.string.hc_allow)) }
+                    AppPermissionSettingsButton { context.openPermissionSettings() }
                 }
             } else if (tab == 1 && album == null) {
                 LazyVerticalGrid(

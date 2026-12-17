@@ -147,7 +147,7 @@ internal fun TorrentSpeedHeader(tasks: List<DownloadTask>) {
 }
 
 @Composable
-internal fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit) {
+internal fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDetails: () -> Unit, onDelete: () -> Unit, compact: Boolean = false) {
     val d = task.torrent
     val failed = task.state == DownloadState.Failed
     Surface(
@@ -155,7 +155,7 @@ internal fun TorrentCard(task: DownloadTask, manager: DownloadManager, onOpenDet
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth().clip(TASK_SHAPE).clickable(onClick = onOpenDetails),
     ) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(if (compact) 8.dp else 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))

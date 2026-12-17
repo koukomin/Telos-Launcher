@@ -9,7 +9,25 @@ Telos Media combines local music, radio, YouTube Music, local video, YouTube, TV
 
 <!-- coderabbit-ai-generated-section:v1:a489a34c866b0388da03965efbd7dca9396e9dc0d82e8b47c40bab9ce9c410ce -->
 
-The active source, its actions and Media settings sit in the same rounded header style as Telos Viewer. Tap the source icon and arrow to choose another source.
+The active source, its actions and Media settings sit in the same rounded header style as Telos Viewer. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:628deccce262683033eee44a1548a8915b01623efb8e2fd7b51b45cd69bb6b33 -->
+
+Tap the source icon and arrow to choose another source. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1bb40d49245185e1a2144ee1dff1ab730b59c525e5af99bc560787148b974314 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6c20be2aa607852fa5dfad5dceee65d62550310748a04a4d2cfcdab1a10538ec -->
+
+In Radio, TV, Video, and Stremio, the gear opens shared Media settings and the three-dot menu opens actions for the current source.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Switching spaces
 
@@ -53,11 +71,23 @@ Open the source picker in the Media header, then choose **Search · Sources**. L
 
 <!-- coderabbit-ai-generated-section:v1:a64e5e969d02df16f1a33489c054d80362d180217288d8c4c2750ca7ad4fc3c8 -->
 
-The Video home combines local videos and the active Stremio profile by their last watched time; Stremio cards show available artwork. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. Local video permission is still required to open the Video library. In the video player, keyboard **S** and **J** cycle subtitle tracks in opposite directions, including Off.
+The Video home combines local videos and the active Stremio profile by their last watched time; Stremio cards show available artwork. Selecting a Stremio item opens its matching episode and stream choices. Stremio history is omitted while private playback is enabled, the Stremio source is locked, or its notice is not accepted. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9afc9a9c45a8d360d8222901107b755b801022bd7a271f557150baaecae4e7c6 -->
+
+Local video permission is still required to open the Video library. The Music and Video permission screens offer Android app settings if access was denied.
+
+<!-- /coderabbit-ai-generated:v1 --> In the video player, keyboard **S** and **J** cycle subtitle tracks in opposite directions, including Off.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b47211d25a3b97cde51f2362a5feedeabc2095dab3034e4b5b16fbf2188b998f -->
+
+Video playback errors offer **Retry**. YouTube search errors also offer **Retry** for the same query and source. Network and torrent restrictions still apply. In the local Video library, choose More → Pin · More actions to pin web playback, folder organization or services beneath the header.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Shared mini player
 

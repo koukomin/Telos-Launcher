@@ -361,7 +361,8 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
     }
     if (slideshowSettings) AlertDialog(
         onDismissRequest = { slideshowSettings = false },
-        title = { Text(stringResource(I18nR.string.viewer_slideshow)) },
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { TelosCyberHeading { Text(stringResource(I18nR.string.viewer_slideshow)) } },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(I18nR.string.hc_delay_seconds))

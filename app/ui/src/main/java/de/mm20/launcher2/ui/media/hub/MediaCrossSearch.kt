@@ -234,7 +234,8 @@ internal fun MediaCrossSearch(
 
     AlertDialog(
         onDismissRequest = { resetSearch(); onClose() },
-        title = { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) },
+        containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+        title = { de.mm20.launcher2.ui.component.TelosCyberHeading { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) } },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
