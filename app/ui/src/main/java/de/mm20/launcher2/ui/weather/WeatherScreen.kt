@@ -10,7 +10,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +34,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,9 +48,7 @@ import de.mm20.launcher2.ui.common.WeatherLocationSearchDialog
 import de.mm20.launcher2.ui.component.TelosCyberIcon
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.settings.weather.WeatherIntegrationSettingsRoute
-import de.mm20.launcher2.ui.component.TelosDotMatrixText
 import de.mm20.launcher2.ui.component.VirtualAppWindow
-import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.weather.WeatherIcon as UIWeatherIcon
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import de.mm20.launcher2.weather.DailyForecast
@@ -186,7 +185,8 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                 )
             }
 
-            Box(Modifier.fillMaxSize()) {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val artworkMaxHeight = weatherArtworkMaxHeight(maxHeight.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
                 var soundscape by remember { mutableStateOf(SoundscapeType.None) }
                 LaunchedEffect(Unit) { WeatherSoundscapes.stop() }
                 Scaffold(
@@ -329,7 +329,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 val saved = fixed != null && savedLocations.any { it.name == fixed.name }
                                 CurrentWeatherCard(
                                     currentForecast, dailyForecasts.firstOrNull(), title, isImperial,
-                                    photoRevision.takeIf { hasPhoto },
+                                    photoRevision.takeIf { hasPhoto }, artworkMaxHeight,
                                 ) {
                                     if (fixed != null) {
                                         val label = stringResource(if (saved) I18nR.string.hc_remove else I18nR.string.hc_add_to_favorites)
@@ -348,13 +348,13 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                             if (alerts.isNotEmpty()) {
                                 item("alerts") { ForecastAlertsSection(alerts) }
                             }
+                            item("details") { WeatherMetricsGrid(currentForecast, extra?.conditions, isImperial) }
                             item("hourly") {
                                 WeatherSection(I18nR.string.weather_section_hourly) {
                                     val hourly = remember(forecasts) { forecasts.take(24) }
                                     HourlyForecastStrip(hourly, isImperial)
                                 }
                             }
-                            item("details") { WeatherMetricsGrid(currentForecast, extra?.conditions, isImperial) }
                             if (dailyForecasts.isNotEmpty()) {
                                 item("daily") {
                                     DailyForecastCard(dailyForecasts, isImperial) {
@@ -515,81 +515,67 @@ private fun SoundscapeChip(
     }
 }
 
+internal fun weatherArtworkMaxHeight(availableHeightDp: Float, fontScale: Float): Float =
+    (availableHeightDp * if (fontScale >= 1.3f) 0.30f else 0.40f).coerceIn(96f, 280f)
+
 @Composable
-private fun CurrentWeatherCard(
+internal fun CurrentWeatherCard(
     forecast: Forecast,
     day: DailyForecast?,
     locationName: String,
     imperial: Boolean,
     photoRevision: Int?,
+    artworkMaxHeight: androidx.compose.ui.unit.Dp,
     favorite: @Composable () -> Unit,
 ) {
     val min = day?.minTemp ?: forecast.minTemp
     val max = day?.maxTemp ?: forecast.maxTemp
-    val accent = MaterialTheme.colorScheme.primary
-    val shape = MaterialTheme.shapes.large
-    val container = MaterialTheme.colorScheme.surfaceContainer
-    Card(
-        modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth().telosTechCard(
-            borderColor = MaterialTheme.colorScheme.outlineVariant,
-            shape = shape, alpha = 1f, borderWidth = 1.dp, backgroundColor = container, iridescent = false,
-        ),
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface),
-    ) {
-        Box(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
-                kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
-                    forecast.icon, forecast.night, forecast.condition,
-                ),
-                modifier = Modifier.matchParentSize(),
-                accent = MaterialTheme.colorScheme.primary,
-            )
-            WeatherArtwork(forecast.toUIWeatherIcon(), forecast.night, Modifier.size(172.dp).padding(12.dp))
-            if (photoRevision != null) {
-                val context = LocalContext.current
-                key(photoRevision) {
-                    AsyncImage(
-                        model = remember(context) {
-                            ImageRequest.Builder(context)
-                                .data(weatherPhotoFile(context))
-                                .memoryCachePolicy(CachePolicy.DISABLED)
-                                .diskCachePolicy(CachePolicy.DISABLED)
-                                .build()
-                        },
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.matchParentSize(),
-                    )
+    Column(Modifier.widthIn(max = 840.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val artworkHeight = (maxWidth / 1.3f).coerceAtMost(artworkMaxHeight)
+            Box(
+                Modifier.fillMaxWidth().height(artworkHeight).clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                de.mm20.launcher2.ui.component.weather.TelosWeatherAtmosphere(
+                    kind = de.mm20.launcher2.ui.component.weather.weatherAtmosphereKind(
+                        forecast.icon, forecast.night, forecast.condition,
+                    ),
+                    modifier = Modifier.matchParentSize(),
+                    accent = MaterialTheme.colorScheme.primary,
+                )
+                WeatherArtwork(forecast.toUIWeatherIcon(), forecast.night, Modifier.size(172.dp).padding(12.dp))
+                if (photoRevision != null) {
+                    val context = LocalContext.current
+                    key(photoRevision) {
+                        AsyncImage(
+                            model = remember(context) {
+                                ImageRequest.Builder(context).data(weatherPhotoFile(context))
+                                    .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED).build()
+                            },
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    }
                 }
             }
         }
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = formatTemp(forecast.temperature - 273.15, imperial),
-                style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.Light,
-            )
-            if (min != null && max != null) {
-                Text(
-                    "${formatTemp(max - 273.15, imperial)} / ${formatTemp(min - 273.15, imperial)}",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(weatherDate(forecast.timestamp, "EEE, d MMM"), style = MaterialTheme.typography.labelLarge, color = accent)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(locationName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                favorite()
-            }
-            Text(forecast.condition, style = MaterialTheme.typography.bodyLarge)
-            forecast.precipitation?.let {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(I18nR.string.weather_forecast_precipitation), style = MaterialTheme.typography.bodyMedium)
-                    Text(precipitationAmount(it, imperial), style = MaterialTheme.typography.bodyMedium)
-                }
+        Text(formatTemp(forecast.temperature - 273.15, imperial), style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Light)
+        if (min != null && max != null) {
+            Text("${formatTemp(max - 273.15, imperial)} / ${formatTemp(min - 273.15, imperial)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(weatherDate(forecast.timestamp, "EEE, d MMM"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(locationName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            favorite()
+        }
+        Text(forecast.condition, style = MaterialTheme.typography.bodyLarge)
+        forecast.precipitation?.let {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(I18nR.string.weather_forecast_precipitation), style = MaterialTheme.typography.bodyMedium)
+                Text(precipitationAmount(it, imperial), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -597,20 +583,18 @@ private fun CurrentWeatherCard(
 
 @Composable
 internal fun WeatherSection(title: Int, content: @Composable ColumnScope.() -> Unit) {
-    val shape = MaterialTheme.shapes.large
-    val container = MaterialTheme.colorScheme.surfaceContainer
-    Card(
-        modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth().telosTechCard(
-            borderColor = MaterialTheme.colorScheme.outlineVariant,
-            shape = shape, alpha = 1f, borderWidth = 1.dp, backgroundColor = container, iridescent = false,
-        ),
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface),
+    val locale = LocalConfiguration.current.locales[0]
+    Column(
+        Modifier.widthIn(max = 840.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TelosDotMatrixText(stringResource(title), fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
-            content()
-        }
+        Text(
+            stringResource(title).uppercase(locale),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { heading() },
+        )
+        content()
     }
 }
 
