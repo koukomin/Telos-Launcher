@@ -9,7 +9,11 @@ object TvBackgroundPolicy {
     fun backgroundAfterUpgrade(saved: Boolean, version: Int): Boolean = version < 1 || saved
 
     /** Leaving the app pauses playback unless background playback is on. Screen off never pauses a live channel. */
-    fun pauseWhenLeaving(keepInBackground: Boolean, screenOff: Boolean = false): Boolean = !keepInBackground && !screenOff
+    fun pauseWhenLeaving(
+        keepInBackground: Boolean,
+        screenOff: Boolean = false,
+        wantsPlayback: Boolean = true,
+    ): Boolean = wantsPlayback && !keepInBackground && !screenOff
 
     /**
      * Video is switched off while the app is in the background with background playback on, or when the screen is off.

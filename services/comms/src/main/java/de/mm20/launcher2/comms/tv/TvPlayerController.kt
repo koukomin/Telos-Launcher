@@ -50,10 +50,9 @@ import kotlinx.coroutines.launch
  * are handled by ExoPlayer. The ExoPlayer exists only between [play] and [stop], so nothing holds a wake
  * lock or a decoder while TV is closed.
  *
- * Background: with [TvSettings.keepPlayingInBackground] off, leaving the app (the activity that hosts
- * Telos Media stops) or switching the screen off pauses playback (it never stops it; the user resumes).
- * With it on, playback goes on and [TvPlaybackService] (started here) shows the notification and the
- * media session around this same ExoPlayer; only the video track is switched off while in the background.
+ * Leaving the app with the screen on pauses TV if [TvSettings.keepPlayingInBackground] is off.
+ * Locking or turning off the screen keeps current audio playing regardless of the setting. These
+ * transitions never start a paused channel. [TvPlaybackService] provides the playback controls.
  *
  * All functions must be called on the main thread; the flows can be collected anywhere.
  */
@@ -148,7 +147,7 @@ class TvPlayerController(
     }
 
     private val backgroundCheck = Runnable {
-        if (!isAppInForeground() && hostActivities.isEmpty() && !inBackground) {
+        if (hostActivities.isEmpty() && !inBackground) {
             inBackground = true
             onLeftApp()
         }
@@ -173,7 +172,11 @@ class TvPlayerController(
         override fun onActivityStopped(activity: Activity) {
             if (!isHost(activity)) return
             hostActivities.remove(activity)
-            if (hostActivities.isEmpty() && !isAppInForeground()) handler.postDelayed(backgroundCheck, LEAVE_DELAY_MS)
+            // Process importance can still say foreground from inside onActivityStopped.
+            if (hostActivities.isEmpty()) {
+                handler.removeCallbacks(backgroundCheck)
+                handler.postDelayed(backgroundCheck, LEAVE_DELAY_MS)
+            }
         }
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
         override fun onActivityPaused(activity: Activity) {}
@@ -197,15 +200,17 @@ class TvPlayerController(
         if (exo == null) return
         val screenOff = !(app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive ||
             (app.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked
-        if (TvBackgroundPolicy.pauseWhenLeaving(settings.keepPlayingInBackground.value, screenOff)) pause() else applyVideoDisabled()
+        if (TvBackgroundPolicy.pauseWhenLeaving(settings.keepPlayingInBackground.value, screenOff, wantsPlayback)) {
+            pause()
+        }
+        applyVideoDisabled()
     }
 
     /** Video track off while in the background with background playback on (saves data), on again otherwise */
     private fun applyVideoDisabled() {
         val p = exo ?: return
         val isInteractive = (app.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive ?: true
-        val inBg = inBackground && !isAppInForeground()
-        val off = TvBackgroundPolicy.videoDisabled(settings.keepPlayingInBackground.value, inBg, !isInteractive)
+        val off = TvBackgroundPolicy.videoDisabled(settings.keepPlayingInBackground.value, inBackground, !isInteractive)
         val params = p.trackSelectionParameters
         if (params.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == off) return
         p.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
@@ -227,12 +232,8 @@ class TvPlayerController(
         if (screenReceiver == null) {
             val r = object : BroadcastReceiver() {
                 override fun onReceive(context: Context?, intent: Intent?) {
-                    val off = intent?.action == Intent.ACTION_SCREEN_OFF
-                    if (off) {
-                        startServiceIfEnabled()
-                        exo?.let { if (it.playWhenReady || _playing.value) it.play() }
-                    }
-                    inBackground = off || (!isAppInForeground() && hostActivities.isEmpty())
+                    // The service already owns this player. A display change only affects its video track.
+                    // Never issue play() here: intent might have changed before the broadcast arrived.
                     applyVideoDisabled()
                 }
             }
