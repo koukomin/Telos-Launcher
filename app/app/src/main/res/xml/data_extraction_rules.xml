@@ -4,6 +4,7 @@
     <cloud-backup>
         <exclude domain="sharedpref" path="aether_private.xml" />
         <exclude domain="sharedpref" path="telos_vault_prefs.xml" />
+        <exclude domain="sharedpref" path="telos_fit_medications.xml" />
         <exclude domain="sharedpref" path="nextcloud.xml" />
         <exclude domain="sharedpref" path="owncloud.xml" />
         <exclude domain="sharedpref" path="trakt.xml" />
@@ -24,6 +25,7 @@
     <device-transfer>
         <exclude domain="sharedpref" path="aether_private.xml" />
         <exclude domain="sharedpref" path="telos_vault_prefs.xml" />
+        <exclude domain="sharedpref" path="telos_fit_medications.xml" />
         <exclude domain="sharedpref" path="nextcloud.xml" />
         <exclude domain="sharedpref" path="owncloud.xml" />
         <exclude domain="sharedpref" path="trakt.xml" />

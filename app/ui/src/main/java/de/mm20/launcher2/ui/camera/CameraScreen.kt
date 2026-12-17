@@ -63,7 +63,7 @@ import kotlinx.serialization.Serializable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CameraScreen() {
+fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     val scanner: DocumentScannerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val scanPages by scanner.pages.collectAsState()
     val scanBusy by scanner.busy.collectAsState()
@@ -282,7 +282,8 @@ fun CameraScreen() {
                 action.product?.let { barcode ->
                     TextButton(onClick = {
                         detectedCode = null
-                        backStack.add(de.mm20.launcher2.ui.fit.FitDashboardRoute(barcode))
+                        if (onFoodBarcode != null) onFoodBarcode(barcode)
+                        else backStack.add(de.mm20.launcher2.ui.fit.FitDashboardRoute(barcode))
                     }) { Text(stringResource(I18nR.string.fit_food_search_title)) }
                 }
                 action.wifi?.let { network ->
