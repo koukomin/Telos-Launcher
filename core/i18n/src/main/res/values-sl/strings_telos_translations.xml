@@ -2650,4 +2650,16 @@
     <string name="tsync_capability_server">Premiki in kopije na strani strežnika so odvisni od storitve shranjevanja in vaših dovoljenj.</string>
     <string name="tsync_capability_history">Zgodovina različic ni obvezna in mora biti omogočena za to opravilo. Obnovitev datotek zahteva dostop za pisanje in zadržane kopije.</string>
     <string name="tsync_capability_comparison">Če obe storitvi ne zagotavljata enake kontrolne vsote, lahko primerjava datotek uporabi velikost ali čas spreminjanja.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplikacije, pripravljene na zamrznitev: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Zaklenjene aplikacije: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Zaklenjene spletne aplikacije: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotografije: %1$d</item>
+    </plurals>
 </resources>

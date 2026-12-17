@@ -1952,4 +1952,16 @@
     <string name="tsync_capability_server">서버측 이동 및 복사는 스토리지 서비스 및 사용자 권한에 따라 달라집니다.</string>
     <string name="tsync_capability_history">버전 기록은 선택 사항이며 이 작업에 대해 활성화되어야 합니다. 파일을 복원하려면 쓰기 권한과 보관된 복사본이 필요합니다.</string>
     <string name="tsync_capability_comparison">두 서비스가 동일한 체크섬을 제공하지 않으면 파일 비교에 크기나 수정 시간이 사용될 수 있습니다.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">동결 준비가 된 앱: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">잠긴 앱: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">잠긴 웹 앱: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">사진: %1$d</item>
+    </plurals>
 </resources>

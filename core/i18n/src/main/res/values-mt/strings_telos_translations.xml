@@ -2716,4 +2716,16 @@
     <string name="tsync_capability_server">Iċ-ċaqliq u l-kopji min-naħa tas-server jiddependu fuq is-servizz tal-ħażna u l-permessi tiegħek.</string>
     <string name="tsync_capability_history">L-istorja tal-verżjoni hija fakultattiva u trid tkun attivata għal dan ix-xogħol. Ir-restawr tal-fajls jeħtieġ aċċess għall-kitba u kopji miżmuma.</string>
     <string name="tsync_capability_comparison">Jekk iż-żewġ servizzi ma jipprovdux l-istess checksum, it-tqabbil tal-fajls jista\' juża l-ħin tad-daqs jew tal-modifika.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Apps lesti għall-iffriżar: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Apps imsakkra: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Apps tal-web imsakkra: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Ritratti: %1$d</item>
+    </plurals>
 </resources>

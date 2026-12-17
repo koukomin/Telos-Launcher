@@ -2650,4 +2650,16 @@
     <string name="tsync_capability_server">Presuny a kópie na strane servera závisia od služby úložiska a vašich povolení.</string>
     <string name="tsync_capability_history">História verzií je voliteľná a pre túto úlohu musí byť povolená. Obnovenie súborov vyžaduje prístup na zápis a uchovávané kópie.</string>
     <string name="tsync_capability_comparison">Ak obe služby neposkytujú rovnaký kontrolný súčet, porovnanie súborov môže použiť veľkosť alebo čas úpravy.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplikácie pripravené na zmrazenie: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Uzamknuté aplikácie: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Uzamknuté webové aplikácie: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotky: %1$d</item>
+    </plurals>
 </resources>

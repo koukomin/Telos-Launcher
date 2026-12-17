@@ -1802,4 +1802,16 @@
     <string name="tsync_capability_server">Flytninger og kopier på serversiden afhænger af lagertjenesten og dine tilladelser.</string>
     <string name="tsync_capability_history">Versionshistorik er valgfri og skal være aktiveret for dette job. Gendannelse af filer kræver skriveadgang og bevarede kopier.</string>
     <string name="tsync_capability_comparison">Hvis begge tjenester ikke leverer den samme kontrolsum, kan filsammenligning bruge størrelse eller ændringstid.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Apps klar til frysning: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Låste apps: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Låste webapps: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Billeder: %1$d</item>
+    </plurals>
 </resources>

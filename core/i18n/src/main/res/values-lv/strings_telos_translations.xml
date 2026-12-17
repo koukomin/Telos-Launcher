@@ -2650,4 +2650,16 @@
     <string name="tsync_capability_server">Servera puses pārvietošana un kopijas ir atkarīgas no krātuves pakalpojuma un jūsu atļaujām.</string>
     <string name="tsync_capability_history">Versiju vēsture nav obligāta, un tā ir jāiespējo šim darbam. Lai atjaunotu failus, ir nepieciešama rakstīšanas piekļuve un saglabātas kopijas.</string>
     <string name="tsync_capability_comparison">Ja abi pakalpojumi nenodrošina vienādu kontrolsummu, failu salīdzināšanai var izmantot izmēru vai modifikācijas laiku.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Iesaldēšanai gatavās lietotnes: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Bloķētās lietotnes: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Bloķētās tīmekļa lietotnes: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotoattēli: %1$d</item>
+    </plurals>
 </resources>
