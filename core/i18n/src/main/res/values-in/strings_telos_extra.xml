@@ -89,4 +89,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor tidak mendukung UDP. Periksa VPN dan perutean torrent Anda sebelum melakukan streaming.</string>
     <string name="au_media_pip_on_leave">Layar mini saat keluar</string>
     <string name="telos_media_settings">Setelan Telos Media</string>
+    <string name="media_settings_ui_appearance">Antarmuka dan tampilan</string>
+    <string name="media_settings_search_youtube">Penelusuran dan YouTube</string>
+    <string name="media_settings_playback_audio">Pemutaran dan audio</string>
 </resources>

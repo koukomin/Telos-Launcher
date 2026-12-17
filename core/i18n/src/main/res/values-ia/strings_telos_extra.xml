@@ -81,4 +81,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor non supporta UDP. Verifica tu VPN e le routage del torrent ante le streaming.</string>
     <string name="au_media_pip_on_leave">Mini-schermo al sortir</string>
     <string name="telos_media_settings">Configuration de Telos Media</string>
+    <string name="media_settings_ui_appearance">Interfacie e apparentia</string>
+    <string name="media_settings_search_youtube">Recerca e YouTube</string>
+    <string name="media_settings_playback_audio">Reproduction e audio</string>
 </resources>

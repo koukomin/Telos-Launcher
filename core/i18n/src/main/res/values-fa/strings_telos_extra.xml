@@ -81,4 +81,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor از UDP پشتیبانی نمی‌کند. قبل از پخش، VPN و مسیریابی تورنت خود را بررسی کنید.</string>
     <string name="au_media_pip_on_leave">صفحهٔ کوچک هنگام خروج</string>
     <string name="telos_media_settings">تنظیمات Telos Media</string>
+    <string name="media_settings_ui_appearance">رابط کاربری و ظاهر</string>
+    <string name="media_settings_search_youtube">جستجو و YouTube</string>
+    <string name="media_settings_playback_audio">پخش و صدا</string>
 </resources>

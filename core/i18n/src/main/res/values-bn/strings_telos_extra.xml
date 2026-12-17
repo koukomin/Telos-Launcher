@@ -157,4 +157,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor UDP সাপোর্ট করে না। স্ট্রিমিং করার আগে আপনার VPN এবং টরেন্ট রাউটিং চেক করুন।</string>
     <string name="au_media_pip_on_leave">বের হওয়ার সময় ছোট পর্দা</string>
     <string name="telos_media_settings">Telos Media সেটিংস</string>
+    <string name="media_settings_ui_appearance">ইন্টারফেস ও চেহারা</string>
+    <string name="media_settings_search_youtube">অনুসন্ধান ও YouTube</string>
+    <string name="media_settings_playback_audio">প্লেব্যাক ও অডিও</string>
 </resources>

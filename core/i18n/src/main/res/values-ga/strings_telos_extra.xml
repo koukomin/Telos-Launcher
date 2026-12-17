@@ -157,4 +157,7 @@
     <string name="telos_stremio_tor_udp_warning">Ní thacaíonn Tor le UDP. Seiceáil do VPN agus do ródú torrent sula ndéanfaidh tú sruthú.</string>
     <string name="au_media_pip_on_leave">Mionscáileán agus tú ag imeacht</string>
     <string name="telos_media_settings">Socruithe Telos Media</string>
+    <string name="media_settings_ui_appearance">Comhéadan agus cuma</string>
+    <string name="media_settings_search_youtube">Cuardach agus YouTube</string>
+    <string name="media_settings_playback_audio">Athsheinm agus fuaim</string>
 </resources>

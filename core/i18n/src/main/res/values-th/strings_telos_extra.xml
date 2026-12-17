@@ -81,4 +81,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor ไม่รองรับ UDP ตรวจสอบ VPN และการกำหนดเส้นทางทอร์เรนต์ของคุณก่อนสตรีม</string>
     <string name="au_media_pip_on_leave">หน้าจอขนาดเล็กเมื่อออก</string>
     <string name="telos_media_settings">การตั้งค่า Telos Media</string>
+    <string name="media_settings_ui_appearance">อินเทอร์เฟซและรูปลักษณ์</string>
+    <string name="media_settings_search_youtube">การค้นหาและ YouTube</string>
+    <string name="media_settings_playback_audio">การเล่นและเสียง</string>
 </resources>

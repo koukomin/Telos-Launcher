@@ -157,4 +157,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor ma jappoġġjax UDP. Iċċekkja l-VPN u r-routing tat-torrent tiegħek qabel ma tibda tistrimja.</string>
     <string name="au_media_pip_on_leave">Skrin żgħir meta toħroġ</string>
     <string name="telos_media_settings">Settings ta’ Telos Media</string>
+    <string name="media_settings_ui_appearance">Interfaċċa u dehra</string>
+    <string name="media_settings_search_youtube">Tiftix u YouTube</string>
+    <string name="media_settings_playback_audio">Daqq u awdjo</string>
 </resources>

@@ -89,4 +89,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor không hỗ trợ UDP. Hãy kiểm tra định tuyến VPN và torrent trước khi phát.</string>
     <string name="au_media_pip_on_leave">Màn hình nhỏ khi thoát</string>
     <string name="telos_media_settings">Cài đặt Telos Media</string>
+    <string name="media_settings_ui_appearance">Giao diện và hình thức</string>
+    <string name="media_settings_search_youtube">Tìm kiếm và YouTube</string>
+    <string name="media_settings_playback_audio">Phát và âm thanh</string>
 </resources>

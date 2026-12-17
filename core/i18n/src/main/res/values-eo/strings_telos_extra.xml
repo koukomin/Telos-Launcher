@@ -81,4 +81,7 @@
     <string name="telos_stremio_tor_udp_warning">Tor ne subtenas UDP. Kontrolu vian VPN-on kaj torentan itinerigon antaŭ ol streami.</string>
     <string name="au_media_pip_on_leave">Eta ekrano ĉe eliro</string>
     <string name="telos_media_settings">Agordoj de Telos Media</string>
+    <string name="media_settings_ui_appearance">Fasado kaj aspekto</string>
+    <string name="media_settings_search_youtube">Serĉo kaj YouTube</string>
+    <string name="media_settings_playback_audio">Reproduktado kaj sono</string>
 </resources>
