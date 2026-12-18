@@ -1,8 +1,14 @@
 # Crash Reporter
 
-When the launcher crashes, a notification is posted. When you tap on that notification, the crash reporter screen opens. You can also navigate to that screen like this: Settings > Debug > Crash reporter.
+<!-- coderabbit-ai-generated:v1 -->
 
-The crash reporter lists crashes and exceptions of the last 7 days. When there are none, it shows an empty state. The detail screen of an entry has **Share**, **Report on GitHub** (crashes only) and **Delete**.
+<!-- coderabbit-ai-generated-section:v1:1fdb104b095c28cbe0e5f1ea8feb54d71279952573611b7ff2a910d456386fb0 -->
+
+Open **Settings → Advanced → Debug → Crash reporter** to view saved reports. If notifications are enabled and permitted, tapping a crash notification opens the reporter. If storage is unavailable, Telos cannot save the report and does not post a notification for it.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+The crash reporter lists reports from the last 7 days in the configured save directory, newest first. Exceptions are shown by default in debug builds. Use the filter buttons to show or hide crashes and exceptions. When there are none, it shows an empty state. The detail screen of an entry has **Share**, **Report on GitHub** (crashes only) and **Delete**.
 
 ## Switching it off
 

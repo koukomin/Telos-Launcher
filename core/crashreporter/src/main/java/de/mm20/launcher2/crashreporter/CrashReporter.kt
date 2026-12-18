@@ -27,27 +27,25 @@ object CrashReporter {
     /** Deletes all stored crash reports and exception logs. */
     suspend fun deleteAllReports() {
         withContext(Dispatchers.IO) {
-            val path = CrashReporter.getCrashReportPath()?.takeIf { it.isNotEmpty() } ?: CrashUtil.getDefaultPath()
-            File(path).listFiles()?.forEach { runCatching { it.delete() } }
+            ReportFiles.list(CrashUtil.getReportDirectory()).forEach { runCatching { it.delete() } }
         }
     }
 
     suspend fun getCrashReports(): List<CrashReport> {
         val files = withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
-            val path = CrashReporter.getCrashReportPath()?.takeIf { it.isEmpty() } ?: CrashUtil.getDefaultPath()
-            File(path).listFiles { f ->
+            ReportFiles.list(CrashUtil.getReportDirectory()).filter { f ->
                 f.lastModified() > now - 7 * 24 * 60 * 60 * 1000L
-            }?.sortedByDescending { it.lastModified() }
+            }.sortedByDescending { it.lastModified() }
         }
-        return files?.mapNotNull {
+        return files.mapNotNull {
             try {
                 CrashReport.fromFile(it, false)
             } catch (e: Exception) {
                 // Unreadable, empty or foreign file in the report directory: skip it
                 null
             }
-        } ?: emptyList()
+        }
     }
 
     suspend fun getCrashReport(filePath: String): CrashReport {
