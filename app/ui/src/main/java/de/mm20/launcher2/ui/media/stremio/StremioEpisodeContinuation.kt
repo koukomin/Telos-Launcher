@@ -23,7 +23,11 @@ internal object StremioEpisodeContinuation {
             val addonName = current.getStringExtra("stremio_addon") ?: return@withContext null
             val kind = current.getStringExtra("stremio_kind") ?: return@withContext null
             val client = StremioClient()
-            val addons = StremioAddons(context.applicationContext, client).addons.value
+            val store = StremioAddons(context.applicationContext, client)
+            val active = context.getSharedPreferences("stremio_account", Context.MODE_PRIVATE)
+                .getString("playback_session", "anonymous")
+            if (active != current.getStringExtra("stremio_session")) return@withContext null
+            val addons = store.addons.value
             val streams = client.allStreams(addons.filter { it.name == addonName }, type, nextId)
             val stream = StremioStreamFilter.apply(streams, preferences, fallback = false).firstOrNull {
                 it.kind.name == kind && (it.kind == StreamItem.Kind.Web ||

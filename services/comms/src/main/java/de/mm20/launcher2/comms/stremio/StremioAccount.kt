@@ -40,6 +40,14 @@ class StremioAccount(
     /** The email of the account that is signed in, or null */
     val email: StateFlow<String?> get() = _email
 
+    private val _savedEmails = MutableStateFlow<List<String>>(emptyList())
+    val savedEmails: StateFlow<List<String>> get() = _savedEmails
+
+    private fun refreshEmails() {
+        _savedEmails.value = prefs.all.keys.filter { it.startsWith(SAVED) }
+            .map { it.removePrefix(SAVED) }.sorted()
+    }
+
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> get() = _busy
 
@@ -52,7 +60,9 @@ class StremioAccount(
                 val key = prefs.getString("key", null)?.let { runCatching { SecretBox.decrypt(it) }.getOrNull() }?.takeIf { it.isNotBlank() }
                 val email = prefs.getString("email", null)?.takeIf { key != null }
                 val session = if (email == null) "anonymous" else prefs.getString("playback_session", "legacy").orEmpty()
-                library.activateAccount(email, session)
+                library.activateAccount(email ?: StremioLocalProfiles.accountKey(StremioLocalProfiles(app).active()), session)
+                addons.activateAccount(email)
+                refreshEmails()
                 sessionCache = session; keyCache = key; _email.value = email
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (_: Exception) { keyCache = null; _email.value = null }
@@ -87,13 +97,41 @@ class StremioAccount(
             val answer = post("login", JSONObject().put("type", "Login").put("email", email.trim()).put("password", password).put("facebook", false))
             val key = answer.optJSONObject("result")?.optString("authKey").orEmpty()
             check(key.isNotBlank()) { "Stremio sent no session" }
+            val encrypted = SecretBox.encrypt(key)
+            mutex.withLock { activate(email.trim(), key, encrypted) }
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+    }
+
+    // INVARIANT: only encrypted credentials are parked; every switch invalidates older players.
+    private suspend fun activate(email: String, key: String, encrypted: String) {
+        val session = java.util.UUID.randomUUID().toString()
+        val previous = _email.value
+        val edit = prefs.edit()
+        if (previous != null) edit.putString(SAVED + previous.lowercase(), prefs.getString("key", null))
+        edit.remove(SAVED + email.lowercase()).putString("email", email)
+            .putString("key", encrypted).putString("playback_session", session)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+            library.activateAccount(email, session)
+            addons.activateAccount(email)
+            edit.apply()
+            sessionCache = session
+            keyCache = key
+            _watched.value = emptyMap()
+            lastPush.clear()
+            lastSent.clear()
+            refreshEmails()
+            _email.value = email
+        }
+    }
+
+    suspend fun switchTo(email: String): Result<Unit> = withContext(Dispatchers.IO) {
+        initialized.await()
+        runCatching {
             mutex.withLock {
-                val session = java.util.UUID.randomUUID().toString()
-                library.activateAccount(email.trim(), session)
-                prefs.edit().putString("key", SecretBox.encrypt(key)).putString("email", email.trim())
-                    .putString("playback_session", session).apply()
-                keyCache = key; sessionCache = session
-                _email.value = email.trim(); _watched.value = emptyMap(); lastPush.clear(); lastSent.clear()
+                val encrypted = requireNotNull(prefs.getString(SAVED + email.lowercase(), null))
+                val key = SecretBox.decrypt(encrypted)
+                check(key.isNotBlank()) { "Sign in again" }
+                activate(email, key, encrypted)
             }
         }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
     }
@@ -103,7 +141,9 @@ class StremioAccount(
         val key = mutex.withLock {
             val currentKey = authKey()
             try { library.activateAccount(StremioLocalProfiles.accountKey(StremioLocalProfiles(app).active())) } finally {
-                prefs.edit().clear().apply(); keyCache = null; sessionCache = "anonymous"; _email.value = null; _watched.value = emptyMap(); lastPush.clear(); lastSent.clear()
+                addons.activateAccount(null)
+                prefs.edit().remove("email").remove("key").remove("playback_session").apply()
+                keyCache = null; sessionCache = "anonymous"; _email.value = null; _watched.value = emptyMap(); lastPush.clear(); lastSent.clear()
             }
             currentKey
         }
@@ -162,15 +202,15 @@ class StremioAccount(
     }
 
     /** Called after the user removed an add-on here: it is removed from the account as well */
-    suspend fun addonRemoved(baseUrl: String) {
+    suspend fun addonRemoved(baseUrl: String, session: String) {
         val key = authKey() ?: return
-        mutex.withLock { runCatching { pushAddons(key, remoteAddons(key), removed = baseUrl) } }
+        mutex.withLock { if (session == playbackSession && key == keyCache) runCatching { pushAddons(key, remoteAddons(key), removed = baseUrl) } }
     }
 
     /** Called after the user added an add-on here */
     suspend fun addonAdded() {
         val key = authKey() ?: return
-        mutex.withLock { runCatching { pushAddons(key, remoteAddons(key)) } }
+        mutex.withLock { if (key == keyCache) runCatching { pushAddons(key, remoteAddons(key)) } }
     }
 
     // ---- library and continue watching ----
@@ -256,8 +296,10 @@ class StremioAccount(
     }
 
     /** After the user saved or removed a title here */
-    suspend fun saveChanged(type: String, id: String, name: String, poster: String?, removed: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun saveChanged(type: String, id: String, name: String, poster: String?, removed: Boolean, session: String) = withContext(Dispatchers.IO) {
+        initialized.await()
         mutex.withLock {
+            if (session != playbackSession) return@withLock
             val key = authKey() ?: return@withLock
             runCatching { putItem(key, type, id, name, poster, removed) }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
@@ -337,6 +379,7 @@ class StremioAccount(
     }
 
     companion object {
+        private const val SAVED = "saved:"
         private const val API = "https://api.strem.io/api"
     }
 }

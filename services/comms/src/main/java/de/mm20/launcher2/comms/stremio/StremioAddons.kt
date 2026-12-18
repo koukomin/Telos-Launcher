@@ -9,17 +9,40 @@ import java.io.File
 
 /**
  * The add-ons the user installed, and the small settings of the Stremio space, in plain files in the app's
- * private storage (filesDir/stremio_addons.json and stremio_prefs.json, written atomically). Telos ships
+ * private storage, scoped by the signed-in account. Telos ships
  * no add-on: the list is empty until the user adds one.
  */
 class StremioAddons(context: Context, private val client: StremioClient) {
     private val appContext = context.applicationContext
-    private val file = File(appContext.filesDir, "stremio_addons.json")
+    private val account = appContext.getSharedPreferences("stremio_account", Context.MODE_PRIVATE)
+    // Bind the legacy file once, before any switching, without moving user data.
+    private val legacyOwner = account.getString("addons_owner", null)
+        ?: account.getString("email", null).orEmpty().trim().lowercase().also {
+            account.edit().putString("addons_owner", it).apply()
+        }
+
+    private fun accountFile(email: String?): File {
+        val owner = email.orEmpty().trim().lowercase()
+        if (owner == legacyOwner) return File(appContext.filesDir, "stremio_addons.json")
+        val id = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(owner.toByteArray()).joinToString("") { "%02x".format(it) }
+        return File(appContext.filesDir, "stremio_addons_$id.json")
+    }
+
+    private var file = accountFile(account.getString("email", null))
     private val prefs = appContext.getSharedPreferences("stremio_prefs", Context.MODE_PRIVATE)
     private val lock = Any()
 
     private val _addons = MutableStateFlow(load())
     val addons: StateFlow<List<Addon>> get() = _addons
+
+    internal fun activateAccount(email: String?) = synchronized(lock) {
+        val target = accountFile(email)
+        if (target != file) {
+            file = target
+            _addons.value = load()
+        }
+    }
 
     /** The user accepted the notice about content (what the add-ons offer is not Telos' content) */
     private val _noticeAccepted = MutableStateFlow(prefs.getBoolean("notice", false))
@@ -61,17 +84,19 @@ class StremioAddons(context: Context, private val client: StremioClient) {
 
     /** Installs the add-on at [input] (an address, `stremio://` link or manifest address); an add-on already installed is updated */
     suspend fun add(input: String): Result<Addon> {
+        val owner = synchronized(lock) { file }
         val result = client.fetchAddon(input)
-        result.onSuccess { addon ->
+        result.onSuccess { addon -> synchronized(lock) {
+            if (file != owner) return Result.failure(IllegalStateException("Account changed"))
             val next = _addons.value.filter { it.baseUrl != addon.baseUrl && it.manifest.id != addon.manifest.id } + addon
             _addons.value = next
             save(next)
-        }
+        } }
         return result
     }
 
     /** Installs add-ons that came from somewhere else (a directory, the add-ons of a Stremio account); existing ones are kept */
-    fun upsert(list: List<Addon>) {
+    fun upsert(list: List<Addon>) = synchronized(lock) {
         val current = _addons.value
         val next = current + list.filter { n -> current.none { it.baseUrl == n.baseUrl || it.manifest.id == n.manifest.id } }
         if (next.size != current.size) {
@@ -82,7 +107,7 @@ class StremioAddons(context: Context, private val client: StremioClient) {
 
     fun install(d: DirectoryAddon) = upsert(listOf(Addon(d.baseUrl, d.manifest, d.rawManifest)))
 
-    fun remove(baseUrl: String) {
+    fun remove(baseUrl: String) = synchronized(lock) {
         val next = _addons.value.filter { it.baseUrl != baseUrl }
         _addons.value = next
         save(next)
@@ -90,15 +115,18 @@ class StremioAddons(context: Context, private val client: StremioClient) {
 
     /** Asks every add-on for its manifest again (a new version may have new catalogs) */
     suspend fun refresh() {
-        val original = _addons.value
+        val (owner, original) = synchronized(lock) { file to _addons.value }
         val refreshed = original.associateWith { addon ->
             client.fetchAddon(addon.baseUrl).getOrNull()?.copy(
                 official = addon.official, protected = addon.protected,
             ) ?: addon
         }
-        val updated = _addons.value.map { refreshed[it] ?: it }
-        _addons.value = updated
-        save(updated)
+        synchronized(lock) {
+            if (file != owner) return
+            val updated = _addons.value.map { refreshed[it] ?: it }
+            _addons.value = updated
+            save(updated)
+        }
     }
 
     companion object {

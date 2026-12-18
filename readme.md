@@ -2511,7 +2511,13 @@ Stremio Fork adds ordered primary/secondary audio and subtitle preferences (incl
 
 Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments at the end of a stream, after active reads finish.
 
-<!-- /coderabbit-ai-generated:v1 --> Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes. <!-- coderabbit-ai-generated:v1 -->
+<!-- /coderabbit-ai-generated:v1 --> Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:713d8f334ec3cdcd537feec48d863d0b6a76affd8e51c762bcfcf81fb1b496dd -->
+
+Local named watch profiles keep separate libraries on device. Stremio also supports switching signed-in accounts with separate libraries and add-ons.
+
+<!-- /coderabbit-ai-generated:v1 --> The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes. <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:11ed66470f0ca9f0f6e860994f5e1283003abb1ce112216d93d616a2509945f3 -->
 

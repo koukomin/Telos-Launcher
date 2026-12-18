@@ -969,6 +969,8 @@ private fun AccountSheet(vm: StremioViewModel, onDismiss: () -> Unit) {
 private fun AccountSection(vm: StremioViewModel) {
     val context = LocalContext.current
     val email by vm.accountEmail.collectAsStateWithLifecycle()
+    val savedEmails by vm.savedEmails.collectAsStateWithLifecycle()
+    var adding by remember(email) { mutableStateOf(false) }
     val busy by vm.accountBusy.collectAsStateWithLifecycle()
     var mail by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -995,7 +997,21 @@ private fun AccountSection(vm: StremioViewModel) {
                     TextButton(enabled = !busy && !working, onClick = { vm.signOut() }) { Text(stringResource(I18nR.string.au22_stremio_sign_out)) }
                     if (busy || working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
-            } else {
+                TextButton(enabled = !working && !busy, onClick = { adding = !adding }) {
+                    Text(stringResource(I18nR.string.ermis_add_account))
+                }
+            }
+            savedEmails.forEach { address ->
+                OutlinedButton(enabled = !working && !busy, onClick = {
+                    working = true
+                    password = ""
+                    vm.switchAccount(address) { failure ->
+                        working = false
+                        if (failure != null) Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(address) }
+            }
+            if (email == null || adding) {
                 Text(stringResource(I18nR.string.au22_stremio_account_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = mail, onValueChange = { mail = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -1012,13 +1028,15 @@ private fun AccountSection(vm: StremioViewModel) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
-                        enabled = mail.isNotBlank() && password.isNotEmpty() && !working,
+                        enabled = mail.isNotBlank() && password.isNotEmpty() && !working && !busy,
                         onClick = {
                             working = true
                             error = null
                             vm.signIn(mail, password) { result ->
                                 working = false
-                                if (result == null) password = "" else error = result
+                                password = ""
+                                error = result
+                                if (result != null) Toast.makeText(context, result, Toast.LENGTH_LONG).show()
                             }
                         },
                     ) { Text(stringResource(I18nR.string.au22_stremio_sign_in)) }

@@ -300,7 +300,13 @@ Tor does not support UDP; check the VPN and torrent routing in your setup before
 
 <!-- coderabbit-ai-generated-section:v1:5a208dced1fe5a7a51d948eed8ef1f984adb950f9913133878e52a645339a62a -->
 
-Open **Stremio account** from the three-dot menu to sign in, see the active email, sync or sign out. Signing out returns to the sign-in form and clears Stremio watched indicators. The menu also opens the Trakt settings shared with Telos Video.
+Open **Stremio account** from the three-dot menu to sign in, see the active email, sync or sign out. Signing out returns to the sign-in form and clears Stremio watched indicators. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:890ab8c55fcb92cbdc0dd88303a90d2457478965fd726f6419dab5456d69aeae -->
+
+The menu also opens the Trakt settings shared with Telos Video. Use **Add account** to sign in to another Stremio account, then select a saved email to switch back. Signing out removes the active login only. Inactive sessions remain encrypted. Each account has its own library and add-ons; the existing add-ons stay with the user signed in at upgrade, or with the anonymous profile if signed out. Trakt remains shared.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
