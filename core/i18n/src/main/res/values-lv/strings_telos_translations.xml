@@ -2642,4 +2642,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotoattēli: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">ēdamkarote (ASV)</item>
+        <item quantity="other">ēdamkarotes (ASV)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tējkarote (ASV)</item>
+        <item quantity="other">tējkarotes (ASV)</item>
+    </plurals>
 </resources>

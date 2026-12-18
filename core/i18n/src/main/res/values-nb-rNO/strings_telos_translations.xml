@@ -1869,4 +1869,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Bilder: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">spiseskje (USA)</item>
+        <item quantity="other">spiseskjeer (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teskje (USA)</item>
+        <item quantity="other">teskjeer (USA)</item>
+    </plurals>
 </resources>

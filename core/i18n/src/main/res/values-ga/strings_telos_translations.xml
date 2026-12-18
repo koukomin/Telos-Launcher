@@ -2708,4 +2708,18 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Grianghraif: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">spúnóg bhoird (SAM)</item>
+        <item quantity="two">spúnóg bhoird (SAM)</item>
+        <item quantity="few">spúnóg bhoird (SAM)</item>
+        <item quantity="many">spúnóg bhoird (SAM)</item>
+        <item quantity="other">spúnóg bhoird (SAM)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">taespúnóg (SAM)</item>
+        <item quantity="two">thaespúnóg (SAM)</item>
+        <item quantity="few">thaespúnóg (SAM)</item>
+        <item quantity="many">dtaespúnóg (SAM)</item>
+        <item quantity="other">taespúnóg (SAM)</item>
+    </plurals>
 </resources>
