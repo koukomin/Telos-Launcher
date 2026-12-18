@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.balsikandar.crashreporter.CrashReporter
 import com.balsikandar.crashreporter.utils.AppUtils
+import com.balsikandar.crashreporter.utils.Constants
 import com.balsikandar.crashreporter.utils.CrashUtil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +12,17 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 object CrashReporter {
+    // A custom report directory may also contain unrelated files. Match localized digits.
+    private val reportName = Regex(
+        """\p{Nd}{4,}-\p{Nd}{2}-\p{Nd}{2} \p{Nd}{2}:\p{Nd}{2}:\p{Nd}{2}""" +
+            "(${Constants.CRASH_SUFFIX}|${Constants.EXCEPTION_SUFFIX})" +
+            Regex.escape(Constants.FILE_EXTENSION)
+    )
+
+    private fun reportFiles() = CrashUtil.getReportDirectory().listFiles { file ->
+        reportName.matches(file.name) && file.isFile
+    }
+
     fun logException(e: Exception) {
         if (e !is CancellationException) {
             CrashReporter.logException(e)
@@ -27,15 +39,14 @@ object CrashReporter {
     /** Deletes all stored crash reports and exception logs. */
     suspend fun deleteAllReports() {
         withContext(Dispatchers.IO) {
-            val path = CrashReporter.getCrashReportPath()?.takeIf { it.isNotEmpty() } ?: CrashUtil.getDefaultPath()
-            File(path).listFiles()?.forEach { runCatching { it.delete() } }
+            reportFiles()?.forEach { runCatching { it.delete() } }
         }
     }
 
     suspend fun getCrashReports(): List<CrashReport> {
         val files = withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
-            CrashUtil.getReportDirectory().listFiles { f ->
+            reportFiles()?.filter { f ->
                 f.lastModified() > now - 7 * 24 * 60 * 60 * 1000L
             }?.sortedByDescending { it.lastModified() }
         }
