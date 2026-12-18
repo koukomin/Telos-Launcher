@@ -130,15 +130,21 @@ tracking parameters.
 
 ## Network privacy
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04e1fea55672ceb35515c4b26fb3ece64b64d5e3107d37bc611b736c3fb80aea -->
+
 - Online sources (Wikipedia, websites, places, cloud files, many plugins) run only when the **Online
   results** filter is on. It is off by default, see [Search](./search#online-results).
-- [Telos Downloads](../downloads/) contacts the servers of the links you download from; for video sites also `github.com` when you update yt-dlp (never automatically). Trackers and peers for torrents, see [Torrents](../downloads/torrents.md).
+- [Telos Transfer](../downloads/) contacts the servers of the links you download from; for video sites also `github.com` when you update yt-dlp (never automatically). Trackers and peers for torrents, see [Torrents](../downloads/torrents.md).
 - Calendar, contacts, apps, local files, the calculator and unit converter never use the network.
   Currency rates download a small public file from the European Central Bank in the background.
 - Weather needs a network and, for automatic location, the location permission.
 - Usage data (launch counts, weights) stays in the launcher's database. The build has no analytics or
   telemetry library.
 - The crash reporter lists crashes locally, see [Crash reporter](../../troubleshooting/crashreporter).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Crash guard
 
@@ -188,9 +194,19 @@ More in [Performance](./performance).
 
 Settings > Advanced > **Backup and restore**: **Backup** writes a file you choose, **Restore** reads one.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:abf0adc292e43367969e082343ca87329bf133f908a14fcdcce1d4a9ec78eafa -->
+
 Both ask **what** to include first: **Launcher** (settings, favorites, themes, widgets and the rest of the table below),
-**Notes** ([Telos Notes](../notes/)), **Calendar** (the local calendars of [Telos Calendar](../calendar/)) and **Downloads** (the list and settings of [Telos Downloads](../downloads/)). Tick what you
+**Notes** ([Telos Notes](../notes/)), **Calendar** (the local calendars of [Telos Calendar](../calendar/)) and **Downloads** (the list and settings of [Telos Transfer](../downloads/)). Tick what you
 want, or tap **All**. On restore only the parts that the file contains are offered, and parts you leave unticked are not touched.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7915f4c681f9edf0a7329329dd32a228c5301b8ae021f684c39a65efa3a269ec -->
 
 | Part | Included |
 | --- | --- |
@@ -201,13 +217,15 @@ want, or tap **All**. On restore only the parts that the file contains are offer
 | Widgets | Yes |
 | Notes | Yes, if the Notes part is ticked |
 | Local calendars and their events | Yes, if the Calendar part is ticked. Calendars of accounts are not included |
-| Download list and settings of Telos Downloads | Yes, if the Downloads part is ticked. Not the downloaded files, not cookies or `Authorization` headers, not the default folder |
+| Download list and settings of Telos Transfer | Yes, if the Downloads part is ticked. Not the downloaded files, not cookies or `Authorization` headers, not the default folder |
 | Quick actions | Yes |
 | Cloud logins (Nextcloud, ownCloud) | No |
 | Intruder photos | No |
 | Passwords and API keys of the Telos apps | Removed from the file |
 | Hidden numbers and protected call numbers of Telos Phone | Removed from the file |
 | Custom lock PIN (hash) | No. A restore keeps the PIN lock of this device |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The backup is a plain ZIP, **not encrypted**. Keep it somewhere private. The file records the app version,
 the device model and the time, and the restore screen shows them. Compatibility is checked by format

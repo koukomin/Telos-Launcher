@@ -4,7 +4,6 @@
     <string name="telos_magnifier_app_label">Gloine formhéadúcháin</string>
     <string name="telos_flashlight_app_label">Tóirse</string>
     <string name="hf_freeze_disconnect">Disconnected</string>
-    <string name="android_webview_name">Android WebView</string>
     <string name="confirmation_delete_shapes_scheme">Do you really want to delete the shape scheme %1$s?</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
@@ -158,4 +157,21 @@
     <string name="stremio_audio_media_default">Rian fuaime réamhshocraithe físeán</string>
     <string name="stremio_audio_no_primary">Gan príomhtheanga fuaime</string>
     <string name="stremio_audio_media_default_summary">Úsáideann sé an rian fuaime marcáilte mar réamhshocrú san fhís, nuair atá sé ar fáil.</string>
+    <string name="au_media_pip_on_leave">Mionscáileán agus tú ag imeacht</string>
+    <string name="media_settings_playback_audio">Athsheinm agus fuaim</string>
+    <string name="media_settings_search_youtube">Cuardach agus YouTube</string>
+    <string name="media_settings_ui_appearance">Comhéadan agus cuma</string>
+    <string name="telos_media_settings">Socruithe Telos Media</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aipeanna réidh le reo: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Aipeanna faoi ghlas: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Aipeanna gréasáin faoi ghlas: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Grianghraif: %1$d</item>
+    </plurals>
 </resources>

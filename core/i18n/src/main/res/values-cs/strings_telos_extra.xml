@@ -4,7 +4,6 @@
     <string name="telos_magnifier_app_label">Lupa</string>
     <string name="telos_flashlight_app_label">Svítilna</string>
     <string name="hf_freeze_disconnect">Disconnected</string>
-    <string name="android_webview_name">Android WebView</string>
     <string name="confirmation_delete_shapes_scheme">Do you really want to delete the shape scheme %1$s?</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
@@ -166,4 +165,16 @@
     <string name="stremio_audio_media_default">Výchozí zvuková stopa videa</string>
     <string name="stremio_audio_no_primary">Žádný primární jazyk zvuku</string>
     <string name="stremio_audio_media_default_summary">Použije zvukovou stopu označenou jako výchozí ve videu, pokud je k dispozici.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplikace připravené ke zmrazení: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Uzamčené aplikace: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Uzamčené webové aplikace: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotky: %1$d</item>
+    </plurals>
 </resources>

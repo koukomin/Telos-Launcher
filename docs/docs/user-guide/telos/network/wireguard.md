@@ -28,7 +28,13 @@ The tunnel is used only after the firewall allowed a connection. DNS questions o
 
 ## Torrents through a WireGuard config
 
-In Settings > Downloads > Network > Proxy, **Torrents through Telos Network WireGuard** lets Telos Downloads and Telos Video send torrent traffic through one of your configs. Telos opens a local HTTP proxy bridged to that config; it exists only while Telos Network is on and the config is connected, otherwise torrents wait and nothing connects directly. It carries TCP only (no DHT or uTP), and other apps on the device could use the local proxy while it runs.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:555204cdeec6b5fa4e63108d1f4fb1c53b8796933e5e9000ea04422ca18073c4 -->
+
+In Settings > Downloads > Network > Proxy, **Torrents through Telos Network WireGuard** lets Telos Transfer and Telos Video send torrent traffic through one of your configs. Telos opens a local HTTP proxy bridged to that config; it exists only while Telos Network is on and the config is connected, otherwise torrents wait and nothing connects directly. It carries TCP only (no DHT or uTP), and other apps on the device could use the local proxy while it runs.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 A VPN does not make you anonymous: the provider of the tunnel sees your traffic. Only use configurations from providers you trust.
 

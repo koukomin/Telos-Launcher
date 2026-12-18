@@ -7,8 +7,6 @@ import de.mm20.launcher2.ktx.formatToString
 import de.mm20.launcher2.preferences.weather.WeatherLocation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.absoluteValue
-import kotlin.math.roundToInt
 
 internal abstract class GeocoderWeatherProvider(
     private val context: Context,
@@ -44,35 +42,16 @@ internal abstract class GeocoderWeatherProvider(
     }
 
     internal suspend fun getLocationName(lat: Double, lon: Double): String {
-        if (!Geocoder.isPresent()) return formatLatLon(lat, lon)
+        if (!Geocoder.isPresent()) return formatWeatherCoordinates(lat, lon)
         return withContext(Dispatchers.IO) {
             try {
                 Geocoder(context).getFromLocation(lat, lon, 1)
                     ?.firstOrNull()
-                    ?.formatToString() ?: formatLatLon(lat, lon)
+                    ?.formatToString() ?: formatWeatherCoordinates(lat, lon)
             } catch (e: Exception) {
                 CrashReporter.logException(e)
-                formatLatLon(lat, lon)
+                formatWeatherCoordinates(lat, lon)
             }
         }
-    }
-
-    internal fun formatLatLon(lat: Double, lon: Double): String {
-        val absLat = lat.absoluteValue
-        val absLon = lon.absoluteValue
-
-        val dLat = absLat.toInt()
-        val dLon = absLon.toInt()
-
-        val mLat = ((absLat - dLat) * 60).roundToInt()
-
-        val mLon = ((absLon - dLon) * 60).roundToInt()
-
-
-        val dmsLat = "$dLat°$mLat'${if (lat >= 0) "N" else "S"}"
-
-        val dmsLon = "$dLon°$mLon'${if (lat >= 0) "E" else "W"}"
-
-        return "$dmsLat $dmsLon"
     }
 }

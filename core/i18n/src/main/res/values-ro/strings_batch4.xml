@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Descărcări</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Caută în descărcări</string>
     <string name="dl_tab_all">Toate</string>
     <string name="dl_tab_active">Active</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Eșuate</string>
     <string name="dl_tab_torrents">Torrente</string>
     <string name="dl_empty_title">Nicio descărcare încă</string>
-    <string name="dl_empty_text">Atingeți Adaugă și lipiți un link sau distribuiți un link către Telos Downloads.</string>
+    <string name="dl_empty_text">Atingeți Adaugă și lipiți un link sau distribuiți un link către Telos Transfer.</string>
     <string name="dl_empty_filter_title">Nimic aici</string>
     <string name="dl_empty_filter_text">Nicio descărcare nu corespunde acestui filtru.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Descarcă</string>
     <string name="dl_t_add_without_list">Adaugă fără lista de fișiere</string>
     <string name="dl_t_duplicate">Acest torrent este deja în listă</string>
-    <string name="dl_t_download_in_downloads">Descarcă în Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Descarcă în Telos Transfer</string>
     <string name="dl_t_prio_skip">Omite</string>
     <string name="dl_t_prio_low">Scăzută</string>
     <string name="dl_t_prio_normal">Normală</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Limită de viteză a acestui torrent (KB/s, 0 = fără)</string>
     <string name="dl_p3_file_missing">Fișier lipsă</string>
     <string name="dl_p3_backup_group_downloads">Descărcări</string>
-    <string name="dl_p3_backup_group_downloads_summary">Lista descărcărilor și setările Telos Downloads (nu fișierele descărcate, nu cookie-urile)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Lista descărcărilor și setările Telos Transfer (nu fișierele descărcate, nu cookie-urile)</string>
     <string name="dl_p3_download_with_telos">Descarcă cu Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Adaugă %1$d descărcare</item>

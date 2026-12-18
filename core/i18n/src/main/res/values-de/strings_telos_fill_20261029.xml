@@ -10,7 +10,7 @@
     <string name="store_audio_focus_mute_app_summary">Schaltet die gesamte Audioausgabe dieser App vollständig stumm</string>
     <string name="store_tab_installed_apps">Installierte Apps</string>
     <string name="store_show_virtual_apps">Virtuelle Apps anzeigen</string>
-    <string name="preference_screen_tweaks">Tweaks</string>
+    <string name="preference_screen_tweaks">Feineinstellungen</string>
     <string name="preference_screen_tweaks_summary">Systemanpassungen, Bildwiederholrate und Lautstärke (Shizuku/Root)</string>
     <string name="settings_system_automation">Systemautomatisierung &amp; Shizuku</string>
     <string name="settings_shizuku_autostart">Shizuku-Autostart</string>

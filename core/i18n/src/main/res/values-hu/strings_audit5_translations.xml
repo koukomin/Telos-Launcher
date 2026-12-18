@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Ennek a webalkalmazásnak a sütijeinek és webhelyadatainak törlése</string>
     <string name="au5_webapps3_clear_done">Sütik és webhelyadatok törölve</string>
     <string name="au5_wgtorrent_title">Torrentek a Telos Network WireGuardján keresztül</string>
-    <string name="au5_wgtorrent_desc">A torrentek (Telos Downloads és Telos Video) kizárólag a Telos Network kiválasztott WireGuard proxyján keresztül csatlakoznak. Telos ehhez helyi HTTP proxyt nyit, amely csak akkor létezik, amíg a Telos Network be van kapcsolva és a proxy csatlakozik. Ellenkező esetben a torrentek várakoznak, és semmi sem csatlakozik közvetlenül. Ez a torrentek esetében felváltja a fenti proxyt. A HTTP proxy csak TCP-t visz, ezért a DHT és az uTP ki van kapcsolva. Amíg fut, az eszköz más alkalmazásai is használhatják a helyi proxyt.</string>
+    <string name="au5_wgtorrent_desc">A torrentek (Telos Transfer és Telos Video) kizárólag a Telos Network kiválasztott WireGuard proxyján keresztül csatlakoznak. Telos ehhez helyi HTTP proxyt nyit, amely csak akkor létezik, amíg a Telos Network be van kapcsolva és a proxy csatlakozik. Ellenkező esetben a torrentek várakoznak, és semmi sem csatlakozik közvetlenül. Ez a torrentek esetében felváltja a fenti proxyt. A HTTP proxy csak TCP-t visz, ezért a DHT és az uTP ki van kapcsolva. Amíg fut, az eszköz más alkalmazásai is használhatják a helyi proxyt.</string>
     <string name="au5_wgtorrent_none">Nincs használatban</string>
     <string name="au5_wgtorrent_no_configs">A Telos Networkben még nincs WireGuard proxy.</string>
     <string name="au5_wgtorrent_summary">Torrentek WireGuardon keresztül: %1$s</string>

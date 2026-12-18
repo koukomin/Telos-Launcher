@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Vymazať súbory cookie a údaje webov tejto webovej aplikácie</string>
     <string name="au5_webapps3_clear_done">Súbory cookie a údaje webov boli vymazané</string>
     <string name="au5_wgtorrent_title">Torrenty cez WireGuard v Telos Network</string>
-    <string name="au5_wgtorrent_desc">Torrenty (Telos Downloads a Telos Video) sa pripájajú iba cez vybraté proxy WireGuard v Telos Network. Telos preň otvorí lokálne HTTP proxy, ktoré existuje len keď je Telos Network zapnutá a proxy pripojené. Inak torrenty čakajú a nič sa nepripája priamo. Tým sa pre torrenty nahrádza proxy vyššie. HTTP proxy prenáša iba TCP, preto sú DHT a uTP vypnuté. Kým beží, môžu lokálne proxy používať aj iné aplikácie v tomto zariadení.</string>
+    <string name="au5_wgtorrent_desc">Torrenty (Telos Transfer a Telos Video) sa pripájajú iba cez vybraté proxy WireGuard v Telos Network. Telos preň otvorí lokálne HTTP proxy, ktoré existuje len keď je Telos Network zapnutá a proxy pripojené. Inak torrenty čakajú a nič sa nepripája priamo. Tým sa pre torrenty nahrádza proxy vyššie. HTTP proxy prenáša iba TCP, preto sú DHT a uTP vypnuté. Kým beží, môžu lokálne proxy používať aj iné aplikácie v tomto zariadení.</string>
     <string name="au5_wgtorrent_none">Nepoužité</string>
     <string name="au5_wgtorrent_no_configs">V Telos Network zatiaľ nie je žiadne proxy WireGuard.</string>
     <string name="au5_wgtorrent_summary">Torrenty cez WireGuard: %1$s</string>

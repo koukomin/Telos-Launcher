@@ -4,7 +4,6 @@
     <string name="telos_magnifier_app_label">拡大鏡</string>
     <string name="telos_flashlight_app_label">懐中電灯</string>
     <string name="hf_freeze_disconnect">Disconnected</string>
-    <string name="android_webview_name">Android WebView</string>
     <string name="confirmation_delete_shapes_scheme">シェイプスキーム %1$s を削除しますか？</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
@@ -166,4 +165,16 @@
     <string name="stremio_audio_media_default">ビデオのデフォルトのオーディオトラック</string>
     <string name="stremio_audio_no_primary">第一音声言語なし</string>
     <string name="stremio_audio_media_default_summary">利用可能な場合は、ビデオ内でデフォルトとしてマークされたオーディオ トラックを使用します。</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">凍結可能なアプリ数：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">ロック中のアプリ数：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">ロック中のウェブアプリ数：%1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">写真の枚数：%1$d</item>
+    </plurals>
 </resources>

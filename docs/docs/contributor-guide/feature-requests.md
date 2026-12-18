@@ -1,5 +1,11 @@
 # Feature Requests
 
-If you have an idea for a new feature, just create a new issue. Please be as descriptive as possible, this will greatly enhance your chances of not simply being ignored.
+<!-- coderabbit-ai-generated:v1 -->
 
-Approved requests will be marked with the <Badge type="info">[enhancement](https://github.com/MM2-0/Kvaesitso/labels/enhancement)</Badge> label. However this does not give any information about how soon the feature will be implemented.
+<!-- coderabbit-ai-generated-section:v1:0ef316bd92726f863c0fdd3956eaa6c47b270da51b0528199f865fa0753117e1 -->
+
+Search [Telos issues](https://github.com/koukomin/Telos-Launcher/issues) for similar requests first.
+If nobody has proposed the feature, [open a new issue](https://github.com/koukomin/Telos-Launcher/issues/new).
+Describe what you are trying to do, how the feature would help and any workarounds you have tried.
+
+<!-- /coderabbit-ai-generated:v1 -->

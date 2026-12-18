@@ -10,7 +10,7 @@
     <string name="store_audio_focus_mute_app_summary">Zet alle audio-uitvoer van deze app volledig stil</string>
     <string name="store_tab_installed_apps">Geïnstalleerde apps</string>
     <string name="store_show_virtual_apps">Virtuele apps tonen</string>
-    <string name="preference_screen_tweaks">Tweaks</string>
+    <string name="preference_screen_tweaks">Fijnafstelling</string>
     <string name="preference_screen_tweaks_summary">Systeetaanpassingen, verversingssnelheid en volume (Shizuku/Root)</string>
     <string name="settings_system_automation">Systeemautomatisering en Shizuku</string>
     <string name="settings_shizuku_autostart">Shizuku automatisch starten</string>

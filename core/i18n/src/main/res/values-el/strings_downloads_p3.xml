@@ -103,7 +103,7 @@
     <string name="dl_p3_torrent_limit">Όριο ταχύτητας αυτού του torrent (KB/s, 0 = κανένα)</string>
     <string name="dl_p3_file_missing">Το αρχείο λείπει</string>
     <string name="dl_p3_backup_group_downloads">Λήψεις</string>
-    <string name="dl_p3_backup_group_downloads_summary">Η λίστα λήψεων και οι ρυθμίσεις του Telos Downloads (όχι τα ληφθέντα αρχεία, όχι τα cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Η λίστα λήψεων και οι ρυθμίσεις του Telos Transfer (όχι τα ληφθέντα αρχεία, όχι τα cookies)</string>
     <string name="dl_p3_download_with_telos">Λήψη με το Telos</string>
 
     

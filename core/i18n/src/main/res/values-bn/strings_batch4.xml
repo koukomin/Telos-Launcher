@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">ডাউনলোড</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">ডাউনলোড খুঁজুন</string>
     <string name="dl_tab_all">সব</string>
     <string name="dl_tab_active">সক্রিয়</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">ব্যর্থ</string>
     <string name="dl_tab_torrents">টরেন্ট</string>
     <string name="dl_empty_title">এখনও কোনো ডাউনলোড নেই</string>
-    <string name="dl_empty_text">যোগ করুন-এ ট্যাপ করে লিংক পেস্ট করুন, অথবা কোনো লিংক Telos ডাউনলোডে শেয়ার করুন।</string>
+    <string name="dl_empty_text">যোগ করুন-এ ট্যাপ করে লিংক পেস্ট করুন, অথবা কোনো লিংক Telos Transfer-এ শেয়ার করুন।</string>
     <string name="dl_empty_filter_title">এখানে কিছু নেই</string>
     <string name="dl_empty_filter_text">এই ফিল্টারের সাথে কোনো ডাউনলোড মেলেনি।</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">ডাউনলোড</string>
     <string name="dl_t_add_without_list">ফাইলের তালিকা ছাড়া যোগ করুন</string>
     <string name="dl_t_duplicate">এই টরেন্ট ইতিমধ্যে তালিকায় আছে</string>
-    <string name="dl_t_download_in_downloads">Telos ডাউনলোডে ডাউনলোড করুন</string>
+    <string name="dl_t_download_in_downloads">Telos Transfer-এ ডাউনলোড করুন</string>
     <string name="dl_t_prio_skip">বাদ দিন</string>
     <string name="dl_t_prio_low">কম</string>
     <string name="dl_t_prio_normal">স্বাভাবিক</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">এই টরেন্টের গতিসীমা (KB/s, 0 = সীমাহীন)</string>
     <string name="dl_p3_file_missing">ফাইল নেই</string>
     <string name="dl_p3_backup_group_downloads">ডাউনলোড</string>
-    <string name="dl_p3_backup_group_downloads_summary">ডাউনলোডের তালিকা ও Telos ডাউনলোডের সেটিংস (ডাউনলোড করা ফাইল ও কুকি নয়)</string>
+    <string name="dl_p3_backup_group_downloads_summary">ডাউনলোডের তালিকা ও Telos Transfer-এর সেটিংস (ডাউনলোড করা ফাইল ও কুকি নয়)</string>
     <string name="dl_p3_download_with_telos">Telos দিয়ে ডাউনলোড করুন</string>
     <plurals name="dl_add_count">
         <item quantity="one">%1$dটি ডাউনলোড যোগ করুন</item>

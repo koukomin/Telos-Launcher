@@ -1,4 +1,10 @@
-# Torrents in Telos Downloads
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7bc437d4a8838eed407276705aa33b3b2c9319d16eaff15903ff53aea94329b0 -->
+
+# Torrents in Telos Transfer
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Magnet links and `.torrent` files, with a choice of files, seeding limits, speed limits, encryption and IP block lists.
 
@@ -19,12 +25,18 @@ projects was copied.
 
 ## Adding a torrent
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8d597f7c7642a0697284bddde0ee98574d98c9a76d2770bb2197b8257e3abb3c -->
+
 | Way | How |
 | --- | --- |
 | Torrents tab | **Add** opens the torrent sheet. Paste a magnet link or a `.torrent` address (http or https), or choose a `.torrent` file |
 | All downloads | Pasting a magnet link or `.torrent` address into the normal **Add** sheet moves you to the torrent sheet |
-| From another app | **Share** the link as text to **Telos Downloads**, or open a magnet link, a `.torrent` address or a `.torrent` file with it. Telos Video is offered for the same links; you choose. Video streams while it downloads and deletes everything afterwards, Downloads keeps the files |
-| From Telos Video | In **Play from the web**, a magnet link or `.torrent` address gets the button **Download in Telos Downloads** |
+| From another app | **Share** the link as text to **Telos Transfer**, or open a magnet link, a `.torrent` address or a `.torrent` file with it. Telos Video is offered for the same links; you choose. Video streams while it downloads and deletes everything afterwards, Downloads keeps the files |
+| From Telos Video | In **Play from the web**, a magnet link or `.torrent` address gets the button **Download in Telos Transfer** |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **The file list first.** A `.torrent` file or address is read right away. For a magnet link press **Get file list**: Telos asks
 the swarm for the torrent's description (up to 75 seconds; this needs DHT or trackers and at least one peer that answers).
@@ -79,7 +91,13 @@ When the file list is known, Telos checks before a torrent starts that the worki
 - Android 15 limits the foreground service type used here ("data sync") to about six hours a day. When it ends, the running
   torrents are paused, not failed.
 
-## Rules from Telos Downloads that torrents follow
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fe031fa0aeceb02f0e9d99352c081fb0f4619eeb6e0fffe8ee23ecf6b041d112 -->
+
+## Rules from Telos Transfer that torrents follow
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Wi-Fi only** and **pause when the battery is low** apply (everything waits and starts again by itself). The global speed limit applies to
 torrents when no torrent download limit is set. Notifications, the foreground service, **Pause all / Resume all**, search and the

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Letöltések</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Keresés a letöltések között</string>
     <string name="dl_tab_all">Mind</string>
     <string name="dl_tab_active">Aktív</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Sikertelen</string>
     <string name="dl_tab_torrents">Torrentek</string>
     <string name="dl_empty_title">Még nincs letöltés</string>
-    <string name="dl_empty_text">Koppintson a Hozzáadás gombra, és illesszen be egy linket, vagy ossza meg a linket a Telos Downloads alkalmazással.</string>
+    <string name="dl_empty_text">Koppintson a Hozzáadás gombra, és illesszen be egy linket, vagy ossza meg a linket a Telos Transfer alkalmazással.</string>
     <string name="dl_empty_filter_title">Itt nincs semmi</string>
     <string name="dl_empty_filter_text">Egy letöltés sem felel meg ennek a szűrőnek.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Letöltés</string>
     <string name="dl_t_add_without_list">Hozzáadás fájllista nélkül</string>
     <string name="dl_t_duplicate">Ez a torrent már szerepel a listán</string>
-    <string name="dl_t_download_in_downloads">Letöltés a Telos Downloads alkalmazásban</string>
+    <string name="dl_t_download_in_downloads">Letöltés a Telos Transfer alkalmazásban</string>
     <string name="dl_t_prio_skip">Kihagyás</string>
     <string name="dl_t_prio_low">Alacsony</string>
     <string name="dl_t_prio_normal">Normál</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Ennek a torrentnek a sebességkorlátja (KB/s, 0 = nincs)</string>
     <string name="dl_p3_file_missing">A fájl hiányzik</string>
     <string name="dl_p3_backup_group_downloads">Letöltések</string>
-    <string name="dl_p3_backup_group_downloads_summary">A letöltések listája és a Telos Downloads beállításai (a letöltött fájlok és a sütik nélkül)</string>
+    <string name="dl_p3_backup_group_downloads_summary">A letöltések listája és a Telos Transfer beállításai (a letöltött fájlok és a sütik nélkül)</string>
     <string name="dl_p3_download_with_telos">Letöltés a Telosszal</string>
     <plurals name="dl_add_count">
         <item quantity="one">%1$d letöltés hozzáadása</item>

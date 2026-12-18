@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Kaip naudoti „Telos“ programas ir jų funkcijas.</string>
     <string name="telos_help_start_tutorial">Pradėti vadovą</string>
     <string name="telos_help_tutorial">Vadovas</string>
-    <string name="telos_help_preview_body">%1$s apžvalga dar neparengta. Programą galite atidaryti čia.</string>
     <string name="telos_help_open_app">Atidaryti %1$s</string>
     <string name="telos_calculator_help_desc">Skaičiavimai, vienetų keitimas ir PVM.</string>
     <string name="telos_media_help_desc">Muzika, vaizdo įrašai ir biblioteka.</string>

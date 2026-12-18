@@ -4,7 +4,6 @@
     <string name="telos_magnifier_app_label">Povečevalno steklo</string>
     <string name="telos_flashlight_app_label">Svetilka</string>
     <string name="hf_freeze_disconnect">Disconnected</string>
-    <string name="android_webview_name">Android WebView</string>
     <string name="confirmation_delete_shapes_scheme">Do you really want to delete the shape scheme %1$s?</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
@@ -158,4 +157,16 @@
     <string name="stremio_audio_media_default">Privzeti zvočni posnetek videa</string>
     <string name="stremio_audio_no_primary">Ni primarnega zvočnega jezika</string>
     <string name="stremio_audio_media_default_summary">Uporabi zvočni posnetek, ki je v videu označen kot privzeti, ko je na voljo.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplikacije, pripravljene na zamrznitev: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Zaklenjene aplikacije: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Zaklenjene spletne aplikacije: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotografije: %1$d</item>
+    </plurals>
 </resources>
