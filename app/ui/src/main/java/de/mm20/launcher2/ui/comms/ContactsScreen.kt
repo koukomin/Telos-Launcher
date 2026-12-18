@@ -14,7 +14,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -158,11 +157,14 @@ fun ContactsScreen(
             }
         } else {
 
-    val filtered = remember(contacts, query, starredFilter, selectedAccounts) {
-        val visible = contacts.filter { it.isInAccounts(selectedAccounts) }
-        val pool = if (starredFilter) visible.filter { it.starred } else visible
-        ContactSearch.search(query, pool)
+    // INVARIANT: the favorites strip and search results honor the same account selection.
+    val visible = remember(contacts, selectedAccounts) {
+        contacts.filter { it.isInAccounts(selectedAccounts) }
     }
+    val pool = remember(visible, starredFilter) {
+        if (starredFilter) visible.filter { it.starred } else visible
+    }
+    val filtered = remember(pool, query) { ContactSearch.search(query, pool) }
     val rows = remember(filtered, query) {
         val grouped: Map<Char, List<DialerContact>> = if (query.isBlank()) {
             filtered.groupBy {
@@ -206,7 +208,7 @@ fun ContactsScreen(
             )
 
             if (showLocalSearch && query.isBlank() && !starredFilter) {
-                val starred = remember(contacts) { contacts.filter { it.starred } }
+                val starred = remember(visible) { visible.filter { it.starred } }
                 if (starred.isNotEmpty()) {
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),

@@ -14,7 +14,15 @@ Open **Contacts** (**Επαφές** in Greek) from the Telos drawer, launcher se
 
 <!-- coderabbit-ai-generated-section:v1:5741723ee793747711c20243cf456e7df70e82c042f811d40a848932ac20f86f -->
 
-Its address book is the one used by [Phone](../phone/), with the accounts already synchronized to the device. Use the list control to choose Compact or Comfort spacing, and the star to pin frequently used actions. Standalone Contacts and the Phone tab remember these choices separately.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3f926dd42f5d9594ed8c53d1a2daf5ebb30e6037e409b27f0767abedf387265f -->
+
+Contacts shares its address book with [Phone](../phone/). The account filter applies to the list, search results and favorites strip. Select **All accounts** to show contacts from every account again.
+
+Use the list control to choose Compact or Comfort spacing, and the star to pin frequently used actions. Standalone Contacts and the Phone tab remember these choices separately.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
