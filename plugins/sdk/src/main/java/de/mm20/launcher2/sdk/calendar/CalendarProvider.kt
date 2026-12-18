@@ -9,15 +9,11 @@ import de.mm20.launcher2.plugin.config.QueryPluginConfig
 import de.mm20.launcher2.plugin.contracts.CalendarPluginContract
 import de.mm20.launcher2.plugin.contracts.CalendarPluginContract.CalendarListColumns
 import de.mm20.launcher2.plugin.contracts.CalendarPluginContract.EventColumns
-import de.mm20.launcher2.plugin.contracts.SearchPluginContract
 import de.mm20.launcher2.plugin.data.buildCursor
 import de.mm20.launcher2.plugin.data.get
 import de.mm20.launcher2.sdk.base.QueryPluginProvider
 import de.mm20.launcher2.sdk.utils.launchWithCancellationSignal
 import de.mm20.launcher2.search.calendar.CalendarQuery
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 abstract class CalendarProvider(
     config: QueryPluginConfig,
