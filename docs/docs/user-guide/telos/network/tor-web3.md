@@ -1,6 +1,12 @@
 # Tor and Web3 names
 
-Open **Telos Network → Tor / Web3**. These are separate tools: Tor routes network connections; Web3 lookup reads website and wallet records.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d34ad9cfafd53cafd169da5ce5185514328811c573deddb3c9197d902132a09 -->
+
+Open **Telos Network → Tor / Web3**. These are separate tools: Tor routes network connections; Web3 lookup reads website and wallet records. For an HTTPS shortcut, choose **Tor** or **WireGuard** with **Plain text** in its renderer menu. Start Tor or select a WireGuard local proxy in Network first. The reader requests one document through that proxy, including HTTPS redirects, and displays text only. It cannot log in, run scripts, open links or download attachments. If disconnected it shows no page. Close existing browser sessions before changing modes; other tabs, existing connections and ordinary WebViews are outside this setting.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Tor
 

@@ -21,7 +21,8 @@ interface WebAppShortcut : SavableSearchable {
      * Package name of a specific installed browser to open this web app with, via Custom Tabs.
      * `null` means the embedded in-app WebView (the default). If the package is no longer
      * installed, or no longer supports Custom Tabs, launching silently falls back to the
-     * embedded WebView.
+     * embedded WebView. Reserved telos-reader: identifiers select a text-only proxy
+     * renderer instead; they must never fall back to a browser or WebView.
      */
     val rendererPackage: String?
 
@@ -78,5 +79,16 @@ interface WebAppShortcut : SavableSearchable {
         Website,
         System,
         Custom
+    }
+}
+
+/** The colon cannot appear in an Android package name. Unknown reader modes are blocked. */
+enum class WebReader(val id: String, val network: String) {
+    Tor("telos-reader:tor", "Tor"),
+    WireGuard("telos-reader:wireguard", "WireGuard");
+
+    companion object {
+        fun reserved(renderer: String?) = renderer?.startsWith("telos-reader:") == true
+        fun from(renderer: String?) = entries.firstOrNull { it.id == renderer }
     }
 }

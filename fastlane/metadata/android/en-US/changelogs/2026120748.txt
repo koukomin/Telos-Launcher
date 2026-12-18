@@ -1,4 +1,4 @@
-• Stremio, weather, markup, web apps, playlists.
+• Stremio, weather, markup, lists, Tor/WG reader.
 • Show the add-on notice before opening links; clarify torrent risks.
 • Faster YouTube startup and simpler Media navigation.
 • Unified Media settings and Stremio account sign-in.
