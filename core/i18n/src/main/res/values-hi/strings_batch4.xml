@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">डाउनलोड</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">डाउनलोड खोजें</string>
     <string name="dl_tab_all">सभी</string>
     <string name="dl_tab_active">सक्रिय</string>

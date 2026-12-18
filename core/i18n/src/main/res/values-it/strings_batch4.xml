@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Download</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Cerca nei download</string>
     <string name="dl_tab_all">Tutti</string>
     <string name="dl_tab_active">Attivi</string>

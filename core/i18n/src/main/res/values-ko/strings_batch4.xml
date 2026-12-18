@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">다운로드</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">다운로드 검색</string>
     <string name="dl_tab_all">전체</string>
     <string name="dl_tab_active">진행 중</string>
