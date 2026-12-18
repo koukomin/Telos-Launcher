@@ -7,8 +7,17 @@ Every user-visible string of a new or changed feature must be translated into al
    `python3 tools/i18n/extract.py <code>` (writes `missing/<code>.json`: key -> English text, only keys the language does not have yet).
 2. Translate each key (a tool or a person), write `done/<code>.part1.json` (key -> translation),
    and for plurals `done/<code>.plurals.json` (key -> {quantity: text}).
-3. `python3 tools/i18n/build.py <code>` checks that the placeholders (%s, %d, %1$s, tags) are unchanged and writes
-   `core/i18n/src/main/res/values-<code>/strings_telos_translations.xml`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee1534a3f7e8b54a8dca639a86c96f44f61acf361564511a8808dfef0291cf0e -->
+
+3. Run `python3 tools/i18n/build.py <code>` to append missing entries to
+   `core/i18n/src/main/res/values-<code>/strings_telos_translations.xml`. The builder preserves existing
+   keys and reports skipped entries. Check its output for mismatched placeholders and invalid plurals.
+   Each plural needs an `other` form. Extraction omits aliases such as `@string/hc_apply` because
+   Android resolves the translated target at runtime.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Do not add a new `strings_<feature>.xml` per locale. Put English in `values/strings_telos_extra.xml` (or the generated translations catalog) and the same keys in each `values-*/strings_telos_extra.xml` or `strings_telos_translations.xml`.
 

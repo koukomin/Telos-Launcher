@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.fit
 
-import android.content.Context
 import androidx.health.connect.client.records.SleepSessionRecord
 import java.time.Duration
 import java.time.Instant
