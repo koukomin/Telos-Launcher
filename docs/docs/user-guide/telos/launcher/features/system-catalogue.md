@@ -452,7 +452,7 @@ apps panel, Home screen menu, Launcher settings, Feed (non-release builds only) 
 
 | Setting | Where in Settings | Default | Effect |
 | --- | --- | --- | --- |
-| Crash reporter | Advanced > Debug > Crash reporter | n/a | Lists local error and crash reports from the last 7 days, newest first. Filter buttons for exceptions and crashes. Crashes shown by default, exceptions only in debug builds |
+| Crash reporter | Advanced > Debug > Crash reporter | n/a | Lists local error and crash reports from the last 7 days, newest first. Filter buttons for exceptions and crashes. Crashes shown by default, exceptions shown by default in debug builds |
 | Crash report link | Settings route | n/a | Route `settings/debug/crashreport` with a report path opens one report. The reporter module declares `POST_NOTIFICATIONS` |
 | Logs | Advanced > Debug > Logs | n/a | View and export application logs |
 | Memory snapshot | Advanced > Debug | n/a | Writes a `.hprof` heap dump to the external cache and opens the share sheet. The app freezes while it runs |
