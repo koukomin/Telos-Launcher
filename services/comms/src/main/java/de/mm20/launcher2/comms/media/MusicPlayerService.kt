@@ -115,9 +115,14 @@ class MusicPlayerService : MediaSessionService() {
                 return
             }
             val items = JSONArray()
-            for (i in 0 until minOf(count, MAX_SAVED_ITEMS)) {
+            // INVARIANT: the saved position belongs to the active item, even in a capped queue.
+            val current = player.currentMediaItemIndex.coerceIn(0, count - 1)
+            val start = if (current < MAX_SAVED_ITEMS) 0 else minOf(current, count - MAX_SAVED_ITEMS)
+            var savedIndex = -1
+            for (i in start until start + minOf(count, MAX_SAVED_ITEMS)) {
                 val item = player.getMediaItemAt(i)
-                val uri = item.localConfiguration?.uri ?: continue
+                val uri = item.localConfiguration?.uri?.takeIf { it.toString().isNotBlank() } ?: continue
+                if (i == current) savedIndex = items.length()
                 items.put(
                     JSONObject()
                         .put("id", item.mediaId)
@@ -130,8 +135,8 @@ class MusicPlayerService : MediaSessionService() {
             }
             prefs.edit()
                 .putString("items", items.toString())
-                .putInt("index", player.currentMediaItemIndex)
-                .putLong("position", player.currentPosition.coerceAtLeast(0L))
+                .putInt("index", savedIndex.coerceAtLeast(0))
+                .putLong("position", if (savedIndex >= 0) player.currentPosition.coerceAtLeast(0L) else 0L)
                 .putBoolean("shuffle", player.shuffleModeEnabled)
                 .putInt("repeat", player.repeatMode)
                 .apply()
@@ -161,9 +166,10 @@ class MusicPlayerService : MediaSessionService() {
             if (items.isEmpty()) return
             player.shuffleModeEnabled = prefs.getBoolean("shuffle", false)
             player.repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
-            val index = prefs.getInt("index", 0).coerceIn(0, items.size - 1)
+            val savedIndex = prefs.getInt("index", 0)
+            val index = savedIndex.coerceIn(items.indices)
             // paused: the person decides when the music starts again
-            player.setMediaItems(items, index, prefs.getLong("position", 0L))
+            player.setMediaItems(items, index, if (savedIndex == index) prefs.getLong("position", 0L) else 0L)
             player.prepare()
         }
     }

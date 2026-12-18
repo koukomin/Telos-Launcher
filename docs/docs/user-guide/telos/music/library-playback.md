@@ -51,7 +51,13 @@ Tap a track. The **list you tapped in becomes the play queue**, and playback sta
 | Inside an artist | The artist's tracks by title |
 | Inside a playlist | Its available songs in the order you saved |
 
-The queue, the position, shuffle and repeat are saved, so playback comes back paused where you left it after the player stops. There is no "play next" or "add to queue". To change the queue, start again from a different list.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:710a883af8e8eec4f2ee44baeada0863f3c11bfc948f53b7b11ae3becf885388 -->
+
+The player saves up to 1,000 songs from the queue, including the current song, along with the playback position, shuffle and repeat settings. Playback resumes paused. There is no "play next" or "add to queue". To change the queue, start again from a different list.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Saved playlists
 
@@ -129,11 +135,16 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf3d88d5ada8bb4835a83efb318738faf923d1a263c4fa977c50a06bbf56f237 -->
+
+- No queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
-- There is no saved queue: it exists only while the player service is running.
 - Playback uses Media3 / ExoPlayer with official NextLib FFmpeg software decoders when the phone has no decoder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
 
@@ -149,6 +160,12 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Home, Now Playing and sharing
 
-The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums and Artists.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ed5bf84195181946f6584d069fdbc5b43eeefbdec0582251d059db373829c4c -->
+
+The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums, Artists and Playlists.
+
+<!-- /coderabbit-ai-generated:v1 -->
 **Now Playing** has large rounded artwork, a background gradient taken from the artwork colour and a handle that opens **Up next**, **Lyrics** and **Related**. Reduced animations switch the colour animation off.
 Long-press a song (or use its more icon) for **Play** and **Share** (the audio file); albums and artists share a list of titles.
