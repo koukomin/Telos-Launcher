@@ -16,7 +16,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.media.stremio.StremioBrowseControls
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
