@@ -815,4 +815,10 @@
     <string name="tsync_capability_server">Pergerakan dan salinan sisi pelayan bergantung pada perkhidmatan storan dan kebenaran anda.</string>
     <string name="tsync_capability_history">Sejarah versi adalah pilihan dan mesti didayakan untuk kerja ini. Memulihkan fail memerlukan akses tulis dan salinan yang disimpan.</string>
     <string name="tsync_capability_comparison">Jika kedua-dua perkhidmatan tidak menyediakan jumlah semak yang sama, perbandingan fail mungkin menggunakan saiz atau masa pengubahsuaian.</string>
+    <string name="au_media_pip_on_leave">Skrin mini semasa keluar</string>
+    <string name="media_settings_playback_audio">Main balik dan audio</string>
+    <string name="media_settings_search_youtube">Carian dan YouTube</string>
+    <string name="media_settings_ui_appearance">Antara muka dan rupa</string>
+    <string name="telos_media_settings">Tetapan Telos Media</string>
+    <string name="weather_dashboard_wind_from">Dari %1$d°</string>
 </resources>

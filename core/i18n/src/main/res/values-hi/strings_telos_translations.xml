@@ -2462,4 +2462,9 @@
     <string name="tsync_capability_server">सर्वर-साइड चालें और प्रतिलिपियाँ संग्रहण सेवा और आपकी अनुमतियों पर निर्भर करती हैं।</string>
     <string name="tsync_capability_history">संस्करण इतिहास वैकल्पिक है और इस कार्य के लिए इसे सक्षम किया जाना चाहिए। फ़ाइलों को पुनर्स्थापित करने के लिए लेखन पहुंच और रखी गई प्रतियों की आवश्यकता होती है।</string>
     <string name="tsync_capability_comparison">यदि दोनों सेवाएँ समान चेकसम प्रदान नहीं करती हैं, तो फ़ाइल तुलना में आकार या संशोधन समय का उपयोग किया जा सकता है।</string>
+    <string name="au_media_pip_on_leave">बाहर निकलते समय छोटी स्क्रीन</string>
+    <string name="media_settings_playback_audio">प्लेबैक और ऑडियो</string>
+    <string name="media_settings_search_youtube">खोज और YouTube</string>
+    <string name="media_settings_ui_appearance">इंटरफ़ेस और दिखावट</string>
+    <string name="telos_media_settings">Telos Media की सेटिंग</string>
 </resources>

@@ -800,21 +800,21 @@
     <string name="cyber_border_solid">Neón fijo</string>
     <string name="au_tv_sort_favorites_usage">Ordenar favoritos por visionado</string>
     <string name="au_tv_sort_favorites_usage_summary">Lista alfabética, con los vistos hace poco primero. Activado por defecto. Seguir viendo y recientes no están en la pestaña de inicio.</string>
-    <string name="au_media_pip_on_leave">Mini pantalla al salir</string>
+    <string name="au_media_pip_on_leave">Pantaila txikia irtetean</string>
     <string name="au_media_pip_on_leave_summary">Seguir reproduciendo en una ventana mini del sistema. Activado por defecto. Video, TV, YouTube y Stremio tienen su propio interruptor.</string>
     <string name="video_tap_to_unlock">Toca para desbloquear</string>
     <string name="video_stats_video">Vídeo: %1$s</string>
     <string name="video_stats_audio">Audio: %1$s (%2$d can.)</string>
     <string name="profile_locked_hint">Bloqueado — toca para desbloquear</string>
     <string name="profile_unlocked_hint">Desbloqueado — explorar</string>
-    <string name="telos_media_settings">Ajustes de Telos Media</string>
-    <string name="media_settings_ui_appearance">Interfaz y aspecto</string>
+    <string name="telos_media_settings">Telos Media aplikazioaren ezarpenak</string>
+    <string name="media_settings_ui_appearance">Interfazea eta itxura</string>
     <string name="media_settings_auto_hide_bottom_bar">Ocultar barra inferior automáticamente</string>
     <string name="media_settings_auto_hide_bottom_bar_summary">Ocultar la navegación inferior tras 3 s de inactividad o al desplazarse</string>
-    <string name="media_settings_search_youtube">Búsqueda y YouTube</string>
+    <string name="media_settings_search_youtube">Bilaketa eta YouTube</string>
     <string name="media_settings_clear_search_history">Borrar historial y caché de búsqueda</string>
     <string name="media_settings_clear_search_history_done">Historial y caché de búsqueda borrados.</string>
-    <string name="media_settings_playback_audio">Reproducción y audio</string>
+    <string name="media_settings_playback_audio">Erreprodukzioa eta audioa</string>
     <string name="media_settings_lists_favorites">Listas y favoritos</string>
     <string name="media_settings_reset_favorites">Restablecer favoritos y listas</string>
     <string name="media_settings_reset_favorites_confirm">¿Restablecer todas las listas y favoritos personalizados?</string>
@@ -938,4 +938,5 @@
     <string name="tsync_capability_server">Zerbitzariaren aldeko mugimenduak eta kopiak biltegiratze-zerbitzuaren eta zure baimenen araberakoak dira.</string>
     <string name="tsync_capability_history">Bertsioen historia hautazkoa da eta gaituta egon behar da lan honetarako. Fitxategiak leheneratzeko idazteko sarbidea eta gordetako kopiak behar dira.</string>
     <string name="tsync_capability_comparison">Bi zerbitzuek ez badute egiaztapen batura bera ematen, fitxategien konparaketak tamaina edo aldaketa denbora erabil dezake.</string>
+    <string name="weather_dashboard_wind_from">%1$d°-tik</string>
 </resources>
