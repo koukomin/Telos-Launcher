@@ -44,14 +44,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloat
 
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.component.dragSelectList
 import org.koin.compose.koinInject
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle

@@ -51,7 +51,6 @@ import de.mm20.launcher2.ui.component.virtualAppSettingsPane
 import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropColumn
 import de.mm20.launcher2.ui.component.dragndrop.LazyDragAndDropListState
-import de.mm20.launcher2.ui.component.dragndrop.rememberLazyDragAndDropListState
 import de.mm20.launcher2.ui.locals.LocalBackStack
 
 
