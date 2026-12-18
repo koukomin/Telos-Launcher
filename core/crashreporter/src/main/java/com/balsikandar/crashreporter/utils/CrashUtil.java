@@ -19,7 +19,6 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -49,63 +48,41 @@ public class CrashUtil {
 
     public static void saveCrashReport(@NonNull final Throwable throwable) {
 
-        String crashReportPath = CrashReporter.getCrashReportPath();
         String filename = getCrashLogTime() + Constants.CRASH_SUFFIX + Constants.FILE_EXTENSION;
-        writeToFile(crashReportPath, filename, getStackTrace(throwable));
-
-        //if (crashReportPath.isEmpty()) crashReportPath = getDefaultPath();
-
-        try {
-            showNotification(throwable.getLocalizedMessage(), filename);
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
+        File report = new File(getReportDirectory(), filename);
+        writeToFile(report, getStackTrace(throwable));
+        showNotification(throwable.getLocalizedMessage(), report.getAbsolutePath());
     }
 
     public static void logException(@NonNull final Exception exception) {
         if (!CrashReporter.isEnabled()) return;
 
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-
-                String crashReportPath = CrashReporter.getCrashReportPath();
-                final String filename = getCrashLogTime() + Constants.EXCEPTION_SUFFIX + Constants.FILE_EXTENSION;
-                writeToFile(crashReportPath, filename, getStackTrace(exception));
-
-                //showNotification(exception.getLocalizedMessage(), false);
-            }
+        new Thread(() -> {
+            String filename = getCrashLogTime() + Constants.EXCEPTION_SUFFIX + Constants.FILE_EXTENSION;
+            writeToFile(new File(getReportDirectory(), filename), getStackTrace(exception));
         }).start();
     }
 
-    private static void writeToFile(String crashReportPath, String filename, String crashLog) {
-
-        if (TextUtils.isEmpty(crashReportPath)) {
-            crashReportPath = getDefaultPath();
+    @NonNull
+    public static File getReportDirectory() {
+        String path = CrashReporter.getCrashReportPath();
+        if (path != null && !path.isEmpty()) {
+            File directory = new File(path);
+            if (directory.isDirectory()) return directory;
+            Log.e(TAG, "Invalid crash report directory; using the default directory");
         }
+        return new File(getDefaultPath());
+    }
 
-        File crashDir = new File(crashReportPath);
-        if (!crashDir.exists() || !crashDir.isDirectory()) {
-            crashReportPath = getDefaultPath();
-            Log.e(TAG, "Path provided doesn't exists : " + crashDir + "\nSaving crash report at : " + getDefaultPath());
-        }
-
-        BufferedWriter bufferedWriter;
-        try {
-            bufferedWriter = new BufferedWriter(new FileWriter(
-                    crashReportPath + File.separator + filename));
-
-            bufferedWriter.write(crashLog);
-            bufferedWriter.flush();
-            bufferedWriter.close();
-            Log.d(TAG, "crash report saved in : " + crashReportPath);
+    private static void writeToFile(File report, String crashLog) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(report))) {
+            writer.write(crashLog);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(TAG, "Could not write crash report", e);
         }
     }
 
-    private static void showNotification(String localisedMsg, @NonNull String fileName) throws UnsupportedEncodingException {
-
+    private static void showNotification(String localisedMsg, @NonNull String filePath) {
         if (CrashReporter.isNotificationEnabled()) {
             Context context = CrashReporter.getContext();
             if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -116,8 +93,6 @@ public class CrashUtil {
             createNotificationChannel(notificationManager, context);
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_NOTIFICATION_ID);
             builder.setSmallIcon(R.drawable.ic_warning_black_24dp);
-
-            String filePath = new File(getDefaultPath(), fileName).getAbsolutePath();
 
             Intent intent = new Intent();
             intent.setComponent(new ComponentName(context.getPackageName(), "de.mm20.launcher2.ui.settings.SettingsActivity"));
