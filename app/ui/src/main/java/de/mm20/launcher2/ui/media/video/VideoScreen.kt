@@ -10,7 +10,6 @@ import de.mm20.launcher2.base.R as BaseR
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
