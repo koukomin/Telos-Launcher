@@ -10,7 +10,8 @@ from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escap
 
 
 def placeholders(text):
-    return sorted(re.findall(r'%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|<[^>]+>', text))
+    # INVARIANT: PDF and batch rename templates use literal, case-sensitive tokens.
+    return sorted(re.findall(r'%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z%]|<[^>]+>|\{(?:name|ext|total|n(?::\d+)?)\}', text))
 
 
 def escape(text):
