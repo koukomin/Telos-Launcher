@@ -90,4 +90,13 @@
     <string name="stremio_audio_media_default">Trek audio bawaan video</string>
     <string name="stremio_audio_no_primary">Tidak ada bahasa audio utama</string>
     <string name="stremio_audio_media_default_summary">Menggunakan trek audio yang ditandai sebagai default dalam video, bila tersedia.</string>
+    <string name="au_media_pip_on_leave">Layar mini saat keluar</string>
+    <string name="media_settings_playback_audio">Pemutaran dan audio</string>
+    <string name="media_settings_search_youtube">Penelusuran dan YouTube</string>
+    <string name="media_settings_ui_appearance">Antarmuka dan tampilan</string>
+    <string name="telos_media_settings">Setelan media Telos</string>
+    <string name="weather_dashboard_daily">Prakiraan harian</string>
+    <string name="weather_dashboard_dew">Titik embun</string>
+    <string name="weather_dashboard_probability">Peluang presipitasi</string>
+    <string name="weather_dashboard_wind_from">Dari %1$d°</string>
 </resources>

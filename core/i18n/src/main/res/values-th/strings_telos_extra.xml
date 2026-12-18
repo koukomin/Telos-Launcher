@@ -82,4 +82,13 @@
     <string name="stremio_audio_media_default">แทร็กเสียงเริ่มต้นของวิดีโอ</string>
     <string name="stremio_audio_no_primary">ไม่มีภาษาเสียงหลัก</string>
     <string name="stremio_audio_media_default_summary">ใช้แทร็กเสียงที่ทำเครื่องหมายเป็นค่าเริ่มต้นในวิดีโอ เมื่อพร้อมใช้งาน</string>
+    <string name="au_media_pip_on_leave">หน้าจอเล็กเมื่อออก</string>
+    <string name="media_settings_playback_audio">การเล่นและเสียง</string>
+    <string name="media_settings_search_youtube">การค้นหาและ YouTube</string>
+    <string name="media_settings_ui_appearance">อินเทอร์เฟซและรูปลักษณ์</string>
+    <string name="telos_media_settings">การตั้งค่าสื่อ Telos</string>
+    <string name="weather_dashboard_daily">พยากรณ์รายวัน</string>
+    <string name="weather_dashboard_dew">จุดน้ำค้าง</string>
+    <string name="weather_dashboard_probability">โอกาสเกิดหยาดน้ำฟ้า</string>
+    <string name="weather_dashboard_wind_from">จากทิศ %1$d°</string>
 </resources>

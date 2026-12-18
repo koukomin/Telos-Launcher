@@ -82,4 +82,8 @@
     <string name="stremio_audio_media_default">Гукавая дарожка відэа па змаўчанні</string>
     <string name="stremio_audio_no_primary">Няма асноўнай мовы гуку</string>
     <string name="stremio_audio_media_default_summary">Выкарыстоўвае гукавую дарожку, пазначаную па змаўчанні ў відэа, калі яна даступная.</string>
+    <string name="weather_dashboard_daily">Прагноз на дзень</string>
+    <string name="weather_dashboard_dew">Кропка расы</string>
+    <string name="weather_dashboard_probability">Імавернасць ападкаў</string>
+    <string name="weather_dashboard_wind_from">З напрамку %1$d°</string>
 </resources>

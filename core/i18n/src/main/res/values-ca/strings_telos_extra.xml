@@ -82,4 +82,8 @@
     <string name="stremio_audio_media_default">Pista d\'àudio predeterminada de vídeo</string>
     <string name="stremio_audio_no_primary">No hi ha cap idioma d\'àudio principal</string>
     <string name="stremio_audio_media_default_summary">Utilitza la pista d\'àudio marcada com a predeterminada al vídeo, quan estigui disponible.</string>
+    <string name="weather_dashboard_daily">Previsió diària</string>
+    <string name="weather_dashboard_dew">Punt de rosada</string>
+    <string name="weather_dashboard_probability">Probabilitat de precipitació</string>
+    <string name="weather_dashboard_wind_from">Des de %1$d°</string>
 </resources>

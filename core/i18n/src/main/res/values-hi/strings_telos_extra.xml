@@ -158,4 +158,9 @@
     <string name="stremio_audio_media_default">वीडियो डिफ़ॉल्ट ऑडियो ट्रैक</string>
     <string name="stremio_audio_no_primary">कोई प्राथमिक ऑडियो भाषा नहीं</string>
     <string name="stremio_audio_media_default_summary">उपलब्ध होने पर, वीडियो में डिफ़ॉल्ट के रूप में चिह्नित ऑडियो ट्रैक का उपयोग करता है।</string>
+    <string name="au_media_pip_on_leave">बाहर निकलने पर छोटी स्क्रीन</string>
+    <string name="media_settings_playback_audio">प्लेबैक और ऑडियो</string>
+    <string name="media_settings_search_youtube">खोज और YouTube</string>
+    <string name="media_settings_ui_appearance">इंटरफ़ेस और रूप</string>
+    <string name="telos_media_settings">Telos मीडिया सेटिंग</string>
 </resources>
