@@ -18,7 +18,6 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -34,9 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draganddrop.DragAndDropEvent
-import androidx.compose.ui.draganddrop.DragAndDropTarget
-import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -601,27 +597,7 @@ private fun SidebarHandle(
                     },
                 )
             }
-            .dragAndDropTarget(
-                // Accepts anything: our own app icons (disambiguated by clip label) as well as
-                // content from other apps for the File Dock.
-                shouldStartDragAndDrop = { true },
-                target = object : DragAndDropTarget {
-                    override fun onEntered(event: DragAndDropEvent) { isDropTarget = true }
-                    override fun onExited(event: DragAndDropEvent) { isDropTarget = false }
-                    override fun onEnded(event: DragAndDropEvent) { isDropTarget = false }
-                    override fun onDrop(event: DragAndDropEvent): Boolean {
-                        isDropTarget = false
-                        val clipData = event.toAndroidDragEvent().clipData?.takeIf { it.itemCount > 0 } ?: return false
-                        if (clipData.description.label == APP_DRAG_CLIP_LABEL) {
-                            val key = clipData.getItemAt(0)?.text?.toString() ?: return false
-                            onAppDropped(key)
-                        } else {
-                            onExternalContentDropped(clipData)
-                        }
-                        return true
-                    }
-                },
-            ),
+            .sidebarDropTarget(onAppDropped, onExternalContentDropped) { isDropTarget = it },
         contentAlignment = if (isLeft) Alignment.CenterStart else Alignment.CenterEnd,
     ) {
         Box(

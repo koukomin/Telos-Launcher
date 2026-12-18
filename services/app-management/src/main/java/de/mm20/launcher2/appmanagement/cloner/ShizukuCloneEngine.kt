@@ -1,7 +1,6 @@
 package de.mm20.launcher2.appmanagement.cloner
 
 import android.content.Context
-import android.os.UserHandle
 import android.content.pm.LauncherApps
 import de.mm20.launcher2.ktx.TelosShellEngine
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +30,7 @@ class ShizukuCloneEngine : CloneEngine {
             }
 
             for (userId in cloneUserIds) {
-                val profile = getUserHandle(userId)
+                val profile = cloneProfileHandle(userId)
                 val apps = launcherApps.getActivityList(null, profile)
                 for (app in apps) {
                     clones.add(
@@ -84,20 +83,6 @@ class ShizukuCloneEngine : CloneEngine {
     }
 
     override fun launchClone(context: Context, packageName: String, userId: Int) {
-        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        val profile = getUserHandle(userId)
-        val intent = launcherApps.getActivityList(packageName, profile).firstOrNull()?.componentName
-        if (intent != null) {
-            launcherApps.startMainActivity(intent, profile, null, null)
-        }
-    }
-
-    private fun getUserHandle(userId: Int): UserHandle {
-        val userHandleClass = UserHandle::class.java
-        return try {
-            userHandleClass.getConstructor(Int::class.java).newInstance(userId)
-        } catch (e: Exception) {
-            android.os.Process.myUserHandle()
-        }
+        launchProfileClone(context, packageName, userId)
     }
 }
