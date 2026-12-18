@@ -19,8 +19,16 @@ location so pick whatever is working best for you.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-You can either use your current location automatically (you need to grant location permission for
-this) or set a fixed location manually.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d5dac8335cdbe68e3d058a1afba1bcc8b77adb7c05b1b1401f4266172c238793 -->
+
+Choose a fixed location or grant location permission to use your current location.
+If the provider cannot resolve a place name, the default label shows latitude first
+(N or S), then longitude (E or W). For example, `51.5 -0.25` appears as `51°30'N 0°15'W`.
+The label rounds to the nearest minute without changing the forecast location.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Cannot find any locations!
 
