@@ -129,7 +129,13 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a0140b4564083476c0770fc533875e5f71d8bbf12e3cc6c028f7b898e98ae9f -->
+
+- No playlist import, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
 - There is no saved queue: it exists only while the player service is running.
@@ -149,6 +155,12 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Home, Now Playing and sharing
 
-The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums and Artists.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ed5bf84195181946f6584d069fdbc5b43eeefbdec0582251d059db373829c4c -->
+
+The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums, Artists and Playlists.
+
+<!-- /coderabbit-ai-generated:v1 -->
 **Now Playing** has large rounded artwork, a background gradient taken from the artwork colour and a handle that opens **Up next**, **Lyrics** and **Related**. Reduced animations switch the colour animation off.
 Long-press a song (or use its more icon) for **Play** and **Share** (the audio file); albums and artists share a list of titles.

@@ -979,7 +979,13 @@ Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/doc
 - **Badges:** notification badges (dot or count, color), cloud, suspended or frozen apps, shortcut and plugin badges; work profile, hidden item and Store update badges are always on. Frozen apps follow the selected grayscale or snowflake style consistently in grids, lists, folders and the sidebar.
 - **Motion:** charging animation, reduce animations, animation speed 0.5 to 2.0, bounce physics.
 - **Per-item customization:** long-press and tap Customize for a new label (the original name still matches), icon (including icon pack, themed or text icon), tags, **Show in**, a shutter app, or web app settings.
-- **Language and region:** 35 languages (see [Languages](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/languages)): Greek (Ελληνικά), English (UK & US), German, French, Italian, Spanish, Portuguese (Portugal & Brazil), Dutch, Polish, Czech, Slovak, Slovenian, Croatian, Bulgarian, Romanian, Hungarian, Danish, Swedish, Finnish, Estonian, Latvian, Lithuanian, Irish, Maltese, Russian, Ukrainian, Turkish, Norwegian (Bokmål), Chinese (Simplified & Traditional), Japanese, Korean, Hindi, Bengali, Arabic. Form of address (masculine and feminine) for 15 languages (Arabic, Belarusian, Catalan, Czech, Greek, Spanish, French, Hebrew, Hindi, Italian, Polish, Portuguese, Romanian, Russian, Ukrainian), Ancient Greek (`grc`) and Latin (`la`), per-app language on Android 13+ (in-app language picker on older versions), transliteration, time format, measurement system, calendar systems, currency order. Native Greeklish and misspelled query matching across all Telos virtual apps and settings.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3cf31046c951565945091fcbd2be7d073891503f3ac57346a41069b8ef0c59ae -->
+
+- **Language and region:** Resources for [46 languages](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/languages), including English. Form of address (masculine and feminine) for 15 languages (Arabic, Belarusian, Catalan, Czech, Greek, Spanish, French, Hebrew, Hindi, Italian, Polish, Portuguese, Romanian, Russian, Ukrainian), Ancient Greek (`grc`) and Latin (`la`), per-app language on Android 13+ (in-app language picker on older versions), transliteration, time format, measurement system, calendar systems, currency order. Native Greeklish and misspelled query matching across all Telos virtual apps and settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Accessibility and comfort:** text size, high contrast and black and white schemes, reduce animations, label options, fixed rotation.
 - **Limitation:** fallback icon packs are supported by the icon service but have **no setting**, so only a single icon pack is usable. Several other values are stored without a screen (Wikipedia images, dock background blur, legacy surface settings).
 
@@ -2055,7 +2061,13 @@ A music player for the songs stored on your phone. It plays local files only: th
 
 - Edit title, artist, album, album artist, genre, year, track number and cover art for MP3, FLAC, M4A and OGG files. It writes to the audio file itself, so keep a backup of music you care about.
 
-**Status and limitations:** Local files only. No user playlists, no queue editing, no equalizer, no crossfade, no sorting options. Only music that Android has indexed is listed. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c2fa98f51d2ce139d8a1dc0c8c1d12f48e0129cea26894ffc432ad5631787cf5 -->
+
+**Status and limitations:** Local files only. No playlist import, no queue editing, no equalizer, no crossfade, no sorting options. Only music that Android has indexed is listed. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Telos Video
 
