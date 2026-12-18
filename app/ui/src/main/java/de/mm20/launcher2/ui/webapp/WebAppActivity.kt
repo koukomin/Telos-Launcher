@@ -174,6 +174,17 @@ class WebAppActivity : BaseActivity() {
                     // itself but nothing would ever draw it, so the "Edit this web app" menu
                     // action would silently no-op.
                     OverlayHost(modifier = Modifier.fillMaxSize()) {
+                        if (shortcutKey != null) {
+                            val saved: de.mm20.launcher2.searchable.SavableSearchableRepository = koinInject()
+                            val items by remember(saved, shortcutKey) {
+                                saved.getByKeys(listOf(shortcutKey))
+                            }.collectAsStateWithLifecycle(initialValue = null)
+                            val pin = items?.singleOrNull() as? WebAppShortcut ?: return@OverlayHost
+                            if (de.mm20.launcher2.search.WebReader.reserved(pin.rendererPackage)) {
+                                ProtectedReader(pin, onClose = { finish() })
+                                return@OverlayHost
+                            }
+                        }
                         WebAppScreen(
                             url = url,
                             label = label,
@@ -339,8 +350,17 @@ private fun WebAppScreen(
     // included - one configured for Custom Tabs can't be shown here at all.
     val shortcuts by webAppShortcutRepository.search("", false)
         .collectAsStateWithLifecycle(emptyList())
-    val embeddedShortcuts = remember(shortcuts, groups, groupsEnabled, shortcutKey) {
-        val allEmbedded = shortcuts.filter { it.rendererPackage == null }.sortedBy { it.order }
+    val savedItems: de.mm20.launcher2.searchable.SavableSearchableRepository = koinInject()
+    val visibleKeys by remember(savedItems) {
+        savedItems.getKeys(
+            includeTypes = listOf("webappshortcut"),
+            minVisibility = de.mm20.launcher2.searchable.VisibilityLevel.Default,
+        ).map { it.toSet() }
+    }.collectAsStateWithLifecycle(emptySet())
+    val embeddedShortcuts = remember(shortcuts, groups, groupsEnabled, shortcutKey, visibleKeys) {
+        val allEmbedded = shortcuts.filter {
+            it.rendererPackage == null && (it.key == shortcutKey || it.key in visibleKeys)
+        }.sortedBy { it.order }
         if (!groupsEnabled || shortcutKey == null) return@remember allEmbedded
 
         val currentGroup = groups.find { it.appKeys.contains(shortcutKey) }

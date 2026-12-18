@@ -31,6 +31,7 @@ import de.mm20.launcher2.ui.launcher.widgets.weather.weatherIconById
 import de.mm20.launcher2.ui.locals.LocalMeasurementSystem
 import de.mm20.launcher2.ui.utils.formatTemperature
 import de.mm20.launcher2.weather.WeatherRepository
+import de.mm20.launcher2.weather.getCurrentForecasts
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import org.koin.core.component.KoinComponent
@@ -55,7 +56,8 @@ class WeatherPartProvider : PartProvider, KoinComponent {
     @Composable
     override fun Component(compactLayout: Boolean) {
         val context = LocalContext.current
-        val forecasts by weatherRepository.getForecasts(limit = 1).collectAsState(emptyList())
+        val currentForecasts = remember(weatherRepository) { weatherRepository.getCurrentForecasts(limit = 1) }
+        val forecasts by currentForecasts.collectAsState(emptyList())
         val forecast = forecasts.firstOrNull()
         val hasLocationPermission by permissionsManager.hasPermission(PermissionGroup.Location)
             .collectAsState(true)

@@ -10,6 +10,7 @@ import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.weather.WeatherRepository
+import de.mm20.launcher2.weather.getCurrentForecasts
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -41,11 +42,9 @@ class AtAGlanceWidgetVM : ViewModel(), KoinComponent {
     private val calendarRepository: CalendarRepository by inject()
     private val permissionsManager: PermissionsManager by inject()
 
-    private val weatherFlow: Flow<GlanceContent.Weather?> = weatherRepository.getForecasts(limit = 24)
+    private val weatherFlow: Flow<GlanceContent.Weather?> = weatherRepository.getCurrentForecasts(limit = 1)
         .map { forecasts ->
-            val now = System.currentTimeMillis()
-            val current = forecasts.lastOrNull { it.timestamp <= now } ?: forecasts.firstOrNull()
-            current?.let { GlanceContent.Weather(it) }
+            forecasts.firstOrNull()?.let { GlanceContent.Weather(it) }
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)

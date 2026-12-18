@@ -69,7 +69,15 @@ Select **Video**, then open **Capture settings**.
 - **Nightscape Video** brightens shadows and smooths some low light noise in the saved clip. It works with the recorded frames, so it cannot recover details the sensor did not capture.
 - **Timelapse** makes silent videos at 5×, 10× or 30×. **Hyperlapse** makes silent videos at 5× with camera stabilization and appears only for lenses that support it. Very short recordings can use a lower speed to keep enough frames to play.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3726e62709032d59cf1ae618b1e71d3207dd41409fd84cbf46e2638cb9550214 -->
+
 Creative modes save H.264 at up to 1080p and process the clip after recording. Portrait and Nightscape can record up to one minute per clip. Keep Camera in the foreground until saving finishes. Standard Video retains its usual recording settings.
+
+If processing or saving fails, Camera offers the finished clip or original recording for you to save elsewhere or delete. If storage prevents moving the file, recovery is available only while Telos remains running; the cache can be cleared by Android. Leaving Camera during recording or processing still cancels that work.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## RAW and panorama
 

@@ -13,4 +13,10 @@
     <string name="drawer_alphabet_index">אינדקס יישומים</string>
     <string name="drawer_current_section">מדור: %1$s</string>
     <string name="telos_youtube_use_notice">גישה לא רשמית ל-YouTube עלולה להפר את התנאים שלה ולסכן את החשבון שלכם. השימוש הוא באחריותכם בלבד. המפתחים אינם נושאים באחריות. ייתכן שהגבלות אזוריות יחייבו שימוש ב-VPN או בשרת Proxy; ייתכן ששינויים ב-DNS יעזרו.</string>
+    <string name="telos_stremio_continue_recommended">המשך עם התוספים המומלצים</string>
+    <string name="telos_stremio_continue_without">המשך ללא תוספות</string>
+    <string name="telos_stremio_tor_udp_warning">Tor לא תומך ב-UDP. יש לבדוק את ה-VPN ואת ניתוב הטורנטים לפני הסטרימינג.</string>
+    <string name="stremio_audio_media_default">רצועת אודיו ברירת מחדל של וידאו</string>
+    <string name="stremio_audio_no_primary">אין שפת אודיו ראשית</string>
+    <string name="stremio_audio_media_default_summary">משתמש ברצועת האודיו המסומנת כברירת מחדל בסרטון, כאשר היא זמינה.</string>
 </resources>

@@ -157,41 +157,44 @@ fun TvScreen() {
     MediaFrame(
         title = stringResource(I18nR.string.au12_tvui_title),
         actions = {
-            if (disclaimer) {
-                if (load == TvLoad.Ready) {
-                    IconButton(onClick = { edit = EditTarget(null) }) {
-                        Icon(painterResource(BaseR.drawable.add_24px), contentDescription = stringResource(I18nR.string.au12_tvui_add_channel))
-                    }
-                    IconButton(onClick = { vm.refresh() }) {
-                        Icon(painterResource(BaseR.drawable.autorenew_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
-                    }
+            if (disclaimer && load == TvLoad.Ready) {
+                IconButton(onClick = { edit = EditTarget(null) }) {
+                    Icon(painterResource(BaseR.drawable.add_24px), contentDescription = stringResource(I18nR.string.au12_tvui_add_channel))
                 }
+                IconButton(onClick = { vm.refresh() }) {
+                    Icon(painterResource(BaseR.drawable.autorenew_24px), contentDescription = stringResource(I18nR.string.hc_refresh))
+                }
+            }
+            if (disclaimer || de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(I18nR.string.au15_tvbg_menu_playback)) },
-                            onClick = { menuOpen = false; showPlayback = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(I18nR.string.au12_tvui_import_m3u)) },
-                            onClick = {
-                                menuOpen = false
-                                importM3uLauncher.launch(
-                                    arrayOf("text/*", "audio/x-mpegurl", "application/vnd.apple.mpegurl", "application/octet-stream")
-                                )
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(I18nR.string.au12_tvui_export_tv)) },
-                            onClick = { menuOpen = false; exportLauncher.launch("telos-tv-backup.json") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(I18nR.string.au12_tvui_import_tv)) },
-                            onClick = { menuOpen = false; restoreLauncher.launch(arrayOf("*/*")) },
-                        )
+                        de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { menuOpen = false }
+                        if (disclaimer) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.au15_tvbg_menu_playback)) },
+                                onClick = { menuOpen = false; showPlayback = true },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.au12_tvui_import_m3u)) },
+                                onClick = {
+                                    menuOpen = false
+                                    importM3uLauncher.launch(
+                                        arrayOf("text/*", "audio/x-mpegurl", "application/vnd.apple.mpegurl", "application/octet-stream")
+                                    )
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.au12_tvui_export_tv)) },
+                                onClick = { menuOpen = false; exportLauncher.launch("telos-tv-backup.json") },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(I18nR.string.au12_tvui_import_tv)) },
+                                onClick = { menuOpen = false; restoreLauncher.launch(arrayOf("*/*")) },
+                            )
+                        }
                     }
                 }
             }

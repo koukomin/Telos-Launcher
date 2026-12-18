@@ -75,6 +75,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -237,6 +238,9 @@ fun MediaHubScreen(
     }
 
     var showCrossSearch by rememberSaveable { mutableStateOf(false) }
+    var libraryRequest by rememberSaveable { mutableLongStateOf(0L) }
+    var libraryTarget by rememberSaveable { mutableStateOf("") }
+    fun libraryRequestFor(source: MediaSpace): Long = if (libraryTarget == source.id) libraryRequest else 0L
     var pendingPreview by remember { mutableStateOf<de.mm20.launcher2.comms.stremio.MetaPreview?>(null) }
     var pendingContinue by remember { mutableStateOf<de.mm20.launcher2.comms.stremio.WatchProgress?>(null) }
     var openMusicPlayer by remember { mutableStateOf(false) }
@@ -289,8 +293,14 @@ fun MediaHubScreen(
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val scale = LocalDensity.current.fontScale
         val wide = useMediaRail(maxWidth.value, maxHeight.value, scale)
+        val compactSources = !wide && useCompactMediaSources(maxWidth.value, scale)
+        val compactAudio = compactSources && current?.group == "listen"
         Row(Modifier.fillMaxSize()) {
-        if (wide && current != null) HubNavigationRail(current, railSpaces) { dest ->
+        if (wide && current != null) HubNavigationRail(
+            current, railSpaces,
+            onSearch = { showCrossSearch = true },
+            onLibrary = { libraryTarget = current.id; libraryRequest++ },
+        ) { dest ->
             tabHistory.select(dest.id)
         }
         Column(
@@ -307,7 +317,7 @@ fun MediaHubScreen(
                 )
                 .statusBarsPadding()
         ) {
-            Box(Modifier.weight(1f).fillMaxWidth().pointerInput(wide) {
+            Box(Modifier.weight(1f).fillMaxWidth().pointerInput(wide, compactAudio) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     var moved = false
@@ -319,7 +329,7 @@ fun MediaHubScreen(
                         multiplePointers = multiplePointers || event.changes.any { it.id != down.id && it.pressed }
                         if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
                         pressed = change.pressed
-                        if (!wide && !moved && !multiplePointers && !pressed &&
+                        if (!wide && !compactAudio && !moved && !multiplePointers && !pressed &&
                             change.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis
                         ) userShowBar = false
                     }
@@ -352,6 +362,7 @@ fun MediaHubScreen(
                                         onSearchAll = { showCrossSearch = true },
                                         onBack = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() },
                                         actions = actions,
+                                        compactSources = compactSources,
                                     )
                                 },
                             ) {
@@ -361,9 +372,12 @@ fun MediaHubScreen(
                                             openNowPlaying = openMusicPlayer,
                                             onOpenNowPlayingConsumed = { openMusicPlayer = false },
                                             onNowPlayingOpenChange = { musicNowPlayingOpen = it },
+                                            openLibraryRequest = libraryRequestFor(MediaSpace.Music),
                                         )
                                     }
-                                    MediaSpace.Radio -> TelosMediaErrorBoundary("Radio") { RadioDashboardScreen() }
+                                    MediaSpace.Radio -> TelosMediaErrorBoundary("Radio") {
+                                        RadioDashboardScreen(openLibraryRequest = libraryRequestFor(MediaSpace.Radio))
+                                    }
                                     MediaSpace.Tv -> TelosMediaErrorBoundary("TV") { TvScreen() }
                                     MediaSpace.Video -> TelosMediaErrorBoundary("Video") {
                                         VideoScreen(onContinueStremio = { progress ->
@@ -372,7 +386,11 @@ fun MediaHubScreen(
                                         })
                                     }
                                     MediaSpace.YouTube -> TelosMediaErrorBoundary("YouTube") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(false, youtubeVm, initialLink.takeIf { initialSpace == "youtube" }, linkRequestId) }
-                                    MediaSpace.YouTubeMusic -> TelosMediaErrorBoundary("YouTube Music") { de.mm20.launcher2.ui.media.youtube.YouTubeScreen(true, youtubeVm, initialLink.takeIf { initialSpace == "youtube_music" }, linkRequestId) }
+                                    MediaSpace.YouTubeMusic -> TelosMediaErrorBoundary("YouTube Music") {
+                                        de.mm20.launcher2.ui.media.youtube.YouTubeScreen(true, youtubeVm,
+                                            initialLink.takeIf { initialSpace == "youtube_music" }, linkRequestId,
+                                            openLibraryRequest = libraryRequestFor(MediaSpace.YouTubeMusic))
+                                    }
                                     MediaSpace.Stremio -> TelosMediaErrorBoundary("Stremio") {
                                         de.mm20.launcher2.ui.media.stremio.StremioScreen(
                                             initialAddon = initialLink.takeIf { initialSpace == "stremio" },
@@ -415,6 +433,14 @@ fun MediaHubScreen(
                     val barVisible = userShowBar && !isImeVisible
                     val showBarLabel = stringResource(I18nR.string.media_show_navigation)
 
+                    if (compactAudio) {
+                        if (!isImeVisible) HubCompactBottomBar(
+                            haze = hazeState,
+                            blurRadius = blurRadius,
+                            onLibrary = { libraryTarget = current.id; libraryRequest++ },
+                            onSearch = { showCrossSearch = true },
+                        )
+                    } else {
                     Column(
                         modifier = Modifier.zIndex(1f)
                     ) {
@@ -454,6 +480,7 @@ fun MediaHubScreen(
                             )
                         }
                     }
+                    }
                 }
             }
         }
@@ -471,32 +498,65 @@ private fun HubToolbar(
     onSearchAll: () -> Unit,
     onBack: () -> Unit,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+    compactSources: Boolean,
 ) {
     var menu by remember { mutableStateOf(false) }
-    var headsetSettings by rememberSaveable { mutableStateOf(false) }
-    if (headsetSettings) HeadsetSettingsDialog { headsetSettings = false }
     MediaToolbarHeader(
         title = stringResource(current.label),
         status = stringResource(current.groupLabel),
         sourceIcon = current.icon,
-        settingsIcon = when (current) {
-            // These sources already use three dots for their own actions.
-            MediaSpace.Radio, MediaSpace.Tv, MediaSpace.Video, MediaSpace.Stremio -> BaseR.drawable.settings_24px
-            else -> BaseR.drawable.more_vert_24px
-        },
         onBack = onBack,
         onOpenSources = { menu = true },
         actions = actions,
+        compactSources = compactSources,
+        sourceHasMenu = when (current) {
+            MediaSpace.Radio, MediaSpace.Tv, MediaSpace.Video, MediaSpace.Stremio -> true
+            else -> false
+        },
+        extraSettings = { close ->
+            if (current == MediaSpace.Music) {
+                val backStack = LocalBackStack.current
+                val settings: CommsSettings = koinInject()
+                val spectrumFlow = remember(settings) { settings.mediaMusicSpectrum }
+                val spectrumOn by spectrumFlow.collectAsStateWithLifecycle(initialValue = true)
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.hc_scrobbling)) },
+                    onClick = { close(); backStack.add(de.mm20.launcher2.ui.settings.comms.ScrobbleSettingsRoute) },
+                )
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(if (spectrumOn) I18nR.string.telos_music_spectrum_on else I18nR.string.telos_music_spectrum_off)) },
+                    trailingIcon = { androidx.compose.material3.Checkbox(checked = spectrumOn, onCheckedChange = null) },
+                    onClick = {
+                        settings.setMediaMusicSpectrum(!spectrumOn)
+                        de.mm20.launcher2.comms.media.PlaybackSpectrum.setCaptureEnabled(!spectrumOn)
+                        close()
+                    },
+                )
+            }
+            if (current == MediaSpace.YouTube) {
+                val context = LocalContext.current
+                var pip by remember(context) { mutableStateOf(de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(
+                    context, de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_YOUTUBE,
+                )) }
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(I18nR.string.au_media_pip_on_leave)) },
+                    trailingIcon = { androidx.compose.material3.Checkbox(checked = pip, onCheckedChange = null) },
+                    onClick = {
+                        pip = !pip
+                        de.mm20.launcher2.comms.media.video.VideoPrefs.setPipOnLeave(
+                            context, de.mm20.launcher2.comms.media.video.VideoPrefs.PIP_YOUTUBE, pip,
+                        )
+                        close()
+                    },
+                )
+            }
+        },
         sourceMenu = {
             androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                androidx.compose.material3.DropdownMenuItem(
+                if (!compactSources || current.group != "listen") androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
                     onClick = { menu = false; onSearchAll() },
-                )
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(I18nR.string.telos_headset_playback_title)) },
-                    onClick = { menu = false; headsetSettings = true },
                 )
                 available.forEach { source ->
                     androidx.compose.material3.DropdownMenuItem(
@@ -511,7 +571,42 @@ private fun HubToolbar(
 }
 
 @Composable
-private fun HubNavigationRail(current: MediaSpace, spaces: List<MediaSpace>, onSelect: (MediaSpace) -> Unit) {
+private fun HubCompactBottomBar(
+    haze: de.mm20.launcher2.ui.component.VirtualAppBlur,
+    blurRadius: Int,
+    onLibrary: () -> Unit,
+    onSearch: () -> Unit,
+) {
+    val glass = MaterialTheme.colorScheme.surface.copy(alpha = MaterialTheme.transparency.elevatedSurface)
+    CompactMediaNavigation(onLibrary, onSearch, Modifier.hubGlass(haze, blurRadius, glass))
+}
+
+@Composable
+internal fun CompactMediaNavigation(onLibrary: () -> Unit, onSearch: () -> Unit, modifier: Modifier = Modifier) {
+    AdaptiveNavigationBar(modifier = modifier, containerColor = Color.Transparent) {
+        AdaptiveNavigationItem(
+            selected = true,
+            onClick = onLibrary,
+            icon = { Icon(painterResource(BaseR.drawable.music_note_24px), null) },
+            label = { Text(stringResource(I18nR.string.au_video_tab_library)) },
+        )
+        AdaptiveNavigationItem(
+            selected = false,
+            onClick = onSearch,
+            icon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
+            label = { Text(stringResource(I18nR.string.hc_search)) },
+        )
+    }
+}
+
+@Composable
+private fun HubNavigationRail(
+    current: MediaSpace,
+    spaces: List<MediaSpace>,
+    onSearch: () -> Unit,
+    onLibrary: () -> Unit,
+    onSelect: (MediaSpace) -> Unit,
+) {
     androidx.compose.material3.NavigationRail(
         modifier = Modifier.statusBarsPadding().navigationBarsPadding().width(100.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
@@ -521,6 +616,20 @@ private fun HubNavigationRail(current: MediaSpace, spaces: List<MediaSpace>, onS
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            androidx.compose.material3.NavigationRailItem(
+                selected = false,
+                onClick = onSearch,
+                icon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
+                label = { Text(stringResource(I18nR.string.hc_search)) },
+            )
+            if (current.group == "listen") {
+                androidx.compose.material3.NavigationRailItem(
+                    selected = false,
+                    onClick = onLibrary,
+                    icon = { Icon(painterResource(BaseR.drawable.music_note_24px), null) },
+                    label = { Text(stringResource(I18nR.string.au_video_tab_library)) },
+                )
+            }
             spaces.forEach { source ->
                 val isSelected = current == source
                 androidx.compose.material3.NavigationRailItem(

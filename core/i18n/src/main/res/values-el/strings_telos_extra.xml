@@ -176,4 +176,10 @@
     <string name="drawer_current_section">Ενότητα: %1$s</string>
     <string name="drawer_selected_letter">Επιλέχθηκε: %1$s</string>
     <string name="telos_youtube_use_notice">Η ανεπίσημη πρόσβαση στο YouTube μπορεί να παραβιάζει τους όρους του και να θέσει σε κίνδυνο τον λογαριασμό σας. Χρήση με δική σας ευθύνη. Οι δημιουργοί δεν φέρουν ευθύνη. Οι περιορισμοί ανά περιοχή μπορεί να απαιτούν VPN ή proxy· αλλαγές DNS ίσως βοηθήσουν.</string>
+    <string name="telos_stremio_continue_recommended">Συνέχεια με τα προτεινόμενα πρόσθετα</string>
+    <string name="telos_stremio_continue_without">Συνέχεια χωρίς πρόσθετα</string>
+    <string name="telos_stremio_tor_udp_warning">Το Tor δεν υποστηρίζει UDP. Ελέγξτε τη δρομολόγηση VPN και torrent πριν από την αναπαραγωγή.</string>
+    <string name="stremio_audio_media_default">Προεπιλεγμένο κανάλι ήχου του βίντεο</string>
+    <string name="stremio_audio_no_primary">Χωρίς κύρια γλώσσα ήχου</string>
+    <string name="stremio_audio_media_default_summary">Χρησιμοποιεί το κανάλι ήχου που έχει οριστεί ως προεπιλεγμένο στο βίντεο, όταν υπάρχει.</string>
 </resources>

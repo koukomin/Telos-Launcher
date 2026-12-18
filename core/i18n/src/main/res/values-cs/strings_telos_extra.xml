@@ -160,4 +160,10 @@
     <string name="drawer_alphabet_index">Rejstřík aplikací</string>
     <string name="drawer_current_section">Sekce: %1$s</string>
     <string name="telos_youtube_use_notice">Neoficiální přístup k YouTube může porušovat jeho podmínky a ohrozit váš účet. Používáte na vlastní nebezpečí. Vývojáři nenesou žádnou odpovědnost. Regionální omezení mohou vyžadovat VPN nebo proxy server; změny DNS mohou pomoci.</string>
+    <string name="telos_stremio_continue_recommended">Pokračovat s doporučenými doplňky</string>
+    <string name="telos_stremio_continue_without">Pokračovat bez doplňků</string>
+    <string name="telos_stremio_tor_udp_warning">Tor nepodporuje UDP. Před streamováním zkontrolujte nastavení VPN a směrování torrentů.</string>
+    <string name="stremio_audio_media_default">Výchozí zvuková stopa videa</string>
+    <string name="stremio_audio_no_primary">Žádný primární jazyk zvuku</string>
+    <string name="stremio_audio_media_default_summary">Použije zvukovou stopu označenou jako výchozí ve videu, pokud je k dispozici.</string>
 </resources>

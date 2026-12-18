@@ -1,6 +1,8 @@
 package de.mm20.launcher2.ui.media.video
 
 import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.media.stremio.FragmentedCacheDataSource
+import de.mm20.launcher2.ui.media.stremio.StremioStreamCache
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.ui.res.stringResource
@@ -203,10 +205,14 @@ private fun PlayerContent(
             val upstream = RemoteRoutingDataSource.factory(context, userAgent)
             val factory = runCatching<androidx.media3.datasource.DataSource.Factory> {
                 if (stremioIntent?.getBooleanExtra("stremio_shared_server", false) == true) return@runCatching upstream
-                val cache = de.mm20.launcher2.ui.media.stremio.StremioStreamCache.obtain(context, settings.cacheBytes)
-                androidx.media3.datasource.cache.CacheDataSource.Factory()
-                    .setCache(cache).setUpstreamDataSourceFactory(upstream)
+                val cache = StremioStreamCache.obtain(context, settings.cacheBytes)
+                val video = StremioStreamCache.VideoScope(
+                    cache, stremioIntent?.getStringExtra("stremio_video_id").orEmpty(), uris[startIndex].toString(),
+                )
+                val cached = androidx.media3.datasource.cache.CacheDataSource.Factory()
+                    .setCache(cache).setCacheKeyFactory(video).setUpstreamDataSourceFactory(upstream)
                     .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+                FragmentedCacheDataSource.Factory(cached, video)
             }.getOrElse { upstream }
             settings to factory
         }
@@ -276,17 +282,11 @@ private fun PlayerContent(
             val audioLangs = playbackRuntime?.first?.audioLanguages?.toTypedArray() ?: expandLangs(resolvedAudioLang)
             val subLangs = playbackRuntime?.first?.subtitleLanguages?.toTypedArray() ?: expandLangs(resolvedSubLang)
 
-            val trackBuilder = trackSelectionParameters.buildUpon()
-            if (audioLangs.isNotEmpty()) {
-                trackBuilder.setPreferredAudioLanguages(*audioLangs)
-            }
-            if (prefSub == VideoPrefs.LANG_OFF && playbackRuntime == null) {
-                trackBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-            } else if (subLangs.isNotEmpty()) {
-                trackBuilder.setPreferredTextLanguages(*subLangs)
-                trackBuilder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
-            }
-            trackSelectionParameters = trackBuilder.build()
+            trackSelectionParameters = videoTrackLanguages(
+                trackSelectionParameters, audioLangs, subLangs,
+                subtitlesDisabled = (playbackRuntime == null && prefSub == VideoPrefs.LANG_OFF) ||
+                    playbackRuntime?.first?.subtitles?.isBlank() == true,
+            )
             setVideoChangeFrameRateStrategy(
                 if (VideoPrefs.matchFrameRate(context)) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
                 else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
@@ -359,7 +359,7 @@ private fun PlayerContent(
         .collectAsStateWithLifecycle()
 
     // Trakt.tv: report what is played (only when the user signed in and switched it on)
-    val traktScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO) }
+    val playbackIoScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO) }
     // last Trakt action and the item it was about, so a stop is not sent twice
     val traktState = remember { arrayOfNulls<Any>(2) }
     fun scrobble(action: String, finished: Boolean = false, forItem: MediaItem? = null) {
@@ -395,7 +395,7 @@ private fun PlayerContent(
             return
         }
         val parsed = EpisodeParser.parse(parsedName)
-        traktScope.launch { runCatching { de.mm20.launcher2.comms.media.video.trakt.Trakt.scrobble(appContext, action, parsed, progress) } }
+        playbackIoScope.launch { runCatching { de.mm20.launcher2.comms.media.video.trakt.Trakt.scrobble(appContext, action, parsed, progress) } }
     }
 
     var knownResumeDuration by remember(player) { mutableStateOf<VideoResumeDuration?>(null) }
@@ -487,6 +487,10 @@ private fun PlayerContent(
             override fun onPlaybackStateChanged(playbackState: Int) {
                 applyPercentResumeIfReady()
                 if (playbackState == Player.STATE_ENDED) {
+                    if (playbackRuntime?.first?.autoDeleteWatchedCache == true) {
+                        val video = (playbackRuntime?.second as? FragmentedCacheDataSource.Factory)?.video
+                        if (video != null) playbackIoScope.launch { video.completed() }
+                    }
                     saveProgress(ended = true)
                     scrobble("stop", finished = true)
                     if (stremio && playbackRuntime?.first?.autoNextEpisode == true && !continuationRequested && networkGate.allowed.value) {

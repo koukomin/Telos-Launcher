@@ -9,6 +9,7 @@ import de.mm20.launcher2.preferences.weather.WeatherSettings
 import de.mm20.launcher2.weather.DailyForecast
 import de.mm20.launcher2.weather.Forecast
 import de.mm20.launcher2.weather.WeatherRepository
+import de.mm20.launcher2.weather.getCurrentForecasts
 import de.mm20.launcher2.weather.weatherDashboardLocation
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,7 @@ class WeatherViewModel : ViewModel(), KoinComponent {
     val canRefresh = weatherSettings.providerId.map { it != de.mm20.launcher2.weather.breezy.BreezyWeatherProvider.Id }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val forecasts: StateFlow<List<Forecast>> = weatherRepository.getForecasts(48)
+    val forecasts: StateFlow<List<Forecast>> = weatherRepository.getCurrentForecasts(48)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val dashboardLocation = combine(weatherSettings, forecasts) { settings, cached ->
@@ -59,6 +60,10 @@ class WeatherViewModel : ViewModel(), KoinComponent {
 
     fun addSavedLocation(name: String, lat: Double, lon: Double) {
         weatherSettings.addSavedLocation(WeatherSavedLocation(name, lat, lon))
+    }
+
+    fun renameSavedLocation(city: WeatherSavedLocation, name: String) {
+        weatherSettings.renameSavedLocation(city, name)
     }
 
     fun removeSavedLocation(name: String) {

@@ -41,7 +41,7 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
     val buffering = MutableStateFlow(false)
     private var searchJob: Job? = null
     private var playJob: Job? = null
-    private var connectJob: Deferred<MediaController>? = null
+    private val connection = YouTubeConnectionGate<MediaController>(viewModelScope)
     private var future: com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
     private var playbackErrorMessage: String? = null
     private val listener = object : Player.Listener {
@@ -104,10 +104,10 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
 
     private suspend fun connect(context: Context): MediaController {
         controller.value?.let { return it }
-        connectJob?.let { return it.await() }
         val app = context.applicationContext
-        playbackErrorMessage = app.getString(I18nR.string.telos_youtube_player_error)
-        val deferred = viewModelScope.async {
+        return connection.get {
+            controller.value?.let { return@get it }
+            playbackErrorMessage = app.getString(I18nR.string.telos_youtube_player_error)
             val pending = MediaController.Builder(app, SessionToken(app, ComponentName(app, YouTubePlayerService::class.java))).buildAsync()
             future = pending
             val c = suspendCancellableCoroutine<MediaController> { continuation ->
@@ -121,8 +121,6 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
             nowPlaying.value = c.currentMediaItem; playing.value = c.isPlaying
             c
         }
-        connectJob = deferred
-        try { return deferred.await() } finally { connectJob = null }
     }
     val userPlaylists = MutableStateFlow<List<YouTubePlaylistSummary>>(emptyList())
     val selectedPlaylistTracks = MutableStateFlow<Pair<String, List<YouTubeEntry>>?>(null)
@@ -222,8 +220,10 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
         playJob = viewModelScope.launch {
             resolving.value = true; message.value = null; failedSearch.value = null
             try {
-                val playback = repository.resolve(entry, music)
-                val c = connect(context)
+                val (playback, c) = prepareYouTubePlayback(
+                    resolve = { repository.resolve(entry, music) },
+                    connect = { connect(context) },
+                )
                 library.remember(playback.entry, music)
                 val extras = Bundle().apply {
                     putBoolean("audioOnly", playback.audioOnly)

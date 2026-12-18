@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -18,6 +19,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +34,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.common.completeImageExport
@@ -43,6 +47,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
+import kotlin.math.roundToInt
 
 /** Non destructive photo editor: the result is always saved as a new file. */
 class PhotoEditorActivity : BaseActivity() {
@@ -81,6 +86,9 @@ internal class Adjust(
     val aspect: Float?,
     val left: Float = 0f, val right: Float = 1f,
     val top: Float = 0f, val bottom: Float = 1f,
+    val marks: List<PhotoMark> = emptyList(),
+    val perspectiveX: Float = 0f,
+    val perspectiveY: Float = 0f,
 )
 
 private val aspects = listOf<Pair<String?, Float?>>(null to null, "1:1" to 1f, "4:3" to 4f / 3f, "3:4" to 3f / 4f, "16:9" to 16f / 9f, "9:16" to 9f / 16f)
@@ -101,7 +109,7 @@ private fun matrixFor(a: Adjust): ColorMatrix {
     return m
 }
 
-internal fun render(source: Bitmap, a: Adjust): Bitmap {
+internal fun render(source: Bitmap, a: Adjust, maxOutputSide: Int = 0): Bitmap {
     val matrix = Matrix().apply {
         postRotate(a.rotation.toFloat())
         if (a.flipH) postScale(-1f, 1f)
@@ -115,14 +123,53 @@ internal fun render(source: Bitmap, a: Adjust): Bitmap {
         if (w.toFloat() / h > ratio) { val next = (h * ratio).toInt().coerceAtLeast(1); x += (w - next) / 2; w = next }
         else { val next = (w / ratio).toInt().coerceAtLeast(1); y += (h - next) / 2; h = next }
     }
-    val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
-        colorFilter = android.graphics.ColorMatrixColorFilter(matrixFor(a))
+    try {
+        val (outputWidth, outputHeight) = editedPhotoDimensions(w, h, maxOutputSide)
+        val out = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = android.graphics.ColorMatrixColorFilter(matrixFor(a))
+        }
+        Canvas(out).apply {
+            if (a.perspectiveX != 0f || a.perspectiveY != 0f) {
+                // Sample an inscribed quadrilateral so no empty corners enter the exported frame.
+                val dx = a.perspectiveX.coerceIn(-.3f, .3f) * h
+                val dy = a.perspectiveY.coerceIn(-.3f, .3f) * w
+                val l = x.toFloat()
+                val t = y.toFloat()
+                val r = l + w
+                val b = t + h
+                val topInset = dy.coerceAtLeast(0f)
+                val bottomInset = (-dy).coerceAtLeast(0f)
+                val leftInset = dx.coerceAtLeast(0f)
+                val rightInset = (-dx).coerceAtLeast(0f)
+                val corners = floatArrayOf(
+                    l + topInset, t + leftInset, r - topInset, t + rightInset,
+                    r - bottomInset, b - rightInset, l + bottomInset, b - leftInset,
+                )
+                val ow = outputWidth.toFloat()
+                val oh = outputHeight.toFloat()
+                val target = floatArrayOf(0f, 0f, ow, 0f, ow, oh, 0f, oh)
+                val projection = Matrix()
+                check(projection.setPolyToPoly(corners, 0, target, 0, 4))
+                drawBitmap(transformed, projection, paint)
+            } else if (outputWidth == w && outputHeight == h) {
+                drawBitmap(transformed, -x.toFloat(), -y.toFloat(), paint)
+            } else {
+                drawBitmap(transformed, Rect(x, y, x + w, y + h), Rect(0, 0, outputWidth, outputHeight), paint)
+            }
+            a.marks.forEach { it.draw(this, outputWidth.toFloat(), outputHeight.toFloat()) }
+        }
+        return out
+    } finally {
+        if (transformed !== source) transformed.recycle()
     }
-    Canvas(out).drawBitmap(transformed, -x.toFloat(), -y.toFloat(), paint)
-    // the rotated copy can be as big as the photo: give its memory back now (the source belongs to the caller)
-    if (transformed !== source) transformed.recycle()
-    return out
+}
+
+internal fun editedPhotoDimensions(width: Int, height: Int, maxSide: Int): Pair<Int, Int> {
+    val longSide = maxOf(width, height)
+    if (maxSide <= 0 || longSide <= maxSide) return width to height
+    val scale = maxSide.toDouble() / longSide
+    return (width * scale).roundToInt().coerceAtLeast(1) to (height * scale).roundToInt().coerceAtLeast(1)
 }
 
 private fun decode(context: android.content.Context, uri: Uri, maxSide: Int): Bitmap? {
@@ -143,13 +190,15 @@ private fun decode(context: android.content.Context, uri: Uri, maxSide: Int): Bi
  * Renders the full size result. A photo of 50+ megapixels needs several bitmaps of its size at once, so on
  * OutOfMemoryError it is tried again from a smaller decode instead of ending the app.
  */
-private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust, png: Boolean): Uri? {
+private suspend fun renderAndSave(
+    context: android.content.Context, uri: Uri, a: Adjust, png: Boolean, jpegQuality: Int, maxOutputSide: Int,
+): Uri? {
     for (maxSide in intArrayOf(6000, 4096, 2560)) {
         try {
             val full = decode(context, uri, maxSide) ?: return null
-            val result = try { render(full, a) } finally { full.recycle() }
+            val result = try { render(full, a, maxOutputSide) } finally { full.recycle() }
             try {
-                return save(context, result, png)
+                return save(context, result, png, jpegQuality)
             } finally {
                 result.recycle()
             }
@@ -160,7 +209,7 @@ private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a:
     return null
 }
 
-private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: Boolean): Uri? {
+private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: Boolean, jpegQuality: Int): Uri? {
     val values = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, "Telos_${System.currentTimeMillis()}.${if (png) "png" else "jpg"}")
         put(MediaStore.Images.Media.MIME_TYPE, if (png) "image/png" else "image/jpeg")
@@ -175,7 +224,9 @@ private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: 
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
     val saved = completeImageExport(
         encode = {
-            resolver.openOutputStream(uri)?.use { bitmap.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 95, it) } == true
+            resolver.openOutputStream(uri)?.use { output ->
+                encodeEditedPhoto(png, jpegQuality) { format, quality -> bitmap.compress(format, quality, output) }
+            } == true
         },
         publish = {
             jobContext.ensureActive()
@@ -187,6 +238,10 @@ private suspend fun save(context: android.content.Context, bitmap: Bitmap, png: 
     )
     return uri.takeIf { saved }
 }
+
+/** PNG ignores quality; keep its encoder value fixed while constraining JPEG to the slider range. */
+internal fun encodeEditedPhoto(png: Boolean, jpegQuality: Int, encode: (Bitmap.CompressFormat, Int) -> Boolean): Boolean =
+    encode(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, if (png) 100 else jpegQuality.coerceIn(1, 100))
 
 @Composable
 private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
@@ -210,27 +265,39 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var right by rememberSaveable { mutableFloatStateOf(1f) }
     var top by rememberSaveable { mutableFloatStateOf(0f) }
     var bottom by rememberSaveable { mutableFloatStateOf(1f) }
+    var perspectiveX by rememberSaveable { mutableFloatStateOf(0f) }
+    var perspectiveY by rememberSaveable { mutableFloatStateOf(0f) }
     var compare by rememberSaveable { mutableStateOf(false) }
     var undo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var redo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var dragging by remember { mutableStateOf(false) }
+    val tools = remember { MarkupTools() }
+    var marks by rememberSaveable { mutableStateOf(arrayListOf<PhotoMark>()) }
+    var markCount by rememberSaveable { mutableIntStateOf(0) }
+
     fun snapshot() = org.json.JSONArray().put(rotation).put(flipH).put(brightness.toDouble()).put(contrast.toDouble())
         .put(saturation.toDouble()).put(filter).put(aspectIndex).put(left.toDouble()).put(right.toDouble())
-        .put(top.toDouble()).put(bottom.toDouble()).toString()
-    fun record() { undo = ArrayList((undo + snapshot()).takeLast(30)) }
+        .put(top.toDouble()).put(bottom.toDouble()).put(markCount)
+        .put(perspectiveX.toDouble()).put(perspectiveY.toDouble()).toString()
+    fun record() { undo = ArrayList((undo + snapshot()).takeLast(30)); redo = arrayListOf() }
     fun beginDrag() { if (!dragging) { record(); dragging = true } }
-    fun restore() {
-        val values = org.json.JSONArray(undo.last())
+    fun restore(snapshot: String) {
+        val values = org.json.JSONArray(snapshot)
+        markCount = values.optInt(11).coerceIn(0, marks.size)
+        perspectiveX = values.optDouble(12, 0.0).toFloat()
+        perspectiveY = values.optDouble(13, 0.0).toFloat()
         rotation = values.getInt(0); flipH = values.getBoolean(1)
         brightness = values.getDouble(2).toFloat(); contrast = values.getDouble(3).toFloat(); saturation = values.getDouble(4).toFloat()
         filter = values.getInt(5); aspectIndex = values.getInt(6)
         left = values.getDouble(7).toFloat(); right = values.getDouble(8).toFloat()
         top = values.getDouble(9).toFloat(); bottom = values.getDouble(10).toFloat()
-        undo = ArrayList(undo.dropLast(1))
     }
     var png by rememberSaveable { mutableStateOf(false) }
+    var jpegQuality by rememberSaveable { mutableIntStateOf(95) }
+    var maxOutputSide by rememberSaveable { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
 
-    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom)
+    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom, marks.take(markCount), perspectiveX, perspectiveY)
     val bmp = source
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
@@ -241,10 +308,12 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 saving = true
                 val a = adjust()
                 val savePng = png
+                val saveQuality = jpegQuality
+                val saveMaxSide = maxOutputSide
                 scope.launch {
                     val saved = withContext(Dispatchers.IO) {
                         try {
-                            renderAndSave(context, uri, a, savePng)
+                            renderAndSave(context, uri, a, savePng, saveQuality, saveMaxSide)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
@@ -260,8 +329,9 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
             if (bmp != null) {
                 val a = adjust()
-                val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom) {
-                    render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom))
+                val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom, perspectiveX, perspectiveY) {
+                    render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom,
+                        perspectiveX = perspectiveX, perspectiveY = perspectiveY))
                 }
                 Image(
                     bitmap = (if (compare) bmp else preview).asImageBitmap(),
@@ -270,23 +340,71 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                     colorFilter = if (compare) null else ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
                     modifier = Modifier.fillMaxSize().graphicsLayer(),
                 )
+                if (!compare) {
+                    MarkupLayer(preview.width.toFloat() / preview.height, a.marks, tools) { mark ->
+                        record()
+                        marks = ArrayList(marks.take(markCount) + mark)
+                        markCount = marks.size
+                    }
+                }
             } else if (loadFailed) {
                 Text(stringResource(I18nR.string.au_files_cannot_open_picture), Modifier.padding(16.dp))
             } else CircularProgressIndicator()
         }
         Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(enabled = undo.isNotEmpty(), onClick = { restore() }, label = { Text(stringResource(I18nR.string.action_undo)) })
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(enabled = undo.isNotEmpty(), onClick = {
+                    photoHistoryMove(undo, redo, snapshot())?.let { move ->
+                        restore(move.snapshot); undo = move.remaining; redo = move.opposite
+                    }
+                }, label = { Text(stringResource(I18nR.string.action_undo)) })
+                AssistChip(enabled = redo.isNotEmpty(), onClick = {
+                    photoHistoryMove(redo, undo, snapshot())?.let { move ->
+                        restore(move.snapshot); redo = move.remaining; undo = move.opposite
+                    }
+                }, label = { Text(stringResource(I18nR.string.viewer_redo)) })
                 FilterChip(selected = compare, onClick = { compare = !compare }, label = { Text(stringResource(I18nR.string.pdft_compare_original)) })
             }
+            MarkupControls(tools, markCount) { compare = false }
             Text(stringResource(I18nR.string.camera_scan_crop_width), style = MaterialTheme.typography.labelMedium)
             RangeSlider(value = left..right, onValueChange = { beginDrag(); left = it.start.coerceIn(0f, 0.99f); right = it.endInclusive.coerceIn(left + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
             Text(stringResource(I18nR.string.camera_scan_crop_height), style = MaterialTheme.typography.labelMedium)
             RangeSlider(value = top..bottom, onValueChange = { beginDrag(); top = it.start.coerceIn(0f, 0.99f); bottom = it.endInclusive.coerceIn(top + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
+            val perspective = stringResource(I18nR.string.viewer_perspective)
+            Text(perspective, style = MaterialTheme.typography.labelMedium)
+            for (axis in listOf("X", "Y")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(axis)
+                    Slider(value = if (axis == "X") perspectiveX else perspectiveY,
+                        onValueChange = {
+                            beginDrag()
+                            compare = false
+                            if (axis == "X") perspectiveX = it else perspectiveY = it
+                        }, onValueChangeFinished = { dragging = false },
+                        valueRange = -.3f.. .3f, steps = 59,
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "$perspective $axis" })
+                }
+            }
             Text(stringResource(I18nR.string.camera_format), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !png, onClick = { png = false }, label = { Text("JPEG") })
                 FilterChip(selected = png, onClick = { png = true }, label = { Text("PNG") })
+            }
+            if (!png) {
+                val qualityLabel = stringResource(I18nR.string.pdft_quality)
+                Text("$qualityLabel: $jpegQuality%", style = MaterialTheme.typography.labelMedium)
+                Slider(value = jpegQuality.toFloat(), onValueChange = { jpegQuality = it.roundToInt() },
+                    valueRange = 1f..100f, modifier = Modifier.semantics { contentDescription = qualityLabel })
+            }
+            Text(stringResource(I18nR.string.screenrec_resolution), style = MaterialTheme.typography.labelMedium)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (limit in listOf(0, 1080, 2048, 4096)) {
+                    FilterChip(
+                        selected = maxOutputSide == limit,
+                        onClick = { maxOutputSide = limit },
+                        label = { Text(if (limit == 0) stringResource(I18nR.string.dl_m_container_auto) else "$limit px") },
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { record(); rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })

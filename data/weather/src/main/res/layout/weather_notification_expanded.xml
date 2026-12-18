@@ -9,18 +9,34 @@
 
     <include layout="@layout/weather_notification_compact" />
 
+    <LinearLayout
+        android:id="@+id/weather_notif_values"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/weather_notif_metrics"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:textAppearance="@style/TextAppearance.Compat.Notification.Info" />
 
-    <TextView
-        android:id="@+id/weather_notif_hourly"
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="?android:attr/listDivider"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/weather_notif_hours"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:textAppearance="@style/TextAppearance.Compat.Notification"
-        android:lineSpacingExtra="2dp" />
+        android:gravity="center"
+        android:orientation="horizontal" />
 </LinearLayout>
