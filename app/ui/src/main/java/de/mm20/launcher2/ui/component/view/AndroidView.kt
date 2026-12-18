@@ -5,7 +5,6 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -86,7 +85,6 @@ fun ComposeAndroidView(
         is FrameLayout -> ComposeFrameLayout(view, mod)
         is LinearLayout -> ComposeLinearLayout(view, mod)
         is RelativeLayout -> ComposeRelativeLayout(view, mod)
-        is ImageButton -> ComposeImageButton(view, mod)
         is ListView -> ComposeListView(view, mod)
         is TextView -> ComposeTextView(view, mod)
         is ImageView -> ComposeImageView(view, mod)
