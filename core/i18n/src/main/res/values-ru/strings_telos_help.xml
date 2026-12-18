@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Как пользоваться приложениями Telos и их функциями.</string>
     <string name="telos_help_start_tutorial">Начать руководство</string>
     <string name="telos_help_tutorial">Руководство</string>
-    <string name="telos_help_preview_body">Интерактивный обзор %1$s ещё не готов. Приложение можно открыть отсюда.</string>
     <string name="telos_help_open_app">Открыть %1$s</string>
     <string name="telos_calculator_help_desc">Расчёты, перевод единиц и НДС.</string>
     <string name="telos_media_help_desc">Музыка, видео и медиатека.</string>

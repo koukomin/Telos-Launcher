@@ -938,4 +938,8 @@
     <string name="tsync_capability_server">Els moviments i les còpies al costat del servidor depenen del servei d\'emmagatzematge i dels vostres permisos.</string>
     <string name="tsync_capability_history">L\'historial de versions és opcional i s\'ha d\'habilitar per a aquesta tasca. La restauració de fitxers requereix accés d\'escriptura i còpies conservades.</string>
     <string name="tsync_capability_comparison">Si els dos serveis no proporcionen la mateixa suma de verificació, la comparació de fitxers pot utilitzar la mida o el temps de modificació.</string>
+    <string name="weather_dashboard_daily">Previsió diària</string>
+    <string name="weather_dashboard_dew">Punt de rosada</string>
+    <string name="weather_dashboard_probability">Probabilitat de precipitació</string>
+    <string name="weather_dashboard_wind_from">Des de %1$d°</string>
 </resources>

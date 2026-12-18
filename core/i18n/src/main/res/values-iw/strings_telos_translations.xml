@@ -815,4 +815,13 @@
     <string name="tsync_capability_server">מהלכים והעתקים בצד השרת תלויים בשירות האחסון ובהרשאות שלך.</string>
     <string name="tsync_capability_history">היסטוריית גרסאות היא אופציונלית ויש להפעיל אותה עבור עבודה זו. שחזור קבצים דורש גישת כתיבה ועותקים שמורים.</string>
     <string name="tsync_capability_comparison">אם שני השירותים אינם מספקים את אותו סכום בדיקה, השוואת קבצים עשויה להשתמש בגודל או בזמן שינוי.</string>
+    <string name="au_media_pip_on_leave">מסך קטן ביציאה</string>
+    <string name="media_settings_playback_audio">הפעלה ושמע</string>
+    <string name="media_settings_search_youtube">חיפוש ו־YouTube</string>
+    <string name="media_settings_ui_appearance">ממשק ומראה</string>
+    <string name="telos_media_settings">הגדרות המדיה של Telos</string>
+    <string name="weather_dashboard_daily">תחזית יומית</string>
+    <string name="weather_dashboard_dew">נקודת הטל</string>
+    <string name="weather_dashboard_probability">סיכוי למשקעים</string>
+    <string name="weather_dashboard_wind_from">מכיוון %1$d°</string>
 </resources>
