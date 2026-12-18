@@ -283,7 +283,7 @@ TRANSLATIONS = {
         'ja': 'Tor をオフにする',
         'ko': 'Tor 끄기',
         'ar': 'إيقاف Tor',
-        'hi': 'توصل Tor',
+        'hi': 'Tor बंद करें',
         'bn': 'Tor বন্ধ করুন',
     },
     'context_profile_override_vpn': {

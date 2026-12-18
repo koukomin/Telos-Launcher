@@ -107,7 +107,7 @@
     <string name="desktop_mode_freeform_shizuku_unavailable">Shizuku is not running or not installed. Install and start Shizuku, then try again.</string>
     <string name="desktop_mode_freeform_shizuku_denied">Shizuku permission was denied.</string>
     <string name="freeze_widget_freeze_now">Freeze now</string>
-    <string name="freeze_ready_notification_channel">Ready to freeze</string>
+    <string name="freeze_ready_notification_channel">可冻结的应用</string>
     <string name="freeze_ready_notification_text">Tap to freeze now, without waiting for screen off</string>
     <string name="freeze_widget_candidates_summary">%1$d apps selected</string>
     <string name="freeze_widget_no_candidates">No apps selected. Choose apps to freeze in settings.</string>
@@ -527,12 +527,12 @@
     <string name="preference_app_lock_accessibility">Accessibility service</string>
     <string name="preference_app_lock_accessibility_summary_granted">Enabled - locked apps are caught instantly instead of a moment later.</string>
     <string name="preference_app_lock_accessibility_summary_not_granted">Optional: enabling this catches locked apps the instant they open, instead of a moment later. App Lock still works without it.</string>
-    <string name="preference_category_app_lock_apps">Locked apps</string>
+    <string name="preference_category_app_lock_apps">已锁定的应用</string>
     <string name="missing_permission_app_lock">Blocking a locked app\'s content requires the display-over-other-apps permission.</string>
     <string name="app_lock_notification_channel">App Lock</string>
     <string name="app_lock_notification_title">App Lock is active</string>
     <string name="app_lock_notification_text">Watching for locked apps</string>
-    <string name="preference_category_app_lock_web_apps">Web apps</string>
+    <string name="preference_category_app_lock_web_apps">网页应用</string>
     <string name="preference_app_lock_default_grace_period">Auto-lock timing</string>
     <string name="preference_app_lock_grace_period_override">Auto-lock timing for this app</string>
     <string name="app_lock_grace_period_use_default">Use default</string>
@@ -1630,4 +1630,16 @@
     <string name="tsync_capability_server">服务器端移动和复制取决于存储服务和您的权限。</string>
     <string name="tsync_capability_history">版本历史记录是可选的，并且必须为此作业启用。恢复文件需要写访问权限和保留的副本。</string>
     <string name="tsync_capability_comparison">如果两种服务不提供相同的校验和，则文件比较可能会使用大小或修改时间。</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">可冻结的应用：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">已锁定的应用：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">已锁定的网页应用：%1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">照片：%1$d</item>
+    </plurals>
 </resources>

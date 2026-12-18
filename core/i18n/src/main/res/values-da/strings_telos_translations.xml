@@ -111,7 +111,7 @@
     <string name="desktop_mode_freeform_shizuku_unavailable">Shizuku is not running or not installed. Install and start Shizuku, then try again.</string>
     <string name="desktop_mode_freeform_shizuku_denied">Shizuku permission was denied.</string>
     <string name="freeze_widget_freeze_now">Freeze now</string>
-    <string name="freeze_ready_notification_channel">Ready to freeze</string>
+    <string name="freeze_ready_notification_channel">Apps klar til frysning</string>
     <string name="freeze_ready_notification_text">Tap to freeze now, without waiting for screen off</string>
     <string name="freeze_widget_candidates_summary">%1$d apps selected</string>
     <string name="freeze_widget_no_candidates">No apps selected. Choose apps to freeze in settings.</string>
@@ -602,12 +602,12 @@
     <string name="preference_app_lock_accessibility">Accessibility service</string>
     <string name="preference_app_lock_accessibility_summary_granted">Enabled - locked apps are caught instantly instead of a moment later.</string>
     <string name="preference_app_lock_accessibility_summary_not_granted">Optional: enabling this catches locked apps the instant they open, instead of a moment later. App Lock still works without it.</string>
-    <string name="preference_category_app_lock_apps">Locked apps</string>
+    <string name="preference_category_app_lock_apps">Låste apps</string>
     <string name="missing_permission_app_lock">Blocking a locked app\'s content requires the display-over-other-apps permission.</string>
     <string name="app_lock_notification_channel">App Lock</string>
     <string name="app_lock_notification_title">App Lock is active</string>
     <string name="app_lock_notification_text">Watching for locked apps</string>
-    <string name="preference_category_app_lock_web_apps">Web apps</string>
+    <string name="preference_category_app_lock_web_apps">Webapps</string>
     <string name="preference_app_lock_default_grace_period">Auto-lock timing</string>
     <string name="preference_app_lock_grace_period_override">Auto-lock timing for this app</string>
     <string name="app_lock_grace_period_use_default">Use default</string>
@@ -1699,16 +1699,16 @@
     <string name="auto_backup_enable">Auto-Sicherung einschalten</string>
     <string name="auto_backup_disable">Auto-Sicherung ausschalten</string>
     <string name="auto_backup_restored_toast">Einstellungen und Telos-Apps automatisch wiederhergestellt.</string>
-    <string name="context_profile_override_freeze_sweep">Kandidaten automatisch einfrieren</string>
-    <string name="context_profile_override_freeze_sweep_summary">Beim Betreten oder Verlassen dieses Profils Kandidaten sofort im Hintergrund einfrieren</string>
-    <string name="context_profile_override_tor">Tor-Proxy</string>
-    <string name="context_profile_override_tor_on">Tor einschalten</string>
-    <string name="context_profile_override_tor_off">Tor ausschalten</string>
-    <string name="context_profile_override_vpn">Telos-Network-VPN</string>
-    <string name="context_profile_override_vpn_on">Network-VPN starten</string>
-    <string name="context_profile_override_vpn_off">Network-VPN stoppen</string>
-    <string name="context_profile_override_private_dns">Privates DNS</string>
-    <string name="telos_link_router_expand">Umleitung erweitern</string>
+    <string name="context_profile_override_freeze_sweep">Frys automatisk kandidat-apps</string>
+    <string name="context_profile_override_freeze_sweep_summary">Udfør en øjeblikkelig baggrundsfrysning af kandidat-apps ved opstart eller afslutning af denne profil</string>
+    <string name="context_profile_override_tor">Tor-proxy</string>
+    <string name="context_profile_override_tor_on">Tænd for Tor</string>
+    <string name="context_profile_override_tor_off">Sluk for Tor</string>
+    <string name="context_profile_override_vpn">Telos Network VPN</string>
+    <string name="context_profile_override_vpn_on">Start netværks-VPN</string>
+    <string name="context_profile_override_vpn_off">Stop netværks-VPN</string>
+    <string name="context_profile_override_private_dns">Privat DNS</string>
+    <string name="telos_link_router_expand">Udvid omdirigering</string>
     <string name="freeze_download_external_apps">Externe Freeze-Apps aus dem Store holen</string>
     <string name="freeze_download_external_apps_summary">Eigenständiges Shizuku, Dhizuku oder Island aus dem Telos Store laden</string>
     <string name="dhizuku_hub_title">Dhizuku-Geräterichtlinien</string>
@@ -1729,8 +1729,8 @@
     <string name="freeze_grace_period_screen_off">Bei Bildschirm aus</string>
     <string name="freeze_drain_attribution_title">Kandidaten mit Hintergrundverbrauch</string>
     <string name="freeze_drain_attribution_summary">Nutzer-Apps mit hoher letzter Hintergrundzeit oder Netzaktivität</string>
-    <string name="freeze_tile_all_frozen">Alle Apps eingefroren</string>
-    <string name="freeze_now_tile_label">Jetzt einfrieren</string>
+    <string name="freeze_tile_all_frozen">Alle apps frosset</string>
+    <string name="freeze_now_tile_label">Frys nu</string>
     <string name="privacy_watchdog_subtitle">Echtzeit-Zeitlinie für Datenschutz und Zugriff</string>
     <string name="privacy_watchdog_screen_off_events">Zugriff bei Bildschirm aus</string>
     <string name="privacy_watchdog_network">Netzwerk gesperrt</string>
@@ -1802,4 +1802,16 @@
     <string name="tsync_capability_server">Flytninger og kopier på serversiden afhænger af lagertjenesten og dine tilladelser.</string>
     <string name="tsync_capability_history">Versionshistorik er valgfri og skal være aktiveret for dette job. Gendannelse af filer kræver skriveadgang og bevarede kopier.</string>
     <string name="tsync_capability_comparison">Hvis begge tjenester ikke leverer den samme kontrolsum, kan filsammenligning bruge størrelse eller ændringstid.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Apps klar til frysning: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Låste apps: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Låste webapps: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Billeder: %1$d</item>
+    </plurals>
 </resources>
