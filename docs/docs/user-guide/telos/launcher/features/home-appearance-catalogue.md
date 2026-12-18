@@ -453,7 +453,13 @@ Priority when several things are live: call (100), timer (80), notification (70)
 
 ### Web apps and the Web Apps Panel
 
-Settings > Web app shortcuts. The panel is a home screen page for web app shortcuts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:60b90213b7497bc1a251a4913a8b3bd9551e8759a2b44bc896e4aeb5a1d79e03 -->
+
+Settings > Web app shortcuts. The panel is a home screen page for web app shortcuts. Use Hidden items to change a shortcut’s visibility. Search-only and hidden shortcuts leave the drawer, panel and sideways switching. Restoring default visibility keeps their original placement settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Setting | Default | Effect |
 | --- | --- | --- |

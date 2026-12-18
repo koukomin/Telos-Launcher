@@ -339,8 +339,17 @@ private fun WebAppScreen(
     // included - one configured for Custom Tabs can't be shown here at all.
     val shortcuts by webAppShortcutRepository.search("", false)
         .collectAsStateWithLifecycle(emptyList())
-    val embeddedShortcuts = remember(shortcuts, groups, groupsEnabled, shortcutKey) {
-        val allEmbedded = shortcuts.filter { it.rendererPackage == null }.sortedBy { it.order }
+    val savedItems: de.mm20.launcher2.searchable.SavableSearchableRepository = koinInject()
+    val visibleKeys by remember(savedItems) {
+        savedItems.getKeys(
+            includeTypes = listOf("webappshortcut"),
+            minVisibility = de.mm20.launcher2.searchable.VisibilityLevel.Default,
+        ).map { it.toSet() }
+    }.collectAsStateWithLifecycle(emptySet())
+    val embeddedShortcuts = remember(shortcuts, groups, groupsEnabled, shortcutKey, visibleKeys) {
+        val allEmbedded = shortcuts.filter {
+            it.rendererPackage == null && (it.key == shortcutKey || it.key in visibleKeys)
+        }.sortedBy { it.order }
         if (!groupsEnabled || shortcutKey == null) return@remember allEmbedded
 
         val currentGroup = groups.find { it.appKeys.contains(shortcutKey) }

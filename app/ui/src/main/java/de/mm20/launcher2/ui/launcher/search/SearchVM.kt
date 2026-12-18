@@ -367,7 +367,7 @@ class SearchVM : ViewModel(), KoinComponent {
                 val hiddenItemKeys = if (!filters.hiddenItems) {
                     searchableRepository.getKeys(
                         maxVisibility = VisibilityLevel.SearchOnly,
-                        includeTypes = listOf("app"),
+                        includeTypes = listOf("app", "webappshortcut"),
                     )
                 } else {
                     flowOf(emptyList())
@@ -418,7 +418,10 @@ class SearchVM : ViewModel(), KoinComponent {
                         appResults.updateItems(apps)
                         workAppResults.updateItems(workApps)
                         privateSpaceAppResults.updateItems(privateApps)
-                        webAppShortcutResults.updateItems(results.webAppShortcuts?.distinctBy { it.key })
+                        val (hiddenWebApps, webApps) = results.webAppShortcuts.orEmpty()
+                            .distinctBy { it.key }.partition { it.key in hiddenKeys }
+                        hiddenItems += hiddenWebApps
+                        webAppShortcutResults.updateItems(webApps)
                         hiddenResults.updateItems(hiddenItems)
 
                         val updates = (apps + workApps + privateApps).filter { 
