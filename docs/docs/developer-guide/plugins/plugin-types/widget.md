@@ -6,7 +6,7 @@ supplies a short list of title/subtitle/value rows, and the launcher renders the
 widget UI. Your plugin does not draw anything itself.
 
 If you need full control over the widget's visual appearance, publish a normal Android app widget
-instead (`AppWidgetProvider`) - users can already add those to their Kvaesitso home screen through
+instead (`AppWidgetProvider`) - users can already add those to their Telos home screen through
 the regular Android widget picker, no plugin needed. Use this plugin type when you just want to
 surface a handful of at-a-glance values (a status, a count, a "next thing" reminder, etc.) without
 maintaining a full `RemoteViews`-based widget.

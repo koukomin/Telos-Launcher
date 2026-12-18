@@ -1,7 +1,13 @@
 # Online Results
 
-Kvaesitso integrates with several online services, for example Wikipedia and OpenStreetMap.
-Additional online services can be integrated via plugins.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bb3c6783f8128ec77c4a116d5839da3e53421a2f30398b3de456dff257b1bd94 -->
+
+Telos can search online sources such as Wikipedia and OpenStreetMap.
+Plugins can add more sources.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 In order to protect your privacy and to avoid unnecessary network traffic, online results are
 disabled by default.

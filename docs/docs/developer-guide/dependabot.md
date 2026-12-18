@@ -279,9 +279,10 @@ upgrading Kotpass.
 
 ### Firestack
 
-Telos tracks the Firestack revision pinned by upstream Rethink. Revision
-`525c343dde` preserves the DNS measurement API. Its VPN callbacks include an
-engine connection ID, DoH bootstrap IPs use `addDoHTransport2`, and custom
-servers take a type and a separate identifier. The Maven POM advertises a JAR
+Telos pins Firestack in `gradle/libs.versions.toml`. With revision
+`c4a33649be`, `FlowBridge` generates connection IDs locally, `DefaultDnsController`
+passes bootstrap IPs to `addDoHTransport`, and `DefaultWireguardLocalProxy`
+registers a server with its type and address. Check these call sites together
+when changing the pin. The Maven POM advertises a JAR
 so the dependency selects the published Android artifact with `@aar`.
 

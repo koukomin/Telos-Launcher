@@ -1199,7 +1199,7 @@ Backup and restore ask first **what** to include: **Launcher** (settings and the
 - **Default launcher:** Telos is a home app (`HOME`) and also handles pinned shortcuts, theme files and `obtainium://` links.
 - **Assistant:** set Telos as the digital assistant and the assist gesture opens it in assistant mode.
 - **Global actions** without root: notifications and quick settings (status bar service, accessibility fallback), screen lock, power menu and recents (accessibility). Telos Screenshot takes screenshots through the accessibility service (Android 11+ for its own pictures, the system action on Android 9 and 10); there is no gesture for it.
-- Other: settings deep links, crash reporter and logs under Advanced > Debug (local only, nothing is sent; can be switched off, and all reports can be deleted), About with build information and open source libraries.
+- Other: settings deep links, [crash reporter](docs/docs/user-guide/troubleshooting/crashreporter.md) and logs under Advanced > Debug (local only, nothing is sent; can be switched off, and all reports can be deleted), About with build information and open source libraries.
 
 Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/system-catalogue).
 
@@ -2302,9 +2302,19 @@ Files, Ermis, Store and Downloads offer separate Compact and Comfort list spacin
 
 ## Build
 
-Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). It needs a JDK 21
-toolchain and Gradle 9.8.2 via the wrapper. Build variants combine a build type (`debug`, `release`,
-`nightly`) with a product flavor (`default`, `fdroid`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f4bcb29556afa5bfe166ac3733aa90c79abe5c381a6891e6bbf2c1bad692719d -->
+
+Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`).
+Use JDK 21 for Gradle and make JDK 17 available for `:libs:kotpass`. The
+[Gradle wrapper](gradle/wrapper/gradle-wrapper.properties) pins the Gradle version.
+See the [Android Studio setup guide](docs/docs/developer-guide/setup.md) for SDK requirements.
+
+Build variants combine a build type (`debug`, `release`, `nightly`) with a product flavor
+(`default`, `fdroid`).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Dependency resolution keeps Guava 33.8.0 (`-android` in the app, `-jre` in build
 tools) and jsoup 1.24.1 aligned across the version catalog and transitive pins.
@@ -2394,7 +2404,8 @@ adapted, the original license is respected.
 | [Jakarta Mail / Activation for Android](https://github.com/eclipse-ee4j/mail) | EPL-2.0 / secondary GPL-2.0 with Classpath Exception | Native Ermis IMAP, SMTP and MIME transports |
 | [Termux](https://github.com/termux/termux-app) | GPL-3.0-only (upstream app) | External Store recommendation and optional external-app launch; no upstream app source or runtime bundled |
 | [Tor Android](https://github.com/guardianproject/tor-android) / [Tor](https://www.torproject.org/) | BSD-3-Clause | Embedded Tor client, used unchanged as `info.guardianproject:tor-android:0.4.9.14`; notices bundled in the license screen |
-| [Kotpass 0.13.0](https://github.com/keemobile/kotpass) | MIT | KeePass database engine. Telos relocates the Commons Lang classes bundled by Kotpass at build time. |\\n| [firestack 525c343dde](https://github.com/celzero/firestack/tree/525c343dde) | MPL-2.0 | The Go network engine behind Telos Network, used unchanged as a Maven dependency (`com.celzero:firestack`) |
+| [Kotpass 0.13.0](https://github.com/keemobile/kotpass) | MIT | KeePass database engine. Telos relocates the Commons Lang classes bundled by Kotpass at build time. |
+| [firestack c4a33649be](https://github.com/celzero/firestack/tree/c4a33649be) | MPL-2.0 | The Go network engine behind Telos Network, used unchanged as a Maven dependency (`com.celzero:firestack`) |
 | [WireGuard](https://www.wireguard.com) | MIT / GPL-2.0 (see project) | The tunnel protocol of Telos Network, implemented inside firestack (WireGuard is a registered trademark of Jason A. Donenfeld; Telos is not affiliated) |
 | [Transistor](https://codeberg.org/y20k/transistor) | MIT | Radio player behaviour |
 | [Radio-Browser](https://www.radio-browser.info/) | public API | Radio station directory |
