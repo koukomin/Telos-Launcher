@@ -1003,7 +1003,15 @@ Refreshing in Telos Weather keeps the last forecast while it waits for new data.
 
 <!-- coderabbit-ai-generated-section:v1:015a53b2ff6eb8890eefa79731fb3abe5cfd51c80653ec23a1526c1dc9122487 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b40e334aeeeb46b2d2355b7d01358aa69ce194decc30ed0ba38102601bd075b1 -->
+
 **Weather providers:** Open-Meteo (default) and Bright Sky always; OpenWeatherMap and MET Norway only in builds that ship their keys; Breezy Weather when installed; any weather plugin. Automatic or manual location, measurement system (system, metric, UK, US).
+
+If the provider cannot find a place name, the default label shows latitude and longitude rounded to the nearest minute.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
