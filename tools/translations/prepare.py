@@ -59,6 +59,10 @@ def inventory(base):
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
     keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
     keys &= current.keys()
+    aliases = {
+        key: match.group(1) for key in keys
+        if (match := re.fullmatch(r'@string/([\w.]+)', current[key]['text'].strip()))
+    }
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))
@@ -72,7 +76,15 @@ def inventory(base):
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
         stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
-        missing = sorted((keys - localized.keys()) | stale)
+        # Android resolves a default alias through the localized target. Keep
+        # reporting stale overrides and unresolved or chained references.
+        resolved = {
+            key for key, target in aliases.items()
+            if target in localized and target not in stale
+            and localized[target]['text'].strip()
+            and not localized[target]['text'].strip().startswith(('@', '?'))
+        }
+        missing = sorted((keys - localized.keys() - resolved) | stale)
         rows = {}
         for key in missing:
             row = dict(current[key])

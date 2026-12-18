@@ -1,7 +1,12 @@
 # Languages
 
-Telos is translated into **35 languages**. Greek comes first: every new screen and setting is written in English and
-Greek together, and then translated into the other languages in the same change.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:047a4715516fd834955047dbd0a0125868fe724d0ced136a3b158f44beff1ebd -->
+
+Telos includes resources for 46 languages including English. The choices available in the language picker depend on your Android version.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Supported languages
 
@@ -16,12 +21,24 @@ Greek together, and then translated into the other languages in the same change.
 ## Choosing the language
 
 - **Android 13 and newer:** Android settings > System > Languages > App languages > Telos.
-- **Older Android:** Settings > Language and region > **Language** opens an in-app list of the 35 shipped languages, English and **System default**. The choice is remembered across restarts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ce0f8b8e77af482a33ec2d56a6518bf7bdfeab1d0a26077cc716922694d700fc -->
+
+- **Older Android:** Settings > Language and region > **Language** opens an in-app list of 36 language and regional options plus **System default**. The choice is remembered across restarts.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Search matches [Greek with or without accents and in Greeklish](./features/search-catalogue), whatever the app language is.
 
 ## How complete are the translations
 
-Every user-visible string across all features, settings, backup, search and virtual apps is **100% translated** into all 35 supported languages, with English and Greek as the primary reference locales. Missing keys are automatically synchronized across all language folders in every release. The documentation site is available in English.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e16d0278a77946dd837ce22738479e427814e30ff282309e6a50302d171a862 -->
+
+Translation coverage varies by language. If a translation is missing, Android can fall back to the default English text. The documentation site is available in English.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Helping
 
