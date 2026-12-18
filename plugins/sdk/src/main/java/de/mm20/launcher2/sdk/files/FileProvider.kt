@@ -3,7 +3,6 @@ package de.mm20.launcher2.sdk.files
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.plugin.config.QueryPluginConfig
 import de.mm20.launcher2.plugin.contracts.FilePluginContract.FileColumns

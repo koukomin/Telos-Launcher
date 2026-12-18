@@ -53,8 +53,6 @@ public class CrashUtil {
         String filename = getCrashLogTime() + Constants.CRASH_SUFFIX + Constants.FILE_EXTENSION;
         writeToFile(crashReportPath, filename, getStackTrace(throwable));
 
-        //if (crashReportPath.isEmpty()) crashReportPath = getDefaultPath();
-
         try {
             showNotification(throwable.getLocalizedMessage(), filename);
         } catch (UnsupportedEncodingException e) {
@@ -72,8 +70,6 @@ public class CrashUtil {
                 String crashReportPath = CrashReporter.getCrashReportPath();
                 final String filename = getCrashLogTime() + Constants.EXCEPTION_SUFFIX + Constants.FILE_EXTENSION;
                 writeToFile(crashReportPath, filename, getStackTrace(exception));
-
-                //showNotification(exception.getLocalizedMessage(), false);
             }
         }).start();
     }
@@ -98,7 +94,6 @@ public class CrashUtil {
             bufferedWriter.write(crashLog);
             bufferedWriter.flush();
             bufferedWriter.close();
-            Log.d(TAG, "crash report saved in : " + crashReportPath);
         } catch (Exception e) {
             e.printStackTrace();
         }
