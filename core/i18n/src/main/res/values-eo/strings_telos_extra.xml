@@ -82,4 +82,10 @@
     <string name="stremio_audio_media_default">Video defaŭlta sontrako</string>
     <string name="stremio_audio_no_primary">Neniu ĉefa sonlingvo</string>
     <string name="stremio_audio_media_default_summary">Uzas la sontrakon markitan kiel defaŭlta en la video, kiam disponebla.</string>
+    <string name="au_media_pip_on_leave">Eta ekrano ĉe eliro</string>
+    <string name="media_settings_playback_audio">Reproduktado kaj sono</string>
+    <string name="media_settings_search_youtube">Serĉo kaj YouTube</string>
+    <string name="media_settings_ui_appearance">Fasado kaj aspekto</string>
+    <string name="telos_media_settings">Agordoj de Telos Media</string>
+    <string name="weather_dashboard_wind_from">El %1$d°</string>
 </resources>
