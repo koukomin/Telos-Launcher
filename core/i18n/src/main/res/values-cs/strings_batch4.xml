@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Stahování</string>
     <string name="dl_search">Hledat ve stahováních</string>
     <string name="dl_tab_all">Vše</string>
     <string name="dl_tab_active">Aktivní</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">Neúspěšné</string>
     <string name="dl_tab_torrents">Torrenty</string>
     <string name="dl_empty_title">Zatím žádná stahování</string>
-    <string name="dl_empty_text">Klepněte na Přidat a vložte odkaz, nebo sdílejte odkaz do Telos Downloads.</string>
+    <string name="dl_empty_text">Klepněte na Přidat a vložte odkaz, nebo sdílejte odkaz do Telos Transfer.</string>
     <string name="dl_empty_filter_title">Nic tu není</string>
     <string name="dl_empty_filter_text">Tomuto filtru neodpovídá žádné stahování.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">Stáhnout</string>
     <string name="dl_t_add_without_list">Přidat bez seznamu souborů</string>
     <string name="dl_t_duplicate">Tento torrent už v seznamu je</string>
-    <string name="dl_t_download_in_downloads">Stáhnout v Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Stáhnout v Telos Transfer</string>
     <string name="dl_t_prio_skip">Přeskočit</string>
     <string name="dl_t_prio_low">Nízká</string>
     <string name="dl_t_prio_normal">Normální</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">Omezení rychlosti tohoto torrentu (KB/s, 0 = bez omezení)</string>
     <string name="dl_p3_file_missing">Soubor chybí</string>
     <string name="dl_p3_backup_group_downloads">Stahování</string>
-    <string name="dl_p3_backup_group_downloads_summary">Seznam stahování a nastavení Telos Downloads (bez stažených souborů a cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Seznam stahování a nastavení Telos Transfer (bez stažených souborů a cookies)</string>
     <string name="dl_p3_download_with_telos">Stáhnout pomocí Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Přidat %1$d stahování</item>

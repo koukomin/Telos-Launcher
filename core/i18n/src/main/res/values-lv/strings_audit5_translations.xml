@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Dzēst šīs tīmekļa lietotnes sīkdatnes un vietņu datus</string>
     <string name="au5_webapps3_clear_done">Sīkdatnes un vietņu dati dzēsti</string>
     <string name="au5_wgtorrent_title">Torrenti caur Telos Network WireGuard</string>
-    <string name="au5_wgtorrent_desc">Torrenti (Telos Downloads un Telos Video) savienojas tikai caur izvēlēto Telos Network WireGuard starpniekserveri. Telos šim nolūkam atver vietējo HTTP starpniekserveri, kas pastāv tikai tad, kad Telos Network ir ieslēgts un starpniekserveris ir savienots. Pretējā gadījumā torrenti gaida un nekas nesavienojas tieši. Tas torrentiem aizstāj iepriekš norādīto starpniekserveri. HTTP starpniekserveris pārraida tikai TCP, tāpēc DHT un uTP ir izslēgti. Kamēr tas darbojas, arī citas šīs ierīces lietotnes varētu izmantot vietējo starpniekserveri.</string>
+    <string name="au5_wgtorrent_desc">Torrenti (Telos Transfer un Telos Video) savienojas tikai caur izvēlēto Telos Network WireGuard starpniekserveri. Telos šim nolūkam atver vietējo HTTP starpniekserveri, kas pastāv tikai tad, kad Telos Network ir ieslēgts un starpniekserveris ir savienots. Pretējā gadījumā torrenti gaida un nekas nesavienojas tieši. Tas torrentiem aizstāj iepriekš norādīto starpniekserveri. HTTP starpniekserveris pārraida tikai TCP, tāpēc DHT un uTP ir izslēgti. Kamēr tas darbojas, arī citas šīs ierīces lietotnes varētu izmantot vietējo starpniekserveri.</string>
     <string name="au5_wgtorrent_none">Netiek izmantots</string>
     <string name="au5_wgtorrent_no_configs">Telos Network vēl nav neviena WireGuard starpniekservera.</string>
     <string name="au5_wgtorrent_summary">Torrenti caur WireGuard: %1$s</string>

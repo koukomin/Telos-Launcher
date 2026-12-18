@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">डाउनलोड</string>
     <string name="dl_search">डाउनलोड खोजें</string>
     <string name="dl_tab_all">सभी</string>
     <string name="dl_tab_active">सक्रिय</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">विफल</string>
     <string name="dl_tab_torrents">टोरेंट</string>
     <string name="dl_empty_title">अभी तक कोई डाउनलोड नहीं</string>
-    <string name="dl_empty_text">जोड़ें पर टैप करके लिंक पेस्ट करें, या कोई लिंक Telos डाउनलोड पर शेयर करें।</string>
+    <string name="dl_empty_text">जोड़ें पर टैप करके लिंक पेस्ट करें, या कोई लिंक Telos Transfer पर शेयर करें।</string>
     <string name="dl_empty_filter_title">यहाँ कुछ नहीं है</string>
     <string name="dl_empty_filter_text">इस फ़िल्टर से कोई डाउनलोड मेल नहीं खाता।</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">डाउनलोड करें</string>
     <string name="dl_t_add_without_list">फ़ाइल सूची के बिना जोड़ें</string>
     <string name="dl_t_duplicate">यह टोरेंट पहले से सूची में है</string>
-    <string name="dl_t_download_in_downloads">Telos डाउनलोड में डाउनलोड करें</string>
+    <string name="dl_t_download_in_downloads">Telos Transfer में डाउनलोड करें</string>
     <string name="dl_t_prio_skip">छोड़ें</string>
     <string name="dl_t_prio_low">कम</string>
     <string name="dl_t_prio_normal">सामान्य</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">इस टोरेंट की गति सीमा (KB/s, 0 = कोई सीमा नहीं)</string>
     <string name="dl_p3_file_missing">फ़ाइल नहीं मिली</string>
     <string name="dl_p3_backup_group_downloads">डाउनलोड</string>
-    <string name="dl_p3_backup_group_downloads_summary">डाउनलोड की सूची और Telos डाउनलोड की सेटिंग (डाउनलोड की गई फ़ाइलें और कुकीज़ नहीं)</string>
+    <string name="dl_p3_backup_group_downloads_summary">डाउनलोड की सूची और Telos Transfer की सेटिंग (डाउनलोड की गई फ़ाइलें और कुकीज़ नहीं)</string>
     <string name="dl_p3_download_with_telos">Telos से डाउनलोड करें</string>
     <plurals name="dl_add_count">
         <item quantity="one">%1$d डाउनलोड जोड़ें</item>

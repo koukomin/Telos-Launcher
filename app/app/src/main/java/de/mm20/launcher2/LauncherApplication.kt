@@ -330,9 +330,9 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
             runCatching { de.mm20.launcher2.comms.files.DiskCleanerWorker.enqueue(this@LauncherApplication) }
         }
 
-        // Telos Downloads: queue the downloads that were running when the process ended
+        // Telos Transfer: queue the downloads that were running when the process ended
         launch(Dispatchers.Default) {
-            // the torrent route (WireGuard / proxy) is applied from the start, also for Telos Video without Telos Downloads
+            // the torrent route (WireGuard / proxy) is applied from the start, also for Telos Video without Telos Transfer
             runCatching { get<de.mm20.launcher2.downloads.TorrentProxyGate>() }
             runCatching { get<de.mm20.launcher2.downloads.DownloadManager>().start() }
             runCatching { get<de.mm20.launcher2.downloads.media.MediaRuntime>().scheduleAutoUpdate() }
@@ -413,7 +413,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
         val GUARDED_NAMES = mapOf(
             "telos_radio_app://radio" to "Telos Radio", "telos_music_app://music" to "Telos Music",
             "telos_video_app://video" to "Telos Video", "telos_viewer_app://viewer" to "Telos Viewer",
-            "telos_downloads_app://downloads" to "Telos Downloads",
+            "telos_downloads_app://downloads" to "Telos Transfer",
         )
     }
 
