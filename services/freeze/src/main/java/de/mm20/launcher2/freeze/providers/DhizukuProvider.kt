@@ -63,7 +63,7 @@ internal class DhizukuProvider(private val context: Context) : PrivilegedAccessP
             val admin = Dhizuku.getOwnerComponent()
             // Returns the packages that could NOT be changed.
             val failed = dpm.setPackagesSuspended(admin, packageNames.toTypedArray(), suspended)
-                .toSet() ?: return@withContext emptySet()
+                .toSet()
             packageNames.filter { it !in failed }.toSet()
         } catch (e: SecurityException) {
             Log.e(TAG, "setPackagesSuspended denied", e)
