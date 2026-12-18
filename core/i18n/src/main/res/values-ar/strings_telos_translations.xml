@@ -1632,4 +1632,44 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">الصور: %1$d</item>
     </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+        <item quantity="zero">أونصة سائلة إمبراطورية</item>
+        <item quantity="one">أونصة سائلة إمبراطورية</item>
+        <item quantity="two">أونصتان سائلتان إمبراطوريتان</item>
+        <item quantity="few">أونصات سائلة إمبراطورية</item>
+        <item quantity="many">أونصة سائلة إمبراطورية</item>
+        <item quantity="other">أونصة سائلة إمبراطورية</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+        <item quantity="zero">أونصة سائلة أمريكية</item>
+        <item quantity="one">أونصة سائلة أمريكية</item>
+        <item quantity="two">أونصتان سائلتان أمريكيتان</item>
+        <item quantity="few">أونصات سائلة أمريكية</item>
+        <item quantity="many">أونصة سائلة أمريكية</item>
+        <item quantity="other">أونصة سائلة أمريكية</item>
+    </plurals>
+    <plurals name="unit_pint_imp">
+        <item quantity="zero">بينت إمبراطوري</item>
+        <item quantity="one">بينت إمبراطوري</item>
+        <item quantity="two">بينتان إمبراطوريان</item>
+        <item quantity="few">بينتات إمبراطورية</item>
+        <item quantity="many">بينت إمبراطوري</item>
+        <item quantity="other">بينت إمبراطوري</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="zero">ملعقة كبيرة أمريكية</item>
+        <item quantity="one">ملعقة كبيرة أمريكية</item>
+        <item quantity="two">ملعقتان كبيرتان أمريكيتان</item>
+        <item quantity="few">ملاعق كبيرة أمريكية</item>
+        <item quantity="many">ملعقة كبيرة أمريكية</item>
+        <item quantity="other">ملعقة كبيرة أمريكية</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="zero">ملعقة صغيرة أمريكية</item>
+        <item quantity="one">ملعقة صغيرة أمريكية</item>
+        <item quantity="two">ملعقتان صغيرتان أمريكيتان</item>
+        <item quantity="few">ملاعق صغيرة أمريكية</item>
+        <item quantity="many">ملعقة صغيرة أمريكية</item>
+        <item quantity="other">ملعقة صغيرة أمريكية</item>
+    </plurals>
 </resources>
