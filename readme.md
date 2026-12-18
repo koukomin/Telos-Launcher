@@ -1924,7 +1924,15 @@ A voice recorder with a list, search and a service that keeps recording with the
 
 **Status and limitations:** recordings are in the private storage of Telos and not encrypted (call recordings are), no AI assistant, transcription, markers, trimming or WAV.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:11c2b3ad6fdaec0f6d35792afffd159353856bc98641b39369a3f1deb0e6fd36 -->
+
 ### Telos Viewer (Photos and Documents)
+
+In the photo editor, the floating tool strip keeps Crop, Color, Filters and Draw in separate panels. **Save copy** opens the JPEG/PNG, quality and resolution options.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -2678,7 +2686,13 @@ Camera overlays its controls on the viewfinder and offers a full screen photo cr
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Camera recognizes QR and common barcodes and offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale. Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6c1da993e01c828945a23d5137a0f9b5679ace5488adacf9f486002e4bed71a -->
+
+Camera has a dedicated **QR / barcode** mode with a live guide and torch. Fit opens it directly for product barcodes. Camera also offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale.
+
+<!-- /coderabbit-ai-generated:v1 --> Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

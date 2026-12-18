@@ -109,7 +109,13 @@ Foreground automatic capture can be enabled explicitly for camera-reported face 
 
 ## QR, barcodes and document scans
 
-Standard Photo mode recognizes QR, Aztec, Data Matrix, PDF417 and common retail/linear barcodes when the camera supports an analysis stream. Recognition pauses outside the foreground and while a result is open. Copy a result or explicitly open an HTTP(S) address; scanning never executes a payload automatically.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c21855115f9a464c705ccd0fb8fa310ceb21735df970d201b2480ea5136a0b9d -->
+
+In the camera mode bar, select **QR / barcode** and aim at the code. It reads QR, Aztec, Data Matrix, PDF417 and common retail barcodes such as EAN, UPC and Code 128. Use the flash button as a torch in low light. Fit opens this mode directly when you scan a product. Standard Photo mode still recognizes codes on cameras that support simultaneous image analysis. Recognition pauses in the background or while a result is open. Copy a result or choose an action after reading it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Choose **Scan to PDF** to capture pages privately, or use the document button to import images. The review screen supports up to 30 pages, reordering, removal, quarter-turn rotation, grayscale and symmetrical horizontal/vertical edge trimming. The crop sliders do not perform perspective correction. Export uses Android’s Save as picker and processes one image at a time at a bounded resolution.
 

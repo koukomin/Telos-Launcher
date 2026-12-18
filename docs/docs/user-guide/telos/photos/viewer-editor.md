@@ -189,7 +189,14 @@ Undo restores up to 30 previous edits; Redo reapplies undone edits. Making a new
 
 <!-- coderabbit-ai-generated-section:v1:949e9bf2ca91ee980ea0dedc3afd183751d319afc5fb4ef2a75c93d6315fcac8 -->
 
-- Choose JPEG or PNG in **File format**. For JPEG, use the quality slider from 1 to 100; the default is 95. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:da523adb1289256e79e3fb30b6d9621499d2e57052d6b5273e5e62672bc36c8a -->
+
+- Use the lower tool strip to choose Crop, Color, Filters or Draw. Swipe the strip to reach Undo, Redo and Original. Tap the active tool again to make more room for the preview.
+- Tap **Save copy** to choose JPEG or PNG, quality and resolution, then confirm. JPEG quality goes from 1 to 100 and defaults to 95.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:0172de5fff424d3494909ec812c92137eac1b3cf5e4673fd2b0b90cad446ef79 -->
 
