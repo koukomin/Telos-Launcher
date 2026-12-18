@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="request_permission_message"><![CDATA[<b>%1$s</b> vēlas piekļūt lietotnes <b>%2$s</b> datiem.]]></string>
+    <string name="request_permission_deny_button">Noraidīt</string>
+    <string name="request_permission_allow_button">Atļaut</string>
+</resources>
