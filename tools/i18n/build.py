@@ -6,7 +6,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation
+from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation, is_string_alias
 
 
 def placeholders(text):
@@ -36,7 +36,7 @@ def build(locale, filename='strings_telos_translations.xml'):
     lines = []
     bad = []
     for key, text in translations.items():
-        if key not in source or ('string', key) in existing:
+        if key not in source or is_string_alias(source[key]) or ('string', key) in existing:
             continue
         if placeholders(source[key]) != placeholders(text):
             bad.append(key)

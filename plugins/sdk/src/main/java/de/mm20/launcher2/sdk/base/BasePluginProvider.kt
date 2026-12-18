@@ -8,7 +8,6 @@ import de.mm20.launcher2.plugin.PluginType
 import de.mm20.launcher2.plugin.contracts.PluginContract
 import de.mm20.launcher2.sdk.PluginState
 import de.mm20.launcher2.sdk.permissions.PluginPermissionManager
-import de.mm20.launcher2.sdk.permissions.permissionsDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 

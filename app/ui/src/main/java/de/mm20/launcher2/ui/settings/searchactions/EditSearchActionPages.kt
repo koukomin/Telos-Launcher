@@ -75,7 +75,6 @@ import de.mm20.launcher2.searchactions.builders.CustomWebsearchActionBuilder
 import de.mm20.launcher2.ui.component.ExperimentalBadge
 import de.mm20.launcher2.ui.component.SearchActionIcon
 import de.mm20.launcher2.ui.component.preferences.ListPreference
-import de.mm20.launcher2.ui.ktx.toPixels
 
 @Composable
 internal fun SelectTypePage(viewModel: EditSearchActionSheetVM) {

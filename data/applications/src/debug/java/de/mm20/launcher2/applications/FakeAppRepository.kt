@@ -1,7 +1,6 @@
 package de.mm20.launcher2.applications
 
 import android.content.Context
-import androidx.core.content.getSystemService
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SearchableRepository
 import kotlinx.collections.immutable.ImmutableList
@@ -9,7 +8,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 
 /**
  * App repository that returns a fixed number of fake apps to simulate a large number of apps.
