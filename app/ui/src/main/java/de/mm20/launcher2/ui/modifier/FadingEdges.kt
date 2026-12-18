@@ -24,28 +24,38 @@ fun Modifier.verticalFadingEdges(
      * If 0, the modifier will have no effect at all.
      */
     @FloatRange(from = 0.0, to = 1.0, fromInclusive = true, toInclusive = true) amount: Float = 1f
+): Modifier = verticalEdgeGradient(enabled, top, bottom, amount, mask = true)
+
+internal fun Modifier.verticalEdgeGradient(
+    enabled: Boolean,
+    top: Dp,
+    bottom: Dp,
+    amount: Float,
+    mask: Boolean,
 ): Modifier {
-    if(!enabled) return this
+    if (!enabled) return this
     if (top == 0.dp && bottom == 0.dp) return this
 
     return drawWithCache {
 
         val topColors = if (top > 0.dp) createColors(
             1f - amount,
+            mask,
             top.roundToPx() + 1,
         ) else emptyList()
         val bottomColors = if (bottom > 0.dp) createColors(
             1f - amount,
+            mask,
             bottom.roundToPx() + 1,
             reverse = true
         ) else emptyList()
 
-        val topSteps =  if (top > 0.dp) createColorSteps(
+        val topSteps = if (top > 0.dp) createColorSteps(
             size.height,
             top.toPx() * 1.3f,
             top.roundToPx() + 1
         ) else emptyList()
-        val bottomSteps =  if (bottom > 0.dp) createColorSteps(
+        val bottomSteps = if (bottom > 0.dp) createColorSteps(
             size.height,
             bottom.toPx() * 1.3f,
             bottom.roundToPx() + 1,
@@ -53,7 +63,7 @@ fun Modifier.verticalFadingEdges(
         ) else emptyList()
 
         val paint = Paint().apply {
-            blendMode = BlendMode.DstIn
+            if (mask) blendMode = BlendMode.DstIn
             shader = LinearGradientShader(
                 Offset.Zero,
                 Offset(0f, size.height),
@@ -71,12 +81,12 @@ fun Modifier.verticalFadingEdges(
     }
 }
 
-private fun createColors(alpha: Float, steps: Int, reverse: Boolean = false): List<Color> {
+private fun createColors(alpha: Float, mask: Boolean, steps: Int, reverse: Boolean = false): List<Color> {
     val interval = 1f / (steps - 1)
     return (0 until steps).map {
         val x = interval * if (reverse) (steps - 1 - it) else it
         val y = (1 - alpha) * (1f - (x - 1f).pow(2)) + alpha
-        Color.Black.copy(alpha = y)
+        Color.Black.copy(alpha = if (mask) y else 1f - y)
     }
 }
 
@@ -84,6 +94,6 @@ private fun createColorSteps(height: Float, size: Float, steps: Int, reverse: Bo
     val interval = 1f / (steps - 1)
     return (0 until steps).map {
         val x = interval * if (reverse) (steps - 1 - it) else it
-        if (reverse) 1  - (x * size / height) else (x * size / height)
+        if (reverse) 1 - (x * size / height) else (x * size / height)
     }
 }

@@ -188,20 +188,15 @@ fun ParagraphNode(node: ASTNode, text: String) {
 }
 
 @Composable
-fun UnorderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) {
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        var counter = 1
-        for (child in node.children) {
-            if (child.type == MarkdownElementTypes.LIST_ITEM) {
-                ListItemNode(child, counter, text, onTextChange)
-                counter++
-            }
-        }
-    }
-}
+fun UnorderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) =
+    ListItems(node, text, onTextChange)
 
 @Composable
-fun OrderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) {
+fun OrderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) =
+    ListItems(node, text, onTextChange)
+
+@Composable
+private fun ListItems(node: ASTNode, text: String, onTextChange: (String) -> Unit) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         var counter = 1
         for (child in node.children) {
@@ -227,23 +222,13 @@ fun ListItemNode(
             CheckboxNode(checkbox, text, onTextChange)
         } else {
             val ordinal = node.children.find { it.type == MarkdownTokenTypes.LIST_NUMBER }
-            if (ordinal != null) {
-                Text(
-                    text = "${index}.",
-                    modifier = Modifier
-                        .width(32.dp)
-                        .padding(end = 4.dp),
-                    textAlign = TextAlign.End,
-                )
-            } else {
-                Text(
-                    text = "•",
-                    modifier = Modifier
-                        .width(32.dp)
-                        .padding(end = 4.dp),
-                    textAlign = TextAlign.End,
-                )
-            }
+            Text(
+                text = if (ordinal != null) "${index}." else "•",
+                modifier = Modifier
+                    .width(32.dp)
+                    .padding(end = 4.dp),
+                textAlign = TextAlign.End,
+            )
         }
         Column(
             modifier = Modifier
