@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Heliefektid</string>
+    <string name="audio_fx_volume">Helitugevuse võimendus</string>
+    <string name="audio_fx_bass">Bassivõimendus</string>
+    <string name="audio_fx_pitch">Helikõrgus</string>
+    <string name="audio_fx_spatial">Ruumiline heli</string>
+</resources>

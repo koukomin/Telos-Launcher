@@ -803,10 +803,13 @@ private fun PlayerContent(
             sleepMinutes = 0
         }
     }
+    fun changeSpeed(value: Float) {
+        player.setPlaybackSpeed(value)
+        speed = value
+    }
     if (showSpeed) {
         VideoSpeedDialog(speed, onSpeed = {
-            speed = it
-            player.setPlaybackSpeed(it)
+            changeSpeed(it)
             controlsVisible = true
             showSpeed = false
         }, onDismiss = { showSpeed = false })
@@ -822,6 +825,8 @@ private fun PlayerContent(
     )
     if (showMenu) {
         PlaybackMenu(
+            speed = speed,
+            onSpeed = ::changeSpeed,
             player = player,
             playerView = playerView,
             sleepMinutes = sleepMinutes,

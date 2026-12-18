@@ -1979,7 +1979,15 @@ Telos Video offers **Open with** after a local video playback error, so you can 
 
 <!-- coderabbit-ai-generated-section:v1:471e2f3f32d2415d523cf4dc208680403f9fd60e1436845e50964230d54889e1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf97f49e662901f7016e62ba7d992ca880ef0569a3c2b60a880027a7487a85fb -->
+
 ### Telos Music
+
+In Music and Video, open **Audio effects** to adjust playback speed and pitch independently. Set both to 100% for normal playback.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app.
 
