@@ -74,7 +74,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.data.customattrs.CustomTextIcon
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.search.Tag
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.IconPicker
 import de.mm20.launcher2.ui.component.BottomSheet
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
