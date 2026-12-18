@@ -2055,7 +2055,13 @@ A music player for the songs stored on your phone. It plays local files only: th
 
 - Edit title, artist, album, album artist, genre, year, track number and cover art for MP3, FLAC, M4A and OGG files. It writes to the audio file itself, so keep a backup of music you care about.
 
-**Status and limitations:** Local files only. No user playlists, no queue editing, no equalizer, no crossfade, no sorting options. Only music that Android has indexed is listed. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f263206796b3c55e06187e78acbdb792f37420eb847691d4d741ff9eb14af8ce -->
+
+**Status and limitations:** Local files only. No queue editing, no equalizer, no crossfade, no sorting options. Only music that Android has indexed is listed. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Telos Video
 
