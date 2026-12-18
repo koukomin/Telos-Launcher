@@ -1,10 +1,6 @@
 package de.mm20.launcher2.applications
 
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.content.pm.LauncherApps
-import android.os.Process
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SearchableRepository

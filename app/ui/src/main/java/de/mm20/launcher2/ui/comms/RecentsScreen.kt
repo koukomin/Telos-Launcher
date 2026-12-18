@@ -67,7 +67,6 @@ import de.mm20.launcher2.comms.model.CallLogEntry
 import de.mm20.launcher2.comms.search.ContactSearch
 import de.mm20.launcher2.comms.model.CallType
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import java.text.SimpleDateFormat
 import java.util.Calendar
