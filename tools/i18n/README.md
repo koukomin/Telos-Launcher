@@ -1,37 +1,33 @@
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:e70782f71fa285a5dc1fdc390a20c2c00afd22c0a08dd6289146b77dfa04861e -->
+<!-- coderabbit-ai-generated-section:v1:2113dbc164a84167c78e9fcf92ce3f61eeb1286c87378810066253ad11a3f0ef -->
 
 # Translating new strings
 
-From the repository root, run `python3 scratch/translate_all.py` to refresh the missing lists
-in `scratch/missing/` for the languages in that script. It leaves `scratch/done/` untouched.
-Translate the target of an Android string alias once. The extractor skips the alias itself.
-The builder adds missing entries and preserves existing translations across the locale’s XML files.
-To revise an existing translation, edit its resource directly.
+Every user-visible string must be translated into the supported locales in `core/i18n/src/main/res`. English resources live in `values/`; translated resources live in `values-<code>/`.
+
+## Prepare a batch
+
+From the repository root, start a scratch directory outside the checkout:
+
+```bash
+telos_repo="$(pwd)"
+telos_batch="$(mktemp -d)"
+cd "$telos_batch"
+mkdir -p missing done
+python3 "$telos_repo/tools/i18n/extract.py" el
+```
+
+Repeat extraction for each target locale. It writes the strings and plurals to `missing/<code>.json` and `missing/<code>.plurals.json` and leaves `done/` untouched.
+
+## Add translations
+
+1. Write translated strings in `done/<code>.part1.json` as key-to-text pairs. You can use several numbered part files. Write plurals in `done/<code>.plurals.json` as a map from each key to its quantity forms. Include an `other` form for each plural.
+2. From the same batch directory, run `python3 "$telos_repo/tools/i18n/build.py" el` for Greek, and repeat for each locale. Check its output for invalid placeholders and plurals.
+3. Review the changes under `core/i18n/src/main/res` and run `./gradlew :core:i18n:packageDebugResources` from the repository root.
+
+Translate the target of a string alias such as `@string/hc_apply`. The extractor omits aliases because Android resolves the translated target at runtime.
+
+The builder appends only missing keys to `values-<code>/strings_telos_translations.xml`; it preserves existing entries in all locale XML files. To revise existing text, edit its source resource. For new manual entries use `strings_telos_extra.xml` or the translation catalog, with the same keys in English and the supported locales.
 
 <!-- /coderabbit-ai-generated:v1 -->
-
-Every user-visible string of a new or changed feature must be translated into all supported languages
-(the `values-*` folders of `core/i18n`). English is in `values/`, Greek and the others in `values-<code>/`.
-
-1. Work in a scratch folder with `missing/` and `done/` subfolders and run, for every language code:
-   `python3 tools/i18n/extract.py <code>` (writes `missing/<code>.json`: key -> English text, only keys the language does not have yet).
-2. Translate each key (a tool or a person), write `done/<code>.part1.json` (key -> translation),
-   and for plurals `done/<code>.plurals.json` (key -> {quantity: text}).
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:ee1534a3f7e8b54a8dca639a86c96f44f61acf361564511a8808dfef0291cf0e -->
-
-3. Run `python3 tools/i18n/build.py <code>` to append missing entries to
-   `core/i18n/src/main/res/values-<code>/strings_telos_translations.xml`. The builder preserves existing
-   keys and reports skipped entries. Check its output for mismatched placeholders and invalid plurals.
-   Each plural needs an `other` form. Extraction omits aliases such as `@string/hc_apply` because
-   Android resolves the translated target at runtime.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-Do not add a new `strings_<feature>.xml` per locale. Put English in `values/strings_telos_extra.xml` (or the generated translations catalog) and the same keys in each `values-*/strings_telos_extra.xml` or `strings_telos_translations.xml`.
-
-Run both scripts from the folder that has `missing/` and `done/`. Languages: el, de, es, fr, it, pt, pt-rBR, ru, tr, nl, pl, cs, sk, sl,
-hr, bg, ro, hu, da, sv, fi, et, lv, lt, ga, mt, uk, nb-rNO, zh-rCN, zh-rTW, ja, ko, ar, hi, bn (and the older ones that came with the project).
