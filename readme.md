@@ -815,8 +815,14 @@ If you switch online results on in the default filter, every query is sent to ex
 - **Apps:** show all apps on empty search, show app information, list instead of grid, move or hide frozen apps, own search grid. With a work profile or private space the grid gets one tab per profile and a lock button (Telos must be the default home app).
 - **Files:** local file types (documents, images, videos, music, other), excluded folders, Nextcloud, ownCloud, file plugins. A query of three characters or fewer matches the start of a file name only. Needs storage permission (all files access on Android 10+).
 - **Contacts:** display, alternative, phonetic name and sort key; optional **tap to call**. **Calendar:** any synced account (including DAVx5 and Fossify Calendar), pick which calendars are searched. **Tasks:** Tasks.org.
-- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart.
-- **Wikipedia:** URL can point to another language edition or MediaWiki site. **Unit converter:** preferred currencies listed first; rates from the European Central Bank daily file, refreshed hourly in the background.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a97d38765f8077a164409a56615d0b002b9e6788a71f342b96abf154b6bc34e -->
+
+- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart. Opening hours follow the current ISO week for places with alternating schedules.
+- **Wikipedia:** URL can point to another language edition or MediaWiki site. **Unit converter:** preferred currencies listed first; rates from the European Central Bank daily file, scheduled to refresh every 12 hours when connected and the battery is not low.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Search bar behavior:** open keyboard, **launch on enter** (best match order: apps, shortcuts, events, reminders, places, contacts, Wikipedia, websites, files, then quick actions), private keyboard, search bar style transparent, solid or hidden, top or bottom, fixed bar, remember scroll position.
 - **Hidden results:** per item **Show in** is app grid and search, search only, or never. Manage under Settings > Search > Excluded search results, optional reveal button (apps only, empty query only). Wikipedia, website and calculator results cannot be hidden.
 - **Permissions per source:** a missing permission never crashes search; the group shows **Grant** and **Turn off**.

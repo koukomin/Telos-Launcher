@@ -92,9 +92,7 @@ dependencies {
     implementation(libs.bundles.androidx.lifecycle)
 
     implementation(libs.koin.android)
-    implementation(libs.androidx.work)
     testImplementation(libs.commons.net)
-    testImplementation(libs.bundles.tests)
 
     implementation(project(":core:ktx"))
     implementation(project(":core:i18n"))

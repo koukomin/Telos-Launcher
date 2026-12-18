@@ -815,4 +815,13 @@
     <string name="tsync_capability_server">การย้ายและคัดลอกฝั่งเซิร์ฟเวอร์ขึ้นอยู่กับบริการจัดเก็บข้อมูลและการอนุญาตของคุณ</string>
     <string name="tsync_capability_history">ประวัติเวอร์ชันเป็นตัวเลือกที่ต้องเปิดใช้สำหรับงานนี้ การกู้คืนไฟล์ต้องมีสิทธิ์เขียนและสำเนาที่เก็บไว้</string>
     <string name="tsync_capability_comparison">หากบริการทั้งสองไม่มีค่าเช็กซัมที่ตรงกัน การเปรียบเทียบอาจใช้ขนาดไฟล์หรือเวลาแก้ไข</string>
+    <string name="au_media_pip_on_leave">หน้าจอขนาดเล็กเมื่อออก</string>
+    <string name="media_settings_playback_audio">การเล่นและเสียง</string>
+    <string name="media_settings_search_youtube">การค้นหาและ YouTube</string>
+    <string name="media_settings_ui_appearance">อินเทอร์เฟซและรูปลักษณ์</string>
+    <string name="telos_media_settings">การตั้งค่าสื่อ Telos</string>
+    <string name="weather_dashboard_daily">พยากรณ์รายวัน</string>
+    <string name="weather_dashboard_dew">จุดน้ำค้าง</string>
+    <string name="weather_dashboard_probability">โอกาสเกิดหยาดน้ำฟ้า</string>
+    <string name="weather_dashboard_wind_from">จาก %1$d°</string>
 </resources>

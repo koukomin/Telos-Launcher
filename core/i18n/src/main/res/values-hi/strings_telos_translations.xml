@@ -2466,4 +2466,9 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">फ़ोटो: %1$d</item>
     </plurals>
+    <string name="au_media_pip_on_leave">बाहर निकलते समय छोटी स्क्रीन</string>
+    <string name="media_settings_playback_audio">प्लेबैक और ऑडियो</string>
+    <string name="media_settings_search_youtube">खोज और YouTube</string>
+    <string name="media_settings_ui_appearance">इंटरफ़ेस और रूप</string>
+    <string name="telos_media_settings">Telos मीडिया सेटिंग</string>
 </resources>

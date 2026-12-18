@@ -1,12 +1,6 @@
 package rikka.rish;
 
-import android.util.Log;
-
-import java.util.Arrays;
-
 public class Rish {
-
-    private static final String TAG = "RISH";
 
     public void requestPermission(Runnable onGrantedRunnable) {
 
@@ -31,12 +25,10 @@ public class Rish {
             System.err.println(e.getMessage());
             System.err.flush();
             System.exit(1);
-            //abort(e.getMessage());
         }
     }
 
     public void start(String[] args) {
-        Log.d(TAG, "args: " + Arrays.toString(args));
         startShell(args, false);
     }
 }
