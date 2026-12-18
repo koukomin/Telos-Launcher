@@ -1869,4 +1869,84 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Bilder: %1$d</item>
     </plurals>
+    <plurals name="unit_liter">
+        <item quantity="one">liter</item>
+        <item quantity="other">liter</item>
+    </plurals>
+    <plurals name="unit_milliliter">
+        <item quantity="one">milliliter</item>
+        <item quantity="other">milliliter</item>
+    </plurals>
+    <plurals name="unit_cubic_inch">
+        <item quantity="one">kubikktomme</item>
+        <item quantity="other">kubikktommer</item>
+    </plurals>
+    <plurals name="unit_cubic_yard">
+        <item quantity="one">kubikkyard</item>
+        <item quantity="other">kubikkyard</item>
+    </plurals>
+    <plurals name="unit_cubic_foot">
+        <item quantity="one">kubikkfot</item>
+        <item quantity="other">kubikkfot</item>
+    </plurals>
+    <plurals name="unit_cubic_meter">
+        <item quantity="one">kubikkmeter</item>
+        <item quantity="other">kubikkmeter</item>
+    </plurals>
+    <plurals name="unit_cubic_millimeter">
+        <item quantity="one">kubikkmillimeter</item>
+        <item quantity="other">kubikkmillimeter</item>
+    </plurals>
+    <plurals name="unit_cubic_centimeter">
+        <item quantity="one">kubikkcentimeter</item>
+        <item quantity="other">kubikkcentimeter</item>
+    </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">kopp (USA)</item>
+        <item quantity="other">kopper (USA)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">spiseskje (USA)</item>
+        <item quantity="other">spiseskjeer (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teskje (USA)</item>
+        <item quantity="other">teskjeer (USA)</item>
+    </plurals>
+    <plurals name="unit_pint_us">
+        <item quantity="one">pint (USA)</item>
+        <item quantity="other">pint (USA)</item>
+    </plurals>
+    <plurals name="unit_pint_imp">
+        <item quantity="one">pint (britisk)</item>
+        <item quantity="other">pint (britisk)</item>
+    </plurals>
+    <plurals name="unit_gallon_us">
+        <item quantity="one">gallon (USA)</item>
+        <item quantity="other">gallon (USA)</item>
+    </plurals>
+    <plurals name="unit_gallon_imp">
+        <item quantity="one">gallon (britisk)</item>
+        <item quantity="other">gallon (britisk)</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+        <item quantity="one">væskeunse (USA)</item>
+        <item quantity="other">væskeunser (USA)</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+        <item quantity="one">væskeunse (britisk)</item>
+        <item quantity="other">væskeunser (britisk)</item>
+    </plurals>
+    <plurals name="calendar_widget_running_events">
+        <item quantity="one">+%1$d pågående hendelse fra tidligere dager</item>
+        <item quantity="other">+%1$d pågående hendelser fra tidligere dager</item>
+    </plurals>
+    <plurals name="calendar_widget_running_tasks">
+        <item quantity="one">+%1$d uferdig oppgave</item>
+        <item quantity="other">+%1$d uferdige oppgaver</item>
+    </plurals>
+    <plurals name="departure_time_in">
+        <item quantity="one">om ett minutt</item>
+        <item quantity="other">om %1$d minutter</item>
+    </plurals>
 </resources>
