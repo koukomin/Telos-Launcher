@@ -807,4 +807,13 @@
     <string name="tsync_capability_server">Pemindahan dan penyalinan sisi server bergantung pada layanan penyimpanan dan izin Anda.</string>
     <string name="tsync_capability_history">Riwayat versi bersifat opsional dan harus diaktifkan untuk pekerjaan ini. Memulihkan file memerlukan akses tulis dan salinan yang disimpan.</string>
     <string name="tsync_capability_comparison">Jika kedua layanan tidak menyediakan checksum yang sama, perbandingan file mungkin menggunakan ukuran atau waktu modifikasi.</string>
+    <string name="au_media_pip_on_leave">Layar mini saat keluar</string>
+    <string name="media_settings_playback_audio">Pemutaran dan audio</string>
+    <string name="media_settings_search_youtube">Penelusuran dan YouTube</string>
+    <string name="media_settings_ui_appearance">Antarmuka dan tampilan</string>
+    <string name="telos_media_settings">Setelan Media Telos</string>
+    <string name="weather_dashboard_daily">Prakiraan harian</string>
+    <string name="weather_dashboard_dew">Titik embun</string>
+    <string name="weather_dashboard_probability">Peluang presipitasi</string>
+    <string name="weather_dashboard_wind_from">Dari %1$d°</string>
 </resources>

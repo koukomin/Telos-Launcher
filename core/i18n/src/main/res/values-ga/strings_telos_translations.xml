@@ -2716,4 +2716,9 @@
     <string name="tsync_capability_server">Braitheann aistrithe agus cóipeanna ar thaobh an fhreastalaí ar an tseirbhís stórála agus ar do cheadanna.</string>
     <string name="tsync_capability_history">Tá stair na leaganacha roghnach agus ní mór í a chumasú don phost seo. Teastaíonn rochtain scríofa agus cóipeanna coinnithe chun comhaid a athchóiriú.</string>
     <string name="tsync_capability_comparison">Mura gcuireann an dá sheirbhís an tsuim sheiceála chéanna ar fáil, féadfaidh an chomparáid méid an chomhaid nó an t-am modhnaithe a úsáid.</string>
+    <string name="au_media_pip_on_leave">Mionscáileán ar fhágáil</string>
+    <string name="media_settings_playback_audio">Athsheinm agus fuaim</string>
+    <string name="media_settings_search_youtube">Cuardach agus YouTube</string>
+    <string name="media_settings_ui_appearance">Comhéadan agus cuma</string>
+    <string name="telos_media_settings">Socruithe Meán Telos</string>
 </resources>
