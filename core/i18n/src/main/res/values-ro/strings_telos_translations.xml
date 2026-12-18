@@ -2020,4 +2020,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografii: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">lingură (SUA)</item>
+        <item quantity="other">linguri (SUA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">linguriță (SUA)</item>
+        <item quantity="other">lingurițe (SUA)</item>
+    </plurals>
 </resources>
