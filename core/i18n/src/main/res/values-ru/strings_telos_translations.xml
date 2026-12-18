@@ -1698,4 +1698,10 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Фото: %1$d</item>
     </plurals>
+    <plurals name="unit_pint_imp">
+        <item quantity="one">британская пинта</item>
+        <item quantity="few">британские пинты</item>
+        <item quantity="many">британских пинт</item>
+        <item quantity="other">британской пинты</item>
+    </plurals>
 </resources>

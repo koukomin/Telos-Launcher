@@ -1508,4 +1508,28 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Photos : %1$d</item>
     </plurals>
+    <plurals name="unit_pint_imp">
+        <item quantity="one">pinte impériale</item>
+        <item quantity="other">pintes impériales</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+        <item quantity="one">once liquide américaine</item>
+        <item quantity="other">onces liquides américaines</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+        <item quantity="one">once liquide impériale</item>
+        <item quantity="other">onces liquides impériales</item>
+    </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">tasse américaine</item>
+        <item quantity="other">tasses américaines</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">cuillère à soupe américaine</item>
+        <item quantity="other">cuillères à soupe américaines</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">cuillère à café américaine</item>
+        <item quantity="other">cuillères à café américaines</item>
+    </plurals>
 </resources>
