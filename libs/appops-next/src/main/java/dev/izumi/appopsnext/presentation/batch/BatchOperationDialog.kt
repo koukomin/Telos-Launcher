@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.izumi.appopsnext.R
 import dev.izumi.appopsnext.presentation.components.AppBottomSheet
-import dev.izumi.appopsnext.appops.command.AppOpMode
+import dev.izumi.appopsnext.presentation.app_detail.modeLabel
 import dev.izumi.appopsnext.appops.model.AppOpModeChangePhase
 import dev.izumi.appopsnext.appops.model.AppOpModeChangeResult
 import dev.izumi.appopsnext.appops.model.AppOpsRestorationStatus
@@ -303,18 +303,6 @@ private fun failureExplanation(result: AppOpModeChangeResult.Failure): String = 
         AppOpModeChangePhase.VERIFY_RESTORED -> R.string.appopsnext_app_detail_mode_restore_failed
     },
 )
-
-@Composable
-private fun modeLabel(mode: AppOpMode): String =
-    stringResource(
-        when (mode) {
-            AppOpMode.ALLOW -> R.string.appopsnext_app_op_mode_allow
-            AppOpMode.IGNORE -> R.string.appopsnext_app_op_mode_ignore
-            AppOpMode.DENY -> R.string.appopsnext_app_op_mode_deny
-            AppOpMode.DEFAULT -> R.string.appopsnext_app_op_mode_default
-            AppOpMode.FOREGROUND -> R.string.appopsnext_app_op_mode_foreground
-        },
-    )
 
 @Composable
 private fun phaseLabel(phase: AppOpModeChangePhase): String =

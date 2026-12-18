@@ -77,6 +77,7 @@ import dev.izumi.appopsnext.presentation.components.CompactSearchField
 import dev.izumi.appopsnext.presentation.components.CompactTextField
 import dev.izumi.appopsnext.ui.theme.mainPageHeadingWeight
 import dev.izumi.appopsnext.appops.command.AppOpMode
+import dev.izumi.appopsnext.presentation.app_detail.modeLabel
 import dev.izumi.appopsnext.presentation.app_detail.AppOpDisplayCatalog
 import dev.izumi.appopsnext.presentation.app_detail.KnownAppOp
 import dev.izumi.appopsnext.presentation.components.MainPageSectionTitle
@@ -1103,15 +1104,3 @@ private data class TemplatePermissionOption(
     val stableName: String,
     val knownOperation: KnownAppOp?,
 )
-
-@Composable
-private fun modeLabel(mode: AppOpMode): String =
-    stringResource(
-        when (mode) {
-            AppOpMode.ALLOW -> R.string.appopsnext_app_op_mode_allow
-            AppOpMode.IGNORE -> R.string.appopsnext_app_op_mode_ignore
-            AppOpMode.DENY -> R.string.appopsnext_app_op_mode_deny
-            AppOpMode.DEFAULT -> R.string.appopsnext_app_op_mode_default
-            AppOpMode.FOREGROUND -> R.string.appopsnext_app_op_mode_foreground
-        },
-    )
