@@ -2,7 +2,6 @@ import de.mm20.launcher2.locations.providers.openstreetmaps.parseOpeningSchedule
 import de.mm20.launcher2.search.location.OpeningHours
 import de.mm20.launcher2.search.location.OpeningSchedule
 import org.junit.Assert
-import org.junit.Ignore
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -281,7 +280,6 @@ class OpeningHoursTest {
     }
 
     @Test
-    @Ignore("Expected to fail with the current implementation")
     fun testEvenOddWeeks() {
         OpeningSchedule.Hours(
             setOf(
@@ -300,6 +298,13 @@ class OpeningHoursTest {
             "week 1-53/2 Fr 09:00-12:00; week 2-52/2 We 09:00-12:00",
             LocalDateTime.of(2025, Month.APRIL, 10, 0, 0)
         )
+    }
+
+    @Test
+    fun weekSelectorsUseIsoWeekYears() {
+        val hours = "week 53 Fr 09:00-12:00"
+        scheduleAt("Fr 09:00-12:00") assertEqualTo scheduleAt(hours, 2021, Month.JANUARY, 1)
+        OpeningSchedule.Hours(emptySet()) assertEqualTo scheduleAt(hours, 2021, Month.JANUARY, 8)
     }
 
     @Test
