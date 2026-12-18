@@ -102,7 +102,6 @@ dependencies {
     implementation(project(":core:crashreporter"))
     implementation(project(":core:preferences"))
     implementation(libs.androidx.biometric)
-    implementation(libs.androidx.work)
     implementation(libs.shizuku.api)
     implementation(libs.taglib)
     
