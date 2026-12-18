@@ -1,3 +1,3 @@
 # Wikipedia
 
-Kvaesitso uses the [Mediawiki API](https://www.mediawiki.org/wiki/API:Main_page) to load data from Wikipedia. No further configuration is required. The default Mediawiki installation URL is language-dependend and can be configured with `wikipedia_url` string resource in the `:i18n` module.
+Telos uses the [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page) to search Wikipedia. No API key is required. If no custom URL is set, the launcher uses the localized `wikipedia_url` string in `:core:i18n`.
