@@ -7,3 +7,4 @@
 • Add-on notice before opening links; explain torrent risks.
 • Recover creative videos when saving fails.
 • Improve place hours, translations and startup recovery.
+• Create and reorder local music playlists.

@@ -2031,9 +2031,16 @@ A music player for the songs stored on your phone. It plays local files only: th
 
 **Library and playback**
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:94754744bb5ca52d5701abc567c36fed84e6845304f69308f5332268b864f28f -->
+
 - Library by songs, albums and artists, accent-insensitive search (also for Greek)
+- Saved playlists with editing, song ordering, and shuffle
 - Play queue from the list you tapped, shuffle, repeat (off, all, one), seek, sleep timer (15 to 90 minutes)
 - Mini player and full player; notification, lock screen and headset button controls; pauses when headphones are unplugged; shows up in the launcher's media control
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Lyrics**
 

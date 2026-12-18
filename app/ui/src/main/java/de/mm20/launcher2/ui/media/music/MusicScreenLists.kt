@@ -19,6 +19,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -88,28 +90,39 @@ internal fun CyberTechMusicTabStrip(
             Triple(1, BaseR.drawable.music_note_24px, I18nR.string.au_music_tab_songs),
             Triple(2, BaseR.drawable.music_note_24px, I18nR.string.hc_albums),
             Triple(3, BaseR.drawable.person_24px, I18nR.string.au_music_tab_artists),
+            Triple(MUSIC_PLAYLISTS_TAB, BaseR.drawable.music_note_24px, I18nR.string.telos_youtube_tab_playlists),
         )
     }
     val largeText = LocalDensity.current.fontScale >= 1.75f
     val scroll = rememberScrollState()
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (largeText) Modifier.horizontalScroll(scroll) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        tabs.forEach { (index, iconRes, labelRes) ->
-            MediaTabButton(
-                index = index,
-                iconRes = iconRes,
-                labelRes = labelRes,
-                selected = selectedTab == index,
-                selectedBorderWidth = 1.5.dp,
-                horizontalPadding = 4.dp,
-                verticalPadding = 8.dp,
-                modifier = if (largeText) Modifier.widthIn(min = 72.dp) else Modifier.weight(1f),
-            ) { onTabSelected(index) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val scrollable = largeText || maxWidth < 512.dp
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .then(if (scrollable) Modifier.horizontalScroll(scroll) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            tabs.forEach { (index, iconRes, labelRes) ->
+                val active = selectedTab == index
+                val requester = remember { BringIntoViewRequester() }
+                LaunchedEffect(active, scrollable) {
+                    if (active && scrollable) {
+                        withFrameNanos { }
+                        requester.bringIntoView()
+                    }
+                }
+                MediaTabButton(
+                    index = index,
+                    iconRes = iconRes,
+                    labelRes = labelRes,
+                    selected = active,
+                    selectedBorderWidth = 1.5.dp,
+                    horizontalPadding = 4.dp,
+                    verticalPadding = 8.dp,
+                    modifier = if (scrollable) Modifier.widthIn(min = 72.dp).bringIntoViewRequester(requester) else Modifier.weight(1f),
+                ) { onTabSelected(index) }
+            }
         }
     }
 }
