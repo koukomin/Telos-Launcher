@@ -841,4 +841,22 @@
     <string name="weather_no_active_storms">Neniuj aktivaj tropikaj ŝtormoj</string>
     <string name="weather_sound_crickets">Griloj</string>
     <string name="weather_storm_tracks">Vojoj de tropikaj ŝtormoj</string>
+    <string name="au_media_pip_on_leave_summary">Daŭrigi reproduktadon en sistema fenestreto kiam vi forlasas la apon. Aktiva defaŭlte. Video, TV, YouTube kaj Stremio havas apartajn ŝaltilojn.</string>
+    <string name="au_tv_sort_favorites_usage">Ordigi ŝatataĵojn laŭ spektado</string>
+    <string name="au_tv_sort_favorites_usage_summary">Alfabeta listo kun la laste spektitaj ŝatataĵoj unue. Aktiva defaŭlte. La hejma langeto ne montras la vicojn por daŭrigi spektadon kaj por lastatempaj eroj.</string>
+    <string name="media_settings_auto_hide_bottom_bar">Aŭtomate kaŝi la malsupran breton</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">Aŭtomate kaŝi la malsupran navigilon post 3 sekundoj da neaktiveco aŭ dum rulumado</string>
+    <string name="media_settings_clear_search_history">Forviŝi serĉhistorion kaj kaŝmemoron</string>
+    <string name="media_settings_clear_search_history_done">Serĉhistorio kaj kaŝmemoro forviŝitaj.</string>
+    <string name="media_settings_lists_favorites">Listoj kaj ŝatataĵoj</string>
+    <string name="media_settings_reset_favorites">Restarigi ŝatataĵojn kaj ludlistojn</string>
+    <string name="media_settings_reset_favorites_confirm">Ĉu vi certe volas restarigi ĉiujn proprajn ludlistojn kaj ŝatataĵojn?</string>
+    <string name="media_show_navigation">Montri aŭdvidan navigilon</string>
+    <string name="stremio_auto_delete_watched_cache">Aŭtomate forigi la videon el kaŝmemoro post spektado</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Aŭtomate forigi elŝutitajn elsendodosierojn el la loka memoro kiam la reproduktado finiĝas</string>
+    <string name="video_forward_fifteen">Antaŭen je 15 sekundoj</string>
+    <string name="video_rewind_five">Reen je 5 sekundoj</string>
+    <string name="video_stats_audio">Sono: %1$s (%2$d kanaloj)</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_tap_to_unlock">Tuŝu por malŝlosi</string>
 </resources>

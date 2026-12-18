@@ -833,4 +833,22 @@
     <string name="weather_no_active_storms">Tidak ada badai tropis aktif</string>
     <string name="weather_sound_crickets">Jangkrik</string>
     <string name="weather_storm_tracks">Lintasan badai tropis</string>
+    <string name="au_media_pip_on_leave_summary">Terus putar di jendela kecil sistem saat Anda keluar dari aplikasi. Aktif secara default. Video, TV, YouTube, dan Stremio memiliki tombol masing-masing.</string>
+    <string name="au_tv_sort_favorites_usage">Urutkan favorit menurut riwayat tontonan</string>
+    <string name="au_tv_sort_favorites_usage_summary">Daftar sesuai abjad, dengan favorit yang baru ditonton di awal. Aktif secara default. Baris lanjutkan menonton dan tayangan terbaru tidak muncul di tab beranda.</string>
+    <string name="media_settings_auto_hide_bottom_bar">Sembunyikan bilah bawah otomatis</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">Sembunyikan navigasi bawah secara otomatis setelah 3 detik tanpa aktivitas atau saat menggulir</string>
+    <string name="media_settings_clear_search_history">Hapus riwayat pencarian dan cache</string>
+    <string name="media_settings_clear_search_history_done">Riwayat pencarian dan cache dihapus.</string>
+    <string name="media_settings_lists_favorites">Daftar dan favorit</string>
+    <string name="media_settings_reset_favorites">Reset favorit dan playlist</string>
+    <string name="media_settings_reset_favorites_confirm">Yakin ingin mereset semua playlist khusus dan favorit?</string>
+    <string name="media_show_navigation">Tampilkan navigasi media</string>
+    <string name="stremio_auto_delete_watched_cache">Hapus video otomatis dari cache setelah ditonton</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Hapus otomatis file streaming yang diunduh dari penyimpanan lokal saat pemutaran selesai</string>
+    <string name="video_forward_fifteen">Maju 15 detik</string>
+    <string name="video_rewind_five">Mundur 5 detik</string>
+    <string name="video_stats_audio">Audio: %1$s (%2$d saluran)</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_tap_to_unlock">Ketuk untuk membuka kunci</string>
 </resources>

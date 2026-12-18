@@ -841,4 +841,22 @@
     <string name="weather_no_active_storms">طوفان گرمسیری فعالی وجود ندارد</string>
     <string name="weather_sound_crickets">جیرجیرک‌ها</string>
     <string name="weather_storm_tracks">مسیر طوفان‌های گرمسیری</string>
+    <string name="au_media_pip_on_leave_summary">پس از خروج از برنامه، پخش در پنجرهٔ کوچک سیستم ادامه یابد. به‌طور پیش‌فرض روشن است. ویدیو، تلویزیون، YouTube و Stremio هر کدام کلید جداگانه دارند.</string>
+    <string name="au_tv_sort_favorites_usage">مرتب‌سازی موارد دلخواه بر اساس تماشا</string>
+    <string name="au_tv_sort_favorites_usage_summary">فهرست الفبایی با نمایش موارد دلخواه اخیراً تماشاشده در ابتدا. به‌طور پیش‌فرض روشن است. ردیف‌های ادامهٔ تماشا و موارد اخیر در زبانهٔ خانه نمایش داده نمی‌شوند.</string>
+    <string name="media_settings_auto_hide_bottom_bar">پنهان کردن خودکار نوار پایین</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">پس از ۳ ثانیه بی‌فعالیتی یا هنگام پیمایش، نوار پیمایش پایین خودکار پنهان شود</string>
+    <string name="media_settings_clear_search_history">پاک کردن سابقهٔ جستجو و حافظهٔ پنهان</string>
+    <string name="media_settings_clear_search_history_done">سابقهٔ جستجو و حافظهٔ پنهان پاک شد.</string>
+    <string name="media_settings_lists_favorites">فهرست‌ها و موارد دلخواه</string>
+    <string name="media_settings_reset_favorites">بازنشانی موارد دلخواه و فهرست‌های پخش</string>
+    <string name="media_settings_reset_favorites_confirm">همهٔ فهرست‌های پخش سفارشی و موارد دلخواه بازنشانی شوند؟</string>
+    <string name="media_show_navigation">نمایش پیمایش رسانه</string>
+    <string name="stremio_auto_delete_watched_cache">حذف خودکار ویدیو از حافظهٔ پنهان پس از تماشا</string>
+    <string name="stremio_auto_delete_watched_cache_summary">در پایان پخش، فایل‌های دانلودشدهٔ پخش جریانی به‌طور خودکار از حافظهٔ محلی حذف شوند</string>
+    <string name="video_forward_fifteen">۱۵ ثانیه جلو</string>
+    <string name="video_rewind_five">۵ ثانیه عقب</string>
+    <string name="video_stats_audio">صدا: %1$s (%2$d کانال)</string>
+    <string name="video_stats_video">ویدیو: %1$s</string>
+    <string name="video_tap_to_unlock">برای باز کردن قفل ضربه بزنید</string>
 </resources>

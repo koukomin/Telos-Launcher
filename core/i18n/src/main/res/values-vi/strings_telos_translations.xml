@@ -833,4 +833,22 @@
     <string name="weather_no_active_storms">Không có bão nhiệt đới đang hoạt động</string>
     <string name="weather_sound_crickets">Dế</string>
     <string name="weather_storm_tracks">Đường đi của bão nhiệt đới</string>
+    <string name="au_media_pip_on_leave_summary">Tiếp tục phát trong cửa sổ nhỏ của hệ thống khi bạn rời ứng dụng. Bật theo mặc định. Video, TV, YouTube và Stremio có công tắc riêng.</string>
+    <string name="au_tv_sort_favorites_usage">Sắp xếp mục yêu thích theo lượt xem gần đây</string>
+    <string name="au_tv_sort_favorites_usage_summary">Danh sách theo thứ tự chữ cái, ưu tiên mục yêu thích vừa xem. Bật theo mặc định. Các hàng xem tiếp và mục gần đây không xuất hiện trên thẻ trang chủ.</string>
+    <string name="media_settings_auto_hide_bottom_bar">Tự động ẩn thanh dưới cùng</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">Tự động ẩn thanh điều hướng dưới cùng sau 3 giây không hoạt động hoặc khi cuộn</string>
+    <string name="media_settings_clear_search_history">Xóa lịch sử tìm kiếm và bộ nhớ đệm</string>
+    <string name="media_settings_clear_search_history_done">Đã xóa lịch sử tìm kiếm và bộ nhớ đệm.</string>
+    <string name="media_settings_lists_favorites">Danh sách và mục yêu thích</string>
+    <string name="media_settings_reset_favorites">Đặt lại mục yêu thích và danh sách phát</string>
+    <string name="media_settings_reset_favorites_confirm">Bạn có chắc muốn đặt lại tất cả danh sách phát tùy chỉnh và mục yêu thích không?</string>
+    <string name="media_show_navigation">Hiện thanh điều hướng nội dung nghe nhìn</string>
+    <string name="stremio_auto_delete_watched_cache">Tự động xóa video khỏi bộ nhớ đệm sau khi xem</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Tự động xóa các tệp phát trực tuyến đã tải xuống khỏi bộ nhớ cục bộ khi phát xong</string>
+    <string name="video_forward_fifteen">Tua tới 15 giây</string>
+    <string name="video_rewind_five">Tua lại 5 giây</string>
+    <string name="video_stats_audio">Âm thanh: %1$s (%2$d kênh)</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_tap_to_unlock">Nhấn để mở khóa</string>
 </resources>

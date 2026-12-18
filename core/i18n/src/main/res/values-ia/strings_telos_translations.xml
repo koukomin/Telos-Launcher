@@ -841,4 +841,22 @@
     <string name="weather_no_active_storms">Nulle tempesta tropical active</string>
     <string name="weather_sound_crickets">Grillos</string>
     <string name="weather_storm_tracks">Trajectorias de tempestas tropical</string>
+    <string name="au_media_pip_on_leave_summary">Continuar le reproduction in un parve fenestra del systema al quitar le application. Active per predefinition. Video, TV, YouTube e Stremio ha cata un su proprie interruptor.</string>
+    <string name="au_tv_sort_favorites_usage">Ordinar favoritos per visualisation</string>
+    <string name="au_tv_sort_favorites_usage_summary">Lista alphabetic con le favoritos vidite recentemente in prime loco. Active per predefinition. Le scheda initial non monstra le sectiones pro continuar a reguardar e pro elementos recente.</string>
+    <string name="media_settings_auto_hide_bottom_bar">Celar automaticamente le barra inferior</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">Celar automaticamente le navigation inferior post 3 secundas de inactivitate o durante le rolamento</string>
+    <string name="media_settings_clear_search_history">Rader historia de recerca e cache</string>
+    <string name="media_settings_clear_search_history_done">Historia de recerca e cache radite.</string>
+    <string name="media_settings_lists_favorites">Listas e favoritos</string>
+    <string name="media_settings_reset_favorites">Reinitialisar favoritos e listas de reproduction</string>
+    <string name="media_settings_reset_favorites_confirm">Vole tu reinitialisar tote le listas de reproduction personalisate e le favoritos?</string>
+    <string name="media_show_navigation">Monstrar navigation multimedia</string>
+    <string name="stremio_auto_delete_watched_cache">Deler automaticamente le video del cache post le visualisation</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Deler automaticamente le files de fluxo discargate del memoria local al fin del reproduction</string>
+    <string name="video_forward_fifteen">Avanti 15 secundas</string>
+    <string name="video_rewind_five">Retro 5 secundas</string>
+    <string name="video_stats_audio">Audio: %1$s (%2$d canales)</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_tap_to_unlock">Tocca pro disblocar</string>
 </resources>

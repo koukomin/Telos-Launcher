@@ -841,4 +841,22 @@
     <string name="weather_no_active_storms">Tiada ribut tropika aktif</string>
     <string name="weather_sound_crickets">Cengkerik</string>
     <string name="weather_storm_tracks">Laluan ribut tropika</string>
+    <string name="au_media_pip_on_leave_summary">Teruskan main balik dalam tetingkap kecil sistem apabila anda keluar daripada aplikasi. Diaktifkan secara lalai. Video, TV, YouTube dan Stremio masing-masing mempunyai suis sendiri.</string>
+    <string name="au_tv_sort_favorites_usage">Isih kegemaran mengikut tontonan</string>
+    <string name="au_tv_sort_favorites_usage_summary">Senarai mengikut abjad dengan kegemaran yang baru ditonton di atas. Diaktifkan secara lalai. Baris teruskan menonton dan tontonan terkini tidak muncul pada tab utama.</string>
+    <string name="media_settings_auto_hide_bottom_bar">Sembunyikan bar bawah secara automatik</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">Sembunyikan navigasi bawah secara automatik selepas 3 saat tanpa aktiviti atau semasa menatal</string>
+    <string name="media_settings_clear_search_history">Kosongkan sejarah carian dan cache</string>
+    <string name="media_settings_clear_search_history_done">Sejarah carian dan cache dikosongkan.</string>
+    <string name="media_settings_lists_favorites">Senarai dan kegemaran</string>
+    <string name="media_settings_reset_favorites">Tetapkan semula kegemaran dan senarai main</string>
+    <string name="media_settings_reset_favorites_confirm">Anda pasti mahu menetapkan semula semua senarai main tersuai dan kegemaran?</string>
+    <string name="media_show_navigation">Tunjukkan navigasi media</string>
+    <string name="stremio_auto_delete_watched_cache">Padam video daripada cache secara automatik selepas menonton</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Padam fail penstriman yang dimuat turun daripada storan setempat secara automatik apabila main balik tamat</string>
+    <string name="video_forward_fifteen">Maju 15 saat</string>
+    <string name="video_rewind_five">Undur 5 saat</string>
+    <string name="video_stats_audio">Audio: %1$s (%2$d saluran)</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_tap_to_unlock">Ketik untuk membuka kunci</string>
 </resources>

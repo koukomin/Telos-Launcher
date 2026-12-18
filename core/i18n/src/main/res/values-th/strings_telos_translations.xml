@@ -841,4 +841,22 @@
     <string name="weather_no_active_storms">ไม่มีพายุโซนร้อนในขณะนี้</string>
     <string name="weather_sound_crickets">จิ้งหรีด</string>
     <string name="weather_storm_tracks">เส้นทางพายุโซนร้อน</string>
+    <string name="au_media_pip_on_leave_summary">เล่นต่อในหน้าต่างเล็กของระบบเมื่อออกจากแอป เปิดไว้โดยค่าเริ่มต้น วิดีโอ ทีวี YouTube และ Stremio มีสวิตช์แยกกัน</string>
+    <string name="au_tv_sort_favorites_usage">เรียงรายการโปรดตามการรับชม</string>
+    <string name="au_tv_sort_favorites_usage_summary">เรียงตามตัวอักษรโดยแสดงรายการโปรดที่เพิ่งดูไว้ก่อน เปิดไว้โดยค่าเริ่มต้น แท็บหน้าแรกจะไม่แสดงแถวดูต่อและรายการล่าสุด</string>
+    <string name="media_settings_auto_hide_bottom_bar">ซ่อนแถบด้านล่างอัตโนมัติ</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">ซ่อนแถบนำทางด้านล่างอัตโนมัติเมื่อไม่มีการใช้งาน 3 วินาทีหรือขณะเลื่อนหน้าจอ</string>
+    <string name="media_settings_clear_search_history">ล้างประวัติการค้นหาและแคช</string>
+    <string name="media_settings_clear_search_history_done">ล้างประวัติการค้นหาและแคชแล้ว</string>
+    <string name="media_settings_lists_favorites">รายการและรายการโปรด</string>
+    <string name="media_settings_reset_favorites">รีเซ็ตรายการโปรดและเพลย์ลิสต์</string>
+    <string name="media_settings_reset_favorites_confirm">ต้องการรีเซ็ตเพลย์ลิสต์ที่กำหนดเองและรายการโปรดทั้งหมดใช่ไหม</string>
+    <string name="media_show_navigation">แสดงแถบนำทางสื่อ</string>
+    <string name="stremio_auto_delete_watched_cache">ลบวิดีโอออกจากแคชอัตโนมัติหลังดูจบ</string>
+    <string name="stremio_auto_delete_watched_cache_summary">ลบไฟล์สตรีมที่ดาวน์โหลดไว้ออกจากพื้นที่เก็บข้อมูลในเครื่องโดยอัตโนมัติเมื่อเล่นจบ</string>
+    <string name="video_forward_fifteen">เดินหน้า 15 วินาที</string>
+    <string name="video_rewind_five">ย้อนกลับ 5 วินาที</string>
+    <string name="video_stats_audio">เสียง: %1$s (%2$d ช่อง)</string>
+    <string name="video_stats_video">วิดีโอ: %1$s</string>
+    <string name="video_tap_to_unlock">แตะเพื่อปลดล็อก</string>
 </resources>

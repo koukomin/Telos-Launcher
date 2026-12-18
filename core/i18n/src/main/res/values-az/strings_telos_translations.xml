@@ -841,4 +841,22 @@
     <string name="weather_no_active_storms">Aktiv tropik fırtına yoxdur</string>
     <string name="weather_sound_crickets">Cırcıramalar</string>
     <string name="weather_storm_tracks">Tropik fırtınaların trayektoriyaları</string>
+    <string name="au_media_pip_on_leave_summary">Tətbiqdən çıxanda oxutma sistemin kiçik pəncərəsində davam etsin. Standart olaraq aktivdir. Video, TV, YouTube və Stremio üçün ayrıca açar var.</string>
+    <string name="au_tv_sort_favorites_usage">Sevimliləri izləmə tarixçəsinə görə sırala</string>
+    <string name="au_tv_sort_favorites_usage_summary">Son baxılan sevimlilər əvvəl, qalanları əlifba sırası ilə göstərilir. Standart olaraq aktivdir. Əsas vərəqdə izləməyə davam etmək və son baxılanlar bölmələri göstərilmir.</string>
+    <string name="media_settings_auto_hide_bottom_bar">Aşağı paneli avtomatik gizlət</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">3 saniyə fəaliyyətsizlikdən sonra və ya sürüşdürərkən aşağı naviqasiya panelini avtomatik gizlət</string>
+    <string name="media_settings_clear_search_history">Axtarış tarixçəsini və keşi təmizlə</string>
+    <string name="media_settings_clear_search_history_done">Axtarış tarixçəsi və keş təmizləndi.</string>
+    <string name="media_settings_lists_favorites">Siyahılar və sevimlilər</string>
+    <string name="media_settings_reset_favorites">Sevimliləri və pleylistləri sıfırla</string>
+    <string name="media_settings_reset_favorites_confirm">Bütün fərdi pleylistləri və sevimliləri sıfırlamaq istəyirsiniz?</string>
+    <string name="media_show_navigation">Media naviqasiyasını göstər</string>
+    <string name="stremio_auto_delete_watched_cache">Baxdıqdan sonra videonu keşdən avtomatik sil</string>
+    <string name="stremio_auto_delete_watched_cache_summary">Oxutma başa çatanda endirilmiş yayım fayllarını yerli yaddaşdan avtomatik sil</string>
+    <string name="video_forward_fifteen">15 saniyə irəli</string>
+    <string name="video_rewind_five">5 saniyə geri</string>
+    <string name="video_stats_audio">Səs: %1$s (%2$d kanal)</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_tap_to_unlock">Kilidi açmaq üçün toxunun</string>
 </resources>

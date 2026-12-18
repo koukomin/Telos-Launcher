@@ -7061,4 +7061,22 @@
     <string name="weather_no_active_storms">אין סופות טרופיות פעילות</string>
     <string name="weather_sound_crickets">צרצרים</string>
     <string name="weather_storm_tracks">מסלולי סופות טרופיות</string>
+    <string name="au_media_pip_on_leave_summary">המשך הפעלה בחלון מערכת קטן כשיוצאים מהאפליקציה. מופעל כברירת מחדל. לווידאו, לטלוויזיה, ל-YouTube ול-Stremio יש מתגים נפרדים.</string>
+    <string name="au_tv_sort_favorites_usage">מיון המועדפים לפי צפייה</string>
+    <string name="au_tv_sort_favorites_usage_summary">רשימה בסדר אלפביתי עם המועדפים שנצפו לאחרונה בראש הרשימה. מופעל כברירת מחדל. שורות המשך הצפייה והפריטים האחרונים לא יוצגו בכרטיסיית הבית.</string>
+    <string name="media_settings_auto_hide_bottom_bar">הסתרה אוטומטית של הסרגל התחתון</string>
+    <string name="media_settings_auto_hide_bottom_bar_summary">הסתרה אוטומטית של סרגל הניווט התחתון לאחר 3 שניות ללא פעילות או בזמן גלילה</string>
+    <string name="media_settings_clear_search_history">ניקוי היסטוריית החיפוש והמטמון</string>
+    <string name="media_settings_clear_search_history_done">היסטוריית החיפוש והמטמון נוקו.</string>
+    <string name="media_settings_lists_favorites">רשימות ומועדפים</string>
+    <string name="media_settings_reset_favorites">איפוס מועדפים ורשימות הפעלה</string>
+    <string name="media_settings_reset_favorites_confirm">לאפס את כל רשימות ההפעלה המותאמות אישית והמועדפים?</string>
+    <string name="media_show_navigation">הצגת ניווט במדיה</string>
+    <string name="stremio_auto_delete_watched_cache">מחיקת הסרטון מהמטמון אוטומטית לאחר הצפייה</string>
+    <string name="stremio_auto_delete_watched_cache_summary">מחיקה אוטומטית של קובצי הזרמה שהורדו מהאחסון המקומי בסיום ההפעלה</string>
+    <string name="video_forward_fifteen">15 שניות קדימה</string>
+    <string name="video_rewind_five">5 שניות אחורה</string>
+    <string name="video_stats_audio">שמע: %1$s (%2$d ערוצים)</string>
+    <string name="video_stats_video">וידאו: %1$s</string>
+    <string name="video_tap_to_unlock">יש להקיש לביטול הנעילה</string>
 </resources>
