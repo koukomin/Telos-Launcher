@@ -252,7 +252,13 @@ The JPEG quality selection applies to the current editing session; behavior also
 
 <!-- coderabbit-ai-generated-section:v1:85886c372e635d6109a86e17457e15cd5880a1161e439ec30c1c88d5ff815a62 -->
 
-- The editor has no brush, text or stickers, RAW development or batch editing.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e331d2173160596ba44290a44bfa352cdb2c94b382f48bddd6288588ba640465 -->
+
+- Choose **Draw**, **Text** or **Emoji**. Pick a size and color or emoji, then draw on the preview or drag your label into position and release. Each mark supports Undo and Redo. Up to 96 marks stay anchored to the final frame, even if you later crop or rotate the photo. Marks are rendered after filters on the saved copy. RAW development and batch editing are unavailable.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->

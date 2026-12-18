@@ -41,6 +41,22 @@ class PhotoEditorEncodingTest {
         }
     }
 
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Test fun inkUsesCroppedOutputCoordinatesAndDoesNotChangeOriginal() {
+        val original = Bitmap.createBitmap(400, 200, Bitmap.Config.ARGB_8888)
+        original.eraseColor(android.graphics.Color.WHITE)
+        val mark = PhotoMark(floatArrayOf(.25f, .75f), android.graphics.Color.RED, .1f, null)
+        val copy = render(original, Adjust(0, false, 0f, 1f, 1f, 0, null, left = .5f, marks = listOf(mark)), 100)
+        try {
+            assertEquals(android.graphics.Color.RED, copy.getPixel(25, 75))
+            assertEquals(android.graphics.Color.WHITE, copy.getPixel(75, 25))
+            assertEquals(android.graphics.Color.WHITE, original.getPixel(250, 150))
+        } finally {
+            copy.recycle()
+            original.recycle()
+        }
+    }
+
     @Test fun pngRemainsLosslessAndJpegRejectsOutOfRangeQuality() {
         assertTrue(encodeEditedPhoto(true, 1) { format, quality ->
             assertEquals(Bitmap.CompressFormat.PNG, format)

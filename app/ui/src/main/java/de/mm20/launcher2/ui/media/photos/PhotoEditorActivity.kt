@@ -86,6 +86,7 @@ internal class Adjust(
     val aspect: Float?,
     val left: Float = 0f, val right: Float = 1f,
     val top: Float = 0f, val bottom: Float = 1f,
+    val marks: List<PhotoMark> = emptyList(),
 )
 
 private val aspects = listOf<Pair<String?, Float?>>(null to null, "1:1" to 1f, "4:3" to 4f / 3f, "3:4" to 3f / 4f, "16:9" to 16f / 9f, "9:16" to 9f / 16f)
@@ -132,6 +133,7 @@ internal fun render(source: Bitmap, a: Adjust, maxOutputSide: Int = 0): Bitmap {
             } else {
                 drawBitmap(transformed, Rect(x, y, x + w, y + h), Rect(0, 0, outputWidth, outputHeight), paint)
             }
+            a.marks.forEach { it.draw(this, outputWidth.toFloat(), outputHeight.toFloat()) }
         }
         return out
     } finally {
@@ -243,13 +245,18 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var undo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var redo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var dragging by remember { mutableStateOf(false) }
+    val tools = remember { MarkupTools() }
+    var marks by rememberSaveable { mutableStateOf(arrayListOf<PhotoMark>()) }
+    var markCount by rememberSaveable { mutableIntStateOf(0) }
+
     fun snapshot() = org.json.JSONArray().put(rotation).put(flipH).put(brightness.toDouble()).put(contrast.toDouble())
         .put(saturation.toDouble()).put(filter).put(aspectIndex).put(left.toDouble()).put(right.toDouble())
-        .put(top.toDouble()).put(bottom.toDouble()).toString()
+        .put(top.toDouble()).put(bottom.toDouble()).put(markCount).toString()
     fun record() { undo = ArrayList((undo + snapshot()).takeLast(30)); redo = arrayListOf() }
     fun beginDrag() { if (!dragging) { record(); dragging = true } }
     fun restore(snapshot: String) {
         val values = org.json.JSONArray(snapshot)
+        markCount = values.optInt(11).coerceIn(0, marks.size)
         rotation = values.getInt(0); flipH = values.getBoolean(1)
         brightness = values.getDouble(2).toFloat(); contrast = values.getDouble(3).toFloat(); saturation = values.getDouble(4).toFloat()
         filter = values.getInt(5); aspectIndex = values.getInt(6)
@@ -261,7 +268,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var maxOutputSide by rememberSaveable { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
 
-    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom)
+    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom, marks.take(markCount))
     val bmp = source
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
@@ -303,6 +310,13 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                     colorFilter = if (compare) null else ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
                     modifier = Modifier.fillMaxSize().graphicsLayer(),
                 )
+                if (!compare) {
+                    MarkupLayer(preview.width.toFloat() / preview.height, a.marks, tools) { mark ->
+                        record()
+                        marks = ArrayList(marks.take(markCount) + mark)
+                        markCount = marks.size
+                    }
+                }
             } else if (loadFailed) {
                 Text(stringResource(I18nR.string.au_files_cannot_open_picture), Modifier.padding(16.dp))
             } else CircularProgressIndicator()
@@ -321,6 +335,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 }, label = { Text(stringResource(I18nR.string.viewer_redo)) })
                 FilterChip(selected = compare, onClick = { compare = !compare }, label = { Text(stringResource(I18nR.string.pdft_compare_original)) })
             }
+            MarkupControls(tools, markCount) { compare = false }
             Text(stringResource(I18nR.string.camera_scan_crop_width), style = MaterialTheme.typography.labelMedium)
             RangeSlider(value = left..right, onValueChange = { beginDrag(); left = it.start.coerceIn(0f, 0.99f); right = it.endInclusive.coerceIn(left + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
             Text(stringResource(I18nR.string.camera_scan_crop_height), style = MaterialTheme.typography.labelMedium)
