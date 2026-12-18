@@ -4,15 +4,21 @@ sidebar_position: 3
 
 # Modules
 
-The project contains of multiple Gradle modules. The structure is kinda scuffed because I didn't
-know shit when I
-started this project so future refactorings are to be expected. This is the current structure:
+<!-- coderabbit-ai-generated:v1 -->
 
-- `:app`:
-    - `:app`: The app module. Contains almost nothing except the `Application` class (
-      `de.mm20.launcher2.LauncherApplication`)
-    - `:ui`: Contains almost the entire user interface (except for account sign-in UIs). The only
-      module that uses Jetpack Compose.
+<!-- coderabbit-ai-generated-section:v1:c4ba00372961c12548ecf443df1190ee9b4d979a268b579a1dd600e0d75dabdc -->
+
+Use `settings.gradle.kts` for the full list of Gradle modules. Start with these entry points:
+
+- `:app:app`: Packages the Android launcher and defines `de.mm20.launcher2.LauncherApplication`.
+- `:app:ui`: Hosts the launcher's Compose screens and depends on `:ui-kmp`.
+- `:ui-kmp`: Builds shared Compose code as a Kotlin/JVM library. Its Gradle configuration maps `src/commonMain/kotlin` and `src/commonTest/kotlin` to the JVM main and test source sets.
+- `:baselineprofile`: Generates baseline profiles.
+- `:plugins:sdk`: Provides APIs for launcher plugins.
+
+The following groups cover the main service, data and library responsibilities:
+
+<!-- /coderabbit-ai-generated:v1 -->
 - `:services`: Higher level APIs for the app's business logic. Each module represents a specific
   functionality of the launcher
     - `:accounts`: Common APIs to manage different account types (Nextcloud, Owncloud)
@@ -61,7 +67,19 @@ started this project so future refactorings are to be expected. This is the curr
     - `:permissions`: Request and observe permission status for this app
     - `:preferences`: Store user preferences; uses AndroidX Datastore
     - `:profiles`: Manage user profiles on the device
-- `:ui-kmp`: Compose Multiplatform (`commonMain`, JVM, Android) shared screens and palette. Hosted from `:app:ui`. **Not** a direct dependency of `:app:app`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:52747ffb43a71e14615cdfb399164342530b1e41d9463551a13bf23770438cbf -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:201cacb9f1199a89a2d832df6bb3c64aa6fa6c059ca612dd0c3c0ef452ad65b5 -->
+
+- `:core:shared`: Code shared between the launcher and the plugin SDK.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 - `:libs`: Somewhat standalone modules and 3rd party libraries that do not depend on `:core:base`
     - `:address-formatter`: Fork of https://github.com/woheller69/AndroidAddressFormatter (because
       the upstream library is only available as a `-SNAPSHOT` version)

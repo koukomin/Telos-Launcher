@@ -1,6 +1,12 @@
 # Report Bugs
 
-The easiest way to get involved is to report bugs on the [issue tracker](https://github.com/MM2-0/Kvaesitso/issues). Before you open a new issue, please make sure you have searched for existing issues to avoid duplications and that you are running the latest release version of the launcher.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2710fdceb25f303a6d1ef83ac1edc0deb0b4c579c8a8efde1583c0da31103ceb -->
+
+Search the [Telos issue tracker](https://github.com/koukomin/Telos-Launcher/issues) for an existing report and check whether the bug still occurs in the latest release before opening a new issue.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Please include all relevant information such as:
 
@@ -13,8 +19,14 @@ Please include all relevant information such as:
 
 When the launcher crashes, a crash report is automatically generated. You can find these crash reports at Settings > Debug > Crash Reporter.
 
-Use the <span class="material-symbols-rounded">bug_report</span> icon in the top right corner to open an new issue with that report. Make sure to fill in additional information before submitting, such as steps to reproduce (if possible) or what you were trying to do when the launcher crashed.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51b786277797b0cd27126630a910f5de398a995bb612cc5de9a25c60a014fddf -->
+
+Use the <span class="material-symbols-rounded">bug_report</span> icon in the top right corner to open a new issue with that report. Include steps to reproduce the crash or describe what you were doing when it happened.
 
 ## Logs
 
-Logs can be exported at Settings > Debug > Export logs. Most of the time it is not necessary to submit logs unless your asked to do so.
+Export logs from Settings > Debug > Export logs if a maintainer asks for them.
+
+<!-- /coderabbit-ai-generated:v1 -->
