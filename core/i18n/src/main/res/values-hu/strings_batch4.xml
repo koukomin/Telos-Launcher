@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Letöltések</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Keresés a letöltések között</string>
     <string name="dl_tab_all">Mind</string>
     <string name="dl_tab_active">Aktív</string>

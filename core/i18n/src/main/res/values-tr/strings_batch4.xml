@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">İndirmeler</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">İndirmelerde ara</string>
     <string name="dl_tab_all">Tümü</string>
     <string name="dl_tab_active">Etkin</string>
