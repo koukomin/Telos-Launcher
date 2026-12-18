@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">التطبيقات الجاهزة للتجميد: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">التطبيقات المقفلة: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">تطبيقات الويب المقفلة: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">الصور: %1$d</item>
+    </plurals>
+</resources>
