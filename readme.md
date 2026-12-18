@@ -1924,7 +1924,15 @@ A voice recorder with a list, search and a service that keeps recording with the
 
 **Status and limitations:** recordings are in the private storage of Telos and not encrypted (call recordings are), no AI assistant, transcription, markers, trimming or WAV.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:11c2b3ad6fdaec0f6d35792afffd159353856bc98641b39369a3f1deb0e6fd36 -->
+
 ### Telos Viewer (Photos and Documents)
+
+In the photo editor, the floating tool strip keeps Crop, Color, Filters and Draw in separate panels. **Save copy** opens the JPEG/PNG, quality and resolution options.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

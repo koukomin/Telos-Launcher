@@ -5,5 +5,5 @@
 • Unified Media settings and Stremio account sign-in.
 • Choose Stremio audio and subtitles, including the video default.
 • Recover creative videos when saving fails.
-• Improve Media settings; add Viewer redo and export controls.
+• Viewer tool strip, redo and save dialog.
 • Correct forecast timing and update Weather.

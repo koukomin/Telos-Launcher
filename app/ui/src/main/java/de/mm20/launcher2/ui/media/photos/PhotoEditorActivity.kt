@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.common.completeImageExport
+import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import kotlinx.coroutines.CancellationException
@@ -296,63 +297,155 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var jpegQuality by rememberSaveable { mutableIntStateOf(95) }
     var maxOutputSide by rememberSaveable { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
+    var showExport by rememberSaveable { mutableStateOf(false) }
+    var pane by rememberSaveable { mutableStateOf<EditorPane?>(null) }
+    val blur = rememberVirtualAppBlur()
 
     fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom, marks.take(markCount), perspectiveX, perspectiveY)
     val bmp = source
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onClose) { Text(stringResource(I18nR.string.hc_cancel)) }
-            Spacer(Modifier.weight(1f))
-            Button(enabled = bmp != null && !saving, onClick = {
-                saving = true
-                val a = adjust()
-                val savePng = png
-                val saveQuality = jpegQuality
-                val saveMaxSide = maxOutputSide
-                scope.launch {
-                    val saved = withContext(Dispatchers.IO) {
-                        try {
-                            renderAndSave(context, uri, a, savePng, saveQuality, saveMaxSide)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            null
+    fun saveCopy() {
+        showExport = false
+        saving = true
+        val a = adjust()
+        val savePng = png
+        val saveQuality = jpegQuality
+        val saveMaxSide = maxOutputSide
+        scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                try {
+                    renderAndSave(context, uri, a, savePng, saveQuality, saveMaxSide)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            saving = false
+            Toast.makeText(context, context.getString(if (saved != null) I18nR.string.au_viewer_saved_to_telos else I18nR.string.au_viewer_save_failed), Toast.LENGTH_SHORT).show()
+            if (saved != null) onClose()
+        }
+    }
+
+    if (showExport) AlertDialog(
+        onDismissRequest = { showExport = false },
+        title = { Text(stringResource(I18nR.string.au_viewer_save_copy)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                PhotoExportOptions(png, { png = it }, jpegQuality, { jpegQuality = it },
+                    maxOutputSide, { maxOutputSide = it })
+            }
+        },
+        confirmButton = {
+            Button(enabled = bmp != null && !saving, onClick = ::saveCopy) {
+                Text(stringResource(I18nR.string.au_viewer_save_copy))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { showExport = false }) { Text(stringResource(I18nR.string.hc_cancel)) }
+        },
+    )
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
+        val toolPanelHeight = minOf(260.dp, maxHeight * .32f)
+        Column(Modifier.fillMaxSize()) {
+            ViewerTopChrome(blur) {
+                TextButton(onClick = onClose) { Text(stringResource(I18nR.string.hc_cancel)) }
+                Spacer(Modifier.weight(1f))
+                Button(enabled = bmp != null && !saving, onClick = { showExport = true }) {
+                    Text(stringResource(if (saving) I18nR.string.au_viewer_saving else I18nR.string.au_viewer_save_copy))
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
+                if (bmp != null) {
+                    val a = adjust()
+                    val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom, perspectiveX, perspectiveY) {
+                        render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom,
+                            perspectiveX = perspectiveX, perspectiveY = perspectiveY))
+                    }
+                    Image(
+                        bitmap = (if (compare) bmp else preview).asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        colorFilter = if (compare) null else ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
+                        modifier = Modifier.fillMaxSize().graphicsLayer(),
+                    )
+                    if (!compare) {
+                        MarkupLayer(preview.width.toFloat() / preview.height, a.marks, tools) { mark ->
+                            record()
+                            marks = ArrayList(marks.take(markCount) + mark)
+                            markCount = marks.size
                         }
                     }
-                    saving = false
-                    Toast.makeText(context, context.getString(if (saved != null) I18nR.string.au_viewer_saved_to_telos else I18nR.string.au_viewer_save_failed), Toast.LENGTH_SHORT).show()
-                    if (saved != null) onClose()
-                }
-            }) { Text(stringResource(if (saving) I18nR.string.au_viewer_saving else I18nR.string.au_viewer_save_copy)) }
-        }
-        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
-            if (bmp != null) {
-                val a = adjust()
-                val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom, perspectiveX, perspectiveY) {
-                    render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom,
-                        perspectiveX = perspectiveX, perspectiveY = perspectiveY))
-                }
-                Image(
-                    bitmap = (if (compare) bmp else preview).asImageBitmap(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    colorFilter = if (compare) null else ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
-                    modifier = Modifier.fillMaxSize().graphicsLayer(),
-                )
-                if (!compare) {
-                    MarkupLayer(preview.width.toFloat() / preview.height, a.marks, tools) { mark ->
-                        record()
-                        marks = ArrayList(marks.take(markCount) + mark)
-                        markCount = marks.size
+                } else if (loadFailed) {
+                    Text(stringResource(I18nR.string.au_files_cannot_open_picture), Modifier.padding(16.dp))
+                } else CircularProgressIndicator()
+            }
+            if (pane != null) key(pane) {
+                Column(Modifier.fillMaxWidth().heightIn(max = toolPanelHeight)
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                    when (pane) {
+                        EditorPane.Crop -> {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                AssistChip(onClick = { record(); rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })
+                                AssistChip(onClick = { record(); rotation = (rotation + 90) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_right)) })
+                                AssistChip(onClick = { record(); flipH = !flipH }, label = { Text(stringResource(I18nR.string.hc_flip)) })
+                            }
+                            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(aspects.size) { i ->
+                                    FilterChip(selected = aspectIndex == i, onClick = { if (aspectIndex != i) { record(); aspectIndex = i } }, label = { Text(aspects[i].first ?: stringResource(I18nR.string.au_viewer_aspect_free)) })
+                                }
+                            }
+                            Text(stringResource(I18nR.string.camera_scan_crop_width), style = MaterialTheme.typography.labelMedium)
+                            RangeSlider(value = left..right, onValueChange = { beginDrag(); left = it.start.coerceIn(0f, 0.99f); right = it.endInclusive.coerceIn(left + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
+                            Text(stringResource(I18nR.string.camera_scan_crop_height), style = MaterialTheme.typography.labelMedium)
+                            RangeSlider(value = top..bottom, onValueChange = { beginDrag(); top = it.start.coerceIn(0f, 0.99f); bottom = it.endInclusive.coerceIn(top + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
+                            val perspective = stringResource(I18nR.string.viewer_perspective)
+                            Text(perspective, style = MaterialTheme.typography.labelMedium)
+                            for (axis in listOf("X", "Y")) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(axis)
+                                    Slider(value = if (axis == "X") perspectiveX else perspectiveY,
+                                        onValueChange = {
+                                            beginDrag()
+                                            compare = false
+                                            if (axis == "X") perspectiveX = it else perspectiveY = it
+                                        }, onValueChangeFinished = { dragging = false },
+                                        valueRange = -.3f.. .3f, steps = 59,
+                                        modifier = Modifier.weight(1f).semantics { contentDescription = "$perspective $axis" })
+                                }
+                            }
+                        }
+                        EditorPane.Color -> {
+                            Text(stringResource(I18nR.string.hc_brightness), style = MaterialTheme.typography.labelMedium)
+                            Slider(value = brightness, onValueChange = { beginDrag(); brightness = it }, onValueChangeFinished = { dragging = false }, valueRange = -100f..100f)
+                            Text(stringResource(I18nR.string.hc_contrast), style = MaterialTheme.typography.labelMedium)
+                            Slider(value = contrast, onValueChange = { beginDrag(); contrast = it }, onValueChangeFinished = { dragging = false }, valueRange = 0.5f..1.8f)
+                            Text(stringResource(I18nR.string.hc_saturation), style = MaterialTheme.typography.labelMedium)
+                            Slider(value = saturation, onValueChange = { beginDrag(); saturation = it }, onValueChangeFinished = { dragging = false }, valueRange = 0f..2f)
+                        }
+                        EditorPane.Filters -> {
+                            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(photoFilterLabels.size) { i ->
+                                    FilterChip(selected = filter == i, onClick = { if (filter != i) { record(); filter = i } }, label = { Text(stringResource(photoFilterLabels[i])) })
+                                }
+                            }
+                        }
+                        EditorPane.Markup -> MarkupControls(tools, markCount) { compare = false }
+                        null -> Unit
                     }
                 }
-            } else if (loadFailed) {
-                Text(stringResource(I18nR.string.au_files_cannot_open_picture), Modifier.padding(16.dp))
-            } else CircularProgressIndicator()
-        }
-        Column(Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            }
+            ViewerPillBar(blur, photoBackdrop = uri) {
+                EditorPane.entries.forEach { tool ->
+                    FilterChip(selected = pane == tool, onClick = {
+                        val next = if (pane == tool) null else tool
+                        if (next != EditorPane.Markup) tools.tool = 0
+                        dragging = false
+                        pane = next
+                    }, label = { Text(stringResource(tool.label)) })
+                    Spacer(Modifier.width(6.dp))
+                }
                 AssistChip(enabled = undo.isNotEmpty(), onClick = {
                     photoHistoryMove(undo, redo, snapshot())?.let { move ->
                         restore(move.snapshot); undo = move.remaining; redo = move.opposite
@@ -365,68 +458,45 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 }, label = { Text(stringResource(I18nR.string.viewer_redo)) })
                 FilterChip(selected = compare, onClick = { compare = !compare }, label = { Text(stringResource(I18nR.string.pdft_compare_original)) })
             }
-            MarkupControls(tools, markCount) { compare = false }
-            Text(stringResource(I18nR.string.camera_scan_crop_width), style = MaterialTheme.typography.labelMedium)
-            RangeSlider(value = left..right, onValueChange = { beginDrag(); left = it.start.coerceIn(0f, 0.99f); right = it.endInclusive.coerceIn(left + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
-            Text(stringResource(I18nR.string.camera_scan_crop_height), style = MaterialTheme.typography.labelMedium)
-            RangeSlider(value = top..bottom, onValueChange = { beginDrag(); top = it.start.coerceIn(0f, 0.99f); bottom = it.endInclusive.coerceIn(top + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
-            val perspective = stringResource(I18nR.string.viewer_perspective)
-            Text(perspective, style = MaterialTheme.typography.labelMedium)
-            for (axis in listOf("X", "Y")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(axis)
-                    Slider(value = if (axis == "X") perspectiveX else perspectiveY,
-                        onValueChange = {
-                            beginDrag()
-                            compare = false
-                            if (axis == "X") perspectiveX = it else perspectiveY = it
-                        }, onValueChangeFinished = { dragging = false },
-                        valueRange = -.3f.. .3f, steps = 59,
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "$perspective $axis" })
-                }
-            }
-            Text(stringResource(I18nR.string.camera_format), style = MaterialTheme.typography.labelMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = !png, onClick = { png = false }, label = { Text("JPEG") })
-                FilterChip(selected = png, onClick = { png = true }, label = { Text("PNG") })
-            }
-            if (!png) {
-                val qualityLabel = stringResource(I18nR.string.pdft_quality)
-                Text("$qualityLabel: $jpegQuality%", style = MaterialTheme.typography.labelMedium)
-                Slider(value = jpegQuality.toFloat(), onValueChange = { jpegQuality = it.roundToInt() },
-                    valueRange = 1f..100f, modifier = Modifier.semantics { contentDescription = qualityLabel })
-            }
-            Text(stringResource(I18nR.string.screenrec_resolution), style = MaterialTheme.typography.labelMedium)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (limit in listOf(0, 1080, 2048, 4096)) {
-                    FilterChip(
-                        selected = maxOutputSide == limit,
-                        onClick = { maxOutputSide = limit },
-                        label = { Text(if (limit == 0) stringResource(I18nR.string.dl_m_container_auto) else "$limit px") },
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = { record(); rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })
-                AssistChip(onClick = { record(); rotation = (rotation + 90) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_right)) })
-                AssistChip(onClick = { record(); flipH = !flipH }, label = { Text(stringResource(I18nR.string.hc_flip)) })
-            }
-            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(aspects.size) { i ->
-                    FilterChip(selected = aspectIndex == i, onClick = { if (aspectIndex != i) { record(); aspectIndex = i } }, label = { Text(aspects[i].first ?: stringResource(I18nR.string.au_viewer_aspect_free)) })
-                }
-            }
-            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(photoFilterLabels.size) { i ->
-                    FilterChip(selected = filter == i, onClick = { if (filter != i) { record(); filter = i } }, label = { Text(stringResource(photoFilterLabels[i])) })
-                }
-            }
-            Text(stringResource(I18nR.string.hc_brightness), style = MaterialTheme.typography.labelMedium)
-            Slider(value = brightness, onValueChange = { beginDrag(); brightness = it }, onValueChangeFinished = { dragging = false }, valueRange = -100f..100f)
-            Text(stringResource(I18nR.string.hc_contrast), style = MaterialTheme.typography.labelMedium)
-            Slider(value = contrast, onValueChange = { beginDrag(); contrast = it }, onValueChangeFinished = { dragging = false }, valueRange = 0.5f..1.8f)
-            Text(stringResource(I18nR.string.hc_saturation), style = MaterialTheme.typography.labelMedium)
-            Slider(value = saturation, onValueChange = { beginDrag(); saturation = it }, onValueChangeFinished = { dragging = false }, valueRange = 0f..2f)
+        }
+    }
+}
+
+private enum class EditorPane(val label: Int) {
+    Crop(I18nR.string.screenshot_tool_crop),
+    Color(I18nR.string.pdft_color),
+    Filters(I18nR.string.telos_store_filters),
+    Markup(I18nR.string.screenshot_tool_draw),
+}
+
+@Composable
+private fun PhotoExportOptions(
+    png: Boolean,
+    onPng: (Boolean) -> Unit,
+    jpegQuality: Int,
+    onQuality: (Int) -> Unit,
+    maxOutputSide: Int,
+    onMaxSide: (Int) -> Unit,
+) {
+    Text(stringResource(I18nR.string.camera_format), style = MaterialTheme.typography.labelMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = !png, onClick = { onPng(false) }, label = { Text("JPEG") })
+        FilterChip(selected = png, onClick = { onPng(true) }, label = { Text("PNG") })
+    }
+    if (!png) {
+        val qualityLabel = stringResource(I18nR.string.pdft_quality)
+        Text("$qualityLabel: $jpegQuality%", style = MaterialTheme.typography.labelMedium)
+        Slider(value = jpegQuality.toFloat(), onValueChange = { onQuality(it.roundToInt()) },
+            valueRange = 1f..100f, modifier = Modifier.semantics { contentDescription = qualityLabel })
+    }
+    Text(stringResource(I18nR.string.screenrec_resolution), style = MaterialTheme.typography.labelMedium)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (limit in listOf(0, 1080, 2048, 4096)) {
+            FilterChip(
+                selected = maxOutputSide == limit,
+                onClick = { onMaxSide(limit) },
+                label = { Text(if (limit == 0) stringResource(I18nR.string.dl_m_container_auto) else "$limit px") },
+            )
         }
     }
 }
