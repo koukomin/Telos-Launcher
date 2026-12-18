@@ -5,6 +5,8 @@
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: মঞ্জুর (০.২ms তাৎক্ষণিক ক্লোক)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: নেই (Telos ডেমন দিয়ে দিন)</string>
     <string name="stealth_cloak_devopts_state">ডেভেলপার অপশন: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">লুকানো (0)</string>
+    <string name="stealth_cloak_visible">দৃশ্যমান (1)</string>
     <string name="stealth_cloak_mode">ডেমন মোড: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">বাহ্যিক Shizuku (moe.shizuku.privileged.api) এখনও ইনস্টল আছে</string>
     <string name="stealth_cloak_hide_shizuku">বাহ্যিক Shizuku লুকান বা নিষ্ক্রিয় করুন</string>

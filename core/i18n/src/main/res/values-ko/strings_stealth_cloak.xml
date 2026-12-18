@@ -5,6 +5,8 @@
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: 허용됨 (0.2ms 즉시 은폐)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: 없음 (Telos 특권 데몬으로 부여)</string>
     <string name="stealth_cloak_devopts_state">개발자 옵션: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">숨김 (0)</string>
+    <string name="stealth_cloak_visible">표시 (1)</string>
     <string name="stealth_cloak_mode">데몬 모드: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">외부 Shizuku(moe.shizuku.privileged.api)가 아직 설치되어 있습니다</string>
     <string name="stealth_cloak_hide_shizuku">외부 Shizuku 숨기기 또는 사용 중지</string>

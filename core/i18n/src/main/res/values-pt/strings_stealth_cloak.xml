@@ -5,6 +5,8 @@
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: concedida (manto 0,2 ms)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: em falta (conceder pelo demónio Telos)</string>
     <string name="stealth_cloak_devopts_state">Opções do programador: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">Oculto (0)</string>
+    <string name="stealth_cloak_visible">Visível (1)</string>
     <string name="stealth_cloak_mode">Modo do demónio: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">O Shizuku externo (moe.shizuku.privileged.api) ainda está instalado</string>
     <string name="stealth_cloak_hide_shizuku">Ocultar ou desativar o Shizuku externo</string>

@@ -4,7 +4,9 @@
     <string name="stealth_cloak_summary">Skriva opcije za razvojne programere i ADB od banaka, novčanika i anti-cheata</string>
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: przyznane (natychmiastowe maskowanie 0,2 ms)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: brak (nadaj przez demona Telos)</string>
-    <string name="stealth_cloak_devopts_state">Opcje programisty: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_devopts_state">Opcije za razvojne programere: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">Skriveno (0)</string>
+    <string name="stealth_cloak_visible">Vidljivo (1)</string>
     <string name="stealth_cloak_mode">Tryb demona: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">Zewnętrzny Shizuku (moe.shizuku.privileged.api) jest nadal zainstalowany</string>
     <string name="stealth_cloak_hide_shizuku">Ukryj lub wyłącz zewnętrzny Shizuku</string>

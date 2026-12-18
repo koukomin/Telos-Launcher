@@ -4,7 +4,9 @@
     <string name="stealth_cloak_summary">銀行・ウォレット・チート対策アプリから開発者向けオプションとADBを隠します</string>
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: 許可済み（0.2msで即時クローク）</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: 未許可（Telos特権デーモンで付与）</string>
-    <string name="stealth_cloak_devopts_state">開発者向けオプション: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_devopts_state">ตัวเลือกสำหรับนักพัฒนา: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">ซ่อนอยู่ (0)</string>
+    <string name="stealth_cloak_visible">มองเห็นได้ (1)</string>
     <string name="stealth_cloak_mode">デーモンモード: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">外部Shizuku（moe.shizuku.privileged.api）がまだインストールされています</string>
     <string name="stealth_cloak_hide_shizuku">外部Shizukuを非表示または無効化</string>

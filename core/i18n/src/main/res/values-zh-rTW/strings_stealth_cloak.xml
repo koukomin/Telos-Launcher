@@ -5,6 +5,8 @@
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS：已授予（0.2 毫秒即時隱藏）</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS：缺少（透過 Telos 特權守護程式授予）</string>
     <string name="stealth_cloak_devopts_state">開發人員選項：%1$s · ADB：%2$s</string>
+    <string name="stealth_cloak_hidden">隱藏 (0)</string>
+    <string name="stealth_cloak_visible">可見 (1)</string>
     <string name="stealth_cloak_mode">守護程式模式：%1$s</string>
     <string name="stealth_cloak_shizuku_installed">外部 Shizuku（moe.shizuku.privileged.api）仍已安裝</string>
     <string name="stealth_cloak_hide_shizuku">隱藏或停用外部 Shizuku</string>

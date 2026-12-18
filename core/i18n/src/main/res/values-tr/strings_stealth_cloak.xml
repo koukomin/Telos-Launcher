@@ -5,6 +5,8 @@
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: verildi (0,2 ms anında gizleme)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: yok (Telos ayrıcalıklı hizmetiyle verin)</string>
     <string name="stealth_cloak_devopts_state">Geliştirici seçenekleri: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">Gizli (0)</string>
+    <string name="stealth_cloak_visible">Görünür (1)</string>
     <string name="stealth_cloak_mode">Hizmet kipi: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">Harici Shizuku (moe.shizuku.privileged.api) hâlâ yüklü</string>
     <string name="stealth_cloak_hide_shizuku">Harici Shizuku’yu gizle veya devre dışı bırak</string>

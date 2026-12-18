@@ -5,6 +5,8 @@
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: ممنوح (إخفاء فوري 0.2 مللي ثانية)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: غير ممنوح (امنحه عبر عفريت Telos)</string>
     <string name="stealth_cloak_devopts_state">خيارات المطوّر: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">مخفي (0)</string>
+    <string name="stealth_cloak_visible">ظاهر (1)</string>
     <string name="stealth_cloak_mode">وضع العفريت: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">ما زال Shizuku الخارجي (moe.shizuku.privileged.api) مثبتًا</string>
     <string name="stealth_cloak_hide_shizuku">إخفاء أو تعطيل Shizuku الخارجي</string>

@@ -183,9 +183,9 @@ fun StealthCloakScreen() {
     }
 }
 
-
+@Composable
 private fun visibilityLabel(value: Int): String = when (value) {
-    0 -> "Hidden (0)"
-    1 -> "Visible (1)"
+    0 -> stringResource(I18nR.string.stealth_cloak_hidden)
+    1 -> stringResource(I18nR.string.stealth_cloak_visible)
     else -> "?"
 }

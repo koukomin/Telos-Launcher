@@ -5,6 +5,8 @@
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: Granted (0.2ms instant cloak)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: Missing (grant via Telos privileged daemon)</string>
     <string name="stealth_cloak_devopts_state">Developer Options: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">Hidden (0)</string>
+    <string name="stealth_cloak_visible">Visible (1)</string>
     <string name="stealth_cloak_mode">Daemon mode: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">External Shizuku (moe.shizuku.privileged.api) is still installed</string>
     <string name="stealth_cloak_hide_shizuku">Hide or disable external Shizuku</string>

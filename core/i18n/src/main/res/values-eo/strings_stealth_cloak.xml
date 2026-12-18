@@ -4,7 +4,9 @@
     <string name="stealth_cloak_summary">Nasconde Opzioni sviluppatore e ADB da banche, wallet e anti-cheat</string>
     <string name="stealth_cloak_wss_granted">WRITE_SECURE_SETTINGS: concessa (manto 0,2 ms)</string>
     <string name="stealth_cloak_wss_missing">WRITE_SECURE_SETTINGS: assente (concedi col demone Telos)</string>
-    <string name="stealth_cloak_devopts_state">Opzioni sviluppatore: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_devopts_state">Programistaj agordoj: %1$s · ADB: %2$s</string>
+    <string name="stealth_cloak_hidden">Kaŝita (0)</string>
+    <string name="stealth_cloak_visible">Videbla (1)</string>
     <string name="stealth_cloak_mode">Modalità demone: %1$s</string>
     <string name="stealth_cloak_shizuku_installed">Shizuku esterno (moe.shizuku.privileged.api) è ancora installato</string>
     <string name="stealth_cloak_hide_shizuku">Nascondi o disattiva Shizuku esterno</string>
