@@ -23,7 +23,7 @@ class CatalogTest(unittest.TestCase):
                 <string name="old">Old</string>
                 <string name="alias">@string/old</string>
                 <string name="new">New</string>
-                <plurals name="count"><item quantity="other">%1$d photos</item></plurals>
+                <plurals name="count"><item quantity="other">You &amp; I have <b>%1$d</b> photos</item></plurals>
             </resources>""")
             target = res / 'values-fr/strings_telos_translations.xml'
             target.write_text('<resources><!-- keep --><string name="old">Ancien</string></resources>')
@@ -35,11 +35,17 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(json.loads((root / 'missing/fr.json').read_text()), {'new': 'New'})
             (root / 'done/fr.part1.json').write_text('{"new":"Nouveau"}')
             forms = root / 'done/fr.plurals.json'
-            forms.write_text('{"count":{"other":"%1$s photos"}}')
+            extracted = json.loads((root / 'missing/fr.plurals.json').read_text())
+            self.assertEqual(extracted['count']['other'], 'You &amp; I have <b>%1$d</b> photos')
+            forms.write_text('{"count":{"other":"<b>%1$s</b> photos"}}')
             run('build.py')
             self.assertIsNone(ET.parse(target).find('plurals'))
-            forms.write_text('{"count":{"other":"%1$d photos"}}')
+            forms.write_text('{"count":{"other":"Vous &amp; moi : <b>%1$d</b> photos"}}')
             run('build.py')
+            item = ET.parse(target).find('plurals/item')
+            self.assertEqual(item.text, 'Vous & moi : ')
+            self.assertEqual(item.findtext('b'), '%1$d')
+            self.assertEqual(item.find('b').tail, ' photos')
             first = target.read_bytes()
             run('build.py')
             self.assertEqual(target.read_bytes(), first)
