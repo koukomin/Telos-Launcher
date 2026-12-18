@@ -18,7 +18,7 @@ class WeatherDashboardDataTest {
         val now = Instant.parse("2026-12-14T12:00:00Z")
         val sky = response.sky(37.98, 23.72, now)
         assertEquals(3.9, response.current?.feelsLikeCelsius ?: error("Missing apparent temperature"), 0.001)
-        assertNull(response.current?.dewPointCelsius)
+        assertNull(response.current.dewPointCelsius)
         assertEquals(ZoneId.of("Europe/Athens"), sky.sunrise?.zone)
         assertEquals(Instant.ofEpochSecond(1797226368), sky.sunrise?.toInstant())
         assertNull(sky.sunset)
