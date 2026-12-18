@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+from io import BytesIO
 from android_resources import locale_folder
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
@@ -19,8 +20,30 @@ def records(paths, reader, module=None):
     return result
 
 def previous(directory, base):
-    paths = subprocess.check_output(['git','ls-tree','-r','--name-only',base,str(directory)], text=True).splitlines()
-    return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
+    entries = subprocess.check_output(
+        ['git', 'ls-tree', '-r', '-z', base, str(directory)]
+    ).split(b'\0')
+    files = {}
+    for entry in entries:
+        if entry.endswith(b'.xml'):
+            metadata, path = entry.split(b'\t', 1)
+            files[path] = metadata.split()[-1]
+    if not files:
+        return {}
+
+    # Batch by object ID so filenames never become part of the line protocol.
+    requests = b'\n'.join(files.values()) + b'\n'
+    blobs = BytesIO(subprocess.check_output(['git', 'cat-file', '--batch'], input=requests))
+    contents = {}
+    for path, oid in files.items():
+        header = blobs.readline().split()
+        if len(header) != 3 or header[:2] != [oid, b'blob']:
+            raise ValueError(f'Expected a Git blob for {base}:{path!r}')
+        contents[path] = blobs.read(int(header[2])).decode()
+        if blobs.read(1) != b'\n':
+            raise ValueError(f'Incomplete Git blob for {base}:{path!r}')
+
+    return records(files, contents.__getitem__)
 
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
