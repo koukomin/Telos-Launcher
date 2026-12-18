@@ -370,6 +370,7 @@ fun VideoScreen(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
             }
             DropdownMenu(expanded = showLibraryActions, onDismissRequest = { showLibraryActions = false }) {
+                de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { showLibraryActions = false }
                 DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") },
                     onClick = { showLibraryActions = false; showPinnedActions = true })
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_play_from_the_web)) },

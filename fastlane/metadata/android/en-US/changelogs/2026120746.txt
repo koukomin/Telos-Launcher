@@ -1,4 +1,2 @@
-- perf(media): scope spectrum flow & notice remember keys; polish docs & Pages
-- fix(music): keep search available without spectrum
-- chore: advance version after release
-- feat(media): show first-use YouTube notices
+• Show a first-use notice for YouTube and YouTube Music.
+• Keep music search available when the spectrum is off.

@@ -219,7 +219,8 @@ class StremioLibrary(context: Context) {
 
     fun isSaved(id: String): Boolean = _library.value.any { it.id == id }
 
-    suspend fun setSaved(type: String, id: String, name: String, poster: String?, saved: Boolean) = mutate {
+    suspend fun setSaved(type: String, id: String, name: String, poster: String?, saved: Boolean, session: String? = null) = mutate {
+        if (session != null && session != activeSession) return@mutate
         _library.value = if (!saved) _library.value.filterNot { it.id == id }
         else if (isSaved(id)) _library.value else (listOf(LibraryEntry(type, id, name, poster, System.currentTimeMillis())) + _library.value).take(10_000)
     }

@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 class WebAppShortcutLockLaunchTest {
     @Test fun shortcutChecksTheLockBeforeEitherRendererCanOpen() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
-        for (renderer in listOf("", "com.example.browser")) {
+        for (renderer in listOf("", "com.example.browser", "telos-reader:tor", "telos-reader:wireguard")) {
             val shortcut = requireNotNull(WebAppShortcutDeserializer().deserialize(
                 """{"id":"example","label":"Example","url":"https://example.com","rendererPackage":"$renderer"}""",
             ))

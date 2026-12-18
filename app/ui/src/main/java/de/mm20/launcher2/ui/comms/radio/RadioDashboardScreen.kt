@@ -47,17 +47,18 @@ import java.util.Date
 data object RadioDashboardRoute : NavKey
 
 @Composable
-fun RadioDashboardScreen() {
+fun RadioDashboardScreen(openLibraryRequest: Long = 0L) {
     val context = LocalContext.current
     val settings = remember(context.applicationContext) { de.mm20.launcher2.comms.radio.RadioSettings(context.applicationContext) }
     val values by settings.values.collectAsStateWithLifecycle()
-    RadioAppearance(values) { RadioDashboardContent(settings, values) }
+    RadioAppearance(values) { RadioDashboardContent(settings, values, openLibraryRequest) }
 }
 
 @Composable
 private fun RadioDashboardContent(
     settings: de.mm20.launcher2.comms.radio.RadioSettings,
     values: de.mm20.launcher2.comms.radio.RadioSettings.Values,
+    openLibraryRequest: Long,
 ) {
     val viewModel: RadioDashboardScreenVM = viewModel()
     val playerViewModel: RadioViewModel = viewModel()
@@ -101,6 +102,18 @@ private fun RadioDashboardContent(
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
     var showRecordings by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<RadioStation?>(null) }
+    var consumedLibraryRequest by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(openLibraryRequest) {
+        if (openLibraryRequest != 0L && openLibraryRequest != consumedLibraryRequest) {
+            consumedLibraryRequest = openLibraryRequest
+            showSettings = false
+            showNowPlaying = false
+            showRecordings = false
+            searchExpanded = false
+            viewModel.updateSearchQuery("")
+            tabHistory.select(0)
+        }
+    }
 
     LaunchedEffect(message) {
         message?.let {
@@ -155,6 +168,7 @@ private fun RadioDashboardContent(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { menuOpen = false }
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.tsm_search_my_stations)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
                     onClick = { menuOpen = false; searchExpanded = false; tabHistory.select(0); collectionSearchExpanded = true })

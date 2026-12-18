@@ -15,7 +15,13 @@ Open a picture from the gallery, from Telos Files, or from another app's "Open w
 | Double tap | Zooms to 2.5x, or back to fit when already zoomed |
 | Drag while zoomed | Pans the picture, limited to its edges |
 | Swipe down (not zoomed) | Closes the viewer |
-| Tap once | Hides or shows the glass chrome (blur follows the launcher theme) |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92e82e949f87145649a0d51a11f68eb42117066c8eb1b563f5fc97c0ba126b04 -->
+
+| Tap once | Hides or shows the viewer controls |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Back arrow (top left) | Closes the viewer |
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -52,7 +58,15 @@ Choose **Slideshow** in the overflow menu to play photos every 3, 5 or 10 second
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:407986e7dd9ace6f68be681f2aec54086d3b538f630840a6c6212b5e88f987ff -->
+
 ### Bottom bar
+
+The floating bar offers Share, Favorite, Edit, Delete (when supported) and Details. Swipe the bar sideways if the labels need more room. On Android 12 and newer it uses a blurred, low-resolution rendering of an open local still photo; video, animated GIFs and older versions use the theme surface. OCR is in the top overflow menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Button | Action |
 | --- | --- |
@@ -60,7 +74,14 @@ Choose **Slideshow** in the overflow menu to play photos every 3, 5 or 10 second
 | Edit | Opens the [editor](#the-editor) for a still picture |
 | Details | Shows and edits [metadata](#metadata-exif) |
 | Favorite | Stars the item in the Recents / Favorites strip of the gallery |
-| Overflow | Set as wallpaper, and Delete (Android 11+, media library) |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e831a8bb5b594120f8446b4b9014c755ff6ef697debb2410701ffc390b12827b -->
+
+| Overflow | OCR for pictures, slideshow, wallpaper and other actions |
+| Delete | Requests deletion for media-library items on Android 11 and later |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 After a confirmed delete the viewer closes. The system delete request removes the picture for good.
 
@@ -151,14 +172,38 @@ re-encoded and is the safe option.
 
 <!-- coderabbit-ai-generated-section:v1:a4896f21c7c6a135eeb4a6351581c57de81dfd1655c2ec47e83cf2f4edb08f82 -->
 
-- The preview shows the same crop and adjustments that are saved. Choose Original to compare it with the unedited picture. Undo restores up to 30 previous edits.
+- The preview shows the same crop and adjustments that are saved. Choose Original to compare it with the unedited picture. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fa748edf6aee71528b1b7dc790476e49458411853d09696466d41d6898700a7e -->
+
+Undo restores up to 30 previous edits; Redo reapplies undone edits. Making a new edit clears the redo history.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:7fcad4064beda75b434aed7c800a2cc148ee7f48a8c43086ed56485f6b96b3a7 -->
 
-- Choose JPEG (quality 95, the default) or PNG in **File format**. PNG preserves transparency in the rendered copy.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:949e9bf2ca91ee980ea0dedc3afd183751d319afc5fb4ef2a75c93d6315fcac8 -->
+
+- Choose JPEG or PNG in **File format**. For JPEG, use the quality slider from 1 to 100; the default is 95. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0172de5fff424d3494909ec812c92137eac1b3cf5e4673fd2b0b90cad446ef79 -->
+
+PNG remains lossless and preserves transparency in the rendered copy. **Resolution** caps the longest side of the edited copy at 1080, 2048 or 4096 pixels. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbdfe6ac6f6fab1066dcaaa24cee9a69634d632e347a0cdefa1cea54d1330492 -->
+
+Smaller images keep their size. Use the Perspective X and Y sliders to straighten a tilted frame before saving. Reset both sliders to the center for the original perspective. The correction applies to the cropped image before text and drawings.
+
+<!-- /coderabbit-ai-generated:v1 --> **Automatic** uses the normal export resolution, which can be reduced when device memory is limited.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
@@ -182,10 +227,22 @@ re-encoded and is the safe option.
 | Item | Where | Default | Effect |
 | --- | --- | --- | --- |
 | Save folder of edits | fixed | `Pictures/Telos` | Not configurable |
-| JPEG quality | fixed | 95 | Not configurable |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f5dc4747a294fd62be32a135fb64183916713ad9f2b25f2961f5e996b2a12c3 -->
+
+| JPEG quality | editor slider | 95 | Choose 1–100 for each JPEG copy |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | Maximum side of clean copies | fixed | about 4096 px | Not configurable |
 
-There are no preferences; behavior follows the system permissions.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:648457073ff9bab064ff91f4ce3b0c86ebaf07dd74a6c5814ee83068936cf01f -->
+
+The JPEG quality selection applies to the current editing session; behavior also follows the system permissions.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Privacy and permissions
 
@@ -201,7 +258,13 @@ There are no preferences; behavior follows the system permissions.
 
 <!-- coderabbit-ai-generated-section:v1:85886c372e635d6109a86e17457e15cd5880a1161e439ec30c1c88d5ff815a62 -->
 
-- The editor has no brush, text or stickers, RAW development or batch editing.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e331d2173160596ba44290a44bfa352cdb2c94b382f48bddd6288588ba640465 -->
+
+- Choose **Draw**, **Text** or **Emoji**. Pick a size and color or emoji, then draw on the preview or drag your label into position and release. Each mark supports Undo and Redo. Up to 96 marks stay anchored to the final frame, even if you later crop or rotate the photo. Marks are rendered after filters on the saved copy. RAW development and batch editing are unavailable.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->

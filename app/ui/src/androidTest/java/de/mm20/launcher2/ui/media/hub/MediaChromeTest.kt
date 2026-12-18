@@ -49,14 +49,14 @@ class MediaChromeTest {
                 MaterialTheme(colorScheme = if (light) lightColorScheme() else darkColorScheme()) {
                     Surface(Modifier.requiredSize(if (wide) 720.dp else 320.dp, if (wide) 420.dp else 800.dp).testTag("media-chrome")) {
                         Column {
-                            MediaToolbarHeader(source, {}, { sourceMenu = true }, actions = {
+                            MediaToolbarHeader(source, {}, { sourceMenu = true }, sourceHasMenu = true, actions = {
                                 IconButton(onClick = {}) { Icon(painterResource(BaseR.drawable.autorenew_24px), context.getString(I18nR.string.hc_refresh)) }
-                                IconButton(onClick = {}) { Icon(painterResource(BaseR.drawable.settings_24px), context.getString(I18nR.string.settings)) }
                                 IconButton(onClick = { more = true }) {
                                     Icon(painterResource(BaseR.drawable.more_vert_24px), context.getString(I18nR.string.hc_more))
                                 }
                                 DropdownMenu(more, { more = false }) {
                                     DropdownMenuItem(text = { Text(context.getString(I18nR.string.settings)) }, onClick = { more = false })
+                                    MediaHubSettingsItems { more = false }
                                 }
                             }, sourceMenu = {
                                 DropdownMenu(sourceMenu, { sourceMenu = false }) {
@@ -94,6 +94,8 @@ class MediaChromeTest {
         compose.onNodeWithText("TV").performClick()
         compose.runOnIdle { assertEquals("TV", source); source = "Stremio Fork" }
         compose.onNodeWithContentDescription(context.getString(I18nR.string.hc_more)).performClick()
+        compose.onNodeWithText(context.getString(I18nR.string.telos_media_settings)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(I18nR.string.telos_headset_playback_title)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(I18nR.string.settings)).assertIsDisplayed().performClick()
         for (font2 in listOf(false, true)) for (isLight in listOf(false, true)) for (landscape in listOf(false, true)) {
             compose.runOnIdle { large = font2; light = isLight; wide = landscape }
@@ -103,7 +105,9 @@ class MediaChromeTest {
             assertTrue("Source selector overlaps overflow", selector.right <= action.left + 1f)
             compose.onNodeWithContentDescription(context.getString(I18nR.string.hc_search)).assertIsDisplayed()
             compose.onNodeWithContentDescription(context.getString(I18nR.string.hc_refresh)).assertIsDisplayed()
-            compose.onNodeWithContentDescription(context.getString(I18nR.string.settings)).assertIsDisplayed()
+            compose.onNodeWithContentDescription(context.getString(I18nR.string.hc_more)).performClick()
+            compose.onNodeWithText(context.getString(I18nR.string.telos_media_settings)).assertIsDisplayed()
+            compose.onNodeWithText(context.getString(I18nR.string.settings)).performClick()
             screenshot("media-chrome-font${if (font2) 2 else 1}-${if (isLight) "light" else "dark"}-${if (landscape) "wide" else "portrait"}.png")
             compose.onNodeWithContentDescription(context.getString(I18nR.string.hc_search)).performClick()
             compose.onNodeWithContentDescription(hint).assertIsDisplayed().performTextInput("Σύντομη αναζήτηση")

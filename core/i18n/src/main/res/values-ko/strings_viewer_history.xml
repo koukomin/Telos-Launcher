@@ -1,0 +1,4 @@
+<resources>
+    <string name="viewer_redo">다시 하다</string>
+    <string name="viewer_perspective">원근감</string>
+</resources>

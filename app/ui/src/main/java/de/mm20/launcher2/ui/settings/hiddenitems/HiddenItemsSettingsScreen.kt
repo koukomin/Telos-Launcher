@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.icons.LauncherIcon
 import de.mm20.launcher2.search.Application
+import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.search.CalendarEvent
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.searchable.VisibilityLevel
@@ -56,6 +57,7 @@ fun HiddenItemsSettingsScreen() {
 
     val density = LocalDensity.current
 
+    val shortcuts by viewModel.shortcuts.collectAsState()
     val apps by viewModel.allApps.collectAsState()
     val other by viewModel.hiddenItems.collectAsState()
 
@@ -81,6 +83,14 @@ fun HiddenItemsSettingsScreen() {
                     .fillMaxWidth()
                     .height(8.dp)
             )
+        }
+        if (shortcuts.isNotEmpty()) {
+            item {
+                Text(stringResource(I18nR.string.preference_screen_web_app_shortcuts),
+                    modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
+            }
+            hiddenItemRows(shortcuts, viewModel, density)
+            item { Box(Modifier.height(8.dp)) }
         }
         hiddenItemRows(apps, viewModel, density)
 
@@ -131,7 +141,7 @@ private fun LazyListScope.hiddenItemRows(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        if (searchable is Application || searchable is CalendarEvent) {
+                        if (searchable is Application || searchable is WebAppShortcut || searchable is CalendarEvent) {
                             showDropdown = true
                         } else {
                             if (visibility == null) return@clickable
@@ -181,7 +191,7 @@ private fun VisibilityDropdown(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            val count = if (item is Application || item is CalendarEvent) 3 else 2
+            val count = if (item is Application || item is WebAppShortcut || item is CalendarEvent) 3 else 2
 
             SelectableDropdownMenuItem(
                 selected = value == VisibilityLevel.Default,
@@ -201,7 +211,7 @@ private fun VisibilityDropdown(
                 text = {
                     Text(
                         when (item) {
-                            is Application -> stringResource(I18nR.string.item_visibility_app_default)
+                            is Application, is WebAppShortcut -> stringResource(I18nR.string.item_visibility_app_default)
                             is CalendarEvent -> stringResource(I18nR.string.item_visibility_calendar_default)
                             else -> stringResource(I18nR.string.item_visibility_search_only)
                         }
@@ -211,7 +221,7 @@ private fun VisibilityDropdown(
                     onValueChanged(VisibilityLevel.Default)
                 },
             )
-            if (item is Application || item is CalendarEvent) {
+            if (item is Application || item is WebAppShortcut || item is CalendarEvent) {
                 SelectableDropdownMenuItem(
                     selected = value == VisibilityLevel.SearchOnly,
                     shapes = MenuDefaults.itemShape(1, count),

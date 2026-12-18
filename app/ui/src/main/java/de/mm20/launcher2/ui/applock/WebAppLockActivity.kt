@@ -46,8 +46,7 @@ class WebAppLockActivity : BaseActivity() {
             finish()
             return
         }
-        val rendererPackage = intent.getStringExtra(WebAppLockLaunchContract.EXTRA_RENDERER_PACKAGE)
-        val customCss = intent.getStringExtra(WebAppLockLaunchContract.EXTRA_CUSTOM_CSS)
+        val repository: de.mm20.launcher2.searchable.SavableSearchableRepository by inject()
 
         onBackPressedDispatcher.addCallback(this) {
             finish()
@@ -55,8 +54,12 @@ class WebAppLockActivity : BaseActivity() {
 
         lifecycleScope.launch {
             try {
+                // Pinned intents can predate the user's selection of a protected renderer.
+                val saved = repository.getByKeys(listOf(key)).first().singleOrNull() as? de.mm20.launcher2.search.WebAppShortcut
+                    ?: return@launch finish()
+                val rendererPackage = saved.rendererPackage
                 if (key !in appLockSettings.lockedWebAppShortcuts.first()) {
-                    openShortcut(key, url, label, rendererPackage, customCss, authenticated = false)
+                    openShortcut(key, saved.url, label, rendererPackage, saved.customCss, authenticated = false)
                     finish()
                     return@launch
                 }
@@ -68,7 +71,7 @@ class WebAppLockActivity : BaseActivity() {
                                 appLabel = label,
                                 lockMethod = lockMethod,
                                 onUnlocked = {
-                                    openShortcut(key, url, label, rendererPackage, customCss, authenticated = true)
+                                    openShortcut(key, saved.url, label, rendererPackage, saved.customCss, authenticated = true)
                                     finish()
                                 },
                                 onCancelled = { finish() },
@@ -85,7 +88,7 @@ class WebAppLockActivity : BaseActivity() {
     }
 
     private fun openShortcut(key: String, url: String, label: String, rendererPackage: String?, customCss: String?, authenticated: Boolean) {
-        if (rendererPackage != null &&
+        if (rendererPackage != null && !de.mm20.launcher2.search.WebReader.reserved(rendererPackage) &&
             CustomTabsBrowsers.isInstalled(this, rendererPackage) &&
             CustomTabsBrowsers.isCustomTabsSupported(this, rendererPackage)
         ) {

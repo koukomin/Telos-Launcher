@@ -26,6 +26,7 @@ import androidx.media3.ui.PlayerView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -479,6 +480,10 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more), tint = onWhite)
                     }
                     DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                        if (!isVideo) DropdownMenuItem(
+                            text = { Text("OCR") },
+                            onClick = { more = false; showOcr = true },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.viewer_slideshow)) },
                             onClick = { more = false; slideshowRequested = true; slideshowSettings = true },
@@ -525,21 +530,23 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
                     }
                 }
             }
-            ViewerPillBar(blur, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp)) {
+            ViewerPillBar(
+                blur, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                photoBackdrop = current.takeIf { !isVideo && mime != "image/gif" },
+            ) {
                 ViewerAction(BaseR.drawable.share_24px, stringResource(I18nR.string.hc_share)) { share(current) }
+                ViewerAction(BaseR.drawable.favorite_24px, stringResource(I18nR.string.viewer_favorite), selected = starred) {
+                    starred = ViewerLibrary.toggleFavorite(context, current)
+                }
                 if (!isVideo) {
                     ViewerAction(BaseR.drawable.tune_24px, stringResource(I18nR.string.hc_edit)) {
                         context.startActivity(Intent(context, PhotoEditorActivity::class.java).setData(current))
                     }
-                    ViewerAction(BaseR.drawable.text_fields_24px, "OCR") { showOcr = true }
+                }
+                if (Build.VERSION.SDK_INT >= 30 && current.authority == MediaStore.AUTHORITY) {
+                    ViewerAction(BaseR.drawable.delete_24px, stringResource(I18nR.string.hc_delete)) { confirmDelete = true }
                 }
                 ViewerAction(BaseR.drawable.info_24px, stringResource(I18nR.string.hc_details)) { showInfo = true }
-                ViewerAction(
-                    if (starred) BaseR.drawable.star_20px_filled else BaseR.drawable.star_20px,
-                    stringResource(I18nR.string.viewer_favorite),
-                ) {
-                    starred = ViewerLibrary.toggleFavorite(context, current)
-                }
             }
         }
     }
@@ -579,13 +586,17 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
 }
 
 @Composable
-private fun ViewerAction(icon: Int, label: String, onClick: () -> Unit) {
+internal fun ViewerAction(icon: Int, label: String, selected: Boolean? = null, onClick: () -> Unit) {
+    val action = if (selected == null) Modifier.clickable(onClick = onClick) else
+        Modifier.toggleable(value = selected, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = { onClick() })
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = action.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
-        Icon(painterResource(icon), contentDescription = label, tint = Color.White)
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelSmall)
+        Icon(painterResource(icon), contentDescription = null,
+            modifier = if (selected == true) Modifier.background(MaterialTheme.colorScheme.primary, CircleShape).padding(3.dp) else Modifier,
+            tint = if (selected == true) MaterialTheme.colorScheme.onPrimary else androidx.compose.material3.LocalContentColor.current)
+        Text(label, style = MaterialTheme.typography.labelSmall)
     }
 }
 

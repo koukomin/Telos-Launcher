@@ -946,7 +946,7 @@ open class SettingsActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_ROUTE = SettingsDeepLinkContract.EXTRA_ROUTE
-        const val ROUTE_WEATHER_INTEGRATION = "settings/integrations/weather"
+        const val ROUTE_WEATHER_INTEGRATION = SettingsDeepLinkContract.ROUTE_WEATHER_INTEGRATION
         const val ROUTE_MEDIA_INTEGRATION = "settings/integrations/media"
         const val ROUTE_SEARCH_ACTIONS = "settings/search/searchactions"
         const val ROUTE_HIDDEN_ITEMS = "settings/search/hiddenitems"

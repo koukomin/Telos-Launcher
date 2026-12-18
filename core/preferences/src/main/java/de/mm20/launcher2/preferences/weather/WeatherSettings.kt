@@ -353,6 +353,23 @@ class WeatherSettings internal constructor(
         }
     }
 
+    /** Rename the saved pin and its active selection together, preserving order and coordinates. */
+    fun renameSavedLocation(city: de.mm20.launcher2.preferences.WeatherSavedLocation, name: String) {
+        val label = name.trim()
+        launcherDataStore.update {
+            val weather = it.weather
+            val saved = weather.weatherSavedLocations
+            if (label.isEmpty() || city !in saved || saved.any { pin -> pin.name == label }) return@update it
+            val active = weather.weatherLocationName == city.name &&
+                weather.weatherLocation == LatLon(city.lat, city.lon)
+            it.copy(weather = weather.copy(
+                weatherSavedLocations = saved.map { pin -> if (pin == city) pin.copy(name = label) else pin },
+                weatherLocationName = if (active) label else weather.weatherLocationName,
+                weatherLastUpdate = if (active) 0L else weather.weatherLastUpdate,
+            ))
+        }
+    }
+
     fun removeSavedLocation(name: String) {
         launcherDataStore.update {
             val list = it.weather.weatherSavedLocations.filter { loc: de.mm20.launcher2.preferences.WeatherSavedLocation -> loc.name != name }

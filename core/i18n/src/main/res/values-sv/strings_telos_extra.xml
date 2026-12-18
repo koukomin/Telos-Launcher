@@ -152,4 +152,10 @@
     <string name="drawer_alphabet_index">Appindex</string>
     <string name="drawer_current_section">Avsnitt: %1$s</string>
     <string name="telos_youtube_use_notice">Officiell åtkomst till YouTube kan bryta mot dess villkor och äventyra ditt konto. Använd på egen risk. Utvecklarna ansvarar inte. Regionala begränsningar kan kräva en VPN eller proxy; DNS-ändringar kan hjälpa.</string>
+    <string name="telos_stremio_continue_recommended">Fortsätt med rekommenderade tillägg</string>
+    <string name="telos_stremio_continue_without">Fortsätt utan tillägg</string>
+    <string name="telos_stremio_tor_udp_warning">Tor stöder inte UDP. Kontrollera din VPN- och torrent-routning innan du streamar.</string>
+    <string name="stremio_audio_media_default">Video standardljudspår</string>
+    <string name="stremio_audio_no_primary">Inget primärt ljudspråk</string>
+    <string name="stremio_audio_media_default_summary">Använder ljudspåret som är markerat som standard i videon, när det är tillgängligt.</string>
 </resources>

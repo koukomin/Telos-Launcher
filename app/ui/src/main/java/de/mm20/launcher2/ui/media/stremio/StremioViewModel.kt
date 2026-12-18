@@ -134,11 +134,13 @@ class StremioViewModel : ViewModel(), KoinComponent {
 
     fun removeAddon(baseUrl: String) {
         store.remove(baseUrl)
-        viewModelScope.launch { account.addonRemoved(baseUrl) }
+        val session = account.playbackSession
+        viewModelScope.launch { account.addonRemoved(baseUrl, session) }
     }
 
     // ---- account ----
 
+    val savedEmails get() = account.savedEmails
     val accountEmail: StateFlow<String?> get() = account.email
     val accountBusy: StateFlow<Boolean> get() = account.busy
     val accountWatched get() = account.watched
@@ -157,8 +159,22 @@ class StremioViewModel : ViewModel(), KoinComponent {
         }
     }
 
+    fun switchAccount(email: String, onResult: (String?) -> Unit) {
+        closeDetail()
+        closeStreams()
+        setQuery("")
+        viewModelScope.launch {
+            account.switchTo(email)
+                .onSuccess { syncNow(onResult) }
+                .onFailure { onResult(it.message ?: "Failed") }
+        }
+    }
+
     fun signIn(email: String, password: String, onResult: (String?) -> Unit) {
         viewModelScope.launch {
+            closeDetail()
+            closeStreams()
+            setQuery("")
             account.signIn(email, password)
                 .onSuccess { account.syncAll().onSuccess { onResult(null) }.onFailure { onResult(it.message) } }
                 .onFailure { onResult(it.message ?: "Failed") }
@@ -379,10 +395,11 @@ class StremioViewModel : ViewModel(), KoinComponent {
 
     fun toggleSaved(meta: Meta) {
         val desired = !isSaved(meta.id)
+        val session = account.playbackSession
         val traktSession = de.mm20.launcher2.comms.media.video.trakt.Trakt.session(appContext)
         viewModelScope.launch {
-            library.setSaved(meta.type, meta.id, meta.name, meta.poster, desired)
-            launch { account.saveChanged(meta.type, meta.id, meta.name, meta.poster, !desired) }
+            library.setSaved(meta.type, meta.id, meta.name, meta.poster, desired, session)
+            launch { account.saveChanged(meta.type, meta.id, meta.name, meta.poster, !desired, session) }
             val updated = de.mm20.launcher2.comms.media.video.trakt.Trakt.setWatchlistId(appContext, meta.type, meta.id, meta.name, desired, traktSession)
             if (updated == false) android.widget.Toast.makeText(appContext,
                 appContext.getString(I18nR.string.au7_trakt_title) + " · " + appContext.getString(I18nR.string.pdft_error_title),

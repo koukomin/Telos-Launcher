@@ -28,12 +28,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.input.pointer.pointerInput
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
+import de.mm20.launcher2.ui.component.AdaptiveNavigationItem
 import de.mm20.launcher2.ui.component.openPermissionSettings
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
-import de.mm20.launcher2.ui.component.virtualAppElevated
-import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.media.LocalViewerLibraryHeader
 import de.mm20.launcher2.ui.media.MediaFilterButton
 import de.mm20.launcher2.ui.media.MediaLibraryFilters
@@ -286,7 +285,6 @@ fun PhotosScreen(
         if (selecting) selected = emptySet() else album = null
     }
     val blur = rememberVirtualAppBlur()
-    val bar = virtualAppElevated()
 
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var wallpaperTagRev by remember { mutableIntStateOf(0) }
@@ -357,33 +355,17 @@ fun PhotosScreen(
                     },
                 )
             } else if (album == null) {
-                NavigationBar(modifier = Modifier.virtualAppGlass(blur, bar), containerColor = androidx.compose.ui.graphics.Color.Transparent) {
-                    NavigationBarItem(
-                        selected = tab == 0, onClick = { tabHistory.select(0) },
-                        icon = {
-                            de.mm20.launcher2.ui.component.TelosCyberIcon(
-                                painter = painterResource(BaseR.drawable.photo_24px),
-                                contentDescription = null,
-                                isSelected = tab == 0,
-                                accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
-                                iconSize = 22.dp,
-                                showIndicator = false,
-                            )
-                        },
+                ViewerPillBar(blur, navigation = true) {
+                    AdaptiveNavigationItem(
+                        selected = tab == 0,
+                        onClick = { tabHistory.select(0) },
+                        icon = { Icon(painterResource(BaseR.drawable.photo_24px), contentDescription = null) },
                         label = { Text(stringResource(I18nR.string.hc_photos)) },
                     )
-                    NavigationBarItem(
-                        selected = tab == 1, onClick = { tabHistory.select(1) },
-                        icon = {
-                            de.mm20.launcher2.ui.component.TelosCyberIcon(
-                                painter = painterResource(BaseR.drawable.crop_square_24px),
-                                contentDescription = null,
-                                isSelected = tab == 1,
-                                accentColor = de.mm20.launcher2.ui.component.TelosCyber.NeonMagenta,
-                                iconSize = 22.dp,
-                                showIndicator = false,
-                            )
-                        },
+                    AdaptiveNavigationItem(
+                        selected = tab == 1,
+                        onClick = { tabHistory.select(1) },
+                        icon = { Icon(painterResource(BaseR.drawable.crop_square_24px), contentDescription = null) },
                         label = { Text(stringResource(I18nR.string.hc_albums)) },
                     )
                 }

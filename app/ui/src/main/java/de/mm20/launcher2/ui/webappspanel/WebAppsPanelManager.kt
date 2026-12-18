@@ -79,15 +79,21 @@ class WebAppsPanelManager internal constructor(
         }
     }
 
+    // Visibility overrides placement without erasing the saved panel order.
+    private val visibleShortcuts = searchableRepository.get(
+        includeTypes = listOf("webappshortcut"),
+        minVisibility = de.mm20.launcher2.searchable.VisibilityLevel.Default,
+    ).map { it.filterIsInstance<WebAppShortcut>() }
+
     /** The panel's web app shortcuts, resolved and restored to the configured order. */
-    val items: Flow<List<WebAppShortcut>> = webAppShortcutRepository.search("", false)
+    val items: Flow<List<WebAppShortcut>> = visibleShortcuts
         .map { shortcuts ->
             shortcuts.filter { it.showInPanel }
                 .sortedBy { it.order }
         }
 
     /** Registered web apps that are not on the panel yet - what the panel's edit mode offers to add. */
-    val availableToAdd: Flow<List<WebAppShortcut>> = webAppShortcutRepository.search("", false)
+    val availableToAdd: Flow<List<WebAppShortcut>> = visibleShortcuts
         .map { shortcuts ->
             shortcuts.filterNot { it.showInPanel }
                 .sortedBy { it.label.lowercase() }

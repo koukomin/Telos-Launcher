@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application>
+        <receiver android:name=".WeatherRefreshReceiver" android:exported="false" />
         <receiver android:name=".breezy.BreezyWeatherReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="nodomain.freeyourgadget.gadgetbridge.ACTION_GENERIC_WEATHER" />

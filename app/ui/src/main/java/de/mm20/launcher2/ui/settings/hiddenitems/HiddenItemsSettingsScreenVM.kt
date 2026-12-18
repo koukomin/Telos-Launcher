@@ -12,6 +12,8 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.Application
+import de.mm20.launcher2.search.WebAppShortcut
+import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
 import de.mm20.launcher2.searchable.VisibilityLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +33,10 @@ class HiddenItemsSettingsScreenVM : ViewModel(), KoinComponent {
     private val iconService: IconService by inject()
     private val searchUiSettings: SearchUiSettings by inject()
 
+    private val webApps: WebAppShortcutRepository by inject()
+    val shortcuts = webApps.search("", false).map { it.sorted() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val allApps = appRepository.findMany().map {
         withContext(Dispatchers.Default) { it.sorted() }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -38,7 +44,7 @@ class HiddenItemsSettingsScreenVM : ViewModel(), KoinComponent {
         val hidden =
             searchableRepository.get(
                 maxVisibility = VisibilityLevel.SearchOnly,
-            ).first().filter { it !is Application }.sorted()
+            ).first().filter { it !is Application && it !is WebAppShortcut }.sorted()
         emit(hidden)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
