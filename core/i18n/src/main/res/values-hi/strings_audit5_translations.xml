@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">इस वेब ऐप की कुकी और साइट डेटा साफ़ करें</string>
     <string name="au5_webapps3_clear_done">कुकी और साइट डेटा साफ़ किया गया</string>
     <string name="au5_wgtorrent_title">Telos Network WireGuard के माध्यम से टोरेंट</string>
-    <string name="au5_wgtorrent_desc">टोरेंट (Telos Downloads और Telos Video) केवल Telos Network के चुने गए WireGuard प्रॉक्सी के माध्यम से कनेक्ट होते हैं। इसके लिए Telos एक स्थानीय HTTP प्रॉक्सी खोलता है, जो केवल तब मौजूद रहता है जब Telos Network चालू हो और प्रॉक्सी कनेक्ट हो। अन्यथा टोरेंट प्रतीक्षा करते हैं और कुछ भी सीधे कनेक्ट नहीं होता। यह टोरेंट के लिए ऊपर दिए गए प्रॉक्सी की जगह लेता है। HTTP प्रॉक्सी केवल TCP चलाता है, इसलिए DHT और uTP बंद कर दिए जाते हैं। चलने के दौरान, इस डिवाइस के अन्य ऐप भी स्थानीय प्रॉक्सी का उपयोग कर सकते हैं।</string>
+    <string name="au5_wgtorrent_desc">टोरेंट (Telos Transfer और Telos Video) केवल Telos Network के चुने गए WireGuard प्रॉक्सी के माध्यम से कनेक्ट होते हैं। इसके लिए Telos एक स्थानीय HTTP प्रॉक्सी खोलता है, जो केवल तब मौजूद रहता है जब Telos Network चालू हो और प्रॉक्सी कनेक्ट हो। अन्यथा टोरेंट प्रतीक्षा करते हैं और कुछ भी सीधे कनेक्ट नहीं होता। यह टोरेंट के लिए ऊपर दिए गए प्रॉक्सी की जगह लेता है। HTTP प्रॉक्सी केवल TCP चलाता है, इसलिए DHT और uTP बंद कर दिए जाते हैं। चलने के दौरान, इस डिवाइस के अन्य ऐप भी स्थानीय प्रॉक्सी का उपयोग कर सकते हैं।</string>
     <string name="au5_wgtorrent_none">उपयोग नहीं किया गया</string>
     <string name="au5_wgtorrent_no_configs">Telos Network में अभी कोई WireGuard प्रॉक्सी नहीं है।</string>
     <string name="au5_wgtorrent_summary">WireGuard के माध्यम से टोरेंट: %1$s</string>
