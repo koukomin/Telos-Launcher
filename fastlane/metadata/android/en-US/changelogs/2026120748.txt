@@ -1,4 +1,4 @@
-• Stremio, air charts, markup, hidden web apps.
+• Stremio, charts, cities, markup, hidden web apps.
 • Show the add-on notice before opening links; clarify torrent risks.
 • Faster YouTube startup and simpler Media navigation.
 • Unified Media settings and Stremio account sign-in.

@@ -101,17 +101,17 @@ internal fun WeatherMetricsGrid(forecast: Forecast, current: DashboardConditions
     if (metrics.isEmpty()) return
     WeatherSection(I18nR.string.weather_section_details) {
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
-            BoxWithConstraints(Modifier.padding(8.dp)) {
+            BoxWithConstraints(Modifier.padding(vertical = 12.dp)) {
                 val columns = (maxWidth.value / (99 * LocalDensity.current.fontScale)).toInt().coerceIn(1, 3)
                 val rows = remember(metrics, columns) { metrics.chunked(columns) }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     rows.forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { metric ->
-                                Column(Modifier.weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(Modifier.weight(1f).padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Icon(painterResource(metric.icon), null, tint = MaterialTheme.colorScheme.onSurface)
                                     Text(stringResource(metric.label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(metric.value, style = MaterialTheme.typography.titleMedium)
+                                    Text(metric.value, style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Light)
                                 }
                             }
                         }

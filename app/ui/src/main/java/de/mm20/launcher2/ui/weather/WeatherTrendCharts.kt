@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +41,8 @@ internal fun WeatherTrendCharts(forecasts: List<Forecast>, imperial: Boolean) {
     val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
     val series = remember(forecasts, imperial) {
         listOf(
+            Triple(I18nR.string.weather_dashboard_probability, "%",
+                weatherTrendPoints(forecasts) { it.precipProbability?.toDouble() }),
             Triple(I18nR.string.dimension_temperature, if (imperial) "°F" else "°C",
                 weatherTrendPoints(forecasts) {
                     val celsius = it.temperature - 273.15
@@ -54,18 +57,20 @@ internal fun WeatherTrendCharts(forecasts: List<Forecast>, imperial: Boolean) {
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        series.forEachIndexed { index, (title, unit, points) ->
+        series.forEach seriesLoop@ { (title, unit, points) ->
             val values = points.mapNotNull { it.value }
-            if (values.isEmpty()) return@forEachIndexed
-            val minimum = if (index == 0) floor(values.min()) else 0.0
+            if (values.isEmpty()) return@seriesLoop
+            val minimum = if (title == I18nR.string.dimension_temperature) floor(values.min()) else 0.0
             val maximum = if (unit == "%") 100.0 else ceil(values.max()).coerceAtLeast(minimum + 1.0)
-            val color = when (index) {
-                0 -> MaterialTheme.colorScheme.tertiary
-                1 -> MaterialTheme.colorScheme.secondary
-                else -> MaterialTheme.colorScheme.primary
+            val color = when (title) {
+                I18nR.string.dimension_temperature -> Color(0xFFFFA85E)
+                I18nR.string.weather_metric_wind -> Color(0xFF9CD65D)
+                I18nR.string.weather_metric_humidity -> Color(0xFF9975F5)
+                I18nR.string.weather_metric_uv -> Color(0xFFFFE76B)
+                else -> Color(0xFF208CFF)
             }
             val grid = MaterialTheme.colorScheme.outlineVariant
-            val bar = index == 1 || index == 3
+            val bar = title == I18nR.string.weather_metric_wind || title == I18nR.string.weather_metric_uv
             val first = points.first().timestamp
             val description = points.mapNotNull { point ->
                 point.value?.let {
@@ -106,7 +111,7 @@ internal fun WeatherTrendCharts(forecasts: List<Forecast>, imperial: Boolean) {
                                         lineTo(x, size.height)
                                         close()
                                     }
-                                    drawPath(area, color.copy(alpha = 0.25f))
+                                    drawPath(area, color.copy(alpha = 0.75f))
                                     drawLine(color, previous, end, strokeWidth = 2.dp.toPx())
                                 }
                                 drawCircle(color, radius = 2.dp.toPx(), center = end)

@@ -1057,7 +1057,13 @@ Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts
 
 <!-- coderabbit-ai-generated-section:v1:887346f6164d50aa9b999130598539faeb62f9e30ed3d886d3e356e587961cfb -->
 
-Weather also supports a local dashboard photo, photo sharing, a daily notification at a chosen time, a precipitation chart in the launcher widget, and official US National Weather Service forecasts and advisories. Separate ECMWF, UK Met Office and Météo-France models are available through Open-Meteo. Weather also offers credited nearby photos from Wikimedia Commons, NOAA tropical storm tracks, flat condition icons, a radar shortcut in the widget, and NOAA GFS, DWD ICON, JMA, and ECCC GEM forecasts through Open-Meteo.
+Weather also supports a local dashboard photo, photo sharing, a daily notification at a chosen time, a precipitation chart in the launcher widget, and official US National Weather Service forecasts and advisories. Separate ECMWF, UK Met Office and Météo-France models are available through Open-Meteo. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7596bbda8104fc0933dd518ef4acc2ac56578d18e90d3250c9121de3e973bbb8 -->
+
+Weather also offers credited nearby photos from Wikimedia Commons, NOAA tropical storm tracks, flat condition icons, a radar shortcut in the widget, and NOAA GFS, DWD ICON, JMA, and ECCC GEM forecasts through Open-Meteo. Open the city menu to rename or remove saved places. Daily details groups up to eight days of readings by daylight and night.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

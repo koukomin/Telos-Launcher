@@ -400,7 +400,13 @@ setting scales fade and effect motion, not the spring physics.
 
 ### Weather providers
 
-Settings > Integrations > Weather. Weather feeds the clock, the weather widget and At a Glance.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbac1f894ec2874a5904de14b5b63d5aae3f9e4d26af2f9eef44be083ed277c8 -->
+
+Settings > Integrations > Weather. Weather feeds the clock, the weather widget and At a Glance. In Weather, use the menu to switch cities and the three dots beside a saved city to rename or remove it. Daily > Details shows up to eight days by time period. Tap a day for its hourly readings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Provider | Availability |
 | --- | --- |

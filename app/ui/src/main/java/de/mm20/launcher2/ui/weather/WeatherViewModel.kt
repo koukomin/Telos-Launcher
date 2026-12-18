@@ -62,6 +62,10 @@ class WeatherViewModel : ViewModel(), KoinComponent {
         weatherSettings.addSavedLocation(WeatherSavedLocation(name, lat, lon))
     }
 
+    fun renameSavedLocation(city: WeatherSavedLocation, name: String) {
+        weatherSettings.renameSavedLocation(city, name)
+    }
+
     fun removeSavedLocation(name: String) {
         weatherSettings.removeSavedLocation(name)
     }

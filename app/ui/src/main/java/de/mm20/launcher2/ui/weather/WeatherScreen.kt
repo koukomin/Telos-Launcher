@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -83,6 +84,8 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
     val dashboardLocation by vm.dashboardLocation.collectAsStateWithLifecycle()
 
     var showLocationSearch by rememberSaveable { mutableStateOf(false) }
+    var showCities by rememberSaveable { mutableStateOf(false) }
+    var showDaily by rememberSaveable { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showRadar by rememberSaveable(startWithRadar) { mutableStateOf(startWithRadar) }
     var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -177,6 +180,23 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
             val day = remember(dailyForecasts, selectedDay, selectedDayLocation, locationName) {
                 dailyForecasts.firstOrNull { it.timestamp == selectedDay && selectedDayLocation == locationName }
             }
+            if (showCities) {
+                WeatherCities(savedLocations, locationName, currentForecast, isImperial,
+                    onSelect = {
+                        vm.setLocation(WeatherLocation.LatLon(it.name, it.lat, it.lon))
+                        showCities = false
+                    },
+                    onAdd = { showCities = false; showLocationSearch = true },
+                    onRename = vm::renameSavedLocation, onRemove = vm::removeSavedLocation,
+                    onDismiss = { showCities = false },
+                )
+            }
+            if (showDaily) {
+                DailyOverview(dailyForecasts.take(8), isImperial, { showDaily = false }) {
+                    selectedDayLocation = locationName
+                    selectedDay = it
+                }
+            }
             if (showHourlyDetails) {
                 ForecastDetailsDialog(stringResource(I18nR.string.weather_section_hourly), forecasts, isImperial) {
                     showHourlyDetails = false
@@ -193,14 +213,19 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                 var soundscape by remember { mutableStateOf(SoundscapeType.None) }
                 LaunchedEffect(Unit) { WeatherSoundscapes.stop() }
                 Scaffold(
-                    containerColor = Color.Transparent,
+                    containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
                         TopAppBar(
                             colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                containerColor = MaterialTheme.colorScheme.background,
                             ),
-                            title = { Text(stringResource(I18nR.string.widget_name_weather)) },
+                            title = {
+                                val pattern = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
+                                Text(currentForecast?.let { weatherDate(it.updateTime, pattern) }
+                                    ?: stringResource(I18nR.string.widget_name_weather), maxLines = 1)
+                            },
                             navigationIcon = {
+                                WeatherAction(BaseR.drawable.menu_24px, I18nR.string.hc_menu) { showCities = true }
                                 if (backStack.size > 1) {
                                     WeatherAction(BaseR.drawable.arrow_back_24px, I18nR.string.hc_back) {
                                         backStack.removeLastOrNull()
@@ -315,14 +340,6 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        item("locations") {
-                            WeatherLocationFavoritesRow(
-                                currentLocationName = locationName,
-                                savedLocations = savedLocations,
-                                onSelectLocation = { vm.setLocation(WeatherLocation.LatLon(it.name, it.lat, it.lon)) },
-                                onAddLocation = { showLocationSearch = true },
-                            )
-                        }
                         if (currentForecast == null) {
                             item("empty") { Text(stringResource(I18nR.string.weather_no_data)) }
                         } else {
@@ -363,7 +380,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                             }
                             if (dailyForecasts.isNotEmpty()) {
                                 item("daily") {
-                                    DailyForecastCard(dailyForecasts, isImperial) {
+                                    DailyForecastCard(dailyForecasts, isImperial, onOverview = { showDaily = true }) {
                                         selectedDayLocation = locationName
                                         selectedDay = it
                                     }
@@ -421,7 +438,13 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
 @Composable
 private fun WeatherWindow(flatIcons: Boolean, content: @Composable () -> Unit) {
     VirtualAppWindow {
-        CompositionLocalProvider(LocalFlatWeatherIcons provides flatIcons, content = content)
+        val palette = MaterialTheme.colorScheme
+        val colors = if (palette.background.luminance() < 0.5f) {
+            palette.copy(background = Color.Black, surfaceContainer = Color(0xFF141414), primary = Color(0xFF54A4FF))
+        } else palette
+        MaterialTheme(colorScheme = colors) {
+            CompositionLocalProvider(LocalFlatWeatherIcons provides flatIcons, content = content)
+        }
     }
 }
 
@@ -437,29 +460,73 @@ private fun WeatherAction(icon: Int, label: Int, enabled: Boolean = true, onClic
 }
 
 @Composable
-private fun WeatherLocationFavoritesRow(
-    currentLocationName: String?,
-    savedLocations: List<WeatherSavedLocation>,
-    onSelectLocation: (WeatherSavedLocation) -> Unit,
-    onAddLocation: () -> Unit
+private fun WeatherCities(
+    saved: List<WeatherSavedLocation>,
+    current: String?,
+    forecast: Forecast?,
+    imperial: Boolean,
+    onSelect: (WeatherSavedLocation) -> Unit,
+    onAdd: () -> Unit,
+    onRename: (WeatherSavedLocation, String) -> Unit,
+    onRemove: (String) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    val allCities = remember(savedLocations) { (savedLocations + suggestedCities).distinctBy { it.name } }
-    LazyRow(
-        modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        item("search") { WeatherAction(BaseR.drawable.add_24px, I18nR.string.weather_widget_set_location, onClick = onAddLocation) }
-        items(allCities, key = { "city:${it.name}" }) { city ->
-            FilterChip(
-                selected = city.name.equals(currentLocationName, ignoreCase = true),
-                onClick = { onSelectLocation(city) },
-                label = { Text(city.name) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+    var editing by remember { mutableStateOf<WeatherSavedLocation?>(null) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().clickable(onClick = onDismiss)) {
+            Surface(Modifier.fillMaxHeight().fillMaxWidth(.8f), color = MaterialTheme.colorScheme.background) {
+                LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    item {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            WeatherAction(BaseR.drawable.arrow_back_24px, I18nR.string.hc_back, onClick = onDismiss)
+                            WeatherAction(BaseR.drawable.add_24px, I18nR.string.weather_widget_set_location, onClick = onAdd)
+                        }
+                    }
+                    items((saved + suggestedCities).distinctBy { it.name }, key = { it.name }) { city ->
+                        var menu by remember { mutableStateOf(false) }
+                        Surface(onClick = { onSelect(city) }, shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(city.name, style = MaterialTheme.typography.titleLarge)
+                                    if (forecast != null && current == city.name) {
+                                        Text(formatTemp(forecast.temperature - 273.15, imperial),
+                                            style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Thin)
+                                        WeatherArtwork(forecast.toUIWeatherIcon(), forecast.night, Modifier.size(40.dp), forecast.condition)
+                                    }
+                                }
+                                if (city in saved) Box {
+                                    WeatherAction(BaseR.drawable.more_vert_24px, I18nR.string.hc_more) { menu = true }
+                                    DropdownMenu(menu, { menu = false }) {
+                                        DropdownMenuItem({ Text(stringResource(I18nR.string.hc_rename)) },
+                                            { menu = false; editing = city })
+                                        DropdownMenuItem({ Text(stringResource(I18nR.string.hc_remove)) },
+                                            { menu = false; onRemove(city.name) })
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        editing?.let { city ->
+            var name by remember(city) { mutableStateOf(city.name) }
+            AlertDialog(onDismissRequest = { editing = null },
+                text = { OutlinedTextField(name, { name = it }, singleLine = true,
+                    label = { Text(stringResource(I18nR.string.hc_rename)) }) },
+                confirmButton = {
+                    TextButton(enabled = name.isNotBlank() && saved.none { it.name == name.trim() },
+                        onClick = { onRename(city, name.trim()); editing = null }) {
+                        Text(stringResource(I18nR.string.hc_save))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { editing = null }) { Text(stringResource(I18nR.string.hc_cancel)) }
+                })
         }
     }
-
 }
 
 private val suggestedCities = listOf(
@@ -574,9 +641,14 @@ internal fun CurrentWeatherCard(
                 }
             }
         }
-        Text(formatTemp(forecast.temperature - 273.15, imperial), style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Light)
-        if (min != null && max != null) {
-            Text("${formatTemp(max - 273.15, imperial)} / ${formatTemp(min - 273.15, imperial)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(formatTemp(forecast.temperature - 273.15, imperial) + if (imperial) "F" else "C",
+                style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Thin)
+            if (min != null && max != null) {
+                Text("${formatTemp(max - 273.15, imperial)} / ${formatTemp(min - 273.15, imperial)}",
+                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Thin)
+            }
         }
         Text(weatherDate(forecast.timestamp, "EEE, d MMM"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -651,6 +723,64 @@ internal fun ForecastDetailsDialog(title: String, forecasts: List<Forecast>, imp
 }
 
 @Composable
+private fun DailyOverview(
+    days: List<DailyForecast>,
+    imperial: Boolean,
+    onDismiss: () -> Unit,
+    onSelect: (Long) -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.safeDrawingPadding()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WeatherAction(BaseR.drawable.arrow_back_24px, I18nR.string.hc_back, onClick = onDismiss)
+                    Text(stringResource(I18nR.string.weather_dashboard_daily), style = MaterialTheme.typography.titleLarge)
+                }
+                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                    items(days, key = { it.timestamp }) { day ->
+                        Row(Modifier.fillMaxWidth().clickable { onSelect(day.timestamp) },
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                WeatherArtwork(dayToUIWeatherIcon(day.icon), false, Modifier.size(48.dp))
+                                day.hourlyForecasts.mapNotNull { it.precipProbability }.maxOrNull()?.let {
+                                    Text("$it%", color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(weatherDate(day.timestamp, "EEEE d MMMM").uppercase(LocalConfiguration.current.locales[0]),
+                                    style = MaterialTheme.typography.titleMedium)
+                                Text("${formatTemp(day.maxTemp - 273.15, imperial)} / ${formatTemp(day.minTemp - 273.15, imperial)}")
+                                // Keep the two nighttime periods on either side of daylight separate.
+                                val periods = remember(day) { forecastPeriods(day.hourlyForecasts) }
+                                periods.forEach { hours ->
+                                    val typical = hours.groupBy { it.icon }.values.maxBy { it.size }.first()
+                                    val wind = hours.filter { it.windSpeed != null }.maxByOrNull { it.windSpeed!! }
+                                    val chance = hours.mapNotNull { it.precipProbability }.maxOrNull()
+                                    val summary = listOfNotNull(
+                                        typical.condition,
+                                        wind?.let { formatWind(it.windSpeed!!, imperial) },
+                                        wind?.windDirection?.let { stringResource(I18nR.string.weather_dashboard_wind_from, it.roundToInt()) },
+                                        chance?.let { stringResource(I18nR.string.weather_dashboard_probability) + " $it%" },
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        WeatherArtwork(typical.toUIWeatherIcon(), typical.night, Modifier.size(24.dp))
+                                        Column {
+                                            Text(weatherDate(hours.first().timestamp, "HH:mm") + " – " +
+                                                weatherDate(hours.last().timestamp, "HH:mm"))
+                                            Text(summary.joinToString(" · "), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun HourlyForecastStrip(forecasts: List<Forecast>, imperial: Boolean) {
     val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -671,17 +801,18 @@ private fun HourlyForecastStrip(forecasts: List<Forecast>, imperial: Boolean) {
 }
 
 @Composable
-private fun DailyForecastCard(daily: List<DailyForecast>, imperial: Boolean, onSelect: (Long) -> Unit) {
+private fun DailyForecastCard(daily: List<DailyForecast>, imperial: Boolean, onOverview: () -> Unit, onSelect: (Long) -> Unit) {
     val low = remember(daily) { daily.minOf { it.minTemp } }
     val span = remember(daily) { (daily.maxOf { it.maxTemp } - low).coerceAtLeast(1.0) }
     WeatherSection(I18nR.string.weather_dashboard_daily) {
+        TextButton(onClick = onOverview) { Text(stringResource(I18nR.string.hc_details)) }
         LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             items(daily, key = { it.timestamp }) { day ->
                 val probability = remember(day) { day.hourlyForecasts.mapNotNull { it.precipProbability }.maxOrNull() }
                 val high = ((day.maxTemp - low) / span).toFloat()
                 val lowFraction = ((day.minTemp - low) / span).toFloat()
-                val track = MaterialTheme.colorScheme.surfaceContainerHighest
-                val ink = MaterialTheme.colorScheme.tertiary
+                val track = Color.Transparent
+                val ink = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFFF5146), Color(0xFFFFB57A)))
                 Column(
                     Modifier.widthIn(min = 54.dp).clip(MaterialTheme.shapes.small)
                         .clickable { onSelect(day.timestamp) }.padding(vertical = 4.dp),
