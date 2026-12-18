@@ -22,7 +22,6 @@ for a route or claim that an external application was updated.
 | Launcher home, drawer/search, widgets | Actual window dimensions; measured search/actions/filter heights; bounded icon columns and touch targets; scrollable home clock fallback |
 | Settings and app settings | Shared preference rows, headings, toggle semantics, sliders, reading width, safe insets/IME and growing titles |
 | Phone, contacts, messages | Phone and the Messages inbox own their search rows within the shared virtual app surface. Phone uses one adaptive destination bar; the standalone Messages inbox provides Phone through its drawer. The keypad sizes itself from the available space, with naturally tall keys and panning numbers. |
-
 | Calculator / converter | Constraint-driven two panes, scrolling keys/display, semantic key surfaces, natural key/card heights; saved mode/category remains |
 | Files / connections | Two panes only with enough width **and height** at the active font scale; otherwise active tab remains accessible through workspace tabs; VM state retained |
 | Notes | Shared search; font-aware card columns and theme shape; existing saveable draft retained |
