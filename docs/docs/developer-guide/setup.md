@@ -4,11 +4,17 @@ sidebar_position: 1
 
 # Setup
 
-## Setup the build environment
+## Set up the build environment
 
-- Download and install the latest canary version of Android Studio and the Android SDK: https://developer.android.com/studio/preview.
-- Clone the Git repository: `git clone https://github.com/MM2-0/Kvaesitso`
-- Open the project in Android Studio
+1. Clone Telos: `git clone https://github.com/koukomin/Telos-Launcher.git`.
+2. Open the `Telos-Launcher` directory in [Android Studio](https://developer.android.com/studio/preview).
+3. In SDK Manager, install Android SDK Platform 37.2. The compile SDK is set in
+   `gradle/libs.versions.toml`.
+4. Use the project’s Gradle wrapper with JDK 21. Make JDK 17 available to
+   Gradle as well for the `:libs:kotpass` toolchain.
+5. Sync the project, select `defaultDebug` for `:app:app` in Build Variants,
+   and build the launcher. From the repository root, the equivalent command
+   is `./gradlew :app:app:assembleDefaultDebug`.
 
 Telos builds the Android launcher only. `:app:ui` may depend on `:ui-kmp`.
 
