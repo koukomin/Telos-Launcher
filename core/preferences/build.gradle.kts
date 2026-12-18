@@ -55,6 +55,4 @@ dependencies {
     implementation(project(":core:base"))
     implementation(project(":core:crashreporter"))
     implementation(project(":libs:material-color-utilities"))
-
-    testImplementation(libs.bundles.tests)
 }
