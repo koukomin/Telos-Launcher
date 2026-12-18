@@ -62,7 +62,7 @@ internal class NewPipeDownloader(private val context: Context) : Downloader() {
 
         return client.newCall(builder.build()).execute().use { response ->
             if (response.code == 429) throw ReCaptchaException("reCaptcha Challenge requested", url)
-            val text = response.body?.let { responseBody ->
+            val text = response.body.let { responseBody ->
                 if (responseBody.contentLength() > MAX_TEXT_BYTES) throw IOException("Extraction response too large")
                 val source = responseBody.source()
                 val buffer = okio.Buffer()
@@ -74,7 +74,7 @@ internal class NewPipeDownloader(private val context: Context) : Downloader() {
                 }
                 if (count > MAX_TEXT_BYTES) throw IOException("Extraction response too large")
                 buffer.readString(responseBody.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8)
-            }.orEmpty()
+            }
             Response(response.code, response.message, response.headers.toMultimap(), text, response.request.url.toString())
         }
     }

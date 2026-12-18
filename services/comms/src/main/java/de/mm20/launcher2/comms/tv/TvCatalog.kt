@@ -145,7 +145,7 @@ class TvCatalog(context: Context) {
                 val old = baseIndex
                 val usable = built != null && built.size > 0 && (old == null || built.size * 5 >= old.size)
                 if (usable) {
-                    publish(built!!)
+                    publish(built)
                 } else {
                     // data that cannot be used: keep the old index
                     rebuilt = false

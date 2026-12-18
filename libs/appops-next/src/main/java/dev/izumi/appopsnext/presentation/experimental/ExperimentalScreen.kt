@@ -355,7 +355,7 @@ private fun MonitorStatusText(uiState: ExperimentalUiState) {
         uiState.monitorEnabled && uiState.status != null -> {
             message = partialWatchMessage(uiState.status)
                 ?: stringResource(R.string.appopsnext_monitor_check_passed)
-            isError = uiState.status?.partial == true
+            isError = uiState.status.partial
         }
 
         uiState.selfCheckResult is MonitorSelfCheckResult.Unconfirmed -> {
@@ -366,7 +366,7 @@ private fun MonitorStatusText(uiState: ExperimentalUiState) {
         uiState.selfCheckResult is MonitorSelfCheckResult.Failed -> {
             message = stringResource(
                 R.string.appopsnext_monitor_check_failed,
-                (uiState.selfCheckResult as MonitorSelfCheckResult.Failed).reason,
+                uiState.selfCheckResult.reason,
             )
             isError = true
         }

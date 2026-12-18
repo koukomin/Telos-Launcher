@@ -148,8 +148,8 @@ object XmltvParser {
             }
         }
         if (!wanted || title.isEmpty()) return
-        val list = acc.getOrPut(target!!) { ArrayList() }
-        if (list.size < MAX_PER_CHANNEL) list.add(TvProgramme(start!!, stop!!, title, desc, cat))
+        val list = acc.getOrPut(target) { ArrayList() }
+        if (list.size < MAX_PER_CHANNEL) list.add(TvProgramme(start, stop, title, desc, cat))
     }
 
     /**
@@ -249,7 +249,7 @@ class TvEpg(
                 file = cache.usable(key, now) ?: continue
             }
             if (loadedKey == key && loadedIndex === index && !updated && !due) return false
-            val f = file ?: continue
+            val f = file
             val parsed = runCatching { parseFile(f, index, now) }.getOrNull().orEmpty()
             if (parsed.isNotEmpty()) {
                 data = parsed
