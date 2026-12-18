@@ -11,7 +11,6 @@ import android.content.Intent
 import android.provider.ContactsContract
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -387,7 +386,7 @@ fun ContactsScreen(
             onDismissRequest = { showAccounts = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.contacts_accounts))  } },
             text = {
-                androidx.compose.foundation.rememberScrollState().let { scroll ->
+                rememberScrollState().let { scroll ->
                     Column(Modifier.heightIn(max = 420.dp).verticalScroll(scroll)) {
                         TextButton(onClick = {
                             selectedAccounts = null
