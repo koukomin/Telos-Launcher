@@ -1031,7 +1031,13 @@ daily temperature ranges starting with the current available day, charts for pre
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-<!-- /coderabbit-ai-generated:v1 --> and forecast alerts. Its image-led layout has open sections and grouped readings that follow the selected theme. Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
+<!-- /coderabbit-ai-generated:v1 --> and forecast alerts. Its image-led layout has open sections and grouped readings that follow the selected theme. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dab845757db5b165bafaecb568ba060b7f94a47398bb88146d0fff4d31f9f172 -->
+
+Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. Air quality details include PM2.5, PM10 and ozone ranges by local day.
+
+<!-- /coderabbit-ai-generated:v1 --> The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

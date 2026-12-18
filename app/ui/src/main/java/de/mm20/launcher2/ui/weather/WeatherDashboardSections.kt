@@ -10,7 +10,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -178,18 +195,116 @@ internal fun PrecipitationChart(forecasts: List<Forecast>) {
 private const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
 
 @Composable
-internal fun AirQualitySection(air: DashboardAirQuality) {
-    air.usIndex?.let { index ->
-        WeatherSection(I18nR.string.weather_section_aqi) {
-            Text(stringResource(I18nR.string.weather_dashboard_us_aqi, index), style = MaterialTheme.typography.headlineMedium)
-            LinearProgressIndicator(progress = { index.coerceIn(0, 500) / 500f }, modifier = Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                val locale = LocalConfiguration.current.locales[0]
-                val limits = remember(locale) {
-                    NumberFormat.getIntegerInstance(locale).let { it.format(0) to it.format(500) }
+private fun AirRanges(
+    air: DashboardAirQuality,
+    label: String,
+    select: (de.mm20.launcher2.weather.openmeteo.DailyAir) -> ClosedFloatingPointRange<Double>?,
+) {
+    val ranges = air.daily.mapNotNull(select)
+    val maximum = ranges.maxOfOrNull { it.endInclusive }?.coerceAtLeast(1.0) ?: return
+    val locale = LocalConfiguration.current.locales[0]
+    val weekday = remember(locale) { DateTimeFormatter.ofPattern("EEE", locale) }
+    val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
+    val ink = MaterialTheme.colorScheme.primary
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        air.daily.forEach { day ->
+            val range = select(day)
+            Column(Modifier.widthIn(min = 56.dp).padding(horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                val high = range?.endInclusive ?: 0.0
+                val low = range?.start ?: 0.0
+                Spacer(Modifier.height((90 * (1 - high / maximum)).dp))
+                Text(if (range == null) "—" else number.format(high), style = MaterialTheme.typography.bodyMedium)
+                if (range != null) {
+                    Canvas(Modifier.size(5.dp, (90 * (high - low) / maximum + 5).dp)) {
+                        drawLine(ink, Offset(center.x, size.width / 2), Offset(center.x, size.height - size.width / 2),
+                            size.width, cap = StrokeCap.Round)
+                    }
+                    Text(number.format(low), style = MaterialTheme.typography.bodyMedium)
                 }
-                Text(limits.first)
-                Text(limits.second)
+                Spacer(Modifier.height((90 * low / maximum).dp))
+                Text(weekday.format(day.date), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    Text(label, Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, style = MaterialTheme.typography.labelMedium)
+}
+
+@Composable
+private fun AirDetails(air: DashboardAirQuality, onClose: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = virtualAppPopup()) {
+            Column(Modifier.systemBarsPadding().padding(horizontal = 16.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(I18nR.string.weather_section_aqi), Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium)
+                    TextButton(onClick = onClose) { Text(stringResource(I18nR.string.hc_close)) }
+                }
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    WeatherSection(I18nR.string.weather_section_details) {
+                        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
+                                val current = air.pollutants
+                                listOf("PM2.5" to current.fine, "PM10" to current.coarse, "O₃" to current.ozone).forEach { (name, value) ->
+                                    Column(Modifier.widthIn(min = 106.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(name, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(value?.let { number.format(it) } ?: "—", style = MaterialTheme.typography.headlineMedium,
+                                            fontWeight = FontWeight.Light)
+                                        Text("μg/m³", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (air.daily.any { it.fine != null || it.coarse != null || it.ozone != null }) {
+                        WeatherSection(I18nR.string.weather_dashboard_daily) {
+                            AirRanges(air, "PM2.5 (μg/m³)") { it.fine }
+                            AirRanges(air, "PM10 (μg/m³)") { it.coarse }
+                            AirRanges(air, "O₃ (μg/m³)") { it.ozone }
+                        }
+                    }
+                    Text("CAMS · Open-Meteo", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun AirQualitySection(air: DashboardAirQuality) {
+    val hasDetails = air.pollutants.run { fine != null || coarse != null || ozone != null } ||
+        air.daily.any { it.fine != null || it.coarse != null || it.ozone != null }
+    var details by rememberSaveable { mutableStateOf(false) }
+    if (hasDetails && details) AirDetails(air) { details = false }
+    if (air.usIndex != null || hasDetails || air.daily.any { it.index != null }) {
+        WeatherSection(I18nR.string.weather_section_aqi) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                air.usIndex?.let { index ->
+                    Text(stringResource(I18nR.string.weather_dashboard_us_aqi, index), Modifier.weight(1f),
+                        style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Light)
+                }
+                if (hasDetails) TextButton(onClick = { details = true }) {
+                    Text(stringResource(I18nR.string.weather_section_details) + " ›")
+                }
+            }
+            AirRanges(air, "US AQI") { it.index }
+            air.usIndex?.let { index ->
+                val marker = MaterialTheme.colorScheme.onSurface
+                val colors = listOf(0xff14c7a0, 0xffffd54f, 0xffff984c, 0xffef5350, 0xffad71da, 0xff9b2845)
+                Canvas(Modifier.fillMaxWidth().height(12.dp)) {
+                    val stops = listOf(0, 50, 100, 150, 200, 300, 500)
+                    stops.zipWithNext().forEachIndexed { i, (a, b) ->
+                        drawLine(Color(colors[i]), Offset(size.width * a / 500, center.y),
+                            Offset(size.width * b / 500, center.y), 5.dp.toPx())
+                    }
+                    drawCircle(marker, 5.dp.toPx(), Offset(size.width * index.coerceIn(0, 500) / 500, center.y))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("0")
+                    Text("500")
+                }
             }
             Text("CAMS · Open-Meteo", style = MaterialTheme.typography.labelMedium)
         }

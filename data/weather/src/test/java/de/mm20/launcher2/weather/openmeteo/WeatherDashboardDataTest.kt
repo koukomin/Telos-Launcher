@@ -46,4 +46,21 @@ class WeatherDashboardDataTest {
         assertEquals(38, air.usIndex)
         assertEquals(listOf(0.0, null, 1.2, null, null, null), air.pollen)
     }
+
+    @Test
+    fun airRangesRespectLocalMidnightAndMissingPollutants() {
+        val response = Json.Lenient.decodeFromString<AirResponse>(
+            """{"timezone":"Europe/Athens","current":{"pm2_5":3.4,"ozone":0},
+               "hourly":{"time":[75600,79200,82800],"pm2_5":[0,2.1,3.4],"pm10":[1,null],
+               "us_aqi":[10,20,11]}}"""
+        )
+        val air = checkNotNull(response.dashboard())
+        assertEquals(0.0, air.pollutants.ozone)
+        assertEquals(2, air.daily.size)
+        assertEquals(0.0..0.0, air.daily.first().fine)
+        assertEquals(2.1..3.4, air.daily.last().fine)
+        assertEquals(11.0..20.0, air.daily.last().index)
+        assertNull(air.daily.last().coarse)
+        assertNull(air.daily.first().ozone)
+    }
 }

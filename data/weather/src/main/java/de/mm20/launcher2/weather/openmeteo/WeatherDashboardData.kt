@@ -17,6 +17,7 @@ import org.shredzone.commons.suncalc.MoonIllumination
 import org.shredzone.commons.suncalc.MoonPhase
 import org.shredzone.commons.suncalc.MoonTimes
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -40,6 +41,18 @@ data class DashboardConditions(
 data class DashboardAirQuality(
     val usIndex: Int?,
     val pollen: List<Double?>,
+    val pollutants: Pollutants = Pollutants(),
+    val daily: List<DailyAir> = emptyList(),
+)
+
+data class Pollutants(val fine: Double? = null, val coarse: Double? = null, val ozone: Double? = null)
+
+data class DailyAir(
+    val date: LocalDate,
+    val index: ClosedFloatingPointRange<Double>?,
+    val fine: ClosedFloatingPointRange<Double>?,
+    val coarse: ClosedFloatingPointRange<Double>?,
+    val ozone: ClosedFloatingPointRange<Double>?,
 )
 
 data class DashboardSky(
@@ -85,9 +98,12 @@ suspend fun loadWeatherDashboard(latitude: Double, longitude: Double): WeatherDa
             dashboardClient.get("https://air-quality-api.open-meteo.com/v1/air-quality") {
                 parameter("latitude", latitude)
                 parameter("longitude", longitude)
-                parameter("current", "us_aqi,$POLLEN_FIELDS")
+                parameter("current", "$AIR_FIELDS,$POLLEN_FIELDS")
+                parameter("hourly", AIR_FIELDS)
+                parameter("forecast_days", 6)
+                parameter("timezone", "auto")
                 parameter("timeformat", "unixtime")
-            }.body<AirResponse>().current?.toDashboardAir()
+            }.body<AirResponse>().dashboard()
         }
     }
     val response = conditions.await()
@@ -107,15 +123,50 @@ private suspend fun <T> weatherRequest(block: suspend () -> T): T? = try {
     null
 }
 
+private const val AIR_FIELDS = "us_aqi,pm2_5,pm10,ozone"
 private const val POLLEN_FIELDS =
     "alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen"
 
 @Serializable
-internal data class AirResponse(val current: AirReading? = null)
+internal data class AirResponse(
+    val current: AirReading? = null,
+    val hourly: AirHours? = null,
+    val timezone: String? = null,
+) {
+    fun dashboard(): DashboardAirQuality? {
+        val zone = timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+        val days = if (zone == null) emptyList() else hourly?.byDay(zone).orEmpty()
+        return current?.toDashboardAir()?.copy(daily = days)
+            ?: days.takeIf { it.isNotEmpty() }?.let { DashboardAirQuality(null, emptyList(), daily = it) }
+    }
+}
+
+@Serializable
+internal data class AirHours(
+    val time: List<Long>,
+    @SerialName("us_aqi") val index: List<Double?> = emptyList(),
+    @SerialName("pm2_5") val fine: List<Double?> = emptyList(),
+    val pm10: List<Double?> = emptyList(),
+    val ozone: List<Double?> = emptyList(),
+) {
+    // INVARIANT: group by forecast-local dates, including 23/25-hour days.
+    fun byDay(zone: ZoneId) = time.indices.groupBy {
+        Instant.ofEpochSecond(time[it]).atZone(zone).toLocalDate()
+    }.map { (date, hours) ->
+        fun range(values: List<Double?>): ClosedFloatingPointRange<Double>? {
+            val samples = hours.mapNotNull { values.getOrNull(it) }.filter { it.isFinite() && it >= 0 }
+            return if (samples.isEmpty()) null else samples.min()..samples.max()
+        }
+        DailyAir(date, range(index), range(fine), range(pm10), range(ozone))
+    }
+}
 
 @Serializable
 internal data class AirReading(
     @SerialName("us_aqi") val usIndex: Int? = null,
+    @SerialName("pm2_5") val fine: Double? = null,
+    val pm10: Double? = null,
+    val ozone: Double? = null,
     @SerialName("alder_pollen") val alder: Double? = null,
     @SerialName("birch_pollen") val birch: Double? = null,
     @SerialName("grass_pollen") val grass: Double? = null,
@@ -123,7 +174,7 @@ internal data class AirReading(
     @SerialName("olive_pollen") val olive: Double? = null,
     @SerialName("ragweed_pollen") val ragweed: Double? = null,
 ) {
-    fun toDashboardAir() = DashboardAirQuality(usIndex, listOf(alder, birch, grass, mugwort, olive, ragweed))
+    fun toDashboardAir() = DashboardAirQuality(usIndex, listOf(alder, birch, grass, mugwort, olive, ragweed), Pollutants(fine, pm10, ozone))
 }
 
 @Serializable

@@ -68,7 +68,13 @@ The provider controls how frequently those entries are spaced and which measurem
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Forecast alerts appear in the dashboard when enabled in the weather settings. With Open-Meteo, the dashboard can show feels-like temperature, dew point, visibility, wind gusts, 15-minute precipitation amounts for the next hour, US AQI, pollen readings, sunrise and sunset, and local moon times and phases. Missing readings stay hidden or appear as a dash.
+Forecast alerts appear in the dashboard when enabled in the weather settings. With Open-Meteo, the dashboard can show feels-like temperature, dew point, visibility, wind gusts, 15-minute precipitation amounts for the next hour, US AQI, pollen readings, sunrise and sunset, and local moon times and phases. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9ea748b19b0a16d8a5b86e406da42683fb5738fa741e1bbc23e9eb047c8042d3 -->
+
+Missing readings stay hidden or appear as a dash. In Air Quality, tap Details to compare current PM2.5, PM10 and ozone in μg/m³ with daily highs and lows for up to six days. Each range uses available hourly samples in the location’s time zone; zero is a reading, not missing data.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
