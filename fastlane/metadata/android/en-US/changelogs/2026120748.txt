@@ -6,4 +6,4 @@
 • Choose Stremio audio and subtitles, including the video default.
 • Recover creative videos when saving fails.
 • Viewer tool strip, redo and save dialog.
-• Correct forecast timing and update Weather.
+• Hourly weather details by tap.

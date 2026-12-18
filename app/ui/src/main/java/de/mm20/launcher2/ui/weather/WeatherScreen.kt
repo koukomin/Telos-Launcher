@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -91,6 +92,7 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
     var selectedDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedDayLocation by rememberSaveable { mutableStateOf<String?>(null) }
     var showHourlyDetails by rememberSaveable { mutableStateOf(false) }
+    var selectedHour by rememberSaveable { mutableStateOf<Long?>(null) }
     var showTrends by rememberSaveable { mutableStateOf(false) }
     var refreshDetails by remember { mutableIntStateOf(0) }
     var showFontDialog by remember { mutableStateOf(false) }
@@ -198,8 +200,12 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                 }
             }
             if (showHourlyDetails) {
-                ForecastDetailsDialog(stringResource(I18nR.string.weather_section_hourly), forecasts, isImperial) {
+                ForecastDetailsDialog(
+                    stringResource(I18nR.string.weather_section_hourly), forecasts, isImperial,
+                    initialHour = selectedHour,
+                ) {
                     showHourlyDetails = false
+                    selectedHour = null
                 }
             }
             if (day != null) {
@@ -372,8 +378,14 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                             item("hourly") {
                                 WeatherSection(I18nR.string.weather_section_hourly) {
                                     val hourly = remember(forecasts) { forecasts.take(24) }
-                                    HourlyForecastStrip(hourly, isImperial)
-                                    TextButton(onClick = { showHourlyDetails = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                    HourlyForecastStrip(hourly, isImperial) { hour ->
+                                        selectedHour = hour
+                                        showHourlyDetails = true
+                                    }
+                                    TextButton(onClick = {
+                                        selectedHour = null
+                                        showHourlyDetails = true
+                                    }, modifier = Modifier.heightIn(min = 48.dp)) {
                                         Text(stringResource(I18nR.string.hc_details))
                                     }
                                 }
@@ -683,7 +695,13 @@ internal fun WeatherSection(title: Int, content: @Composable ColumnScope.() -> U
 }
 
 @Composable
-internal fun ForecastDetailsDialog(title: String, forecasts: List<Forecast>, imperial: Boolean, onDismiss: () -> Unit) {
+internal fun ForecastDetailsDialog(
+    title: String,
+    forecasts: List<Forecast>,
+    imperial: Boolean,
+    initialHour: Long? = null,
+    onDismiss: () -> Unit,
+) {
     val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = virtualAppPopup()) {
@@ -694,7 +712,13 @@ internal fun ForecastDetailsDialog(title: String, forecasts: List<Forecast>, imp
                         Text(stringResource(I18nR.string.hc_close))
                     }
                 }
-                LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                val startIndex = forecasts.indexOfFirst { it.timestamp == initialHour }.coerceAtLeast(0)
+                val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
+                LazyColumn(
+                    state = listState,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
                     items(forecasts) { forecast ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -713,6 +737,12 @@ internal fun ForecastDetailsDialog(title: String, forecasts: List<Forecast>, imp
                                 }
                                 forecast.humidity?.let { Text("${stringResource(I18nR.string.weather_metric_humidity)}: ${it.roundToInt()}%") }
                                 forecast.uvIndex?.let { Text("${stringResource(I18nR.string.weather_metric_uv)}: ${it.roundToInt()}") }
+                                forecast.precipitation?.let {
+                                    Text("${stringResource(I18nR.string.weather_forecast_precipitation)}: ${precipitationAmount(it, imperial)}")
+                                }
+                                forecast.pressure?.let {
+                                    Text("${stringResource(I18nR.string.weather_metric_pressure)}: ${it.roundToInt()} hPa")
+                                }
                             }
                         }
                     }
@@ -781,14 +811,17 @@ private fun DailyOverview(
 }
 
 @Composable
-private fun HourlyForecastStrip(forecasts: List<Forecast>, imperial: Boolean) {
+private fun HourlyForecastStrip(forecasts: List<Forecast>, imperial: Boolean, onSelect: (Long) -> Unit) {
     val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         items(forecasts) { item ->
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.widthIn(min = 54.dp),
+                modifier = Modifier.widthIn(min = 54.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable { onSelect(item.timestamp) }
+                    .padding(4.dp),
             ) {
                 Text(formatTemp(item.temperature - 273.15, imperial), fontWeight = FontWeight.SemiBold)
                 Text(item.precipProbability?.let { "$it%" } ?: "—", color = MaterialTheme.colorScheme.primary)

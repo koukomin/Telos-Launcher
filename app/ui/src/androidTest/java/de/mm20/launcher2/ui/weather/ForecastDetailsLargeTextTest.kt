@@ -17,12 +17,14 @@ import org.junit.Test
 class ForecastDetailsLargeTextTest {
     @get:Rule val compose = createComposeRule()
 
+    private val forecasts = List(48) { index ->
+        Forecast(timestamp = 1_800_000_000_000L + index * 3_600_000L, temperature = 283.15,
+            icon = Forecast.CLEAR, condition = "Forecast $index", location = "Sample city",
+            provider = "fixture", updateTime = 1_800_000_000_000L, humidity = 50.0, windSpeed = 2.0)
+    }
+
+
     @Test fun lastAvailableForecastIsReachableWithLargeText() {
-        val forecasts = List(48) { index ->
-            Forecast(timestamp = 1_800_000_000_000L + index * 3_600_000L, temperature = 283.15,
-                icon = Forecast.CLEAR, condition = "Forecast $index", location = "Sample city",
-                provider = "fixture", updateTime = 1_800_000_000_000L, humidity = 50.0, windSpeed = 2.0)
-        }
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
@@ -31,5 +33,17 @@ class ForecastDetailsLargeTextTest {
         }
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Forecast 47"))
         compose.onNodeWithText("Forecast 47").assertIsDisplayed()
+    }
+
+    @Test fun selectedHourIsVisibleWhenDetailsOpen() {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                MaterialTheme {
+                    ForecastDetailsDialog("Hourly", forecasts, false, initialHour = forecasts[12].timestamp) {}
+                }
+            }
+        }
+        compose.onNodeWithText("Forecast 12").assertIsDisplayed()
     }
 }
