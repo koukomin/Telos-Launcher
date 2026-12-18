@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Så använder du Telos-appar och deras funktioner.</string>
     <string name="telos_help_start_tutorial">Starta genomgång</string>
     <string name="telos_help_tutorial">Genomgång</string>
-    <string name="telos_help_preview_body">En genomgång av %1$s är inte klar än. Du kan öppna appen härifrån.</string>
     <string name="telos_help_open_app">Öppna %1$s</string>
     <string name="telos_calculator_help_desc">Beräkningar, enhetsomvandling och moms.</string>
     <string name="telos_media_help_desc">Musik, video och bibliotek.</string>
