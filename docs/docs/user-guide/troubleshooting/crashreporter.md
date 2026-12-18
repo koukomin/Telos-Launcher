@@ -1,8 +1,8 @@
 # Crash Reporter
 
-When the launcher crashes, a notification is posted. When you tap on that notification, the crash reporter screen opens. You can also navigate to that screen like this: Settings > Debug > Crash reporter.
+When the launcher crashes, a notification is posted. When you tap on that notification, the crash reporter screen opens. You can also navigate to that screen like this: Settings > Advanced > Debug > Crash reporter.
 
-The crash reporter lists crashes and exceptions of the last 7 days. When there are none, it shows an empty state. The detail screen of an entry has **Share**, **Report on GitHub** (crashes only) and **Delete**.
+The crash reporter lists reports from the last 7 days in the configured save directory, newest first. Exceptions are shown by default in debug builds. Use the filter buttons to show or hide crashes and exceptions. When there are none, it shows an empty state. The detail screen of an entry has **Share**, **Report on GitHub** (crashes only) and **Delete**.
 
 ## Switching it off
 

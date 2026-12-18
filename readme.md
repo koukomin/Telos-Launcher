@@ -1199,7 +1199,7 @@ Backup and restore ask first **what** to include: **Launcher** (settings and the
 - **Default launcher:** Telos is a home app (`HOME`) and also handles pinned shortcuts, theme files and `obtainium://` links.
 - **Assistant:** set Telos as the digital assistant and the assist gesture opens it in assistant mode.
 - **Global actions** without root: notifications and quick settings (status bar service, accessibility fallback), screen lock, power menu and recents (accessibility). Telos Screenshot takes screenshots through the accessibility service (Android 11+ for its own pictures, the system action on Android 9 and 10); there is no gesture for it.
-- Other: settings deep links, crash reporter and logs under Advanced > Debug (local only, nothing is sent; can be switched off, and all reports can be deleted), About with build information and open source libraries.
+- Other: settings deep links, [crash reporter](docs/docs/user-guide/troubleshooting/crashreporter.md) and logs under Advanced > Debug (local only, nothing is sent; can be switched off, and all reports can be deleted), About with build information and open source libraries.
 
 Full catalogue: [System catalogue](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/features/system-catalogue).
 
