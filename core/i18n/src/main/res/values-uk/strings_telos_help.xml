@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Як користуватися програмами Telos і їхніми функціями.</string>
     <string name="telos_help_start_tutorial">Почати посібник</string>
     <string name="telos_help_tutorial">Посібник</string>
-    <string name="telos_help_preview_body">Інтерактивний огляд %1$s ще не готовий. Програму можна відкрити звідси.</string>
     <string name="telos_help_open_app">Відкрити %1$s</string>
     <string name="telos_calculator_help_desc">Обчислення, перетворення одиниць і ПДВ.</string>
     <string name="telos_media_help_desc">Музика, відео та медіатека.</string>

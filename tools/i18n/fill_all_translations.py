@@ -664,18 +664,6 @@ TRANSLATIONS = {
         'el': 'Μόνο Λήψη',
         'en': 'Receive Only',
     },
-    'sync_status_uptodate': {
-        'el': 'Ενημερωμένο',
-        'en': 'Up to date',
-    },
-    'sync_status_paused': {
-        'el': 'Σε παύση',
-        'en': 'Paused',
-    },
-    'sync_webui_not_running': {
-        'el': 'Το τοπικό WebUI του Syncthing δεν εκτελείται στη θύρα 8384. Ξεκινήστε την υπηρεσία συγχρονισμού.',
-        'en': 'Local Syncthing WebUI is not running on port 8384. Start the sync service first.',
-    },
     'dl_upload_cloud': {
         'el': 'Ανέβασμα Αρχείου στο Cloud',
         'en': 'Upload File to Cloud',
