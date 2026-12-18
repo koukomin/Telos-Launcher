@@ -82,7 +82,13 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     val preferences = remember { context.getSharedPreferences("native_camera", 0) }
     var permission by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var front by remember { mutableStateOf(false) }
-    var mode by remember { mutableIntStateOf(NativeCamera.MODE_PHOTO) }
+    val foodScanner = onFoodBarcode != null
+    var mode by rememberSaveable(foodScanner) {
+        mutableIntStateOf(if (foodScanner) NativeCamera.MODE_CODE else NativeCamera.MODE_PHOTO)
+    }
+    val codeMode = mode == NativeCamera.MODE_CODE
+    var scanTorch by remember { mutableStateOf(false) }
+    LaunchedEffect(codeMode) { if (!codeMode) scanTorch = false }
     var ready by remember { mutableStateOf(false) }
     var resumed by remember(owner) { mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
     val captures = remember(owner, front, mode) { CameraSessionToken() }
@@ -165,7 +171,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         permission = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     }
     fun requestPermission() {
-        permissions.launch(buildList { add(Manifest.permission.CAMERA); if (Build.VERSION.SDK_INT <= 28) add(Manifest.permission.WRITE_EXTERNAL_STORAGE) }.toTypedArray())
+        permissions.launch(buildList { add(Manifest.permission.CAMERA); if (!codeMode && Build.VERSION.SDK_INT <= 28) add(Manifest.permission.WRITE_EXTERNAL_STORAGE) }.toTypedArray())
     }
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> audio = granted }
     fun error(value: String) { busy = false; recording = false; exportingVideo = false; message = context.getString(I18nR.string.camera_native_failed, value) }
@@ -189,6 +195,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 }
                 Lifecycle.Event.ON_PAUSE -> {
                     resumed = false
+                    detectedCode = null
+                    scanTorch = false
                     currentCaptures.invalidate()
                     ready = false
                     captureJob?.cancel()
@@ -207,7 +215,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    val usePhotoOptions = mode != NativeCamera.MODE_VIDEO && !scanMode && !raw && !panorama
+    val usePhotoOptions = !codeMode && mode != NativeCamera.MODE_VIDEO && !scanMode && !raw && !panorama
     val highResolutionActive = usePhotoOptions && highResolution
     val activePhotoEffect = if (usePhotoOptions) photoEffect else CameraPhotoEffect.None
     val macroActive = usePhotoOptions && macro
@@ -230,13 +238,18 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             supported = it
             if (!camera.macroAvailable) macro = false
             if (mode != NativeCamera.MODE_PHOTO || !camera.rawAvailable) raw = false
-            if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && mode !in it) {
+            if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && !codeMode && mode !in it) {
                 mode = NativeCamera.MODE_PHOTO
             } else ready = true
         }, onHistogram = { bins = it }, onError = ::error)
     }
-    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive) {
-        if (ready) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive)
+    LaunchedEffect(codeMode, ready, scanTorch) {
+        if (codeMode && ready && camera.camera?.cameraInfo?.hasFlashUnit() == true) {
+            camera.camera?.cameraControl?.enableTorch(scanTorch)
+        }
+    }
+    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive, codeMode) {
+        if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive)
     }
     fun freshLocation(): android.location.Location? {
         if (!geotag || !keepExif || format != "JPEG" || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
@@ -247,7 +260,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     }
     var retakePage by remember { mutableStateOf<String?>(null) }
     fun capture() {
-        if (busy || !ready || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        if (codeMode || busy || !ready || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (Build.VERSION.SDK_INT <= 28 && !hidden && !raw && ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             requestPermission(); return
         }
@@ -330,10 +343,12 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         }
     }
     SideEffect {
-        val permitted = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !busy && !recording && ready && mode == NativeCamera.MODE_PHOTO && !raw && !panorama && !scanMode && !reviewScan && !settings && detectedCode == null
-        camera.onCode = if (permitted) ({ detectedCode = it }) else null
-        camera.onFace = if (faceTrigger && permitted) ({ capture() }) else null
-        camera.onMotion = if (motionTrigger && permitted) ({ capture() }) else null
+        val canAnalyze = resumed && ready && !busy && !recording && !reviewScan && !settings &&
+            !showVideoRecovery && detectedCode == null
+        val standardPhoto = mode == NativeCamera.MODE_PHOTO && !raw && !panorama && !scanMode
+        camera.onCode = if (canAnalyze && (codeMode || standardPhoto)) ({ detectedCode = it }) else null
+        camera.onFace = if (canAnalyze && standardPhoto && faceTrigger) ({ capture() }) else null
+        camera.onMotion = if (canAnalyze && standardPhoto && motionTrigger) ({ capture() }) else null
     }
     if (reviewScan) DocumentScannerDialog(scanner, onDismiss = { reviewScan = false }, onCapture = {
         scanMode = true; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO; reviewScan = false; retakePage = null
@@ -352,7 +367,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(code.format.name, action.preview))
                 detectedCode = null
             }) { Text(stringResource(I18nR.string.hc_copy)) } },
-            dismissButton = { Row {
+            dismissButton = { FlowRow {
                 action.store?.let { url ->
                     TextButton(onClick = {
                         detectedCode = null
@@ -390,7 +405,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         TopAppBar(
             title = {
                 TelosCyberAppBarTitle(
-                    title = stringResource(I18nR.string.camera_title),
+                    title = stringResource(if (codeMode) I18nR.string.camera_scan_code else I18nR.string.camera_title),
                     titleColor = Color.White,
                 )
             },
@@ -420,13 +435,19 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     }
                 }
             }
-            IconButton(onClick = { timer = when (timer) { 0 -> 3; 3 -> 5; 5 -> 10; else -> 0 } }, enabled = !recording && !busy) {
+            if (!codeMode) IconButton(onClick = { timer = when (timer) { 0 -> 3; 3 -> 5; 5 -> 10; else -> 0 } }, enabled = !recording && !busy) {
                 BadgedBox(badge = { if (timer > 0) Badge { Text(timer.toString()) } }) {
                     CameraToggleGlyph(BaseR.drawable.timer_24px, stringResource(I18nR.string.camera_native_timer), timer > 0)
                 }
             }
-            if (camera.camera?.cameraInfo?.hasFlashUnit() == true) IconButton(onClick = { flash = !flash }, enabled = !recording && !busy) {
-                CameraToggleGlyph(BaseR.drawable.bolt_24px, stringResource(I18nR.string.camera_native_flash), flash)
+            if (camera.camera?.cameraInfo?.hasFlashUnit() == true) IconButton(
+                onClick = { if (codeMode) scanTorch = !scanTorch else flash = !flash },
+                enabled = ready && !recording && !busy,
+            ) {
+                CameraToggleGlyph(
+                    BaseR.drawable.bolt_24px, stringResource(if (codeMode) I18nR.string.telos_flashlight_app_label else I18nR.string.camera_native_flash),
+                    if (codeMode) scanTorch else flash,
+                )
             }
             IconButton(onClick = { reviewScan = true }, enabled = !busy && !recording) {
                 BadgedBox(badge = { if (scanPages.isNotEmpty()) Badge { Text(scanPages.size.toString()) } }) {
@@ -482,9 +503,9 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     if (histogram && bins.isNotEmpty() && mode == NativeCamera.MODE_PHOTO && !discreet) Canvas(Modifier.align(Alignment.TopStart).padding(12.dp).size(128.dp, 56.dp).background(Color.Black.copy(alpha = .5f))) {
                         bins.forEachIndexed { index, height -> drawRect(Color.White.copy(alpha = .8f), Offset(index * size.width / bins.size, size.height * (1f - height)), Size(size.width / bins.size, size.height * height)) }
                     }
-                    if (detectedCode != null && !discreet) Canvas(Modifier.fillMaxSize()) {
+                    if (!discreet && (codeMode && ready || detectedCode != null)) Canvas(Modifier.fillMaxSize()) {
                         drawRect(
-                            color = Color(0xFF00FF66),
+                            color = if (detectedCode != null) Color(0xFF00FF66) else Color.White,
                             topLeft = Offset(size.width * 0.15f, size.height * 0.25f),
                             size = Size(size.width * 0.7f, size.height * 0.5f),
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx())
@@ -492,7 +513,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     }
                     if (countdown > 0) Text(countdown.toString(), Modifier.align(Alignment.Center), style = MaterialTheme.typography.displayLarge, color = Color.White)
                     message?.let { Text(it, Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding()).background(Color.Black.copy(alpha = .8f)).padding(12.dp), color = Color.White) }
-                    if (!ready) CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    if (!ready && message == null) CircularProgressIndicator(Modifier.align(Alignment.Center))
                     if (exportingVideo) Column(
                         Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = .75f)).padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -510,7 +531,9 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             val modes = buildList<Pair<Int, Int>> {
-                                add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video); add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
+                                add(NativeCamera.MODE_VIDEO to I18nR.string.camera_mode_video)
+                                add(NativeCamera.MODE_PHOTO to I18nR.string.camera_mode_photo)
+                                add(NativeCamera.MODE_CODE to I18nR.string.camera_scan_code)
                                 if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
                                 if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
                             }
@@ -530,6 +553,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             modes.forEach { (value, label) ->
                                 ModeChip(stringResource(label), mode == value && !scanMode) {
                                     message = null
+                                    detectedCode = null
                                     scanMode = false
                                     if (value != NativeCamera.MODE_PHOTO) {
                                         raw = false
@@ -539,7 +563,10 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                     mode = value
                                 }
                             }
-                            ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) { scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO }
+                            ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) {
+                                message = null
+                                scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO
+                            }
                         }
                         val zoomRange = camera.camera?.cameraInfo?.zoomState?.value
                         val minZoom = zoomRange?.minZoomRatio ?: 1f
@@ -590,7 +617,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             CameraSwitchGlyph()
                         }
                         val captureLabel = stringResource(if (recording) I18nR.string.camera_native_stop else if (mode == NativeCamera.MODE_VIDEO) I18nR.string.camera_native_record else I18nR.string.camera_native_capture)
-                        IconButton(onClick = ::capture, enabled = ready && (!busy || recording), modifier = Modifier.size(80.dp).semantics { contentDescription = captureLabel }) {
+                        if (!codeMode) IconButton(onClick = ::capture, enabled = ready && (!busy || recording), modifier = Modifier.size(80.dp).semantics { contentDescription = captureLabel }) {
                             Box(Modifier.size(76.dp)
                                 .background(if (recording || mode == NativeCamera.MODE_VIDEO) Color(0xFFEA3038) else Color(0xFFFF7A22), CircleShape), contentAlignment = Alignment.Center) {
                                 if (recording) Box(Modifier.size(22.dp).background(Color.White, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)))
@@ -696,10 +723,10 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 if (geotag) Text(stringResource(I18nR.string.camera_native_geo_hint), style = MaterialTheme.typography.bodySmall)
             }
             Toggle(I18nR.string.camera_grid, grid) { grid = it; preferences.edit().putBoolean("grid", it).apply() }
-            if (camera.analysisAvailable) Toggle(I18nR.string.camera_native_histogram, histogram) { histogram = it }
+            if (!codeMode && camera.analysisAvailable) Toggle(I18nR.string.camera_native_histogram, histogram) { histogram = it }
             Toggle(I18nR.string.camera_discreet, discreet) { discreet = it }
             if (discreet) Text(stringResource(I18nR.string.camera_native_discreet_hint), style = MaterialTheme.typography.bodySmall)
-            if (camera.camera?.cameraInfo?.hasFlashUnit() == true) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(I18nR.string.camera_native_flash), Modifier.weight(1f)); Switch(flash, { flash = it }, enabled = !recording) }
+            if (!codeMode && camera.camera?.cameraInfo?.hasFlashUnit() == true) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(stringResource(I18nR.string.camera_native_flash), Modifier.weight(1f)); Switch(flash, { flash = it }, enabled = !recording) }
             if (mode == NativeCamera.MODE_VIDEO) {
                 if (!videoMode.silent) Toggle(I18nR.string.camera_native_audio, audio) { audio = it }
                 CameraVideoSettings(currentVideoOptions, videoSupport, enabled = !recording && !busy) {

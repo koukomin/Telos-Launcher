@@ -2671,7 +2671,13 @@ Camera overlays its controls on the viewfinder and offers a full screen photo cr
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-Camera recognizes QR and common barcodes and offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale. Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6c1da993e01c828945a23d5137a0f9b5679ace5488adacf9f486002e4bed71a -->
+
+Camera has a dedicated **QR / barcode** mode with a live guide and torch. Fit opens it directly for product barcodes. Camera also offers private multipage PDF scans with ordering, rotation, edge trimming and grayscale.
+
+<!-- /coderabbit-ai-generated:v1 --> Optional Tesseract OCR combines up to three recognition languages, including Greek, using integrity-checked downloaded models; documents remain local. Perspective correction is not implemented.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

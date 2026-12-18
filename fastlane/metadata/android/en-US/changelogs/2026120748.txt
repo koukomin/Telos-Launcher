@@ -1,3 +1,4 @@
+• Camera: QR and barcode scanning mode.
 • Weather maps & alerts, Stremio, Viewer, Tor/WG.
 • Show the add-on notice before opening links; clarify torrent risks.
 • Faster YouTube startup and simpler Media navigation.
@@ -5,4 +6,4 @@
 • Choose Stremio audio and subtitles, including the video default.
 • Recover creative videos when saving fails.
 • Improve Media settings; add Viewer redo and export controls.
-• Correct weather timing; refresh the dashboard, charts, details and notification.
+• Correct forecast timing and update Weather.
