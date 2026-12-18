@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -105,7 +106,7 @@ private fun matrixFor(a: Adjust): ColorMatrix {
     return m
 }
 
-internal fun render(source: Bitmap, a: Adjust): Bitmap {
+internal fun render(source: Bitmap, a: Adjust, maxOutputSide: Int = 0): Bitmap {
     val matrix = Matrix().apply {
         postRotate(a.rotation.toFloat())
         if (a.flipH) postScale(-1f, 1f)
@@ -119,14 +120,30 @@ internal fun render(source: Bitmap, a: Adjust): Bitmap {
         if (w.toFloat() / h > ratio) { val next = (h * ratio).toInt().coerceAtLeast(1); x += (w - next) / 2; w = next }
         else { val next = (w / ratio).toInt().coerceAtLeast(1); y += (h - next) / 2; h = next }
     }
-    val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
-        colorFilter = android.graphics.ColorMatrixColorFilter(matrixFor(a))
+    try {
+        val (outputWidth, outputHeight) = editedPhotoDimensions(w, h, maxOutputSide)
+        val out = Bitmap.createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = android.graphics.ColorMatrixColorFilter(matrixFor(a))
+        }
+        Canvas(out).apply {
+            if (outputWidth == w && outputHeight == h) {
+                drawBitmap(transformed, -x.toFloat(), -y.toFloat(), paint)
+            } else {
+                drawBitmap(transformed, Rect(x, y, x + w, y + h), Rect(0, 0, outputWidth, outputHeight), paint)
+            }
+        }
+        return out
+    } finally {
+        if (transformed !== source) transformed.recycle()
     }
-    Canvas(out).drawBitmap(transformed, -x.toFloat(), -y.toFloat(), paint)
-    // the rotated copy can be as big as the photo: give its memory back now (the source belongs to the caller)
-    if (transformed !== source) transformed.recycle()
-    return out
+}
+
+internal fun editedPhotoDimensions(width: Int, height: Int, maxSide: Int): Pair<Int, Int> {
+    val longSide = maxOf(width, height)
+    if (maxSide <= 0 || longSide <= maxSide) return width to height
+    val scale = maxSide.toDouble() / longSide
+    return (width * scale).roundToInt().coerceAtLeast(1) to (height * scale).roundToInt().coerceAtLeast(1)
 }
 
 private fun decode(context: android.content.Context, uri: Uri, maxSide: Int): Bitmap? {
@@ -147,11 +164,13 @@ private fun decode(context: android.content.Context, uri: Uri, maxSide: Int): Bi
  * Renders the full size result. A photo of 50+ megapixels needs several bitmaps of its size at once, so on
  * OutOfMemoryError it is tried again from a smaller decode instead of ending the app.
  */
-private suspend fun renderAndSave(context: android.content.Context, uri: Uri, a: Adjust, png: Boolean, jpegQuality: Int): Uri? {
+private suspend fun renderAndSave(
+    context: android.content.Context, uri: Uri, a: Adjust, png: Boolean, jpegQuality: Int, maxOutputSide: Int,
+): Uri? {
     for (maxSide in intArrayOf(6000, 4096, 2560)) {
         try {
             val full = decode(context, uri, maxSide) ?: return null
-            val result = try { render(full, a) } finally { full.recycle() }
+            val result = try { render(full, a, maxOutputSide) } finally { full.recycle() }
             try {
                 return save(context, result, png, jpegQuality)
             } finally {
@@ -239,6 +258,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     }
     var png by rememberSaveable { mutableStateOf(false) }
     var jpegQuality by rememberSaveable { mutableIntStateOf(95) }
+    var maxOutputSide by rememberSaveable { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
 
     fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom)
@@ -253,10 +273,11 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 val a = adjust()
                 val savePng = png
                 val saveQuality = jpegQuality
+                val saveMaxSide = maxOutputSide
                 scope.launch {
                     val saved = withContext(Dispatchers.IO) {
                         try {
-                            renderAndSave(context, uri, a, savePng, saveQuality)
+                            renderAndSave(context, uri, a, savePng, saveQuality, saveMaxSide)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
@@ -314,6 +335,16 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                 Text("$qualityLabel: $jpegQuality%", style = MaterialTheme.typography.labelMedium)
                 Slider(value = jpegQuality.toFloat(), onValueChange = { jpegQuality = it.roundToInt() },
                     valueRange = 1f..100f, modifier = Modifier.semantics { contentDescription = qualityLabel })
+            }
+            Text(stringResource(I18nR.string.screenrec_resolution), style = MaterialTheme.typography.labelMedium)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (limit in listOf(0, 1080, 2048, 4096)) {
+                    FilterChip(
+                        selected = maxOutputSide == limit,
+                        onClick = { maxOutputSide = limit },
+                        label = { Text(if (limit == 0) stringResource(I18nR.string.dl_m_container_auto) else "$limit px") },
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { record(); rotation = (rotation + 270) % 360 }, label = { Text(stringResource(I18nR.string.hc_rotate_left)) })
