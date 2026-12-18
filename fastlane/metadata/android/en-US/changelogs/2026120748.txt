@@ -6,5 +6,5 @@
 • Faster YouTube startup and unified Media settings.
 • Add-on notice before opening links; explain torrent risks.
 • Recover creative videos when saving fails.
-• Improve place hours, translations and startup recovery.
+• Fix place hours, startup and unit labels (FR/PT/RO).
 • Create and reorder local music playlists.
