@@ -4,7 +4,6 @@
     <string name="telos_magnifier_app_label">आवर्धक काँच</string>
     <string name="telos_flashlight_app_label">टॉर्च</string>
     <string name="hf_freeze_disconnect">Disconnected</string>
-    <string name="android_webview_name">Android WebView</string>
     <string name="confirmation_delete_shapes_scheme">क्या आप आकार योजना %1$s हटाना चाहते हैं?</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
@@ -158,4 +157,9 @@
     <string name="stremio_audio_media_default">वीडियो डिफ़ॉल्ट ऑडियो ट्रैक</string>
     <string name="stremio_audio_no_primary">कोई प्राथमिक ऑडियो भाषा नहीं</string>
     <string name="stremio_audio_media_default_summary">उपलब्ध होने पर, वीडियो में डिफ़ॉल्ट के रूप में चिह्नित ऑडियो ट्रैक का उपयोग करता है।</string>
+    <string name="au_media_pip_on_leave">बाहर निकलते समय छोटी स्क्रीन</string>
+    <string name="media_settings_playback_audio">प्लेबैक और ऑडियो</string>
+    <string name="media_settings_search_youtube">खोज और YouTube</string>
+    <string name="media_settings_ui_appearance">इंटरफ़ेस और दिखावट</string>
+    <string name="telos_media_settings">Telos Media सेटिंग</string>
 </resources>
