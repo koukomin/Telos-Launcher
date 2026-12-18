@@ -20,7 +20,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
-import de.mm20.launcher2.ui.R
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

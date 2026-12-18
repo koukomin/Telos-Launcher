@@ -1,4 +1,16 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e70782f71fa285a5dc1fdc390a20c2c00afd22c0a08dd6289146b77dfa04861e -->
+
 # Translating new strings
+
+From the repository root, run `python3 scratch/translate_all.py` to refresh the missing lists
+in `scratch/missing/` for the languages in that script. It leaves `scratch/done/` untouched.
+Translate the target of an Android string alias once. The extractor skips the alias itself.
+The builder adds missing entries and preserves existing translations across the locale’s XML files.
+To revise an existing translation, edit its resource directly.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Every user-visible string of a new or changed feature must be translated into all supported languages
 (the `values-*` folders of `core/i18n`). English is in `values/`, Greek and the others in `values-<code>/`.

@@ -4,15 +4,18 @@ sidebar_position: 3
 
 # Modules
 
-The project contains of multiple Gradle modules. The structure is kinda scuffed because I didn't
-know shit when I
-started this project so future refactorings are to be expected. This is the current structure:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6e2f97f40bcd14582b3755a9101f8048902a1d6d463b1d2c44245396260b6aa6 -->
+
+This guide covers the main module groups. See `settings.gradle.kts` for the full list.
+Run `./gradlew projects` from the repository root to see their Gradle paths.
 
 - `:app`:
-    - `:app`: The app module. Contains almost nothing except the `Application` class (
-      `de.mm20.launcher2.LauncherApplication`)
-    - `:ui`: Contains almost the entire user interface (except for account sign-in UIs). The only
-      module that uses Jetpack Compose.
+    - `:app`: Packages the Android application and provides its entry point.
+    - `:ui`: Hosts the launcher’s Compose screens and integrates shared UI from `:ui-kmp`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - `:services`: Higher level APIs for the app's business logic. Each module represents a specific
   functionality of the launcher
     - `:accounts`: Common APIs to manage different account types (Nextcloud, Owncloud)
