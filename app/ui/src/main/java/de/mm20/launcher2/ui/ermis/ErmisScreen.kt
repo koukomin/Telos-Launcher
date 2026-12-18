@@ -38,7 +38,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -426,7 +425,7 @@ private fun ErmisMailbox() {
     fun closeComposer() { composing = false; reply = null; editingDraft = null; forwarding = null; replyAll = false }
     if (composing) ComposeDialog(state.accounts, accountId, reply, replyAll, forwarding, editingDraft, state.loading,
         onDismiss = { closeComposer() },
-        onAutosave = { id, draft -> repository.saveDraft(id, draft); Unit },
+        onAutosave = { id, draft -> repository.saveDraft(id, draft) },
         onSave = { id, draft, finished -> task { try { repository.saveDraft(id, draft); closeComposer() } finally { finished() } } },
         onDiscard = { id, finished -> task { try { repository.deleteDraft(id); closeComposer() } finally { finished() } } },
         onSend = { id, draft, finished -> task {

@@ -21,7 +21,7 @@ import java.util.Locale
 @Composable
 internal fun ErmisHtmlBody(html: String, plain: String, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    val openLink by rememberUpdatedState<(String) -> Unit> { url -> runCatching { uriHandler.openUri(url) }; Unit }
+    val openLink by rememberUpdatedState<(String) -> Unit> { url -> runCatching { uriHandler.openUri(url) } }
     val foreground = MaterialTheme.colorScheme.onSurface.toArgb() and 0xFFFFFF
     val background = MaterialTheme.colorScheme.surface.toArgb() and 0xFFFFFF
     val fontScale = LocalDensity.current.fontScale
