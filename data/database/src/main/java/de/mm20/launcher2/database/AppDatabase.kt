@@ -106,7 +106,6 @@ abstract class AppDatabase : RoomDatabase() {
                     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
                     // Unify Thread Pool: Use the same Dispatchers.IO executor to reduce context switches
                     .setQueryExecutor(kotlinx.coroutines.Dispatchers.IO.asExecutor())
-                    //.fallbackToDestructiveMigration()
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
