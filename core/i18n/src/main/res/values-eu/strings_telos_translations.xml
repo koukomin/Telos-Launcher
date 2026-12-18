@@ -941,5 +941,4 @@
     <string name="weather_dashboard_daily">Eguneko iragarpena</string>
     <string name="weather_dashboard_dew">Ihintz-puntua</string>
     <string name="weather_dashboard_probability">Prezipitazio-probabilitatea</string>
-    <string name="weather_dashboard_wind_from">%1$d°-tik</string>
 </resources>

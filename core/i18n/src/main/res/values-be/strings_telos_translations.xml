@@ -941,5 +941,4 @@
     <string name="weather_dashboard_daily">Прагноз па днях</string>
     <string name="weather_dashboard_dew">Кропка расы</string>
     <string name="weather_dashboard_probability">Імавернасць ападкаў</string>
-    <string name="weather_dashboard_wind_from">З напрамку %1$d°</string>
 </resources>

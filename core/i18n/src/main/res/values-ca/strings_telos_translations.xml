@@ -941,5 +941,4 @@
     <string name="weather_dashboard_daily">Previsió diària</string>
     <string name="weather_dashboard_dew">Punt de rosada</string>
     <string name="weather_dashboard_probability">Probabilitat de precipitació</string>
-    <string name="weather_dashboard_wind_from">Des de %1$d°</string>
 </resources>
