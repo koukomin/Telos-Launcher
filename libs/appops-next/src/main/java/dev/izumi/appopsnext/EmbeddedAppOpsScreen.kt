@@ -1,15 +1,8 @@
 package dev.izumi.appopsnext
 
-import android.os.Bundle
 import android.content.Intent
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import dev.izumi.appopsnext.monitor.AppOpsMonitorService
-import dev.izumi.appopsnext.newapps.NewAppPolicyNotifier
 import kotlinx.coroutines.flow.first
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.izumi.appopsnext.presentation.AppOpsRootScreen
 import dev.izumi.appopsnext.presentation.app_detail.AppDetailViewModel
