@@ -1,6 +1,12 @@
 # Report Bugs
 
-The easiest way to get involved is to report bugs on the [issue tracker](https://github.com/MM2-0/Kvaesitso/issues). Before you open a new issue, please make sure you have searched for existing issues to avoid duplications and that you are running the latest release version of the launcher.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fc4046a8a34e38c56c2b4c2f2c5ba16c793c8b09a7507f0740bd4a2eb6044277 -->
+
+Search the [Telos issue tracker](https://github.com/koukomin/Telos-Launcher/issues) for an existing report and check that the bug still occurs in the latest release before opening a new issue.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Please include all relevant information such as:
 

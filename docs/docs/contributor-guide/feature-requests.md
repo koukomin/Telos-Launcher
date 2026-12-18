@@ -1,5 +1,11 @@
 # Feature Requests
 
-If you have an idea for a new feature, just create a new issue. Please be as descriptive as possible, this will greatly enhance your chances of not simply being ignored.
+<!-- coderabbit-ai-generated:v1 -->
 
-Approved requests will be marked with the <Badge type="info">[enhancement](https://github.com/MM2-0/Kvaesitso/labels/enhancement)</Badge> label. However this does not give any information about how soon the feature will be implemented.
+<!-- coderabbit-ai-generated-section:v1:fe27f4c14868a80b2152b9e567f884716a6f0de9067c9e40be916caeb341cda9 -->
+
+[Open a Telos issue](https://github.com/koukomin/Telos-Launcher/issues/new) and describe what you want to do, where the current workflow falls short, and how the feature would help.
+
+An enhancement label does not indicate when a feature will be implemented.
+
+<!-- /coderabbit-ai-generated:v1 -->
