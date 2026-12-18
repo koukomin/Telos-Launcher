@@ -90,7 +90,6 @@ import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
-import de.mm20.launcher2.comms.sms.ScheduledSmsStore
 import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.koin.compose.koinInject
 
