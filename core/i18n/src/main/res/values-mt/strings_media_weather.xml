@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="au_media_pip_on_leave">Skrin żgħir meta toħroġ</string>
+    <string name="telos_media_settings">Settings ta’ Telos Media</string>
+    <string name="media_settings_ui_appearance">Interfaċċa u dehra</string>
+    <string name="media_settings_search_youtube">Tfittxija u YouTube</string>
+    <string name="media_settings_playback_audio">Daqq u awdjo</string>
+</resources>

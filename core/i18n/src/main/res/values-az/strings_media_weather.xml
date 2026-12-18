@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="au_media_pip_on_leave">Çıxarkən mini ekran</string>
+    <string name="telos_media_settings">Telos Media ayarları</string>
+    <string name="media_settings_ui_appearance">İnterfeys və görünüş</string>
+    <string name="media_settings_search_youtube">Axtarış və YouTube</string>
+    <string name="media_settings_playback_audio">Oxutma və səs</string>
+    <string name="weather_dashboard_wind_from">%1$d° istiqamətindən</string>
+</resources>

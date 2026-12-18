@@ -2,7 +2,6 @@ package de.mm20.launcher2.database.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import de.mm20.launcher2.ktx.toBytes
 
 class Migration_31_32 : Migration(31, 32) {
 

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="au_media_pip_on_leave">Mionscáileán ar imeacht</string>
+    <string name="telos_media_settings">Socruithe Telos Media</string>
+    <string name="media_settings_ui_appearance">Comhéadan agus cuma</string>
+    <string name="media_settings_search_youtube">Cuardach agus YouTube</string>
+    <string name="media_settings_playback_audio">Athsheinm agus fuaim</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="au_media_pip_on_leave">Mini-schermo al sortir</string>
+    <string name="telos_media_settings">Parametros de Telos Media</string>
+    <string name="media_settings_ui_appearance">Interfacie e apparentia</string>
+    <string name="media_settings_search_youtube">Recerca e YouTube</string>
+    <string name="media_settings_playback_audio">Reproduction e audio</string>
+    <string name="weather_dashboard_wind_from">De %1$d°</string>
+</resources>

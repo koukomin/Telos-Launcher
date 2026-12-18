@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="au_media_pip_on_leave">מסך קטן ביציאה</string>
+    <string name="telos_media_settings">הגדרות Telos Media</string>
+    <string name="media_settings_ui_appearance">ממשק ומראה</string>
+    <string name="media_settings_search_youtube">חיפוש ו-YouTube</string>
+    <string name="media_settings_playback_audio">הפעלה ושמע</string>
+    <string name="weather_dashboard_wind_from">מכיוון %1$d°</string>
+</resources>
