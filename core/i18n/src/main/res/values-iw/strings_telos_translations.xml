@@ -815,4 +815,19 @@
     <string name="tsync_capability_server">מהלכים והעתקים בצד השרת תלויים בשירות האחסון ובהרשאות שלך.</string>
     <string name="tsync_capability_history">היסטוריית גרסאות היא אופציונלית ויש להפעיל אותה עבור עבודה זו. שחזור קבצים דורש גישת כתיבה ועותקים שמורים.</string>
     <string name="tsync_capability_comparison">אם שני השירותים אינם מספקים את אותו סכום בדיקה, השוואת קבצים עשויה להשתמש בגודל או בזמן שינוי.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">אפליקציות מוכנות להקפאה: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">אפליקציות: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">אפליקציות נעולות: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">אפליקציות אינטרנט נעולות: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">תמונות: %1$d</item>
+    </plurals>
 </resources>

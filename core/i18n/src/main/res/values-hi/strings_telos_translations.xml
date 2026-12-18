@@ -2462,4 +2462,19 @@
     <string name="tsync_capability_server">सर्वर-साइड चालें और प्रतिलिपियाँ संग्रहण सेवा और आपकी अनुमतियों पर निर्भर करती हैं।</string>
     <string name="tsync_capability_history">संस्करण इतिहास वैकल्पिक है और इस कार्य के लिए इसे सक्षम किया जाना चाहिए। फ़ाइलों को पुनर्स्थापित करने के लिए लेखन पहुंच और रखी गई प्रतियों की आवश्यकता होती है।</string>
     <string name="tsync_capability_comparison">यदि दोनों सेवाएँ समान चेकसम प्रदान नहीं करती हैं, तो फ़ाइल तुलना में आकार या संशोधन समय का उपयोग किया जा सकता है।</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">फ़्रीज़ करने के लिए तैयार ऐप्लिकेशन: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">ऐप्लिकेशन: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">लॉक किए गए ऐप्लिकेशन: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">लॉक किए गए वेब ऐप्लिकेशन: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">फ़ोटो: %1$d</item>
+    </plurals>
 </resources>

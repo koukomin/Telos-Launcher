@@ -815,4 +815,19 @@
     <string name="tsync_capability_server">Server tərəfindəki köçürmələr və nüsxələr yaddaş xidmətindən və icazələrinizdən asılıdır.</string>
     <string name="tsync_capability_history">Versiya tarixçəsi isteğe bağlıdır və bu iş üçün aktivləşdirilməlidir. Faylların bərpası yazma girişi və saxlanılan nüsxələri tələb edir.</string>
     <string name="tsync_capability_comparison">Hər iki xidmət eyni yoxlama məbləğini təmin etmirsə, fayl müqayisəsi ölçü və ya dəyişiklik müddətindən istifadə edə bilər.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Dondurmağa hazır tətbiqlər: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Tətbiqlər: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Kilidli tətbiqlər: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Kilidli veb tətbiqləri: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotolar: %1$d</item>
+    </plurals>
 </resources>

@@ -2252,4 +2252,19 @@
     <string name="tsync_capability_server">Flyttningar och kopior på serversidan beror på lagringstjänsten och dina behörigheter.</string>
     <string name="tsync_capability_history">Versionshistorik är valfritt och måste vara aktiverat för det här jobbet. Att återställa filer kräver skrivåtkomst och bevarade kopior.</string>
     <string name="tsync_capability_comparison">Om båda tjänsterna inte tillhandahåller samma kontrollsumma, kan filjämförelse använda storlek eller ändringstid.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Appar redo att frysas: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Appar: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Låsta appar: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Låsta webbappar: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Foton: %1$d</item>
+    </plurals>
 </resources>

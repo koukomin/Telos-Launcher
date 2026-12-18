@@ -2250,4 +2250,19 @@
     <string name="tsync_capability_server">サーバー側の移動とコピーは、ストレージ サービスとユーザーの権限に応じて異なります。</string>
     <string name="tsync_capability_history">バージョン履歴はオプションであり、このジョブに対して有効にする必要があります。ファイルを復元するには、書き込みアクセスと保持されたコピーが必要です。</string>
     <string name="tsync_capability_comparison">両方のサービスが同じチェックサムを提供しない場合、ファイル比較ではサイズまたは変更時間が使用される可能性があります。</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">凍結の準備ができたアプリ：%1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">アプリ：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">ロック済みのアプリ：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">ロック済みのウェブアプリ：%1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">写真：%1$d</item>
+    </plurals>
 </resources>

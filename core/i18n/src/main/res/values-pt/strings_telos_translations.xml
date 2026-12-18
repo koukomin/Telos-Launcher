@@ -1574,4 +1574,19 @@
     <string name="tsync_capability_server">As movimentações e cópias do lado do servidor dependem do serviço de armazenamento e das suas permissões.</string>
     <string name="tsync_capability_history">O histórico de versões é opcional e deve ser ativado para este trabalho. A restauração de arquivos requer acesso de gravação e cópias retidas.</string>
     <string name="tsync_capability_comparison">Se ambos os serviços não fornecerem a mesma soma de verificação, a comparação de arquivos poderá usar tamanho ou hora de modificação.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplicações prontas para congelar: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Aplicações: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Aplicações bloqueadas: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Aplicações Web bloqueadas: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotografias: %1$d</item>
+    </plurals>
 </resources>

@@ -815,4 +815,19 @@
     <string name="tsync_capability_server">Pergerakan dan salinan sisi pelayan bergantung pada perkhidmatan storan dan kebenaran anda.</string>
     <string name="tsync_capability_history">Sejarah versi adalah pilihan dan mesti didayakan untuk kerja ini. Memulihkan fail memerlukan akses tulis dan salinan yang disimpan.</string>
     <string name="tsync_capability_comparison">Jika kedua-dua perkhidmatan tidak menyediakan jumlah semak yang sama, perbandingan fail mungkin menggunakan saiz atau masa pengubahsuaian.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplikasi sedia untuk dibekukan: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Aplikasi: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Aplikasi dikunci: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Aplikasi web dikunci: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Foto: %1$d</item>
+    </plurals>
 </resources>

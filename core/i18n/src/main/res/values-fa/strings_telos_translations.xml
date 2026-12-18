@@ -815,4 +815,19 @@
     <string name="tsync_capability_server">حرکت ها و کپی های سمت سرور به سرویس ذخیره سازی و مجوزهای شما بستگی دارد.</string>
     <string name="tsync_capability_history">سابقه نسخه اختیاری است و باید برای این کار فعال شود. بازیابی فایل ها نیاز به دسترسی به نوشتن و کپی های حفظ شده دارد.</string>
     <string name="tsync_capability_comparison">اگر هر دو سرویس جمع کنترلی یکسان ارائه نکنند، مقایسه ممکن است بر اساس اندازه یا زمان تغییر فایل انجام شود.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">برنامه‌های آماده برای انجماد: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">برنامه‌ها: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">برنامه‌های قفل‌شده: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">برنامه‌های وب قفل‌شده: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">عکس‌ها: %1$d</item>
+    </plurals>
 </resources>

@@ -815,4 +815,19 @@
     <string name="tsync_capability_server">การย้ายและคัดลอกฝั่งเซิร์ฟเวอร์ขึ้นอยู่กับบริการจัดเก็บข้อมูลและการอนุญาตของคุณ</string>
     <string name="tsync_capability_history">ประวัติเวอร์ชันเป็นตัวเลือกที่ต้องเปิดใช้สำหรับงานนี้ การกู้คืนไฟล์ต้องมีสิทธิ์เขียนและสำเนาที่เก็บไว้</string>
     <string name="tsync_capability_comparison">หากบริการทั้งสองไม่มีค่าเช็กซัมที่ตรงกัน การเปรียบเทียบอาจใช้ขนาดไฟล์หรือเวลาแก้ไข</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">แอปที่พร้อมแช่แข็ง: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">แอป: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">แอปที่ล็อก: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">เว็บแอปที่ล็อก: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">รูปภาพ: %1$d</item>
+    </plurals>
 </resources>

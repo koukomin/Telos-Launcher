@@ -1507,4 +1507,19 @@
     <string name="tsync_capability_server">Verplaatsingen en kopieën aan de serverzijde zijn afhankelijk van de opslagservice en uw machtigingen.</string>
     <string name="tsync_capability_history">Versiegeschiedenis is optioneel en moet voor deze taak zijn ingeschakeld. Voor het herstellen van bestanden zijn schrijftoegang en bewaarde kopieën vereist.</string>
     <string name="tsync_capability_comparison">Als beide services niet dezelfde controlesom bieden, kan bij bestandsvergelijking gebruik worden gemaakt van de grootte of de wijzigingstijd.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Apps klaar om te bevriezen: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Apps: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Vergrendelde apps: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Vergrendelde webapps: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Foto’s: %1$d</item>
+    </plurals>
 </resources>

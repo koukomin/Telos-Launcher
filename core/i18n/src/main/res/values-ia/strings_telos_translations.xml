@@ -815,4 +815,19 @@
     <string name="tsync_capability_server">Le transferentias e copias sur le servitor depende del servicio de immagazinage e de tu permissiones.</string>
     <string name="tsync_capability_history">Le historia de versiones es optional e debe esser activate pro iste carga. Restabilir files require accesso de scriptura e copias retenite.</string>
     <string name="tsync_capability_comparison">Si le duo servicios non provide le mesme summa de controlo, le comparation pote usar le dimension o le tempore de modification del file.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Applicationes preste pro congelation: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Applicationes: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Applicationes blocate: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Applicationes web blocate: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Photos: %1$d</item>
+    </plurals>
 </resources>

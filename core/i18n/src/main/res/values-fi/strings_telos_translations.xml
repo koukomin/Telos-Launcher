@@ -2057,4 +2057,19 @@
     <string name="tsync_capability_server">Palvelinpuolen siirrot ja kopiot riippuvat tallennuspalvelusta ja käyttöoikeuksistasi.</string>
     <string name="tsync_capability_history">Versiohistoria on valinnainen, ja se on otettava käyttöön tässä työssä. Tiedostojen palauttaminen vaatii kirjoitusoikeudet ja säilytetyt kopiot.</string>
     <string name="tsync_capability_comparison">Jos molemmat palvelut eivät tarjoa samaa tarkistussummaa, tiedostojen vertailu saattaa käyttää kokoa tai muokkausaikaa.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Jäädytettävät sovellukset: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Sovellukset: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Lukitut sovellukset: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Lukitut verkkosovellukset: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Kuvat: %1$d</item>
+    </plurals>
 </resources>

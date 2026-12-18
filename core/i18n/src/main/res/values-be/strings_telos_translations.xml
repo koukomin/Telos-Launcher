@@ -938,4 +938,19 @@
     <string name="tsync_capability_server">Пераносы і копіі на баку сервера залежаць ад службы захоўвання і вашых дазволаў.</string>
     <string name="tsync_capability_history">Гісторыя версій неабавязковая і павінна быць уключана для гэтага задання. Для аднаўлення файлаў неабходны доступ для запісу і захаваныя копіі.</string>
     <string name="tsync_capability_comparison">Калі абодва сэрвісы не забяспечваюць аднолькавую кантрольную суму, параўнанне файлаў можа выкарыстоўваць памер або час мадыфікацыі.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Праграмы, гатовыя да замарожвання: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Праграмы: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Заблакіраваныя праграмы: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Заблакіраваныя вэб-праграмы: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Фота: %1$d</item>
+    </plurals>
 </resources>

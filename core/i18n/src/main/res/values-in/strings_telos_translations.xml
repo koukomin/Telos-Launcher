@@ -807,4 +807,19 @@
     <string name="tsync_capability_server">Pemindahan dan penyalinan sisi server bergantung pada layanan penyimpanan dan izin Anda.</string>
     <string name="tsync_capability_history">Riwayat versi bersifat opsional dan harus diaktifkan untuk pekerjaan ini. Memulihkan file memerlukan akses tulis dan salinan yang disimpan.</string>
     <string name="tsync_capability_comparison">Jika kedua layanan tidak menyediakan checksum yang sama, perbandingan file mungkin menggunakan ukuran atau waktu modifikasi.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplikasi siap dibekukan: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Aplikasi: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Aplikasi terkunci: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Aplikasi web terkunci: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Foto: %1$d</item>
+    </plurals>
 </resources>

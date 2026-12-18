@@ -1512,4 +1512,19 @@
     <string name="tsync_capability_server">Les déplacements et copies côté serveur dépendent du service de stockage et de vos autorisations.</string>
     <string name="tsync_capability_history">L\'historique des versions est facultatif et doit être activé pour cette tâche. La restauration de fichiers nécessite un accès en écriture et des copies conservées.</string>
     <string name="tsync_capability_comparison">Si les deux services ne fournissent pas la même somme de contrôle, la comparaison des fichiers peut utiliser la taille ou l\'heure de modification.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Applications prêtes à être gelées : %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Applications : %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Applications verrouillées : %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Applications web verrouillées : %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Photos : %1$d</item>
+    </plurals>
 </resources>

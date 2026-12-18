@@ -1763,4 +1763,19 @@
     <string name="tsync_capability_server">Przenoszenie i kopiowanie po stronie serwera zależy od usługi przechowywania i Twoich uprawnień.</string>
     <string name="tsync_capability_history">Historia wersji jest opcjonalna i musi być włączona dla tego zadania. Przywracanie plików wymaga dostępu do zapisu i zachowanych kopii.</string>
     <string name="tsync_capability_comparison">Jeśli obie usługi nie zapewniają tej samej sumy kontrolnej, porównanie plików może uwzględniać rozmiar lub czas modyfikacji.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplikacje gotowe do zamrożenia: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Aplikacje: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Zablokowane aplikacje: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Zablokowane aplikacje internetowe: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Zdjęcia: %1$d</item>
+    </plurals>
 </resources>

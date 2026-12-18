@@ -1630,4 +1630,19 @@
     <string name="tsync_capability_server">服务器端移动和复制取决于存储服务和您的权限。</string>
     <string name="tsync_capability_history">版本历史记录是可选的，并且必须为此作业启用。恢复文件需要写访问权限和保留的副本。</string>
     <string name="tsync_capability_comparison">如果两种服务不提供相同的校验和，则文件比较可能会使用大小或修改时间。</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">可冻结的应用：%1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">应用：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">已锁定的应用：%1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">已锁定的网页应用：%1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">照片：%1$d</item>
+    </plurals>
 </resources>

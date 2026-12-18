@@ -2265,4 +2265,19 @@
     <string name="tsync_capability_server">Переміщення та копіювання на стороні сервера залежать від служби зберігання та ваших дозволів.</string>
     <string name="tsync_capability_history">Журнал версій є необов’язковим і має бути ввімкнено для цієї роботи. Для відновлення файлів потрібен доступ для запису та збереження копій.</string>
     <string name="tsync_capability_comparison">Якщо обидві служби не надають однакову контрольну суму, порівняння файлів може використовувати розмір або час модифікації.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Програми, готові до заморожування: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Програми: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Заблоковані програми: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Заблоковані вебпрограми: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Фотографії: %1$d</item>
+    </plurals>
 </resources>

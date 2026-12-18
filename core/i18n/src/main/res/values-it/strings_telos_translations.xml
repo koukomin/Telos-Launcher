@@ -1507,4 +1507,19 @@
     <string name="tsync_capability_server">Gli spostamenti e le copie lato server dipendono dal servizio di archiviazione e dalle autorizzazioni.</string>
     <string name="tsync_capability_history">La cronologia delle versioni è facoltativa e deve essere abilitata per questo lavoro. Il ripristino dei file richiede l\'accesso in scrittura e la conservazione delle copie.</string>
     <string name="tsync_capability_comparison">Se entrambi i servizi non forniscono lo stesso checksum, il confronto dei file potrebbe utilizzare la dimensione o il tempo di modifica.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">App pronte per il congelamento: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">App: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">App bloccate: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">App web bloccate: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Foto: %1$d</item>
+    </plurals>
 </resources>

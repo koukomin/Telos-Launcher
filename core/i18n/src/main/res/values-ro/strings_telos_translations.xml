@@ -2024,4 +2024,19 @@
     <string name="tsync_capability_server">Mutările și copiile pe partea de server depind de serviciul de stocare și de permisiunile dvs.</string>
     <string name="tsync_capability_history">Istoricul versiunilor este opțional și trebuie să fie activat pentru această sarcină. Restaurarea fișierelor necesită acces la scriere și copii păstrate.</string>
     <string name="tsync_capability_comparison">Dacă ambele servicii nu oferă aceeași sumă de verificare, compararea fișierelor poate folosi dimensiunea sau timpul de modificare.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Aplicații gata de înghețare: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Aplicații: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Aplicații blocate: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Aplicații web blocate: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Fotografii: %1$d</item>
+    </plurals>
 </resources>

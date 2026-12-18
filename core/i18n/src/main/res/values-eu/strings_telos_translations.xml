@@ -938,4 +938,19 @@
     <string name="tsync_capability_server">Zerbitzariaren aldeko mugimenduak eta kopiak biltegiratze-zerbitzuaren eta zure baimenen araberakoak dira.</string>
     <string name="tsync_capability_history">Bertsioen historia hautazkoa da eta gaituta egon behar da lan honetarako. Fitxategiak leheneratzeko idazteko sarbidea eta gordetako kopiak behar dira.</string>
     <string name="tsync_capability_comparison">Bi zerbitzuek ez badute egiaztapen batura bera ematen, fitxategien konparaketak tamaina edo aldaketa denbora erabil dezake.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Izozteko prest dauden aplikazioak: %1$d</item>
+    </plurals>
+    <plurals name="floating_launcher_zone_apps_count">
+        <item quantity="other">Aplikazioak: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Blokeatutako aplikazioak: %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Blokeatutako web-aplikazioak: %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Argazkiak: %1$d</item>
+    </plurals>
 </resources>
