@@ -657,7 +657,7 @@
     <string name="floating_launcher_notification_title">Floating launcher is active</string>
     <string name="floating_launcher_notification_text">Tap to change settings</string>
     <string name="preference_screen_dynamic_island">Dynamic Island</string>
-    <string name="preference_screen_dynamic_island_summary">A small pill over other apps for live media, calls, timers and charging</string>
+    <string name="preference_screen_dynamic_island_summary">कॉल, टाइमर, मीडिया, चार्जिंग, टॉर्च, अलार्म, कैलेंडर, सूचनाओं, ध्वनि और VPN के लिए दूसरे ऐप्लिकेशन के ऊपर एक छोटी पट्टी</string>
     <string name="preference_dynamic_island">Enable Dynamic Island</string>
     <string name="preference_dynamic_island_summary">Shows a small pill near the top of the screen, even while using other apps, for whichever of media playback, an active call, a running timer or charging is most relevant right now</string>
     <string name="missing_permission_dynamic_island">Showing the Dynamic Island pill over other apps requires the display-over-other-apps permission.</string>
@@ -926,7 +926,7 @@
     <string name="store_audio_focus_mute_app_summary">Completely silences all audio output from this application</string>
     <string name="store_tab_installed_apps">Installed Apps</string>
     <string name="store_show_virtual_apps">Show virtual apps</string>
-    <string name="preference_screen_tweaks">Tweaks</string>
+    <string name="preference_screen_tweaks">सूक्ष्म बदलाव</string>
     <string name="preference_screen_tweaks_summary">System-level customizations, refresh rate, and volume controls (Shizuku/Root)</string>
     <string name="settings_system_automation">System Automation &amp; Shizuku</string>
     <string name="settings_shizuku_autostart">Shizuku Auto-Start</string>

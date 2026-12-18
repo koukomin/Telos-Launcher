@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Izbriši kolačiće i podatke web-mjesta ove web-aplikacije</string>
     <string name="au5_webapps3_clear_done">Kolačići i podaci web-mjesta izbrisani</string>
     <string name="au5_wgtorrent_title">Torrenti kroz Telos Network WireGuard</string>
-    <string name="au5_wgtorrent_desc">Torrenti (Telos Downloads i Telos Video) povezuju se samo putem odabranog WireGuard proxyja usluge Telos Network. Telos za to otvara lokalni HTTP proxy koji postoji samo dok je Telos Network uključen i proxy povezan. Inače torrenti čekaju i ništa se ne povezuje izravno. Ovo zamjenjuje gornji proxy za torrente. HTTP proxy prenosi samo TCP pa su DHT i uTP isključeni. Dok radi, i druge aplikacije na ovom uređaju mogle bi koristiti lokalni proxy.</string>
+    <string name="au5_wgtorrent_desc">Torrenti (Telos Transfer i Telos Video) povezuju se samo putem odabranog WireGuard proxyja usluge Telos Network. Telos za to otvara lokalni HTTP proxy koji postoji samo dok je Telos Network uključen i proxy povezan. Inače torrenti čekaju i ništa se ne povezuje izravno. Ovo zamjenjuje gornji proxy za torrente. HTTP proxy prenosi samo TCP pa su DHT i uTP isključeni. Dok radi, i druge aplikacije na ovom uređaju mogle bi koristiti lokalni proxy.</string>
     <string name="au5_wgtorrent_none">Ne koristi se</string>
     <string name="au5_wgtorrent_no_configs">U usluzi Telos Network još nema WireGuard proxyja.</string>
     <string name="au5_wgtorrent_summary">Torrenti putem WireGuarda: %1$s</string>

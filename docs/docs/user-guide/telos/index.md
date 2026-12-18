@@ -117,6 +117,16 @@ when you increase Android text size.
 
 <!-- coderabbit-ai-generated-section:v1:db04e75eca643ed0189e5d36320a08ee480ba9b22cfb72792b75f9e278511095 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b0f5d2a8dda10cf5e41cc6f3badbf417e52affbc081da924dfbb4e022ac7075f -->
+
+<!-- coderabbit-ai-generated-section:v1:c0eb10004ba6220b2250e7ce5329a5e9839d0ad13db4e676803e31186c1bc920 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5173bf4d4bd5dbdc0198bc2e9e8ec0f2ebbc8d4d1222c395dfcf311c934b069c -->
+
 | App | Purpose | Details |
 | --- | --- | --- |
 | Telos Phone | Calls, recents, contacts, call recording, call screening, SIP | [Phone](./phone/) |
@@ -130,14 +140,8 @@ when you increase Android text size.
 | Telos Camera | Telos camera, RAW, discreet capture, IP webcam | [Camera](./camera/) |
 | Telos Notes | Notes with sync and import | [Notes](./notes/) |
 | Telos Calendar | Calendar with local and synced calendars | [Calendar](./calendar/) |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:c0eb10004ba6220b2250e7ce5329a5e9839d0ad13db4e676803e31186c1bc920 -->
-
-| Telos Downloads | Download manager for links with resume and a queue | [Downloads](./downloads/) |
+| Telos Transfer | Download manager for links with resume and a queue | [Downloads](./downloads/) |
 | Telos Sync | Folder backup and sync with Preview, Kados and optional versions | [Sync](./sync/) |
-
-<!-- /coderabbit-ai-generated:v1 -->
 | Telos Calculator | Standard and scientific calculator, VAT, converters | [Calculator](./calculator/) |
 | Telos Viewer | Photos, immersive viewer, PDF highlight, comics, SVG/PSD/AI/CDR, Office edit | [Viewer](./photos/) |
 | Telos Media | Music, radio, video and TV in one app | [Media](./media/) |
@@ -156,6 +160,10 @@ when you increase Android text size.
 | Akou | Music recognition | [Akou](./akou/) |
 | KeePassTL | KeePass vaults | [KeePassTL](./keepasstl) |
 | Clock | World clock, alarms, timer and stopwatch | [Clock](./clock) |
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

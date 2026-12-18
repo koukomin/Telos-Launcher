@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Downloads</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Fittex fid-downloads</string>
     <string name="dl_tab_all">Kollha</string>
     <string name="dl_tab_active">Attivi</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Falliti</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Għad m\'hemm l-ebda download</string>
-    <string name="dl_empty_text">Agħfas Żid u waħħal link, jew ixxerja link ma\' Telos Downloads.</string>
+    <string name="dl_empty_text">Agħfas Żid u waħħal link, jew ixxerja link ma\' Telos Transfer.</string>
     <string name="dl_empty_filter_title">Xejn hawn</string>
     <string name="dl_empty_filter_text">L-ebda download ma jaqbel ma\' dan il-filtru.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Niżżel</string>
     <string name="dl_t_add_without_list">Żid mingħajr lista tal-fajls</string>
     <string name="dl_t_duplicate">Dan it-torrent diġà qiegħed fil-lista</string>
-    <string name="dl_t_download_in_downloads">Niżżel f\'Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Niżżel f\'Telos Transfer</string>
     <string name="dl_t_prio_skip">Aqbeż</string>
     <string name="dl_t_prio_low">Baxxa</string>
     <string name="dl_t_prio_normal">Normali</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Limitu tal-veloċità ta\' dan it-torrent (KB/s, 0 = bla limitu)</string>
     <string name="dl_p3_file_missing">Fajl nieqes</string>
     <string name="dl_p3_backup_group_downloads">Downloads</string>
-    <string name="dl_p3_backup_group_downloads_summary">Il-lista tad-downloads u s-settings ta\' Telos Downloads (mhux il-fajls imniżżlin, mhux cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Il-lista tad-downloads u s-settings ta\' Telos Transfer (mhux il-fajls imniżżlin, mhux cookies)</string>
     <string name="dl_p3_download_with_telos">Niżżel b\'Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Żid download %1$d</item>

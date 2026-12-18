@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">다운로드</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">다운로드 검색</string>
     <string name="dl_tab_all">전체</string>
     <string name="dl_tab_active">진행 중</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">실패</string>
     <string name="dl_tab_torrents">토렌트</string>
     <string name="dl_empty_title">아직 다운로드가 없어요</string>
-    <string name="dl_empty_text">추가를 누르고 링크를 붙여넣거나, 링크를 Telos 다운로드로 공유하세요.</string>
+    <string name="dl_empty_text">추가를 누르고 링크를 붙여넣거나, 링크를 Telos Transfer로 공유하세요.</string>
     <string name="dl_empty_filter_title">항목이 없어요</string>
     <string name="dl_empty_filter_text">이 필터와 일치하는 다운로드가 없어요.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">다운로드</string>
     <string name="dl_t_add_without_list">파일 목록 없이 추가</string>
     <string name="dl_t_duplicate">이미 목록에 있는 토렌트예요</string>
-    <string name="dl_t_download_in_downloads">Telos 다운로드에서 받기</string>
+    <string name="dl_t_download_in_downloads">Telos Transfer에서 받기</string>
     <string name="dl_t_prio_skip">건너뛰기</string>
     <string name="dl_t_prio_low">낮음</string>
     <string name="dl_t_prio_normal">보통</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">이 토렌트의 속도 제한 (KB/s, 0 = 제한 없음)</string>
     <string name="dl_p3_file_missing">파일 없음</string>
     <string name="dl_p3_backup_group_downloads">다운로드</string>
-    <string name="dl_p3_backup_group_downloads_summary">다운로드 목록과 Telos 다운로드 설정 (다운로드한 파일과 쿠키는 제외)</string>
+    <string name="dl_p3_backup_group_downloads_summary">다운로드 목록과 Telos Transfer 설정 (다운로드한 파일과 쿠키는 제외)</string>
     <string name="dl_p3_download_with_telos">Telos로 다운로드</string>
     <plurals name="dl_add_count">
         <item quantity="other">다운로드 %1$d개 추가</item>

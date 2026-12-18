@@ -270,9 +270,15 @@ Tor does not support UDP; check the VPN and torrent routing in your setup before
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
-- **Streams:** besides Play, a stream can **Open with** another player (http(s) or magnet) or be sent to Telos Downloads. The overflow menu reports whether the shared streaming server at `127.0.0.1:11470` answers. Without a Stremio account, named **Profiles** keep separate local libraries.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b2128645850d3cb04e43208a54b413078d61cab143c05f8b0ddf1f1dfd9cf92 -->
+
+- **Streams:** besides Play, a stream can **Open with** another player (http(s) or magnet) or be sent to Telos Transfer. The overflow menu reports whether the shared streaming server at `127.0.0.1:11470` answers. Without a Stremio account, named **Profiles** keep separate local libraries.
 - **Detail page:** artwork, year, runtime, rating, genres, description and cast. A movie has **Play**; a series has seasons
   and episodes. **Save** puts the title in your **Library** tab (stored on this phone only).
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:8ffe9204eb33253876f9ac72fb486bad29d71c26d17f8575a058c7f58d8ee53e -->

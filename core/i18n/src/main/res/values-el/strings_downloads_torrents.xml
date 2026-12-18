@@ -34,7 +34,7 @@
     <string name="dl_t_download_button">Λήψη</string>
     <string name="dl_t_add_without_list">Προσθήκη χωρίς λίστα αρχείων</string>
     <string name="dl_t_duplicate">Αυτό το torrent υπάρχει ήδη στη λίστα</string>
-    <string name="dl_t_download_in_downloads">Λήψη στις Λήψεις Telos</string>
+    <string name="dl_t_download_in_downloads">Λήψη στο Telos Transfer</string>
     <string name="dl_t_prio_skip">Παράλειψη</string>
     <string name="dl_t_prio_low">Χαμηλή</string>
     <string name="dl_t_prio_normal">Κανονική</string>

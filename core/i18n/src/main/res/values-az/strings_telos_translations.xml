@@ -20,7 +20,7 @@
     <string name="store_audio_focus_mute_app_summary">Completely silences all audio output from this application</string>
     <string name="store_tab_installed_apps">Installed Apps</string>
     <string name="store_show_virtual_apps">Show virtual apps</string>
-    <string name="preference_screen_tweaks">Tweaks</string>
+    <string name="preference_screen_tweaks">İncə ayarlar</string>
     <string name="preference_screen_tweaks_summary">System-level customizations, refresh rate, and volume controls (Shizuku/Root)</string>
     <string name="settings_system_automation">System Automation &amp; Shizuku</string>
     <string name="settings_shizuku_autostart">Shizuku Auto-Start</string>

@@ -150,6 +150,32 @@ and their descriptions wrap as you increase Android text size.
 
 <!-- coderabbit-ai-generated-section:v1:1938daa2d39d276bffd868454c5f6a8672b47a59d9815e220e8f0198de12e938 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:edcc7cc37521ba84ee0a30c2caeac6246fff63f6dda453648512f94de58bcacc -->
+
+<!-- coderabbit-ai-generated-section:v1:dc9455d9d514dcb3661746f396987676705d71d0d4530a4a60e3e7cca6e93da4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e60370931e6dae22e187eb930e35501f3aabc6d56981d53457e47144da3fe70c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f32570a59d80e879eb586c379d20fa3486055db6b74dd905c197224351082661 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb2552754eb33ce1e1cddd5c83f89c4ce8b44339298a8e249dc21c3107d27a91 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:466bc69752b4221b356b4cb0e90104f9e7aa0039065e816d7355991aca6f61a9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d9e44a79f8ea481833a64b0707f748fd3cc1f03a9c8cb8326bf98efd23438bd7 -->
+
 | Part | What it is | Docs |
 | --- | --- | --- |
 | **The launcher** | Unified search with tiered match ranking (exact > prefix > substring > fuzzy), 4 Cyber-Tech App Drawer animation styles (Classic Slide, Cyber-Matrix Reveal, Holo-Portal Expansion, Command Deck HUD) with live demo preview, home screen, widgets, favorites and tags, themes, plugins, desktop mode, overlays, protection | [Launcher](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/launcher/) |
@@ -164,50 +190,32 @@ and their descriptions wrap as you increase Android text size.
 | **Ermis** | Native IMAP/SMTP email with verified TLS, full-screen reading/composition, passive offline HTML with a bounded resident mail cache, existing folders and safe moves, bounded recent server search, reply-all, original-message forwarding, encrypted local drafts, Cc/Bcc, device contact picking, multiple accounts, conversations, attachments, notes and optional Google/microG account consent (provider dependent; not Gmail feature parity) | [Ermis](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/ermis/) |
 | **Telos Calendar** | Month and agenda calendar, local calendar, Google and CalDAV through the system | [Calendar](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calendar/) |
 | **Applications** | Installed packages: freeze, AppOps, per-app firewall rules stored in Telos Network, ART/dex | [Applications](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/apps/) |
-| **Telos System** | Searchable Your Android hub (device card, RAM/storage, feature cards), CPU and RAM gauges, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), <!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:dc9455d9d514dcb3661746f396987676705d71d0d4530a4a60e3e7cca6e93da4 -->
-
-shortcuts to Applications, Network, Flashlight and Keyboard, search and text size in the System menu
-
-<!-- /coderabbit-ai-generated:v1 --> | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
-| **Telos Downloads** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
+| **Telos System** | Searchable Your Android hub (device card, RAM/storage, feature cards), CPU and RAM gauges, processes, tweaks, Privacy Shield, Battery (opt-in screen-off GPS/data/mic/camera/sync with Maps/call hold-outs), built-in Shizuku server (root / wireless / PC ADB, accessibility pairing, autostart, watchdog, labs), shortcuts to Applications, Network, Flashlight and Keyboard, search and text size in the System menu | [System](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/system/) |
+| **Telos Transfer** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
 | **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, one-tap graphical LibreSpeed test with automatic server selection and optional manual or self-hosted servers. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
 | **Telos Camera** | Native photo/video camera with capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
 | **Telos Calculator** | Standard and scientific calculator, VAT, unit and currency converter, history | [Calculator](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/) |
 | **Fit** | Custom Today cards, GPS workouts and private routes, strength coach, weekly review, food and label scanning, sleep tools, and Health Connect | [Fit](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/fit/) |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:f32570a59d80e879eb586c379d20fa3486055db6b74dd905c197224351082661 -->
-
-| **Telos Viewer** | Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, <!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:eb2552754eb33ce1e1cddd5c83f89c4ce8b44339298a8e249dc21c3107d27a91 -->
-
-immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:466bc69752b4221b356b4cb0e90104f9e7aa0039065e816d7355991aca6f61a9 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d9e44a79f8ea481833a64b0707f748fd3cc1f03a9c8cb8326bf98efd23438bd7 -->
-
-editor with undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| **Telos Viewer** | Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, immersive viewer with floating photo controls, EXIF, editor with undo, redo, adjustable JPEG quality and export resolution, multi-file sharing) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
 | **Telos Media** | Music, Radio, YouTube Music, local Video, YouTube, TV and **Stremio Fork** in one app: **Listen / Watch / Live** tabs with source chips (the last source is remembered), one mini player above the bar, brightness/volume bars on video and TV, home-screen media metadata and controls for built-in playback as well as external players, the older apps open inside it, **TV** with live channels from iptv-org (country, language and category filters, favorites, recents, your own channels and M3U import, automatic failover to another or updated stream, optional extra Greek playlists and a Greek programme guide with now/next, favorites-first home with Browse and localized categories, optional background playback with a notification, automatic reconnecting when the connection is lost, and animated TV static for channels that are offline; **Stremio Fork**: Telos' own client for Stremio add-ons, written from the public add-on protocol, with add-on management and a directory of add-ons, catalogs, search, detail pages with episodes, a stream list (web, torrent with the file an add-on names, YouTube), subtitles from add-ons, a library and continue watching, Stremio account sign-in shown on entry, a separate account panel with sign-out, account sync (unofficial) for add-ons, library and continue watching, watched marks on movies and episodes from Stremio and the connected Trakt account, no add-ons or content included and not affiliated with Stremio), music and radio pause while a video plays, Share from long-press menus (songs, albums, videos, radio stations with a Telos import link, contacts, notes, files, documents, installed APKs); file shares from Files, Viewer, Media and Screenshot use the shared share/grant handling | [Media](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/media/) |
 | **Telos Music** | Local library with a Home tab (genre chips, quick picks, shelves), artwork-tinted Now Playing, sharing, lyrics, scrobbling, tag editor; Media3 plus official NextLib FFmpeg decoders | [Music](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/) |
 | **Telos Video** | Library, streams, torrents, subtitles and Trakt; shared thin-line player with Stremio, speed presets and chapter-aware credit skipping | [Video](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/video/) |
 | **Telos Radio** | Internet radio with station search, sleep timer and stream recording; Media3 plus official NextLib FFmpeg decoders | [Radio](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/radio/) |
 | **Telos Store** | Install and update apps from GitHub, F-Droid and more, manages the Telos apps, and lists Play Store apps when Play is installed. App details show the installer recorded by Android. If an individual update has a different signing certificate, Store opens the recorded installer when available. Opening Store with Play installed goes to Play updates, scans, and **Unfreeze and update in Play Store** thaws frozen apps, can block their network, and opens Play on the updates list | [Store](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/store/) |
 | **Smart Freeze** | Freeze or hide apps through Shizuku, root, device owner or Island, with a Freeze Now Quick Settings tile (`Freeze Now`) showing thawed app count and on-demand freeze (a launcher feature in Settings, not a Telos app) | [Smart Freeze](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/freeze/) |
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -1127,9 +1135,15 @@ The legacy ZIP controls remain available for earlier backups. The table below de
 
 Backup and restore ask first **what** to include: **Launcher** (settings and the rest of the table), **Notes**, **Calendar** (the local calendars as `.ics`) and **Downloads** (download list and settings), each with a checkbox and an **All** button. On restore only the parts that the file contains are offered, and unticked parts are not touched.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6803f5ad2c0bdf5e707ca247c28c1500ba38ac2e0ddc7cf613ee4b912255e834 -->
+
 | Included | Not included |
 | --- | --- |
-| Settings, favorites and saved items (usage weights, pin position, visibility), custom icons, labels and tags, widgets, quick actions, custom color, shape, transparency and typography themes, Telos Notes, local calendars of Telos Calendar, download list and settings of Telos Downloads (their own parts) | Cloud logins (Nextcloud, ownCloud, notes sync), calendars of accounts (the account has them), plugin enable state, wallpaper, icon packs, intruder photos, passwords and API keys of the Telos apps, hidden and protected call numbers, the custom lock PIN hash (a restore keeps the device's own PIN lock) |
+| Settings, favorites and saved items (usage weights, pin position, visibility), custom icons, labels and tags, widgets, quick actions, custom color, shape, transparency and typography themes, Telos Notes, local calendars of Telos Calendar, download list and settings of Telos Transfer (their own parts) | Cloud logins (Nextcloud, ownCloud, notes sync), calendars of accounts (the account has them), plugin enable state, wallpaper, icon packs, intruder photos, passwords and API keys of the Telos apps, hidden and protected call numbers, the custom lock PIN hash (a restore keeps the device's own PIN lock) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - Restore wipes saved favorites first, then imports the file; secrets already on the device are kept. A SIP or phonebook account without a password after restore is switched off.
 - A failed backup shows an error with **Try again**. If some parts of a restore fail, the other parts are still restored and a warning is shown.
@@ -1759,7 +1773,13 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 <!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
 
-### Telos Downloads
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a289c06e4c4759667f0307dd6ae16cd23f0c5d4d1ed0f1b0f706f95d40c67ad8 -->
+
+### Telos Transfer
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
 
@@ -1787,6 +1807,10 @@ Uploads use bounded memory and a temporary private cache copy. They need free ca
 
 A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:67fd3799c8abe3536c0e7693e5b0cc5187b0aaca3cc924cb9a270b605a34bba3 -->
+
 - HTTP and HTTPS downloads with up to 16 connections per file (byte ranges); an idle connection takes over half of the biggest part that is left
 - Resume after a restart or a lost network, checked against size, ETag and Last-Modified; mirrors, redirects, file name from Content-Disposition
 - Queue with a limit of parallel downloads, priorities, retry with backoff, Wi-Fi only, pause on low battery, speed limit (global and per download)
@@ -1796,7 +1820,9 @@ A download manager for links. [Docs](https://koukomin.github.io/Telos-Launcher/d
 - Foreground service with a progress notification, pause and cancel; open or share when finished
 - **Torrents** (libtorrent, [docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/torrents)): magnet links, `.torrent` addresses and files (picker, share, Open with, next to Telos Video); the file list is read first and files can be chosen, with priorities, before and during the download; download in order; pause, resume, force recheck, force reannounce; seeding with ratio and time limits or stop at 100 %; download and upload limits, maximum active downloads and seeds; DHT, PEX, local peer discovery, uTP, encryption mode, fixed or random port, UPnP and NAT-PMP; peers (address, client, speed, flags), trackers (state, add a tracker) and a piece map in the details; resume data so torrents survive a restart; Wi-Fi only, battery rule, notifications and the foreground service as for other downloads
 - Torrent data is written to a working folder in the app storage and copied to your folder when complete (libtorrent needs real files, not a folder picker); seeding goes on from the working folder
-- One torrent session for Telos Video and Telos Downloads (same port, settings and IP filter); the IP block lists (Spamhaus DROP, FireHOL level 1, Naunter, your own) show their licence and the date written in the list. Which other lists were checked, and why they are not offered, is in the docs
+- One torrent session for Telos Video and Telos Transfer (same port, settings and IP filter); the IP block lists (Spamhaus DROP, FireHOL level 1, Naunter, your own) show their licence and the date written in the list. Which other lists were checked, and why they are not offered, is in the docs
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Video and audio sites** ([docs](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/media)): yt-dlp through youtubedl-android; paste or share a link, "Analyze" (title, thumbnail, uploader, duration, resolutions, playlist with item choice), best quality or a height limit, audio only as mp3, m4a or opus, container, subtitles as files or embedded, embedded thumbnail and metadata, SponsorBlock cut; cookies from a cookies.txt or from the Telos browser for sites with a login; progress, speed and remaining time read from yt-dlp, pause and resume from the partial files, readable errors, "Update the downloader" with version and date, and an optional switch that fetches the newest yt-dlp once a day on Wi-Fi in the background. **Optional in the build:** the runtime (Python, yt-dlp, FFmpeg) adds about 70 MB, so it is only included with `-Ptelos.media=true`; the default build has the screen but says it is missing. You are responsible for what you download and for the terms of the sites
 - Capture: single video site links in the add sheet open the media sheet; optional "Detect links in the clipboard" (off) offers copied links, video links and magnet links with one tap; "Download with Telos" in the menu of the web apps; the share target accepts text and links. No "Open with" for video sites
@@ -2022,8 +2048,12 @@ A video library and player. It plays the videos on your phone, web streams, and 
 <details>
 <summary><b>Web streams, torrents, subtitles, Trakt and the separate process</b></summary>
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4832b16d6a6a3d35b975890cd478a24498633adff3228c0d7d8f8b4e496610f4 -->
+
 - **Web streams:** HLS, DASH, RTSP and plain video links via "Play from the web". A magnet link or address on the clipboard is filled in automatically.
-- **Peer block lists:** optional IP block lists for torrents (Spamhaus DROP, FireHOL level 1, Naunter BT_BlockLists which its author no longer actively maintains, or your own list by https address or file in p2p, ipfilter.dat, CIDR or netset format), downloaded only after you switch them on, updated automatically (off, daily, weekly) and applied to the one torrent session shared with Telos Downloads. It reduces unwanted peers but does not hide your IP address.
+- **Peer block lists:** optional IP block lists for torrents (Spamhaus DROP, FireHOL level 1, Naunter BT_BlockLists which its author no longer actively maintains, or your own list by https address or file in p2p, ipfilter.dat, CIDR or netset format), downloaded only after you switch them on, updated automatically (off, daily, weekly) and applied to the one torrent session shared with Telos Transfer. It reduces unwanted peers but does not hide your IP address.
 - **Torrents:** magnet links, `.torrent` addresses and files open in Telos Video from any app or browser. The video downloads in order while it plays, through a local-only address, on Wi-Fi only by default, and everything is deleted when the player closes. Only play content you are allowed to watch: torrent networks show your IP address to other peers.
 - **Subtitles:** external files (SRT, VTT, ASS / SSA, TTML), embedded tracks, and online search or automatic download **without an account** from OpenSubtitles (old REST API, by file hash and by name) and Podnapisi, plus [OpenSubtitles.com](https://www.opensubtitles.com) with your own key as an optional source. Sources can be switched on and off and ordered; results are ranked by your language order and match, converted to UTF-8, and remembered per video. Also for torrents. Subtitle requests follow at most 5 redirects and refuse redirects to loopback, link-local or private addresses unless the first address was one too.
 - **Trakt.tv:** sign in in the browser (you log in on trakt.tv, no codes to type) or with a device code, scrobbling (off by default) of recognized movies and episodes only, failed stops queued and retried, watched marks in the library, add titles to the watchlist (your own Trakt application).
@@ -2031,6 +2061,8 @@ A video library and player. It plays the videos on your phone, web streams, and 
   - **Private mode:** toggle in the player to temporarily stop saving watch history and Trakt scrobbling.
 - **Video library:** tabs Library, Movies (year in the name), Series (seasons), Other and Folders; an optional, confirmed action to organise recognized files into Movies and Series folders (Android 11+).
 - **Video services dialog:** TMDB key, subtitle sources, OpenSubtitles User-Agent, optional OpenSubtitles.com key and account, network folders, languages, automatic subtitles, torrents Wi-Fi only, separate process, Trakt. Keys and passwords are encrypted with the Android Keystore.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 </details>
 
@@ -2313,6 +2345,10 @@ adapted, the original license is respected.
 
 <!-- coderabbit-ai-generated-section:v1:1927fc5c9a3ea867747aa9dd8b9e865c9c67ff88dbbeda808f6e2522644f8878 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cd2d2bf5f04c3db16bcd20601be7284a9513a135e64429b4cc7024f2c639286f -->
+
 | Project | License | What Telos uses it for |
 | --- | --- | --- |
 | [libarchive](https://libarchive.org) with [libarchive-android](https://github.com/zhanghai/libarchive-android) | BSD-2-Clause, Apache-2.0 | RAR and RAR5 reading in Telos Files (standard version only, prebuilt library, used unchanged) |
@@ -2338,13 +2374,13 @@ adapted, the original license is respected.
 | [Stremio add-on protocol](https://github.com/Stremio/stremio-addon-sdk) (docs) and [stremio-core](https://github.com/Stremio/stremio-core) (API types) and [stremio-watched-bitfield](https://github.com/Stremio/stremio-watched-bitfield) (watched-state format) | MIT | The public description of the add-on protocol (manifest, catalog, meta, stream, subtitles and add-on catalog requests) and the request formats of the account service documented in stremio-core were used to write Telos' own client in Telos Media. No code of Stremio or of other Stremio clients is used |
 | [iptv-org](https://github.com/iptv-org/iptv) (API and database) | Unlicense (public domain) | Channel list, logos and stream addresses of Telos TV, downloaded from `iptv-org.github.io/api` only after you accept the disclaimer and open TV. The streams belong to third parties |
 | [iptv-org/iptv](https://github.com/iptv-org/iptv), [Free-TV/IPTV](https://github.com/Free-TV/IPTV), [greektvm3u](https://github.com/filipposfilippides/greektvm3u) and the XMLTV guides (`ext.greektv.app`, `epgshare01.online`) | no license stated | Optional extra Greek channels and programme guide for Telos TV. Fetched at run time on your device only when Greece is selected and TV is open; nothing is bundled or redistributed, and nothing is shown if they do not work |
-| [Gopeed](https://github.com/GopeedLab/gopeed) | GPL-3.0 | Ideas for Telos Downloads: segmented downloads that resume, task filters, categories, headers and proxy (written from scratch, no code was copied) |
-| [Ketch](https://github.com/linroid/Ketch) | Apache-2.0 | Ideas for Telos Downloads: connections that help each other, clipboard link detection, queue and speed limits (written from scratch, no code was copied) |
-| [Kite](https://github.com/zenzer0s/kite) | GPLv3 | Ideas for the video and audio sites part of Telos Downloads: yt-dlp with updates, format choice, cookies from a web view, queue (Flutter/Dart, nothing to reuse; no code was copied) |
+| [Gopeed](https://github.com/GopeedLab/gopeed) | GPL-3.0 | Ideas for Telos Transfer: segmented downloads that resume, task filters, categories, headers and proxy (written from scratch, no code was copied) |
+| [Ketch](https://github.com/linroid/Ketch) | Apache-2.0 | Ideas for Telos Transfer: connections that help each other, clipboard link detection, queue and speed limits (written from scratch, no code was copied) |
+| [Kite](https://github.com/zenzer0s/kite) | GPLv3 | Ideas for the video and audio sites part of Telos Transfer: yt-dlp with updates, format choice, cookies from a web view, queue (Flutter/Dart, nothing to reuse; no code was copied) |
 | [AIO Video Downloader](https://github.com/shibaFoss/AIO-Video-Downloader) | custom licence, text not verified | Ideas only (yt-dlp downloads with quality and subtitle choice). **No code was used**, because its licence was not checked |
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Unlicense | The extractor and downloader behind video and audio sites, used unchanged inside the optional media build |
 | [youtubedl-android](https://github.com/yausername/youtubedl-android) (junkfood02 fork) | GPL-3.0 | Library that runs yt-dlp, Python and FFmpeg on Android, used unchanged as a Maven dependency in the optional media build; FFmpeg and Python have their own licences (see `THIRD_PARTY_NOTICES.md`) |
-| [LibreTorrent](https://github.com/proninyaroslav/libretorrent) | GPL-3.0-or-later | Ideas for the torrent part of Telos Downloads: file selection with priorities, sequential download, seeding limits, DHT/PEX/LSD/uTP/encryption/port settings, peers and trackers views, resume data, IP filter (written from scratch on libtorrent4j, no code was copied) |
+| [LibreTorrent](https://github.com/proninyaroslav/libretorrent) | GPL-3.0-or-later | Ideas for the torrent part of Telos Transfer: file selection with priorities, sequential download, seeding limits, DHT/PEX/LSD/uTP/encryption/port settings, peers and trackers views, resume data, IP filter (written from scratch on libtorrent4j, no code was copied) |
 | [Flow](https://github.com/Flow-Tube/Flow) | GPL-3.0 | YouTube link parser, audio stream selection and adapted NewPipe downloader; Media UI inspiration |
 | [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) | GPL-3.0-or-later | YouTube metadata, search and stream extraction |
 | [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) | GPL-3.0-or-later | Reference for the explicit privileged install-session sequence; independently implemented in Telos |
@@ -2380,7 +2416,7 @@ adapted, the original license is respected.
 | [Open Camera OMT](https://github.com/ysdede/opencamera-omt) | GPL-3.0 | Idea for network webcam streaming; foreground LAN MJPEG implementation; no OMT native libraries bundled |
 | [Spy Camera OS](https://spycameraos.com/) | CC-BY-NC-3.0 (open source snapshot) | Feature ideas for discreet/black-screen capture, face/motion auto-shot, hidden folder. No source copied; no auto-email |
 | [Last.fm](https://www.last.fm/api), [Libre.fm](https://libre.fm) and [ListenBrainz](https://listenbrainz.org) | open APIs | Scrobbling in Telos Music and Telos Radio |
-| [libtorrent4j](https://github.com/aldenml/libtorrent4j) and [libtorrent](https://www.libtorrent.org) | MIT / BSD-3-Clause | The torrent session of Telos: streaming in Telos Video and torrent downloads in Telos Downloads |
+| [libtorrent4j](https://github.com/aldenml/libtorrent4j) and [libtorrent](https://www.libtorrent.org) | MIT / BSD-3-Clause | The torrent session of Telos: streaming in Telos Video and torrent downloads in Telos Transfer |
 | [StevenBlack/hosts](https://github.com/StevenBlack/hosts), [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter), [Peter Lowe's list](https://pgl.yoyo.org/adservers/), [OISD](https://oisd.nl), [EasyList](https://easylist.to), [URLhaus](https://urlhaus.abuse.ch), [Naunter/BT_BlockLists](https://github.com/Naunter/BT_BlockLists), [Spamhaus DROP](https://www.spamhaus.org/drop/), [FireHOL level 1](https://iplists.firehol.org/?ipset=firehol_level1) | MIT, GPL-3.0, see notice, GPL-3.0, GPL-3.0 / CC BY-SA 3.0, abuse.ch terms, Unlicense, free with credit to The Spamhaus Project, mixed (see notice) | Optional block lists for web apps and torrents. Not bundled: downloaded from their own servers only when you switch them on |
 | [TMDB](https://www.themoviedb.org) | API terms | Posters and descriptions in Telos Video (not endorsed or certified by TMDB) |
 | [OpenSubtitles](https://www.opensubtitles.com) | API terms | Subtitle search and download in Telos Video |
@@ -2388,6 +2424,8 @@ adapted, the original license is respected.
 | [Solid Explorer](https://play.google.com/store/apps/details?id=pl.solidexplorer2) and [MiXplorer](https://forum.xda-developers.com/t/app-2-2-mixplorer-v6-x-released-fully-featured-file-manager.1523691/) | proprietary / freeware | Layout and feature ideas for Telos Files (no code) |
 | [sshj](https://github.com/hierynomus/sshj), [smbj](https://github.com/hierynomus/smbj), [Apache Commons Net](https://commons.apache.org/proper/commons-net/), [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/), [Zip4j](https://github.com/srikanth-lingala/zip4j), [XZ for Java](https://tukaani.org/xz/java.html), [OkHttp](https://square.github.io/okhttp/), [Bouncy Castle](https://www.bouncycastle.org/) | Apache-2.0 / MIT / 0BSD | SFTP, SMB, FTP, archives (password-protected zip, xz and LZMA), WebDAV and cloud HTTP, cryptography (libraries) |
 | [Cryptomator](https://cryptomator.org) vault format | specification (GPL-3.0 reference code, none used) | Reading Cryptomator vaults, implemented from the published format description |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -2512,7 +2550,13 @@ TV/video controls and system bars respond to taps across portrait letterbox area
 
 <!-- coderabbit-ai-generated-section:v1:7224261842c16c0b95aa73db98309c109a8f9065c03a387b89e0712fc2c682b4 -->
 
-Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. Temporary torrent staging is separate from that HTTP cache budget. Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes. <!-- coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd1795a31a1d99b04c547b25ebc30a16cf56a85164cbc8ff51130be814fec26a -->
+
+Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. Temporary torrent staging is separate from that HTTP cache budget. Stream rows can open http(s) or magnet links in another player or send them to Telos Transfer. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes.
+
+<!-- /coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:11ed66470f0ca9f0f6e860994f5e1283003abb1ce112216d93d616a2509945f3 -->
 

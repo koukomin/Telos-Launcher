@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Failed</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">No downloads yet</string>
-    <string name="dl_empty_text">Tap Add and paste a link, or share a link to Telos Downloads.</string>
+    <string name="dl_empty_text">Tap Add and paste a link, or share a link to Telos Transfer.</string>
     <string name="dl_empty_filter_title">Nothing here</string>
     <string name="dl_empty_filter_text">No downloads match this filter.</string>
     <string name="dl_add">@string/hc_add</string>

@@ -34,7 +34,7 @@
     <string name="dl_t_download_button">Download</string>
     <string name="dl_t_add_without_list">Add without file list</string>
     <string name="dl_t_duplicate">This torrent is already in the list</string>
-    <string name="dl_t_download_in_downloads">Download in Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Download in Telos Transfer</string>
     <string name="dl_t_prio_skip">Skip</string>
     <string name="dl_t_prio_low">Low</string>
     <string name="dl_t_prio_normal">Normal</string>
