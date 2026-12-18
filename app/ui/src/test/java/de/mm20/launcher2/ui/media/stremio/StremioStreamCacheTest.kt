@@ -85,6 +85,37 @@ class StremioStreamCacheTest {
         } finally { cache.release() }
     }
 
+    @Test fun completionDefersSegmentDeletionUntilLastCloseAndIsolatesOtherVideos() {
+        val cache = SimpleCache(temporary.newFolder(), StremioStreamCache.BudgetEvictor(),
+            StandaloneDatabaseProvider(RuntimeEnvironment.getApplication()))
+        try {
+            val watched = StremioStreamCache.VideoScope(cache, "episode1", uri.toString())
+            val replay = StremioStreamCache.VideoScope(cache, "episode1", uri.toString())
+            val other = StremioStreamCache.VideoScope(cache, "episode2", uri.toString())
+            fun source(video: StremioStreamCache.VideoScope, segment: String): DataSource {
+                val factory = CacheDataSource.Factory().setCache(cache).setCacheKeyFactory(video)
+                    .setUpstreamDataSourceFactory { ByteArrayDataSource(byteArrayOf(42)) }
+                return FragmentedCacheDataSource.Factory(factory, video).createDataSource().apply {
+                    open(DataSpec(Uri.parse("${this@StremioStreamCacheTest.uri}/$segment")))
+                    assertEquals(1, read(ByteArray(1), 0, 1))
+                }
+            }
+            source(other, "a").close()
+            source(watched, "a").close()
+            source(watched, "b").close()
+            val first = source(replay, "a")
+            val last = source(replay, "b")
+            watched.completed()
+            first.close()
+            assertEquals(3L, cache.cacheSpace)
+            last.close()
+            assertEquals(1L, cache.cacheSpace)
+            assertTrue(cache.isCached(other.buildCacheKey(DataSpec(Uri.parse("$uri/a"))), 0, 1))
+            other.completed()
+            assertEquals(0L, cache.cacheSpace)
+        } finally { cache.release() }
+    }
+
     @Test fun storageReserveAndOverflowSafeBudget() {
         val gib = 1024L * 1024 * 1024
         assertEquals(0L, stremioStorageReserve(0))

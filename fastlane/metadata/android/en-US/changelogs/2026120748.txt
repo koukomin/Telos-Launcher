@@ -1,4 +1,4 @@
-• Adapt the Stremio HTTP cache to free space.
+• Clean up watched HTTP streams in Stremio.
 • Show the add-on notice before opening links; clarify torrent risks.
 • Faster YouTube startup and simpler Media navigation.
 • Unified Media settings and Stremio account sign-in.

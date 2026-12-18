@@ -8,6 +8,8 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheEvictor
 import androidx.media3.datasource.cache.CacheSpan
+import androidx.media3.datasource.cache.CacheKeyFactory
+import java.security.MessageDigest
 import androidx.media3.datasource.cache.SimpleCache
 import java.io.File
 import java.util.TreeSet
@@ -26,6 +28,41 @@ internal object StremioStreamCache {
         ).also { cache = it }
         evictor.trim(instance)
         return instance
+    }
+
+    private val readers = mutableMapOf<String, Int>()
+    private val pending = mutableSetOf<String>()
+
+    // INVARIANT: coordinate a purge with every open source (including segment writers)
+    // in this process. Media3 has a distinct cache directory in each player process.
+    internal class VideoScope(private val cache: Cache, videoId: String, url: String) : CacheKeyFactory {
+        private val prefix = "video:" + android.util.Base64.encodeToString(
+            MessageDigest.getInstance("SHA-256").digest("${videoId.length}:$videoId$url".toByteArray()),
+            android.util.Base64.NO_WRAP,
+        ) + ":"
+
+        override fun buildCacheKey(dataSpec: DataSpec) = prefix + CacheKeyFactory.DEFAULT.buildCacheKey(dataSpec)
+
+        fun acquire() = synchronized(readers) {
+            readers[prefix] = (readers[prefix] ?: 0) + 1
+        }
+
+        fun release() = synchronized(readers) {
+            val count = readers.getValue(prefix) - 1
+            if (count > 0) readers[prefix] = count else {
+                readers.remove(prefix)
+                if (pending.remove(prefix)) purge()
+            }
+        }
+
+        fun completed() = synchronized(readers) {
+            if (prefix in readers) pending.add(prefix) else purge()
+        }
+
+        private fun purge() {
+            // Best effort, like cache initialization: IO failure must not stop playback.
+            runCatching { cache.keys.filter { it.startsWith(prefix) }.forEach(cache::removeResource) }
+        }
     }
 
     /** Cache invokes listeners under its lock. Updating only the volatile budget avoids lock inversion. */
@@ -75,12 +112,37 @@ internal fun stremioCacheNeedsEviction(size: Long, maximum: Long, incoming: Long
 }
 
 /** Split long reads into removable spans so the LRU budget applies during playback. */
-internal class FragmentedCacheDataSource(private val delegate: DataSource) : DataSource by delegate {
-    override fun open(dataSpec: DataSpec): Long = delegate.open(
-        dataSpec.buildUpon().setFlags(dataSpec.flags or DataSpec.FLAG_ALLOW_CACHE_FRAGMENTATION).build(),
-    )
+internal class FragmentedCacheDataSource(
+    private val delegate: DataSource,
+    private val video: StremioStreamCache.VideoScope?,
+) : DataSource by delegate {
+    private var acquired = false
 
-    class Factory(private val delegate: DataSource.Factory) : DataSource.Factory {
-        override fun createDataSource(): DataSource = FragmentedCacheDataSource(delegate.createDataSource())
+    override fun open(dataSpec: DataSpec): Long {
+        check(!acquired)
+        video?.acquire()
+        acquired = true
+        // DataSource callers must close even after an unsuccessful open.
+        return delegate.open(
+            dataSpec.buildUpon().setFlags(dataSpec.flags or DataSpec.FLAG_ALLOW_CACHE_FRAGMENTATION).build(),
+        )
+    }
+
+    override fun close() {
+        try {
+            delegate.close()
+        } finally {
+            if (acquired) {
+                acquired = false
+                video?.release()
+            }
+        }
+    }
+
+    class Factory(
+        private val delegate: DataSource.Factory,
+        val video: StremioStreamCache.VideoScope? = null,
+    ) : DataSource.Factory {
+        override fun createDataSource(): DataSource = FragmentedCacheDataSource(delegate.createDataSource(), video)
     }
 }

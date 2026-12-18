@@ -490,7 +490,13 @@ On narrow windows with large text, the current source name opens the source menu
 
 <!-- coderabbit-ai-generated-section:v1:2ccc601799d398b6d9a5e2281ea16082ee314c95d6df72c4b68839415f52e62d -->
 
-Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB per player process. The sheet also shows free space on the cache volume. HTTP data is stored in fragments, allowing older fragments to be evicted while streaming when the budget or available-space threshold is reached. Seeking back may download evicted data again. The cache tries to leave 5% of the volume free, with a 512 MiB minimum and 2 GiB maximum reserve (at most 10% on very small volumes); other apps and uncommitted writes can still use this space. The limit does not cover temporary torrent files or a shared streaming server’s storage. Another Stremio installation’s private cache is not opened or modified.
+Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB per player process. The sheet also shows free space on the cache volume. HTTP data is stored in fragments, allowing older fragments to be evicted while streaming when the budget or available-space threshold is reached. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c685ff3181b061c1f3c4ecd6d60d14a89d15acebb706514eb2e809072325b67b -->
+
+Seeking back may download evicted data again. With automatic cleanup enabled at playback start, reaching the end clears that video and stream URL’s local HTTP fragments (including adaptive segments) after open sources close. Closing early keeps them under the normal budget. Older unscoped entries age out under the budget. Shared servers manage their own data.
+
+<!-- /coderabbit-ai-generated:v1 --> The cache tries to leave 5% of the volume free, with a 512 MiB minimum and 2 GiB maximum reserve (at most 10% on very small volumes); other apps and uncommitted writes can still use this space. The limit does not cover temporary torrent files or a shared streaming server’s storage. Another Stremio installation’s private cache is not opened or modified.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
