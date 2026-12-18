@@ -26,11 +26,15 @@ private const val TREND_WINDOW_MS = 86_400_000L
 
 internal data class WeatherTrendPoint(val timestamp: Long, val value: Double?)
 
-internal fun weatherTrendPoints(forecasts: List<Forecast>, value: (Forecast) -> Double?): List<WeatherTrendPoint> {
-    val sorted = forecasts.sortedBy { it.timestamp }
-    val start = sorted.firstOrNull()?.timestamp ?: return emptyList()
-    return sorted.takeWhile { it.timestamp - start < TREND_WINDOW_MS }
-        .map { WeatherTrendPoint(it.timestamp, value(it)?.takeIf(Double::isFinite)) }
+/** All metrics share the same sorted, half-open 24-hour window. */
+internal class WeatherTrendWindow(forecasts: List<Forecast>) {
+    private val readings = forecasts.sortedBy { it.timestamp }.let { sorted ->
+        val start = sorted.firstOrNull()?.timestamp ?: return@let emptyList()
+        sorted.takeWhile { it.timestamp - start < TREND_WINDOW_MS }
+    }
+
+    fun points(value: (Forecast) -> Double?): List<WeatherTrendPoint> =
+        readings.map { WeatherTrendPoint(it.timestamp, value(it)?.takeIf(Double::isFinite)) }
 }
 
 @Composable
@@ -38,19 +42,20 @@ internal fun WeatherTrendCharts(forecasts: List<Forecast>, imperial: Boolean) {
     val timePattern = if (android.text.format.DateFormat.is24HourFormat(LocalContext.current)) "HH:mm" else "h:mm a"
     val locale = LocalConfiguration.current.locales[0]
     val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
-    val series = remember(forecasts, imperial) {
+    val window = remember(forecasts) { WeatherTrendWindow(forecasts) }
+    val series = remember(window, imperial) {
         listOf(
             Triple(I18nR.string.dimension_temperature, if (imperial) "°F" else "°C",
-                weatherTrendPoints(forecasts) {
+                window.points {
                     val celsius = it.temperature - 273.15
                     if (imperial) (celsius * 1.8) + 32 else celsius
                 }),
             Triple(I18nR.string.weather_metric_wind, if (imperial) "mph" else "km/h",
-                weatherTrendPoints(forecasts) { it.windSpeed?.times(if (imperial) 2.236936 else 3.6) }),
+                window.points { it.windSpeed?.times(if (imperial) 2.236936 else 3.6) }),
             Triple(I18nR.string.weather_metric_humidity, "%",
-                weatherTrendPoints(forecasts) { it.humidity }),
+                window.points { it.humidity }),
             Triple(I18nR.string.weather_metric_uv, "",
-                weatherTrendPoints(forecasts) { it.uvIndex }),
+                window.points { it.uvIndex }),
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {

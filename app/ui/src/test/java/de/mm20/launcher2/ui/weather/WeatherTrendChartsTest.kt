@@ -16,7 +16,8 @@ class WeatherTrendChartsTest {
             provider = "fixture",
             updateTime = 0L,
         )
-        val points = weatherTrendPoints(listOf(sample(24, 9.0), sample(2, null), sample(0, 0.0), sample(4, 3.0))) { it.uvIndex }
+        val window = WeatherTrendWindow(listOf(sample(24, 9.0), sample(2, null), sample(0, 0.0), sample(4, 3.0)))
+        val points = window.points { it.uvIndex }
         assertEquals(listOf(0L, 7_200_000L, 14_400_000L), points.map { it.timestamp })
         assertEquals(listOf(0.0, null, 3.0), points.map { it.value })
     }
