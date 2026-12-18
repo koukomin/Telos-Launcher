@@ -4,11 +4,18 @@ sidebar_position: 1
 
 # Setup
 
-## Setup the build environment
+<!-- coderabbit-ai-generated:v1 -->
 
-- Download and install the latest canary version of Android Studio and the Android SDK: https://developer.android.com/studio/preview.
-- Clone the Git repository: `git clone https://github.com/MM2-0/Kvaesitso`
-- Open the project in Android Studio
+<!-- coderabbit-ai-generated-section:v1:c5ff421bf4c61a88c4e81ee0b00ab1a724f4694a97c1dbba08eb1ee327a80682 -->
+
+## Set up the build environment
+
+1. Install [Android Studio](https://developer.android.com/studio/preview) and Android SDK Platform 37.2.
+2. Clone Telos Launcher: `git clone https://github.com/koukomin/Telos-Launcher.git`.
+3. Open the `Telos-Launcher` directory in Android Studio. Use JDK 21 for Gradle and make JDK 17 available for the Kotpass module.
+4. From the project root, run `./gradlew assembleDefaultDebug`. The wrapper downloads the pinned Gradle version.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Telos builds the Android launcher only. `:app:ui` may depend on `:ui-kmp`.
 
