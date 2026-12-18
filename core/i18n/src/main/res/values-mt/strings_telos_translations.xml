@@ -2716,4 +2716,9 @@
     <string name="tsync_capability_server">Iċ-ċaqliq u l-kopji min-naħa tas-server jiddependu fuq is-servizz tal-ħażna u l-permessi tiegħek.</string>
     <string name="tsync_capability_history">L-istorja tal-verżjoni hija fakultattiva u trid tkun attivata għal dan ix-xogħol. Ir-restawr tal-fajls jeħtieġ aċċess għall-kitba u kopji miżmuma.</string>
     <string name="tsync_capability_comparison">Jekk iż-żewġ servizzi ma jipprovdux l-istess checksum, it-tqabbil tal-fajls jista\' juża l-ħin tad-daqs jew tal-modifika.</string>
+    <string name="au_media_pip_on_leave">Skrin żgħir meta toħroġ</string>
+    <string name="media_settings_playback_audio">Daqq u awdjo</string>
+    <string name="media_settings_search_youtube">Tiftix u YouTube</string>
+    <string name="media_settings_ui_appearance">Interfaċċa u dehra</string>
+    <string name="telos_media_settings">Settings tal-midja ta’ Telos</string>
 </resources>

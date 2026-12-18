@@ -2184,4 +2184,9 @@
     <string name="tsync_capability_server">সার্ভার-সাইড মুভ এবং কপি স্টোরেজ পরিষেবা এবং আপনার অনুমতির উপর নির্ভর করে।</string>
     <string name="tsync_capability_history">সংস্করণ ইতিহাস ঐচ্ছিক এবং এই কাজের জন্য সক্রিয় করা আবশ্যক। ফাইল পুনরুদ্ধার করার জন্য লিখিত অ্যাক্সেস এবং রক্ষিত কপি প্রয়োজন।</string>
     <string name="tsync_capability_comparison">যদি উভয় পরিষেবা একই চেকসাম প্রদান না করে, ফাইল তুলনা আকার বা পরিবর্তনের সময় ব্যবহার করতে পারে।</string>
+    <string name="au_media_pip_on_leave">বের হওয়ার সময় ছোট পর্দা</string>
+    <string name="media_settings_playback_audio">প্লেব্যাক ও অডিও</string>
+    <string name="media_settings_search_youtube">অনুসন্ধান ও YouTube</string>
+    <string name="media_settings_ui_appearance">ইন্টারফেস ও চেহারা</string>
+    <string name="telos_media_settings">Telos মিডিয়া সেটিংস</string>
 </resources>

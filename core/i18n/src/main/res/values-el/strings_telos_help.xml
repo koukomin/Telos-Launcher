@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Μάθετε τον launcher, τις εφαρμογές Telos και τις ρυθμίσεις που μετράνε.</string>
     <string name="telos_help_start_tutorial">Έναρξη οδηγού</string>
     <string name="telos_help_tutorial">Οδηγός</string>
-    <string name="telos_help_preview_body">Ο διαδραστικός οδηγός για το %1$s δεν είναι ακόμα έτοιμος. Μπορείτε να ανοίξετε την εφαρμογή από εδώ.</string>
     <string name="telos_help_open_app">Άνοιγμα: %1$s</string>
     <string name="telos_calculator_help_desc">Μάθετε υπολογισμούς, μετατροπές μονάδων και ΦΠΑ.</string>
     <string name="telos_media_help_desc">Αναπαραγωγή μουσικής και βίντεο και διαχείριση της βιβλιοθήκης σας.</string>
