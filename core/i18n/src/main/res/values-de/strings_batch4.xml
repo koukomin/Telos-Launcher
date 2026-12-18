@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Downloads</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Downloads durchsuchen</string>
     <string name="dl_tab_all">Alle</string>
     <string name="dl_tab_active">Aktiv</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Fehlgeschlagen</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Noch keine Downloads</string>
-    <string name="dl_empty_text">Tippe auf Hinzufügen und füge einen Link ein, oder teile einen Link mit Telos Downloads.</string>
+    <string name="dl_empty_text">Tippe auf Hinzufügen und füge einen Link ein, oder teile einen Link mit Telos Transfer.</string>
     <string name="dl_empty_filter_title">Nichts hier</string>
     <string name="dl_empty_filter_text">Keine Downloads entsprechen diesem Filter.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Herunterladen</string>
     <string name="dl_t_add_without_list">Ohne Dateiliste hinzufügen</string>
     <string name="dl_t_duplicate">Dieser Torrent ist bereits in der Liste</string>
-    <string name="dl_t_download_in_downloads">In Telos Downloads herunterladen</string>
+    <string name="dl_t_download_in_downloads">In Telos Transfer herunterladen</string>
     <string name="dl_t_prio_skip">Überspringen</string>
     <string name="dl_t_prio_low">Niedrig</string>
     <string name="dl_t_prio_normal">Normal</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Geschwindigkeitslimit dieses Torrents (KB/s, 0 = keins)</string>
     <string name="dl_p3_file_missing">Datei fehlt</string>
     <string name="dl_p3_backup_group_downloads">Downloads</string>
-    <string name="dl_p3_backup_group_downloads_summary">Die Download-Liste und die Einstellungen von Telos Downloads (nicht die heruntergeladenen Dateien, keine Cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Die Download-Liste und die Einstellungen von Telos Transfer (nicht die heruntergeladenen Dateien, keine Cookies)</string>
     <string name="dl_p3_download_with_telos">Mit Telos herunterladen</string>
     <plurals name="dl_add_count">
         <item quantity="one">%1$d Download hinzufügen</item>

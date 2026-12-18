@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Borrar cookies y datos del sitio de esta aplicación web</string>
     <string name="au5_webapps3_clear_done">Cookies y datos del sitio borrados</string>
     <string name="au5_wgtorrent_title">Torrents a través de WireGuard de Telos Network</string>
-    <string name="au5_wgtorrent_desc">Los torrents (Telos Downloads y Telos Video) se conectan únicamente a través del proxy WireGuard seleccionado de Telos Network. Telos abre un proxy HTTP local para ello, que solo existe mientras Telos Network está activo y el proxy conectado. De lo contrario, los torrents esperan y nada se conecta directamente. Esto sustituye al proxy anterior para los torrents. Un proxy HTTP solo transporta TCP, por lo que DHT y uTP se desactivan. Mientras funciona, otras aplicaciones de este dispositivo también podrían usar el proxy local.</string>
+    <string name="au5_wgtorrent_desc">Los torrents (Telos Transfer y Telos Video) se conectan únicamente a través del proxy WireGuard seleccionado de Telos Network. Telos abre un proxy HTTP local para ello, que solo existe mientras Telos Network está activo y el proxy conectado. De lo contrario, los torrents esperan y nada se conecta directamente. Esto sustituye al proxy anterior para los torrents. Un proxy HTTP solo transporta TCP, por lo que DHT y uTP se desactivan. Mientras funciona, otras aplicaciones de este dispositivo también podrían usar el proxy local.</string>
     <string name="au5_wgtorrent_none">No se usa</string>
     <string name="au5_wgtorrent_no_configs">Todavía no hay ningún proxy WireGuard en Telos Network.</string>
     <string name="au5_wgtorrent_summary">Torrents mediante WireGuard: %1$s</string>

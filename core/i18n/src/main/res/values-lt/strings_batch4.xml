@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Atsisiuntimai</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Ieškoti atsisiuntimų</string>
     <string name="dl_tab_all">Visi</string>
     <string name="dl_tab_active">Aktyvūs</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Nepavykę</string>
     <string name="dl_tab_torrents">Torentai</string>
     <string name="dl_empty_title">Atsisiuntimų dar nėra</string>
-    <string name="dl_empty_text">Bakstelėkite Pridėti ir įklijuokite nuorodą arba bendrinkite nuorodą su Telos Downloads.</string>
+    <string name="dl_empty_text">Bakstelėkite Pridėti ir įklijuokite nuorodą arba bendrinkite nuorodą su Telos Transfer.</string>
     <string name="dl_empty_filter_title">Čia nieko nėra</string>
     <string name="dl_empty_filter_text">Joks atsisiuntimas neatitinka šio filtro.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Atsisiųsti</string>
     <string name="dl_t_add_without_list">Pridėti be failų sąrašo</string>
     <string name="dl_t_duplicate">Šis torentas jau yra sąraše</string>
-    <string name="dl_t_download_in_downloads">Atsisiųsti programoje Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Atsisiųsti programoje Telos Transfer</string>
     <string name="dl_t_prio_skip">Praleisti</string>
     <string name="dl_t_prio_low">Žemas</string>
     <string name="dl_t_prio_normal">Įprastas</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Šio torento greičio riba (KB/s, 0 = nėra)</string>
     <string name="dl_p3_file_missing">Failo nėra</string>
     <string name="dl_p3_backup_group_downloads">Atsisiuntimai</string>
-    <string name="dl_p3_backup_group_downloads_summary">Atsisiuntimų sąrašas ir Telos Downloads nustatymai (ne atsisiųsti failai, ne slapukai)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Atsisiuntimų sąrašas ir Telos Transfer nustatymai (ne atsisiųsti failai, ne slapukai)</string>
     <string name="dl_p3_download_with_telos">Atsisiųsti su Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Pridėti %1$d atsisiuntimą</item>

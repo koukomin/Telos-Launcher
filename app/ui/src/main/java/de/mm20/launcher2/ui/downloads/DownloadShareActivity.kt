@@ -11,7 +11,7 @@ import de.mm20.launcher2.downloads.logic.TorrentSources
 import java.io.File
 
 /**
- * "Telos Downloads" in the share menu (text) and for opening download links (http or https links
+ * "Telos Transfer" in the share menu (text) and for opening download links (http or https links
  * of files), magnet links and .torrent files from other apps. It only collects the links and opens
  * the add sheet; nothing is downloaded before the user confirms. Telos Video is offered for the
  * same magnet links and .torrent files (it streams them while they download), the user chooses.

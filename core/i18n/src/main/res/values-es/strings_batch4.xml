@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Descargas</string>
+    <string name="dl_title">Telos Transfer</string>
     <string name="dl_search">Buscar descargas</string>
     <string name="dl_tab_all">Todas</string>
     <string name="dl_tab_active">Activas</string>
@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Fallidas</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Aún no hay descargas</string>
-    <string name="dl_empty_text">Toca Añadir y pega un enlace, o comparte un enlace con Telos Descargas.</string>
+    <string name="dl_empty_text">Toca Añadir y pega un enlace, o comparte un enlace con Telos Transfer.</string>
     <string name="dl_empty_filter_title">Nada aquí</string>
     <string name="dl_empty_filter_text">Ninguna descarga coincide con este filtro.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +158,7 @@
     <string name="dl_t_download_button">Descargar</string>
     <string name="dl_t_add_without_list">Añadir sin lista de archivos</string>
     <string name="dl_t_duplicate">Este torrent ya está en la lista</string>
-    <string name="dl_t_download_in_downloads">Descargar en Telos Descargas</string>
+    <string name="dl_t_download_in_downloads">Descargar en Telos Transfer</string>
     <string name="dl_t_prio_skip">Omitir</string>
     <string name="dl_t_prio_low">Baja</string>
     <string name="dl_t_prio_normal">Normal</string>
@@ -336,7 +336,7 @@
     <string name="dl_p3_torrent_limit">Límite de velocidad de este torrent (KB/s, 0 = sin límite)</string>
     <string name="dl_p3_file_missing">Falta el archivo</string>
     <string name="dl_p3_backup_group_downloads">Descargas</string>
-    <string name="dl_p3_backup_group_downloads_summary">La lista de descargas y los ajustes de Telos Descargas (no los archivos descargados ni las cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">La lista de descargas y los ajustes de Telos Transfer (no los archivos descargados ni las cookies)</string>
     <string name="dl_p3_download_with_telos">Descargar con Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Añadir %1$d descarga</item>

@@ -653,8 +653,8 @@ TRANSLATIONS = {
         'en': 'Telos Documents',
     },
     'sync_folder_send_receive': {
-        'el': 'Αποστολή &amp; Λήψη',
-        'en': 'Send &amp; Receive',
+        'el': 'Αποστολή & Λήψη',
+        'en': 'Send & Receive',
     },
     'sync_folder_send_only': {
         'el': 'Μόνο Αποστολή',
@@ -663,18 +663,6 @@ TRANSLATIONS = {
     'sync_folder_receive_only': {
         'el': 'Μόνο Λήψη',
         'en': 'Receive Only',
-    },
-    'sync_status_uptodate': {
-        'el': 'Ενημερωμένο',
-        'en': 'Up to date',
-    },
-    'sync_status_paused': {
-        'el': 'Σε παύση',
-        'en': 'Paused',
-    },
-    'sync_webui_not_running': {
-        'el': 'Το τοπικό WebUI του Syncthing δεν εκτελείται στη θύρα 8384. Ξεκινήστε την υπηρεσία συγχρονισμού.',
-        'en': 'Local Syncthing WebUI is not running on port 8384. Start the sync service first.',
     },
     'dl_upload_cloud': {
         'el': 'Ανέβασμα Αρχείου στο Cloud',
@@ -697,16 +685,16 @@ TRANSLATIONS = {
         'en': '🌤️ No rain next 60 min',
     },
     'weather_section_lifestyle': {
-        'el': 'ΔΕΙΚΤΗΣ ΕΝΔΥΣΗΣ &amp; ΔΡΑΣΤΗΡΙΟΤΗΤΩΝ',
-        'en': 'OUTFIT &amp; LIFESTYLE INDEX',
+        'el': 'ΔΕΙΚΤΗΣ ΕΝΔΥΣΗΣ & ΔΡΑΣΤΗΡΙΟΤΗΤΩΝ',
+        'en': 'OUTFIT & LIFESTYLE INDEX',
     },
     'weather_lifestyle_outfit': {
         'el': '👕 Ένδυση',
         'en': '👕 Outfit',
     },
     'weather_outfit_warm': {
-        'el': 'Μπουφάν &amp; Παλτό',
-        'en': 'Jacket &amp; Coat',
+        'el': 'Μπουφάν & Παλτό',
+        'en': 'Jacket & Coat',
     },
     'weather_outfit_light': {
         'el': 'Ελαφρύ Μπλουζάκι',
@@ -749,8 +737,8 @@ TRANSLATIONS = {
         'en': 'Fast Outdoors',
     },
     'weather_section_pressure': {
-        'el': 'ΒΑΡΟΜΕΤΡΙΚΗ ΠΙΕΣΗ &amp; ΚΙΝΔΥΝΟΣ ΗΜΙΚΡΑΝΙΑΣ',
-        'en': 'BAROMETRIC PRESSURE &amp; MIGRAINE RISK',
+        'el': 'ΒΑΡΟΜΕΤΡΙΚΗ ΠΙΕΣΗ & ΚΙΝΔΥΝΟΣ ΗΜΙΚΡΑΝΙΑΣ',
+        'en': 'BAROMETRIC PRESSURE & MIGRAINE RISK',
     },
     'weather_pressure_falling': {
         'el': 'Πτώση 📉',
@@ -761,8 +749,8 @@ TRANSLATIONS = {
         'en': 'Current Pressure: %1$d hPa. Pressure is dropping - individuals sensitive to barometric pressure shifts may experience mild headaches.',
     },
     'weather_section_beaufort': {
-        'el': 'ΚΛΙΜΑΚΑ ΑΝΕΜΟΥ BEAUFORT &amp; ΚΑΤΕΥΘΥΝΣΗ',
-        'en': 'BEAUFORT WIND SCALE &amp; DIRECTION',
+        'el': 'ΚΛΙΜΑΚΑ ΑΝΕΜΟΥ BEAUFORT & ΚΑΤΕΥΘΥΝΣΗ',
+        'en': 'BEAUFORT WIND SCALE & DIRECTION',
     },
     'weather_section_aqi': {
         'el': 'ΔΕΙΚΤΗΣ ΠΟΙΟΤΗΤΑΣ ΑΕΡΑ (AQI)',
@@ -773,8 +761,8 @@ TRANSLATIONS = {
         'en': 'Good',
     },
     'weather_section_astronomy': {
-        'el': 'ΑΣΤΡΟΝΟΜΙΑ &amp; ΦΑΣΕΙΣ ΣΕΛΗΝΗΣ',
-        'en': 'ASTRONOMY &amp; MOON PHASES',
+        'el': 'ΑΣΤΡΟΝΟΜΙΑ & ΦΑΣΕΙΣ ΣΕΛΗΝΗΣ',
+        'en': 'ASTRONOMY & MOON PHASES',
     },
     'weather_astronomy_sunrise': {
         'el': 'Ανατολή',

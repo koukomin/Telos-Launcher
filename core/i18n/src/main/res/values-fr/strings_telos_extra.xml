@@ -4,7 +4,6 @@
     <string name="telos_magnifier_app_label">Loupe</string>
     <string name="telos_flashlight_app_label">Lampe torche</string>
     <string name="hf_freeze_disconnect">Disconnected</string>
-    <string name="android_webview_name">Android WebView</string>
     <string name="confirmation_delete_shapes_scheme">Voulez-vous vraiment supprimer le schéma de formes %1$s ?</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
@@ -166,4 +165,16 @@
     <string name="stremio_audio_media_default">Piste audio vidéo par défaut</string>
     <string name="stremio_audio_no_primary">Aucune langue audio principale</string>
     <string name="stremio_audio_media_default_summary">Utilise la piste audio marquée par défaut dans la vidéo, lorsqu\'elle est disponible.</string>
+    <plurals name="freeze_ready_notification_title">
+        <item quantity="other">Applications prêtes à être gelées : %1$d</item>
+    </plurals>
+    <plurals name="app_lock_apps_locked_count">
+        <item quantity="other">Applications verrouillées : %1$d</item>
+    </plurals>
+    <plurals name="app_lock_web_apps_locked_count">
+        <item quantity="other">Applications web verrouillées : %1$d</item>
+    </plurals>
+    <plurals name="intruder_photo_count">
+        <item quantity="other">Photos : %1$d</item>
+    </plurals>
 </resources>

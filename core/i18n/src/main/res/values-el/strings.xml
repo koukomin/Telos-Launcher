@@ -248,7 +248,6 @@
     <string name="preference_nextcloud">Nextcloud</string>
     <string name="preference_owncloud">Owncloud</string>
     <string name="preference_owncloud_signin">Σύνδεση σε Owncloud</string>
-    <string name="preference_about_telegram">Ομάδα Telegram</string>
     <string name="preference_about_license_summary">Άδεια χρήσης υπό την άδεια GNU General Public License 3.0</string>
     <string name="preference_grid_labels">Εμφάνιση ταμπελών</string>
     <string name="preference_screen_debug">Αποσφαλμάτωση</string>
@@ -431,7 +430,6 @@
     <string name="preference_debug_cleanup_database_summary">Καταργήστε κατεστραμμένες και αχρησιμοποίητες εγγραφές από τη βάση δεδομένων της εφαρμογής</string>
     <string name="preference_owncloud_signin_summary">Σύνδεση για αναζήτηση σε Owncloud server</string>
     <string name="preference_category_icons">Εικονίδια</string>
-    <string name="preference_about_fdroid">Αποθετήριο F-Droid</string>
     <string name="preference_cards_stroke_width">Πλάτος περιγράμματος</string>
     <string name="preference_icon_shape">Σχήμα</string>
     <string name="preference_enforce_icon_shape">Επιβολή σχήματος</string>
@@ -562,7 +560,7 @@
     <string name="preference_screen_floating_launcher_summary">Πλευρική καρτέλα για γρήγορη πρόσβαση στις αγαπημένες σας εφαρμογές πάνω από άλλες εφαρμογές</string>
     <string name="preference_floating_launcher">Ενεργοποίηση πλωτού εκκινητή</string>
     <string name="preference_screen_dynamic_island">Dynamic Island</string>
-    <string name="preference_screen_dynamic_island_summary">Μια μικρή κάψουλα πάνω από άλλες εφαρμογές για πολυμέσα, κλήσεις, χρονόμετρα και φόρτιση</string>
+    <string name="preference_screen_dynamic_island_summary">Μια μικρή κάψουλα πάνω από άλλες εφαρμογές για κλήσεις, χρονόμετρα, πολυμέσα, φόρτιση, φακό, ξυπνητήρια, ημερολόγιο, ειδοποιήσεις, ήχο και VPN</string>
     <string name="preference_dynamic_island">Ενεργοποίηση Dynamic Island</string>
     <string name="preference_screen_context_profiles">Προφίλ περιβάλλοντος</string>
     <string name="preference_screen_context_profiles_summary">Αυτόματη εναλλαγή χειρονομιών, προφίλ παγώματος και γραφικών στοιχείων βάσει ώρας, WiFi, Bluetooth ή Εξοικονόμησης Μπαταρίας</string>
@@ -1610,7 +1608,7 @@
     <string name="store_audio_focus_mute_app_summary">Σιγάζει πλήρως όλον τον ήχο που παράγεται από αυτήν την εφαρμογή</string>
 
 
-    <string name="preference_screen_tweaks">Ρυθμίσεις Συστήματος / Tweaks</string>
+    <string name="preference_screen_tweaks">Μικρορυθμίσεις</string>
     <string name="preference_screen_tweaks_summary">Προσαρμογές συστήματος, ρυθμός ανανέωσης και έλεγχος έντασης ήχου (Shizuku/Root)</string>
     <string name="settings_system_automation">Αυτοματισμοί Συστήματος &amp; Shizuku</string>
     <string name="settings_shizuku_autostart">Αυτόματη Εκκίνηση Shizuku</string>

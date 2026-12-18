@@ -1,8 +1,14 @@
 # Video and audio from sites
 
-Telos Downloads can save videos and audio from web sites (YouTube and hundreds of others), with quality choice, audio
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:32d4c1915c6caf811543bea718e78609ce75a53c824914b72790ea20b9e9bd65 -->
+
+Telos Transfer can save videos and audio from web sites (YouTube and hundreds of others), with quality choice, audio
 extraction, subtitles and playlists. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) through the
 [youtubedl-android](https://github.com/yausername/youtubedl-android) library, which brings its own Python and FFmpeg.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: warning You are responsible
 You are responsible for what you download and for the terms of use of the sites. Many sites do not allow downloads, and
@@ -18,11 +24,17 @@ See [Building](#building-with-the-runtime).
 
 ## Download a video
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:00bebca5977edefcdd5bec61dda04521fa239599eda8042a14e5584ed0616f1f -->
+
 1. **Add** > **Video or audio from a site**, or switch to the **Media** filter and tap **Add**. A single link to a known video site
-   that you paste into the normal Add sheet, share to Telos Downloads or copy (see below) opens this sheet by itself.
+   that you paste into the normal Add sheet, share to Telos Transfer or copy (see below) opens this sheet by itself.
 2. **Analyze** is optional: it fetches the title, thumbnail, uploader, duration, the available resolutions and, for a playlist, the list
    of videos to choose from. Without it the usual resolutions are offered.
 3. Choose the quality and the extras, then **Download**. A playlist makes one download for each ticked video.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Option | What it does |
 | --- | --- |
@@ -72,11 +84,17 @@ Turn on **Update yt-dlp automatically** and Telos fetches the newest version by 
 
 ## Capture
 
-- **Share** a link to Telos Downloads: video site links open the media sheet.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3c2e2a783414f373284c9e50adc5276489e1d1a0a7bffa7667251cb343327a7b -->
+
+- **Share** a link to Telos Transfer: video site links open the media sheet.
 - **Download with Telos** in the menu of a [web app](../launcher/desktop-and-overlays.md#web-apps) sends the address of the page you are on.
 - **Detect links in the clipboard** (Settings, off by default): when the Downloads screen comes to the foreground, a copied link, video site link or magnet link
   is offered with one tap (**Add**). Android 12 and newer may show a note that the app read the clipboard.
 - Telos does **not** register itself for "Open with" for video sites, so it does not take links away from your browser or other apps.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## What is contacted
 

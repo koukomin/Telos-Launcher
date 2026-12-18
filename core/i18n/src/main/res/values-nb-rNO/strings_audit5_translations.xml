@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">Tøm informasjonskapsler og nettstedsdata for denne nettappen</string>
     <string name="au5_webapps3_clear_done">Informasjonskapsler og nettstedsdata er tømt</string>
     <string name="au5_wgtorrent_title">Torrenter via WireGuard i Telos Network</string>
-    <string name="au5_wgtorrent_desc">Torrenter (Telos Downloads og Telos Video) kobler seg bare til via den valgte WireGuard-proxyen i Telos Network. Telos åpner en lokal HTTP-proxy til dette, som bare finnes mens Telos Network er på og proxyen er tilkoblet. Ellers venter torrenter og ingenting kobler til direkte. Dette erstatter proxyen ovenfor for torrenter. En HTTP-proxy frakter bare TCP, så DHT og uTP er slått av. Mens den kjører, kan også andre apper på denne enheten bruke den lokale proxyen.</string>
+    <string name="au5_wgtorrent_desc">Torrenter (Telos Transfer og Telos Video) kobler seg bare til via den valgte WireGuard-proxyen i Telos Network. Telos åpner en lokal HTTP-proxy til dette, som bare finnes mens Telos Network er på og proxyen er tilkoblet. Ellers venter torrenter og ingenting kobler til direkte. Dette erstatter proxyen ovenfor for torrenter. En HTTP-proxy frakter bare TCP, så DHT og uTP er slått av. Mens den kjører, kan også andre apper på denne enheten bruke den lokale proxyen.</string>
     <string name="au5_wgtorrent_none">Ikke i bruk</string>
     <string name="au5_wgtorrent_no_configs">Det finnes ingen WireGuard-proxy i Telos Network ennå.</string>
     <string name="au5_wgtorrent_summary">Torrenter via WireGuard: %1$s</string>
