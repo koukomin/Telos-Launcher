@@ -23,6 +23,24 @@ class PhotoEditorEncodingTest {
         assertEquals(62, observed)
     }
 
+    @Test fun resolutionAppliesToTheCroppedCopyWithoutUpscaling() {
+        val original = Bitmap.createBitmap(1200, 800, Bitmap.Config.ARGB_8888)
+        try {
+            val crop = Adjust(0, false, 0f, 1f, 1f, 0, null, right = 0.5f)
+            for ((limit, dimensions) in listOf(0 to (600 to 800), 1080 to (600 to 800), 400 to (300 to 400))) {
+                val result = render(original, crop, limit)
+                try {
+                    assertEquals(dimensions, result.width to result.height)
+                } finally {
+                    result.recycle()
+                }
+            }
+            assertFalse(original.isRecycled)
+        } finally {
+            original.recycle()
+        }
+    }
+
     @Test fun pngRemainsLosslessAndJpegRejectsOutOfRangeQuality() {
         assertTrue(encodeEditedPhoto(true, 1) { format, quality ->
             assertEquals(Bitmap.CompressFormat.PNG, format)

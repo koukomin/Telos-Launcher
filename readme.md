@@ -189,7 +189,13 @@ immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generate
 
 <!-- coderabbit-ai-generated-section:v1:466bc69752b4221b356b4cb0e90104f9e7aa0039065e816d7355991aca6f61a9 -->
 
-editor with undo, redo and adjustable JPEG quality, multi-file sharing
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d9e44a79f8ea481833a64b0707f748fd3cc1f03a9c8cb8326bf98efd23438bd7 -->
+
+editor with undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

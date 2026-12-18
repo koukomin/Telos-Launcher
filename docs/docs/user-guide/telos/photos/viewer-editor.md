@@ -189,7 +189,13 @@ Undo restores up to 30 previous edits; Redo reapplies undone edits. Making a new
 
 <!-- coderabbit-ai-generated-section:v1:949e9bf2ca91ee980ea0dedc3afd183751d319afc5fb4ef2a75c93d6315fcac8 -->
 
-- Choose JPEG or PNG in **File format**. For JPEG, use the quality slider from 1 to 100; the default is 95. PNG remains lossless and preserves transparency in the rendered copy.
+- Choose JPEG or PNG in **File format**. For JPEG, use the quality slider from 1 to 100; the default is 95. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0172de5fff424d3494909ec812c92137eac1b3cf5e4673fd2b0b90cad446ef79 -->
+
+PNG remains lossless and preserves transparency in the rendered copy. **Resolution** caps the longest side of the edited copy at 1080, 2048 or 4096 pixels. Smaller images keep their size. **Automatic** uses the normal export resolution, which can be reduced when device memory is limited.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
