@@ -7,10 +7,8 @@ import androidx.lifecycle.viewModelScope
 import dev.izumi.appopsnext.AppOpsNextApplication
 import dev.izumi.appopsnext.appops.AppOpsWatchersRepository
 import dev.izumi.appopsnext.appops.model.AppOpsReadState
-import dev.izumi.appopsnext.diagnostics.DiagnosticEnvironmentCollector
 import dev.izumi.appopsnext.diagnostics.DiagnosticReportComposer
 import dev.izumi.appopsnext.model.DeviceSummary
-import dev.izumi.appopsnext.shizuku.ShizukuController
 import dev.izumi.appopsnext.shizuku.model.PrivilegedServiceState
 import dev.izumi.appopsnext.shizuku.model.ShizukuState
 import kotlinx.coroutines.flow.MutableStateFlow
