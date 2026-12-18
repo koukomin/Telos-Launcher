@@ -31,9 +31,12 @@ import de.westnordost.osm_opening_hours.model.StartingAtYear
 import de.westnordost.osm_opening_hours.model.TimeSpan
 import de.westnordost.osm_opening_hours.model.TimesSelector
 import de.westnordost.osm_opening_hours.model.TwentyFourSeven
+import de.westnordost.osm_opening_hours.model.Week
+import de.westnordost.osm_opening_hours.model.WeekRange
 import de.westnordost.osm_opening_hours.model.Weekday
 import de.westnordost.osm_opening_hours.model.WeekdayRange
 import de.westnordost.osm_opening_hours.model.WeekdaysSelector
+import de.westnordost.osm_opening_hours.model.WeeksSelector
 import de.westnordost.osm_opening_hours.model.Year
 import de.westnordost.osm_opening_hours.model.YearRange
 import de.westnordost.osm_opening_hours.parser.toOpeningHoursOrNull
@@ -45,6 +48,7 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import java.time.temporal.IsoFields
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlin.math.min
@@ -376,7 +380,12 @@ internal fun parseOpeningSchedule(
         Weekday.Sunday to mutableListOf()
     )
 
+    // INVARIANT: OSM week numbers use ISO week years, including at the calendar year boundary.
+    val week = localTime.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
     for (rule in rangeRules) {
+        val weeks = rule.weeks
+        if (!weeks.isNullOrEmpty() && weeks.none { it.includesWeek(week) }) continue
+
         if (rule.weekdays != null) {
             for (selector in rule.weekdays!!) {
                 when (selector) {
@@ -431,6 +440,11 @@ internal fun parseOpeningSchedule(
     }
 
     return OpeningSchedule.Hours(hours)
+}
+
+private fun WeeksSelector.includesWeek(number: Int): Boolean = when (this) {
+    is Week -> number == week
+    is WeekRange -> number in start..end step (step ?: 1)
 }
 
 /**
