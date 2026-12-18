@@ -8,7 +8,11 @@ from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escap
 
 
 def placeholders(text):
-    return sorted(re.findall(r'%(?:\d+\$)?[sdfx%]|<[^>]+>', text))
+    # Keep literal percentages such as "20% remaining" out of the format tokens.
+    return sorted(re.findall(
+        r'%(?:\d+\$)?[-#+0,(]*\d*(?:\.\d+)?[a-zA-Z%]|\{(?:name|ext|n(?::\d+)?)\}|<[^>]+>',
+        text,
+    ))
 
 
 def esc(text):

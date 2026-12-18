@@ -45,6 +45,16 @@ class TranslationBatchTest(unittest.TestCase):
                          ['sample_new', 'sample_count'])
         self.assertEqual(self.catalog.read_bytes(), self.original)
 
+    def test_preserves_precision_and_rename_tokens_but_allows_literal_percent(self):
+        source = {'bmi': 'BMI: %1$.1f', 'rename': '{name}.{ext} {n:3}', 'battery': '20% remaining'}
+        translated = {'bmi': 'ΔΜΣ', 'rename': '{name}.{ext} {n}', 'battery': 'Απομένει 20%'}
+        Path('missing/el.json').write_text(json.dumps(source))
+        Path('done/el.part1.json').write_text(json.dumps(translated))
+        build.build('el', 'batch.xml')
+        root = ET.parse(self.catalog.with_name('batch.xml')).getroot()
+        self.assertEqual([(item.get('name'), item.text) for item in root.findall('string')],
+                         [('battery', translated['battery'])])
+
     def test_invalid_markup_leaves_existing_file_intact(self):
         Path('missing/el.json').write_text(json.dumps({'sample_new': '<b>Hi'}))
         Path('done/el.part1.json').write_text(json.dumps({'sample_new': '<b>Γεια'}))
