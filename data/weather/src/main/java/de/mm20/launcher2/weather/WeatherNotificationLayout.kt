@@ -16,3 +16,12 @@ internal fun notificationWeatherIcon(icon: Int, night: Boolean): Int = when (ico
     Forecast.THUNDER, Forecast.THUNDERSTORM -> BaseR.drawable.bolt_24px
     else -> BaseR.drawable.cloud_20px
 }
+
+/** Use the same calendar day as the dashboard, including hours before the current reading. */
+internal fun notificationDay(cached: List<Forecast>, current: Forecast, zone: java.time.ZoneId): List<Forecast> {
+    val today = java.time.Instant.ofEpochMilli(current.timestamp).atZone(zone).toLocalDate()
+    return cached.filter {
+        it.updateTime == current.updateTime && it.location == current.location &&
+            java.time.Instant.ofEpochMilli(it.timestamp).atZone(zone).toLocalDate() == today
+    }
+}

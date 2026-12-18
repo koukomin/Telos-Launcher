@@ -197,7 +197,13 @@ immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generate
 
 <!-- coderabbit-ai-generated-section:v1:5fb79ac64b5d82454f965ce254705e49b9de01dc3a98926993aca9054cf88dbb -->
 
-editor with freehand drawing, text, emoji, undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e032abd65979567c6e3a3d97c323424f6a96c1ea8c7452275e19f2a0cc638902 -->
+
+editor with two-axis perspective correction, freehand drawing, text, emoji, undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -1005,7 +1011,13 @@ Integrations are under **Settings > Integrations**, plugins under **Settings > A
 
 <!-- coderabbit-ai-generated-section:v1:1e1477ca1692a6ce95503ecb77e96c2408be2187307389bed92e32e3028ca4d1 -->
 
-Refreshing in Telos Weather keeps the last forecast while it waits for new data. The dashboard, launcher and ongoing notification select the current available forecast instead of the oldest stored hour. Breezy Weather sends its own updates. Tapping a weather alert opens Weather. The ongoing notification presents hourly forecasts in columns that adapt to text size.
+Refreshing in Telos Weather keeps the last forecast while it waits for new data. The dashboard, launcher and ongoing notification select the current available forecast instead of the oldest stored hour. Breezy Weather sends its own updates. Tapping a weather alert opens Weather. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:535abb1b9f6931ce2602aec9a18314c0f19d02d305770a79830dc65a99160754 -->
+
+The ongoing notification presents hourly forecasts in columns that adapt to text size. Expand it for refresh (except Breezy Weather), settings and the current day’s high/low. Windy maps include precipitation, UV, visibility and dew point, with animation and 12/24-hour forecast shortcuts.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

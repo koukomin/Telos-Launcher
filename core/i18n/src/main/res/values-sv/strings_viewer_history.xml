@@ -1,3 +1,4 @@
 <resources>
     <string name="viewer_redo">Göra om</string>
+    <string name="viewer_perspective">Perspektiv</string>
 </resources>

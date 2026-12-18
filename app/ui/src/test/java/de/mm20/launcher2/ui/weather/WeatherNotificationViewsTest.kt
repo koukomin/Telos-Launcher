@@ -26,8 +26,18 @@ class WeatherNotificationViewsTest {
             hour.setTextViewText(WeatherR.id.weather_hour_time, time)
             views.addView(WeatherR.id.weather_notif_hours, hour)
         }
+        val metric = RemoteViews(context.packageName, WeatherR.layout.weather_notification_value)
+        metric.setTextViewCompoundDrawablesRelative(WeatherR.id.weather_metric_value,
+            de.mm20.launcher2.base.R.drawable.air_20px, 0, 0, 0)
+        metric.setTextViewText(WeatherR.id.weather_metric_value, "8 km/h")
+        views.addView(WeatherR.id.weather_notif_values, metric)
+        views.setViewVisibility(WeatherR.id.weather_notif_refresh, android.view.View.VISIBLE)
+        views.setViewVisibility(WeatherR.id.weather_notif_settings, android.view.View.VISIBLE)
         val result = views.apply(context, FrameLayout(context))
         assertEquals("10° - Athens", result.findViewById<TextView>(WeatherR.id.weather_notif_title).text.toString())
+        assertEquals("8 km/h", result.findViewById<TextView>(WeatherR.id.weather_metric_value).text.toString())
+        assertEquals(android.view.View.VISIBLE, result.findViewById<android.view.View>(WeatherR.id.weather_notif_settings).visibility)
+        assertEquals(android.view.View.VISIBLE, result.findViewById<android.view.View>(WeatherR.id.weather_notif_refresh).visibility)
         val hours = result.findViewById<LinearLayout>(WeatherR.id.weather_notif_hours)
         assertEquals(2, hours.childCount)
         assertEquals("21:00", hours.getChildAt(1).findViewById<TextView>(WeatherR.id.weather_hour_time).text.toString())
