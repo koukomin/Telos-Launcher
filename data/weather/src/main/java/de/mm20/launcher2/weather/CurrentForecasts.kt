@@ -8,11 +8,13 @@ import kotlinx.coroutines.flow.flow
 
 /** Forecast for the current time followed by future entries; raw repository history is preserved. */
 fun currentForecastWindow(forecasts: List<Forecast>, now: Long, limit: Int? = null): List<Forecast> {
-    if (forecasts.isEmpty()) return emptyList()
+    if (forecasts.isEmpty() || limit == 0) return emptyList()
     val sorted = forecasts.sortedBy { it.timestamp }
     val current = sorted.indexOfLast { it.timestamp <= now }.coerceAtLeast(0)
-    val window = sorted.drop(current)
-    return if (limit != null && limit >= 0) window.take(limit) else window
+    if (limit == null || limit < 0) return sorted.drop(current)
+    // Copy only the requested entries, even when a widget needs just one forecast.
+    val count = minOf(limit, sorted.size - current)
+    return List(count) { sorted[current + it] }
 }
 
 /** Re-evaluate at minute boundaries even when the provider has not delivered another update. */
