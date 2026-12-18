@@ -84,7 +84,7 @@ fun EmojiPicker(
             BaseR.drawable.emoji_transportation_24px_filled,
             BaseR.drawable.trophy_24px_filled,
             BaseR.drawable.emoji_objects_24px_filled,
-            BaseR.drawable.emoji_symbols_24px_filled,
+            BaseR.drawable.emoji_symbols_24px,
             BaseR.drawable.flag_24px_filled,
         )
     }
