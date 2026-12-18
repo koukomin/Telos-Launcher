@@ -87,6 +87,8 @@ internal class Adjust(
     val left: Float = 0f, val right: Float = 1f,
     val top: Float = 0f, val bottom: Float = 1f,
     val marks: List<PhotoMark> = emptyList(),
+    val perspectiveX: Float = 0f,
+    val perspectiveY: Float = 0f,
 )
 
 private val aspects = listOf<Pair<String?, Float?>>(null to null, "1:1" to 1f, "4:3" to 4f / 3f, "3:4" to 3f / 4f, "16:9" to 16f / 9f, "9:16" to 9f / 16f)
@@ -128,7 +130,29 @@ internal fun render(source: Bitmap, a: Adjust, maxOutputSide: Int = 0): Bitmap {
             colorFilter = android.graphics.ColorMatrixColorFilter(matrixFor(a))
         }
         Canvas(out).apply {
-            if (outputWidth == w && outputHeight == h) {
+            if (a.perspectiveX != 0f || a.perspectiveY != 0f) {
+                // Sample an inscribed quadrilateral so no empty corners enter the exported frame.
+                val dx = a.perspectiveX.coerceIn(-.3f, .3f) * h
+                val dy = a.perspectiveY.coerceIn(-.3f, .3f) * w
+                val l = x.toFloat()
+                val t = y.toFloat()
+                val r = l + w
+                val b = t + h
+                val topInset = dy.coerceAtLeast(0f)
+                val bottomInset = (-dy).coerceAtLeast(0f)
+                val leftInset = dx.coerceAtLeast(0f)
+                val rightInset = (-dx).coerceAtLeast(0f)
+                val corners = floatArrayOf(
+                    l + topInset, t + leftInset, r - topInset, t + rightInset,
+                    r - bottomInset, b - rightInset, l + bottomInset, b - leftInset,
+                )
+                val ow = outputWidth.toFloat()
+                val oh = outputHeight.toFloat()
+                val target = floatArrayOf(0f, 0f, ow, 0f, ow, oh, 0f, oh)
+                val projection = Matrix()
+                check(projection.setPolyToPoly(corners, 0, target, 0, 4))
+                drawBitmap(transformed, projection, paint)
+            } else if (outputWidth == w && outputHeight == h) {
                 drawBitmap(transformed, -x.toFloat(), -y.toFloat(), paint)
             } else {
                 drawBitmap(transformed, Rect(x, y, x + w, y + h), Rect(0, 0, outputWidth, outputHeight), paint)
@@ -241,6 +265,8 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var right by rememberSaveable { mutableFloatStateOf(1f) }
     var top by rememberSaveable { mutableFloatStateOf(0f) }
     var bottom by rememberSaveable { mutableFloatStateOf(1f) }
+    var perspectiveX by rememberSaveable { mutableFloatStateOf(0f) }
+    var perspectiveY by rememberSaveable { mutableFloatStateOf(0f) }
     var compare by rememberSaveable { mutableStateOf(false) }
     var undo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var redo by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
@@ -251,12 +277,15 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
 
     fun snapshot() = org.json.JSONArray().put(rotation).put(flipH).put(brightness.toDouble()).put(contrast.toDouble())
         .put(saturation.toDouble()).put(filter).put(aspectIndex).put(left.toDouble()).put(right.toDouble())
-        .put(top.toDouble()).put(bottom.toDouble()).put(markCount).toString()
+        .put(top.toDouble()).put(bottom.toDouble()).put(markCount)
+        .put(perspectiveX.toDouble()).put(perspectiveY.toDouble()).toString()
     fun record() { undo = ArrayList((undo + snapshot()).takeLast(30)); redo = arrayListOf() }
     fun beginDrag() { if (!dragging) { record(); dragging = true } }
     fun restore(snapshot: String) {
         val values = org.json.JSONArray(snapshot)
         markCount = values.optInt(11).coerceIn(0, marks.size)
+        perspectiveX = values.optDouble(12, 0.0).toFloat()
+        perspectiveY = values.optDouble(13, 0.0).toFloat()
         rotation = values.getInt(0); flipH = values.getBoolean(1)
         brightness = values.getDouble(2).toFloat(); contrast = values.getDouble(3).toFloat(); saturation = values.getDouble(4).toFloat()
         filter = values.getInt(5); aspectIndex = values.getInt(6)
@@ -268,7 +297,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     var maxOutputSide by rememberSaveable { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
 
-    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom, marks.take(markCount))
+    fun adjust() = Adjust(rotation, flipH, brightness, contrast, saturation, filter, aspects[aspectIndex].second, left, right, top, bottom, marks.take(markCount), perspectiveX, perspectiveY)
     val bmp = source
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
@@ -300,8 +329,9 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
             if (bmp != null) {
                 val a = adjust()
-                val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom) {
-                    render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom))
+                val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom, perspectiveX, perspectiveY) {
+                    render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom,
+                        perspectiveX = perspectiveX, perspectiveY = perspectiveY))
                 }
                 Image(
                     bitmap = (if (compare) bmp else preview).asImageBitmap(),
@@ -340,6 +370,21 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
             RangeSlider(value = left..right, onValueChange = { beginDrag(); left = it.start.coerceIn(0f, 0.99f); right = it.endInclusive.coerceIn(left + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
             Text(stringResource(I18nR.string.camera_scan_crop_height), style = MaterialTheme.typography.labelMedium)
             RangeSlider(value = top..bottom, onValueChange = { beginDrag(); top = it.start.coerceIn(0f, 0.99f); bottom = it.endInclusive.coerceIn(top + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
+            val perspective = stringResource(I18nR.string.viewer_perspective)
+            Text(perspective, style = MaterialTheme.typography.labelMedium)
+            for (axis in listOf("X", "Y")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(axis)
+                    Slider(value = if (axis == "X") perspectiveX else perspectiveY,
+                        onValueChange = {
+                            beginDrag()
+                            compare = false
+                            if (axis == "X") perspectiveX = it else perspectiveY = it
+                        }, onValueChangeFinished = { dragging = false },
+                        valueRange = -.3f.. .3f, steps = 59,
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "$perspective $axis" })
+                }
+            }
             Text(stringResource(I18nR.string.camera_format), style = MaterialTheme.typography.labelMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !png, onClick = { png = false }, label = { Text("JPEG") })

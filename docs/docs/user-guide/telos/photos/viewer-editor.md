@@ -193,7 +193,13 @@ Undo restores up to 30 previous edits; Redo reapplies undone edits. Making a new
 
 <!-- coderabbit-ai-generated-section:v1:0172de5fff424d3494909ec812c92137eac1b3cf5e4673fd2b0b90cad446ef79 -->
 
-PNG remains lossless and preserves transparency in the rendered copy. **Resolution** caps the longest side of the edited copy at 1080, 2048 or 4096 pixels. Smaller images keep their size. **Automatic** uses the normal export resolution, which can be reduced when device memory is limited.
+PNG remains lossless and preserves transparency in the rendered copy. **Resolution** caps the longest side of the edited copy at 1080, 2048 or 4096 pixels. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbdfe6ac6f6fab1066dcaaa24cee9a69634d632e347a0cdefa1cea54d1330492 -->
+
+Smaller images keep their size. Use the Perspective X and Y sliders to straighten a tilted frame before saving. Reset both sliders to the center for the original perspective. The correction applies to the cropped image before text and drawings.
+
+<!-- /coderabbit-ai-generated:v1 --> **Automatic** uses the normal export resolution, which can be reduced when device memory is limited.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

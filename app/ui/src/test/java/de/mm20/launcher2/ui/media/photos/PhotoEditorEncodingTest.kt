@@ -57,6 +57,23 @@ class PhotoEditorEncodingTest {
         }
     }
 
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Test fun perspectiveSamplesTheInsetTopEdgeAndKeepsBottomCorners() {
+        val original = Bitmap.createBitmap(400, 200, Bitmap.Config.ARGB_8888)
+        original.eraseColor(android.graphics.Color.WHITE)
+        android.graphics.Canvas(original).drawRect(0f, 0f, 65f, 200f,
+            android.graphics.Paint().apply { color = android.graphics.Color.BLUE })
+        val copy = render(original, Adjust(0, false, 0f, 1f, 1f, 0, null, perspectiveY = .25f), 200)
+        try {
+            assertEquals(android.graphics.Color.WHITE, copy.getPixel(5, 5))
+            assertEquals(android.graphics.Color.BLUE, copy.getPixel(5, 95))
+            assertEquals(android.graphics.Color.BLUE, original.getPixel(5, 5))
+        } finally {
+            copy.recycle()
+            original.recycle()
+        }
+    }
+
     @Test fun pngRemainsLosslessAndJpegRejectsOutOfRangeQuality() {
         assertTrue(encodeEditedPhoto(true, 1) { format, quality ->
             assertEquals(Bitmap.CompressFormat.PNG, format)

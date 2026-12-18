@@ -197,7 +197,13 @@ immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generate
 
 <!-- coderabbit-ai-generated-section:v1:5fb79ac64b5d82454f965ce254705e49b9de01dc3a98926993aca9054cf88dbb -->
 
-editor with freehand drawing, text, emoji, undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e032abd65979567c6e3a3d97c323424f6a96c1ea8c7452275e19f2a0cc638902 -->
+
+editor with two-axis perspective correction, freehand drawing, text, emoji, undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
