@@ -152,4 +152,10 @@
     <string name="drawer_alphabet_index">Alkalmazásmutató</string>
     <string name="drawer_current_section">Szakasz: %1$s</string>
     <string name="telos_youtube_use_notice">A nem hivatalos YouTube-hozzáférés sértheti a YouTube feltételeit, és veszélyeztetheti a fiókját. A használata saját felelősségre történik. A fejlesztők nem vállalnak felelősséget. A regionális korlátozások miatt szükség lehet VPN-re vagy proxyra; a DNS-módosítások segíthetnek.</string>
+    <string name="telos_stremio_continue_recommended">Folytatás az ajánlott kiegészítőkkel</string>
+    <string name="telos_stremio_continue_without">Folytatás kiegészítők nélkül</string>
+    <string name="telos_stremio_tor_udp_warning">A Tor nem támogatja az UDP-t. Streaming előtt ellenőrizze a VPN-t és a torrent-útválasztást.</string>
+    <string name="stremio_audio_media_default">Videó alapértelmezett hangsávja</string>
+    <string name="stremio_audio_no_primary">Nincs elsődleges hangnyelv</string>
+    <string name="stremio_audio_media_default_summary">A videóban alapértelmezettként megjelölt hangsávot használja, ha elérhető.</string>
 </resources>

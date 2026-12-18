@@ -1,0 +1,4 @@
+<resources>
+    <string name="viewer_redo">重做</string>
+    <string name="viewer_perspective">透視校正</string>
+</resources>

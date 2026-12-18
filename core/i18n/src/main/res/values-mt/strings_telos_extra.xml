@@ -152,4 +152,10 @@
     <string name="drawer_alphabet_index">Indiċi tal-apps</string>
     <string name="drawer_current_section">Taqsima: %1$s</string>
     <string name="telos_youtube_use_notice">L-aċċess mhux uffiċjali għal YouTube jista\' jikser it-termini tiegħu u jpoġġi l-kont tiegħek f\'riskju. Uża għar-riskju tiegħek. L-iżviluppaturi mhumiex responsabbli. Ir-restrizzjonijiet reġjonali jistgħu jeħtieġu VPN jew proxy; il-bidliet fid-DNS jistgħu jgħinu.</string>
+    <string name="telos_stremio_continue_recommended">Kompli bl-add-ons rakkomandati</string>
+    <string name="telos_stremio_continue_without">Kompli mingħajr add-ons</string>
+    <string name="telos_stremio_tor_udp_warning">Tor ma jappoġġjax UDP. Iċċekkja l-VPN u r-routing tat-torrent tiegħek qabel ma tibda tistrimja.</string>
+    <string name="stremio_audio_media_default">Track awdjo default tal-vidjo</string>
+    <string name="stremio_audio_no_primary">L-ebda lingwa awdjo primarja</string>
+    <string name="stremio_audio_media_default_summary">Juża l-korsa tal-awdjo mmarkata bħala default fil-vidjo, meta disponibbli.</string>
 </resources>

@@ -36,9 +36,45 @@ manually using the following format: `<lat> <lon> <display name>`. For example: 
 
 ## Weather dashboard
 
-Open Weather to see current conditions, the hourly forecast, daily temperature ranges and the precipitation chart. Tap a day for its hourly readings. Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
+<!-- coderabbit-ai-generated:v1 -->
 
-Forecast alerts appear in the dashboard when enabled in the weather settings. With Open-Meteo, the dashboard can show feels-like temperature, dew point, visibility, wind gusts, 15-minute precipitation amounts for the next hour, US AQI, pollen readings, sunrise and sunset, and local moon times and phases. Missing readings stay hidden or appear as a dash.
+<!-- coderabbit-ai-generated-section:v1:13d8ba0b1c43096849a39d42701983b46bd539d61a8563e5a2d7c4635cb94b72 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b0e81ea3785d39ecea29f6e6c6db850acbaded6264f22fdfa519a8332cf0756a -->
+
+Open Weather to see current conditions, the hourly forecast, daily temperature ranges and the precipitation chart. The dashboard uses a large weather image and open sections with grouped detail readings. The dashboard and launcher use the latest forecast at or before the current time, followed by later forecasts; when the stored data is out of date, its latest available value remains visible until refresh succeeds. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e7ab08504a2e3775a2b4c3578a36498a8178312d9b7ce0cd3be1a7fa54a7662c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:843a8078e31b19f44fde4b044b59a855c8e48f520c2f63344aa519658399ec7a -->
+
+The daily strip starts with the current available forecast day and keeps that day’s earlier readings for its high and low. Tap **Details** under hourly for up to 48 available forecast entries, or tap a day for that day’s detailed readings.
+
+<!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:46a4356603cadb23e25ad3035f628444f93bb130f0fe56428066157f5206fddf -->
+
+The provider controls how frequently those entries are spaced and which measurements are available. Tap **Weather charts** for up to 24 hours of temperature, wind, humidity and UV readings. Missing readings are left blank.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 --> Use the star next to a fixed location to save or remove it from the favorites row. The share button sends the displayed location name, temperature and condition as text. Use the settings menu to change the weather provider, refresh or adjust text size.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Forecast alerts appear in the dashboard when enabled in the weather settings. With Open-Meteo, the dashboard can show feels-like temperature, dew point, visibility, wind gusts, 15-minute precipitation amounts for the next hour, US AQI, pollen readings, sunrise and sunset, and local moon times and phases. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9ea748b19b0a16d8a5b86e406da42683fb5738fa741e1bbc23e9eb047c8042d3 -->
+
+Missing readings stay hidden or appear as a dash. In Air Quality, tap Details to compare current PM2.5, PM10 and ozone in μg/m³ with daily highs and lows for up to six days. Each range uses available hourly samples in the location’s time zone; zero is a reading, not missing data.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -48,7 +84,13 @@ Tap **Open** in the weather radar section for the interactive Windy map. It open
 
 Use **Choose image** in the Weather menu to add a local photo to the current conditions card. Use **Delete photo** to return to the weather illustration, or **Share as image** to send the selected photo with a weather caption. Telos stores a smaller copy without the original metadata; it does not upload the photo. Image sharing is unavailable when Weather is password protected.
 
-In **Settings > Integrations > Weather**, enable **Daily forecast** and tap the time to change it. Android runs the notification around that time when a recent forecast is available. It may run later when battery is low. This is separate from ongoing weather and threshold alerts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0481c51b39e1aa06a3a3df2c846e3085a99076b4e401b799de68fa20561db3ea -->
+
+In **Settings > Integrations > Weather**, enable **Daily forecast** and tap the time to change it. Android runs the notification around that time when a recent forecast is available. It may run later when battery is low. This is separate from ongoing weather and threshold alerts. The ongoing notification shows current conditions and a compact hourly strip; fewer hours are shown at larger text sizes. Android and the device manufacturer control the application name and header icon in the notification shade.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

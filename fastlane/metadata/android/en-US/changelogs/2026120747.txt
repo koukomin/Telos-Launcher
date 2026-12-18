@@ -1,0 +1,5 @@
+• Manage the Stremio HTTP cache using available storage.
+• Show the add-on notice before handling Stremio links.
+• Clarify torrent routing risks and translate notice choices.
+• Connect YouTube playback while resolving streams.
+• Simplify Media source navigation for large text.

@@ -76,4 +76,10 @@
     <string name="drawer_alphabet_index">Indice de applicationes</string>
     <string name="drawer_current_section">Section: %1$s</string>
     <string name="telos_youtube_use_notice">Le accesso non official a YouTube pote violar su terminos e poner tu conto in risco. Usa lo a tu proprie risco. Le disveloppatores non es responsabile. Restrictiones regional pote requirer un VPN o un proxy; modificar le DNS pote adjutar.</string>
+    <string name="telos_stremio_continue_recommended">Continuar con le extensiones recommendate</string>
+    <string name="telos_stremio_continue_without">Continuar sin extensiones</string>
+    <string name="telos_stremio_tor_udp_warning">Tor non supporta UDP. Verifica tu VPN e le routage del torrent ante le streaming.</string>
+    <string name="stremio_audio_media_default">Tracia audio predefinite del video</string>
+    <string name="stremio_audio_no_primary">Nulle lingua audio primari</string>
+    <string name="stremio_audio_media_default_summary">Usa le tracia audio marcate como predefinite in le video, quando disponibile.</string>
 </resources>

@@ -160,4 +160,10 @@
     <string name="drawer_alphabet_index">Покажчик застосунків</string>
     <string name="drawer_current_section">Розділ: %1$s</string>
     <string name="telos_youtube_use_notice">Неофіційний доступ до YouTube може порушувати його умови та становити ризик для вашого облікового запису. Використовуйте на власний ризик. Розробники не несуть відповідальності. Регіональні обмеження можуть вимагати використання VPN або проксі-сервера; зміна DNS може допомогти.</string>
+    <string name="telos_stremio_continue_recommended">Продовжити з рекомендованими додатками</string>
+    <string name="telos_stremio_continue_without">Продовжити без додатків</string>
+    <string name="telos_stremio_tor_udp_warning">Tor не підтримує UDP. Перевірте маршрутизацію VPN і торентів перед переглядом.</string>
+    <string name="stremio_audio_media_default">Звукова доріжка відео за замовчуванням</string>
+    <string name="stremio_audio_no_primary">Немає основної мови звуку</string>
+    <string name="stremio_audio_media_default_summary">Використовує звукову доріжку, позначену за умовчанням у відео, якщо доступна.</string>
 </resources>

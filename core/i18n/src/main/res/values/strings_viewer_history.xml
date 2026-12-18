@@ -1,0 +1,4 @@
+<resources>
+    <string name="viewer_redo">Redo</string>
+    <string name="viewer_perspective">Perspective</string>
+</resources>

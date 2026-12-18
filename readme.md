@@ -177,7 +177,43 @@ shortcuts to Applications, Network, Flashlight and Keyboard, search and text siz
 | **Telos Camera** | Native photo/video camera with capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
 | **Telos Calculator** | Standard and scientific calculator, VAT, unit and currency converter, history | [Calculator](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/) |
 | **Fit** | Custom Today cards, GPS workouts and private routes, strength coach, weekly review, food and label scanning, sleep tools, and Health Connect | [Fit](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/fit/) |
-| **Telos Viewer** | Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, immersive viewer, EXIF, editor, multi-file sharing) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f32570a59d80e879eb586c379d20fa3486055db6b74dd905c197224351082661 -->
+
+| **Telos Viewer** | Two tabs: **Photos** (gallery with All/Images/Video/GIF/Folders filters, wallpaper tag, <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb2552754eb33ce1e1cddd5c83f89c4ce8b44339298a8e249dc21c3107d27a91 -->
+
+immersive viewer with floating photo controls, EXIF, <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:466bc69752b4221b356b4cb0e90104f9e7aa0039065e816d7355991aca6f61a9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d9e44a79f8ea481833a64b0707f748fd3cc1f03a9c8cb8326bf98efd23438bd7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5fb79ac64b5d82454f965ce254705e49b9de01dc3a98926993aca9054cf88dbb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e032abd65979567c6e3a3d97c323424f6a96c1ea8c7452275e19f2a0cc638902 -->
+
+editor with two-axis perspective correction, freehand drawing, text, emoji, undo, redo, adjustable JPEG quality and export resolution, multi-file sharing
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->) and **Documents** (PDF highlight, comics, SVG/PSD/AI/CDR, Office/OpenDocument/text/EPUB, PDF tools, multi-file sharing) | [Viewer](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/photos/) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 | **Telos Media** | Music, Radio, YouTube Music, local Video, YouTube, TV and **Stremio Fork** in one app: **Listen / Watch / Live** tabs with source chips (the last source is remembered), one mini player above the bar, brightness/volume bars on video and TV, home-screen media metadata and controls for built-in playback as well as external players, the older apps open inside it, **TV** with live channels from iptv-org (country, language and category filters, favorites, recents, your own channels and M3U import, automatic failover to another or updated stream, optional extra Greek playlists and a Greek programme guide with now/next, favorites-first home with Browse and localized categories, optional background playback with a notification, automatic reconnecting when the connection is lost, and animated TV static for channels that are offline; **Stremio Fork**: Telos' own client for Stremio add-ons, written from the public add-on protocol, with add-on management and a directory of add-ons, catalogs, search, detail pages with episodes, a stream list (web, torrent with the file an add-on names, YouTube), subtitles from add-ons, a library and continue watching, Stremio account sign-in shown on entry, a separate account panel with sign-out, account sync (unofficial) for add-ons, library and continue watching, watched marks on movies and episodes from Stremio and the connected Trakt account, no add-ons or content included and not affiliated with Stremio), music and radio pause while a video plays, Share from long-press menus (songs, albums, videos, radio stations with a Telos import link, contacts, notes, files, documents, installed APKs); file shares from Files, Viewer, Media and Screenshot use the shared share/grant handling | [Media](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/media/) |
 | **Telos Music** | Local library with a Home tab (genre chips, quick picks, shelves), artwork-tinted Now Playing, sharing, lyrics, scrobbling, tag editor; Media3 plus official NextLib FFmpeg decoders | [Music](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/music/) |
 | **Telos Video** | Library, streams, torrents, subtitles and Trakt; shared thin-line player with Stremio, speed presets and chapter-aware credit skipping | [Video](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/video/) |
@@ -541,7 +577,33 @@ Video and TV only resume interrupted audio after confirmed playback, when the op
 
 ### YouTube in Telos Media
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5af0e224838597833f9d9ca62de55b69f2506e593642ac8338bdf3322c988274 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42a34071fefb3d0e2c589c6adfddc87610d3aeb7cc7e1fc674f1cacb55e1cb30 -->
+
 > **Warning:** Telos accesses YouTube and YouTube Music through unofficial clients. This may violate YouTube's Terms of Service and put your account at risk. Use is at your own risk; you are responsible for the consequences, and Telos contributors are not liable. Availability varies by region. A VPN or proxy in a supported region may help; changing DNS may help with some blocks but is not guaranteed. Account safety cannot be guaranteed.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:97edda2af2cdd902dbad9dca602ef29f5a5fc5f542be13c099be9a76993878ee -->
+
+The player connection and stream resolution run in parallel; startup time depends on the service, network and device. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a085fef69ec221a52b16c1be953187f0c039f7ed0fd9e603b94af09c4af3a4c9 -->
+
+On narrow screens with large text, the current music source opens the source menu and the bottom controls offer Library and shared Search. Media and source settings are grouped in the three-dot menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Telos shows a separate first-use notice for YouTube and YouTube Music, including when opening either source from shared Media search. Telos YouTube and Telos YouTube Music provide video/music search, direct video links and a shared native Media3 background player. The Media hub groups local music (with search always available even when the optional audio spectrum visualizer is off), radio and YouTube Music under Listen; local video and YouTube under Video, alongside TV and Stremio Fork. Launcher search suggests both YouTube features with distinct Telos icons. Searching **Stremio** opens the Stremio Fork Rondo icon and that Media space (not TV). Selected link parsing, audio selection and the downloader adapter are adapted from [Flow](https://github.com/Flow-Tube/Flow), with [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor). This is a focused integration, not the entire Flow application. An optional [browser account panel](docs/docs/user-guide/telos/media/youtube-account.md) opens YouTube and YouTube Music in the same browser profile. The native player does not import browser accounts; native account integration remains unfinished.
 
@@ -743,7 +805,13 @@ If you switch online results on in the default filter, every query is sent to ex
 <details>
 <summary><b>Result cards, per-source settings, search bar behavior, hidden results</b></summary>
 
-- **Result cards:** apps (notifications, shortcuts, version and package, pin, app info, share link or APK, uninstall, shutter, freeze; with advanced freeze features also Clone to Sandbox, force stop, clear cache), shortcuts, contacts (numbers with call and message, emails, addresses, rows from other apps), events and tasks, files (metadata, open, share, delete for local files), places (map, opening hours, distance, dial, website, navigation, report a bug), websites, Wikipedia articles, calculator (long-press copies the number), unit converter, web apps. **Customize** sets a custom icon, label, tags and visibility.
+- **Result cards:** apps (notifications, shortcuts, version and package, pin, app info, share link or APK, uninstall, shutter, freeze; with advanced freeze features also Clone to Sandbox, force stop, clear cache), shortcuts, contacts (numbers with call and message, emails, addresses, rows from other apps), events and tasks, files (metadata, open, share, delete for local files), places (map, opening hours, distance, dial, website, navigation, report a bug), websites, Wikipedia articles, calculator (long-press copies the number), unit converter, web apps. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39b97ce12413ce9a3babc33ee3f56f5c6f8da0313d915b9cdda58c89691b7cdb -->
+
+**Customize** sets a custom icon, label, tags and visibility. Hidden items also lists web apps. Search-only and hidden shortcuts stay out of the drawer, Web Apps Panel and swipe navigation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Apps:** show all apps on empty search, show app information, list instead of grid, move or hide frozen apps, own search grid. With a work profile or private space the grid gets one tab per profile and a lock button (Telos must be the default home app).
 - **Files:** local file types (documents, images, videos, music, other), excluded folders, Nextcloud, ownCloud, file plugins. A query of three characters or fewer matches the start of a file name only. Needs storage permission (all files access on Android 10+).
 - **Contacts:** display, alternative, phonetic name and sort key; optional **tap to call**. **Calendar:** any synced account (including DAVx5 and Fossify Calendar), pick which calendars are searched. **Tasks:** Tasks.org.
@@ -935,7 +1003,25 @@ Integrations are under **Settings > Integrations**, plugins under **Settings > A
 
 <!-- coderabbit-ai-generated-section:v1:7b940b92b060da7b69a5cf908e368832cc758afb60d23c3ae9f8f1e075885e0c -->
 
-Refreshing in Telos Weather keeps the last forecast while it waits for new data. Breezy Weather sends its own updates. Tapping a weather alert opens Weather.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e5f874f4c739d164eaf4b1d90da9c60ec8abaeb77bb61c1c335dd7cc753341d4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e1477ca1692a6ce95503ecb77e96c2408be2187307389bed92e32e3028ca4d1 -->
+
+Refreshing in Telos Weather keeps the last forecast while it waits for new data. The dashboard, launcher and ongoing notification select the current available forecast instead of the oldest stored hour. Breezy Weather sends its own updates. Tapping a weather alert opens Weather. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:535abb1b9f6931ce2602aec9a18314c0f19d02d305770a79830dc65a99160754 -->
+
+The ongoing notification presents hourly forecasts in columns that adapt to text size. Expand it for refresh (except Breezy Weather), settings and the current day’s high/low. Windy maps include precipitation, UV, visibility and dew point, with animation and 12/24-hour forecast shortcuts.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -947,13 +1033,49 @@ Refreshing in Telos Weather keeps the last forecast while it waits for new data.
 
 <!-- coderabbit-ai-generated-section:v1:eb55fbae1a7795faa9d39475ef9bc4cc07f3878ea317c7f2d77b2c9366dca5f4 -->
 
-**Weather dashboard:** Current conditions, favorites, text sharing, a scrollable hourly forecast, daily temperature ranges, a precipitation chart and forecast alerts. Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:33a6057211d5dcc73866a4731c80b5dad30d6cf04f69143453dd475adab63ecd -->
+
+**Weather dashboard:** Current conditions, favorites, text sharing, <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ab8a814c7f0d35a9a7ce6a5aaaa851209d3f58469084442111895dcbd3c5531 -->
+
+a scrollable hourly forecast with detailed readings, <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4c94b531fd90f1f58d27a12fc58772d2bed1bca093add031d0d27585bf9fb097 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dc5487f240eb8d9620417597fe23a4c85789842f353efe9c03405b5d817fae8f -->
+
+daily temperature ranges starting with the current available day, charts for precipitation, temperature, wind, humidity and UV
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 --> and forecast alerts. Its image-led layout has open sections and grouped readings that follow the selected theme. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dab845757db5b165bafaecb568ba060b7f94a47398bb88146d0fff4d31f9f172 -->
+
+Open-Meteo also supplies apparent temperature, dew point, visibility, wind gusts, air quality and pollen where available. Air quality details include PM2.5, PM10 and ozone ranges by local day.
+
+<!-- /coderabbit-ai-generated:v1 --> The dashboard shows sunrise, sunset and moon information, plus a Windy radar and weather map that opens on demand. The dashboard layout is inspired by [Today Weather’s public gallery](https://todayweather.co/); the condition artwork belongs to Telos.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:887346f6164d50aa9b999130598539faeb62f9e30ed3d886d3e356e587961cfb -->
 
-Weather also supports a local dashboard photo, photo sharing, a daily notification at a chosen time, a precipitation chart in the launcher widget, and official US National Weather Service forecasts and advisories. Separate ECMWF, UK Met Office and Météo-France models are available through Open-Meteo. Weather also offers credited nearby photos from Wikimedia Commons, NOAA tropical storm tracks, flat condition icons, a radar shortcut in the widget, and NOAA GFS, DWD ICON, JMA, and ECCC GEM forecasts through Open-Meteo.
+Weather also supports a local dashboard photo, photo sharing, a daily notification at a chosen time, a precipitation chart in the launcher widget, and official US National Weather Service forecasts and advisories. Separate ECMWF, UK Met Office and Météo-France models are available through Open-Meteo. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7596bbda8104fc0933dd518ef4acc2ac56578d18e90d3250c9121de3e973bbb8 -->
+
+Weather also offers credited nearby photos from Wikimedia Commons, NOAA tropical storm tracks, flat condition icons, a radar shortcut in the widget, and NOAA GFS, DWD ICON, JMA, and ECCC GEM forecasts through Open-Meteo. Open the city menu to rename or remove saved places. Daily details groups up to eight days of readings by daylight and night.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -1758,7 +1880,13 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 - **DNS:** system DNS, plain DNS, DNS over HTTPS, DNS over TLS, DNSCrypt, Oblivious DoH and local DNS servers (custom DNS over HTTPS needs `https://`; `http://` only for loopback, link-local, private, `.local`/`.lan`/`.home.arpa`/`.internal` and single-label hosts), built-in providers (Mullvad is not offered), your own servers, a NextDNS setup by configuration ID and a test button, with a health display. Android system Private DNS has a Shizuku-backed settings screen and an optional Quick Settings Automatic/Off toggle; exact-SSID Wi-Fi rules are independently opt-in. The integrated NextDNS editor links to the official NextDNS account page and uses your profile ID plus an encrypted API key to view profile analytics and DNS history, manage allowlist/denylist entries and configure profile rewrites; selecting that profile as the device DNS is a separate action
 
 <!-- /coderabbit-ai-generated:v1 -->
-- **Tor / Web3:** embedded Tor for `.onion` DNS and Tor-only app routing (TCP, blocked while Tor is unavailable within the running VPN); optional startup on visible onion queries. Telos itself remains outside the VPN. Read-only ASCII Web3 lookup separates websites and wallet addresses: `.eth` through ENS Ideas / eth.limo, supported Unstoppable names through your own HTTPS API proxy. Explicit website gateways, no universal blockchain DNS claim. [Setup and limits](docs/docs/user-guide/telos/network/tor-web3.md).
+- **Tor / Web3:** embedded Tor for `.onion` DNS and Tor-only app routing (TCP, blocked while Tor is unavailable within the running VPN); optional startup on visible onion queries. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f486637c1d830bf35f3daa32e76fd0ee22e5459b4e2498579674052d6fb90c8c -->
+
+Telos itself remains outside the VPN. For individual HTTPS shortcuts, select the Tor or WireGuard plain text renderer. It requires the corresponding local proxy and does not open an interactive browser.
+
+<!-- /coderabbit-ai-generated:v1 --> Read-only ASCII Web3 lookup separates websites and wallet addresses: `.eth` through ENS Ideas / eth.limo, supported Unstoppable names through your own HTTPS API proxy. Explicit website gateways, no universal blockchain DNS claim. [Setup and limits](docs/docs/user-guide/telos/network/tor-web3.md).
 - **WireGuard:** import `.conf` files, from a QR code image or pasted text, or add tunnels by hand, a system default tunnel, a tunnel per app, "only on mobile data" and lockdown (block the app while its tunnel is down). The tunnels run inside the engine, no second VPN is needed
 - **Firewall:** wrapping app cards with UID, traffic totals, allowed/blocked filters and immediate Wi-Fi, mobile/5G, LAN, other-VPN and VPN-exclusion chips; expanded per-app metered/unmetered blocking, notes and scoped IP/domain rules. Rethink-inspired controls include block everything, roaming, background, screen off, ignore universal rules, bypass the firewall, exclude from the VPN and temporary allow for 15 minutes to 8 hours; universal rules for all apps (including metered networks, device locked, new apps, unknown apps, UDP, plain HTTP, own-DNS bypass and default deny), and custom IP and domain rules that block or trust
 - **NetGuard-style extras (GPL-3, on the Rethink engine, no NetGuard native code):** notify on access, notify on new apps, pause filtering during a call, speed line in the VPN notification, import a hosts file as domain block rules
@@ -2341,7 +2469,13 @@ Transfer network rules independently block Wi-Fi, mobile data, roaming and meter
 
 - Network exposes Tor in its home/settings and a shared system route chooser (Direct, WireGuard or Tor), including the System widget. Tor selection fails closed while starting; unsupported Tor UDP is blocked. VPN notifications expose status, stop, resume and timed pauses.
 - Calls resolve saved contact names before optional online lookup, provide notification actions and a fixed hang-up control, and optionally use the incoming contact photo as a background. Online Greek caller identification is opt-in and community reports are suggestions, never automatic blocking. Personal and system blocklists are enabled by default and written independently.
-- Media remembers Music, YouTube Music and Radio separately. Local YouTube favorites/playlists and seed-track related recommendations do not require account synchronization. Radio imports Transistor station archives and supports image backups, restore confirmation and M3U export.
+- Media remembers Music, YouTube Music and Radio separately. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e616d27482bc304ea0aad36491ea574b9293c1bf8da057ab8a2dac0d9a3d432f -->
+
+Local YouTube favorites/playlists and seed-track related recommendations do not require account synchronization. The drawer plays saved tracks and playlists after you open YouTube Music and acknowledge its notice. Tablet navigation includes search and an audio library shortcut.
+
+<!-- /coderabbit-ai-generated:v1 --> Radio imports Transistor station archives and supports image backups, restore confirmation and M3U export.
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:270f59120d601e14d75da5a598d95d524800d4ad5e9b57830e96db631d2faaf0 -->
@@ -2415,7 +2549,43 @@ TV/video controls and system bars respond to taps across portrait letterbox area
 <!-- /coderabbit-ai-generated:v1 --> TV upgrades legacy pause-on-leave defaults to background playback, with subsequent opt-outs preserved. Normal and isolated video have separate notification IDs alongside existing Music, Radio, TV and YouTube media notifications.
 
 
-Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. Temporary torrent staging is separate from that HTTP cache budget. Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. Local named watch profiles keep separate libraries on device. The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7224261842c16c0b95aa73db98309c109a8f9065c03a387b89e0712fc2c682b4 -->
+
+Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb4659ae2d7a0e73a98e1a0e58474239fe3a43b67b2db9e78c5ffa4217e588ac -->
+
+Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments at the end of a stream, after active reads finish.
+
+<!-- /coderabbit-ai-generated:v1 --> Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:713d8f334ec3cdcd537feec48d863d0b6a76affd8e51c762bcfcf81fb1b496dd -->
+
+Local named watch profiles keep separate libraries on device. Stremio also supports switching signed-in accounts with separate libraries and add-ons.
+
+<!-- /coderabbit-ai-generated:v1 --> The overflow menu reports streaming-server reachability. Continue-watching posters show progress. `stremio://` detail links and add-on configuration pages are supported. The Calendar tab lists upcoming catalog episodes. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:11ed66470f0ca9f0f6e860994f5e1283003abb1ce112216d93d616a2509945f3 -->
+
+The cache settings show available device space; the HTTP cache evicts older fragments during playback when its budget or free-space reserve is reached. Seeking backwards can require re-downloading. Shared streaming servers manage their own storage. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bb4d555dd237fc6f626e58743a36a8b796ff5c10d50d7a4e1f39991faec7b0aa -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51df6a3faa32a8cf00869a817421c79371d22141996261837c1b4a6c62f1f99c -->
+
+Incoming Stremio links wait for the first-use add-on notice before opening a title or installing an add-on. Tor does not support UDP; check VPN and torrent routing before streaming. The Stremio account menu shows the signed-in email and provides sign-in, sync and sign-out.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 Playback gains a searchable subtitle-track sheet. Stremio adds opt-in catalog-based next-episode continuation and conservative resolution/advertised-size/CAM-source preferences; unknown metadata and manual fallback remain available, without changing video decoding.
@@ -2527,7 +2697,19 @@ SQLite startup config reads the result of `PRAGMA mmap_size` through a cursor, p
 
 On ColorOS-family devices, Telos leaves launcher scheduling and process importance to Android for app switching and Recents. See the [performance guide](docs/docs/user-guide/telos/launcher/performance.md#coloros-app-switching-and-recents).
 
-Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3850324c50c1a60af2833f419e2d3cbd58d44c174df8f5762325cdf3466d4b45 -->
+
+Telos Media offers headset play routing with individual source choices. Local Video and Stremio are excluded by default, and YouTube stays enabled. See the [headset playback guide](docs/docs/user-guide/telos/media/index.md#headset-playback). <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4177beb098d55294e641528e329c9785965f1e1dcf30a5ef9d4941736d8686ab -->
+
+Shared Media settings show audio and subtitle language choices in adaptive cards. Stremio Fork also offers a video-default audio track and independent subtitle language preferences.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -2535,7 +2717,15 @@ Telos Media offers headset play routing with individual source choices. Local Vi
 
 Camera releases its viewfinder and stops LAN sharing when you leave the foreground. Capture errors return control to the shutter.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63c02909132cf895830fbd396a97c7c4541a759dffec379b0467f1e616214bd1 -->
+
 **Telos Camera** supports manual perspective crop and monochrome enhancement for multipage PDF scans. Its local code reader routes Wi-Fi setup, app sources and product barcodes to the corresponding Android or Telos screen. [Camera guide](docs/docs/user-guide/telos/camera/)
+
+If a creative-video export fails, Camera offers the retained clip for saving or deletion.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

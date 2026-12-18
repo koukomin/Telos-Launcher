@@ -52,6 +52,7 @@ import de.mm20.launcher2.data.customattrs.CustomIcon
 import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.preferences.ui.WebAppBrowsingSettings
 import de.mm20.launcher2.search.WebAppShortcut
+import de.mm20.launcher2.search.WebReader
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.IconPicker
 import de.mm20.launcher2.ui.component.BottomSheet
@@ -288,7 +289,8 @@ fun EditWebAppShortcutSheet(
                 )
                 TextButton(onClick = { showRendererMenu = true }) {
                     Text(
-                        rendererPackage?.let { appLabel(context, it) }
+                        WebReader.from(rendererPackage)?.let { it.network + " · " + stringResource(I18nR.string.ermis_text_view) }
+                            ?: rendererPackage?.let { appLabel(context, it) }
                             ?: stringResource(I18nR.string.web_app_shortcut_renderer_embedded)
                     )
                 }
@@ -304,6 +306,17 @@ fun EditWebAppShortcutSheet(
                                 showRendererMenu = false
                             },
                         )
+                        WebReader.entries.forEach { reader ->
+                            DropdownMenuItem(
+                                text = { Text(reader.network + " · HTTPS · " + stringResource(I18nR.string.ermis_text_view)) },
+                                onClick = {
+                                    rendererPackage = reader.id
+                                    faviconUrl = null
+                                    notificationsEnabled = false
+                                    showRendererMenu = false
+                                },
+                            )
+                        }
                         if (supportedBrowsers.isEmpty()) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(I18nR.string.web_app_shortcut_renderer_none_detected)) },
@@ -533,6 +546,7 @@ fun EditWebAppShortcutSheet(
                 }
                 TextButton(
                     enabled = label.isNotBlank() &&
+                        (!WebReader.reserved(rendererPackage) || !url.trim().startsWith("http://", true)) &&
                         url.trim().removePrefix("https://").removePrefix("http://").isNotBlank(),
                     onClick = {
                         onSave(
@@ -608,7 +622,7 @@ fun EditWebAppShortcutSheet(
                                     CircularProgressIndicator()
                                 } else {
                                     TextButton(
-                                        enabled = url.isNotBlank(),
+                                        enabled = url.isNotBlank() && !WebReader.reserved(rendererPackage),
                                         onClick = {
                                             findingFavicon = true
                                             scope.launch {

@@ -49,11 +49,15 @@ import kotlin.math.roundToInt
 
 private enum class WeatherLayer(val overlay: String, val label: Int? = null) {
     Radar("radar", I18nR.string.weather_dashboard_radar),
+    Rain("rain", I18nR.string.weather_forecast_precipitation),
     Wind("wind", I18nR.string.weather_metric_wind),
     Temperature("temp", I18nR.string.dimension_temperature),
     Clouds("clouds", I18nR.string.weather_condition_cloudy),
     Humidity("rh", I18nR.string.weather_metric_humidity),
     Pressure("pressure", I18nR.string.weather_metric_pressure),
+    DewPoint("dewpoint", I18nR.string.weather_dashboard_dew),
+    Visibility("visibility", I18nR.string.weather_metric_visibility),
+    Ultraviolet("uvindex", I18nR.string.weather_metric_uv),
     FineParticulates("pm2p5"),
 }
 
@@ -63,6 +67,8 @@ private const val EMBED_PATH = "/embed2.html"
 @Composable
 internal fun WeatherRadarDialog(coordinates: LatLon?, onDismiss: () -> Unit) {
     var active by rememberSaveable { mutableStateOf(WeatherLayer.Radar) }
+    var play by rememberSaveable { mutableStateOf(false) }
+    var offsetHours by rememberSaveable { mutableStateOf(0) }
     val context = LocalContext.current
     val error = stringResource(I18nR.string.weather_no_data)
     // The map needs a city centre; do not send fine device coordinates to a second provider.
@@ -97,10 +103,25 @@ internal fun WeatherRadarDialog(coordinates: LatLon?, onDismiss: () -> Unit) {
                     }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    key(active, lat, lon, zoom) {
+                    key(active, lat, lon, zoom, play, offsetHours) {
+                        val calendar = if (active == WeatherLayer.Radar || offsetHours == 0) "now" else offsetHours.toString()
                         val url = "https://$EMBED_HOST$EMBED_PATH?lat=$lat&lon=$lon&zoom=$zoom" +
-                            "&overlay=${active.overlay}&level=surface&calendar=now&type=map&radarRange=-1"
+                            "&overlay=${active.overlay}&level=surface&calendar=$calendar&type=map&radarRange=-1&play=$play&marker=${coordinates != null}"
                         WindyMap(url)
+                    }
+                }
+                LazyRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(selected = play, onClick = { play = !play; offsetHours = 0 },
+                            label = { Text(stringResource(I18nR.string.hc_play)) })
+                    }
+                    if (active != WeatherLayer.Radar) {
+                        items(listOf(0, 12, 24)) { hours ->
+                            FilterChip(selected = !play && offsetHours == hours,
+                                onClick = { offsetHours = hours; play = false },
+                                label = { Text(if (hours == 0) "0 h" else "+$hours h") })
+                        }
                     }
                 }
             }

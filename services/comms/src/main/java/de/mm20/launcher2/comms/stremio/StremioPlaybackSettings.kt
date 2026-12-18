@@ -22,20 +22,23 @@ data class StremioPlaybackSettings(
     val sharedServer: Boolean = false,
     val streamingServer: String = StremioStreamingServer.DEFAULT_ADDRESS,
 ) {
-    val audioLanguages get() = listOf(audio, audioFallback).filter { it.isNotBlank() }.distinct()
+    val audioLanguages get() = if (audio == AUDIO_MEDIA_DEFAULT) emptyList() else listOf(audio, audioFallback).filter { it.isNotBlank() }.distinct()
     val subtitleLanguages get() = if (subtitles.isBlank()) emptyList() else listOf(subtitles, subtitleFallback).filter { it.isNotBlank() }.distinct()
     val cacheBytes get() = cacheGb.toLong() * 1024 * 1024 * 1024
 
     companion object {
+        const val AUDIO_MEDIA_DEFAULT = "media_default"
         val cacheChoices = listOf(1, 2, 5, 10, 20)
         private fun file(context: Context) = File(context.applicationContext.filesDir, "stremio_playback.json")
         fun load(context: Context): StremioPlaybackSettings = runCatching {
-            val j = JSONObject(file(context).readText())
+            fromJson(JSONObject(file(context).readText()))
+        }.getOrDefault(StremioPlaybackSettings())
+        internal fun fromJson(j: JSONObject): StremioPlaybackSettings {
             val d = StremioPlaybackSettings()
             fun lang(key: String, default: String) = j.optString(key, default).lowercase(Locale.ROOT).takeIf {
-                it.isEmpty() || it in Locale.getISOLanguages().toSet()
+                it.isEmpty() || it in Locale.getISOLanguages().toSet() || (key == "audio" && it == AUDIO_MEDIA_DEFAULT)
             } ?: default
-            d.copy(audio = lang("audio", d.audio), audioFallback = lang("audioFallback", d.audioFallback),
+            return d.copy(audio = lang("audio", d.audio), audioFallback = lang("audioFallback", d.audioFallback),
                 subtitles = lang("subtitles", d.subtitles), subtitleFallback = lang("subtitleFallback", d.subtitleFallback),
                 cacheGb = j.optInt("cacheGb", 5).takeIf { it in cacheChoices } ?: 5,
                 autoNextEpisode = j.optBoolean("autoNextEpisode", false),
@@ -46,7 +49,7 @@ data class StremioPlaybackSettings(
                 notifyNewEpisodes = j.optBoolean("notifyNewEpisodes", true),
                 sharedServer = j.optBoolean("sharedServer", false),
                 streamingServer = StremioStreamingServer.normalizeAddress(j.optString("streamingServer")) ?: StremioStreamingServer.DEFAULT_ADDRESS)
-        }.getOrDefault(StremioPlaybackSettings())
+        }
         @Synchronized fun save(context: Context, settings: StremioPlaybackSettings) {
             val f = file(context)
             val tmp = File(f.parentFile, "${f.name}.tmp")

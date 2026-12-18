@@ -152,4 +152,10 @@
     <string name="drawer_alphabet_index">Innéacs aipeanna</string>
     <string name="drawer_current_section">Rannán: %1$s</string>
     <string name="telos_youtube_use_notice">D\'fhéadfadh rochtain neamhoifigiúil ar YouTube a théarmaí a shárú agus do chuntas a chur i mbaol. Bain úsáid as ar do phriacal féin. Níl na forbróirí faoi dhliteanas. D\'fhéadfadh sé go mbeadh VPN nó seachfhreastalaí ag teastáil mar gheall ar shrianta réigiúnacha; d\'fhéadfadh athruithe DNS cabhrú.</string>
+    <string name="telos_stremio_continue_recommended">Lean ar aghaidh leis na breiseáin mholta</string>
+    <string name="telos_stremio_continue_without">Lean ar aghaidh gan bhreiseáin</string>
+    <string name="telos_stremio_tor_udp_warning">Ní thacaíonn Tor le UDP. Seiceáil do VPN agus do ródú torrent sula ndéanfaidh tú sruthú.</string>
+    <string name="stremio_audio_media_default">Rian fuaime réamhshocraithe físeán</string>
+    <string name="stremio_audio_no_primary">Gan príomhtheanga fuaime</string>
+    <string name="stremio_audio_media_default_summary">Úsáideann sé an rian fuaime marcáilte mar réamhshocrú san fhís, nuair atá sé ar fáil.</string>
 </resources>

@@ -132,25 +132,16 @@ fun StremioScreen(
             onProgressConsumed()
         }
     }
-    androidx.compose.runtime.LaunchedEffect(addonRequestId, initialAddon, initialDetailType, initialDetailId) {
-        val fromLink = initialAddon?.let { de.mm20.launcher2.comms.stremio.StremioProtocol.parseDeepLink(it) }
-        val type = initialDetailType?.trim().orEmpty().ifBlank {
-            (fromLink as? de.mm20.launcher2.comms.stremio.StremioDeepLink.Detail)?.type.orEmpty()
+    androidx.compose.runtime.LaunchedEffect(addonRequestId, initialAddon, initialDetailType, initialDetailId, accepted) {
+        when (val request = stremioPendingLink(accepted, initialAddon, initialDetailType, initialDetailId)) {
+            is de.mm20.launcher2.comms.stremio.StremioDeepLink.Detail ->
+                vm.open(de.mm20.launcher2.comms.stremio.MetaPreview(id = request.id, type = request.type, name = request.id))
+            is de.mm20.launcher2.comms.stremio.StremioDeepLink.AddonInstall -> {
+                showAddons = true
+                vm.addAddon(request.url) { }
+            }
+            null -> Unit
         }
-        val id = initialDetailId?.trim().orEmpty().ifBlank {
-            (fromLink as? de.mm20.launcher2.comms.stremio.StremioDeepLink.Detail)?.id.orEmpty()
-        }
-        if (type.isNotBlank() && id.isNotBlank()) {
-            vm.acceptNotice(false)
-            vm.open(de.mm20.launcher2.comms.stremio.MetaPreview(id = id, type = type, name = id))
-            return@LaunchedEffect
-        }
-        val url = (fromLink as? de.mm20.launcher2.comms.stremio.StremioDeepLink.AddonInstall)?.url
-            ?: initialAddon?.trim().orEmpty()
-        if (url.isBlank()) return@LaunchedEffect
-        vm.acceptNotice(false)
-        showAddons = true
-        vm.addAddon(url) { }
     }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     androidx.compose.runtime.DisposableEffect(lifecycle, vm) {
@@ -178,8 +169,9 @@ fun StremioScreen(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
             }
             androidx.compose.material3.DropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }) {
+                de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { showActions = false }
                 androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(I18nR.string.settings)) },
+                    text = { Text(stringResource(I18nR.string.au22_stremio_label) + " · " + stringResource(I18nR.string.settings)) },
                     onClick = { showActions = false; showPlaybackSettings = true },
                 )
                 androidx.compose.material3.DropdownMenuItem(
@@ -194,10 +186,7 @@ fun StremioScreen(
                     text = { Text(stringResource(I18nR.string.preference_screen_backup)) },
                     onClick = { showActions = false; showBackup = true },
                 )
-                if (email != null) androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(I18nR.string.au22_stremio_account)) },
-                    onClick = { showActions = false; showAccount = true },
-                )
+                StremioAccountMenuItem(accepted, email) { showActions = false; showAccount = true }
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.au7_trakt_title)) },
                     onClick = { showActions = false; showTrakt = true },
@@ -223,7 +212,7 @@ fun StremioScreen(
         }
     }
 
-    if (showAccount && email != null) AccountSheet(vm) { showAccount = false }
+    if (showAccount && accepted) AccountSheet(vm) { showAccount = false }
     if (showTrakt) de.mm20.launcher2.ui.media.video.TraktDialog {
         showTrakt = false
         vm.refreshAccounts(context, force = true)
@@ -234,7 +223,21 @@ fun StremioScreen(
 }
 
 @Composable
-private fun NoticeCard(onAccept: (Boolean) -> Unit) {
+internal fun StremioAccountMenuItem(accepted: Boolean, email: String?, onClick: () -> Unit) {
+    if (!accepted) return
+    androidx.compose.material3.DropdownMenuItem(
+        text = {
+            Column {
+                Text(stringResource(I18nR.string.au22_stremio_account))
+                email?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        onClick = onClick,
+    )
+}
+
+@Composable
+internal fun NoticeCard(onAccept: (Boolean) -> Unit) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.Center) {
         Card(Modifier.fillMaxWidth()) {
@@ -249,18 +252,18 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "⚠️ Privacy & P2P Stream Warning",
+                            stringResource(I18nR.string.tweaks_warning_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                         Text(
-                            "Community add-ons (OpenSubtitles v3, TorrentsDB, Cinemata, Torrentio, Comet, TMDB) retrieve video streams directly from peer-to-peer (P2P) networks. Streaming P2P torrents exposes your public IP address on the swarm and may stream copyrighted content.",
+                            stringResource(I18nR.string.au22_stremio_p2p_warning),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
                         Text(
-                            "Recommendation: Protect your network privacy by using Proton VPN (available in Telos Store) or turning on Tor Onion Routing in Telos Network.",
+                            stringResource(I18nR.string.telos_stremio_tor_udp_warning),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onErrorContainer
@@ -268,9 +271,9 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                     }
                 }
 
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -280,7 +283,7 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                             }
                             context.startActivity(intent)
                         },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Proton VPN")
                     }
@@ -292,9 +295,9 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                             }
                             context.startActivity(intent)
                         },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Network / Tor")
+                        Text(stringResource(I18nR.string.net_hub_title))
                     }
                 }
 
@@ -302,14 +305,14 @@ private fun NoticeCard(onAccept: (Boolean) -> Unit) {
                     onClick = { onAccept(true) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Enable Recommended Addons & Continue")
+                    Text(stringResource(I18nR.string.telos_stremio_continue_recommended))
                 }
 
                 OutlinedButton(
                     onClick = { onAccept(false) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Continue Without Addons")
+                    Text(stringResource(I18nR.string.telos_stremio_continue_without))
                 }
             }
         }
@@ -966,6 +969,8 @@ private fun AccountSheet(vm: StremioViewModel, onDismiss: () -> Unit) {
 private fun AccountSection(vm: StremioViewModel) {
     val context = LocalContext.current
     val email by vm.accountEmail.collectAsStateWithLifecycle()
+    val savedEmails by vm.savedEmails.collectAsStateWithLifecycle()
+    var adding by remember(email) { mutableStateOf(false) }
     val busy by vm.accountBusy.collectAsStateWithLifecycle()
     var mail by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -992,7 +997,21 @@ private fun AccountSection(vm: StremioViewModel) {
                     TextButton(enabled = !busy && !working, onClick = { vm.signOut() }) { Text(stringResource(I18nR.string.au22_stremio_sign_out)) }
                     if (busy || working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
-            } else {
+                TextButton(enabled = !working && !busy, onClick = { adding = !adding }) {
+                    Text(stringResource(I18nR.string.ermis_add_account))
+                }
+            }
+            savedEmails.forEach { address ->
+                OutlinedButton(enabled = !working && !busy, onClick = {
+                    working = true
+                    password = ""
+                    vm.switchAccount(address) { failure ->
+                        working = false
+                        if (failure != null) Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(address) }
+            }
+            if (email == null || adding) {
                 Text(stringResource(I18nR.string.au22_stremio_account_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = mail, onValueChange = { mail = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -1009,13 +1028,15 @@ private fun AccountSection(vm: StremioViewModel) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
-                        enabled = mail.isNotBlank() && password.isNotEmpty() && !working,
+                        enabled = mail.isNotBlank() && password.isNotEmpty() && !working && !busy,
                         onClick = {
                             working = true
                             error = null
                             vm.signIn(mail, password) { result ->
                                 working = false
-                                if (result == null) password = "" else error = result
+                                password = ""
+                                error = result
+                                if (result != null) Toast.makeText(context, result, Toast.LENGTH_LONG).show()
                             }
                         },
                     ) { Text(stringResource(I18nR.string.au22_stremio_sign_in)) }

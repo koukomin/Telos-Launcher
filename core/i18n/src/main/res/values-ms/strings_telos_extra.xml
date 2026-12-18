@@ -76,4 +76,10 @@
     <string name="drawer_alphabet_index">Indeks aplikasi</string>
     <string name="drawer_current_section">Bahagian: %1$s</string>
     <string name="telos_youtube_use_notice">Akses YouTube yang tidak rasmi boleh melanggar terma-termanya dan membahayakan akaun anda. Gunakan atas risiko anda sendiri. Pembangun tidak bertanggungjawab. Sekatan serantau mungkin memerlukan VPN atau proksi; perubahan DNS mungkin membantu.</string>
+    <string name="telos_stremio_continue_recommended">Teruskan dengan alat tambah yang disyorkan</string>
+    <string name="telos_stremio_continue_without">Teruskan tanpa alat tambah</string>
+    <string name="telos_stremio_tor_udp_warning">Tor tidak menyokong UDP. Semak VPN dan penghalaan torrent anda sebelum menstrim.</string>
+    <string name="stremio_audio_media_default">Lagu audio lalai video</string>
+    <string name="stremio_audio_no_primary">Tiada bahasa audio utama</string>
+    <string name="stremio_audio_media_default_summary">Menggunakan trek audio yang ditandakan sebagai lalai dalam video, apabila tersedia.</string>
 </resources>

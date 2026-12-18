@@ -3,6 +3,7 @@ package de.mm20.launcher2.webappshortcuts
 import android.webkit.URLUtil
 import de.mm20.launcher2.search.SearchableRepository
 import de.mm20.launcher2.search.WebAppShortcut
+import de.mm20.launcher2.search.WebReader
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -110,7 +111,7 @@ internal class WebAppShortcutRepositoryImpl(
             label = label,
             url = normalizeWebUrl(url),
             iconUri = iconUri,
-            faviconUrl = faviconUrl,
+            faviconUrl = faviconUrl.takeUnless { WebReader.reserved(rendererPackage) },
             color = null,
             rendererPackage = rendererPackage,
             customCss = customCss,
@@ -118,7 +119,7 @@ internal class WebAppShortcutRepositoryImpl(
             showInPanel = showInPanel,
             order = order,
             iconSource = iconSource,
-            notificationsEnabled = notificationsEnabled,
+            notificationsEnabled = notificationsEnabled && !WebReader.reserved(rendererPackage),
             adBlockMode = adBlockMode ?: WebAppShortcut.AdBlockMode.Global,
             cookieOptions = cookieOptions ?: WebAppShortcut.CookieOptions(),
         )
@@ -147,14 +148,14 @@ internal class WebAppShortcutRepositoryImpl(
             label = label,
             url = normalizeWebUrl(url),
             iconUri = iconUri,
-            faviconUrl = faviconUrl,
+            faviconUrl = faviconUrl.takeUnless { WebReader.reserved(rendererPackage) },
             rendererPackage = rendererPackage,
             customCss = customCss,
             showInGrid = showInGrid,
             showInPanel = showInPanel,
             order = order,
             iconSource = iconSource,
-            notificationsEnabled = notificationsEnabled,
+            notificationsEnabled = notificationsEnabled && !WebReader.reserved(rendererPackage),
             adBlockMode = adBlockMode ?: shortcut.adBlockMode,
             cookieOptions = cookieOptions ?: shortcut.cookieOptions,
         )
