@@ -34,6 +34,10 @@ import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.media.tv.TvLogo
+import de.mm20.launcher2.preferences.applock.AppLockSettings
+import de.mm20.launcher2.ui.media.hub.canUseMediaSource
+import de.mm20.launcher2.ui.media.youtube.YouTubeNoticePreferences
+import de.mm20.launcher2.ui.media.youtube.YouTubeViewModel
 import org.koin.compose.koinInject
 import kotlin.collections.*
 import kotlin.text.*
@@ -55,7 +59,20 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
     val radioFavorites by radioRepository.observeFavorites().collectAsStateWithLifecycle(emptyList())
     val tvFavorites by tvLibrary.observeFavorites().collectAsStateWithLifecycle(emptyList())
 
-    val totalFavorites = radioFavorites.size + tvFavorites.size
+    val locks: AppLockSettings = koinInject()
+    val enabled by remember(locks) { locks.enabled }.collectAsStateWithLifecycle(null)
+    val tabs by remember(locks) { locks.lockedVirtualAppTabs }.collectAsStateWithLifecycle(null)
+    val apps by remember(locks) { locks.lockedVirtualApps }.collectAsStateWithLifecycle(null)
+    // The local playlist store is shared by video and music. Both sources must be visible.
+    val canShowLibrary = canUseMediaSource(enabled, tabs, apps, "media_youtube_music", "telos_youtube_music_app") &&
+        canUseMediaSource(enabled, tabs, apps, "media_youtube", "telos_youtube_app") &&
+        canUseMediaSource(enabled, tabs, apps, "media", "telos_media_app") &&
+        remember(context) { YouTubeNoticePreferences(context) }.seen(true)
+    val youtube = if (canShowLibrary) viewModel<YouTubeViewModel>(key = "drawer-youtube") else null
+    val playlists = youtube?.library?.playlists?.collectAsStateWithLifecycle()?.value.orEmpty()
+        .filterValues { it.isNotEmpty() }
+    val songs = youtube?.library?.favorites?.collectAsStateWithLifecycle()?.value.orEmpty()
+    val totalFavorites = radioFavorites.size + tvFavorites.size + playlists.size + songs.size
 
     Column(modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
@@ -89,6 +106,36 @@ fun FavoriteMediaDrawerPage(modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
+                if (youtube != null && (playlists.isNotEmpty() || songs.isNotEmpty())) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Column {
+                            Text(stringResource(I18nR.string.telos_youtube_music_label),
+                                style = MaterialTheme.typography.titleMedium)
+                            if (youtube.resolving.collectAsStateWithLifecycle().value) {
+                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
+                            youtube.message.collectAsStateWithLifecycle().value?.let { Text(it) }
+                        }
+                    }
+                    items(playlists.keys.toList(), key = { "playlist_$it" }) { name ->
+                        val tracks = playlists.getValue(name)
+                        Card(onClick = { youtube.play(context, tracks.first(), true, tracks) }) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(name, style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(I18nR.string.telos_youtube_play_playlist))
+                                Text(stringResource(I18nR.string.au_viewer_items, tracks.size))
+                            }
+                        }
+                    }
+                    items(songs.distinctBy { it.url }, key = { "song_${it.url}" }) { song ->
+                        Card(onClick = { youtube.play(context, song, true, songs) }) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(song.title, style = MaterialTheme.typography.titleSmall)
+                                Text(song.artist, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
                 if (radioFavorites.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Text(

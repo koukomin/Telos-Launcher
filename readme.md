@@ -2451,7 +2451,13 @@ Transfer network rules independently block Wi-Fi, mobile data, roaming and meter
 
 - Network exposes Tor in its home/settings and a shared system route chooser (Direct, WireGuard or Tor), including the System widget. Tor selection fails closed while starting; unsupported Tor UDP is blocked. VPN notifications expose status, stop, resume and timed pauses.
 - Calls resolve saved contact names before optional online lookup, provide notification actions and a fixed hang-up control, and optionally use the incoming contact photo as a background. Online Greek caller identification is opt-in and community reports are suggestions, never automatic blocking. Personal and system blocklists are enabled by default and written independently.
-- Media remembers Music, YouTube Music and Radio separately. Local YouTube favorites/playlists and seed-track related recommendations do not require account synchronization. Radio imports Transistor station archives and supports image backups, restore confirmation and M3U export.
+- Media remembers Music, YouTube Music and Radio separately. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e616d27482bc304ea0aad36491ea574b9293c1bf8da057ab8a2dac0d9a3d432f -->
+
+Local YouTube favorites/playlists and seed-track related recommendations do not require account synchronization. The drawer plays saved tracks and playlists after you open YouTube Music and acknowledge its notice. Tablet navigation includes search and an audio library shortcut.
+
+<!-- /coderabbit-ai-generated:v1 --> Radio imports Transistor station archives and supports image backups, restore confirmation and M3U export.
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:270f59120d601e14d75da5a598d95d524800d4ad5e9b57830e96db631d2faaf0 -->

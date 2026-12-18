@@ -3,7 +3,13 @@
 ![Telos Media](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-02-media-listen.webp)
 
 
-Telos Media combines local music, radio, YouTube Music, local video, YouTube, TV and Stremio Fork in one app.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:841f591d80328b309adb85815ff12b0f3425d4c67e4fd13c6fb13547c2e81a6b -->
+
+Telos Media combines local music, radio, YouTube Music, local video, YouTube, TV and Stremio Fork in one app. On wide screens, use the side rail for search and the active audio library. After accepting the YouTube Music notice, tap a local playlist in the favorites drawer to play it. Locking Media, YouTube or YouTube Music hides that shared library from the drawer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

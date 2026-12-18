@@ -296,7 +296,11 @@ fun MediaHubScreen(
         val compactSources = !wide && useCompactMediaSources(maxWidth.value, scale)
         val compactAudio = compactSources && current?.group == "listen"
         Row(Modifier.fillMaxSize()) {
-        if (wide && current != null) HubNavigationRail(current, railSpaces) { dest ->
+        if (wide && current != null) HubNavigationRail(
+            current, railSpaces,
+            onSearch = { showCrossSearch = true },
+            onLibrary = { libraryTarget = current.id; libraryRequest++ },
+        ) { dest ->
             tabHistory.select(dest.id)
         }
         Column(
@@ -596,7 +600,13 @@ internal fun CompactMediaNavigation(onLibrary: () -> Unit, onSearch: () -> Unit,
 }
 
 @Composable
-private fun HubNavigationRail(current: MediaSpace, spaces: List<MediaSpace>, onSelect: (MediaSpace) -> Unit) {
+private fun HubNavigationRail(
+    current: MediaSpace,
+    spaces: List<MediaSpace>,
+    onSearch: () -> Unit,
+    onLibrary: () -> Unit,
+    onSelect: (MediaSpace) -> Unit,
+) {
     androidx.compose.material3.NavigationRail(
         modifier = Modifier.statusBarsPadding().navigationBarsPadding().width(100.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
@@ -606,6 +616,20 @@ private fun HubNavigationRail(current: MediaSpace, spaces: List<MediaSpace>, onS
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            androidx.compose.material3.NavigationRailItem(
+                selected = false,
+                onClick = onSearch,
+                icon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
+                label = { Text(stringResource(I18nR.string.hc_search)) },
+            )
+            if (current.group == "listen") {
+                androidx.compose.material3.NavigationRailItem(
+                    selected = false,
+                    onClick = onLibrary,
+                    icon = { Icon(painterResource(BaseR.drawable.music_note_24px), null) },
+                    label = { Text(stringResource(I18nR.string.au_video_tab_library)) },
+                )
+            }
             spaces.forEach { source ->
                 val isSelected = current == source
                 androidx.compose.material3.NavigationRailItem(
