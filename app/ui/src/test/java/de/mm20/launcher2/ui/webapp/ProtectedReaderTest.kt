@@ -19,7 +19,7 @@ class ProtectedReaderTest {
         assertNull(readerProxy(WebReader.from("telos-reader:unknown"), true, 9050, wg))
         assertThrows(IllegalArgumentException::class.java) { readerCall("https://example.invalid", Proxy.NO_PROXY) }
         val proxy = requireNotNull(readerProxy(WebReader.WireGuard, false, 0, wg))
-        assertThrows(IllegalArgumentException::class.java) { readerCall("http://example.invalid", proxy) }
+        assertThrows(IllegalArgumentException::class.java) { readerCall("http://localhost", proxy) }
     }
 
     @Test fun connectSendsTheUnresolvedHostnameToTheWireguardProxy() {
