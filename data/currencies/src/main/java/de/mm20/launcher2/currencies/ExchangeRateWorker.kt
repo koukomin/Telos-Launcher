@@ -10,8 +10,10 @@ import io.ktor.client.request.get
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.utils.io.jvm.javaio.toInputStream
+import kotlinx.coroutines.CancellationException
 import org.w3c.dom.Element
 import java.text.SimpleDateFormat
+import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
 class ExchangeRateWorker(val context: Context, params: WorkerParameters) :
@@ -22,8 +24,9 @@ class ExchangeRateWorker(val context: Context, params: WorkerParameters) :
             val response = httpClient.get {
                 url("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml")
             }
-            val document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                .parse(response.bodyAsChannel().toInputStream())
+            val document = response.bodyAsChannel().toInputStream().use { input ->
+                DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(input)
+            }
             val cubes = document.getElementsByTagName("Cube")
             val values = mutableListOf<Pair<String, Double>>()
             var timestamp = System.currentTimeMillis()
@@ -36,7 +39,7 @@ class ExchangeRateWorker(val context: Context, params: WorkerParameters) :
                     values += symbol to value
                 } else if (cube.hasAttribute("time")) {
                     val date = cube.getAttribute("time")
-                    timestamp = SimpleDateFormat("yyyy-MM-dd").parse(date).time
+                    timestamp = requireNotNull(SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(date)).time
                 }
             }
             val currencies = values.map {
@@ -48,9 +51,13 @@ class ExchangeRateWorker(val context: Context, params: WorkerParameters) :
             }
             AppDatabase.getInstance(context).currencyDao().insertAll(currencies)
             return Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             CrashReporter.logException(e)
             return Result.retry()
+        } finally {
+            httpClient.close()
         }
     }
 }
