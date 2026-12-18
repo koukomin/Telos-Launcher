@@ -2260,9 +2260,16 @@ Files, Ermis, Store and Downloads offer separate Compact and Comfort list spacin
 
 ## Build
 
-Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). It needs a JDK 21
-toolchain and Gradle 9.8.2 via the wrapper. Build variants combine a build type (`debug`, `release`,
-`nightly`) with a product flavor (`default`, `fdroid`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:279ebbe8b6327f451cfbf2a86273f5db8ab602ad94a82244b10bf2bcbba9890d -->
+
+Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`).
+Use JDK 21 for Gradle and JDK 17 for `:libs:kotpass`. The [Gradle wrapper](gradle/wrapper/gradle-wrapper.properties)
+selects the Gradle version. See the [Android Studio setup guide](docs/docs/developer-guide/setup.md).
+Build variants combine a build type (`debug`, `release`, `nightly`) with a product flavor (`default`, `fdroid`).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Dependency resolution keeps Guava 33.8.0 (`-android` in the app, `-jre` in build
 tools) and jsoup 1.24.1 aligned across the version catalog and transitive pins.
