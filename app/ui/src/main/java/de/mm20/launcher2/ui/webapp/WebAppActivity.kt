@@ -78,6 +78,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.search.WebAppShortcut
@@ -105,6 +107,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.koin.core.component.get
@@ -724,14 +727,37 @@ private fun WebAppScreen(
 
                             if (keyNotificationsEnabled) {
                                 val bridgeKey = if (key == initialKey) shortcutKey else key
-                                addJavascriptInterface(
-                                    activity.WebAppNotificationBridge(
-                                        labelForKey(key), bridgeKey,
-                                        if (key == initialKey) url else shortcutForKey(key)?.url ?: url,
-                                        cssForKey(key),
-                                    ),
-                                    "WebAppNotificationBridge"
+                                val bridgeUrl = if (key == initialKey) url else shortcutForKey(key)?.url ?: url
+                                val bridge = activity.WebAppNotificationBridge(
+                                    labelForKey(key), bridgeKey, bridgeUrl, cssForKey(key),
                                 )
+                                addJavascriptInterface(bridge, "WebAppNotificationBridge")
+                                val origin = webAppNotificationOrigin(bridgeUrl)
+                                if (origin != null &&
+                                    WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) &&
+                                    WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+                                ) {
+                                    // WebView places this channel before document-start scripts.
+                                    // Keep the later bridge for older WebViews and redirected pages.
+                                    runCatching {
+                                        WebViewCompat.addWebMessageListener(this, "TelosEarlyNotification", setOf(origin)) {
+                                                _, message, _, isMainFrame, _ ->
+                                            if (isMainFrame) {
+                                                val payload = runCatching {
+                                                    message.data?.takeIf { it.length <= 32_768 }?.let(::JSONObject)
+                                                }.getOrNull()
+                                                if (payload != null) {
+                                                    activity.lifecycleScope.launch(Dispatchers.IO) {
+                                                        bridge.showNotification(
+                                                            payload.optString("title"), payload.optString("body"), payload.optString("tag"),
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        WebViewCompat.addDocumentStartJavaScript(this, notificationPolyfillScript(), setOf(origin))
+                                    }
+                                }
                             }
 
                             webViewClient = object : WebViewClient() {
@@ -890,16 +916,23 @@ private fun injectCssScript(css: String): String {
 private fun notificationPolyfillScript(): String {
     return """
         (function() {
+            if (window !== window.top) return;
             if (window.Notification && window.Notification.__kvaesitso_polyfill) return;
 
-            if (typeof WebAppNotificationBridge === 'undefined') return;
+            var early = window.TelosEarlyNotification;
+            if (!early && typeof WebAppNotificationBridge === 'undefined') return;
 
             function notify(title, options) {
-                WebAppNotificationBridge.showNotification(
-                    String(title),
-                    options && options.body != null ? String(options.body) : '',
-                    options && options.tag != null ? String(options.tag) : ''
-                );
+                var payload = {
+                    title: String(title),
+                    body: options && options.body != null ? String(options.body) : '',
+                    tag: options && options.tag != null ? String(options.tag) : ''
+                };
+                if (early) {
+                    early.postMessage(JSON.stringify(payload));
+                } else {
+                    WebAppNotificationBridge.showNotification(payload.title, payload.body, payload.tag);
+                }
             }
 
             window.Notification = function(title, options) {

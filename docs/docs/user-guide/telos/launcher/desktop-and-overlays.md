@@ -14,7 +14,7 @@ Context profiles allow customizing launcher gestures, widgets, and freeze profil
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:c79ff07225e33e693cc400814b891c5633a90cec23c1d19aa913b31dc60ea6a0 -->
+<!-- coderabbit-ai-generated-section:v1:54fc0837a5b5ea1b0794bf5c0479c472238d9befebd54b5e7007751be1585ddd -->
 
 Web apps allow running progressive web applications directly inside Telos with custom CSS, isolated storage, and quick shortcuts.
 
@@ -25,7 +25,7 @@ Tabs browsers are unaffected. Tap the web app name in the toolbar to choose anot
 
 Switching a shortcut to protected reading closes any previously embedded view of it. The viewer also discards cached views when a shortcut is removed or is no longer available for switching. Protected reading requires the selected Tor or WireGuard connection and displays HTTPS pages as text.
 
-Notifications sent by a loaded web app stay separate from those of other shortcuts. A site can replace its own notification by reusing its tag; notifications without a tag are shown separately. Turning notifications off for a shortcut also stops new notifications from its already open page. Open web apps can also post via an existing service worker registration. Periodic background refresh is not yet available.
+Notifications sent by a loaded web app stay separate from those of other shortcuts. A site can replace its own notification by reusing its tag; notifications without a tag are shown separately. Turning notifications off for a shortcut also stops new notifications from its already open page. Open web apps can also post via an existing service worker registration. Supported WebViews receive the notification bridge before scripts run on the shortcut’s own origin. Periodic background refresh is not yet available.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
