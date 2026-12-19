@@ -1,3 +1,4 @@
+• Headset double tap resumes paused Telos Media.
 • Media: clearer mini player on phones with large text.
 • Stremio: unsupported sources no longer show Play.
 • Web apps: icon picker adapts to the available height.
