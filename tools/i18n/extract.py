@@ -3,8 +3,18 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
 
 from resource_catalog import RESOURCE_ROOT, is_string_alias
+
+
+def inner_text(element):
+    text = element.text or ''
+    if len(element) == 0:
+        return text
+    # ElementTree includes each child's trailing text in its serialization.
+    return escape(text) + ''.join(ET.tostring(child, encoding='unicode') for child in element)
+
 
 def load(d):
     out={}; plurals={}
@@ -13,10 +23,11 @@ def load(d):
         except ET.ParseError as error: raise ValueError(f"Invalid resource file: {f}") from error
         for e in root:
             if e.tag=='string' and e.get('translatable')!='false':
-                inner=(e.text or '')+''.join(ET.tostring(c,encoding='unicode') for c in e)
-                out[e.get('name')]=inner
+                out[e.get('name')] = inner_text(e)
             elif e.tag=='plurals' and e.get('translatable')!='false':
-                plurals[e.get('name')]={i.get('quantity'):(i.text or '') for i in e}
+                plurals[e.get('name')] = {
+                    item.get('quantity'): unesc(inner_text(item)) for item in e
+                }
     return out,plurals
 def unesc(s): return s.replace("\\'","'").replace('\\"','"').replace('\\n','\n').replace('\\@','@').replace('\\?','?')
 loc=sys.argv[1]
