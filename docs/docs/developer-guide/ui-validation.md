@@ -3,7 +3,17 @@
 This record distinguishes source-level implementation, automated checks and observed rendering.
 It accompanies the adaptive UI branch based on merged PR #46 (main merge `feaff22`, head `211d1fac`).
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a7370f9f9603569ba78097b2726c5f9c4a72ec5ce001e914d9c7c2d6499ec652 -->
+
+## Drag reordering
+
+For lists and grids, check that hovering over a different item for 300 ms moves it once. Leave the target or release sooner and verify that nothing moves. Return to the same target to start a new wait. Test while scrolling to confirm that the move uses the current positions of both keys. Check each container independently, including a horizontal list in RTL.
+
 ## Implemented patterns
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
