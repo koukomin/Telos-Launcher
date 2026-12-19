@@ -30,9 +30,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import okhttp3.ResponseBody
 import org.koin.java.KoinJavaComponent
 import java.util.UUID
@@ -51,11 +53,22 @@ internal object WebAppPageWatch {
 
     fun enabled(context: Context, key: String): Boolean = token(context, key) != null
     fun token(context: Context, key: String): String? = prefs(context).getString("watch:$key", null)
-    fun digest(context: Context, key: String, token: String): String? =
-        prefs(context).getString("digest:$key", null)?.takeIf { it.startsWith("$token:") }?.substringAfter(':')
     @Synchronized
-    fun saveDigest(context: Context, key: String, token: String, value: String) {
-        if (token(context, key) == token) prefs(context).edit().putString("digest:$key", "$token:$value").apply()
+    fun baseline(context: Context, key: String, token: String): PageWatchBaseline? {
+        val prefs = prefs(context)
+        val digest = prefs.getString("digest:$key", null)
+            ?.takeIf { it.startsWith("$token:") }?.substringAfter(':') ?: return null
+        return PageWatchBaseline(digest, prefs.getString("etag:$key", null), prefs.getString("modified:$key", null))
+    }
+
+    @Synchronized
+    fun saveBaseline(context: Context, key: String, token: String, value: PageWatchBaseline) {
+        if (token(context, key) != token) return
+        prefs(context).edit()
+            .putString("digest:$key", "$token:${value.digest}")
+            .putString("etag:$key", value.etag)
+            .putString("modified:$key", value.lastModified)
+            .apply()
     }
 
     @Synchronized
@@ -63,8 +76,9 @@ internal object WebAppPageWatch {
         val key = shortcut.key
         val work = WorkManager.getInstance(context)
         val name = "telos-web-watch:$key"
+        val baselineReset = prefs(context).edit().remove("digest:$key").remove("etag:$key").remove("modified:$key")
         if (!enabled) {
-            prefs(context).edit().remove("watch:$key").remove("digest:$key").apply()
+            baselineReset.remove("watch:$key").apply()
             work.cancelUniqueWork(name)
             return
         }
@@ -75,7 +89,7 @@ internal object WebAppPageWatch {
                 .setRequiresBatteryNotLow(true).build())
             .setInputData(workDataOf("key" to key, "token" to token, "address" to shortcut.url))
             .build()
-        prefs(context).edit().putString("watch:$key", token).remove("digest:$key").apply()
+        baselineReset.putString("watch:$key", token).apply()
         work.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
     }
 }
@@ -105,14 +119,12 @@ class WebAppPageWatchWorker(context: Context, params: WorkerParameters) : Corout
         }
         try {
             current() ?: return@withContext Result.success()
-            val digest = client.newCall(Request.Builder().url(url).header("Cache-Control", "no-cache").build())
-                .execute().use { response ->
-                    if (response.isSuccessful) pageWatchDigest(response.body) else null
-                } ?: return@withContext Result.success()
+            val last = WebAppPageWatch.baseline(app, key, token)
+            val page = client.newCall(pageWatchRequest(url, last)).execute().use(Response::pageWatchBaseline)
+                ?: return@withContext Result.success()
             val shortcut = current() ?: return@withContext Result.success()
-            val last = WebAppPageWatch.digest(app, key, token)
-            if (last != null && last != digest) postPageChange(shortcut)
-            WebAppPageWatch.saveDigest(app, key, token, digest)
+            if (last != null && last.digest != page.digest) postPageChange(shortcut)
+            WebAppPageWatch.saveBaseline(app, key, token, page)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -154,6 +166,36 @@ class WebAppPageWatchWorker(context: Context, params: WorkerParameters) : Corout
         val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
             .retryOnConnectionFailure(false).callTimeout(20, TimeUnit.SECONDS).build()
     }
+}
+
+internal data class PageWatchBaseline(
+    val digest: String,
+    val etag: String? = null,
+    val lastModified: String? = null,
+)
+
+internal fun pageWatchRequest(url: HttpUrl, baseline: PageWatchBaseline?): Request {
+    val request = Request.Builder().url(url).header("Cache-Control", "no-cache")
+    val etag = baseline?.etag.asRequestValidator()?.takeIf(ENTITY_TAG::matches)
+    val lastModified = baseline?.lastModified.asRequestValidator()
+    if (etag != null) {
+        request.header("If-None-Match", etag)
+    } else if (lastModified != null) {
+        request.header("If-Modified-Since", lastModified)
+    }
+    return request.build()
+}
+
+private val ENTITY_TAG = Regex("(?:W/)?\"[!#-~]*\"")
+
+private fun String?.asRequestValidator(): String? =
+    this?.takeIf { it.isNotBlank() && it.all { char -> char in ' '..'~' } }
+
+internal fun Response.pageWatchBaseline(): PageWatchBaseline? {
+    // A 304 has no new body; leave the stored baseline untouched. A partial response is not a page.
+    if (code != 200) return null
+    val digest = pageWatchDigest(body) ?: return null
+    return PageWatchBaseline(digest, header("ETag").asRequestValidator(), header("Last-Modified").asRequestValidator())
 }
 
 private const val MAX_PAGE_BYTES = 512L * 1024
