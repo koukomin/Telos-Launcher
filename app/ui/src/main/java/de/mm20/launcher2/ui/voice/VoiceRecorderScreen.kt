@@ -72,7 +72,6 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -191,8 +190,8 @@ internal fun VoiceMicrophonePermissionDialog(onDismiss: () -> Unit, onSettings: 
                 AppPermissionSettingsButton(onSettings)
             }
         },
-        confirmButton = { TextButton(onClick = onRequest) { Text(stringResource(I18nR.string.hc_allow)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        confirmButton = { TextButton(onClick = onRequest, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(I18nR.string.hc_allow)) } },
+        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
 }
 

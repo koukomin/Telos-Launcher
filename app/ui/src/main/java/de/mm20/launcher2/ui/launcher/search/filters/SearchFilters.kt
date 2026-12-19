@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +33,7 @@ fun SearchFilters(
             .padding(horizontal = 4.dp),
     ) {
         FilterChip(
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
             selected = filters.allowNetwork,
             onClick = {
                 onFiltersChange(filters.copy(allowNetwork = !filters.allowNetwork))
@@ -54,7 +56,7 @@ fun SearchFilters(
         )
         FlowRow {
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.apps && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -73,7 +75,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.search_filter_apps)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.files && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -92,7 +94,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.preference_search_files)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.contacts && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -114,7 +116,7 @@ fun SearchFilters(
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         FlowRow {
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.documents && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -133,7 +135,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.file_type_document)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.images && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -152,7 +154,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.file_type_image)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.video && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -171,7 +173,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.file_type_video)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.music && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -190,7 +192,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.file_type_music)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.events && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -209,7 +211,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.preference_search_calendar)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.reminders && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -228,7 +230,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.widget_name_reminders)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.shortcuts && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -247,7 +249,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.preference_search_appshortcuts)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.articles && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -266,7 +268,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.preference_search_wikipedia)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.websites && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -285,7 +287,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.preference_search_websites)) }
             )
             FilterChip(
-                modifier = Modifier.padding(end = 16.dp),
+                modifier = Modifier.padding(end = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.places && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -304,6 +306,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.preference_search_locations)) }
             )
             FilterChip(
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.tools && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -322,7 +325,7 @@ fun SearchFilters(
                 label = { Text(stringResource(I18nR.string.search_filter_tools)) }
             )
             FilterChip(
-                modifier = Modifier.padding(start = 16.dp),
+                modifier = Modifier.padding(start = 16.dp).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 selected = filters.settings && (!allCategoriesEnabled || settings),
                 onClick = {
                     if (settings) {
@@ -343,6 +346,7 @@ fun SearchFilters(
         }
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         FilterChip(
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
             selected = filters.hiddenItems,
             onClick = {
                 onFiltersChange(filters.copy(hiddenItems = !filters.hiddenItems))

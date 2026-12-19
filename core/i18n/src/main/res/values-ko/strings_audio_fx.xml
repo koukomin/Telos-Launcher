@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">오디오 효과</string>
+    <string name="audio_fx_volume">볼륨 증폭</string>
+    <string name="audio_fx_bass">저음 강화</string>
+    <string name="audio_fx_pitch">음높이</string>
+    <string name="audio_fx_spatial">공간 오디오</string>
+</resources>

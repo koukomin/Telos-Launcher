@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.media.stremio
 
-import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -183,41 +182,10 @@ private fun InlineStreamsSection(vm: StremioViewModel, meta: Meta) {
                 TextButton(onClick = { vm.retryStreams(state) }) { Text(stringResource(I18nR.string.hc_retry)) }
             }
             state != null -> {
-                visibleStreams.take(15).forEach { s ->
-                    val supported = s.kind != StreamItem.Kind.Unsupported
-                    Surface(
-                        onClick = {
-                            if (supported) {
-                                vm.play(context, s, state) { opened ->
-                                    if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.fillMaxWidth().telosTechCard(
-                            borderColor = if (s.streamKey() == state.lastUsed) de.mm20.launcher2.ui.component.TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(12.dp),
-                            borderWidth = 1.dp,
-                            alpha = 0.5f,
-                        )
-                    ) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(s.name ?: s.addonName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null, tint = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan, modifier = Modifier.size(18.dp))
-                            }
-                            s.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                            Text(
-                                when (s.kind) {
-                                    StreamItem.Kind.Torrent -> stringResource(I18nR.string.au22_stremio_p2p_warning)
-                                    StreamItem.Kind.External -> stringResource(I18nR.string.au22_stremio_opens_browser)
-                                    StreamItem.Kind.Unsupported -> stringResource(I18nR.string.au22_stremio_unsupported)
-                                    else -> s.addonName
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                visibleStreams.take(15).forEach { stream ->
+                    StremioStreamRow(stream, last = stream.streamKey() == state.lastUsed) {
+                        vm.play(context, stream, state) { opened ->
+                            if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -252,7 +220,7 @@ internal fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                     items(visibleStreams, key = { it.streamKey() + "#" + state.items.indexOf(it) }) { s ->
-                        StreamRow(s, last = s.streamKey() == state.lastUsed, title = state.title) {
+                        StremioStreamRow(s, last = s.streamKey() == state.lastUsed, title = state.title) {
                             vm.play(context, s, state) { opened ->
                                 if (opened) vm.closeStreams()
                                 else Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
@@ -266,28 +234,57 @@ internal fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
 }
 
 @Composable
-private fun StreamRow(s: StreamItem, last: Boolean, title: String, onClick: () -> Unit) {
-    val supported = s.kind != StreamItem.Kind.Unsupported
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = supported, onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+internal fun StremioStreamRow(
+    stream: StreamItem,
+    last: Boolean,
+    title: String? = null,
+    onClick: () -> Unit,
+) {
+    val supported = stream.kind != StreamItem.Kind.Unsupported
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        color = if (last) colors.secondaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (last) colors.onSecondaryContainer else colors.onSurface,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(s.name ?: s.addonName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (last) Text(stringResource(I18nR.string.au22_stremio_last_used), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        Column {
+            Column(
+                Modifier.fillMaxWidth()
+                    .clickable(
+                        enabled = supported,
+                        onClickLabel = if (supported) stringResource(I18nR.string.hc_play) else null,
+                        onClick = onClick,
+                    )
+                    .heightIn(min = 48.dp)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stream.name ?: stream.addonName,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (supported) {
+                        Spacer(Modifier.width(8.dp))
+                        Icon(painterResource(BaseR.drawable.play_arrow_24px), contentDescription = null)
+                    }
+                }
+                if (last) Text(stringResource(I18nR.string.au22_stremio_last_used), style = MaterialTheme.typography.labelMedium)
+                stream.description?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                Text(
+                    when (stream.kind) {
+                        StreamItem.Kind.Torrent -> stringResource(I18nR.string.au22_stremio_p2p_warning)
+                        StreamItem.Kind.External -> stringResource(I18nR.string.au22_stremio_opens_browser)
+                        StreamItem.Kind.Unsupported -> stringResource(I18nR.string.au22_stremio_unsupported)
+                        else -> stream.addonName
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+            if (title != null) StremioStreamExtraActions(stream, title, Modifier.padding(horizontal = 8.dp))
         }
-        StremioStreamExtraActions(s, title)
-        s.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
-        Text(
-            when (s.kind) {
-                StreamItem.Kind.Torrent -> stringResource(I18nR.string.au22_stremio_p2p_warning)
-                StreamItem.Kind.External -> stringResource(I18nR.string.au22_stremio_opens_browser)
-                StreamItem.Kind.Unsupported -> stringResource(I18nR.string.au22_stremio_unsupported)
-                else -> s.addonName
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

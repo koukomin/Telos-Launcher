@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.media.music
 
 import de.mm20.launcher2.ui.media.MediaTabButton
 import de.mm20.launcher2.ui.component.PlaybackSleepTimerDialog
-import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -17,11 +16,11 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -76,6 +75,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
+import de.mm20.launcher2.comms.media.MediaAudioFx
+import de.mm20.launcher2.comms.media.volumeGainMilliBel
+import kotlin.math.roundToInt
 import de.mm20.launcher2.comms.media.MusicTrack
 
 
@@ -91,28 +93,39 @@ internal fun CyberTechMusicTabStrip(
             Triple(1, BaseR.drawable.music_note_24px, I18nR.string.au_music_tab_songs),
             Triple(2, BaseR.drawable.music_note_24px, I18nR.string.hc_albums),
             Triple(3, BaseR.drawable.person_24px, I18nR.string.au_music_tab_artists),
+            Triple(MUSIC_PLAYLISTS_TAB, BaseR.drawable.music_note_24px, I18nR.string.telos_youtube_tab_playlists),
         )
     }
     val largeText = LocalDensity.current.fontScale >= 1.75f
     val scroll = rememberScrollState()
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (largeText) Modifier.horizontalScroll(scroll) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        tabs.forEach { (index, iconRes, labelRes) ->
-            MediaTabButton(
-                index = index,
-                iconRes = iconRes,
-                labelRes = labelRes,
-                selected = selectedTab == index,
-                selectedBorderWidth = 1.5.dp,
-                horizontalPadding = 4.dp,
-                verticalPadding = 8.dp,
-                modifier = if (largeText) Modifier.widthIn(min = 72.dp) else Modifier.weight(1f),
-            ) { onTabSelected(index) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val scrollable = largeText || maxWidth < 512.dp
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .then(if (scrollable) Modifier.horizontalScroll(scroll) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            tabs.forEach { (index, iconRes, labelRes) ->
+                val active = selectedTab == index
+                val requester = remember { BringIntoViewRequester() }
+                LaunchedEffect(active, scrollable) {
+                    if (active && scrollable) {
+                        withFrameNanos { }
+                        requester.bringIntoView()
+                    }
+                }
+                MediaTabButton(
+                    index = index,
+                    iconRes = iconRes,
+                    labelRes = labelRes,
+                    selected = active,
+                    selectedBorderWidth = 1.5.dp,
+                    horizontalPadding = 4.dp,
+                    verticalPadding = 8.dp,
+                    modifier = if (scrollable) Modifier.widthIn(min = 72.dp).bringIntoViewRequester(requester) else Modifier.weight(1f),
+                ) { onTabSelected(index) }
+            }
         }
     }
 }
@@ -399,7 +412,14 @@ internal fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrac
     val duration = current.durationMs.coerceAtLeast(1L)
 
     if (showAudioFx) {
-        AudioFxDialog(onDismiss = { showAudioFx = false })
+        val parameters by viewModel.playbackParameters.collectAsStateWithLifecycle()
+        AudioFxDialog(
+            speed = parameters.speed,
+            pitch = parameters.pitch,
+            onSpeed = viewModel::setPlaybackSpeed,
+            onPitch = viewModel::setPlaybackPitch,
+            onDismiss = { showAudioFx = false },
+        )
     }
 
     if (showSleep) {
@@ -554,7 +574,7 @@ internal fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrac
                     }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { showAudioFx = true }) {
-                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = "Audio Effects & Boost")
+                        Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.audio_fx_title))
                     }
                     IconButton(onClick = { showSleep = true }) {
                         Icon(painterResource(BaseR.drawable.schedule_24px), contentDescription = stringResource(I18nR.string.hc_sleep_timer))
@@ -811,80 +831,68 @@ internal fun LyricsView(
 }
 
 @Composable
-fun AudioFxDialog(onDismiss: () -> Unit) {
-    var boostPercent by remember { mutableStateOf((Math.pow(10.0, de.mm20.launcher2.comms.media.MediaAudioFx.loudnessGainMb / 2000.0) * 100).toFloat().coerceIn(100f, 200f)) }
-    var bassPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.bassStrength / 10f) }
-    var spatialPercent by remember { mutableStateOf(de.mm20.launcher2.comms.media.MediaAudioFx.spatialStrength / 10f) }
+internal fun AudioFxDialog(
+    speed: Float,
+    pitch: Float,
+    onSpeed: (Float) -> Unit,
+    onPitch: (Float) -> Unit,
+    onDismiss: () -> Unit,
+    speedRange: ClosedFloatingPointRange<Float> = 0.5f..2f,
+) {
+    var boostPercent by remember { mutableStateOf((Math.pow(10.0, MediaAudioFx.loudnessGainMb / 2000.0) * 100).toFloat().coerceIn(100f, 200f)) }
+    var bassPercent by remember { mutableStateOf(MediaAudioFx.bassStrength / 10f) }
+    var spatialPercent by remember { mutableStateOf(MediaAudioFx.spatialStrength / 10f) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { TelosCyberHeading {  Text("Telos Audio Effects & 200% Boost")  } },
+        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.audio_fx_title))  } },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column {
-                    Text("Volume Boost (${boostPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = boostPercent,
-                        onValueChange = {
-                            boostPercent = it
-                            val gainMb = de.mm20.launcher2.comms.media.volumeGainMilliBel(it / 100f)
-                            de.mm20.launcher2.comms.media.MediaAudioFx.setLoudnessGain(gainMb)
-                        },
-                        valueRange = 100f..200f
-                    )
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                EffectSlider(stringResource(I18nR.string.audio_fx_volume), boostPercent, 100f..200f) {
+                    boostPercent = it
+                    MediaAudioFx.setLoudnessGain(volumeGainMilliBel(it / 100f))
                 }
-                Column {
-                    Text("Bass Boost (${bassPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = bassPercent,
-                        onValueChange = {
-                            bassPercent = it
-                            val strength = (it * 10f).toInt()
-                            de.mm20.launcher2.comms.media.MediaAudioFx.setBassBoostStrength(strength)
-                        },
-                        valueRange = 0f..100f
-                    )
+                EffectSlider(stringResource(I18nR.string.audio_fx_bass), bassPercent) {
+                    bassPercent = it
+                    MediaAudioFx.setBassBoostStrength((it * 10f).toInt())
                 }
-                
-                // Advanced DSP Controls (RiPlay inspired)
-                var speedPercent by remember { mutableStateOf(100f) }
-                var pitchPercent by remember { mutableStateOf(100f) }
-                
-                Column {
-                    Text("Playback Speed (${speedPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = speedPercent,
-                        onValueChange = { speedPercent = it },
-                        valueRange = 50f..200f
-                    )
+                EffectSlider(stringResource(I18nR.string.hc_speed), speed * 100f, speedRange.start * 100f..speedRange.endInclusive * 100f) {
+                    onSpeed(it.roundToInt() / 100f)
                 }
-                
-                Column {
-                    Text("Pitch Control (${pitchPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = pitchPercent,
-                        onValueChange = { pitchPercent = it },
-                        valueRange = 50f..200f
-                    )
+                EffectSlider(stringResource(I18nR.string.audio_fx_pitch), pitch * 100f, 50f..200f) {
+                    onPitch(it.roundToInt() / 100f)
                 }
-                Column {
-                    Text("3D Spatial Audio (${spatialPercent.toInt()}%)", style = MaterialTheme.typography.bodyMedium)
-                    Slider(
-                        value = spatialPercent,
-                        onValueChange = {
-                            spatialPercent = it
-                            val strength = (it * 10f).toInt()
-                            de.mm20.launcher2.comms.media.MediaAudioFx.setVirtualizerStrength(strength)
-                        },
-                        valueRange = 0f..100f
-                    )
+                EffectSlider(stringResource(I18nR.string.audio_fx_spatial), spatialPercent) {
+                    spatialPercent = it
+                    MediaAudioFx.setVirtualizerStrength((it * 10f).toInt())
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Apply") }
+            TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_apply)) }
         }
     )
+}
+
+@Composable
+private fun EffectSlider(
+    label: String,
+    percent: Float,
+    range: ClosedFloatingPointRange<Float> = 0f..100f,
+    onChange: (Float) -> Unit,
+) {
+    Column {
+        Text("$label (${percent.roundToInt()}%)", style = MaterialTheme.typography.bodyMedium)
+        Slider(
+            value = percent,
+            onValueChange = onChange,
+            valueRange = range,
+            modifier = Modifier.semantics { contentDescription = label },
+        )
+    }
 }
 
 internal fun formatDuration(ms: Long): String {

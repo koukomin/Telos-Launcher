@@ -340,16 +340,21 @@ rotation, process recreation and explicit close independently. Biometric screens
 reattach their callbacks to the retained AndroidX prompt after rotation; do not
 start another prompt from every new composition or persist an unlocked flag to disk.
 
-### Mandatory Cyber-Tech UI & Theming Guidelines (all coding agents)
+<!-- coderabbit-ai-generated:v1 -->
 
-All Telos virtual apps, mini players, and launcher controls must adhere to the Cyber-Tech design language:
-- **Glowing Tech Borders**: Cards and container items must use `Modifier.telosTechCard(borderColor, shape, borderWidth, alpha)` with neon accent highlights (Neon Green `#00E676`, Neon Cyan `#00F0FF`, Neon Magenta `#FF007F`, Neon Orange `#FF9100`).
-- **Telemetry & Dot Matrix**: Header labels, status HUDs, and technical metrics must use `TelosDotMatrixText` and `TelosRadialGauge` / `CyberGauges` for visual hierarchy and high-tech telemetry readouts.
-- **Command HUD (mandatory for list apps)**: Search, filters and bulk actions (update all, pause all, refresh) use `TelosCommandHud` / `TelosHudIcon` in `app/ui/.../TelosCommandHud.kt`. Search is an icon until opened. Filters are 48dp icons with `contentDescription` and long-press `Tooltip` labels. Counts use badges. Status (last check, scanning) uses `TelosDotMatrixText` under the strip. Do not add a full-width search field plus a Filters button plus an Update-all button as three stacked rows. Categories that are names may be 1–2 letter `TelosTechPill`s with tooltip of the full name. Apply this in Store, Downloads, Freeze, ART Optimizer, and any new list/filter dashboard. Keep 48dp targets and font scale.
-- **Morphe-Style Tech Pills**: Destination tabs and short named modes still use `TelosTechPill`. Filter *rows* of many options belong on the command HUD, not a second chip row.
-- **Cyber-Tech Icon System**: All virtual app navigation bars, bottom bars, and icon controls must use `TelosCyberIcon`. When Cyber-Tech style is enabled, icons MUST dynamically use category neon accent colors (Neon Cyan `#00F0FF`, Neon Green `#00E676`, Neon Magenta `#FF007F`, Neon Orange `#FF9100`, Red `#FF1744`, Purple `#D500F9`), ambient halo glow, active scale micro-animations, and bracket/dot indicators instead of plain flat tinting.
-- **Mini Player Surface**: The mini player across Telos Media, Radio, Music, TV, and Stremio must feature `telosTechCard` translucent glass borders, neon playback status indicators, marquee titles, and instant full-surface touch controls.
-- **Opaque Popups Over Glass**: All dialogs, pickers, and popups over glass must use `virtualAppPopup()` (`surfaceContainer` at alpha 1) with opaque background tones to prevent background text bleed.
+<!-- coderabbit-ai-generated-section:v1:c9601a7336bad840ccce5acab471f8533dd571afeebbcd53f8ac318d75914c00 -->
+
+### Mandatory Telos UI contract
+
+**Order of decisions:** functional behavior and accessibility, then the user's theme and measured layout, then Cyber-Tech decoration. Reuse LauncherTheme and shared navigation, search, status and preference components in standalone and embedded routes. Keep current values and important actions readable with Android and Telos text scaling, at least 48 dp touch targets and no reliance on color, swipe or a tooltip alone.
+
+Use opaque, semantic surface/foreground pairs for dense content, forms, dialogs and player controls. Use Cyber-Tech accents, glass and motion where they help distinguish commands, selection or status, and respect the user's appearance and motion choices. Glow, glass, marquee and telemetry typography are optional. Camera, playback and image editing retain their task-specific canvas. A mini player must retain readable metadata, labeled usable transport controls and access to the full player.
+
+Use TelosCommandHud for list dashboards where its semantics fit; put secondary actions in its labeled Help or overflow. Retain one primary action, readable selection and disabled semantics when an action cannot run. Do not replace localized names with abbreviations that users have to guess.
+
+The virtual-app surfaces guide owns visual tokens and exceptions. The adaptive UI contract owns measured layout, state and inset ownership. The UI validation guide records tests and screenshots; compilation does not certify a screen visually.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

@@ -49,6 +49,18 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Install Android NDK
+        run: |
+          for attempt in 1 2 3; do
+            if timeout 8m "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;27.0.12077973' </dev/null; then
+              exit 0
+            fi
+            echo "NDK installation attempt $attempt failed"
+            if [ "$attempt" -lt 3 ]; then sleep 8; fi
+          done
+          echo "::error::NDK installation failed after 3 attempts"
+          exit 1
+
       - name: Compile App UI Module
         # Reduce peak memory during a cold UI compile.
         run: >-
