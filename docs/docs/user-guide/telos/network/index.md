@@ -123,7 +123,15 @@ Home, Statistics, Logs, Apps and Settings share one bottom navigation bar. The l
 
 Switching destinations reuses the Network root. App icons inside logs open the same package firewall editor as the Apps list. The app editor has a large identity section and adaptive rule tiles for unmetered/metered access, full blocking, firewall bypass, universal-rule bypass and VPN exclusion. Additional controls retain Wi-Fi/mobile/LAN/VPN, background/screen/roaming rules, proxy assignment, IP/domain rules, notes and temporary allowance. The 15-minute allowance remains available.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:91351324111b03cc6817af2d57cad61b91b2ebe5589b76a367adb83d6945f635 -->
+
 Apps can be searched by name, package or app ID, and filtered by Android-declared category in the menu. A category selection also constrains confirmed bulk actions. Shared UIDs with mixed categories remain uncategorized.
+
+In **Apps → Web apps**, each visible web shortcut shows its current **Open with** setting. Tap one to edit it. The Tor and WireGuard options require the selected connection and show HTTPS pages as plain text. Android app firewall rules still apply by package; this screen does not assign an independent firewall to each shortcut.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Statistics offers 1-hour, 24-hour and 7-day windows, metered/unmetered totals and per-app upload/download totals. These use retained connection logs grouped by connection opening time; byte counts become available when flows close. Retention and logging switches affect the results. Older records have unknown metering, shown separately. These are not device-wide or per-second traffic-meter totals.
 

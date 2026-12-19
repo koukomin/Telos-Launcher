@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.voice
 
-import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -54,7 +53,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import de.mm20.launcher2.ui.component.TelosDotMatrixText
-import de.mm20.launcher2.ui.component.telosTechCard
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -74,8 +72,6 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.component.dragSelectList
-import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.comms.recording.RecordingQuality
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

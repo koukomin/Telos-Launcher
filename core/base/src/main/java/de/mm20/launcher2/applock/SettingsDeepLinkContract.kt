@@ -45,6 +45,7 @@ object SettingsDeepLinkContract {
     const val EXTRA_MEDIA_CHANNEL = "de.mm20.launcher2.settings.MEDIA_CHANNEL"
     /** An address or an obtainium:// link to add in the Store */
     const val EXTRA_STORE_URL = "de.mm20.launcher2.settings.STORE_URL"
+    const val EXTRA_STORE_TELOS_CHANGELOG = "de.mm20.launcher2.settings.STORE_TELOS_CHANGELOG"
     const val ROUTE_PHOTOS = "settings/photos"
     /** Telos Viewer: library of documents (PDF, Office, text, e-books) */
     const val ROUTE_VIEWER = "settings/viewer"

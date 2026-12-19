@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Efek audio</string>
+    <string name="audio_fx_volume">Penguat volume</string>
+    <string name="audio_fx_bass">Penguat bas</string>
+    <string name="audio_fx_pitch">Tinggi nada</string>
+    <string name="audio_fx_spatial">Audio spasial</string>
+</resources>

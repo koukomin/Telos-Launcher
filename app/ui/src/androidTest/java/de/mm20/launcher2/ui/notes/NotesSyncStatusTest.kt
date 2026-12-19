@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.notes
 
-import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import androidx.test.platform.app.InstrumentationRegistry

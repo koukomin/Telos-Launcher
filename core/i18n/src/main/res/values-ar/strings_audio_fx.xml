@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">تأثيرات الصوت</string>
+    <string name="audio_fx_volume">تعزيز مستوى الصوت</string>
+    <string name="audio_fx_bass">تعزيز الجهير</string>
+    <string name="audio_fx_pitch">حدة الصوت</string>
+    <string name="audio_fx_spatial">الصوت المكاني</string>
+</resources>
