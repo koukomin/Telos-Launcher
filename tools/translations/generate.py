@@ -7,7 +7,8 @@ MODEL='google/madlad400-3b-mt'
 REVISION='fa184c675da0b5c9e1c8694fccd4e12e2d422094'
 OUTPUT=pathlib.Path('translation-artifact')
 TOKEN = re.compile(
-    r'@[a-zA-Z][\w:.]*/[A-Za-z0-9_]+|<[^>]+>|AppOpsNext|Shizuku|WireGuard|SOCKS5|HTTP CONNECT|UID|DNSCrypt|IPv4|IPv6|ODoH|DoH|TCP|UDP|DNS|RPN|'
+    # human() decodes Android escapes before the tokenizer normalizes whitespace.
+    r'[\n\t\r]|@[a-zA-Z][\w:.]*/[A-Za-z0-9_]+|<[^>]+>|AppOpsNext|Shizuku|WireGuard|SOCKS5|HTTP CONNECT|UID|DNSCrypt|IPv4|IPv6|ODoH|DoH|TCP|UDP|DNS|RPN|'
     + FORMAT_TOKEN_PATTERN
     + r'|\\[ntr\'"\\]|YouTube Music|YouTube|Stremio Fork|Stremio|Telos|Trakt(?:\.tv)?|Obtainium|IMDb|APK|KiB|YYYY-MM-DD|https?://[^\s<>]+'
 )
@@ -29,7 +30,7 @@ def restore(text, values):
 
 def android(text):
     # Translate human text, then re-escape Android's quote syntax once.
-    return text.replace('\\','\\\\').replace("'","\\'").replace('"','\\"').replace('\n','\\n')
+    return text.replace('\\','\\\\').replace("'","\\'").replace('"','\\"').replace('\n','\\n').replace('\t','\\t').replace('\r','\\r')
 
 def human(text):
     return re.sub(r'\\([ntr\'"\\])',lambda m:{'n':'\n','t':'\t','r':'\r'}.get(m[1],m[1]),text)
@@ -64,7 +65,9 @@ def main():
                     node.text=record['reuse_text']
                     roots.setdefault(record.get('module','core'),ET.Element('resources')).append(node);translated+=1
                     continue
-                if key not in cache:
+                # Discard older cached translations that lost protected characters.
+                expected = sorted(TOKEN.findall(source))
+                if key not in cache or sorted(TOKEN.findall(cache[key])) != expected:
                     guarded,values=protect(source)
                     if TOKEN.fullmatch(source) or not any(c.isalpha() for c in TOKEN.sub('',source)): text=source
                     else:
@@ -81,7 +84,7 @@ def main():
                             text=''.join(parts)
                     if locale=='zh-rTW':text=converter.convert(text)
                     if not text or '\0' in text:raise ValueError('Empty/invalid translation')
-                    if sorted(TOKEN.findall(source))!=sorted(TOKEN.findall(text)):raise ValueError('Changed format or brand tokens')
+                    if expected != sorted(TOKEN.findall(text)):raise ValueError('Changed format or brand tokens')
                     cache[key]=text
                     tmp=cache_path.with_suffix('.tmp');tmp.write_text(json.dumps(cache,ensure_ascii=False,indent=2));tmp.replace(cache_path)
                 node.text=android(cache[key]);roots.setdefault(record.get('module','core'),ET.Element('resources')).append(node);translated+=1
