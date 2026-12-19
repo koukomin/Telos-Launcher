@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -146,6 +147,7 @@ internal fun MusicPlaylistsPane(
         }
         if (confirmingDelete) {
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { confirmingDelete = false },
                 title = { Text(stringResource(I18nR.string.hc_remove_item_question, opened.name)) },
                 confirmButton = {

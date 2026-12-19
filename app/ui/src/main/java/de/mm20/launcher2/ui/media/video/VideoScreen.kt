@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.media.MediaTabButton
 import de.mm20.launcher2.ui.utils.formatVideoDuration
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
@@ -301,6 +303,7 @@ fun VideoScreen(
     }
     shareSelection?.let { videos ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { shareSelection = null },
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.au10_video_share_large_title)) } },
             text = { Text(stringResource(I18nR.string.au10_video_share_large_message, de.mm20.launcher2.ui.files.formatSize(videos.sumOf { it.sizeBytes.coerceAtLeast(0) }))) },
@@ -310,6 +313,7 @@ fun VideoScreen(
     }
     confirmShare?.let { video ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmShare = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au10_video_share_large_title))  } },
             text = { Text(stringResource(I18nR.string.au10_video_share_large_message, de.mm20.launcher2.ui.files.formatSize(video.sizeBytes))) },
@@ -368,7 +372,7 @@ fun VideoScreen(
             IconButton(onClick = { showLibraryActions = true }) {
                 Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
             }
-            DropdownMenu(expanded = showLibraryActions, onDismissRequest = { showLibraryActions = false }) {
+            TelosDropdownMenu(expanded = showLibraryActions, onDismissRequest = { showLibraryActions = false }) {
                 de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { showLibraryActions = false }
                 DropdownMenuItem(text = { Text("${stringResource(I18nR.string.notes_pin)} · ${stringResource(I18nR.string.action_more_actions)}") },
                     onClick = { showLibraryActions = false; showPinnedActions = true })
@@ -791,7 +795,7 @@ internal fun VideoRow(video: VideoItem, number: Int? = null, tile: Boolean = fal
 internal fun VideoMenu(video: VideoItem, expanded: Boolean, seen: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val actions = LocalVideoActions.current
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, shape = RoundedCornerShape(20.dp)) {
+    TelosDropdownMenu(expanded = expanded, onDismissRequest = onDismiss, shape = RoundedCornerShape(20.dp)) {
         DropdownMenuItem(
             text = { Text(stringResource(if (seen) I18nR.string.vn_mark_unwatched else I18nR.string.vn_mark_watched)) },
             onClick = {

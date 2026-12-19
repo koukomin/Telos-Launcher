@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network.nextdns
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -410,10 +411,11 @@ fun NextDnsScreen() {
                 profileId = state.profileId.orEmpty(),
             )
         }
-    remove?.let { target -> AlertDialog(onDismissRequest = { remove = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remove))  } }, text = {
+    remove?.let { target -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { remove = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remove))  } }, text = {
         Text("${state.profileId.orEmpty()} · ${target.second}\n${stringResource(if (target.first) I18nR.string.nd_allowlist else I18nR.string.nd_denylist)}\n${stringResource(I18nR.string.nd_intro)}")
     }, confirmButton = { TextButton(enabled = !state.loading, onClick = { vm.delete(target.first, target.second); remove = null }) { Text(stringResource(I18nR.string.hc_remove)) } }, dismissButton = { TextButton(onClick = { remove = null }) { Text(stringResource(I18nR.string.hc_cancel)) } }) }
     if (editRewrite) AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { editRewrite = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_rule_title))  } },
         text = {
@@ -449,6 +451,7 @@ fun NextDnsScreen() {
     )
     removeRewrite?.let { rewrite ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { removeRewrite = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remove))  } },
             text = { Text("${rewrite.name} → ${rewrite.content}") },
@@ -468,7 +471,7 @@ fun NextDnsScreen() {
             },
         )
     }
-    if (forget) AlertDialog(onDismissRequest = { forget = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_disconnect))  } }, text = { Text(state.profileId.orEmpty()) },
+    if (forget) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { forget = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_disconnect))  } }, text = { Text(state.profileId.orEmpty()) },
         confirmButton = { TextButton(enabled = !state.loading, onClick = { vm.disconnect(); key = ""; settings = false; forget = false }) { Text(stringResource(I18nR.string.hc_remove)) } }, dismissButton = { TextButton(onClick = { forget = false }) { Text(stringResource(I18nR.string.hc_cancel)) } })
 }
 
@@ -508,6 +511,7 @@ private fun EditDomainDialog(
     var domain by remember(initial) { mutableStateOf(initial) }
     var editAllow by remember(allow) { mutableStateOf(allow) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nd_rule_title))  } },
         text = {

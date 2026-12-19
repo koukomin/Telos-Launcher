@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.comms.radio
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -20,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -108,7 +108,7 @@ fun RadioRecordingsEntry(showCard: Boolean = true, open: Boolean = false, onDism
     }
 
     if (showSheet || open) {
-        ModalBottomSheet(onDismissRequest = { showSheet = false; onDismiss() }) {
+        TelosBottomSheet(onDismissRequest = { showSheet = false; onDismiss() }) {
             Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp)) {
                 Text(
                     stringResource(I18nR.string.au2_radio2_recordings),

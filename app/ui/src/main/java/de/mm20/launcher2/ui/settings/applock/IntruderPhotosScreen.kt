@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.applock
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -61,6 +62,7 @@ fun IntruderPhotosScreen() {
 
     if (confirmDeleteAll) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmDeleteAll = false },
             text = { Text(stringResource(I18nR.string.confirmation_delete_all_intruder_photos)) },
             confirmButton = {

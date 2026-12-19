@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.downloads
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -25,7 +27,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -77,7 +78,7 @@ internal fun TorrentDetailSheet(
     val d = task.torrent
     val running = task.state.isActive
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TelosBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(task.displayName, style = MaterialTheme.typography.titleLarge)
             Text(
@@ -220,6 +221,7 @@ private fun TrackerItem(t: TrackerRow) {
 private fun AddTrackerDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     var url by remember { mutableStateOf("") }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_t_add_tracker))  } },
         text = {
@@ -285,6 +287,7 @@ private fun SeedLimitsDialog(ratio: Int, minutes: Int, stop: Boolean, onDismiss:
     var m by remember { mutableStateOf(minutes) }
     var s by remember { mutableStateOf(stop) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_t_seed_edit))  } },
         text = {

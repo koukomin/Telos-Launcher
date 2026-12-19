@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.keyboard
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,7 +17,7 @@ internal fun KeyboardLanguageMenu(
     onSelect: (KeyboardLanguage) -> Unit,
     onPickSystemKeyboard: () -> Unit,
 ) {
-    DropdownMenu(
+    TelosDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
         modifier = Modifier.heightIn(max = 240.dp),

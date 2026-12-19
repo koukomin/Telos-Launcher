@@ -1,4 +1,6 @@
 package de.mm20.launcher2.ui.downloads
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -24,12 +26,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -126,7 +126,7 @@ internal fun AddMediaSheet(initialUrl: String, manager: DownloadManager, onDismi
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TelosBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -333,7 +333,7 @@ internal fun MediaCookieControls(runtime: MediaRuntime, pageUrl: String?, onChan
                 OutlinedButton(onClick = {
                     if (webApps.isEmpty() || !WebAppProfiles.isSupported()) takeOver(null) else sourceMenu = true
                 }) { Text(stringResource(I18nR.string.dl_m_cookies_browser)) }
-                DropdownMenu(expanded = sourceMenu, onDismissRequest = { sourceMenu = false }) {
+                TelosDropdownMenu(expanded = sourceMenu, onDismissRequest = { sourceMenu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(I18nR.string.au6_webapps4_cookie_source_default)) },
                         onClick = { sourceMenu = false; takeOver(null) },

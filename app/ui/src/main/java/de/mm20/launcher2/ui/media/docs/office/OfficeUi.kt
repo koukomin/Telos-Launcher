@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.docs.office
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -291,6 +292,7 @@ private fun SheetView(c: OfficeController) {
         val initial = if (formula != null && sheet.formulaEditable) formula else sheet.value(r, col)
         var text by remember(r, col, index) { mutableStateOf(initial) }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { editCell = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_edit_cell, colName(col) + (r + 1)))  } },
             text = {

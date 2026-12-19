@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.tags
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -165,6 +166,7 @@ fun TagsSettingsScreen() {
     }
     tagToDelete?.let { deleting ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { tagToDelete = null },
             text = { Text(stringResource(I18nR.string.au3_searchset_tag_delete_confirm, deleting)) },
             dismissButton = {

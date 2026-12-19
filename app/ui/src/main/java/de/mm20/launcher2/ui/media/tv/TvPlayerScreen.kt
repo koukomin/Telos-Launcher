@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.tv
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -39,7 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -160,7 +160,7 @@ fun TvPlayerDialog(
             }
         }
 
-        if (channelSheet) ModalBottomSheet(
+        if (channelSheet) TelosBottomSheet(
             onDismissRequest = { channelSheet = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ) {
@@ -432,7 +432,7 @@ fun TvPlayerDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EpgSheet(p: TvProgramme, timeFormat: java.text.DateFormat, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TelosBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

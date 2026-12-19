@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.shapes
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.ui.settings.appearance.BuiltInAppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
@@ -127,6 +128,7 @@ fun ShapeSchemesSettingsScreen() {
     }
     if (deleteShapes != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { deleteShapes = null },
             text = {
                 Text(

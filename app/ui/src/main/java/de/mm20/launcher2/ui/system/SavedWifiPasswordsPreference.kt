@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -275,6 +276,7 @@ fun SavedWifiPasswordsPreference() {
 
     selectedQrPayload?.let { payload ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { selectedQrPayload = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_qr_code))  } },
             text = {
@@ -289,6 +291,7 @@ fun SavedWifiPasswordsPreference() {
     noteTarget?.let { target ->
         var draft by remember(target.ssid) { mutableStateOf(PrivilegedWifiStore.noteFor(context, target.ssid)) }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { noteTarget = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_system_wifi_note))  } },
             text = {
@@ -307,6 +310,7 @@ fun SavedWifiPasswordsPreference() {
 
     forgetTarget?.let { target ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { forgetTarget = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_system_wifi_forget))  } },
             text = { Text(stringResource(I18nR.string.telos_system_wifi_forget_confirm, target.ssid)) },
@@ -328,6 +332,7 @@ fun SavedWifiPasswordsPreference() {
 
     if (forgetAll) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { forgetAll = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_system_wifi_forget_all))  } },
             text = { Text(stringResource(I18nR.string.telos_system_wifi_forget_all_confirm)) },
@@ -350,6 +355,7 @@ fun SavedWifiPasswordsPreference() {
 
     pendingImport?.let { bytes ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { pendingImport = null; importPassword = "" },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_system_wifi_import))  } },
             text = {

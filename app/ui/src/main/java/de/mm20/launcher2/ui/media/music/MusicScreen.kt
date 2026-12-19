@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.music
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.telosTechCard
@@ -221,6 +222,7 @@ fun MusicScreen(
 
     if (showFirstTimeDialog) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = {
                 commsSettings.setMediaMusicFirstTimeAsked(true)
                 showFirstTimeDialog = false
@@ -315,6 +317,7 @@ fun MusicScreen(
         var customInput by remember { mutableStateOf(musicFolder) }
         val commonFolders = listOf("Music", "Download", "Audio", "Podcasts", "DCIM", "Documents")
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showFolderChooser = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {

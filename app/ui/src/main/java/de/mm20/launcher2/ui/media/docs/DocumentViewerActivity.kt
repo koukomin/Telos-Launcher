@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.media.docs
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -47,7 +49,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -473,7 +474,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
                     }
                     Box {
                         IconButton(onClick = { menu = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (s is DocState.Pdf) {
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.od_search_pdf)) }, onClick = { menu = false; showSearch = true })
                                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.pdft_allow_print)) }, onClick = {
@@ -603,6 +604,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
 
     if (confirmDiscard && (office != null || editing)) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmDiscard = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_discard_title))  } },
             text = { Text(stringResource(I18nR.string.od_discard_text)) },
@@ -651,6 +653,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
             }
         }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showBookmarks = false },
             title = { Text(stringResource(I18nR.string.pdft_tool_bookmarks)) },
             text = {
@@ -681,6 +684,7 @@ private fun DocumentScreen(uri: Uri, name: String, onClose: () -> Unit) {
             Unit
         }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showJump = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_go_to_page))  } },
             text = {
@@ -719,6 +723,7 @@ private fun PdfSearchDialog(
         }
     }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.od_search_pdf))  } },
         text = {
@@ -856,12 +861,12 @@ private fun PdfView(
     fileKey: String,
 ) {
     val density = LocalDensity.current
-    val screenWidth = with(density) { LocalConfiguration.current.screenWidthDp.dp.roundToPx() }
     var zoom by remember { mutableStateOf(1f) }
-    val widthPx = (screenWidth * zoom).toInt()
     val hScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
+        val screenWidth = constraints.maxWidth.coerceAtLeast(1)
+        val widthPx = (screenWidth * zoom).toInt().coerceAtLeast(1)
         Box(
             Modifier.fillMaxSize().horizontalScroll(hScroll).pointerInput(Unit) {
                 // only a pinch is taken here, one finger still scrolls

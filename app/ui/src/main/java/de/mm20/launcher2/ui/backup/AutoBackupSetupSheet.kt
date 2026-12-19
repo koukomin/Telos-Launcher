@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.backup
 
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,7 +57,7 @@ fun AutoBackupSetupSheet(
         return
     }
 
-    ModalBottomSheet(
+    TelosBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -83,6 +84,7 @@ internal fun VideoOrganizeDialog(items: List<VideoItem>, onClose: (Boolean) -> U
     val scope = rememberCoroutineScope()
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { onClose(false) },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_vidfolders_title))  } },
             text = { Text(stringResource(I18nR.string.au7_vidfolders_unsupported)) },
@@ -120,6 +122,7 @@ internal fun VideoOrganizeDialog(items: List<VideoItem>, onClose: (Boolean) -> U
     if (moves == null) return
     if (moves.isEmpty()) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { onClose(false) },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_vidfolders_title))  } },
             text = { Text(stringResource(I18nR.string.au7_vidfolders_nothing)) },
@@ -130,6 +133,7 @@ internal fun VideoOrganizeDialog(items: List<VideoItem>, onClose: (Boolean) -> U
     val films = moves.count { !it.series }
     val episodes = moves.count { it.series }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { onClose(false) },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_vidfolders_title))  } },
         text = {

@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.store
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -518,6 +520,7 @@ internal fun AddAppDialog(viewModel: StoreViewModel, prefill: String, onDismiss:
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_add_an_app))  } },
         text = {
@@ -561,6 +564,7 @@ internal fun StoreSettingsDialog(viewModel: StoreViewModel, onDismiss: () -> Uni
     val dailyLabel = stringResource(I18nR.string.hf_store_daily)
     val hoursLabel = { h: Int -> context.getString(I18nR.string.au_store_hours_short, h) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { viewModel.setGlobal { it.copy(githubToken = token.trim()) }; onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_store_settings))  } },
         text = {
@@ -657,6 +661,7 @@ internal fun InstalledAppsDialog(viewModel: StoreViewModel, onDismiss: () -> Uni
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { candidates = viewModel.installedCandidates() }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_add_installed_apps))  } },
         text = {

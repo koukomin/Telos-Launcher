@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import android.content.ContentUris
@@ -127,6 +128,7 @@ internal fun DeleteContactDialog(
         if (granted) delete() else failed()
     }
     androidx.compose.material3.AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { if (!deleting.value) onDismiss() },
         title = { TelosCyberHeading {
             androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(

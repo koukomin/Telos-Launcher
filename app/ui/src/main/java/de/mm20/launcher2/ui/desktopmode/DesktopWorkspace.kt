@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.desktopmode
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -161,7 +162,7 @@ internal fun DesktopWorkspace(
                         )
                     }
 
-                    DropdownMenu(
+                    TelosDropdownMenu(
                         expanded = showAppMenu,
                         onDismissRequest = { showAppMenu = false }
                     ) {
@@ -191,7 +192,7 @@ internal fun DesktopWorkspace(
             // Using a simple popup or dropdown. Due to constraints, DropdownMenu without an anchor wraps at 0,0
             // To position it precisely we could use a Popup, but for this milestone DropdownMenu with Box offset works.
             Box(modifier = Modifier.offset { contextMenuOffset }) {
-                DropdownMenu(
+                TelosDropdownMenu(
                     expanded = showContextMenu,
                     onDismissRequest = { showContextMenu = false }
                 ) {

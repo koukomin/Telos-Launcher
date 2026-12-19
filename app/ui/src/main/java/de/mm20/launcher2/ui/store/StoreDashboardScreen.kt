@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.store
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -26,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -164,7 +165,7 @@ fun StoreDashboardScreen(
     }
 
     installationError?.let { error ->
-        AlertDialog(onDismissRequest = viewModel::consumeInstallationError,
+        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = viewModel::consumeInstallationError,
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au_store_msg_install_failed))  } },
             text = { androidx.compose.foundation.text.selection.SelectionContainer {
                 Text(error, modifier = Modifier.verticalScroll(rememberScrollState()))
@@ -201,7 +202,7 @@ fun StoreDashboardScreen(
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                TelosDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (tab == 0) {
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_add_installed_apps)) }, onClick = { menuOpen = false; showInstalled = true })
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_import_obtainium_file)) }, onClick = { menuOpen = false; importPicker.launch(arrayOf("*/*")) })

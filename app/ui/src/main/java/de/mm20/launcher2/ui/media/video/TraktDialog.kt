@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -89,6 +90,7 @@ internal fun TraktDialog(onDismiss: () -> Unit) {
     val l = login ?: return
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { job?.cancel(); onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au7_trakt_title))  } },
         text = {

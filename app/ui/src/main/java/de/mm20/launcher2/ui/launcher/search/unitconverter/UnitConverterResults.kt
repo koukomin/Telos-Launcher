@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.search.unitconverter
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -93,6 +94,7 @@ fun LazyListScope.UnitConverterResults(
                             }
                             if (showDisclaimer) {
                                 AlertDialog(
+                                    containerColor = virtualAppPopup(),
                                     onDismissRequest = { showDisclaimer = false },
                                     confirmButton = {
                                         TextButton(onClick = { showDisclaimer = false }) {

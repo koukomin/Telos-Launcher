@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.fit
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -210,6 +211,7 @@ internal fun FitTrendsPane(
     weightEntry?.let { current ->
         val amount = FitServing.amount(current, max = 750.0)
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { weightEntry = null },
             title = { Text(stringResource(I18nR.string.fit_weight)) },
             text = {

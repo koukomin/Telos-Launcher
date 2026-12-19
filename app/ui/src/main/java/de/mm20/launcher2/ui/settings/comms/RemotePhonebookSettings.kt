@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.comms
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -87,6 +88,7 @@ fun RemotePhonebookSettings() {
         var userInput by remember { mutableStateOf(user) }
         var passInput by remember { mutableStateOf(SecretBox.decrypt(passwordEnc)) }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showDialog = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_fritz_box_connection))  } },
             text = {

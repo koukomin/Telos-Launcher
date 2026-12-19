@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network.wireguard
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -96,6 +97,7 @@ internal fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: Wireg
     )
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(if (isNew) I18nR.string.nwg_new_title else I18nR.string.nwg_edit_title))  } },
         text = {
@@ -170,6 +172,7 @@ internal fun WireguardEditor(initial: WireguardConfig, isNew: Boolean, wg: Wireg
 
     if (confirmDelete) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmDelete = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nwg_delete))  } },
             text = { Text(initial.name) },

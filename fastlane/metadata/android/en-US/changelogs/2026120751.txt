@@ -1,11 +1,2 @@
-• Voice, Sync, filters: accessible. System: release notes.
-• YouTube Music retries expired audio links on resume.
-• Music restores songs in long queues.
-• Headset double tap resumes paused Telos Media.
-• Media: clearer mini player with large text.
-• Stremio: unsupported sources hide Play.
-• Web apps: lighter page checks stop after deletion.
-• Weather: expanded notification.
-• System: text size in display settings.
-• Tor: reconnect. Reader: limit redirects.
-• Shizuku: Binder and logging fixes.
+- refactor(ui): unify scaffold chrome, settings, popups, and responsive layout contract
+- chore(ci): bump actions/upload-pages-artifact (#187)

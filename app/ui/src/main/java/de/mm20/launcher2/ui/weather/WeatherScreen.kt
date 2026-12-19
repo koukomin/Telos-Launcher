@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.weather
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -231,7 +232,8 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                 val artworkMaxHeight = weatherArtworkMaxHeight(maxHeight.value, fontScale).dp
                 val compactHeader = maxWidth < 360.dp * fontScale.coerceAtLeast(1f)
-                val canGoBack = backStack.size > 1
+                val canGoBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
+                val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
                 fun shareForecast() {
                     val forecast = currentForecast ?: return
                     val degrees = if (isImperial) "F" else "C"
@@ -265,8 +267,9 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                 }
                                 if (canGoBack) {
                                     WeatherAction(BaseR.drawable.arrow_back_24px, I18nR.string.hc_back) {
-                                        backStack.removeLastOrNull()
+                                        navigateBack()
                                     }
+                                    WeatherAction(BaseR.drawable.menu_24px, I18nR.string.hc_menu) { showCities = true }
                                 }
                             },
                             actions = {
@@ -545,7 +548,7 @@ private fun WeatherCities(
                                 }
                                 if (city in saved) Box {
                                     WeatherAction(BaseR.drawable.more_vert_24px, I18nR.string.hc_more) { menu = true }
-                                    DropdownMenu(menu, { menu = false }) {
+                                    TelosDropdownMenu(menu, { menu = false }) {
                                         DropdownMenuItem({ Text(stringResource(I18nR.string.hc_rename)) },
                                             { menu = false; editing = city })
                                         DropdownMenuItem({ Text(stringResource(I18nR.string.hc_remove)) },
@@ -560,7 +563,7 @@ private fun WeatherCities(
         }
         editing?.let { city ->
             var name by remember(city) { mutableStateOf(city.name) }
-            AlertDialog(onDismissRequest = { editing = null },
+            AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { editing = null },
                 text = { OutlinedTextField(name, { name = it }, singleLine = true,
                     label = { Text(stringResource(I18nR.string.hc_rename)) }) },
                 confirmButton = {

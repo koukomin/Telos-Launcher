@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.files
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -16,8 +16,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun FilesToolbarSettingsDialog(initial: FilesToolbarConfig, onDismiss: () -> Unit, onSave: (FilesToolbarConfig) -> Unit) {
     var config by remember(initial) { mutableStateOf(initial) }
-    AlertDialog(onDismissRequest = onDismiss,
-        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_toolbar_title))  } },
+    TelosDialog(
+        title = stringResource(I18nR.string.telos_files_toolbar_title),
+        onDismissRequest = onDismiss,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(I18nR.string.telos_files_toolbar_info, FilesToolbarConfig.MAX_ACTIONS))
@@ -50,5 +51,6 @@ fun FilesToolbarSettingsDialog(initial: FilesToolbarConfig, onDismiss: () -> Uni
             }
         },
         confirmButton = { TextButton(onClick = { onSave(config) }) { Text(stringResource(I18nR.string.telos_files_toolbar_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } })
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_cancel)) } },
+    )
 }

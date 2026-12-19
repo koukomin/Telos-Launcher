@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network.wireguard
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -105,7 +105,7 @@ fun NetworkWireguardAppsScreen() {
                         }
                         Box {
                             TextButton(onClick = { bulkMenu = true }) { Text(stringResource(I18nR.string.nwg_assign_selected)) }
-                            DropdownMenu(expanded = bulkMenu, onDismissRequest = { bulkMenu = false }) {
+                            TelosDropdownMenu(expanded = bulkMenu, onDismissRequest = { bulkMenu = false }) {
                                 assignmentChoices(configs).forEach { (label, a) ->
                                     DropdownMenuItem(text = { Text(label) }, onClick = {
                                         bulkMenu = false
@@ -198,7 +198,7 @@ private fun AppRow(
                 onLongClick = onToggleSelect,
             ),
         )
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             assignmentChoices(configs).forEach { (label, a) ->
                 DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; onAssign(a) })
             }

@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.network.dns
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -19,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -241,7 +242,7 @@ private fun DnsDetailsSheet(
     var result by remember { mutableStateOf<Result<Long>?>(null) }
     var confirmRemove by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TelosBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -303,6 +304,7 @@ private fun DnsDetailsSheet(
 
     if (confirmRemove) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmRemove = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.net_dns_remove_title))  } },
             text = { Text(stringResource(I18nR.string.net_dns_remove_message, server.name)) },

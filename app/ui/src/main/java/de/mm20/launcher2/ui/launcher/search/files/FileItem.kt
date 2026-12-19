@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.launcher.search.files
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.launcher.search.common.SearchPopupVisibility
 import de.mm20.launcher2.ui.launcher.search.common.searchDetailBackActions
 import de.mm20.launcher2.i18n.R as I18nR
@@ -184,6 +185,7 @@ fun FileItem(
                             ))
                         if (showConfirmDialog) {
                             AlertDialog(
+                                containerColor = virtualAppPopup(),
                                 onDismissRequest = { showConfirmDialog = false },
                                 confirmButton = {
                                     TextButton(onClick = {

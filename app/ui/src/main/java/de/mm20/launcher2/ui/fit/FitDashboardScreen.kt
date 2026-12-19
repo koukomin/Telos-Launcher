@@ -118,7 +118,12 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
     val neonCyan = Color(0xFF00F0FF)
     val neonOrange = Color(0xFFFF9100)
 
-    VirtualAppWindow {
+    de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold(
+        title = stringResource(I18nR.string.fit_title),
+        appKey = "fit",
+        bottomBar = { FitNavigation(selectedTab) { tabHistory.select(it) } },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { paddingValues ->
         if (diaryLoaded && showMedications && !showDashboardSupplement) {
             FitMedicationPane(
                 items = medications,
@@ -156,25 +161,11 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
             health.day.sleepStages?.let { FitSleepStageDialog(it) { showSleep = false } }
         }
 
-        Scaffold(
-            containerColor = Color.Transparent,
-            bottomBar = { FitNavigation(selectedTab) { tabHistory.select(it) } },
-            snackbarHost = { SnackbarHost(snackbar) },
-            topBar = {
-                TopAppBar(
-                    title = {
-                        TelosCyberHeading {
-                            Text(stringResource(I18nR.string.fit_title), fontWeight = FontWeight.Bold)
-                        }
-                    },
-                )
-            }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
                 if (selectedTab == FitTab.Sources) {
                     FitSourcesPane(
                         health = health,
@@ -244,7 +235,6 @@ fun FitDashboardScreen(barcode: String = "", diaryDay: String? = null) {
                     }
                 }
             }
-        }
     }
 }
 

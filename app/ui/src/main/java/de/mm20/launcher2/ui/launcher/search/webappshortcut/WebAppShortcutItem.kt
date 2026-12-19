@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.search.webappshortcut
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.launcher.search.common.SearchPopupVisibility
 import de.mm20.launcher2.ui.launcher.search.common.searchDetailBackActions
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -130,6 +131,7 @@ fun WebAppShortcutItem(
         val panelManager: WebAppsPanelManager = koinInject()
         if (showDeleteDialog) {
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { showDeleteDialog = false },
                 title = { TelosCyberHeading {  Text(stringResource(I18nR.string.web_app_delete_title))  } },
                 text = { Text(stringResource(I18nR.string.web_app_delete_message, shortcut.labelOverride ?: shortcut.label)) },

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -36,7 +37,7 @@ internal fun StorageAnalysisDialog(path: String, onOpenFolder: (String) -> Unit,
           catch (_: Exception) { failed = true }
         finally { busy = false }
     }
-    AlertDialog(onDismissRequest = onDismiss,
+    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_analyze))  } },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

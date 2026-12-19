@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -204,6 +205,7 @@ fun NetworkSpeedTestScreen() {
 
     if (showServerPicker) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showServerPicker = false },
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.nsp_select_server)) } },
             text = {

@@ -122,10 +122,12 @@ fun ClockScreen() {
         }
         return
     }
+    val showBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
+    val onBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
     Scaffold(containerColor = Color.Transparent, topBar = {
-        TopAppBar(title = { TelosCyberHeading {  Text(stringResource(I18nR.string.preference_screen_clockwidget))  } }, navigationIcon = {
-            if (backStack.isNotEmpty()) {
-                IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back)) }
+        TopAppBar(title = { TelosCyberHeading { Text(stringResource(I18nR.string.preference_screen_clockwidget)) } }, navigationIcon = {
+            if (showBack) {
+                IconButton(onClick = onBack) { Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back)) }
             }
         }, actions = { IconButton(onClick = { night = true }) {
             Icon(painterResource(BaseR.drawable.light_mode_24px), stringResource(I18nR.string.clock_night))
@@ -504,12 +506,14 @@ private fun AlarmEditor(initial: ClockAlarm, onDismiss: () -> Unit, onSave: (Clo
     }
     Dialog(onDismissRequest = onDismiss) {
         CompositionLocalProvider(de.mm20.launcher2.ui.component.LocalGlassSurface provides false) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = virtualAppPopup(),
-                tonalElevation = 16.dp
-            ) {
-            Column(Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * .85f).dp).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BoxWithConstraints {
+                val maxDialogHeight = (maxHeight * .85f).coerceAtLeast(240.dp)
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = virtualAppPopup(),
+                    tonalElevation = 16.dp
+                ) {
+                Column(Modifier.heightIn(max = maxDialogHeight).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(I18nR.string.clock_alarm), style = MaterialTheme.typography.titleLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(hour, { hour = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("HH") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
@@ -544,8 +548,9 @@ private fun AlarmEditor(initial: ClockAlarm, onDismiss: () -> Unit, onSave: (Clo
                 Button(onClick = { onSave(alarm.copy(hour = hour.toInt(), minute = minute.toInt(), enabled = alarm.enabled && ClockAlarms.canSchedule(context))) }, enabled = hour.toIntOrNull() in 0..23 && minute.toIntOrNull() in 0..59, modifier = Modifier.fillMaxWidth()) { Text(stringResource(I18nR.string.hc_save)) }
                 TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(I18nR.string.hc_cancel)) }
             }
+            }
+            }
         }
-      }
     }
 }
 @Composable

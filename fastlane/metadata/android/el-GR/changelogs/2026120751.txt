@@ -1,11 +1,2 @@
-• Voice, Sync, φίλτρα: μεγάλα κουμπιά. System: έκδοση.
-• YouTube Music: ανανέωση ληγμένου συνδέσμου ήχου.
-• Μουσική: επαναφορά σε μεγάλες ουρές.
-• Ακουστικά: διπλό πάτημα συνεχίζει το Media.
-• Media: καλύτερος mini player με μεγάλα γράμματα.
-• Stremio: μη υποστηριζόμενες πηγές χωρίς Play.
-• Web apps: λιγότερα δεδομένα, παύση μετά διαγραφή.
-• Καιρός: ανανεωμένη ειδοποίηση με εικονίδιο.
-• System: μέγεθος κειμένου στην Οθόνη.
-• Tor: επανασύνδεση. Όριο ανακατευθύνσεων.
-• Shizuku: Binder.
+- refactor(ui): unify scaffold chrome, settings, popups, and responsive layout contract
+- chore(ci): bump actions/upload-pages-artifact (#187)

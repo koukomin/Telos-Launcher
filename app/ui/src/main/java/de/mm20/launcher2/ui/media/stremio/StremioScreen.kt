@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.media.MediaTabButton
 import kotlinx.coroutines.flow.first
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
@@ -37,7 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -153,6 +155,7 @@ fun StremioScreen(
     }
 
     if (showNetworkRules) androidx.compose.material3.AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { showNetworkRules = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_settings_rules))  } },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -662,7 +665,7 @@ private fun CyberTechFilterDropdown(
                 )
             }
         }
-        DropdownMenu(
+        TelosDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier.background(de.mm20.launcher2.ui.component.virtualAppPopup())
@@ -937,7 +940,7 @@ internal fun Poster(
 private fun AddonsSheet(vm: StremioViewModel, onDismiss: () -> Unit) {
     val addons by vm.addons.collectAsStateWithLifecycle()
     var showDirectory by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TelosBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -957,7 +960,7 @@ private fun AddonsSheet(vm: StremioViewModel, onDismiss: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AccountSheet(vm: StremioViewModel, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TelosBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).padding(bottom = 24.dp)) {
             AccountSection(vm)
         }
@@ -1053,7 +1056,7 @@ private fun AccountSection(vm: StremioViewModel) {
 private fun DirectorySheet(vm: StremioViewModel, onDismiss: () -> Unit) {
     val directory by vm.directory.collectAsStateWithLifecycle()
     val installed by vm.addons.collectAsStateWithLifecycle()
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TelosBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Text(stringResource(I18nR.string.au22_stremio_directory), style = MaterialTheme.typography.titleLarge)
             Text(

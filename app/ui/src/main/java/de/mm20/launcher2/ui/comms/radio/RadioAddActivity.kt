@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms.radio
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -62,6 +63,7 @@ class RadioAddActivity : BaseActivity() {
         var url by remember { mutableStateOf(candidate.url) }
         val cleanUrl = RadioShare.cleanUrl(url)
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { finish() },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au10_radio_add_title, RadioShare.cleanName(name)))  } },
             text = {

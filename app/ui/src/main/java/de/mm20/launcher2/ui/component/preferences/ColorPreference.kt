@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.component.preferences
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.colorpicker.HsvColorPicker
 import de.mm20.launcher2.ui.component.colorpicker.rememberHsvColorPickerState
 
@@ -48,16 +47,13 @@ fun ColorPreference(
         // Only commit a colour the user actually picked; "OK" on an untouched dialog must not
         // turn an unset (default) colour into black
         var changed by remember(value) { mutableStateOf(false) }
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { showDialog = false },
-            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
             title = {
-                TelosCyberHeading {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge
+                )
             },
             text = {
                 Column(

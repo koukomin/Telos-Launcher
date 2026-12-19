@@ -121,7 +121,13 @@ internal fun SyncDashboard() {
     }
     BackHandler(page != Page.HOME) { back() }
     var appMenu by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .imePadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Row(
             Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

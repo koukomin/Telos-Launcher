@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.media.akou
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import android.Manifest
@@ -302,7 +304,7 @@ fun AkouScreen() {
                             }
                         }
                     }
-                    DropdownMenu(expanded = menuSong == song, onDismissRequest = { menuSong = null }) {
+                    TelosDropdownMenu(expanded = menuSong == song, onDismissRequest = { menuSong = null }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.akou_youtube_music)) },
                             onClick = {
@@ -352,7 +354,7 @@ fun AkouScreen() {
                                 stringResource(I18nR.string.hc_more),
                             )
                         }
-                        DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
+                        TelosDropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(I18nR.string.hc_settings)) },
                                 onClick = { overflow = false; showAbout = true },
@@ -457,7 +459,7 @@ fun AkouScreen() {
     }
     if (showPlayer) de.mm20.launcher2.ui.media.youtube.YouTubeMusicPlayerSheet(youtubePlayer) { showPlayer = false }
     if (showHistory) {
-        ModalBottomSheet(onDismissRequest = { showHistory = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        TelosBottomSheet(onDismissRequest = { showHistory = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(0.9f), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Text(stringResource(I18nR.string.akou_history), style = MaterialTheme.typography.headlineSmall) }
                 items(entries, key = { "${it.recognizedAt}:${it.title}:${it.artist}" }) { song -> songRow(song) }

@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.media.tv
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -41,14 +44,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -170,7 +171,7 @@ fun TvScreen() {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    TelosDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { menuOpen = false }
                         if (disclaimer) {
                             DropdownMenuItem(
@@ -244,6 +245,7 @@ fun TvScreen() {
     }
     deleteTarget?.let { ch ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { deleteTarget = null },
             title = { TelosCyberHeading {  Text(ch.name, maxLines = 2, overflow = TextOverflow.Ellipsis)  } },
             confirmButton = {
@@ -675,7 +677,7 @@ private fun TvCountrySheet(vm: TvViewModel, onDismiss: () -> Unit) {
         (languages.sortedByDescending { it.channelCount }.take(40) + languages.filter { it.code in selectedLangs }).distinctBy { it.code }
     }
 
-    ModalBottomSheet(
+    TelosBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
@@ -775,7 +777,7 @@ private fun TvPlaybackSheet(vm: TvViewModel, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val keep by vm.keepInBackground.collectAsStateWithLifecycle()
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TelosBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(
                 stringResource(I18nR.string.au15_tvbg_menu_playback),
@@ -867,6 +869,7 @@ private fun TvChannelDialog(vm: TvViewModel, channel: TvChannel?, onDismiss: () 
     var busy by remember { mutableStateOf(false) }
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = {
             TelosCyberHeading {

@@ -55,6 +55,7 @@ internal fun FitMyFoodsDialog(repository: FitJournalRepository, onDismiss: () ->
     }
     deleting?.let { id ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(I18nR.string.hc_delete)) },
             text = { Text(foods.firstOrNull { it.id == id }?.name.orEmpty()) },
