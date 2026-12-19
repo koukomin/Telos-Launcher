@@ -159,7 +159,7 @@ fun IconsSettingsScreen() {
                             title = stringResource(I18nR.string.preference_grid_label_max_lines),
                             items = listOf("1" to 1, "2" to 2),
                             value = grid.labelMaxLines,
-                            onValueChanged = { if (it != null) viewModel.setGridLabelMaxLines(it) }
+                            onValueChanged = { viewModel.setGridLabelMaxLines(it) }
                         )
                         SwitchPreference(
                             title = stringResource(I18nR.string.preference_grid_label_shadow),
