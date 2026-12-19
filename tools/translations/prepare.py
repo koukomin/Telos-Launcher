@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
+import sys
 from io import BytesIO
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 from android_resources import locale_folder
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from i18n.resource_catalog import is_string_alias
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
 RES = pathlib.Path('core/i18n/src/main/res')
@@ -56,6 +60,8 @@ def inventory(base):
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
     keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
     keys &= current.keys()
+    # Inherit aliases through Android, but still flag stale localized overrides.
+    direct_keys = {key for key in keys if not is_string_alias(current[key]['text'])}
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))
@@ -69,7 +75,7 @@ def inventory(base):
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
         stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
-        missing = sorted((keys - localized.keys()) | stale)
+        missing = sorted((direct_keys - localized.keys()) | stale)
         rows = {}
         for key in missing:
             row = dict(current[key])
