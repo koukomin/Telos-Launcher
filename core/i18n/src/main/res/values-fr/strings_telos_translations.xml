@@ -1508,4 +1508,34 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Photos : %1$d</item>
     </plurals>
+    <plurals name="unit_pint_imp">
+        <item quantity="one">pinte impériale</item>
+        <item quantity="many">pintes impériales</item>
+        <item quantity="other">pintes impériales</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+        <item quantity="one">once liquide (US)</item>
+        <item quantity="many">onces liquides (US)</item>
+        <item quantity="other">onces liquides (US)</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+        <item quantity="one">once liquide impériale</item>
+        <item quantity="many">onces liquides impériales</item>
+        <item quantity="other">onces liquides impériales</item>
+    </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">tasse (US)</item>
+        <item quantity="many">tasses (US)</item>
+        <item quantity="other">tasses (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">cuillère à soupe (US)</item>
+        <item quantity="many">cuillères à soupe (US)</item>
+        <item quantity="other">cuillères à soupe (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">cuillère à café (US)</item>
+        <item quantity="many">cuillères à café (US)</item>
+        <item quantity="other">cuillères à café (US)</item>
+    </plurals>
 </resources>
