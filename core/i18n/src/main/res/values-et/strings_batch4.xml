@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Allalaadimised</string>
+    <string name="dl_title">Telos Edastused</string>
     <string name="dl_search">Otsi allalaadimisi</string>
     <string name="dl_tab_all">Kõik</string>
     <string name="dl_tab_active">Aktiivsed</string>

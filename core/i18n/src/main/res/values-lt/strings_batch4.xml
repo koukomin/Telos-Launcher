@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Atsisiuntimai</string>
+    <string name="dl_title">Telos Perdavimai</string>
     <string name="dl_search">Ieškoti atsisiuntimų</string>
     <string name="dl_tab_all">Visi</string>
     <string name="dl_tab_active">Aktyvūs</string>

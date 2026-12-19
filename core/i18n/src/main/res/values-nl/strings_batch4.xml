@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Downloads</string>
+    <string name="dl_title">Telos Overdrachten</string>
     <string name="dl_search">Downloads zoeken</string>
     <string name="dl_tab_all">Alles</string>
     <string name="dl_tab_active">Actief</string>
