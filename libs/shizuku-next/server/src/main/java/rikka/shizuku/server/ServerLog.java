@@ -46,13 +46,20 @@ public class ServerLog {
             "/storage/emulated/0/Android/data/%s/files",
     };
 
+    /** Cap starter.log so a long-lived server can never exhaust user storage. */
+    static final long MAX_LOG_BYTES = 512 * 1024L;
+
+    private static final Object WRITE_LOCK = new Object();
+
     private static File file;
 
     /** Whether the last attempt to write the file failed, so that a failure is said once and not at every line. */
     private static boolean writeFailed;
 
-    /** When this class was first used, which is the first line of [main]: the zero of [phase]. */
-    private static final long STARTED_AT = SystemClock.uptimeMillis();
+    /** Lazy holder so JVM tests invoking [appendLine] do not trigger Android's [SystemClock] in `<clinit>`. */
+    private static final class Clock {
+        static final long STARTED_AT = SystemClock.uptimeMillis();
+    }
 
     /**
      * A line saying how far into start-up the server is, in milliseconds since it entered main.
@@ -62,7 +69,7 @@ public class ServerLog {
      * short line per phase is the measurement.
      */
     public static void phase(String what) {
-        mark("+" + (SystemClock.uptimeMillis() - STARTED_AT) + " ms " + what);
+        mark("+" + (SystemClock.uptimeMillis() - Clock.STARTED_AT) + " ms " + what);
     }
 
     /**
@@ -83,15 +90,34 @@ public class ServerLog {
                 return;
             }
 
-            try (FileWriter writer = new FileWriter(target, true)) {
-                writer.write(new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
-                        .format(new Date()) + " server(" + Process.myPid() + "): " + message + "\n");
-            }
+            String line = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
+                    .format(new Date()) + " server(" + Process.myPid() + "): " + message + "\n";
+            appendLine(target, line, MAX_LOG_BYTES);
             writeFailed = false;
         } catch (Throwable tr) {
             if (!writeFailed) {
                 writeFailed = true;
                 Log.w(TAG, "Couldn't append to the manager's log; will try again", tr);
+            }
+        }
+    }
+
+    /** Appends [line] to [target], rotating once into `<name>.old` (or truncating) at [maxBytes]. */
+    static void appendLine(@NonNull File target, @NonNull String line, long maxBytes) throws java.io.IOException {
+        synchronized (WRITE_LOCK) {
+            boolean append = true;
+            if (maxBytes > 0 && target.isFile() && target.length() >= maxBytes) {
+                File backup = new File(target.getParentFile(), target.getName() + ".old");
+                if (backup.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    backup.delete();
+                }
+                if (!target.renameTo(backup)) {
+                    append = false;
+                }
+            }
+            try (FileWriter writer = new FileWriter(target, append)) {
+                writer.write(line);
             }
         }
     }
