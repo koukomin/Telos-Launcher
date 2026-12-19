@@ -2245,4 +2245,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Foton: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">matsked (USA)</item>
+        <item quantity="other">matskedar (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tesked (USA)</item>
+        <item quantity="other">teskedar (USA)</item>
+    </plurals>
 </resources>
