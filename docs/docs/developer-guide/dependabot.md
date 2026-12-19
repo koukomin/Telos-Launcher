@@ -21,18 +21,25 @@ CRITICAL and HIGH run before unrelated feature work in the same session.
 
 ## How to fix
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c8b0e22aec33c6b245e97e60e40abee171d0a92e6ef1bd2801876290d11b1f84 -->
+
 **Gradle / Maven.** Many alerts point at `settings.gradle.kts` because GitHub
 attributes plugin-classpath transitives (Dokka, AGP, Kotlin) to that file.
 Pin those on `gradle.beforeProject { buildscript.configurations }` in
-`settings.gradle.kts` (Guava `-jre` on the plugin classpath). Jackson core/databind may be 2.22.4; pin `jackson-annotations` to `2.22`
-(there is no 2.22.4 annotations artifact). Do not `useVersion` the core patch
-onto annotations. Pin app graphs in
+`settings.gradle.kts` (Guava `-jre` on the plugin classpath). Keep the Jackson
+plugin pins aligned with `gradle/libs.versions.toml`: use `jacksonCore` for
+core and databind, and the separate two-component `jacksonAnnotations`
+version for annotations. Pin app graphs in
 the root `allprojects { configurations.configureEach { resolutionStrategy.eachDependency } }`
 block (Guava `-android` there). Keep one Bouncy Castle version
 (`libs.versions.bouncycastle`, currently 1.87). App `useVersion` calls must use
 that catalog entry. The managed automatic Gradle submission uploads the resolved
 graph. `.github/workflows/dependency-graph.yml` verifies host and included-build
 security without duplicating that submission.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Docs (npm).** VitePress pulls vite, esbuild, postcss, nanoid, rollup and Vue.
 Bump `docs/package.json` and set `overrides`, then regenerate
