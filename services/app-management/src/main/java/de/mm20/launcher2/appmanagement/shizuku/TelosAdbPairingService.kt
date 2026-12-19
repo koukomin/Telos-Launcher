@@ -105,7 +105,7 @@ class TelosAdbPairingService : Service() {
                 discovery = null
                 foundHost = null
                 foundPort = null
-                TelosShizukuHost.notifyPairingSearch(intent?.getBooleanExtra(EXTRA_AUTOMATIC, true) ?: true)
+                TelosShizukuHost.notifyPairingSearch(intent.getBooleanExtra(EXTRA_AUTOMATIC, true))
                 startSearch()
                 show(searchingNotification())
             }

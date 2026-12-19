@@ -66,7 +66,7 @@ object TransferUploader {
             .build()
 
         httpClient.newCall(request).execute().use { response ->
-            val jsonStr = response.body?.string() ?: throw IllegalStateException("Empty response from file.io")
+            val jsonStr = response.body.string()
             val json = JSONObject(jsonStr)
             if (json.optBoolean("success")) {
                 return json.getString("link")
@@ -89,7 +89,7 @@ object TransferUploader {
             .build()
 
         httpClient.newCall(request).execute().use { response ->
-            val link = response.body?.string()?.trim() ?: throw IllegalStateException("Empty response from catbox.moe")
+            val link = response.body.string().trim()
             if (link.startsWith("http")) return link
             else throw IllegalStateException("Catbox upload failed: $link")
         }
@@ -99,7 +99,7 @@ object TransferUploader {
         // Step 1: Get best server
         val serverReq = Request.Builder().url("https://api.gofile.io/servers").build()
         val serverName = httpClient.newCall(serverReq).execute().use { res ->
-            val json = JSONObject(res.body?.string() ?: "{}")
+            val json = JSONObject(res.body.string())
             json.getJSONObject("data").getJSONArray("servers").getJSONObject(0).getString("name")
         }
 
@@ -115,7 +115,7 @@ object TransferUploader {
             .build()
 
         httpClient.newCall(uploadReq).execute().use { res ->
-            val json = JSONObject(res.body?.string() ?: "{}")
+            val json = JSONObject(res.body.string())
             if (json.optString("status") == "ok") {
                 return json.getJSONObject("data").getString("downloadPage")
             } else {

@@ -82,7 +82,7 @@ class TelosClipboardManager private constructor(context: Context) {
             val currentClip = systemClipboard?.primaryClip?.getItemAt(0)?.text?.toString()?.trim()
             if (currentClip == sensitiveText) {
                 runCatching {
-                    systemClipboard?.setPrimaryClip(ClipData.newPlainText("", ""))
+                    systemClipboard.setPrimaryClip(ClipData.newPlainText("", ""))
                     Log.i(TAG, "Sensitive clip auto-cleared from system clipboard after 30s")
                 }
             }
