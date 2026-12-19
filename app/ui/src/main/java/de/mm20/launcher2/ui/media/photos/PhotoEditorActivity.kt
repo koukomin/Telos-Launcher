@@ -152,8 +152,11 @@ internal fun render(source: Bitmap, a: Adjust, maxOutputSide: Int = 0): Bitmap {
                 val oh = outputHeight.toFloat()
                 val target = floatArrayOf(0f, 0f, ow, 0f, ow, oh, 0f, oh)
                 val projection = Matrix()
-                check(projection.setPolyToPoly(corners, 0, target, 0, 4))
-                drawBitmap(transformed, projection, paint)
+                if (projection.setPolyToPoly(corners, 0, target, 0, 4)) {
+                    drawBitmap(transformed, projection, paint)
+                } else {
+                    drawBitmap(transformed, Rect(x, y, x + w, y + h), Rect(0, 0, outputWidth, outputHeight), paint)
+                }
             } else if (outputWidth == w && outputHeight == h) {
                 drawBitmap(transformed, -x.toFloat(), -y.toFloat(), paint)
             } else {

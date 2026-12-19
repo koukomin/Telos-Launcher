@@ -33,6 +33,7 @@ internal data class PhotoMark(
     val text: String?,
 ) : Serializable {
     fun draw(canvas: Canvas, width: Float, height: Float) {
+        if (points.size < 2 || width <= 0f || height <= 0f) return
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color = color }
         val x = points[0] * width
         val y = points[1] * height
@@ -46,7 +47,7 @@ internal data class PhotoMark(
             val baseline = (y - (paint.ascent() + paint.descent()) / 2)
                 .coerceIn(-paint.ascent(), height - paint.descent())
             canvas.drawText(text, x.coerceIn(half, width - half), baseline, paint)
-        } else if (points.size == 2) {
+        } else if (points.size < 4) {
             canvas.drawCircle(x, y, unit / 2, paint)
         } else {
             paint.strokeWidth = unit
@@ -55,9 +56,30 @@ internal data class PhotoMark(
             paint.style = Paint.Style.STROKE
             val path = Path()
             path.moveTo(x, y)
-            for (i in 2 until points.size step 2) path.lineTo(points[i] * width, points[i + 1] * height)
+            var i = 2
+            while (i + 1 < points.size) {
+                path.lineTo(points[i] * width, points[i + 1] * height)
+                i += 2
+            }
             canvas.drawPath(path, paint)
         }
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PhotoMark) return false
+        return points.contentEquals(other.points) &&
+            color == other.color &&
+            size == other.size &&
+            text == other.text
+    }
+
+    override fun hashCode(): Int {
+        var result = points.contentHashCode()
+        result = 31 * result + color
+        result = 31 * result + size.hashCode()
+        result = 31 * result + (text?.hashCode() ?: 0)
+        return result
     }
 }
 
@@ -129,6 +151,7 @@ internal fun MarkupLayer(aspect: Float, marks: List<PhotoMark>, tools: MarkupToo
                 val thickness = if (label == null) 0.004f + tools.size * 0.05f else 0.04f + tools.size * 0.24f
                 val points = ArrayList<Float>()
                 fun sample(position: Offset) {
+                    if (size.width <= 0 || size.height <= 0) return
                     if (label != null) points.clear()
                     if (points.size >= 512) {
                         // Decimate long strokes instead of cutting off the tail.

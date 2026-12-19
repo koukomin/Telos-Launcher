@@ -1,11 +1,8 @@
-• Κάμερα: σάρωση QR και barcode.
-• Καιρός: ειδοποιήσεις, χάρτες, διαγράμματα.
-• Stremio: λογαριασμοί, cache, ήχος και υπότιτλοι.
-• Viewer: λαβές περικοπής, επανάληψη και εξαγωγή.
-• Ρυθμίσεις web apps και προστασία Tor/WG.
-• Ταχύτερο YouTube και ενιαίες ρυθμίσεις Media.
-• Προειδοποίηση για πρόσθετα και torrent.
-• Ανάκτηση βίντεο όταν αποτυγχάνει η αποθήκευση.
-• Διορθώσεις ωραρίων, εκκίνησης και μονάδων.
-• Τοπικές λίστες μουσικής.
-• Ταχύτητα και τόνος σε Μουσική και Βίντεο.
+- fix(media,viewer): harden photo markup/projection, cache locking, and release notes
+- chore(ci): Automated daily library & dependency check - 2026-12-19
+- feat(weather): open details at the selected forecast hour
+- feat(viewer): group editor tools and separate save options
+- feat(camera): add a dedicated QR and barcode scanner
+- chore(ci): Automated daily library & dependency check - 2026-12-18
+- feat(weather): add notification controls, calendar highs and animated forecast layers
+- feat(viewe

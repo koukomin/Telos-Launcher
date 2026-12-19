@@ -10,12 +10,15 @@ import java.net.InetSocketAddress
 import java.net.InetAddress
 import java.net.Proxy
 import java.net.ServerSocket
+import java.net.URI
 import kotlin.concurrent.thread
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.*
 import org.junit.Test
 
 class ProtectedReaderTest {
+    private val cleartextExampleUrl = URI("http", "example.invalid", null, null).toString()
+
     @Test fun absentRoutesNeverUseTheOtherProxyOrDirectMode() {
         val wg = LocalProxyState.Ready(1, LocalProxyEndpoint("127.0.0.1", 8080))
         assertNull(readerProxy(WebReader.Tor, false, 9050, wg))
@@ -26,8 +29,7 @@ class ProtectedReaderTest {
         assertThrows(IllegalArgumentException::class.java) { readerCall(target.toString(), Proxy.NO_PROXY) }
         val proxy = requireNotNull(readerProxy(WebReader.WireGuard, false, 0, wg))
         assertEquals(target, readerCall(target.toString(), proxy).request().url)
-        val cleartext = target.newBuilder().scheme("http").build()
-        assertThrows(IllegalArgumentException::class.java) { readerCall(cleartext.toString(), proxy) }
+        assertThrows(IllegalArgumentException::class.java) { readerCall(cleartextExampleUrl, proxy) }
     }
 
     @Test fun connectSendsTheUnresolvedHostnameToTheWireguardProxy() {
