@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
-import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+import argparse, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 from android_resources import locale_folder
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
@@ -19,8 +19,30 @@ def records(paths, reader, module=None):
     return result
 
 def previous(directory, base):
-    paths = subprocess.check_output(['git','ls-tree','-r','--name-only',base,str(directory)], text=True).splitlines()
-    return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
+    # Batch one resource directory at a time to bound memory across locales.
+    tree = subprocess.check_output(
+        ['git', 'ls-tree', '-rz', base, '--', str(directory)]
+    )
+    blobs = {}
+    for entry in tree.split(b'\0'):
+        if entry.endswith(b'.xml'):
+            metadata, path = entry.split(b'\t', 1)
+            blobs[path] = metadata.split()[2]
+    if not blobs:
+        return {}
+
+    stream = io.BytesIO(subprocess.check_output(
+        ['git', 'cat-file', '--batch'], input=b'\n'.join(blobs.values()) + b'\n'
+    ))
+    contents = {}
+    for path, oid in blobs.items():
+        header = stream.readline().split()
+        if len(header) != 3 or header[:2] != [oid, b'blob']:
+            raise ValueError(f'Cannot read historical resource {path!r}')
+        contents[path] = stream.read(int(header[2])).decode('utf-8')
+        if stream.read(1) != b'\n':
+            raise ValueError(f'Truncated historical resource {path!r}')
+    return records(contents, contents.__getitem__)
 
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
