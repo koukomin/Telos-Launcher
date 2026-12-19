@@ -41,6 +41,26 @@ def previous(directory, base):
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
 
+def missing_keys(keys, current, localized, stale):
+    missing = keys - localized.keys()
+    for key in tuple(missing):
+        # Android resolves an inherited alias in the active locale. Only accept
+        # a concrete translation; unresolved references still need review.
+        text = current[key]['text'].strip()
+        if re.fullmatch(r'@android:string/[\w.]+', text):
+            missing.remove(key)
+            continue
+        alias = re.fullmatch(r'@string/([\w.]+)', text)
+        if not alias:
+            continue
+        target = alias[1]
+        text = localized.get(target, {}).get('text', '').strip()
+        if (target in current and current[target]['module'] == current[key]['module']
+                and target not in stale and text and not text.startswith('@')):
+            missing.remove(key)
+    return sorted(missing | stale)
+
+
 def inventory(base):
     current, old, core_sources = {}, {}, {}
     for module, root in RESOURCE_MODULES.items():
@@ -73,7 +93,7 @@ def inventory(base):
             key for key in changed & localized.keys() & old_localized.keys()
             if localized[key]['text'] == old_localized[key]['text']
         }
-        missing = sorted((keys - localized.keys()) | stale)
+        missing = missing_keys(keys, current, localized, stale)
         rows = {}
         for key in missing:
             row = dict(current[key])
