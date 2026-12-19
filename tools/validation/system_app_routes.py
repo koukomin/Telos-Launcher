@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 UI = ROOT / 'app/ui/src/main/java/de/mm20/launcher2/ui'
 DESTINATIONS = (
     'SystemDashboardRoute', 'SystemAppDetailsRoute', 'NetworkPackageFirewallRoute',
+    'NetworkFirewallRoute', 'NetworkWebAppsRoute',
+    'NetworkScanRoute', 'NextDnsRoute', 'SavedWifiPasswordsRoute',
     'FreezeSettingsRoute', 'FreezeDashboardRoute', 'DeviceOwnerSetupRoute',
     'AppearanceSettingsRoute', 'FlashlightRoute', 'TelosKeyboardRoute',
     'DynamicIslandSettingsRoute',

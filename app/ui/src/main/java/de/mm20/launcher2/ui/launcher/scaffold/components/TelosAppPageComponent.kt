@@ -136,6 +136,9 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.downloads.DownloadsSettingsRoute> { de.mm20.launcher2.ui.downloads.DownloadsSettingsScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkRoute> { de.mm20.launcher2.ui.network.NetworkHomeScreen() }
         entry<de.mm20.launcher2.ui.network.PrivateDnsRoute> { de.mm20.launcher2.ui.network.PrivateDnsScreen() }
+        entry<de.mm20.launcher2.ui.network.nextdns.NextDnsRoute> { de.mm20.launcher2.ui.network.nextdns.NextDnsScreen() }
+        entry<de.mm20.launcher2.ui.network.NetworkScanRoute> { de.mm20.launcher2.ui.network.NetworkScanScreen() }
+        entry<de.mm20.launcher2.ui.system.SavedWifiPasswordsRoute> { de.mm20.launcher2.ui.system.SavedWifiPasswordsScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkSpeedTestRoute> { de.mm20.launcher2.ui.network.NetworkSpeedTestScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkPrivacyRoute> { de.mm20.launcher2.ui.network.NetworkPrivacyScreen() }
         entry<de.mm20.launcher2.ui.network.NetworkTorAppsRoute> { de.mm20.launcher2.ui.network.NetworkTorAppsScreen() }
@@ -145,6 +148,7 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.network.wireguard.NetworkWireguardRoute> { de.mm20.launcher2.ui.network.wireguard.NetworkWireguardScreen() }
         entry<de.mm20.launcher2.ui.network.wireguard.NetworkWireguardAppsRoute> { de.mm20.launcher2.ui.network.wireguard.NetworkWireguardAppsScreen() }
         entry<de.mm20.launcher2.ui.network.firewall.NetworkFirewallRoute> { de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen() }
+        entry<de.mm20.launcher2.ui.network.NetworkWebAppsRoute> { de.mm20.launcher2.ui.network.NetworkWebAppsScreen() }
         entry<de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesRoute> { de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesScreen() }
         entry<de.mm20.launcher2.ui.network.firewall.NetworkAppRulesRoute> { key -> de.mm20.launcher2.ui.network.firewall.NetworkCustomRulesScreen(key.appId) }
         entry<de.mm20.launcher2.ui.settings.art.ArtOptimizerRoute> { de.mm20.launcher2.ui.settings.art.ArtOptimizerScreen() }
