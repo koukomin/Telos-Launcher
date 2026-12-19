@@ -1620,4 +1620,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotky: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Oblíbená média</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuální aplikace</string>
+    <string name="telos_cloned_apps_empty">Nebyly nalezeny žádné klonované aplikace.</string>
+    <string name="telos_cloned_apps_engine">Modul: %1$s</string>
+    <string name="telos_cloned_apps_create">Vytvořit klon</string>
+    <string name="telos_settings_appearance_category">Vzhled a velikost písma</string>
+    <string name="telos_settings_security_category">Zabezpečení a zámek aplikací</string>
 </resources>

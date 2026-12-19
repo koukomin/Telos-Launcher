@@ -2689,4 +2689,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Снимки: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Любими медии</string>
+    <string name="telos_apps_tab_virtual_apps">Виртуални приложения</string>
+    <string name="telos_cloned_apps_empty">Не са намерени клонирани приложения.</string>
+    <string name="telos_cloned_apps_engine">Механизъм: %1$s</string>
+    <string name="telos_cloned_apps_create">Създаване на клонинг</string>
+    <string name="telos_settings_appearance_category">Външен вид и размер на шрифта</string>
+    <string name="telos_settings_security_category">Сигурност и заключване на приложения</string>
 </resources>

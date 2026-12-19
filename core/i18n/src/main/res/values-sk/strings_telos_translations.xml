@@ -2642,4 +2642,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotky: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Obľúbené médiá</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuálne aplikácie</string>
+    <string name="telos_cloned_apps_empty">Nenašli sa žiadne klonované aplikácie.</string>
+    <string name="telos_cloned_apps_engine">Modul: %1$s</string>
+    <string name="telos_cloned_apps_create">Vytvoriť klon</string>
+    <string name="telos_settings_appearance_category">Vzhľad a veľkosť písma</string>
+    <string name="telos_settings_security_category">Zabezpečenie a uzamknutie aplikácií</string>
 </resources>
