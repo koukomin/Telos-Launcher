@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+from io import BytesIO
 from android_resources import locale_folder
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
@@ -20,7 +21,22 @@ def records(paths, reader, module=None):
 
 def previous(directory, base):
     paths = subprocess.check_output(['git','ls-tree','-r','--name-only',base,str(directory)], text=True).splitlines()
-    return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
+    paths = [p for p in paths if p.endswith('.xml')]
+    if not paths:
+        return {}
+
+    # Read one locale per process. Git reports byte lengths, not character counts.
+    requests = ''.join(f'{base}:{path}\n' for path in paths).encode()
+    blobs = BytesIO(subprocess.check_output(['git', 'cat-file', '--batch'], input=requests))
+    documents = {}
+    for path in paths:
+        header = blobs.readline().split()
+        if len(header) != 3 or header[1] != b'blob':
+            raise ValueError(f'Expected a resource blob for {base}:{path}')
+        documents[path] = blobs.read(int(header[2])).decode('utf-8')
+        if blobs.read(1) != b'\n':
+            raise ValueError(f'Incomplete resource blob for {base}:{path}')
+    return records(paths, documents.__getitem__)
 
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
@@ -34,8 +50,11 @@ def inventory(base):
         current.update(rows); old.update(previous(root/'values',base))
     delta = subprocess.check_output(['git','diff',base,'--','app/ui/src/main/java','libs/appops-next/src/main/java','core/base/src/main/java/de/mm20/launcher2/search/TelosAppLabels.kt'],text=True)
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
-    keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
-    keys &= current.keys()
+    changed = {
+        key for key in current.keys() & old.keys()
+        if current[key]['text'] != old[key]['text']
+    }
+    keys = (current.keys() - old.keys()) | changed | (surfaced & current.keys())
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))
@@ -47,8 +66,13 @@ def inventory(base):
         for module,root in RESOURCE_MODULES.items():
             path = locale_directory(root,locale)
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
-            old_localized.update(previous(path,base))
-        stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
+            # Only edits to existing source text can make a translation stale.
+            if changed:
+                old_localized.update(previous(path, base))
+        stale = {
+            key for key in changed & localized.keys() & old_localized.keys()
+            if localized[key]['text'] == old_localized[key]['text']
+        }
         missing = sorted((keys - localized.keys()) | stale)
         rows = {}
         for key in missing:
