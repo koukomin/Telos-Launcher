@@ -129,7 +129,14 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd30e1c1e330044a643ce9fc3740207529801ea82e56c96088aa2c4547b52a4f -->
+
+- Searching a playlist filters the songs you see. Tap a match to start there in the full playlist. You can reorder songs in the playlist editor, but you cannot edit the current queue.
+- There is no crossfade, equalizer, gapless playback setting or folder view.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
 - There is no saved queue: it exists only while the player service is running.
@@ -149,6 +156,12 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Home, Now Playing and sharing
 
-The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums and Artists.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d3a8443dc9ad1ba28c7b71f30d2341a0edf09a05f197bd733ed85ddd44c1e5b2 -->
+
+The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device.
+
+<!-- /coderabbit-ai-generated:v1 -->
 **Now Playing** has large rounded artwork, a background gradient taken from the artwork colour and a handle that opens **Up next**, **Lyrics** and **Related**. Reduced animations switch the colour animation off.
 Long-press a song (or use its more icon) for **Play** and **Share** (the audio file); albums and artists share a list of titles.

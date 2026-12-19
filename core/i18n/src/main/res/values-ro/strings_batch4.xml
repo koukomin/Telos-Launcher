@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Eșuate</string>
     <string name="dl_tab_torrents">Torrente</string>
     <string name="dl_empty_title">Nicio descărcare încă</string>
-    <string name="dl_empty_text">Atingeți Adaugă și lipiți un link sau distribuiți un link către Telos Downloads.</string>
+    <string name="dl_empty_text">Atingeți Adaugă și lipiți un link sau distribuiți un link către %1$s.</string>
     <string name="dl_empty_filter_title">Nimic aici</string>
     <string name="dl_empty_filter_text">Nicio descărcare nu corespunde acestui filtru.</string>
     <string name="dl_add">@string/hc_add</string>

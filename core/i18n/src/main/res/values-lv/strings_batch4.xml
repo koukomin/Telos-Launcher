@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Neizdevušās</string>
     <string name="dl_tab_torrents">Torrenti</string>
     <string name="dl_empty_title">Lejupielāžu vēl nav</string>
-    <string name="dl_empty_text">Pieskaries Pievienot un ielīmē saiti vai kopīgo saiti ar Telos Downloads.</string>
+    <string name="dl_empty_text">Pieskaries Pievienot un ielīmē saiti vai kopīgo saiti ar %1$s.</string>
     <string name="dl_empty_filter_title">Šeit nekā nav</string>
     <string name="dl_empty_filter_text">Neviena lejupielāde neatbilst šim filtram.</string>
     <string name="dl_add">@string/hc_add</string>

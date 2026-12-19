@@ -782,7 +782,7 @@
             android:exported="true"
             android:excludeFromRecents="true"
             android:icon="@drawable/ic_app_downloads_full"
-            android:label="Telos Downloads"
+            android:label="@string/dl_title"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">실패</string>
     <string name="dl_tab_torrents">토렌트</string>
     <string name="dl_empty_title">아직 다운로드가 없어요</string>
-    <string name="dl_empty_text">추가를 누르고 링크를 붙여넣거나, 링크를 Telos 다운로드로 공유하세요.</string>
+    <string name="dl_empty_text">추가를 누르고 링크를 붙여넣거나 %1$s 앱으로 링크를 공유하세요.</string>
     <string name="dl_empty_filter_title">항목이 없어요</string>
     <string name="dl_empty_filter_text">이 필터와 일치하는 다운로드가 없어요.</string>
     <string name="dl_add">@string/hc_add</string>

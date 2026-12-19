@@ -1809,7 +1809,15 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 <!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:17aba9b8fb1f1073d367deafae10ad2ca731df3933624d06e4ef9972cd9503aa -->
+
 ### Telos Downloads
+
+Look for **Telos Transfer** in the launcher and Android share sheet. Some languages still show the local name for **Downloads**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
 
@@ -2055,7 +2063,13 @@ A music player for the songs stored on your phone. It plays local files only: th
 
 - Edit title, artist, album, album artist, genre, year, track number and cover art for MP3, FLAC, M4A and OGG files. It writes to the audio file itself, so keep a backup of music you care about.
 
-**Status and limitations:** Local files only. No user playlists, no queue editing, no equalizer, no crossfade, no sorting options. Only music that Android has indexed is listed. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7e514946dc67c5b370612be194de19356fdf039243c62ec304da192e36cf7e27 -->
+
+**Status and limitations:** Telos Music lists local songs indexed by Android. You can reorder a saved playlist, but you cannot edit the current play queue. There is no equalizer, crossfade or custom library sorting. Lyrics depend on LRCLIB and need a network connection the first time. Music is guarded by the crash guard.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Telos Video
 

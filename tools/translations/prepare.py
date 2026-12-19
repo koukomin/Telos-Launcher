@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+from io import BytesIO
 from android_resources import locale_folder
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
@@ -20,10 +21,41 @@ def records(paths, reader, module=None):
 
 def previous(directory, base):
     paths = subprocess.check_output(['git','ls-tree','-r','--name-only',base,str(directory)], text=True).splitlines()
-    return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
+    paths = [p for p in paths if p.endswith('.xml')]
+    if not paths:
+        return {}
+
+    # Read one locale per process. Git reports byte lengths, not character counts.
+    requests = ''.join(f'{base}:{path}\n' for path in paths).encode()
+    blobs = BytesIO(subprocess.check_output(['git', 'cat-file', '--batch'], input=requests))
+    documents = {}
+    for path in paths:
+        header = blobs.readline().split()
+        if len(header) != 3 or header[1] != b'blob':
+            raise ValueError(f'Expected a resource blob for {base}:{path}')
+        documents[path] = blobs.read(int(header[2])).decode('utf-8')
+        if blobs.read(1) != b'\n':
+            raise ValueError(f'Incomplete resource blob for {base}:{path}')
+    return records(paths, documents.__getitem__)
 
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
+
+def missing_keys(keys, current, localized, stale):
+    missing = keys - localized.keys()
+    for key in tuple(missing):
+        # Android resolves an inherited alias in the active locale. Only accept
+        # a concrete translation; unresolved references still need review.
+        alias = re.fullmatch(r'@string/(\w+)', current[key]['text'].strip())
+        if not alias:
+            continue
+        target = alias[1]
+        text = localized.get(target, {}).get('text', '').strip()
+        if (target in current and current[target]['module'] == current[key]['module']
+                and target not in stale and text and not text.startswith('@')):
+            missing.remove(key)
+    return sorted(missing | stale)
+
 
 def inventory(base):
     current, old, core_sources = {}, {}, {}
@@ -49,7 +81,7 @@ def inventory(base):
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
         stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
-        missing = sorted((keys - localized.keys()) | stale)
+        missing = missing_keys(keys, current, localized, stale)
         rows = {}
         for key in missing:
             row = dict(current[key])

@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Nepavykę</string>
     <string name="dl_tab_torrents">Torentai</string>
     <string name="dl_empty_title">Atsisiuntimų dar nėra</string>
-    <string name="dl_empty_text">Bakstelėkite Pridėti ir įklijuokite nuorodą arba bendrinkite nuorodą su Telos Downloads.</string>
+    <string name="dl_empty_text">Bakstelėkite Pridėti ir įklijuokite nuorodą arba bendrinkite nuorodą su %1$s.</string>
     <string name="dl_empty_filter_title">Čia nieko nėra</string>
     <string name="dl_empty_filter_text">Joks atsisiuntimas neatitinka šio filtro.</string>
     <string name="dl_add">@string/hc_add</string>

@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">الفاشلة</string>
     <string name="dl_tab_torrents">التورنت</string>
     <string name="dl_empty_title">لا توجد تنزيلات بعد</string>
-    <string name="dl_empty_text">اضغط على «إضافة» والصق رابطًا، أو شارك رابطًا مع تنزيلات Telos.</string>
+    <string name="dl_empty_text">اضغط على «إضافة» والصق رابطًا، أو شارك رابطًا مع %1$s.</string>
     <string name="dl_empty_filter_title">لا يوجد شيء هنا</string>
     <string name="dl_empty_filter_text">لا توجد تنزيلات تطابق هذا الفلتر.</string>
     <string name="dl_add">@string/hc_add</string>
