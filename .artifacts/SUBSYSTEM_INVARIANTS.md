@@ -61,3 +61,9 @@ Lazy search/app grids must not use a Searchable `key` alone when work-profile an
 
 ## Shizuku user services (RikkaApps/Shizuku#2561, #2800)
 `UserService.create` must tolerate Android 16+ `LoadedApk.makeApplicationInner` and a null LoadedApk; fall back to package Context.
+
+## Release Tag & APK Version Parity (`build-release.yml`, `release-version.py`, `auto-release-bump.yml`)
+- Never mutate `version.properties` ephemerally inside the `version` job of `build-release.yml`: the downstream `build` job checks out the original git commit, so any unpushed bump produces an APK whose `versionName` lags behind the published GitHub tag and traps Telos Store in an infinite self-update loop (as happened on `v1.46.91` and `v1.46.93`).
+- `auto-release-bump.yml` must skip whenever `version.properties` is already ahead of the highest `vX.Y.Z` tag (`python3 tools/release-version.py --is-ahead-of-tags`), not only when `HEAD~1..HEAD` touches `version.properties`.
+- Both the `build` and `release` jobs in `build-release.yml` must assert `v$VERSION_NAME == $TAG` before signing/publishing.
+
