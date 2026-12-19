@@ -1,8 +1,9 @@
 import os
 import glob
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation
+from resource_catalog import RESOURCE_ROOT, append_resources, escape_translation
 
 # Master translation dictionary for all missing keys per locale
 TRANSLATIONS = {
@@ -1658,13 +1659,9 @@ def main():
         # Load existing names across all xml files in this locale directory
         existing_names = set()
         for xml_file in glob.glob(os.path.join(vdir, '*.xml')):
-            try:
-                tree = ET.parse(xml_file)
-                for e in tree.getroot().findall('string'):
-                    if 'name' in e.attrib:
-                        existing_names.add(e.attrib['name'])
-            except Exception:
-                pass
+            for e in ET.parse(xml_file).getroot().findall('string'):
+                if 'name' in e.attrib:
+                    existing_names.add(e.attrib['name'])
 
         items_to_add = []
         for key, lang_map in TRANSLATIONS.items():
@@ -1675,24 +1672,13 @@ def main():
         if not items_to_add:
             continue
 
-        prefix = RESOURCE_HEADER
-        if os.path.exists(target_xml):
-            with open(target_xml, 'r', encoding='utf-8') as f:
-                content = f.read().strip()
-            if content.endswith(RESOURCE_END):
-                prefix = content.removesuffix(RESOURCE_END).rstrip()
-        lines = [prefix]
-
+        lines = []
         for k, v in items_to_add:
             text = escape_translation(v, preserve_markup='<' in v)
             lines.append(f'    <string name="{k}">{text}</string>')
             added_strings_count += 1
 
-        lines.append(RESOURCE_END + '\n')
-
-        with open(target_xml, 'w', encoding='utf-8') as f:
-            f.write('\n'.join(lines))
-
+        append_resources(Path(target_xml), lines)
         updated_locales += 1
         print(f'Updated {loc} with {len(items_to_add)} new strings.')
 

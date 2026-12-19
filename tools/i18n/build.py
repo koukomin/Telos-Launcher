@@ -6,7 +6,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from resource_catalog import RESOURCE_END, RESOURCE_HEADER, RESOURCE_ROOT, escape_translation, is_string_alias
+from resource_catalog import RESOURCE_ROOT, append_resources, escape_translation, is_string_alias
 
 
 def placeholders(text):
@@ -62,15 +62,7 @@ def build(locale, filename='strings_telos_translations.xml'):
                 lines.append(f'        <item quantity="{quantity}">{escape(text)}</item>')
             lines.append('    </plurals>')
 
-    if lines:
-        document = target.read_text(encoding='utf-8') if target.exists() else RESOURCE_HEADER + '\n' + RESOURCE_END + '\n'
-        before, closing, after = document.rpartition(RESOURCE_END)
-        if not closing:
-            raise ValueError(f'Expected {RESOURCE_END} in {target}')
-        updated = before.rstrip() + '\n' + '\n'.join(lines) + '\n' + closing + after
-        ET.fromstring(updated)
-        directory.mkdir(parents=True, exist_ok=True)
-        target.write_text(updated, encoding='utf-8')
+    append_resources(target, lines)
     print(locale, 'skipped invalid translations:', len(bad), bad[:10])
 
 

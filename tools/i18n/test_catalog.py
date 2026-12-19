@@ -45,3 +45,30 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(target.read_bytes(), first)
             self.assertIn(b'<!-- keep -->', first)
             self.assertEqual([item.get('name') for item in ET.parse(target).getroot()], ['old', 'new', 'count'])
+
+    def test_bulk_fill_preserves_footer_and_refuses_broken_catalog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scripts = root / 'tools/i18n'
+            scripts.mkdir(parents=True)
+            for name in ('fill_all_translations.py', 'resource_catalog.py'):
+                shutil.copy(Path(__file__).with_name(name), scripts)
+            locale = root / 'core/i18n/src/main/res/values-el'
+            locale.mkdir(parents=True)
+            target = locale / 'strings_telos_translations.xml'
+            command = [sys.executable, scripts / 'fill_all_translations.py']
+            target.write_text('<resources><string name="old">Αρχικό</string></resources><!-- keep -->')
+            subprocess.run(command, check=True, capture_output=True)
+            strings = {e.get('name'): e.text for e in ET.parse(target).getroot()}
+            self.assertEqual(strings.get('old'), 'Αρχικό')
+            self.assertIn('telos_link_router_label', strings)
+            self.assertTrue(target.read_text().endswith('<!-- keep -->'))
+            first = target.read_bytes()
+            subprocess.run(command, check=True, capture_output=True)
+            self.assertEqual(target.read_bytes(), first)
+
+            broken = '<resources><string name="old">unfinished'
+            target.write_text(broken)
+            result = subprocess.run(command, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(target.read_text(), broken)
