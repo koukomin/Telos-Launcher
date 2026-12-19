@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Гукавыя эфекты</string>
+    <string name="audio_fx_volume">Узмацненне гучнасці</string>
+    <string name="audio_fx_bass">Узмацненне басоў</string>
+    <string name="audio_fx_pitch">Вышыня тону</string>
+    <string name="audio_fx_spatial">Прасторавы гук</string>
+</resources>

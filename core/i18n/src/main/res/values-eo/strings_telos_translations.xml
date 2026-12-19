@@ -815,4 +815,7 @@
     <string name="tsync_capability_server">Servilflankaj movoj kaj kopioj dependas de la stokadservo kaj viaj permesoj.</string>
     <string name="tsync_capability_history">Versiohistorio estas laŭvola kaj devas esti ebligita por ĉi tiu laboro. Restarigi dosierojn postulas skribaliron kaj konservitajn kopiojn.</string>
     <string name="tsync_capability_comparison">Se ambaŭ servoj ne disponigas la saman ĉeksumon, dosiero komparo povas uzi grandecon aŭ modiftempon.</string>
+    <string name="weather_dashboard_daily">Ĉiutaga prognozo</string>
+    <string name="weather_dashboard_dew">Rosopunkto</string>
+    <string name="weather_dashboard_probability">Probablo de precipitaĵo</string>
 </resources>

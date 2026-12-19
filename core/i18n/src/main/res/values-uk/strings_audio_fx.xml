@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Звукові ефекти</string>
+    <string name="audio_fx_volume">Підсилення гучності</string>
+    <string name="audio_fx_bass">Підсилення басів</string>
+    <string name="audio_fx_pitch">Висота тону</string>
+    <string name="audio_fx_spatial">Просторовий звук</string>
+</resources>

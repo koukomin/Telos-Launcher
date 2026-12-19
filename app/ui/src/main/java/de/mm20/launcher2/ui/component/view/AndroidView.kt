@@ -5,14 +5,12 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +39,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.children
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.roundToInt
 
 /**
@@ -55,7 +52,6 @@ fun ComposeAndroidView(
 ) {
     var view_ by remember { mutableStateOf<View?>(null) }
 
-    val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(Unit) {
         view_ = view()
         onDispose {
@@ -77,7 +73,9 @@ fun ComposeAndroidView(
     }
 
     if (view.visibility == View.INVISIBLE) {
+        // INVARIANT: reserve layout space without drawing or forwarding clicks.
         Spacer(modifier = modifier)
+        return
     }
 
     val mod = modifier.view(view)
@@ -86,7 +84,6 @@ fun ComposeAndroidView(
         is FrameLayout -> ComposeFrameLayout(view, mod)
         is LinearLayout -> ComposeLinearLayout(view, mod)
         is RelativeLayout -> ComposeRelativeLayout(view, mod)
-        is ImageButton -> ComposeImageButton(view, mod)
         is ListView -> ComposeListView(view, mod)
         is TextView -> ComposeTextView(view, mod)
         is ImageView -> ComposeImageView(view, mod)
@@ -148,11 +145,6 @@ internal fun Modifier.view(view: View): Modifier = this then Modifier.composed {
                 if (view.isClickable) view.performClick()
             },
             onLongClick = { view.performLongClick() }
-        )
-
-        view.isClickable -> Modifier.clickable(
-            enabled = view.isEnabled,
-            onClick = { view.performClick() }
         )
 
         else -> Modifier

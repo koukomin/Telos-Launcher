@@ -38,7 +38,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +55,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
 import de.mm20.launcher2.store.catalog.RecommendedCategory
-import de.mm20.launcher2.store.model.projectPageUrl
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.locals.LocalBackStack
@@ -76,6 +74,8 @@ data class StoreDashboardRoute(
     val addUrl: String = "",
     val initialQuery: String = "",
     val recommendedCategory: RecommendedCategory? = null,
+    val openTelosChangelog: Boolean = false,
+    val changelogRequestId: Long = 0L,
 ) : NavKey
 
 @Composable
@@ -83,6 +83,8 @@ fun StoreDashboardScreen(
     initialLink: String = "",
     initialQuery: String = "",
     recommendedCategory: RecommendedCategory? = null,
+    openTelosChangelog: Boolean = false,
+    changelogRequestId: Long = 0L,
 ) {
     val viewModel: StoreViewModel = viewModel()
     val backStack = LocalBackStack.current
@@ -124,6 +126,14 @@ fun StoreDashboardScreen(
     var showInstalled by remember { mutableStateOf(false) }
     var showTerminal by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+
+    var changelogHandled by rememberSaveable(openTelosChangelog, changelogRequestId) { mutableStateOf(false) }
+    LaunchedEffect(openTelosChangelog, changelogRequestId) {
+        if (openTelosChangelog && !changelogHandled) {
+            changelogHandled = true
+            backStack.add(TelosReleaseNotesRoute)
+        }
+    }
 
     // an address that opened the Store is handled once, not again after a rotation
     var linkHandled by rememberSaveable(initialLink) { mutableStateOf(false) }

@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Efectes de so</string>
+    <string name="audio_fx_volume">Amplificació del volum</string>
+    <string name="audio_fx_bass">Reforç de greus</string>
+    <string name="audio_fx_pitch">To</string>
+    <string name="audio_fx_spatial">Àudio espacial</string>
+</resources>

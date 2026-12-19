@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Jak korzystać z aplikacji Telos i ich funkcji.</string>
     <string name="telos_help_start_tutorial">Uruchom samouczek</string>
     <string name="telos_help_tutorial">Samouczek</string>
-    <string name="telos_help_preview_body">Przewodnik po %1$s nie jest jeszcze gotowy. Aplikację można otworzyć stąd.</string>
     <string name="telos_help_open_app">Otwórz %1$s</string>
     <string name="telos_calculator_help_desc">Obliczenia, przeliczanie jednostek i VAT.</string>
     <string name="telos_media_help_desc">Odtwarzanie muzyki i wideo oraz biblioteka.</string>
