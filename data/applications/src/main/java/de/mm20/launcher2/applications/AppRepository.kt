@@ -13,7 +13,6 @@ import android.os.Process
 import android.os.UserHandle
 import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
-import de.mm20.launcher2.preferences.freeze.FreezeSettings
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
 import de.mm20.launcher2.search.Application
@@ -60,7 +59,6 @@ internal class AppRepositoryImpl(
     private val context: Context,
     private val profileManager: ProfileManager,
     private val stringNormalizer: StringNormalizer,
-    private val freezeSettings: FreezeSettings,
     private val commsSettings: de.mm20.launcher2.preferences.comms.CommsSettings,
     private val virtualAppProviders: List<VirtualAppProvider> = emptyList(),
 ) : AppRepository {
