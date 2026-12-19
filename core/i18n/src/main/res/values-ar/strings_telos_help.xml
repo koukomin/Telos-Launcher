@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">كيفية استخدام تطبيقات Telos وميزاتها.</string>
     <string name="telos_help_start_tutorial">بدء الدليل</string>
     <string name="telos_help_tutorial">دليل</string>
-    <string name="telos_help_preview_body">جولة %1$s ليست جاهزة بعد. يمكنك فتح التطبيق من هنا.</string>
     <string name="telos_help_open_app">فتح %1$s</string>
     <string name="telos_calculator_help_desc">الحسابات وتحويل الوحدات وضريبة القيمة المضافة.</string>
     <string name="telos_media_help_desc">تشغيل الموسيقى والفيديو وإدارة المكتبة.</string>

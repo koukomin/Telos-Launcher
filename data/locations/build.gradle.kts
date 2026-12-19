@@ -53,8 +53,6 @@ dependencies {
 
     implementation(libs.koin.android)
 
-    implementation(libs.androidx.appcompat)
-
     implementation(libs.osmopeninghours)
 
     implementation(project(":core:preferences"))

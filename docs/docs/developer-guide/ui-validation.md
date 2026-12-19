@@ -79,7 +79,17 @@ no new production library or replacement design framework is introduced.
 
 <!-- coderabbit-ai-generated-section:v1:7f5ebd90bd46b5a045be319297dd50f64905966061acd5956d37e4501a3a08dc -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2cb0a31600a02fa5102ad9677c8bd936d628731fa22961fc19612411328f6ab0 -->
+
 ## Execution evidence
+
+### Telos shared UI changes
+
+Use the core emulator job for Weather's dashboard and forecast at 200% text and the Media job for Viewer actions and the Stremio stream row. Shared app components, layouts, themes, UI resources and translations select both jobs. The Stremio row test exercises a real Play click and a disabled unsupported row. These fixtures cover individual components; they do not certify every screen, an embedded host, physical playback, or TalkBack. Check the Web app icon picker and the Media mini player with short landscape constraints and the IME, and System's text-size card and Weather's overflow in both hosts before marking these flows visually complete.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

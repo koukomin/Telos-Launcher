@@ -210,21 +210,15 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                     statusColor = TelosCyber.NeonCyan,
                     modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 8.dp),
                 )
-                Box {
+                if (currentTab == 0) Box {
                     IconButton(onClick = { showMenu = true }) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.au3_searchset_more_options))
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }, containerColor = virtualAppPopup()) {
-                        if (currentTab == 0) {
-                            DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_search)) }, onClick = {
-                                showMenu = false
-                                showHubSearch = true
-                                scope.launch { homeListState.animateScrollToItem(1) }
-                            })
-                        }
-                        DropdownMenuItem(text = { Text(stringResource(I18nR.string.per_app_font_size)) }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_search)) }, onClick = {
                             showMenu = false
-                            showFontSize = true
+                            showHubSearch = true
+                            scope.launch { homeListState.animateScrollToItem(1) }
                         })
                     }
                 }
@@ -254,7 +248,12 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             ) {
                 item {
                     var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+                    var telosVersion by remember { mutableStateOf<String?>(null) }
                     LaunchedEffect(Unit) {
+                        telosVersion = withContext(Dispatchers.IO) {
+                            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+                                .getOrNull()?.takeIf { it.isNotBlank() }
+                        }
                         storage = withContext(Dispatchers.IO) {
                             runCatching {
                                 val stats = android.os.StatFs(android.os.Environment.getDataDirectory().path)
@@ -277,6 +276,13 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                         ramLine = ramLine,
                         storageLine = storageLine,
                         batteryLine = null,
+                        versionLine = telosVersion?.let { "Telos $it" },
+                        onVersionClick = {
+                            context.startActivity(android.content.Intent(context, de.mm20.launcher2.ui.settings.SettingsActivity::class.java).apply {
+                                putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_ROUTE, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_STORE)
+                                putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_STORE_TELOS_CHANGELOG, true)
+                            })
+                        },
                     )
                 }
                 if (showHubSearch) item {
@@ -296,6 +302,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                     val display = listOf(
                         TelosHubFeature("tweaks", stringResource(I18nR.string.preference_screen_tweaks), stringResource(I18nR.string.tweaks_banner), "aod refresh clock display", BaseR.drawable.settings_24px, TelosCyber.NeonOrange) { tabHistory.select(1) },
                         TelosHubFeature("appearance", stringResource(I18nR.string.preference_screen_appearance), stringResource(I18nR.string.preference_screen_appearance_summary), "theme wallpaper blur", BaseR.drawable.palette_24px, TelosCyber.NeonCyan) { backStack.add(de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute) },
+                        TelosHubFeature("text_size", stringResource(I18nR.string.per_app_font_size), stringResource(I18nR.string.per_app_font_preview), "font text size", BaseR.drawable.format_size_24px, TelosCyber.NeonCyan) { showFontSize = true },
                     )
                     TelosFeatureSection(stringResource(I18nR.string.tweaks_cat_display), display, hubQuery, TelosCyber.NeonOrange)
                 }
