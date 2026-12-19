@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
+from io import BytesIO
 import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 from android_resources import locale_folder
 
@@ -19,8 +20,27 @@ def records(paths, reader, module=None):
     return result
 
 def previous(directory, base):
-    paths = subprocess.check_output(['git','ls-tree','-r','--name-only',base,str(directory)], text=True).splitlines()
-    return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
+    # Batch blobs per directory so large locale catalogs do not spawn Git per XML file.
+    tree = subprocess.check_output(['git', 'ls-tree', '-rz', base, '--', str(directory)])
+    blobs = {}
+    for entry in tree.split(b'\0'):
+        if entry.endswith(b'.xml'):
+            metadata, path = entry.split(b'\t', 1)
+            blobs[path] = metadata.split()[-1]
+    if not blobs:
+        return {}
+
+    request = b'\n'.join(blobs.values()) + b'\n'
+    batch = BytesIO(subprocess.check_output(['git', 'cat-file', '--batch'], input=request))
+    contents = {}
+    for path, oid in blobs.items():
+        header = batch.readline().split()
+        if len(header) != 3 or header[:2] != [oid, b'blob']:
+            raise ValueError(f'Cannot read translation blob: {path!r}')
+        contents[path] = batch.read(int(header[2])).decode('utf-8')
+        if batch.read(1) != b'\n':
+            raise ValueError(f'Incomplete translation blob: {path!r}')
+    return records(contents, contents.__getitem__)
 
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
