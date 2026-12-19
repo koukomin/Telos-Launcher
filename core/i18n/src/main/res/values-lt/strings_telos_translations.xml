@@ -2009,4 +2009,19 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Nuotraukos: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">puodelis (US)</item>
+        <item quantity="few">puodeliai (US)</item>
+        <item quantity="other">puodelių (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">valgomasis šaukštas (US)</item>
+        <item quantity="few">valgomieji šaukštai (US)</item>
+        <item quantity="other">valgomųjų šaukštų (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">arbatinis šaukštelis (US)</item>
+        <item quantity="few">arbatiniai šaukšteliai (US)</item>
+        <item quantity="other">arbatinių šaukštelių (US)</item>
+    </plurals>
 </resources>

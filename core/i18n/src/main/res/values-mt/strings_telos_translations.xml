@@ -2708,4 +2708,25 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Ritratti: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">tazza (US)</item>
+        <item quantity="two">tazzi (US)</item>
+        <item quantity="few">tazzi (US)</item>
+        <item quantity="many">tazza (US)</item>
+        <item quantity="other">tazza (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">mgħarfa (US)</item>
+        <item quantity="two">mgħaref (US)</item>
+        <item quantity="few">mgħaref (US)</item>
+        <item quantity="many">mgħarfa (US)</item>
+        <item quantity="other">mgħarfa (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">kuċċarina (US)</item>
+        <item quantity="two">kuċċarini (US)</item>
+        <item quantity="few">kuċċarini (US)</item>
+        <item quantity="many">kuċċarina (US)</item>
+        <item quantity="other">kuċċarina (US)</item>
+    </plurals>
 </resources>

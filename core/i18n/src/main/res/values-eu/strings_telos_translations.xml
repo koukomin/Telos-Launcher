@@ -941,4 +941,13 @@
     <string name="weather_dashboard_daily">Eguneko iragarpena</string>
     <string name="weather_dashboard_dew">Ihintz-puntua</string>
     <string name="weather_dashboard_probability">Prezipitazio-probabilitatea</string>
+    <plurals name="unit_cup">
+        <item quantity="other">katilu (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">koilarakada (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">koilaratxo (US)</item>
+    </plurals>
 </resources>

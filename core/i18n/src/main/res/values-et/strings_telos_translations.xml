@@ -2094,4 +2094,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotod: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">tass (US)</item>
+        <item quantity="other">tassi (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">supilusikas (US)</item>
+        <item quantity="other">supilusikat (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teelusikas (US)</item>
+        <item quantity="other">teelusikat (US)</item>
+    </plurals>
 </resources>

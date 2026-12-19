@@ -810,4 +810,13 @@
     <string name="weather_dashboard_daily">Dự báo hằng ngày</string>
     <string name="weather_dashboard_dew">Điểm sương</string>
     <string name="weather_dashboard_probability">Khả năng có mưa hoặc tuyết</string>
+    <plurals name="unit_cup">
+        <item quantity="other">cốc (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">thìa canh (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">thìa cà phê (US)</item>
+    </plurals>
 </resources>

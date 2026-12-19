@@ -818,4 +818,16 @@
     <string name="weather_dashboard_daily">Ĉiutaga prognozo</string>
     <string name="weather_dashboard_dew">Rosopunkto</string>
     <string name="weather_dashboard_probability">Probablo de precipitaĵo</string>
+    <plurals name="unit_cup">
+        <item quantity="one">taso (US)</item>
+        <item quantity="other">tasoj (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">manĝkulero (US)</item>
+        <item quantity="other">manĝkuleroj (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tekulero (US)</item>
+        <item quantity="other">tekuleroj (US)</item>
+    </plurals>
 </resources>

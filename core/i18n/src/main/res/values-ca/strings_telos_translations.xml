@@ -941,4 +941,16 @@
     <string name="weather_dashboard_daily">Previsió diària</string>
     <string name="weather_dashboard_dew">Punt de rosada</string>
     <string name="weather_dashboard_probability">Probabilitat de precipitació</string>
+    <plurals name="unit_cup">
+        <item quantity="one">tassa (US)</item>
+        <item quantity="other">tasses (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">cullerada (US)</item>
+        <item quantity="other">cullerades (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">culleradeta (US)</item>
+        <item quantity="other">culleradetes (US)</item>
+    </plurals>
 </resources>

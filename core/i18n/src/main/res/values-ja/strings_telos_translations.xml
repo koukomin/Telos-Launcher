@@ -2246,4 +2246,13 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">写真：%1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="other">カップ (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">大さじ (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">小さじ (US)</item>
+    </plurals>
 </resources>

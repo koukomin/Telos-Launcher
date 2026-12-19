@@ -1948,4 +1948,13 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">사진: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="other">컵 (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">큰술 (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">작은술 (US)</item>
+    </plurals>
 </resources>

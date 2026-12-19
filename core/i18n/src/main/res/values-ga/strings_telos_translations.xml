@@ -2708,4 +2708,25 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Grianghraif: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">cupán (US)</item>
+        <item quantity="two">chupán (US)</item>
+        <item quantity="few">chupán (US)</item>
+        <item quantity="many">gcupán (US)</item>
+        <item quantity="other">cupán (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">spúnóg bhoird (US)</item>
+        <item quantity="two">spúnóg bhoird (US)</item>
+        <item quantity="few">spúnóg bhoird (US)</item>
+        <item quantity="many">spúnóg bhoird (US)</item>
+        <item quantity="other">spúnóg bhoird (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">taespúnóg (US)</item>
+        <item quantity="two">thaespúnóg (US)</item>
+        <item quantity="few">thaespúnóg (US)</item>
+        <item quantity="many">dtaespúnóg (US)</item>
+        <item quantity="other">taespúnóg (US)</item>
+    </plurals>
 </resources>

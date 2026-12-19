@@ -2642,4 +2642,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotoattēli: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">tase (US)</item>
+        <item quantity="other">tases (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">ēdamkarote (US)</item>
+        <item quantity="other">ēdamkarotes (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tējkarote (US)</item>
+        <item quantity="other">tējkarotes (US)</item>
+    </plurals>
 </resources>

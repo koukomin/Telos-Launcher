@@ -1798,4 +1798,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Billeder: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">kop (US)</item>
+        <item quantity="other">kopper (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">spiseske (US)</item>
+        <item quantity="other">spiseskeer (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teske (US)</item>
+        <item quantity="other">teskeer (US)</item>
+    </plurals>
 </resources>

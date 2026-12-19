@@ -2053,4 +2053,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Kuvat: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">kuppi (US)</item>
+        <item quantity="other">kuppia (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">ruokalusikka (US)</item>
+        <item quantity="other">ruokalusikkaa (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teelusikka (US)</item>
+        <item quantity="other">teelusikkaa (US)</item>
+    </plurals>
 </resources>

@@ -2261,4 +2261,22 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Фото: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">чашка (US)</item>
+        <item quantity="few">чашки (US)</item>
+        <item quantity="many">чашок (US)</item>
+        <item quantity="other">чашки (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">столова ложка (US)</item>
+        <item quantity="few">столові ложки (US)</item>
+        <item quantity="many">столових ложок (US)</item>
+        <item quantity="other">столової ложки (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">чайна ложка (US)</item>
+        <item quantity="few">чайні ложки (US)</item>
+        <item quantity="many">чайних ложок (US)</item>
+        <item quantity="other">чайної ложки (US)</item>
+    </plurals>
 </resources>

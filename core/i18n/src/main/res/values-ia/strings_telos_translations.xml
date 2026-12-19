@@ -818,4 +818,16 @@
     <string name="weather_dashboard_daily">Prevision quotidian</string>
     <string name="weather_dashboard_dew">Puncto de rore</string>
     <string name="weather_dashboard_probability">Probabilitate de precipitation</string>
+    <plurals name="unit_cup">
+        <item quantity="one">tassa (US)</item>
+        <item quantity="other">tassas (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">coclear de suppa (US)</item>
+        <item quantity="other">cocleares de suppa (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">coclear de the (US)</item>
+        <item quantity="other">cocleares de the (US)</item>
+    </plurals>
 </resources>

@@ -2689,4 +2689,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Снимки: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">чаша (US)</item>
+        <item quantity="other">чаши (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">супена лъжица (US)</item>
+        <item quantity="other">супени лъжици (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">чаена лъжичка (US)</item>
+        <item quantity="other">чаени лъжички (US)</item>
+    </plurals>
 </resources>

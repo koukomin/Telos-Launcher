@@ -1759,4 +1759,22 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Zdjęcia: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">szklanka (US)</item>
+        <item quantity="few">szklanki (US)</item>
+        <item quantity="many">szklanek (US)</item>
+        <item quantity="other">szklanki (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">łyżka stołowa (US)</item>
+        <item quantity="few">łyżki stołowe (US)</item>
+        <item quantity="many">łyżek stołowych (US)</item>
+        <item quantity="other">łyżki stołowej (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">łyżeczka (US)</item>
+        <item quantity="few">łyżeczki (US)</item>
+        <item quantity="many">łyżeczek (US)</item>
+        <item quantity="other">łyżeczki (US)</item>
+    </plurals>
 </resources>

@@ -2466,4 +2466,13 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">फ़ोटो: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="other">कप (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">बड़ा चम्मच (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">छोटा चम्मच (US)</item>
+    </plurals>
 </resources>

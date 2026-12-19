@@ -2642,4 +2642,22 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografije: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">skodelica (US)</item>
+        <item quantity="two">skodelici (US)</item>
+        <item quantity="few">skodelice (US)</item>
+        <item quantity="other">skodelic (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">jedilna žlica (US)</item>
+        <item quantity="two">jedilni žlici (US)</item>
+        <item quantity="few">jedilne žlice (US)</item>
+        <item quantity="other">jedilnih žlic (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">čajna žlička (US)</item>
+        <item quantity="two">čajni žlički (US)</item>
+        <item quantity="few">čajne žličke (US)</item>
+        <item quantity="other">čajnih žličk (US)</item>
+    </plurals>
 </resources>

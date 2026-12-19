@@ -2642,4 +2642,19 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografije: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">šalica (US)</item>
+        <item quantity="few">šalice (US)</item>
+        <item quantity="other">šalica (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">žlica (US)</item>
+        <item quantity="few">žlice (US)</item>
+        <item quantity="other">žlica (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">žličica (US)</item>
+        <item quantity="few">žličice (US)</item>
+        <item quantity="other">žličica (US)</item>
+    </plurals>
 </resources>

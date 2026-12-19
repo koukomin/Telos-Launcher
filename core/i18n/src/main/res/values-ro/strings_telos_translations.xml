@@ -2020,4 +2020,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografii: %1$d</item>
     </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">cană (US)</item>
+        <item quantity="other">căni (US)</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">lingură (US)</item>
+        <item quantity="other">linguri (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">linguriță (US)</item>
+        <item quantity="other">lingurițe (US)</item>
+    </plurals>
 </resources>

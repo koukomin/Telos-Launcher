@@ -1632,4 +1632,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">الصور: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">ملعقة كبيرة (US)</item>
+        <item quantity="two">ملعقتان كبيرتان (US)</item>
+        <item quantity="few">ملاعق كبيرة (US)</item>
+        <item quantity="other">ملعقة كبيرة (US)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">ملعقة صغيرة (US)</item>
+        <item quantity="two">ملعقتان صغيرتان (US)</item>
+        <item quantity="few">ملاعق صغيرة (US)</item>
+        <item quantity="other">ملعقة صغيرة (US)</item>
+    </plurals>
 </resources>
