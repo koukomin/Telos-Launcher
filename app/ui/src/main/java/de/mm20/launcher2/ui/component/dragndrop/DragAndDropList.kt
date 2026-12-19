@@ -4,7 +4,6 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,8 +25,8 @@ import kotlinx.coroutines.android.awaitFrame
 import kotlin.coroutines.coroutineContext
 
 /**
- * Create and remember a [LazyDragAndDropGridState]
- * @param gridState the [LazyGridState] to use with the LazyGrid
+ * Create and remember a [LazyDragAndDropListState]
+ * @param listState the [LazyListState] shared with the row or column
  * @param onDragStart callback that will be called when an item is picked up. If the return value
  * is false, the drag operation will be canceled.
  */
@@ -82,8 +81,11 @@ data class LazyDragAndDropListState(
     var droppedItemKey by mutableStateOf<Any?>(null)
     val droppedItemOffset = mutableStateOf<IntOffset>(IntOffset.Zero)
 
-    private var currentDropPosition: Int? = null
-    private var dropJob: Job? = null
+    private val hover = DropHover<LazyListItemInfo>(
+        visibleItems = { listState.layoutInfo.visibleItemsInfo },
+        key = { it.key },
+        onMove = onItemMove,
+    )
 
     fun startDrag(offset: Offset): Boolean {
         val draggedItem = listState.layoutInfo.visibleItemsInfo.find {
@@ -103,8 +105,9 @@ data class LazyDragAndDropListState(
         val absPosition = draggedItemAbsolutePosition
         val draggedItem = draggedItem
         if (absPosition != null && draggedItem != null) {
-            draggedItemAbsolutePosition = absPosition + dragAmount
-            val draggedCenter = Rect(absPosition, draggedItem.size.toSize()).center
+            val position = absPosition + dragAmount
+            draggedItemAbsolutePosition = position
+            val draggedCenter = Rect(position, draggedItem.size.toSize()).center
             val dragOver = listState.layoutInfo.visibleItemsInfo.find {
                 Rect(
                     it.offset.toOffset(),
@@ -114,6 +117,8 @@ data class LazyDragAndDropListState(
 
             if (dragOver != null && dragOver.key != draggedItem.key) {
                 attemptMove(dragOver)
+            } else {
+                hover.clear()
             }
 
             val toStart =
@@ -154,21 +159,8 @@ data class LazyDragAndDropListState(
      * is released or moved out of the dropTarget area during the 300ms time frame.
      */
     private suspend fun attemptMove(dropTarget: LazyListItemInfo) {
-        if (currentDropPosition != dropTarget.index) {
-            coroutineScope {
-                dropJob?.cancelAndJoin()
-                dropJob = launch {
-                    currentDropPosition = dropTarget.index
-                    delay(300)
-                    // Get a fresh copy of layout info because index in saved layout info might be outdated
-                    val dragged =
-                        listState.layoutInfo.visibleItemsInfo.find { it.key == draggedItem?.key }
-                    if (dragged != null) {
-                        onItemMove(dragged, dropTarget)
-                    }
-                }
-            }
-        }
+        val source = draggedItem ?: return
+        hover.enter(source, dropTarget)
     }
 
     suspend fun cancelDrag() {
@@ -187,7 +179,7 @@ data class LazyDragAndDropListState(
         val startOffset = draggedItemOffset
         draggedItem = null
         draggedItemAbsolutePosition = null
-        currentDropPosition = null
+        hover.clear()
 
         if (key == null || startOffset == null) return
         droppedItemKey = key
@@ -200,7 +192,7 @@ data class LazyDragAndDropListState(
     private var currentScrollDelta = 0.0f
 
     /**
-     * Scroll the lazy grid by `delta` px per second until [endScrolling] is called
+     * Scroll the lazy list by `delta` px per second until [endScrolling] is called
      */
     suspend fun enableScrolling(delta: Float) {
         if (currentScrollDelta == delta) return
