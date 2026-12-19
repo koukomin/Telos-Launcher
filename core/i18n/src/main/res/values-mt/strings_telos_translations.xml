@@ -2708,4 +2708,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Ritratti: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">mgħarfa (Stati Uniti)</item>
+        <item quantity="other">mgħaref (Stati Uniti)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">kuċċarina (Stati Uniti)</item>
+        <item quantity="other">kuċċarini (Stati Uniti)</item>
+    </plurals>
 </resources>
