@@ -134,7 +134,7 @@ when you increase Android text size.
 
 <!-- coderabbit-ai-generated-section:v1:c0eb10004ba6220b2250e7ce5329a5e9839d0ad13db4e676803e31186c1bc920 -->
 
-| Telos Downloads | Download manager for links with resume and a queue | [Downloads](./downloads/) |
+| Telos Transfer | Download manager for links with resume and a queue | [Downloads](./downloads/) |
 | Telos Sync | Folder backup and sync with Preview, Kados and optional versions | [Sync](./sync/) |
 
 <!-- /coderabbit-ai-generated:v1 -->
