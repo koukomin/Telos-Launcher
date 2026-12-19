@@ -25,7 +25,8 @@ class CatalogTest(unittest.TestCase):
             subprocess.run(command, cwd=root, check=True)
             document = ET.parse(target)
             self.assertEqual(document.findtext("string[@name='old']"), 'Αρχικό')
-            self.assertIsNotNone(document.find("string[@name='telos_link_router_label']"))
+            self.assertIsNotNone(document.find("string[@name='telos_link_router_expand']"))
+            self.assertIsNone(document.find("string[@name='telos_link_router_label']"))
             self.assertIn('<!-- keep -->', target.read_text())
 
             broken = '<resources><string name="old">'
