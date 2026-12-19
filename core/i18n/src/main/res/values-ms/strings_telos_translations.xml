@@ -818,4 +818,13 @@
     <string name="weather_dashboard_daily">Ramalan harian</string>
     <string name="weather_dashboard_dew">Takat embun</string>
     <string name="weather_dashboard_probability">Kebarangkalian kerpasan</string>
+    <string name="telos_apps_tab_favorite_media">Media kegemaran</string>
+    <string name="telos_apps_tab_virtual_apps">Aplikasi maya</string>
+    <string name="telos_cloned_apps_empty">Tiada aplikasi klon ditemukan.</string>
+    <string name="telos_cloned_apps_engine">Enjin: %1$s</string>
+    <string name="telos_cloned_apps_launch">Lancarkan</string>
+    <string name="telos_cloned_apps_remove">Alih keluar</string>
+    <string name="telos_cloned_apps_create">Cipta klon</string>
+    <string name="telos_settings_appearance_category">Rupa dan saiz fon</string>
+    <string name="telos_settings_security_category">Keselamatan dan kunci aplikasi</string>
 </resources>
