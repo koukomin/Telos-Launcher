@@ -1,9 +1,8 @@
-• Camera: QR and barcode scanning mode.
-• Weather maps & alerts, Stremio, Viewer, Tor/WG.
-• Show the add-on notice before opening links; clarify torrent risks.
-• Faster YouTube startup and simpler Media navigation.
-• Unified Media settings and Stremio account sign-in.
-• Choose Stremio audio and subtitles, including the video default.
-• Recover creative videos when saving fails.
-• Viewer tool strip, redo and save dialog.
-• Hourly weather details by tap.
+- fix(media,viewer): harden photo markup/projection, cache locking, and release notes
+- chore(ci): Automated daily library & dependency check - 2026-12-19
+- feat(weather): open details at the selected forecast hour
+- feat(viewer): group editor tools and separate save options
+- feat(camera): add a dedicated QR and barcode scanner
+- chore(ci): Automated daily library & dependency check - 2026-12-18
+- feat(weather): add notification controls, calendar highs and animated forecast layers
+- feat(viewe

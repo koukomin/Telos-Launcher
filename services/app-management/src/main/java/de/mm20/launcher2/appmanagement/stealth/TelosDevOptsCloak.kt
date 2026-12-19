@@ -10,11 +10,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Hides Developer Options / ADB flags from blacklisted apps. A shell UID 2000
- * daemon already in memory keeps working after these globals are set to 0.
+ * Hides Developer Options / ADB flags from blacklisted apps. On Android 11+ cgroupv2 devices,
+ * setting both `adb_enabled=0` and `adb_wifi_enabled=0` stops `adbd` and tears down its cgroup
+ * (including a non-root `shizuku_server`), so [restoreIfNeeded] triggers Shizuku recovery after
+ * restoring ADB globals.
  */
 object TelosDevOptsCloak {
     private const val TAG = "TelosDevOptsCloak"
@@ -118,6 +121,22 @@ object TelosDevOptsCloak {
         writeGlobals(app, dev, adb, wifi)
         p.edit().putBoolean(KEY_CLOAKED, false).apply()
         refreshStatusSync(app)
+        if (adb == 1 || wifi == 1) {
+            scope.launch {
+                kotlinx.coroutines.delay(500L)
+                val auto = runCatching {
+                    org.koin.core.context.GlobalContext.get()
+                        .get<de.mm20.launcher2.preferences.ui.UiSettings>().shizukuAutoStart.first()
+                }.getOrDefault(false)
+                if (auto) {
+                    de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.watchdogTick(
+                        app,
+                        autostart = true,
+                        method = de.mm20.launcher2.appmanagement.shizuku.TelosShizukuHost.StartMethod.Auto,
+                    )
+                }
+            }
+        }
     }
 
     fun refreshStatus(context: Context) {

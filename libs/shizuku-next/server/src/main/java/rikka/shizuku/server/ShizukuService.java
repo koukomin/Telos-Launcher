@@ -684,6 +684,10 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 ? "the manager took the binder"
                 : "the manager did not take the binder: retrying without force-stopping (Telos is the home app)");
         if (!success) {
+            if (Boolean.FALSE.equals(UsersCompat.isUserUnlocked(userId))) {
+                ServerLog.mark("not retrying in user " + userId + ": user is locked");
+                return;
+            }
             boolean installed;
             try {
                 installed = Android17Compat.getApplicationInfo(MANAGER_APPLICATION_ID, 0, userId) != null;

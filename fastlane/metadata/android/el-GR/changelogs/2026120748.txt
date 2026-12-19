@@ -1,4 +1,8 @@
-- Κάμερα: σάρωση QR/barcode και ανάκτηση βίντεο.
-- Καιρός: ωριαίες λεπτομέρειες, χάρτες, διαγράμματα 24ω, AQI και ειδοποίηση.
-- Stremio & Media: λογαριασμοί, ήχος/υπότιτλοι, cache, ρυθμίσεις και ταχύτερο YouTube.
-- Viewer & WebApps: προοπτική, σημειώσεις/emoji, redo, εξαγωγή, Tor/WG reader.
+- fix(media,viewer): harden photo markup/projection, cache locking, and release notes
+- chore(ci): Automated daily library & dependency check - 2026-12-19
+- feat(weather): open details at the selected forecast hour
+- feat(viewer): group editor tools and separate save options
+- feat(camera): add a dedicated QR and barcode scanner
+- chore(ci): Automated daily library & dependency check - 2026-12-18
+- feat(weather): add notification controls, calendar highs and animated forecast layers
+- feat(viewe

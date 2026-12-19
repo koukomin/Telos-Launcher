@@ -118,7 +118,6 @@ public class BinderSender {
             synchronized (UID_LIST) {
                 if (UID_LIST.contains(uid)) {
                     LOGGER.v("Uid %d already starts", uid);
-                    sendBinder(uid, -1);
                     return;
                 }
                 UID_LIST.add(uid);
@@ -145,7 +144,6 @@ public class BinderSender {
             return;
 
         LOGGER.d("sendBinder to uid %d: packages=%s", uid, TextUtils.join(", ", packages));
-        ServerLog.mark("sendBinder to uid " + uid + ", pid " + pid);
 
         int userId = uid / 100000;
         // Check the manager before other packages that could share this UID.
