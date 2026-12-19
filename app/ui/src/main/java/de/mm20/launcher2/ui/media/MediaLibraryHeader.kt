@@ -41,6 +41,7 @@ internal fun MediaLibraryHeader(
     leading: @Composable RowScope.() -> Unit,
     actions: @Composable RowScope.() -> Unit,
     keepActionsInline: Boolean = false,
+    titleContent: (@Composable () -> Unit)? = null,
     below: @Composable ColumnScope.() -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -58,16 +59,20 @@ internal fun MediaLibraryHeader(
             Column {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     leading()
-                    Column(Modifier.weight(1f).padding(horizontal = UiSpacing.Small, vertical = 4.dp)) {
-                        Text(
-                            title,
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.titleLarge,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (!status.isNullOrBlank()) {
-                            Text(status, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                    Box(Modifier.weight(1f).padding(horizontal = UiSpacing.Small, vertical = 4.dp)) {
+                        if (titleContent != null) titleContent() else {
+                            Column {
+                                Text(
+                                    title,
+                                    modifier = Modifier.semantics { heading() },
+                                    style = MaterialTheme.typography.titleLarge,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (!status.isNullOrBlank()) {
+                                    Text(status, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                                }
+                            }
                         }
                     }
                     if (!actionsBelow) {

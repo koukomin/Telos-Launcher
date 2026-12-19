@@ -22,7 +22,9 @@ import androidx.media3.transformer.Transformer
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Stages creative recordings privately and publishes only a finished export. Main-thread owned. */
 internal class CameraVideoExport(
@@ -37,6 +39,9 @@ internal class CameraVideoExport(
     private val context = context.applicationContext
     private var transformer: Transformer? = null
     private var output: File? = null
+    private val cancelled = AtomicBoolean(false)
+    private val finished = AtomicBoolean(false)
+    private val recoveryLock = Any()
 
     fun start() {
         try {
@@ -63,33 +68,46 @@ internal class CameraVideoExport(
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                        if (!finished.compareAndSet(false, true)) return
                         transformer = null
                         output = null
                         publisher.execute {
-                            source.delete()
-                            val result = runCatching { publish(file) }
-                            file.delete()
+                            val result = publishCreativeVideo(source, file, cancelled::get, ::publish) { candidates ->
+                                synchronized(recoveryLock) {
+                                    if (cancelled.get()) candidates.forEach { it.delete() }
+                                    else CameraVideoRecoveryStore.forContext(context).retain(candidates)
+                                }
+                            }
                             ContextCompat.getMainExecutor(context).execute {
-                                result.fold(onDone, { onError(it.localizedMessage.orEmpty()) })
+                                if (!cancelled.get()) result?.fold(onDone, { onError(it.localizedMessage.orEmpty()) })
                             }
                         }
                     }
 
                     override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+                        if (!finished.compareAndSet(false, true)) return
                         transformer = null
-                        cleanUp()
-                        onError(exportException.localizedMessage.orEmpty())
+                        val partial = output
+                        output = null
+                        recoverOriginal(exportException, partial)
                     }
                 }).build()
             transformer = instance
             instance.start(item, file.absolutePath)
         } catch (e: Exception) {
-            cancel()
-            onError(e.localizedMessage.orEmpty())
+            if (finished.compareAndSet(false, true)) {
+                runCatching { transformer?.cancel() }
+                transformer = null
+                val partial = output
+                output = null
+                recoverOriginal(e, partial)
+            }
         }
     }
 
     fun cancel() {
+        synchronized(recoveryLock) { cancelled.set(true) }
+        finished.set(true)
         try {
             transformer?.cancel()
         } finally {
@@ -103,15 +121,40 @@ internal class CameraVideoExport(
         output = null
     }
 
+    private fun recoverOriginal(failure: Exception, partial: File?) {
+        publisher.execute {
+            synchronized(recoveryLock) {
+                if (cancelled.get()) {
+                    source.delete(); partial?.delete()
+                } else if (runCatching { CameraVideoRecoveryStore.forContext(context).retain(listOf(source)) }.getOrNull() != null) {
+                    partial?.delete()
+                }
+            }
+            ContextCompat.getMainExecutor(context).execute {
+                if (!cancelled.get()) onError(failure.localizedMessage.orEmpty())
+            }
+        }
+    }
+
     private fun publish(file: File): Uri {
+        checkNotCancelled()
         val resolver = context.contentResolver
         if (Build.VERSION.SDK_INT >= 29) values.put(MediaStore.Video.Media.IS_PENDING, 1)
         val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
             ?: throw IOException("Could not create video in the media library")
         try {
             resolver.openOutputStream(uri)?.use { destination ->
-                file.inputStream().use { it.copyTo(destination) }
+                file.inputStream().use { input ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        checkNotCancelled()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        destination.write(buffer, 0, count)
+                    }
+                }
             } ?: throw IOException("Could not open video output")
+            checkNotCancelled()
             if (Build.VERSION.SDK_INT >= 29) {
                 val published = resolver.update(uri, ContentValues().apply {
                     put(MediaStore.Video.Media.IS_PENDING, 0)
@@ -123,6 +166,10 @@ internal class CameraVideoExport(
             runCatching { resolver.delete(uri, null, null) }
             throw e
         }
+    }
+
+    private fun checkNotCancelled() {
+        if (cancelled.get()) throw CancellationException("Video export cancelled")
     }
 
     companion object {

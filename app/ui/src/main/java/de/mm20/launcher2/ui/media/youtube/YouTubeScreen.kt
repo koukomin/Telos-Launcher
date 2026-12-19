@@ -53,7 +53,7 @@ import coil.compose.AsyncImage
 import de.mm20.launcher2.ui.R
 
 @Composable
-fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = null, linkRequestId: Long = 0L) {
+fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = null, linkRequestId: Long = 0L, openLibraryRequest: Long = 0L) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val notice = remember(appContext) { YouTubeNoticePreferences(appContext) }
@@ -85,6 +85,15 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
     val loadingAccount by vm.isLoadingPlaylists.collectAsStateWithLifecycle()
 
     var shelf by rememberSaveable(music) { mutableStateOf("search") }
+    var consumedLibraryRequest by rememberSaveable(music) { mutableLongStateOf(0L) }
+    LaunchedEffect(openLibraryRequest, music) {
+        if (openLibraryRequest != 0L && openLibraryRequest != consumedLibraryRequest) {
+            consumedLibraryRequest = openLibraryRequest
+            shelf = "favorites"
+            query = ""
+            searchExpanded = false
+        }
+    }
     var consumedLinkRequest by rememberSaveable(music) { mutableStateOf<Long?>(null) }
     LaunchedEffect(music, initialLink, linkRequestId) {
         vm.loadUserPlaylists(context)
@@ -149,7 +158,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             val accountLoggedIn = remember(accountPanel) {
                 de.mm20.launcher2.comms.youtube.YouTubeAccountManager.isValid(context)
             }
-            if (!music) {
+            if (!music && !de.mm20.launcher2.ui.media.LocalInMediaHub.current) {
                 var pipOnLeave by remember {
                     mutableStateOf(
                         de.mm20.launcher2.comms.media.video.VideoPrefs.pipOnLeave(

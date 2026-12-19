@@ -400,7 +400,25 @@ setting scales fade and effect motion, not the spring physics.
 
 ### Weather providers
 
-Settings > Integrations > Weather. Weather feeds the clock, the weather widget and At a Glance.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbac1f894ec2874a5904de14b5b63d5aae3f9e4d26af2f9eef44be083ed277c8 -->
+
+Settings > Integrations > Weather. Weather feeds the clock, the weather widget and At a Glance. In Weather, use the menu to switch cities and the three dots beside a saved city to rename or remove it. Daily > Details shows up to eight days by time period. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc2091114bd23b928116e4af50c64b09d2648fd3e85047009bb12ef72b19f7b0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:36cc53cb9b5cc489df62651a3777efb87aa5bb28aea48f705682cf56106ce772 -->
+
+Tap a day for its hourly readings. Tap a column in the hourly strip to jump directly to that reading. Hourly details include precipitation and pressure when the provider supplies them.
+
+<!-- /coderabbit-ai-generated:v1 --> The expanded weather notification has refresh and settings controls. Breezy Weather supplies its own updates. In the map, choose a layer and Play to start Windy animation, or select the current, +12 h or +24 h forecast. Radar has its own timeline.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Provider | Availability |
 | --- | --- |
@@ -453,7 +471,13 @@ Priority when several things are live: call (100), timer (80), notification (70)
 
 ### Web apps and the Web Apps Panel
 
-Settings > Web app shortcuts. The panel is a home screen page for web app shortcuts.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:60b90213b7497bc1a251a4913a8b3bd9551e8759a2b44bc896e4aeb5a1d79e03 -->
+
+Settings > Web app shortcuts. The panel is a home screen page for web app shortcuts. Use Hidden items to change a shortcut’s visibility. Search-only and hidden shortcuts leave the drawer, panel and sideways switching. Restoring default visibility keeps their original placement settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Setting | Default | Effect |
 | --- | --- | --- |

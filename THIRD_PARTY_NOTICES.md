@@ -366,7 +366,13 @@ Tor: Copyright Roger Dingledine, Nick Mathewson, The Tor Project, Inc. and contr
 The upstream license and bundled-component notices are reproduced verbatim in
 `core/base/src/main/res/raw/license_tor_android.txt` and displayed in the app license screen.
 The upstream notice also describes components used by Orbot; this integration does not bundle
-Orbot, Privoxy or obfs4. No upstream Tor source files are modified or copied into Telos.
+Orbot, Privoxy or obfs4. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4e215e4b78e64e012dbe036003cd3ddc3c0d02fd321479e4ffd1151d24ee6dbf -->
+
+No upstream Tor source files are modified or copied into Telos. The optional web shortcut text reader uses the existing Tor SOCKS endpoint and parses the returned document with jsoup.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Native Ermis mail transport
 

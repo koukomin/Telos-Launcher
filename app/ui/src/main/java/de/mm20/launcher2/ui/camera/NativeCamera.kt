@@ -119,7 +119,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             } else setTargetResolution(android.util.Size(2560, 1920))
                             setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                         }.build()
-                        photo = buildPhoto(highResolution)
+                        photo = if (mode == MODE_CODE) null else buildPhoto(highResolution)
                         if (mode == MODE_VIDEO) {
                             val avc = MediaFormat.MIMETYPE_VIDEO_AVC
                             val hevc = MediaFormat.MIMETYPE_VIDEO_HEVC
@@ -161,12 +161,14 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             }.build()
                         }
                         val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                        // INVARIANT: Code mode binds preview and analysis without reserving a still capture stream.
                         var lastHistogram = 0L
                         var previousLuminance: IntArray? = null
                         analysis.setAnalyzer(executor) { image ->
                             try {
                                 val time = android.os.SystemClock.elapsedRealtime()
-                                if (onCode != null && time - lastCodeScan >= 700) {
+                                val scanInterval = if (mode == MODE_CODE) 250L else 700L
+                                if (onCode != null && time - lastCodeScan >= scanInterval) {
                                     lastCodeScan = time
                                     val plane = image.planes[0]
                                     val result = codeDecoder.decode(plane.buffer, image.width, image.height, plane.rowStride, plane.pixelStride)
@@ -177,7 +179,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                                         }
                                     }
                                 }
-                                if (time - lastHistogram > 350) {
+                                if (mode == MODE_PHOTO && time - lastHistogram > 350) {
                                     lastHistogram = time
                                     val plane = image.planes[0]; val buffer = plane.buffer; val bins = FloatArray(32)
                                     for (y in 0 until image.height step 8) for (x in 0 until image.width step 8) {
@@ -213,6 +215,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             val group = UseCaseGroup.Builder().setViewPort(viewport).apply { cases.forEach { addUseCase(it) } }.build()
                             p.bindToLifecycle(owner, base, group).also { boundUseCases = cases }
                         } else if (mode == MODE_VIDEO) bindCases(base, preview, video!!)
+                            else if (mode == MODE_CODE) bindCases(base, preview, analysis).also { analysisAvailable = true }
                             else try { bindPhoto() }
                             catch (failure: IllegalArgumentException) {
                                 if (!highResolution) throw failure
@@ -437,5 +440,6 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         private val photoSaver = Executors.newSingleThreadExecutor()
         const val MODE_PHOTO = 0
         const val MODE_VIDEO = -1
+        const val MODE_CODE = -2
     }
 }

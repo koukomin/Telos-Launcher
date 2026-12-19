@@ -152,4 +152,10 @@
     <string name="drawer_alphabet_index">অ্যাপ সূচি</string>
     <string name="drawer_current_section">বিভাগ: %1$s</string>
     <string name="telos_youtube_use_notice">অননুমোদিতভাবে YouTube অ্যাক্সেস করা হলে তার শর্তাবলী লঙ্ঘন হতে পারে এবং আপনার অ্যাকাউন্ট ঝুঁকির মধ্যে পড়তে পারে। আপনার নিজের ঝুঁকিতে ব্যবহার করুন। ডেভেলপাররা দায়বদ্ধ নন। আঞ্চলিক বিধিনিষেধের কারণে একটি VPN বা প্রক্সির প্রয়োজন হতে পারে; DNS পরিবর্তন করা সাহায্য করতে পারে।</string>
+    <string name="telos_stremio_continue_recommended">প্রস্তাবিত অ্যাড-অনগুলি নিয়ে চালিয়ে যান</string>
+    <string name="telos_stremio_continue_without">অ্যাড-অন ছাড়াই চালিয়ে যান</string>
+    <string name="telos_stremio_tor_udp_warning">Tor UDP সাপোর্ট করে না। স্ট্রিমিং করার আগে আপনার VPN এবং টরেন্ট রাউটিং চেক করুন।</string>
+    <string name="stremio_audio_media_default">ভিডিও ডিফল্ট অডিও ট্র্যাক</string>
+    <string name="stremio_audio_no_primary">কোনো প্রাথমিক অডিও ভাষা নেই</string>
+    <string name="stremio_audio_media_default_summary">ভিডিওতে ডিফল্ট হিসেবে চিহ্নিত অডিও ট্র্যাক ব্যবহার করে, যখন উপলব্ধ থাকে।</string>
 </resources>

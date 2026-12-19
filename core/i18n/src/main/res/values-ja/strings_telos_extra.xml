@@ -160,4 +160,10 @@
     <string name="drawer_alphabet_index">アプリ索引</string>
     <string name="drawer_current_section">セクション：%1$s</string>
     <string name="telos_youtube_use_notice">非公式のYouTubeアクセスは、その利用規約に違反し、アカウントを危険にさらす可能性があります。ご自身の責任においてご利用ください。開発者は責任を負いません。地域制限により、VPNまたはプロキシが必要となる場合があります。DNSの変更が役立つ場合もあります。</string>
+    <string name="telos_stremio_continue_recommended">おすすめのアドオンで続行</string>
+    <string name="telos_stremio_continue_without">アドオンなしで続行</string>
+    <string name="telos_stremio_tor_udp_warning">TorはUDPをサポートしていません。ストリーミングの前に、VPNとトレントルーティングを確認してください。</string>
+    <string name="stremio_audio_media_default">ビデオのデフォルトのオーディオトラック</string>
+    <string name="stremio_audio_no_primary">第一音声言語なし</string>
+    <string name="stremio_audio_media_default_summary">利用可能な場合は、ビデオ内でデフォルトとしてマークされたオーディオ トラックを使用します。</string>
 </resources>

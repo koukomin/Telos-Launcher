@@ -69,7 +69,15 @@ Select **Video**, then open **Capture settings**.
 - **Nightscape Video** brightens shadows and smooths some low light noise in the saved clip. It works with the recorded frames, so it cannot recover details the sensor did not capture.
 - **Timelapse** makes silent videos at 5×, 10× or 30×. **Hyperlapse** makes silent videos at 5× with camera stabilization and appears only for lenses that support it. Very short recordings can use a lower speed to keep enough frames to play.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3726e62709032d59cf1ae618b1e71d3207dd41409fd84cbf46e2638cb9550214 -->
+
 Creative modes save H.264 at up to 1080p and process the clip after recording. Portrait and Nightscape can record up to one minute per clip. Keep Camera in the foreground until saving finishes. Standard Video retains its usual recording settings.
+
+If processing or saving fails, Camera offers the finished clip or original recording for you to save elsewhere or delete. If storage prevents moving the file, recovery is available only while Telos remains running; the cache can be cleared by Android. Leaving Camera during recording or processing still cancels that work.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## RAW and panorama
 
@@ -101,7 +109,13 @@ Foreground automatic capture can be enabled explicitly for camera-reported face 
 
 ## QR, barcodes and document scans
 
-Standard Photo mode recognizes QR, Aztec, Data Matrix, PDF417 and common retail/linear barcodes when the camera supports an analysis stream. Recognition pauses outside the foreground and while a result is open. Copy a result or explicitly open an HTTP(S) address; scanning never executes a payload automatically.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c21855115f9a464c705ccd0fb8fa310ceb21735df970d201b2480ea5136a0b9d -->
+
+In the camera mode bar, select **QR / barcode** and aim at the code. It reads QR, Aztec, Data Matrix, PDF417 and common retail barcodes such as EAN, UPC and Code 128. Use the flash button as a torch in low light. Fit opens this mode directly when you scan a product. Standard Photo mode still recognizes codes on cameras that support simultaneous image analysis. Recognition pauses in the background or while a result is open. Copy a result or choose an action after reading it.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Choose **Scan to PDF** to capture pages privately, or use the document button to import images. The review screen supports up to 30 pages, reordering, removal, quarter-turn rotation, grayscale and symmetrical horizontal/vertical edge trimming. The crop sliders do not perform perspective correction. Export uses Android’s Save as picker and processes one image at a time at a bounded resolution.
 

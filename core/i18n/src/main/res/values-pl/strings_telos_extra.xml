@@ -160,4 +160,10 @@
     <string name="drawer_alphabet_index">Indeks aplikacji</string>
     <string name="drawer_current_section">Sekcja: %1$s</string>
     <string name="telos_youtube_use_notice">Nieoficjalny dostęp do YouTube może naruszać jego warunki i narazić Twoje konto na ryzyko. Korzystaj na własne ryzyko. Programiści nie ponoszą odpowiedzialności. Ograniczenia regionalne mogą wymagać użycia sieci VPN lub serwera proxy; pomocne mogą być zmiany DNS.</string>
+    <string name="telos_stremio_continue_recommended">Kontynuuj z zalecanymi dodatkami</string>
+    <string name="telos_stremio_continue_without">Kontynuuj bez dodatków</string>
+    <string name="telos_stremio_tor_udp_warning">Tor nie obsługuje protokołu UDP. Przed rozpoczęciem streamingu sprawdź swoje VPN i trasowanie torrentów.</string>
+    <string name="stremio_audio_media_default">Domyślna ścieżka audio wideo</string>
+    <string name="stremio_audio_no_primary">Brak podstawowego języka audio</string>
+    <string name="stremio_audio_media_default_summary">Używa ścieżki dźwiękowej oznaczonej jako domyślna w filmie, jeśli jest dostępna.</string>
 </resources>

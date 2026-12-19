@@ -3,7 +3,13 @@
 ![Telos Media](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-02-media-listen.webp)
 
 
-Telos Media combines local music, radio, YouTube Music, local video, YouTube, TV and Stremio Fork in one app.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:841f591d80328b309adb85815ff12b0f3425d4c67e4fd13c6fb13547c2e81a6b -->
+
+Telos Media combines local music, radio, YouTube Music, local video, YouTube, TV and Stremio Fork in one app. On wide screens, use the side rail for search and the active audio library. After accepting the YouTube Music notice, tap a local playlist in the favorites drawer to play it. Locking Media, YouTube or YouTube Music hides that shared library from the drawer.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -21,7 +27,13 @@ Tap the source icon and arrow to choose another source. <!-- coderabbit-ai-gener
 
 <!-- coderabbit-ai-generated-section:v1:6c20be2aa607852fa5dfad5dceee65d62550310748a04a4d2cfcdab1a10538ec -->
 
-In Radio, TV, Video, and Stremio, the gear opens shared Media settings and the three-dot menu opens actions for the current source.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5bdd51f3358d1a7d952d6da845e828dc783ada20dbc5e53f203784633ba2bb48 -->
+
+The three-dot menu opens shared Media settings, headset settings and actions for the current source. Shared Media settings show the selected audio and subtitle languages in tappable cards; open a card to choose from available languages. Stremio Fork has its own playback language settings in its source menu.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -249,7 +261,21 @@ Streams of the torrent kind go through the same torrent player as Telos Video, s
 - **Home:** one row of posters for every catalog of every add-on (catalogs that need extra input are left out), with a search
   field that asks all searchable catalogs. **Continue watching** shows what you played last, with a progress bar and remaining time; tapping it opens the title and the stream list for that episode.
 - **Calendar / History:** upcoming catalog episodes for saved series, plus local watch history. Optional notifications for new library episodes can be turned off in Stremio Fork settings.
-- **`stremio://` links:** add-on manifests still install; `stremio:///detail/{type}/{id}` opens that title. Add-ons with a configuration page show **Configure** in the add-on list.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b671b331d0df7ef06d8f5989af83849c02b9b9eb1eed80fe55176d5fb18aefeb -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9bb0b4ae6484fb3530be1394f8d0d507f06ba5b4d4b8acdbbfde6683a2735337 -->
+
+- **`stremio://` links:** accept the first-use notice before an incoming link installs an add-on or opens a title. The request remains pending while the notice is shown. Add-ons with a configuration page show **Configure** in the add-on list.
+
+Tor does not support UDP; check the VPN and torrent routing in your setup before streaming.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Streams:** besides Play, a stream can **Open with** another player (http(s) or magnet) or be sent to Telos Downloads. The overflow menu reports whether the shared streaming server at `127.0.0.1:11470` answers. Without a Stremio account, named **Profiles** keep separate local libraries.
 - **Detail page:** artwork, year, runtime, rating, genres, description and cast. A movie has **Play**; a series has seasons
   and episodes. **Save** puts the title in your **Library** tab (stored on this phone only).
@@ -276,7 +302,19 @@ Streams of the torrent kind go through the same torrent player as Telos Video, s
   Stremio can change or block the service, and we have not been able to check its terms of use. If you want to stay clear of that,
   you can use the other Telos Media spaces without signing in.
 
-Use **Stremio account** in the toolbar to sync or **Sign out**. Signing out returns to the sign-in form and clears Stremio watched indicators. **Trakt** in the toolbar opens the same account settings used by Telos Video.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a208dced1fe5a7a51d948eed8ef1f984adb950f9913133878e52a645339a62a -->
+
+Open **Stremio account** from the three-dot menu to sign in, see the active email, sync or sign out. Signing out returns to the sign-in form and clears Stremio watched indicators. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:890ab8c55fcb92cbdc0dd88303a90d2457478965fd726f6419dab5456d69aeae -->
+
+The menu also opens the Trakt settings shared with Telos Video. Use **Add account** to sign in to another Stremio account, then select a saved email to switch back. Signing out removes the active login only. Inactive sessions remain encrypted. Each account has its own library and add-ons; the existing add-ons stay with the user signed in at upgrade, or with the anonymous profile if signed out. Trakt remains shared.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Movies display **Watched · Stremio**, **Watched · Trakt**, or both sources on posters and detail pages. Episode rows show the corresponding marks. Stremio episode marks follow its [watched-bitfield format](https://github.com/Stremio/stremio-watched-bitfield); merely starting playback is not counted as watched. Trakt marks match IMDb IDs and episode season/number, and work even when scrobbling is disabled. History refreshes on returning to this space and through **Sync now**. Trakt marks require a connected account and a catalog that supplies IMDb IDs.
 
@@ -327,7 +365,19 @@ The supplemental greektvm3u source uses its current `main` branch. TV Refresh ch
 
 ### YouTube playback
 
-Telos shows a first-use notice separately for YouTube and YouTube Music, including when an online Media search opens either source. Unofficial access may violate YouTube's terms and can put an account at risk. Service availability varies by region; VPN, proxy or DNS changes may help in some cases.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0972dab887463416a88e0cd4f9ba8e69d1546f198a6f89ca19e6e9181b7e7ae2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:52fac7f111e5450f01f894d6b1139a46d61c6accb85b346288c88bacbc754fdc -->
+
+Telos shows a first-use notice separately for YouTube and YouTube Music, including when an online Media search opens either source. Unofficial access may violate YouTube's terms and can put an account at risk. Service availability varies by region; VPN, proxy or DNS changes may help in some cases. The player connection and stream resolution run in parallel; startup time still depends on the service, network and device.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Choose YouTube Music under Listen or YouTube under Video. Search or paste a video link; both sources use one native Media3 session with background playback and notification controls. Account integration is still in development. The implementation adapts selected Flow components and uses NewPipeExtractor; it does not embed the whole Flow app.
 
@@ -365,7 +415,15 @@ The TV mini player provides a contrasting play/pause icon reflecting the current
 Tap anywhere on a TV or video picture, including the blank bands above and below a landscape picture in portrait, to toggle playback controls and Android system bars. TV continues audio playback when switching apps by default; a one-time upgrade enables this for legacy configurations. You can disable it in TV playback settings. Music, Radio, TV, YouTube and Video expose media-session controls in Android notifications; video notifications have separate IDs so they do not replace other players.
 
 
-Stremio Fork → menu → Settings offers primary and secondary audio/subtitle languages, including None, plus a 1/2/5/10/20 GB HTTP playback cache. Primary None disables automatic subtitles; empty audio preferences leave the stream/player default. Secondary languages are fallbacks when available. The cache evicts older HTTP data automatically; settings take effect on the next playback. This is a per-player HTTP cache, not a total limit on temporary torrent files. The same settings sheet exposes shared torrent speed limits, connections, discovery, encryption, seeding and transfer-network rules. It does not claim full settings parity with the official Stremio client.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e6c34b54133e204f18ceae278497b2718e36e72e5eea01712c761db8ca33bc5 -->
+
+Stremio Fork → three-dot menu → Stremio Fork · Settings puts primary and fallback audio and subtitle languages first. Select **Video default audio track** to prefer the track marked as default by the video, without a language preference; when no track is marked, the player chooses automatically and may use the device language. A primary subtitle choice of None disables subtitles until changed in the player. Previous saved audio choices keep their existing fallback behavior. Language changes apply to the next playback.
+
+The settings also offer a 1/2/5/10/20 GB HTTP playback cache. The cache evicts older HTTP data automatically. This is a per-player HTTP cache, not a total limit on temporary torrent files. The same settings sheet exposes shared torrent speed limits, connections, discovery, encryption, seeding and transfer-network rules. It does not claim full settings parity with the official Stremio client.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 During playback, Subtitles opens a searchable sheet listing available subtitle languages/tracks and the current choice, with None, local file and online search actions.
@@ -423,12 +481,36 @@ Stremio poster images keep a stable width rather than growing with the system fo
 
 <!-- coderabbit-ai-generated-section:v1:c5a1d7244f2475387dbd13ee35209bd3bdba78fa9fa7af157877e93d9eb9afa7 -->
 
-Music, Radio and YouTube Music source buttons use labeled icons and filled rounded rectangles. Music library and online music filters share the compact button style. Radio keeps Collection and History buttons; its toolbar magnifier opens online station search. Collection filtering remains in the overflow menu. The radio transparent header retains the active theme tone rather than restoring transparent black. Music search stays available when the optional spectrum visualizer is disabled.
+Music, Radio and YouTube Music source buttons use labeled icons and filled rounded rectangles. Music library and online music filters share the compact button style. Radio keeps Collection and History buttons; its toolbar magnifier opens online station search. Collection filtering remains in the overflow menu. The radio transparent header retains the active theme tone rather than restoring transparent black. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e6d77c63ef772ebe22afee6fb347ba503bb17b2ee4a26a74219323acd1139a9a -->
+
+Music search stays available when the optional spectrum visualizer is disabled. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78888862ff59c5ef0b964cd9e03e539ac16719698ba4b8e20625a7834f4e8752 -->
+
+On narrow windows with large text, the current source name opens the source menu, and Library and shared Search sit at the bottom. Library opens songs, the radio collection, or YouTube Music favorites; playlists remain available in YouTube Music. The three-dot menu combines source actions with Media and headset settings; Music spectrum and scrobbling options and YouTube picture-in-picture are also there.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
 
-Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB. This is the existing per-player-process LRU HTTP cache, not a total torrent quota. Another Stremio installation’s private cache is not opened or modified; Android storage isolation and different cache formats prevent safe direct sharing.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ccc601799d398b6d9a5e2281ea16082ee314c95d6df72c4b68839415f52e62d -->
+
+Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB per player process. The sheet also shows free space on the cache volume. HTTP data is stored in fragments, allowing older fragments to be evicted while streaming when the budget or available-space threshold is reached. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c685ff3181b061c1f3c4ecd6d60d14a89d15acebb706514eb2e809072325b67b -->
+
+Seeking back may download evicted data again. With automatic cleanup enabled at playback start, reaching the end clears that video and stream URL’s local HTTP fragments (including adaptive segments) after open sources close. Closing early keeps them under the normal budget. Older unscoped entries age out under the budget. Shared servers manage their own data.
+
+<!-- /coderabbit-ai-generated:v1 --> The cache tries to leave 5% of the volume free, with a 512 MiB minimum and 2 GiB maximum reserve (at most 10% on very small volumes); other apps and uncommitted writes can still use this space. The limit does not cover temporary torrent files or a shared streaming server’s storage. Another Stremio installation’s private cache is not opened or modified.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The shared Music/Radio/TV mini player uses a compact opaque tonal bar and plain playback glyphs, retaining artwork, progress, next/record/stop actions and the tap-to-open player.
 

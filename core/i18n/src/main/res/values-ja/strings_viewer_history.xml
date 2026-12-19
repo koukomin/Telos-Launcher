@@ -1,0 +1,4 @@
+<resources>
+    <string name="viewer_redo">やり直し</string>
+    <string name="viewer_perspective">遠近補正</string>
+</resources>

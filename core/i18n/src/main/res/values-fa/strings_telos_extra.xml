@@ -76,4 +76,10 @@
     <string name="drawer_alphabet_index">نمایه برنامه‌ها</string>
     <string name="drawer_current_section">بخش: %1$s</string>
     <string name="telos_youtube_use_notice">دسترسی غیررسمی به YouTube ممکن است شرایط آن را نقض کند و حساب شما را در معرض خطر قرار دهد. استفاده به عهده خودتان است. توسعه‌دهندگان مسئولیتی ندارند. محدودیت‌های منطقه‌ای ممکن است به VPN یا پروکسی نیاز داشته باشند؛ تغییرات DNS ممکن است کمک کند.</string>
+    <string name="telos_stremio_continue_recommended">با افزودنی‌های توصیه شده ادامه دهید</string>
+    <string name="telos_stremio_continue_without">بدون افزودنی‌ها ادامه دهید</string>
+    <string name="telos_stremio_tor_udp_warning">Tor از UDP پشتیبانی نمی‌کند. قبل از پخش، VPN و مسیریابی تورنت خود را بررسی کنید.</string>
+    <string name="stremio_audio_media_default">آهنگ صوتی پیش فرض ویدیو</string>
+    <string name="stremio_audio_no_primary">زبان صوتی اولیه وجود ندارد</string>
+    <string name="stremio_audio_media_default_summary">در صورت موجود بودن، از آهنگ صوتی که به عنوان پیش‌فرض در ویدیو علامت‌گذاری شده است استفاده می‌کند.</string>
 </resources>
