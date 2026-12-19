@@ -54,6 +54,14 @@ def inventory(base):
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
     keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
     keys &= current.keys()
+    # Android resolves a default alias against the active locale. Check its
+    # target when there is no local override, never send the reference to MT.
+    aliases = {}
+    for key in keys:
+        match = re.fullmatch(r'@string/([\w.]+)', current[key]['text'].strip())
+        if match and match[1] in current and match[1] != key:
+            aliases[key] = match[1]
+    inventory_keys = keys | set(aliases.values())
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))
@@ -66,8 +74,9 @@ def inventory(base):
             path = locale_directory(root,locale)
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
-        stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
-        missing = sorted((keys - localized.keys()) | stale)
+        required = keys | {target for key, target in aliases.items() if key not in localized}
+        stale = {k for k in required & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
+        missing = sorted((required - localized.keys() - aliases.keys()) | stale)
         rows = {}
         for key in missing:
             row = dict(current[key])
@@ -81,7 +90,7 @@ def inventory(base):
                             break
             rows[key] = row
         locales[locale] = rows
-    return {'base':base,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'strings':{k:current[k] for k in sorted(keys)},'locales':locales}
+    return {'base':base,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'strings':{k:current[k] for k in sorted(inventory_keys)},'locales':locales}
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser();p.add_argument('--base',default=BASE);p.add_argument('--output',default='translation-artifact/inventory.json');a=p.parse_args()
