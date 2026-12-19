@@ -19,7 +19,7 @@ fun TemplateSettingsScreen() {
     val enabledState by viewModel.enabledState.collectAsStateWithLifecycle()
 
     PreferenceScreen(
-        title = stringResource(I18nR.string.action_settings)
+        title = stringResource(I18nR.string.settings)
     ) {
         item {
             PreferenceCategory(
