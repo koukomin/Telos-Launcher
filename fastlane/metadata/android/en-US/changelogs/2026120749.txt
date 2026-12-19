@@ -1,6 +1,6 @@
 • Camera: QR and barcode scanner.
 • Weather alerts, maps and interactive charts.
-• Stremio accounts, cache, audio and subtitles.
+• Stremio accounts, languages and cache fixes.
 • Viewer: crop handles, redo and export options.
 • Tor/WireGuard reader opens same-site links.
 • Faster YouTube startup and unified Media settings.

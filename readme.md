@@ -2593,9 +2593,9 @@ TV/video controls and system bars respond to taps across portrait letterbox area
 
 Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:eb4659ae2d7a0e73a98e1a0e58474239fe3a43b67b2db9e78c5ffa4217e588ac -->
+<!-- coderabbit-ai-generated-section:v1:e2f62c82a62717f836fc045a5945c5061b6d80a12f17dceff65d081938ea0f97 -->
 
-Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments at the end of a stream, after active reads finish.
+Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments after the stream ends and active reads finish. Reopening the same stream while its cache is being cleared waits for that cleanup to finish.
 
 <!-- /coderabbit-ai-generated:v1 --> Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. <!-- coderabbit-ai-generated:v1 -->
 
