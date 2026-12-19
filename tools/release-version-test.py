@@ -41,5 +41,18 @@ class ReleaseVersionTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.validate(props, 'pull_request', '', [])
 
+    def test_existing_tag_on_different_commit_fails_instead_of_retagging(self):
+        with self.assertRaises(ValueError):
+            module.check_tag_target('v1.46.92', ['v1.46.91', 'v1.46.92'], '10b24c9b9', 'bd319c7d8')
+        module.check_tag_target('v1.46.92', ['v1.46.91', 'v1.46.92'], 'bd319c7d8', 'bd319c7d8')
+        module.check_tag_target('v1.46.94', ['v1.46.92', 'v1.46.93'], '473c009f1', None)
+
+    def test_is_version_ahead_of_tags(self):
+        self.assertTrue(module.is_version_ahead_of_tags('1.46.94', ['v1.46.92', 'v1.46.93', 'sip-libs']))
+        self.assertFalse(module.is_version_ahead_of_tags('1.46.93', ['v1.46.92', 'v1.46.93']))
+        self.assertFalse(module.is_version_ahead_of_tags('1.46.92', ['v1.46.92', 'v1.46.93']))
+        self.assertFalse(module.is_version_ahead_of_tags('1.46.94', []))
+
+
 if __name__ == '__main__':
     unittest.main()

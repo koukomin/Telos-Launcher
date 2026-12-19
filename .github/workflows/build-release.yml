@@ -196,6 +196,11 @@ jobs:
 
           VERSION_NAME=$(sed -n 's/^versionName=//p' version.properties)
           VERSION_CODE=$(sed -n 's/^versionCode=//p' version.properties)
+          EXPECTED_TAG="${{ needs.version.outputs.tag }}"
+          if [ "v$VERSION_NAME" != "$EXPECTED_TAG" ]; then
+            echo "::error::APK versionName (v$VERSION_NAME) does not match release tag ($EXPECTED_TAG)"
+            exit 1
+          fi
           BADGING=$("$BUILD_TOOLS/aapt" dump badging "$FINAL_APK")
           [[ "$BADGING" == *"versionName='$VERSION_NAME'"* ]]
           [[ "$BADGING" == *"versionCode='$VERSION_CODE'"* ]]
@@ -237,6 +242,11 @@ jobs:
           merge-multiple: true
       - name: Publish complete release
         run: |
+          VERSION_NAME=$(sed -n 's/^versionName=//p' version.properties)
+          if [ "v$VERSION_NAME" != "$TAG" ]; then
+            echo "::error::version.properties (v$VERSION_NAME) does not match release tag ($TAG)"
+            exit 1
+          fi
           for FILE in telos-arm64-v8a.apk telos-armeabi-v7a.apk; do
             test -s "release-assets/$FILE"
           done

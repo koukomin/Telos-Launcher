@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Validate the single release version before any expensive builds or publishing."""
 import os
-from datetime import datetime
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 
 RELEASE_TAG_PATTERN = re.compile(r'v[0-9]+\.[0-9]+\.[0-9]+')
@@ -21,6 +21,23 @@ def version_tuple(value):
     return tuple(map(int, value.split('.')))
 
 
+def release_versions(tags):
+    return [version_tuple(t[1:]) for t in tags if RELEASE_TAG_PATTERN.fullmatch(t) and int(t.split('.')[2]) < 10000]
+
+
+def is_version_ahead_of_tags(version_name, tags):
+    versions = release_versions(tags)
+    return bool(versions) and version_tuple(version_name) > max(versions)
+
+
+def check_tag_target(tag, tags, head, tagged_commit):
+    if tag in tags and tagged_commit != head:
+        raise ValueError(
+            f'Tag {tag} already points to {tagged_commit}, not {head}; '
+            'bump version.properties in git before releasing'
+        )
+
+
 def validate(properties, event, ref, tags):
     name = properties['versionName']
     current = version_tuple(name)
@@ -33,48 +50,17 @@ def validate(properties, event, ref, tags):
         raise ValueError(f'Tag must match version.properties: {tag}')
     if event == 'workflow_dispatch' and not (ref.startswith('refs/heads/main') or ref == 'main' or ref.startswith('refs/tags/v') or ref.startswith('v')):
         raise ValueError(f'Release dispatch is allowed only from main or v* tags, got {ref}')
-    versions = [version_tuple(t[1:]) for t in tags if RELEASE_TAG_PATTERN.fullmatch(t) and int(t.split('.')[2]) < 10000]
+    versions = release_versions(tags)
     if publish and versions and current < max(versions):
         raise ValueError('Refusing to publish an older version than an existing tag')
     return tag, publish
 
 
-def auto_bump_version(props):
-    name = props['versionName']
-    code = int(props['versionCode'])
-    parts = list(map(int, name.split('.')))
-    parts[-1] += 1
-    new_name = '.'.join(map(str, parts))
-
-    today_str = datetime.now().strftime('%Y%m%d')
-    if str(code).startswith(today_str):
-        new_code = code + 1
-    else:
-        new_code = int(f"{today_str}01")
-        if new_code <= code:
-            new_code = code + 1
-
-    props['versionName'] = new_name
-    props['versionCode'] = str(new_code)
-
-    Path('version.properties').write_text(
-        f"versionName={new_name}\nversionCode={new_code}\n# Auto-bumped by release-version.py\n"
-    )
-
-    for lang in ['en-US', 'el-GR']:
-        cl_dir = Path(f'fastlane/metadata/android/{lang}/changelogs')
-        cl_dir.mkdir(parents=True, exist_ok=True)
-        cl_file = cl_dir / f"{new_code}.txt"
-        if not cl_file.exists():
-            content = "• Performance optimizations and bug fixes.\n" if lang == 'en-US' else "• Βελτιώσεις επιδόσεων και διορθώσεις σφαλμάτων.\n"
-            cl_file.write_text(content)
-
-    return f"v{new_name}"
-
-
 def main():
     props = parse_properties(Path('version.properties').read_text())
     tags = subprocess.check_output(['git', 'tag', '-l', 'v*'], text=True).splitlines()
+    if '--is-ahead-of-tags' in sys.argv[1:]:
+        raise SystemExit(0 if is_version_ahead_of_tags(props['versionName'], tags) else 1)
     tag, publish = validate(props, os.environ.get('GITHUB_EVENT_NAME', 'pull_request'),
                             os.environ.get('GITHUB_REF', ''), tags)
     if publish:
@@ -82,8 +68,7 @@ def main():
         subprocess.run(['git', 'merge-base', '--is-ancestor', head, 'origin/main'], check=True)
         if tag in tags:
             tagged = subprocess.check_output(['git', 'rev-parse', f'{tag}^{{commit}}'], text=True).strip()
-            if tagged != head:
-                tag = auto_bump_version(props)
+            check_tag_target(tag, tags, head, tagged)
         previous = sorted((t for t in tags if RELEASE_TAG_PATTERN.fullmatch(t)
                            and version_tuple(t[1:]) < version_tuple(props['versionName'])),
                           key=lambda t: version_tuple(t[1:]))
