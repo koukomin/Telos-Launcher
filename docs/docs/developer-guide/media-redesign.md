@@ -24,4 +24,14 @@ Validation includes parser/cookie fixtures, call-state/touch policy tests, actua
 
 Account UI now distinguishes native session sign-in from the separate browser session in all supported base languages. Auto-playlist shelves use translated platform/favorites labels, and account playlists use artwork cards instead of duplicated chip rows. The last Listen and Watch source is saveable across recreation. Navigation-rail policy tests cover short landscape and enlarged fonts; screenshot fixtures cover compact/wide listening and watch cards.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb9c2cf1597f9f276106c50fca8328a9e1a6d506cb6636a6b8de701bbaad6a22 -->
+
 The YouTube Music mini player expands to an artwork-led player with position/seek controls, previous/next, stop and the existing queue. The current MediaController is the source of playback state; selecting a queue item uses the existing resolve/play path. Wide short windows use side-by-side artwork and controls; portrait content scrolls naturally at large fonts. No separate playback engine or service is introduced.
+
+## Local music queue persistence
+
+`MusicPlayerService` saves up to 1,000 entries around the playing track. Its stored index counts only entries with a URI in that window. If the playing track cannot be saved, the service clears the snapshot so its position never applies to a different song. Saved playlists are independent of this limit.
+
+<!-- /coderabbit-ai-generated:v1 -->
