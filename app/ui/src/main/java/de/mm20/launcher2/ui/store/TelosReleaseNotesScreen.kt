@@ -71,7 +71,7 @@ fun TelosReleaseNotesScreen() {
                     Text(stringResource(I18nR.string.hf_store_changelog), style = MaterialTheme.typography.titleMedium)
                     val notes = current.changelog?.takeIf { it.isNotBlank() }
                     if (notes == null) {
-                        Text(stringResource(I18nR.string.virtual_telemetry_unavailable))
+                        Text(stringResource(I18nR.string.shortcut_label_unavailable))
                     } else {
                         MarkdownText(text = notes, onTextChange = {})
                     }

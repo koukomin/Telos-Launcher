@@ -622,7 +622,7 @@
     <string name="theme_color_scheme_palette_color">Palette</string>
     <string name="theme_color_scheme_custom_color">Custom</string>
     <string name="preference_restore_default">Restore default</string>
-    <string name="shortcut_label_unavailable">Unavailable</string>
+    <string name="shortcut_label_unavailable">Nicht verfügbar</string>
     <string name="app_label_locked_profile">Locked</string>
     <string name="shortcut_unavailable_description">This shortcut is unavailable because %1$s isn\'t the default launcher</string>
     <string name="preference_plugin_enable">Enable plugin</string>

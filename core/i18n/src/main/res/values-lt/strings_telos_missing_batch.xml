@@ -472,7 +472,7 @@
     <string name="search_results_order_bottom_up">Apačia-viršun</string>
     <string name="search_results_order_top_down">Viršus-žemyn</string>
     <string name="settings">Nustatymai</string>
-    <string name="shortcut_label_unavailable">Nepasiekemas</string>
+    <string name="shortcut_label_unavailable">Nepasiekiama</string>
     <string name="shortcut_summary">Iš %1$s</string>
     <string name="shortcut_unavailable_description">Nuoroda nepasiekiama ,nes %1$s nėra numatytoji namų programėlė</string>
     <string name="show_all">Rodyti visus</string>
