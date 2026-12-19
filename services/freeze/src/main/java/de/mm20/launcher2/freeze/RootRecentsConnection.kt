@@ -40,9 +40,16 @@ internal class RootRecentsConnection(context: Context, userId: Int, useShizuku: 
         } finally { alive = false; ready.countDown(); replies.offer("null") }
     }, "TelosRootRecents").apply { isDaemon = true; start() }
     init {
-        // Drain diagnostics without logging contact/task data or allowing the pipe to block.
-        Thread({ runCatching { process.errorStream.use { stream -> val buffer = ByteArray(1024); while (stream.read(buffer) >= 0) Unit } } },
-            "TelosRootRecentsErrors").apply { isDaemon = true; start() }
+        Thread({
+            runCatching {
+                process.errorStream.use { stream ->
+                    val buffer = ByteArray(1024)
+                    while (stream.read(buffer) >= 0) {
+                        // Drain the pipe without logging contact or task data.
+                    }
+                }
+            }
+        }, "TelosRootRecentsErrors").apply { isDaemon = true; start() }
     }
     fun awaitReady(): Boolean = ready.await(8, TimeUnit.SECONDS) && alive
     @Synchronized fun snapshot(): List<RecentsTask>? = runCatching {
