@@ -396,18 +396,30 @@ object TelosShizukuHost {
                     org.koin.core.context.GlobalContext.get()
                         .get<de.mm20.launcher2.preferences.ui.UiSettings>().shizukuDisableWirelessAfterStart.first()
                 }.getOrDefault(true)
-                if (chosen == StartMethod.Wireless && disableWireless &&
+                val shizukuUid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
+                val usbAdbEnabled = runCatching {
+                    android.provider.Settings.Global.getInt(
+                        app.contentResolver,
+                        android.provider.Settings.Global.ADB_ENABLED,
+                        0,
+                    ) == 1
+                }.getOrDefault(false)
+                if (chosen == StartMethod.Wireless &&
                     runCatching { Shizuku.pingBinder() }.getOrDefault(false)
                 ) {
-                    delay(800)
-                    val viaShizuku = if (ShizukuProcesses.available()) {
-                        runCatching {
-                            TelosShellEngine.execResult("settings put global adb_wifi_enabled 0", timeoutMs = 5_000L)
-                        }.getOrNull()
-                    } else null
-                    val disabled = viaShizuku?.isSuccess == true || TelosWirelessAdb.disableWirelessDebugging(app)
-                    if (disabled) TelosShizukuDiagnostics.record(app, Event.WIRELESS_DEBUGGING_DISABLED)
-                    else log.appendLine("Wireless debugging unchanged")
+                    if (shouldDisableWirelessAfterStart(disableWireless, shizukuUid, usbAdbEnabled)) {
+                        delay(800)
+                        val viaShizuku = if (ShizukuProcesses.available()) {
+                            runCatching {
+                                TelosShellEngine.execResult("settings put global adb_wifi_enabled 0", timeoutMs = 5_000L)
+                            }.getOrNull()
+                        } else null
+                        val disabled = viaShizuku?.isSuccess == true || TelosWirelessAdb.disableWirelessDebugging(app)
+                        if (disabled) TelosShizukuDiagnostics.record(app, Event.WIRELESS_DEBUGGING_DISABLED)
+                        else log.appendLine("Wireless debugging unchanged")
+                    } else if (disableWireless) {
+                        log.appendLine("Wireless debugging kept on while USB debugging is off to prevent adbd cgroup teardown")
+                    }
                 }
                 Result.success(log.toString())
             } else {
@@ -498,6 +510,12 @@ object TelosShizukuHost {
         }
         return false
     }
+
+    internal fun shouldDisableWirelessAfterStart(
+        disableSetting: Boolean,
+        shizukuUid: Int,
+        usbAdbEnabled: Boolean,
+    ): Boolean = disableSetting && (shizukuUid == 0 || usbAdbEnabled)
 
     fun startIntent(context: Context, action: String) {
         context.sendBroadcast(
