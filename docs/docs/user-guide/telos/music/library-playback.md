@@ -129,7 +129,13 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d864fc13607fe8612047d1b5d0f71b07709c86d35f053cedd2eb6333a0daf28 -->
+
+- No playlist import, queue editing, crossfade, equalizer, gapless settings, or folder view.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
 - There is no saved queue: it exists only while the player service is running.
