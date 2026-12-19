@@ -27,6 +27,11 @@ updates:
       - dependency-name: 'org.jetbrains.kotlin*'
       # Search calculator uses EvalEx. Do not reintroduce dual-licensed mXparser 5+.
       - dependency-name: 'org.mariuszgromada.math:MathParser.org-mXparser'
+      # Shipped with Java 25 (classfile 69) bytecode; incompatible with JDK 21 / Android.
+      - dependency-name: 'org.purejava:tweetnacl-java'
+        versions: ['1.1.4']
+      - dependency-name: 'de.westnordost:osm-opening-hours'
+        versions: ['0.5.0']
     groups:
       tor-android:
         patterns:
