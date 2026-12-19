@@ -2474,4 +2474,7 @@
         <item quantity="one">छोटा चम्मच (अमेरिका)</item>
         <item quantity="other">छोटे चम्मच (अमेरिका)</item>
     </plurals>
+    <string name="video_tap_to_unlock">लॉक खोलने के लिए टैप करें</string>
+    <string name="video_stats_video">वीडियो: %1$s</string>
+    <string name="video_stats_audio">ऑडियो: %1$s (%2$d चैनल)</string>
 </resources>

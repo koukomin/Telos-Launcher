@@ -816,4 +816,7 @@
     <plurals name="unit_teaspoon">
         <item quantity="other">sendok teh (AS)</item>
     </plurals>
+    <string name="video_tap_to_unlock">Ketuk untuk membuka kunci</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_stats_audio">Audio: %1$s (%2$d saluran)</string>
 </resources>

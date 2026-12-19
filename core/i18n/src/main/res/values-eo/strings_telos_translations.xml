@@ -826,4 +826,7 @@
         <item quantity="one">tekulerpleno (Usono)</item>
         <item quantity="other">tekulerplenoj (Usono)</item>
     </plurals>
+    <string name="video_tap_to_unlock">Tuŝu por malŝlosi</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_stats_audio">Sono: %1$s (%2$d kanaloj)</string>
 </resources>

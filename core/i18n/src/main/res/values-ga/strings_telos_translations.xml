@@ -2722,4 +2722,7 @@
         <item quantity="many">dtaespúnóg (SAM)</item>
         <item quantity="other">taespúnóg (SAM)</item>
     </plurals>
+    <string name="video_tap_to_unlock">Tapáil chun díghlasáil</string>
+    <string name="video_stats_video">Físeán: %1$s</string>
+    <string name="video_stats_audio">Fuaim: %1$s (%2$d cainéal)</string>
 </resources>

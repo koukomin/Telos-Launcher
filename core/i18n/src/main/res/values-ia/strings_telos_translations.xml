@@ -826,4 +826,7 @@
         <item quantity="one">coclear de the (SUA)</item>
         <item quantity="other">cocleares de the (SUA)</item>
     </plurals>
+    <string name="video_tap_to_unlock">Tocca pro disblocar</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_stats_audio">Audio: %1$s (%2$d canales)</string>
 </resources>

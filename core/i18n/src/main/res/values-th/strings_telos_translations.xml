@@ -818,4 +818,7 @@
     <string name="weather_dashboard_daily">พยากรณ์รายวัน</string>
     <string name="weather_dashboard_dew">จุดน้ำค้าง</string>
     <string name="weather_dashboard_probability">โอกาสเกิดหยาดน้ำฟ้า</string>
+    <string name="video_tap_to_unlock">แตะเพื่อปลดล็อก</string>
+    <string name="video_stats_video">วิดีโอ: %1$s</string>
+    <string name="video_stats_audio">เสียง: %1$s (%2$d ช่อง)</string>
 </resources>

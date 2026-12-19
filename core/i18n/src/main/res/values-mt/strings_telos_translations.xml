@@ -2716,4 +2716,7 @@
         <item quantity="one">kuċċarina (Stati Uniti)</item>
         <item quantity="other">kuċċarini (Stati Uniti)</item>
     </plurals>
+    <string name="video_tap_to_unlock">Tektek biex tiftaħ</string>
+    <string name="video_stats_video">Vidjo: %1$s</string>
+    <string name="video_stats_audio">Awdjo: %1$s (%2$d kanali)</string>
 </resources>
