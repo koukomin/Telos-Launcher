@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -655,6 +656,24 @@ private fun WebAppScreen(
                                 },
                             )
                             if (editTarget != null) {
+                                var watchEnabled by remember(editTarget.key) {
+                                    mutableStateOf(WebAppPageWatch.enabled(context, editTarget.key))
+                                }
+                                if (watchEnabled || (editTarget.key in visibleKeys &&
+                                        editTarget.key !in lockedShortcuts.orEmpty() && WebAppPageWatch.eligible(editTarget))) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(I18nR.string.hc_check_for_updates) + " · " +
+                                            stringResource(I18nR.string.hc_background)) },
+                                        trailingIcon = { Checkbox(checked = watchEnabled, onCheckedChange = null) },
+                                        onClick = {
+                                            runCatching {
+                                                WebAppPageWatch.setEnabled(context, editTarget, !watchEnabled)
+                                            }
+                                            watchEnabled = WebAppPageWatch.enabled(context, editTarget.key)
+                                            showMenu = false
+                                        },
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(I18nR.string.web_app_shortcut_edit)) },
                                     onClick = {
