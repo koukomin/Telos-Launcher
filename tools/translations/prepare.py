@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
-import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+import argparse, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 from android_resources import locale_folder
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
@@ -19,8 +19,53 @@ def records(paths, reader, module=None):
     return result
 
 def previous(directory, base):
-    paths = subprocess.check_output(['git','ls-tree','-r','--name-only',base,str(directory)], text=True).splitlines()
-    return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
+    entries = subprocess.check_output(
+        ['git', 'ls-tree', '-r', '-z', base, '--', str(directory)]
+    ).split(b'\0')
+    objects = {}
+    for entry in entries:
+        if entry.endswith(b'.xml'):
+            metadata, path = entry.split(b'\t', 1)
+            objects[path] = metadata.split()[2]
+    paths = sorted(objects)
+    if not paths:
+        return {}
+
+    # Read a directory in one Git process. Batch headers count bytes, not characters.
+    requests = b''.join(objects[path] + b'\n' for path in paths)
+    blobs = io.BytesIO(subprocess.check_output(['git', 'cat-file', '--batch'], input=requests))
+
+    def read_blob(path):
+        header = blobs.readline().split()
+        if len(header) != 3 or header[:2] != [objects[path], b'blob']:
+            raise ValueError(f'Cannot read {path!r} at {base}')
+        content = blobs.read(int(header[2]))
+        if blobs.read(1) != b'\n':
+            raise ValueError(f'Incomplete Git response for {path!r}')
+        return content.decode('utf-8')
+
+    return records(paths, read_blob)
+
+def translation_keys(keys, sources):
+    """Translate the referenced label, never the literal Android resource ID."""
+    result = set()
+    for key in keys:
+        visited = set()
+        while True:
+            if key in visited:
+                raise ValueError(f'Circular string alias: {key}')
+            visited.add(key)
+            text = sources[key]['text'].strip()
+            if re.fullmatch(r'@android:string/[\w.]+', text):
+                break
+            alias = re.fullmatch(r'@string/([\w.]+)', text)
+            if not alias:
+                result.add(key)
+                break
+            key = alias[1]
+            if key not in sources:
+                raise ValueError(f'Unknown translation target: {key}')
+    return result
 
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
@@ -35,7 +80,7 @@ def inventory(base):
     delta = subprocess.check_output(['git','diff',base,'--','app/ui/src/main/java','libs/appops-next/src/main/java','core/base/src/main/java/de/mm20/launcher2/search/TelosAppLabels.kt'],text=True)
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
     keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
-    keys &= current.keys()
+    keys = translation_keys(keys & current.keys(), current)
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))
