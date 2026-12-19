@@ -24,6 +24,7 @@ class CatalogTest(unittest.TestCase):
                 <string name="alias">@string/old</string>
                 <string name="new">New</string>
                 <plurals name="count"><item quantity="other">%1$d photos</item></plurals>
+                <plurals name="styled"><item quantity="other">See <b>%1$d</b> photos</item></plurals>
             </resources>""")
             target = res / 'values-fr/strings_telos_translations.xml'
             target.write_text('<resources><!-- keep --><string name="old">Ancien</string></resources>')
@@ -35,13 +36,19 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(json.loads((root / 'missing/fr.json').read_text()), {'new': 'New'})
             (root / 'done/fr.part1.json').write_text('{"new":"Nouveau"}')
             forms = root / 'done/fr.plurals.json'
-            forms.write_text('{"count":{"other":"%1$s photos"}}')
+            self.assertEqual(json.loads((root / 'missing/fr.plurals.json').read_text())['styled'],
+                             {'other': 'See <b>%1$d</b> photos'})
+            forms.write_text('{"count":{"other":"%1$s photos"}, "styled":{"other":"Voir "}}')
             run('build.py')
             self.assertIsNone(ET.parse(target).find('plurals'))
-            forms.write_text('{"count":{"other":"%1$d photos"}}')
+            forms.write_text(json.dumps({
+                'count': {'other': '%1$d photos'},
+                'styled': {'other': 'Voir <b>%1$d</b> photos'},
+            }))
             run('build.py')
             first = target.read_bytes()
             run('build.py')
             self.assertEqual(target.read_bytes(), first)
             self.assertIn(b'<!-- keep -->', first)
-            self.assertEqual([item.get('name') for item in ET.parse(target).getroot()], ['old', 'new', 'count'])
+            self.assertEqual([item.get('name') for item in ET.parse(target).getroot()], ['old', 'new', 'count', 'styled'])
+            self.assertEqual(ET.parse(target).findtext("plurals[@name='styled']/item/b"), '%1$d')
