@@ -27,13 +27,13 @@ class SearchActionsSettingsScreenVM : ViewModel(), KoinComponent {
 
     fun addAction(searchAction: SearchActionBuilder) {
         val actions =
-            searchActions.value?.filter { it.key != searchAction.key }?.plus(searchAction) ?: return
+            searchActions.value.filter { it.key != searchAction.key }.plus(searchAction)
         searchActionService.saveSearchActionBuilders(actions)
         showCreateDialog.value = false
     }
 
     fun removeAction(searchAction: SearchActionBuilder) {
-        val actions = searchActions.value?.filter { it.key != searchAction.key } ?: return
+        val actions = searchActions.value.filter { it.key != searchAction.key }
         searchActionService.saveSearchActionBuilders(actions)
         showEditDialogFor.value = null
         if(searchAction is CustomizableSearchActionBuilder && searchAction.customIcon != null) {
@@ -46,14 +46,13 @@ class SearchActionsSettingsScreenVM : ViewModel(), KoinComponent {
     fun updateAction(old: SearchActionBuilder, new: SearchActionBuilder) {
         val actions =
             searchActions.value
-                ?.mapNotNull { if (it.key == old.key) new else if (it.key == new.key) null else it }
-                ?: return
+                .mapNotNull { if (it.key == old.key) new else if (it.key == new.key) null else it }
         searchActionService.saveSearchActionBuilders(actions)
         showEditDialogFor.value = null
     }
 
     fun moveItem(fromIndex: Int, toIndex: Int) {
-        val actions = searchActions.value?.toMutableList() ?: return
+        val actions = searchActions.value.toMutableList()
         if (fromIndex > actions.lastIndex || fromIndex < 0) return
         if (toIndex > actions.lastIndex || toIndex < 0) return
         val item = actions.removeAt(fromIndex)

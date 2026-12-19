@@ -3,12 +3,10 @@ package de.mm20.launcher2.ui.settings.stealth
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +30,7 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.appmanagement.stealth.TelosDevOptsCloak
 import de.mm20.launcher2.appmanagement.stealth.TelosPrivilegedDaemon
 import de.mm20.launcher2.appmanagement.stealth.TelosStealthBlacklist
-import de.mm20.launcher2.packages.TelosIconCache
+import de.mm20.launcher2.ui.settings.SettingsPackageIcon
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import kotlinx.coroutines.launch
@@ -156,7 +154,7 @@ fun StealthCloakScreen() {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StealthRowIcon(row.packageName)
+                SettingsPackageIcon(row.packageName)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(
                         row.label,
@@ -185,18 +183,6 @@ fun StealthCloakScreen() {
     }
 }
 
-@Composable
-private fun StealthRowIcon(packageName: String) {
-    val context = LocalContext.current
-    var bitmap by remember(packageName) { mutableStateOf(TelosIconCache.getCached(packageName)) }
-    LaunchedEffect(packageName) {
-        if (bitmap == null) bitmap = TelosIconCache.getOrLoad(context, packageName)
-    }
-    val bmp = bitmap
-    if (bmp != null) {
-        Image(bitmap = bmp, contentDescription = null, modifier = Modifier.size(40.dp))
-    }
-}
 
 private fun visibilityLabel(value: Int): String = when (value) {
     0 -> "Hidden (0)"

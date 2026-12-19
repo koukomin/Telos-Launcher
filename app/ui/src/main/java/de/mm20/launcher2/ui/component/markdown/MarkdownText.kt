@@ -188,20 +188,15 @@ fun ParagraphNode(node: ASTNode, text: String) {
 }
 
 @Composable
-fun UnorderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) {
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        var counter = 1
-        for (child in node.children) {
-            if (child.type == MarkdownElementTypes.LIST_ITEM) {
-                ListItemNode(child, counter, text, onTextChange)
-                counter++
-            }
-        }
-    }
-}
+fun UnorderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) =
+    MarkdownListNode(node, text, onTextChange)
 
 @Composable
-fun OrderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) {
+fun OrderedListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) =
+    MarkdownListNode(node, text, onTextChange)
+
+@Composable
+private fun MarkdownListNode(node: ASTNode, text: String, onTextChange: (String) -> Unit) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         var counter = 1
         for (child in node.children) {

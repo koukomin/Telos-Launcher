@@ -223,7 +223,7 @@ internal fun FullSnapshotDialog(mode: SnapshotMode, onDismiss: () -> Unit) {
         val canContinue = folderRequestedInThisComposition && canWrite
         pendingFolderRequest = false
         folderRequestedInThisComposition = false
-        if (useFolder && folder != null) {
+        if (useFolder) {
             selectedFolder = folder
             // After recreation, let the user review the restored draft and re-enter any passphrase.
             if (canContinue) writeToFolder(folder)
