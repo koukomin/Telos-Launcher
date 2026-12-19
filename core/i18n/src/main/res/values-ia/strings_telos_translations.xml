@@ -815,4 +815,7 @@
     <string name="tsync_capability_server">Le transferentias e copias sur le servitor depende del servicio de immagazinage e de tu permissiones.</string>
     <string name="tsync_capability_history">Le historia de versiones es optional e debe esser activate pro iste carga. Restabilir files require accesso de scriptura e copias retenite.</string>
     <string name="tsync_capability_comparison">Si le duo servicios non provide le mesme summa de controlo, le comparation pote usar le dimension o le tempore de modification del file.</string>
+    <string name="weather_dashboard_daily">Prevision quotidian</string>
+    <string name="weather_dashboard_dew">Puncto de rore</string>
+    <string name="weather_dashboard_probability">Probabilitate de precipitation</string>
 </resources>

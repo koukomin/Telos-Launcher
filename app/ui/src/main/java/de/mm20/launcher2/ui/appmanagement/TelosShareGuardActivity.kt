@@ -17,7 +17,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.appmanagement.TelosShareGuard
-import de.mm20.launcher2.freeze.FreezeManager
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.theme.LauncherTheme
@@ -26,11 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 class TelosShareGuardActivity : ComponentActivity(), KoinComponent {
-
-    private val freezeManager: FreezeManager get() = get()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

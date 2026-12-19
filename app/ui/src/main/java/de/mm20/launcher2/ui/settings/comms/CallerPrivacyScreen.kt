@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.preferences.comms.CommsSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.comms.telephony.TelosDialer
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen

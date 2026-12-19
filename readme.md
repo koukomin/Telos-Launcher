@@ -815,8 +815,14 @@ If you switch online results on in the default filter, every query is sent to ex
 - **Apps:** show all apps on empty search, show app information, list instead of grid, move or hide frozen apps, own search grid. With a work profile or private space the grid gets one tab per profile and a lock button (Telos must be the default home app).
 - **Files:** local file types (documents, images, videos, music, other), excluded folders, Nextcloud, ownCloud, file plugins. A query of three characters or fewer matches the start of a file name only. Needs storage permission (all files access on Android 10+).
 - **Contacts:** display, alternative, phonetic name and sort key; optional **tap to call**. **Calendar:** any synced account (including DAVx5 and Fossify Calendar), pick which calendars are searched. **Tasks:** Tasks.org.
-- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart.
-- **Wikipedia:** URL can point to another language edition or MediaWiki site. **Unit converter:** preferred currencies listed first; rates from the European Central Bank daily file, refreshed hourly in the background.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a97d38765f8077a164409a56615d0b002b9e6788a71f342b96abf154b6bc34e -->
+
+- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart. Opening hours follow the current ISO week for places with alternating schedules.
+- **Wikipedia:** URL can point to another language edition or MediaWiki site. **Unit converter:** preferred currencies listed first; rates from the European Central Bank daily file, scheduled to refresh every 12 hours when connected and the battery is not low.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Search bar behavior:** open keyboard, **launch on enter** (best match order: apps, shortcuts, events, reminders, places, contacts, Wikipedia, websites, files, then quick actions), private keyboard, search bar style transparent, solid or hidden, top or bottom, fixed bar, remember scroll position.
 - **Hidden results:** per item **Show in** is app grid and search, search only, or never. Manage under Settings > Search > Excluded search results, optional reveal button (apps only, empty query only). Wikipedia, website and calculator results cannot be hidden.
 - **Permissions per source:** a missing permission never crashes search; the group shows **Grant** and **Turn off**.
@@ -1890,9 +1896,9 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 <!-- /coderabbit-ai-generated:v1 -->
 - **Tor / Web3:** embedded Tor for `.onion` DNS and Tor-only app routing (TCP, blocked while Tor is unavailable within the running VPN); optional startup on visible onion queries. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:f486637c1d830bf35f3daa32e76fd0ee22e5459b4e2498579674052d6fb90c8c -->
+<!-- coderabbit-ai-generated-section:v1:93c8d55217e3b4a7de8d8f2bd9f8b84ff8814a3c2a9c75c6d15d2915feffc5d7 -->
 
-Telos itself remains outside the VPN. For individual HTTPS shortcuts, select the Tor or WireGuard plain text renderer. It requires the corresponding local proxy and does not open an interactive browser.
+Telos itself remains outside the VPN. For an individual HTTPS shortcut, choose the Tor or WireGuard plain text renderer. It can open same-site HTTPS links and clears the page when the selected local proxy disconnects. Scripts, sign-in forms and downloads are unavailable in this reader.
 
 <!-- /coderabbit-ai-generated:v1 --> Read-only ASCII Web3 lookup separates websites and wallet addresses: `.eth` through ENS Ideas / eth.limo, supported Unstoppable names through your own HTTPS API proxy. Explicit website gateways, no universal blockchain DNS claim. [Setup and limits](docs/docs/user-guide/telos/network/tor-web3.md).
 - **WireGuard:** import `.conf` files, from a QR code image or pasted text, or add tunnels by hand, a system default tunnel, a tunnel per app, "only on mobile data" and lockdown (block the app while its tunnel is down). The tunnels run inside the engine, no second VPN is needed
@@ -2013,11 +2019,13 @@ Telos Video offers **Open with** after a local video playback error, so you can 
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:471e2f3f32d2415d523cf4dc208680403f9fd60e1436845e50964230d54889e1 -->
+<!-- coderabbit-ai-generated-section:v1:ea8ec767995d63c86efe1fcd5cb51c3d49fee6abe5f391bf892b501b0fca6bae -->
 
 ### Telos Music
 
 The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app.
+
+In Music and Video, open **Audio effects** to adjust playback speed and pitch independently. Set both to 100% for normal playback.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -2025,9 +2033,16 @@ A music player for the songs stored on your phone. It plays local files only: th
 
 **Library and playback**
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:94754744bb5ca52d5701abc567c36fed84e6845304f69308f5332268b864f28f -->
+
 - Library by songs, albums and artists, accent-insensitive search (also for Greek)
+- Saved playlists with editing, song ordering, and shuffle
 - Play queue from the list you tapped, shuffle, repeat (off, all, one), seek, sleep timer (15 to 90 minutes)
 - Mini player and full player; notification, lock screen and headset button controls; pauses when headphones are unplugged; shows up in the launcher's media control
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Lyrics**
 
@@ -2318,9 +2333,16 @@ Files, Ermis, Store and Downloads offer separate Compact and Comfort list spacin
 
 ## Build
 
-Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). It needs a JDK 21
-toolchain and Gradle 9.8.2 via the wrapper. Build variants combine a build type (`debug`, `release`,
-`nightly`) with a product flavor (`default`, `fdroid`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:90a0fa615010577e6c066003e1741df3603378753cd469e2c1ddb6b3c4744b7e -->
+
+Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). Use JDK 21
+for the Android build and make JDK 17 available for `:libs:kotpass`. The Gradle wrapper selects
+the [pinned Gradle version](gradle/wrapper/gradle-wrapper.properties). Build variants combine
+a build type (`debug`, `release`, `nightly`) with a product flavor (`default`, `fdroid`).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Dependency resolution keeps Guava 33.8.0 (`-android` in the app, `-jre` in build
 tools) and jsoup 1.24.1 aligned across the version catalog and transitive pins.
@@ -2571,9 +2593,9 @@ TV/video controls and system bars respond to taps across portrait letterbox area
 
 Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:eb4659ae2d7a0e73a98e1a0e58474239fe3a43b67b2db9e78c5ffa4217e588ac -->
+<!-- coderabbit-ai-generated-section:v1:e2f62c82a62717f836fc045a5945c5061b6d80a12f17dceff65d081938ea0f97 -->
 
-Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments at the end of a stream, after active reads finish.
+Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments after the stream ends and active reads finish. Reopening the same stream while its cache is being cleared waits for that cleanup to finish.
 
 <!-- /coderabbit-ai-generated:v1 --> Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. <!-- coderabbit-ai-generated:v1 -->
 

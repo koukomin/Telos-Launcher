@@ -61,6 +61,7 @@ import de.mm20.launcher2.ui.component.withPrivateKeyboard
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
 import de.mm20.launcher2.webappshortcuts.CustomTabsBrowsers
+import de.mm20.launcher2.webappshortcuts.webAppIconData
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -150,7 +151,7 @@ fun EditWebAppShortcutSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                val iconModel = iconUri ?: faviconUrl
+                val iconModel = webAppIconData(rendererPackage, iconUri, faviconUrl)
                 if (iconModel != null) {
                     AsyncImage(
                         model = iconModel,
@@ -290,7 +291,7 @@ fun EditWebAppShortcutSheet(
                 TextButton(onClick = { showRendererMenu = true }) {
                     Text(
                         WebReader.from(rendererPackage)?.let { it.network + " · " + stringResource(I18nR.string.ermis_text_view) }
-                            ?: rendererPackage?.let { appLabel(context, it) }
+                            ?: rendererPackage?.let { webAppBrowserLabel(context, it) }
                             ?: stringResource(I18nR.string.web_app_shortcut_renderer_embedded)
                     )
                 }
@@ -326,7 +327,7 @@ fun EditWebAppShortcutSheet(
                         }
                         for (pkg in supportedBrowsers) {
                             DropdownMenuItem(
-                                text = { Text(appLabel(context, pkg)) },
+                                text = { Text(webAppBrowserLabel(context, pkg)) },
                                 onClick = {
                                     rendererPackage = pkg
                                     showRendererMenu = false
@@ -648,7 +649,7 @@ fun EditWebAppShortcutSheet(
     }
 }
 
-private fun appLabel(context: Context, packageName: String): String {
+internal fun webAppBrowserLabel(context: Context, packageName: String): String {
     return try {
         context.packageManager.getApplicationInfo(packageName, 0)
             .loadLabel(context.packageManager)

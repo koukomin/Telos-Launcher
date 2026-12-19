@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Ses efektleri</string>
+    <string name="audio_fx_volume">Ses yükseltme</string>
+    <string name="audio_fx_bass">Bas güçlendirme</string>
+    <string name="audio_fx_pitch">Ses perdesi</string>
+    <string name="audio_fx_spatial">Uzamsal ses</string>
+</resources>

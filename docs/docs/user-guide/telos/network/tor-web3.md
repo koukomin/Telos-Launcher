@@ -2,9 +2,13 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:5d34ad9cfafd53cafd169da5ce5185514328811c573deddb3c9197d902132a09 -->
+<!-- coderabbit-ai-generated-section:v1:fc88b473f27bfb5b83979f1d66421a0e83ac80b6bef4d43ea1dc0d0353463320 -->
 
-Open **Telos Network → Tor / Web3**. These are separate tools: Tor routes network connections; Web3 lookup reads website and wallet records. For an HTTPS shortcut, choose **Tor** or **WireGuard** with **Plain text** in its renderer menu. Start Tor or select a WireGuard local proxy in Network first. The reader requests one document through that proxy, including HTTPS redirects, and displays text only. It cannot log in, run scripts, open links or download attachments. If disconnected it shows no page. Close existing browser sessions before changing modes; other tabs, existing connections and ordinary WebViews are outside this setting.
+Open **Telos Network → Tor / Web3**. Tor routes network connections; Web3 lookup reads website and wallet records.
+
+For an HTTPS web app, open **Telos Network → Apps → Web apps** and choose **Tor** or **WireGuard** with **Plain text** in its renderer menu. Start Tor or select a WireGuard local proxy in Network first. Tap **Links** in the reader to open HTTPS links on the displayed site's origin, and use **Back** to return to the previous page. Each request, including HTTPS redirects, goes through the selected proxy. The reader clears its page and history if the route disappears or changes. Site icons are not fetched for these shortcuts; imported local icons still work.
+
+This mode displays text. It does not run scripts, submit forms, download attachments or hand off links to a browser. Other shortcuts keep their configured routes. Close any sessions already open in an external browser before changing a shortcut's mode.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

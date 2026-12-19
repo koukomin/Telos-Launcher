@@ -373,6 +373,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.network.firewall.NetworkFirewallRoute> {
                 de.mm20.launcher2.ui.network.firewall.NetworkFirewallScreen()
             }
+            entry<de.mm20.launcher2.ui.network.NetworkWebAppsRoute> {
+                de.mm20.launcher2.ui.network.NetworkWebAppsScreen()
+            }
             entry<de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesRoute> {
                 de.mm20.launcher2.ui.network.firewall.NetworkUniversalRulesScreen()
             }

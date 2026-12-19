@@ -1,8 +1,5 @@
 package de.mm20.launcher2.ui.launcher.widgets.clock.clocks
 
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,9 +23,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.repeatOnLifecycle
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId

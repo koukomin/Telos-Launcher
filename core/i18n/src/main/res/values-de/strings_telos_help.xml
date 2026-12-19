@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">So nutzen Sie Telos-Apps und ihre Funktionen.</string>
     <string name="telos_help_start_tutorial">Tutorial starten</string>
     <string name="telos_help_tutorial">Anleitung</string>
-    <string name="telos_help_preview_body">Eine Anleitung für %1$s ist noch nicht fertig. Sie können die App von hier öffnen.</string>
     <string name="telos_help_open_app">%1$s öffnen</string>
     <string name="telos_calculator_help_desc">Rechnen, Einheiten umrechnen und MwSt. anwenden.</string>
     <string name="telos_media_help_desc">Musik und Videos wiedergeben und die Mediathek verwalten.</string>
