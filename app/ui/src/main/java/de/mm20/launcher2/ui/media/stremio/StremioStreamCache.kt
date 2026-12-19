@@ -30,8 +30,13 @@ internal object StremioStreamCache {
         return instance
     }
 
-    private val readers = mutableMapOf<String, Int>()
-    private val pending = mutableSetOf<String>()
+    private class VideoUse {
+        var operations = 0
+        var readers = 0
+        var purgeOnClose = false
+    }
+
+    private val videos = mutableMapOf<String, VideoUse>()
 
     // INVARIANT: coordinate a purge with every open source (including segment writers)
     // in this process. Media3 has a distinct cache directory in each player process.
@@ -43,35 +48,32 @@ internal object StremioStreamCache {
 
         override fun buildCacheKey(dataSpec: DataSpec) = prefix + CacheKeyFactory.DEFAULT.buildCacheKey(dataSpec)
 
-        fun acquire() = synchronized(readers) {
-            readers[prefix] = (readers[prefix] ?: 0) + 1
+        fun acquire() = withVideoUse { it.readers++ }
+
+        fun release() = withVideoUse { use ->
+            if (use.readers > 0 && --use.readers == 0 && use.purgeOnClose) {
+                use.purgeOnClose = false
+                purge()
+            }
         }
 
-        fun release() {
-            val shouldPurge = synchronized(readers) {
-                val current = readers[prefix] ?: return
-                val count = current - 1
-                if (count > 0) {
-                    readers[prefix] = count
-                    false
-                } else {
-                    readers.remove(prefix)
-                    pending.remove(prefix)
-                }
-            }
-            if (shouldPurge) purge()
+        fun completed() = withVideoUse { use ->
+            if (use.readers > 0) use.purgeOnClose = true else purge()
         }
 
-        fun completed() {
-            val shouldPurge = synchronized(readers) {
-                if (prefix in readers) {
-                    pending.add(prefix)
-                    false
-                } else {
-                    true
+        private inline fun withVideoUse(action: (VideoUse) -> Unit) {
+            val use = synchronized(videos) {
+                videos.getOrPut(prefix) { VideoUse() }.also { it.operations++ }
+            }
+            try {
+                // Serialize opening and purging this video. Do not hold the registry lock during I/O.
+                synchronized(use) { action(use) }
+            } finally {
+                synchronized(videos) {
+                    // Keep the same monitor while sources are open or any operation can still use it.
+                    if (--use.operations == 0 && use.readers == 0) videos.remove(prefix)
                 }
             }
-            if (shouldPurge) purge()
         }
 
         private fun purge() {

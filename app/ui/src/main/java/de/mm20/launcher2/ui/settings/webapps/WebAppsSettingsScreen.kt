@@ -52,6 +52,7 @@ import de.mm20.launcher2.ui.settings.webapps.EditWebAppShortcutSheet
 import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsRoute
 import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsScreenVM
 import de.mm20.launcher2.ui.settings.webapps.PanelDirection
+import de.mm20.launcher2.webappshortcuts.webAppIconData
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -287,7 +288,7 @@ fun WebAppsSettingsScreen() {
                 for (shortcut in shortcuts) {
                     Preference(
                         icon = {
-                            val model = shortcut.iconUri ?: shortcut.faviconUrl
+                            val model = webAppIconData(shortcut.rendererPackage, shortcut.iconUri, shortcut.faviconUrl)
                             if (model != null) {
                                 AsyncImage(
                                     model = model,

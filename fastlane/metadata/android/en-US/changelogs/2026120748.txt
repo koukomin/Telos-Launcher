@@ -1,12 +1,8 @@
-• Camera: QR and barcode scanner.
-• Hourly forecasts, alerts, maps and charts.
-• Stremio accounts, cache, audio and subtitles.
-• Viewer: crop handles, redo and export options.
-• Web app routing list; safer Tor/WG reader.
-• Faster YouTube, unified Media settings.
-• Add-on notice and torrent risks.
-• Recover failed video saves.
-• Fix place hours, startup and unit labels (FR/PT/RO).
-• Create and reorder music playlists.
-• Music/video speed and pitch.
-• Photo markup, projection and cache fixes.
+- fix(media,viewer): harden photo markup/projection, cache locking, and release notes
+- chore(ci): Automated daily library & dependency check - 2026-12-19
+- feat(weather): open details at the selected forecast hour
+- feat(viewer): group editor tools and separate save options
+- feat(camera): add a dedicated QR and barcode scanner
+- chore(ci): Automated daily library & dependency check - 2026-12-18
+- feat(weather): add notification controls, calendar highs and animated forecast layers
+- feat(viewe
