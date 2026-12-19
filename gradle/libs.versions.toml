@@ -207,8 +207,6 @@ zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" 
 
 suncalc = { group = "org.shredzone.commons", name = "commons-suncalc", version = "3.11" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
-jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "jose4j" }
-httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version.ref = "httpclient" }
 guava-android = { group = "com.google.guava", name = "guava", version = "33.8.0-android" }
 commons-text = { group = "org.apache.commons", name = "commons-text", version = "1.15.0" }
 stringsimilarity = { group = "com.aallam.similarity", name = "string-similarity-kotlin", version = "0.1.0" }
