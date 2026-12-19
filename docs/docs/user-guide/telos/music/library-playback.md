@@ -77,7 +77,15 @@ notifications from paused players. Tapping a Music/Radio session opens the match
 Built-in Music, Radio, TV and YouTube use separate notification IDs so one service cannot replace
 or cancel another service’s media notification.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d18313622c6616e8490796bd188ad4d99957b4c8443f00682e6929d217f59557 -->
+
 ## The full player
+
+Tap the settings icon for **Audio effects**. Speed and pitch change independently from 50% to 200%. Changes take effect as you drag. Set both to 100% for normal playback.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Control | Behavior |
 | --- | --- |
