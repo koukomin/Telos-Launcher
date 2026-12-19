@@ -2,12 +2,12 @@ package de.mm20.launcher2.ui.component
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun PlaybackSleepTimerDialog(
@@ -17,9 +17,9 @@ internal fun PlaybackSleepTimerDialog(
     onCancelTimer: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    TelosDialog(
+        title = stringResource(I18nR.string.hc_sleep_timer),
         onDismissRequest = onDismiss,
-        title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sleep_timer))  } },
         text = {
             Column {
                 listOf(15, 30, 45, 60, 90).forEach { minutes ->
@@ -36,7 +36,6 @@ internal fun PlaybackSleepTimerDialog(
                 }
             }
         },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },
     )
 }

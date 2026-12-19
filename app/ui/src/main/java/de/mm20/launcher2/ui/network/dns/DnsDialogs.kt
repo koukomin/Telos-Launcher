@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network.dns
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -79,6 +80,7 @@ internal fun DnsServerForm(
     )
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(if (isNew) I18nR.string.net_dns_form_add else I18nR.string.net_dns_form_edit))  } },
         text = {
@@ -179,6 +181,7 @@ internal fun NextDnsDialog(onAdd: (DnsServer) -> Unit, onDismiss: () -> Unit) {
     val nameTemplate = stringResource(I18nR.string.net_dns_nextdns_name, "%s")
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.net_dns_nextdns))  } },
         text = {

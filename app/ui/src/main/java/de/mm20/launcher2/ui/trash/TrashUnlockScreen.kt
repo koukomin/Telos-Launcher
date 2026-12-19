@@ -3,8 +3,11 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.lifecycle.ViewModel
@@ -95,7 +98,12 @@ fun TrashUnlockScreen() {
             .onFailure { state.started = false; state.error = host.getString(I18nR.string.trash_unlock_unavailable) }
     }
     if (!unlocked) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            contentAlignment = Alignment.Center,
+        ) {
             val error = state.error
             if (error == null) CircularProgressIndicator() else androidx.compose.foundation.layout.Column(
                 modifier = Modifier.padding(24.dp),

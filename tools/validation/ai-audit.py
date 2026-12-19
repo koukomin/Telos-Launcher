@@ -92,6 +92,12 @@ def main():
         if not run_command("Auditing Koin Dependency Injection Graph", [sys.executable, str(koin_script)]):
             success = False
 
+    # 3b. Unified UI & Theme Contract Audit
+    ui_contract_script = validation / "check-ui-contract.py"
+    if ui_contract_script.exists():
+        if not run_command("Auditing Unified UI & Theme Contract", [sys.executable, str(ui_contract_script)], show_summary=True):
+            success = False
+
     # 4. GitHub Health (Actions, PRs, Pages)
     gh_health_script = validation / "check-github-health.py"
     if gh_health_script.exists():

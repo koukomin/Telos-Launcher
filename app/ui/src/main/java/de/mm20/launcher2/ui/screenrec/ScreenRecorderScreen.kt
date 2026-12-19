@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.screenrec
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -30,7 +31,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -379,7 +379,7 @@ private fun RecordingRow(
             IconButton(onClick = { menu = true }) {
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.voice_more))
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.voice_share)) }, onClick = {
                     menu = false
                     scope.launch {

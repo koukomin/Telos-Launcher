@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.youtube
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -34,6 +35,7 @@ fun YouTubeLoginDialog(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.fillMaxWidth(0.95f),

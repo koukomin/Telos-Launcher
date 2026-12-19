@@ -3,6 +3,7 @@
 package de.mm20.launcher2.ui.keyboard
 
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -415,7 +416,7 @@ fun KeyboardKey(
             )
 
             if (showAlternates) {
-                DropdownMenu(expanded = true, onDismissRequest = { showAlternates = false }, modifier = Modifier.heightIn(max = 200.dp)) {
+                TelosDropdownMenu(expanded = true, onDismissRequest = { showAlternates = false }, modifier = Modifier.heightIn(max = 200.dp)) {
                     alternateLetters.forEach { alternate ->
                         DropdownMenuItem(
                             text = {

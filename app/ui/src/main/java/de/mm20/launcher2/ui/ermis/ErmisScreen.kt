@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.ermis
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -383,7 +384,7 @@ private fun ErmisMailbox() {
             MessageDetail(showPane, if (showPane) Modifier.weight(1f).padding(end = UiSpacing.Content) else Modifier)
         }
     }
-    if (accounts) AlertDialog(onDismissRequest = { accounts = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_accounts))  } }, text = {
+    if (accounts) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { accounts = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_accounts))  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             state.accounts.forEach { account ->
                 Text(account.email, style = MaterialTheme.typography.titleMedium)
@@ -438,7 +439,7 @@ private fun ErmisMailbox() {
                 error = sentWarning
             } finally { finished() }
         } })
-    if (foldersOpen) AlertDialog(onDismissRequest = { foldersOpen = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_folders))  } }, text = {
+    if (foldersOpen) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { foldersOpen = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_folders))  } }, text = {
         LazyColumn(Modifier.heightIn(max = 480.dp)) {
             if (accountId == null) {
                 item { Text(stringResource(I18nR.string.ermis_select_account)) }
@@ -458,7 +459,7 @@ private fun ErmisMailbox() {
             }
         }
     }, confirmButton = { TextButton(onClick = { foldersOpen = false }) { Text(stringResource(I18nR.string.hc_close)) } })
-    if (folderEditorOpen) AlertDialog(onDismissRequest = { if (!state.loading) folderEditorOpen = false },
+    if (folderEditorOpen) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (!state.loading) folderEditorOpen = false },
         title = { TelosCyberHeading {  Text(stringResource(if (editingFolder == null) I18nR.string.hc_new_folder else I18nR.string.hf_folder_rename))  } },
         text = { OutlinedTextField(folderName, { folderName = it }, enabled = !state.loading,
             label = { Text(stringResource(I18nR.string.hf_folder_name)) }, singleLine = true) },
@@ -480,19 +481,19 @@ private fun ErmisMailbox() {
         dismissButton = { TextButton(enabled = !state.loading, onClick = { folderEditorOpen = false }) { Text(stringResource(I18nR.string.hc_cancel)) } })
     moving?.let { message ->
         val choices = remember(state.folders, message.accountId, message.folder) { state.folders.filter { it.accountId == message.accountId && it.id != message.folder } }
-        AlertDialog(onDismissRequest = { moving = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_move))  } }, text = {
+        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { moving = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_move))  } }, text = {
             LazyColumn(Modifier.heightIn(max = 480.dp)) { items(choices, key = { it.id }) { folder ->
                 TextButton(enabled = !state.loading, onClick = { moving = null; moveTarget = message to folder }) { Text(folder.name) }
             } }
         }, confirmButton = { TextButton(onClick = { moving = null }) { Text(stringResource(I18nR.string.hc_cancel)) } })
     }
-    moveTarget?.let { (message, target) -> AlertDialog(onDismissRequest = { moveTarget = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_move))  } }, text = {
+    moveTarget?.let { (message, target) -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { moveTarget = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_move))  } }, text = {
         Text(message.subject + "\n" + target.name)
     }, confirmButton = { TextButton(enabled = !state.loading, onClick = { task {
         repository.moveMessage(message.accountId, message.uid, message.folder, target.id)
         moveTarget = null; selected = null; serverResults = null; repository.sync(accountId, mailboxId)
     } }) { Text(stringResource(I18nR.string.hc_save)) } }, dismissButton = { TextButton(onClick = { moveTarget = null }) { Text(stringResource(I18nR.string.hc_cancel)) } }) }
-    error?.let { detail -> AlertDialog(onDismissRequest = { error = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_operation_failed))  } }, text = { Text(detail, Modifier.verticalScroll(rememberScrollState())) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(I18nR.string.hc_close)) } }) }
+    error?.let { detail -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { error = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_operation_failed))  } }, text = { Text(detail, Modifier.verticalScroll(rememberScrollState())) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(I18nR.string.hc_close)) } }) }
 }
 
 @Composable
@@ -529,7 +530,7 @@ private fun AddAccountDialog(busy: Boolean, onDismiss: () -> Unit, onAuthError: 
     var imapPort by rememberSaveable { mutableStateOf(reconnecting?.imapPort?.toString() ?: "993") }
     var smtpPort by rememberSaveable { mutableStateOf(reconnecting?.smtpPort?.toString() ?: "465") }
     var startTls by rememberSaveable { mutableStateOf(reconnecting?.smtpStartTls ?: false) }
-    AlertDialog(onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_add_account))  } }, text = {
+    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_add_account))  } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(I18nR.string.ermis_tls_help))
             if (reconnecting == null && deviceGoogleAccounts.size > 0 && activity != null) {
@@ -746,7 +747,7 @@ internal fun ComposeDialog(accounts: List<ErmisAccount>, initialAccount: String?
             }
         }
     }
-    if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_drafts))  } },
+    if (confirmClose) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmClose = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_drafts))  } },
         text = { Text(subject.ifBlank { stringResource(I18nR.string.ermis_no_subject) }) },
         confirmButton = { TextButton(enabled = canSubmit && account != null, onClick = ::save) { Text(stringResource(I18nR.string.hc_save)) } },
         dismissButton = { FlowRow { TextButton(onClick = { confirmClose = false }) { Text(stringResource(I18nR.string.hc_cancel)) }; TextButton(enabled = canSubmit, onClick = ::discard) { Text(stringResource(I18nR.string.ermis_remove)) } } })
@@ -841,7 +842,7 @@ private fun MessageDialog(message: ErmisMessage, conversation: List<ErmisMessage
         }
       }
     }
-    if (conversationOpen) AlertDialog(onDismissRequest = { conversationOpen = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size))  } }, text = {
+    if (conversationOpen) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { conversationOpen = false }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.ermis_conversation_count, conversation.size))  } }, text = {
         LazyColumn(Modifier.heightIn(max = 480.dp)) { items(conversation, key = { "${it.accountId}:${it.folder}:${it.uid}" }) { other ->
             TextButton(onClick = { conversationOpen = false; onSelect(other) }) { Text(other.from + "\n" + other.subject) }
         } }

@@ -21,8 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,20 +31,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
-import de.mm20.launcher2.ui.component.VirtualAppWindow
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
+import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 import de.mm20.launcher2.ui.component.telosTechSurface
-import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
 @Serializable data object TelosKeyboardRoute : NavKey
@@ -54,32 +48,20 @@ import kotlinx.serialization.Serializable
 @Composable
 fun TelosKeyboardSettingsScreen() {
     val context = LocalContext.current
-    val backStack = LocalBackStack.current
 
-    VirtualAppWindow {
+    TelosAppScaffold(
+        title = stringResource(I18nR.string.settings_keyboard),
+        subtitle = stringResource(I18nR.string.keyboard_settings_category),
+        accentColor = TelosCyber.NeonCyan,
+    ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (backStack.size > 1) {
-                    IconButton(onClick = { backStack.removeLastOrNull() }) {
-                        Icon(
-                            painterResource(BaseR.drawable.arrow_back_24px),
-                            contentDescription = stringResource(I18nR.string.hc_back),
-                        )
-                    }
-                }
-                TelosCyberAppBarTitle(
-                    title = stringResource(I18nR.string.settings_keyboard),
-                    status = stringResource(I18nR.string.keyboard_settings_category),
-                    statusColor = TelosCyber.NeonCyan,
-                    modifier = Modifier.weight(1f),
-                )
-            }
 
             TelosCyberSectionLabel(
                 stringResource(I18nR.string.keyboard_enable_title),
@@ -326,17 +308,24 @@ fun TelosKeyboardSettingsScreen() {
                         val selected = TelosKeyboardAppearance.accentArgb == argb
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(androidx.compose.ui.graphics.Color(argb.toULong()))
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(24.dp))
                                 .clickable {
                                     TelosKeyboardAppearance.accentArgb = argb
                                     TelosKeyboardAppearance.save(context)
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (selected) {
-                                Text("✓", color = androidx.compose.ui.graphics.Color.Black)
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(androidx.compose.ui.graphics.Color(argb.toULong())),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (selected) {
+                                    Text("✓", color = androidx.compose.ui.graphics.Color.Black)
+                                }
                             }
                         }
                     }

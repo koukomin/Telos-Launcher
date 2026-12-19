@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -467,7 +468,7 @@ internal fun FilesBrowser(vm: FilesViewModel, handlesBack: Boolean = true) {
                 if (vm.path != null && !selecting && vm.error == null) {
                     Box(Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 12.dp)) {
                         FloatingActionButton(onClick = { addMenu = true }) { Icon(painterResource(Icons.add_24px), contentDescription = stringResource(I18nR.string.hc_new)) }
-                        DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
+                        TelosDropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_new_folder)) }, onClick = { addMenu = false; dialog = FilesDialog.NewFolder })
                             DropdownMenuItem(text = { Text(stringResource(I18nR.string.hc_new_file)) }, onClick = { addMenu = false; dialog = FilesDialog.NewFile })
                         }

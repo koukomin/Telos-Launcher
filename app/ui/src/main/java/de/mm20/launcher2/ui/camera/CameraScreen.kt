@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.camera
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
 import de.mm20.launcher2.ui.component.openPermissionSettings
@@ -40,7 +42,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -113,7 +115,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         timelapseSpeed = timeSpeed,
     )
     var videoSupport by remember { mutableStateOf(CameraVideoSupport()) }
-    val landscapeVideo = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val windowSize = LocalWindowInfo.current.containerSize
+    val landscapeVideo = windowSize.width > windowSize.height
     var framing by remember { mutableStateOf(CameraPhotoFraming.fromPreference(preferences.getString("photo_framing", null))) }
     fun setFraming(value: CameraPhotoFraming) {
         framing = value
@@ -427,7 +430,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
                         Text(cameraFramingLabel(framing), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
-                    DropdownMenu(expanded = framingMenu, onDismissRequest = { framingMenu = false }) {
+                    TelosDropdownMenu(expanded = framingMenu, onDismissRequest = { framingMenu = false }) {
                         CameraPhotoFraming.entries.forEach { choice ->
                             DropdownMenuItem(text = { Text(cameraFramingLabel(choice)) },
                                 onClick = { setFraming(choice); framingMenu = false })
@@ -660,7 +663,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             }
         }
     }
-    if (settings) ModalBottomSheet(onDismissRequest = { settings = false }) {
+    if (settings) TelosBottomSheet(onDismissRequest = { settings = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(I18nR.string.camera_native_settings), style = MaterialTheme.typography.titleLarge)
             @Composable fun Toggle(label: Int, value: Boolean, change: (Boolean) -> Unit) {

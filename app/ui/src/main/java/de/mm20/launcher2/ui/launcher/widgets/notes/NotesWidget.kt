@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.widgets.notes
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -124,6 +125,7 @@ fun NotesWidget(
     var showLinkChooser by remember { mutableStateOf(false) }
     if (showLinkChooser) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showLinkChooser = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.note_widget_link_file))  } },
             text = {

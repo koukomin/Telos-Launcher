@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.colorscheme
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.ui.settings.appearance.BuiltInAppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
@@ -137,6 +138,7 @@ fun ColorSchemesSettingsScreen() {
     }
     if (deleteColors != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { deleteColors = null },
             text = {
                 Text(

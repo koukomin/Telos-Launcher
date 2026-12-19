@@ -169,4 +169,13 @@
     <string name="stremio_audio_media_default">Video default audio track</string>
     <string name="stremio_audio_no_primary">No primary audio language</string>
     <string name="stremio_audio_media_default_summary">Uses the audio track marked as default in the video, when available.</string>
+    <string name="telos_apps_tab_favorite_media">Favorite Media</string>
+    <string name="telos_apps_tab_virtual_apps">Virtual Apps</string>
+    <string name="telos_cloned_apps_empty">No cloned apps found.</string>
+    <string name="telos_cloned_apps_engine">Engine: %1$s</string>
+    <string name="telos_cloned_apps_launch">Launch</string>
+    <string name="telos_cloned_apps_remove">Remove</string>
+    <string name="telos_cloned_apps_create">Create Clone</string>
+    <string name="telos_settings_appearance_category">Appearance &amp; Font Size</string>
+    <string name="telos_settings_security_category">Security &amp; App Lock</string>
 </resources>

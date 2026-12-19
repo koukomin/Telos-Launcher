@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.downloads
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -269,6 +270,7 @@ fun DownloadsSettingsScreen() {
     if (editUserAgent) {
         var text by remember { mutableStateOf(s.userAgent) }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { editUserAgent = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_user_agent))  } },
             text = {
@@ -284,6 +286,7 @@ fun DownloadsSettingsScreen() {
         var port by remember { mutableStateOf(if (s.proxyPort > 0) s.proxyPort.toString() else "") }
         var wgId by remember { mutableStateOf(s.torrentWgConfigId) }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { editProxy = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_proxy))  } },
             text = {

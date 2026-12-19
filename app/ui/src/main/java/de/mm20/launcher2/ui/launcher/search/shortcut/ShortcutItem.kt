@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.launcher.search.shortcut
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.launcher.search.common.SearchPopupVisibility
 import de.mm20.launcher2.ui.launcher.search.common.searchDetailBackActions
 import de.mm20.launcher2.i18n.R as I18nR
@@ -302,6 +303,7 @@ fun AppShortcutItem(
 
     if (requestDelete) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { requestDelete = false },
             text = { Text(stringResource(I18nR.string.alert_delete_shortcut, shortcut.label)) },
             confirmButton = {

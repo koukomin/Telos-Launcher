@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.tools
 
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -78,7 +79,6 @@ val SCREEN_COLORS = listOf(
 fun FlashlightScreen() {
     val context = LocalContext.current
     val activity = context as? Activity
-    val backStack = LocalBackStack.current
     val scope = rememberCoroutineScope()
 
     val cameraManager = remember { context.getSystemService(Context.CAMERA_SERVICE) as CameraManager }
@@ -326,8 +326,10 @@ fun FlashlightScreen() {
                     }
                 },
                 navigationIcon = {
-                    if (backStack.size > 1) {
-                        IconButton(onClick = { backStack.removeLastOrNull() }) {
+                    val canShowBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
+                    val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
+                    if (canShowBack) {
+                        IconButton(onClick = navigateBack) {
                             Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back), tint = MaterialTheme.colorScheme.onSurface)
                         }
                     }
@@ -571,7 +573,7 @@ fun FlashlightScreen() {
             }
 
             if (showAdvanced) {
-                ModalBottomSheet(
+                TelosBottomSheet(
                     onDismissRequest = { showAdvanced = false },
                     sheetState = sheetState,
                     containerColor = MaterialTheme.colorScheme.surfaceContainer

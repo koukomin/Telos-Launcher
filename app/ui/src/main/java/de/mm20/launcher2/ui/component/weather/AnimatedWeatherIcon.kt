@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.component.weather
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.animation.Crossfade
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -453,7 +453,7 @@ fun AnimatedWeatherIconTestPanel() {
         Column {
             Box {
                 var menu by remember { mutableStateOf(false) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     for (ic in icons) {
                         DropdownMenuItem(
                             onClick = {

@@ -1,19 +1,19 @@
 package de.mm20.launcher2.ui.component
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun DiscardUnsavedChangesDialog(
     onCancel: () -> Unit,
     onDiscard: () -> Unit,
 ) {
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onCancel,
         dismissButton = {
             OutlinedButton(onClick = onCancel) {

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -70,6 +71,7 @@ internal fun OpenSourceDialog(onDismiss: () -> Unit) {
         }
     }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_play_from_the_web))  } },
         text = {
@@ -139,6 +141,7 @@ internal fun VideoServicesDialog(onDismiss: () -> Unit) {
     if (showTrakt) TraktDialog { showTrakt = false }
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_video_services))  } },
         text = {

@@ -12,14 +12,33 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import de.mm20.launcher2.ui.locals.LocalBackStack
 
+import androidx.compose.runtime.mutableStateListOf
+
 /** Handles toolbar Back for nested tab screens without changing normal route mutations. */
 class VirtualTabBackDispatcher {
-    private data class Entry(val token: Any, val route: Any?, val back: () -> Boolean)
-    private val entries = mutableListOf<Entry>()
+    private data class Entry(
+        val token: Any,
+        val route: Any?,
+        val canGoBack: () -> Boolean,
+        val back: () -> Boolean,
+    )
+    private val entries = mutableStateListOf<Entry>()
 
-    fun register(route: Any?, back: () -> Boolean): Any = Any().also { entries.add(Entry(it, route, back)) }
-    fun unregister(token: Any) { entries.removeAll { it.token === token } }
-    fun back(route: Any?): Boolean = entries.asReversed().any { it.route == route && it.back() }
+    fun register(
+        route: Any?,
+        canGoBack: () -> Boolean = { false },
+        back: () -> Boolean,
+    ): Any = Any().also { entries.add(Entry(it, route, canGoBack, back)) }
+
+    fun unregister(token: Any) {
+        entries.removeAll { it.token === token }
+    }
+
+    fun canGoBack(route: Any?): Boolean =
+        entries.asReversed().any { it.route == route && it.canGoBack() }
+
+    fun back(route: Any?): Boolean =
+        entries.asReversed().any { it.route == route && it.back() }
 }
 
 val LocalVirtualTabBackDispatcher = compositionLocalOf<VirtualTabBackDispatcher?> { null }
@@ -56,7 +75,7 @@ fun <T : Any> rememberVirtualTabHistory(current: T, onSelect: (T) -> Unit): Virt
     val route = remember(backStack) { backStack.lastOrNull() }
     val dispatcher = LocalVirtualTabBackDispatcher.current
     DisposableEffect(dispatcher, route, history) {
-        val token = dispatcher?.register(route) { history.back() }
+        val token = dispatcher?.register(route, canGoBack = { history.canGoBack }) { history.back() }
         onDispose { if (token != null) dispatcher?.unregister(token) }
     }
     BackHandler(enabled = history.canGoBack && backStack.lastOrNull() == route) { history.back() }

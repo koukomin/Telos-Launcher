@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.appmanagement
 
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -77,7 +78,7 @@ private fun ShareGuardSheet(
     onForward: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(
+    TelosBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup()
     ) {

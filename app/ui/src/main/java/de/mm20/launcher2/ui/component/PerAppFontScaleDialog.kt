@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -24,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.preferences.ui.AppFontSettings
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 import kotlin.math.roundToInt
 
 @Composable
@@ -37,20 +35,17 @@ fun PerAppFontScaleDialog(
     var fontScale by remember(appKey) { mutableFloatStateOf(fontSettings.getFontScale(appKey)) }
 
     PerAppFontControls {
-        AlertDialog(
-            containerColor = virtualAppPopup(),
+        TelosDialog(
             onDismissRequest = onDismiss,
             title = {
-                TelosCyberHeading {
-                    PerAppFontControls {
-                        Text(stringResource(I18nR.string.per_app_font_dialog_title, appName))
-                    }
+                PerAppFontControls {
+                    Text(stringResource(I18nR.string.per_app_font_dialog_title, appName))
                 }
             },
             text = {
                 PerAppFontControls {
                     Column(
-                        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Row(

@@ -71,11 +71,9 @@ fun MediaFrame(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val backStack = LocalBackStack.current
-    val tabDispatcher = LocalVirtualTabBackDispatcher.current
     if (guardKey != null) VirtualAppGuardEffect(guardKey)
     if (askNotifications) RequestNotificationPermission()
-    if (LocalInMediaHub.current) {
+    if (LocalInMediaHub.current || de.mm20.launcher2.ui.component.scaffold.LocalTelosChromeOwner.current) {
         androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
             val toolbar = LocalMediaHubToolbar.current
             if (toolbar != null) toolbar(actions)
@@ -88,34 +86,17 @@ fun MediaFrame(
         }
         return
     }
-    val blur = rememberVirtualAppBlur()
-    val bar = virtualAppElevated()
-    val barContent = de.mm20.launcher2.ui.component.readableTechTextColor(bar, MaterialTheme.colorScheme.onSurface)
-    Scaffold(
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        topBar = {
-            CenterAlignedTopAppBar(
-                modifier = Modifier.virtualAppGlass(blur, bar),
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    titleContentColor = barContent,
-                    navigationIconContentColor = barContent,
-                    actionIconContentColor = barContent,
-                ),
-                title = { TelosCyberAppBarTitle(title = title, status = subtitle, titleColor = barContent) },
-                navigationIcon = {
-                    if (backStack.isNotEmpty()) {
-                        IconButton(onClick = { if (tabDispatcher?.back(backStack.lastOrNull()) != true) backStack.removeLastOrNull() }) {
-                            Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
-                        }
-                    }
-                },
-                actions = actions,
-            )
-        },
+    de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold(
+        title = title,
+        subtitle = subtitle,
+        actions = actions,
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding(), bottom = 8.dp).background(virtualAppSurface())) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(top = padding.calculateTopPadding(), bottom = 8.dp)
+                .background(virtualAppSurface())
+        ) {
             content()
         }
     }

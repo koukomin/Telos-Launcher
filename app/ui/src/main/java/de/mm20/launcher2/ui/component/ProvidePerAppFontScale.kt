@@ -28,7 +28,7 @@ fun ProvidePerAppFontScale(appKey: String?, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember(context) { AppFontSettings(context) }
     val scale by settings.scaleFlow(key).collectAsState(initial = settings.getFontScale(key))
-    val base = LocalDensity.current
+    val base = LocalPerAppBaseDensity.current ?: LocalDensity.current
     CompositionLocalProvider(
         LocalPerAppBaseDensity provides base,
         LocalDensity provides Density(base.density, base.fontScale * scale),

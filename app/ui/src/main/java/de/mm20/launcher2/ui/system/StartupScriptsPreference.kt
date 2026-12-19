@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import androidx.compose.foundation.layout.Arrangement
@@ -101,6 +102,7 @@ fun StartupScriptsPreference() {
     }
     editing?.let { id ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { editing = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.startup_scripts_title))  } },
             text = {

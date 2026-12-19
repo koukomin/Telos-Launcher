@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.video
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.media.stremio.FragmentedCacheDataSource
 import de.mm20.launcher2.ui.media.stremio.StremioStreamCache
@@ -1150,6 +1151,7 @@ private fun OnlineSubtitleDialog(
     }
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_subtitles))  } },
         text = {

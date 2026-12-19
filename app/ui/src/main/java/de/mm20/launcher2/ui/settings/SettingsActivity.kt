@@ -397,6 +397,9 @@ open class SettingsActivity : BaseActivity() {
             entry<de.mm20.launcher2.ui.apps.AppsRoute> {
                 de.mm20.launcher2.ui.apps.AppsScreen()
             }
+            entry<de.mm20.launcher2.ui.apps.AppsSettingsRoute> {
+                de.mm20.launcher2.ui.apps.AppsSettingsScreen()
+            }
             entry<de.mm20.launcher2.ui.weather.WeatherRoute> {
                 de.mm20.launcher2.ui.weather.WeatherScreen()
             }
@@ -808,36 +811,45 @@ open class SettingsActivity : BaseActivity() {
                             intent.getStringExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_COMMS_TAB),
                         )
                         de.mm20.launcher2.ui.component.ProvidePerAppFontScale(fontKey) {
-                        OverlayHost(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .windowInsetsPadding(WindowInsets.safeDrawing)
-                                .imePadding()
-                                .background(de.mm20.launcher2.ui.component.virtualAppSurface())
-                        ) {
-                            // a Telos app opened directly is the only entry: going back from it closes the activity
-                            // (an empty back stack must never reach NavDisplay)
-                            LaunchedEffect(backStack.size) { if (backStack.isEmpty()) activity?.finish() }
-                            val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
-                            if (backStack.isNotEmpty()) de.mm20.launcher2.ui.contacts.ContactsTaskGate {
-                                de.mm20.launcher2.ui.games.GamesTaskGate {
-                                    NavDisplay(
-                                        backStack = backStack,
-                                        onBack = { navigation.removeLastOrNull() },
-                                        entryProvider = entryProvider,
-                                        transitionSpec = {
-                                            de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
-                                        },
-                                        popTransitionSpec = {
-                                            de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                        },
-                                        predictivePopTransitionSpec = {
-                                            de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
-                                        },
-                                    )
+                            de.mm20.launcher2.ui.component.VirtualAppTheme {
+                                OverlayHost(
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    // a Telos app opened directly is the only entry: going back from it closes the activity
+                                    // (an empty back stack must never reach NavDisplay)
+                                    LaunchedEffect(backStack.size) { if (backStack.isEmpty()) activity?.finish() }
+                                    val pageEffects = de.mm20.launcher2.ui.component.rememberVirtualAppPageEffects()
+                                    androidx.compose.foundation.layout.Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .imePadding()
+                                            .windowInsetsPadding(
+                                                WindowInsets.safeDrawing.only(
+                                                    androidx.compose.foundation.layout.WindowInsetsSides.Horizontal
+                                                )
+                                            )
+                                    ) {
+                                        if (backStack.isNotEmpty()) de.mm20.launcher2.ui.contacts.ContactsTaskGate {
+                                            de.mm20.launcher2.ui.games.GamesTaskGate {
+                                                NavDisplay(
+                                                    backStack = backStack,
+                                                    onBack = { navigation.removeLastOrNull() },
+                                                    entryProvider = entryProvider,
+                                                    transitionSpec = {
+                                                        de.mm20.launcher2.ui.component.telosPageTransition(pageEffects)
+                                                    },
+                                                    popTransitionSpec = {
+                                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                                    },
+                                                    predictivePopTransitionSpec = {
+                                                        de.mm20.launcher2.ui.component.telosPagePopTransition(pageEffects)
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
-                        }
                         }
                     }
                 }

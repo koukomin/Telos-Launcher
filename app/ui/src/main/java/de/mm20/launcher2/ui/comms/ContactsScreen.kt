@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.AppPermissionSettingsButton
 import de.mm20.launcher2.ui.component.openPermissionSettings
@@ -384,6 +385,7 @@ fun ContactsScreen(
             )
         }
         if (showAccounts) AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showAccounts = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.contacts_accounts))  } },
             text = {

@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.calculator
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -49,7 +50,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -180,18 +180,15 @@ private fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () ->
             onDismiss = { showFontDialog = false }
         )
     }
-    val backStack = de.mm20.launcher2.ui.locals.LocalBackStack.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (backStack.size > 1) {
-            IconButton(onClick = onBack) {
-                Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.calculator_back))
-            }
+        IconButton(onClick = onBack) {
+            Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.calculator_back))
         }
         TelosCyberAppBarTitle(
             title = title,
             status = stringResource(I18nR.string.calculator_title),
             statusColor = TelosCyber.NeonCyan,
-            modifier = Modifier.weight(1f).padding(start = if (backStack.size > 1) 4.dp else 12.dp),
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
         )
         IconButton(onClick = { showFontDialog = true }) {
             Icon(painterResource(BaseR.drawable.settings_24px), contentDescription = stringResource(I18nR.string.per_app_font_size))
@@ -276,9 +273,16 @@ private fun CalculatorPage(vm: CalculatorViewModel, onUnits: () -> Unit, onVat: 
         var showHistory by rememberSaveable { mutableStateOf(false) }
         var menu by remember { mutableStateOf(false) }
 
+        val canShowBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
+        val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
         val topBar: @Composable () -> Unit = {
             // top bar: scientific or standard keys, VAT, unit converter, more
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (canShowBack) {
+                    IconButton(onClick = navigateBack) {
+                        Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.calculator_back))
+                    }
+                }
                 Spacer(Modifier.weight(1f))
                 if (!twoPanes) {
                     val modeLabel = stringResource(if (scientific) I18nR.string.calculator_standard else I18nR.string.calculator_scientific)
@@ -338,7 +342,7 @@ private fun CalculatorPage(vm: CalculatorViewModel, onUnits: () -> Unit, onVat: 
         }
 
         if (showHistory) {
-            ModalBottomSheet(onDismissRequest = { showHistory = false }, sheetState = rememberModalBottomSheetState(), containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)) {
+            TelosBottomSheet(onDismissRequest = { showHistory = false }, sheetState = rememberModalBottomSheetState(), containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)) {
                 HistorySheet(vm, onPick = { vm.replaceExpression(it); showHistory = false })
             }
         }
