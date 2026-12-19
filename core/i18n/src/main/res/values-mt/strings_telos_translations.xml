@@ -2708,4 +2708,13 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Ritratti: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Midja favorita</string>
+    <string name="telos_apps_tab_virtual_apps">Apps virtwali</string>
+    <string name="telos_cloned_apps_empty">Ma nstabu l-ebda apps ikklonati.</string>
+    <string name="telos_cloned_apps_engine">Magna: %1$s</string>
+    <string name="telos_cloned_apps_launch">Iftaħ</string>
+    <string name="telos_cloned_apps_remove">Neħħi</string>
+    <string name="telos_cloned_apps_create">Oħloq klonu</string>
+    <string name="telos_settings_appearance_category">Dehra u daqs tat-tipa</string>
+    <string name="telos_settings_security_category">Sigurtà u qfil tal-apps</string>
 </resources>

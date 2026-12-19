@@ -818,4 +818,13 @@
     <string name="weather_dashboard_daily">Ĉiutaga prognozo</string>
     <string name="weather_dashboard_dew">Rosopunkto</string>
     <string name="weather_dashboard_probability">Probablo de precipitaĵo</string>
+    <string name="telos_apps_tab_favorite_media">Plej ŝatataj aŭdvidaĵoj</string>
+    <string name="telos_apps_tab_virtual_apps">Virtualaj aplikaĵoj</string>
+    <string name="telos_cloned_apps_empty">Neniuj klonitaj aplikaĵoj trovitaj.</string>
+    <string name="telos_cloned_apps_engine">Motoro: %1$s</string>
+    <string name="telos_cloned_apps_launch">Lanĉi</string>
+    <string name="telos_cloned_apps_remove">Forigi</string>
+    <string name="telos_cloned_apps_create">Krei klonon</string>
+    <string name="telos_settings_appearance_category">Aspekto kaj tipara grando</string>
+    <string name="telos_settings_security_category">Sekureco kaj ŝlosado de aplikaĵoj</string>
 </resources>
