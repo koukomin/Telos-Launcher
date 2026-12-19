@@ -1,4 +1,4 @@
-• Voice and Sync: accessible controls. System: version notes.
+• Voice, Sync, filters: accessible. System: release notes.
 • YouTube Music retries expired audio links on resume.
 • Music restores songs in long queues.
 • Headset double tap resumes paused Telos Media.
