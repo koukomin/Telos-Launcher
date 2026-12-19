@@ -58,8 +58,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
 
+          test -s AGENTS.md
           gemini --yolo -p "You are working on koukomin/Telos-Launcher (Android / Kotlin / Jetpack Compose).
-          Read .artifacts/SUBSYSTEM_INVARIANTS.md first.
+          The preceding text is AGENTS.md. Follow it, then read .artifacts/SUBSYSTEM_INVARIANTS.md before making changes.
           Solve GitHub Issue #${ISSUE_NUMBER}:
           Title: ${ISSUE_TITLE}
           Description:
@@ -67,7 +68,7 @@ jobs:
           Latest comment:
           ${COMMENT_BODY}
 
-          Make minimal, clean, well-tested edits, respect Koin DI and i18n rules, run './gradlew :app:ui:compileDefaultDebugKotlin' and 'python3 tools/ai-cli.py audit', and leave all changes unstaged or committed on the current branch."
+          Make minimal, clean, well-tested edits, respect Koin DI and i18n rules, run './gradlew :app:ui:compileDefaultDebugKotlin' and 'python3 tools/ai-cli.py audit', and leave all changes unstaged or committed on the current branch." < AGENTS.md
 
           if [ -n "$(git status --porcelain)" ]; then
             git add -A
