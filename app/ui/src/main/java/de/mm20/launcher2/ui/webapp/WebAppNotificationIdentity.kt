@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.webapp
 
+import de.mm20.launcher2.search.WebAppShortcut
 import java.util.UUID
 
 /**
@@ -12,3 +13,8 @@ internal fun webAppNotificationTag(shortcutKey: String?, shortcutUrl: String, ta
     val kind = if (shortcutKey == null) "url" else "key"
     return "telos.webapp.tagged:$kind:${source.length}:$source:${tag.length}:$tag"
 }
+
+/** Judge the sender against the saved shortcut, not the settings from when the page opened. */
+internal fun canPostWebAppNotification(shortcut: WebAppShortcut?, openedUrl: String): Boolean =
+    shortcut != null && shortcut.notificationsEnabled && shortcut.rendererPackage == null &&
+        shortcut.url == openedUrl

@@ -81,6 +81,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.search.WebAppShortcut
+import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.preferences.ui.WebAppBrowsingSettings
 import de.mm20.launcher2.preferences.applock.AppLockSettings
 import de.mm20.launcher2.ui.applock.WebAppLockActivity
@@ -118,6 +119,8 @@ import org.koin.android.ext.android.inject
  */
 class WebAppActivity : BaseActivity() {
     private val appLockSettings: AppLockSettings by inject()
+    private val savedShortcuts: SavableSearchableRepository by inject()
+    private val browsingSettings: WebAppBrowsingSettings by inject()
     private var authenticatedKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -229,38 +232,33 @@ class WebAppActivity : BaseActivity() {
     ) {
         @JavascriptInterface
         fun showNotification(title: String, body: String, tag: String?) {
+            val key = shortcutKey ?: return
+            val canPost = runCatching {
+                // Removing a JavaScript interface only takes effect after the next page load.
+                kotlinx.coroutines.runBlocking {
+                    val current = savedShortcuts.getByKeys(listOf(key)).first().singleOrNull() as? WebAppShortcut
+                    if (!canPostWebAppNotification(current, shortcutUrl)) return@runBlocking false
+                    !browsingSettings.groupsEnabled.first() ||
+                        browsingSettings.groups.first().firstOrNull { key in it.appKeys }?.notificationsEnabled != false
+                }
+            }.getOrDefault(false)
+            if (!canPost) return
+
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            
-            val browsingSettings: WebAppBrowsingSettings = org.koin.java.KoinJavaComponent.getKoin().get()
-
-            val isGroupEnabled = kotlinx.coroutines.runBlocking { browsingSettings.groupsEnabled.first() }
-            if (isGroupEnabled && shortcutKey != null) {
-                val groups = kotlinx.coroutines.runBlocking { browsingSettings.groups.first() }
-                val group = groups.find { it.appKeys.contains(shortcutKey) }
-                if (group != null && !group.notificationsEnabled) {
-                    return
-                }
-            }
-
-            val launchIntent = if (shortcutKey == null) {
-                Intent(this@WebAppActivity, WebAppActivity::class.java).apply { putExtras(intent) }
-            } else {
-                Intent(this@WebAppActivity, WebAppLockActivity::class.java).apply {
-                    putExtra(WebAppLockLaunchContract.EXTRA_KEY, shortcutKey)
-                    putExtra(WebAppLockLaunchContract.EXTRA_URL, shortcutUrl)
-                    putExtra(WebAppLockLaunchContract.EXTRA_LABEL, label)
-                    putExtra(WebAppLockLaunchContract.EXTRA_CUSTOM_CSS, shortcutCss)
-                }
-            }.apply {
+            val launchIntent = Intent(this@WebAppActivity, WebAppLockActivity::class.java).apply {
+                putExtra(WebAppLockLaunchContract.EXTRA_KEY, key)
+                putExtra(WebAppLockLaunchContract.EXTRA_URL, shortcutUrl)
+                putExtra(WebAppLockLaunchContract.EXTRA_LABEL, label)
+                putExtra(WebAppLockLaunchContract.EXTRA_CUSTOM_CSS, shortcutCss)
                 action = Intent.ACTION_VIEW
                 data = android.net.Uri.Builder().scheme("telos-webapp-notification")
-                    .authority(packageName).appendPath(shortcutKey ?: shortcutUrl).build()
+                    .authority(packageName).appendPath(key).build()
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
-            
+
             val pendingIntent = PendingIntent.getActivity(
                 this@WebAppActivity,
-                shortcutKey?.hashCode() ?: 0,
+                key.hashCode(),
                 launchIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -275,7 +273,7 @@ class WebAppActivity : BaseActivity() {
                 .setAutoCancel(true)
                 .build()
 
-            nm.notify(webAppNotificationTag(shortcutKey, shortcutUrl, tag), 0, notification)
+            runCatching { nm.notify(webAppNotificationTag(key, shortcutUrl, tag), 0, notification) }
         }
     }
 

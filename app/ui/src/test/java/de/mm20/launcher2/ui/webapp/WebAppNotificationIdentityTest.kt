@@ -4,7 +4,12 @@ import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import de.mm20.launcher2.search.WebAppShortcut
+import kotlinx.coroutines.runBlocking
+import de.mm20.launcher2.webappshortcuts.WebAppShortcutDeserializer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +20,25 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class, sdk = [28])
 class WebAppNotificationIdentityTest {
+    @Test fun aLoadedPageCanOnlyPostWhileItsShortcutRemainsEnabledAndEmbedded() = runBlocking {
+        val url = "https://example.com"
+        val deserializer = WebAppShortcutDeserializer()
+        suspend fun shortcut(enabled: Boolean, renderer: String? = null, address: String = url) =
+            deserializer.deserialize(org.json.JSONObject().apply {
+                put("id", "first")
+                put("label", "Example")
+                put("url", address)
+                if (renderer != null) put("rendererPackage", renderer)
+                put("notificationsEnabled", enabled)
+            }.toString()) as WebAppShortcut
+
+        assertTrue(canPostWebAppNotification(shortcut(true), url))
+        assertFalse(canPostWebAppNotification(shortcut(false), url))
+        assertFalse(canPostWebAppNotification(shortcut(true, "telos-reader:tor"), url))
+        assertFalse(canPostWebAppNotification(shortcut(true, address = "https://other.example"), url))
+        assertFalse(canPostWebAppNotification(null, url))
+    }
+
     @Test fun sameTagIsReplacedOnlyForTheSameShortcut() {
         val context = RuntimeEnvironment.getApplication()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
