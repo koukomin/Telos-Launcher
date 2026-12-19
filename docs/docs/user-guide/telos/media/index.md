@@ -533,10 +533,13 @@ Delayed Trakt playback updates check remote watched history and newer resume tim
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:af892fafe5bd8114f324267ead93b876a80b6e58c81a22b5df0526e74770d693 -->
+<!-- coderabbit-ai-generated-section:v1:4faea06afbbe374bc6d655c86195fdbdbf7d700bd6dfe1c5510380d9d0a6d62e -->
 
 Open Media's three-dot menu and choose **Headset playback**. This is on by default. A single tap that sends Play/Pause resumes or pauses playback. When Android delivers Play to Telos Media, the latest allowed session in the receiving process resumes. Music, Radio, TV, YouTube and YouTube Music are enabled by default. Local Video and Stremio can be enabled individually.
 
 Some headsets send **Next Track** on a double tap. When Telos is idle and the option is on, this resumes the latest allowed session that previously played and still has media. While playback is active, Next still skips. Two quick Play/Pause signals from the same headset during a resume are handled as one. Android must deliver the button to Telos; a session that has stopped or is in a different process may need to be reopened.
+
+If YouTube Music rejects an expired audio link when you resume, Telos asks for a fresh link once and keeps the same track and position.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
