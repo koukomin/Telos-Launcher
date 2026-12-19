@@ -50,6 +50,59 @@ fun FavoritesTagSelector(
 ) {
     val sheetManager = LocalBottomSheetManager.current
 
+    // INVARIANT: Custom-tag widgets must not offer a null (Favorites) selection in either layout.
+    val chips: @Composable (Boolean) -> Unit = { wrapped ->
+        if (showFavorites) {
+            FilterChip(
+                modifier = if (wrapped) Modifier.padding(end = 8.dp) else Modifier.padding(start = 16.dp),
+                selected = selectedTag == null,
+                onClick = { onSelectTag(null) },
+                leadingIcon = if (compact) null else {
+                    {
+                        Icon(
+                            painter = painterResource(BaseR.drawable.star_20px_filled),
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                        )
+                    }
+                },
+                label = {
+                    if (compact) {
+                        Icon(
+                            painter = painterResource(BaseR.drawable.star_20px_filled),
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                        )
+                    } else {
+                        Text(stringResource(I18nR.string.favorites))
+                    }
+                }
+            )
+        }
+        for ((i, tag) in tags.withIndex()) {
+            TagChip(
+                modifier = if (wrapped) {
+                    Modifier.padding(end = 8.dp)
+                } else {
+                    Modifier.padding(start = if (!showFavorites && i == 0) 16.dp else 8.dp)
+                },
+                tag = tag,
+                selected = selectedTag == tag.tag,
+                onClick = {
+                    if (selectedTag == tag.tag && showFavorites) {
+                        onSelectTag(null)
+                    } else {
+                        onSelectTag(tag.tag)
+                    }
+                },
+                compact = compact,
+                onLongClick = {
+                    sheetManager.showEditTagSheet(tag.tag)
+                }
+            )
+        }
+    }
+
     AnimatedContent(
         modifier = Modifier
             .fillMaxWidth()
@@ -71,53 +124,7 @@ fun FavoritesTagSelector(
                         .horizontalScroll(scrollState)
                         .padding(end = 12.dp),
                 ) {
-                    if (showFavorites) {
-                        FilterChip(
-                            modifier = Modifier
-                                .padding(start = 16.dp),
-                            selected = selectedTag == null,
-                            onClick = { onSelectTag(null) },
-                            leadingIcon = if (compact) null else {
-                                {
-                                    Icon(
-                                        painter = painterResource(BaseR.drawable.star_20px_filled),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                    )
-                                }
-                            },
-                            label = {
-                                if (compact) {
-                                    Icon(
-                                        painter = painterResource(BaseR.drawable.star_20px_filled),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                    )
-                                } else {
-                                    Text(stringResource(I18nR.string.favorites))
-                                }
-                            }
-                        )
-                    }
-                    for ((i, tag) in tags.withIndex()) {
-                        TagChip(
-                            modifier = Modifier
-                                .padding(start = if (!showFavorites && i == 0) 16.dp else 8.dp),
-                            tag = tag,
-                            selected = selectedTag == tag.tag,
-                            onClick = {
-                                if (selectedTag == tag.tag && showFavorites) {
-                                    onSelectTag(null)
-                                } else {
-                                    onSelectTag(tag.tag)
-                                }
-                            },
-                            compact = compact,
-                            onLongClick = {
-                                sheetManager.showEditTagSheet(tag.tag)
-                            }
-                        )
-                    }
+                    chips(false)
                     if (canScroll) {
                         val rot by transition.animateFloat {
                             if (it == EnterExitState.Visible) 0f else 180f
@@ -152,53 +159,8 @@ fun FavoritesTagSelector(
                         .weight(1f)
                         .padding(end = 12.dp, start = 16.dp),
                 ) {
-                    FilterChip(
-                        modifier = Modifier
-                            .padding(end = 8.dp),
-                        selected = selectedTag == null,
-                        onClick = { onSelectTag(null) },
-                        leadingIcon = if (compact) null else {
-                            {
-                                Icon(
-                                    painter = painterResource(BaseR.drawable.star_20px_filled),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                )
-                            }
-                        },
-                        label = {
-                            if (compact) {
-                                Icon(
-                                    painter = painterResource(BaseR.drawable.star_20px_filled),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                )
-                            } else {
-                                Text(stringResource(I18nR.string.favorites))
-                            }
-                        }
-                    )
-
-                    for (tag in tags) {
-                        TagChip(
-                            modifier = Modifier
-                                .padding(end = 8.dp),
-                            tag = tag,
-                            compact = compact,
-                            selected = selectedTag == tag.tag,
-                            onClick = {
-                                if (selectedTag == tag.tag && showFavorites) {
-                                    onSelectTag(null)
-                                } else {
-                                    onSelectTag(tag.tag)
-                                }
-                            },
-                            onLongClick = {
-                                sheetManager.showEditTagSheet(tag.tag)
-                            }
-                        )
-                    }
-}
+                    chips(true)
+                }
 
                 Column(
                     modifier = Modifier.fillMaxHeight(),
