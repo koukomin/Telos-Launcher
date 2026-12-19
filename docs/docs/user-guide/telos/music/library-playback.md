@@ -127,20 +127,30 @@ Android 13 and later ask for the notification permission when Music opens.
 | Sleep timer | Full player | off | 15, 30, 45, 60, 90 minutes |
 | Allow access | Library | not granted | Reads the music library |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6536c216c942b4e27e9f4a7556db660bf117cfd9eb8e19ee826cc9b5e600de1a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aaa26d23e7d8b76b67837885ac3081d66d69843e1f21beb03da852625bea1403 -->
+
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
-- The library excludes non-music audio and files in `.nomedia` folders.
+- No queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+- The library only shows music indexed by Android. The hidden-file setting can include hidden tracks already in the index, but it cannot make Android scan a folder marked with `.nomedia`.
 - No sorting options: songs by title, albums by name and artists by name.
-- There is no saved queue: it exists only while the player service is running.
+- Music saves up to 1,000 queue entries. For longer queues it saves a section that includes the current song. When the service restarts, the restored queue is paused.
 - Playback uses Media3 / ExoPlayer with official NextLib FFmpeg software decoders when the phone has no decoder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
 
 | Problem | What to check |
 | --- | --- |
 | "No music found on this device" | Files must be indexed as music. Restart the phone or trigger a media scan with a file manager |
-| A song is missing | It has no duration tag, is in a `.nomedia` folder, or is marked as a ringtone or recording |
+| A song is missing | Check the folder and hidden-file filters. Android must list the file as music with a duration greater than zero |
 | A song will not play | The codec is not supported. Try another file. NextLib covers extra audio such as AC3 |
 | Playback stops by itself | The sleep timer ran out, or Android stopped the service in battery saver |
 | Controls missing in the notification | Allow notifications for Telos |
@@ -149,6 +159,9 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Home, Now Playing and sharing
 
-The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums and Artists.
+The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums, Artists and [Playlists](#saved-playlists).
 **Now Playing** has large rounded artwork, a background gradient taken from the artwork colour and a handle that opens **Up next**, **Lyrics** and **Related**. Reduced animations switch the colour animation off.
 Long-press a song (or use its more icon) for **Play** and **Share** (the audio file); albums and artists share a list of titles.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
