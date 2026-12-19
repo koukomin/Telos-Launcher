@@ -17,7 +17,6 @@ import androidx.compose.ui.zIndex
 import de.mm20.launcher2.ui.ktx.animateTo
 import de.mm20.launcher2.ui.ktx.toIntOffset
 import kotlinx.coroutines.*
-import kotlinx.coroutines.android.awaitFrame
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -119,38 +118,11 @@ data class LazyDragAndDropGridState(
         droppedItemKey = null
     }
 
-    private var scrollJob: Job? = null
-    private var currentScrollDelta = 0.0f
+    private val autoScroll = DragAutoScroll(gridState)
 
-    /**
-     * Scroll the lazy grid by `delta` px per second until [endScrolling] is called
-     */
-    suspend fun enableScrolling(delta: Float) {
-        if (currentScrollDelta == delta) return
-        coroutineScope {
-            scrollJob?.cancelAndJoin()
-            scrollJob = launch {
-                currentScrollDelta = delta
-                delay(500)
-                var lastFrame = awaitFrame()
-                while (isActive) {
-                    val frame = awaitFrame()
-                    val timeDelta = frame - lastFrame
-                    gridState.scrollBy(delta * timeDelta / 1000_000_000f)
-                    lastFrame = frame
-                }
-            }
-        }
-    }
+    suspend fun enableScrolling(delta: Float) = autoScroll.enableScrolling(delta)
 
-    /**
-     * Cancel scrolling
-     */
-    fun endScrolling() {
-        currentScrollDelta = 0f
-        scrollJob?.cancel()
-        scrollJob = null
-    }
+    fun endScrolling() = autoScroll.endScrolling()
 }
 
 @Composable
