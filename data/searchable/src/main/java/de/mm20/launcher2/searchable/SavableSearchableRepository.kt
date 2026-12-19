@@ -191,21 +191,7 @@ internal class SavableSearchableRepositoryImpl(
         launchCount: Int?,
         weight: Double?
     ) {
-        val dao = database.searchableDao()
-        scope.launch {
-            val entity = dao.getByKey(searchable.key).firstOrNull()
-            dao.upsert(
-                SavedSearchableEntity(
-                    key = searchable.key,
-                    type = searchable.domain,
-                    visibility = visibility?.value ?: entity?.visibility ?: 0,
-                    pinPosition = pinned?.let { if (it) 1 else 0 } ?: entity?.pinPosition ?: 0,
-                    launchCount = launchCount ?: entity?.launchCount ?: 0,
-                    weight = weight ?: entity?.weight ?: 0.0,
-                    serializedSearchable = searchable.serialize() ?: return@launch,
-                )
-            )
-        }
+        upsert(searchable, visibility, pinned, launchCount, weight)
     }
 
     override fun touch(searchable: SavableSearchable) {

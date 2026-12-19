@@ -2,7 +2,6 @@ package de.mm20.launcher2.contextprofiles
 
 import android.content.Context
 import android.net.wifi.WifiManager
-import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,8 +13,6 @@ import java.util.Calendar
  * to automatically switch active home screen profiles (e.g. Home, Work, Motion).
  */
 object TelosContextProfileEngine {
-
-    private const val TAG = "TelosContextProfileEngine"
 
     enum class ProfileContext {
         HOME,
@@ -52,7 +49,6 @@ object TelosContextProfileEngine {
             connectedSsid = currentSsid,
             currentHourOfDay = hour
         )
-        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Context evaluated: $active (SSID: $currentSsid, Hour: $hour)")
         return active
     }
 
