@@ -892,44 +892,39 @@ private fun notificationPolyfillScript(): String {
         (function() {
             if (window.Notification && window.Notification.__kvaesitso_polyfill) return;
 
-            var NativeNotification = window.Notification;
+            if (typeof WebAppNotificationBridge === 'undefined') return;
+
+            function notify(title, options) {
+                WebAppNotificationBridge.showNotification(
+                    String(title),
+                    options && options.body != null ? String(options.body) : '',
+                    options && options.tag != null ? String(options.tag) : ''
+                );
+            }
 
             window.Notification = function(title, options) {
                 this.title = title;
-                this.body = options ? options.body : '';
-                this.tag = options ? options.tag : '';
-                
-                if (typeof WebAppNotificationBridge !== 'undefined') {
-                    WebAppNotificationBridge.showNotification(this.title, this.body, this.tag);
-                } else if (NativeNotification) {
-                    new NativeNotification(title, options);
-                }
+                this.body = options && options.body != null ? options.body : '';
+                this.tag = options && options.tag != null ? options.tag : '';
+                notify(title, options);
             };
 
             window.Notification.__kvaesitso_polyfill = true;
-            window.Notification.permission = 'granted';
             window.Notification.requestPermission = function(callback) {
                 var promise = Promise.resolve('granted');
                 if (callback) promise.then(callback);
                 return promise;
             };
-            
-            // Handle Notification.permission read
             Object.defineProperty(window.Notification, 'permission', {
                 get: function() { return 'granted'; }
             });
 
-            // For older apps using navigator.serviceWorker.ready.then(reg => reg.showNotification(...))
-            if (navigator.serviceWorker) {
-                var originalRegister = navigator.serviceWorker.register;
-                navigator.serviceWorker.register = function() {
-                    return originalRegister.apply(this, arguments).then(function(reg) {
-                        var originalShow = reg.showNotification;
-                        reg.showNotification = function(title, options) {
-                            window.Notification(title, options);
-                        };
-                        return reg;
-                    });
+            // Registration objects returned by ready, getRegistration, and register share this prototype.
+            // This script runs in the loaded page; independent background workers are unchanged.
+            if (typeof ServiceWorkerRegistration !== 'undefined' &&
+                    typeof ServiceWorkerRegistration.prototype.showNotification === 'function') {
+                ServiceWorkerRegistration.prototype.showNotification = function(title, options) {
+                    return Promise.resolve().then(function() { notify(title, options); });
                 };
             }
         })();
