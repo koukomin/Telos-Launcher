@@ -114,7 +114,7 @@ object OAuth {
             .add("redirect_uri", p.redirect).add("code_verifier", verifier)
         if (c.clientSecret.isNotEmpty()) form.add("client_secret", c.clientSecret)
         http.newCall(Request.Builder().url(p.tokenUrl).post(form.build()).build()).execute().use { r ->
-            val json = JSONObject(r.body?.string().orEmpty().ifBlank { "{}" })
+            val json = JSONObject(r.body.string().ifBlank { "{}" })
             if (!r.isSuccessful) throw IOException(json.optString("error_description", json.optString("error", "Sign-in failed (${r.code})")))
             return json.optString("refresh_token").ifEmpty { throw IOException("The service did not give a refresh token") }
         }
@@ -136,7 +136,7 @@ class AccessTokens(private var connection: RemoteConnection, private val persist
         if (connection.clientSecret.isNotEmpty()) form.add("client_secret", connection.clientSecret)
         p.scope?.let { form.add("scope", it) }
         http.newCall(Request.Builder().url(p.tokenUrl).post(form.build()).build()).execute().use { r ->
-            val json = JSONObject(r.body?.string().orEmpty().ifBlank { "{}" })
+            val json = JSONObject(r.body.string().ifBlank { "{}" })
             if (!r.isSuccessful) throw IOException(json.optString("error_description", json.optString("error", "Could not sign in again (${r.code})")))
             token = json.getString("access_token")
             expires = System.currentTimeMillis() + json.optLong("expires_in", 3600) * 1000

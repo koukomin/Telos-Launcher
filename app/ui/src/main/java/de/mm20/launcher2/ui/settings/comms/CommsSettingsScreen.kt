@@ -443,7 +443,7 @@ fun CommsSettingsScreen() {
                         stringResource(I18nR.string.au3_commsfreeze_protect_listed) to "listed",
                     ),
                     value = callProtectMode,
-                    onValueChanged = { if (it != null) viewModel.setCallProtectMode(it) },
+                    onValueChanged = { viewModel.setCallProtectMode(it) },
                 )
                 Preference(
                     title = stringResource(I18nR.string.hc_hidden_contacts_pin),
@@ -540,10 +540,8 @@ fun CommsSettingsScreen() {
                     ),
                     value = preferredNetworkMode,
                     onValueChanged = {
-                        if (it != null) {
-                            viewModel.setPreferredNetworkMode(it)
-                            settingsScope.launch { CellularRadio.applyPreferred(context, it) }
-                        }
+                        viewModel.setPreferredNetworkMode(it)
+                        settingsScope.launch { CellularRadio.applyPreferred(context, it) }
                     },
                 )
                 ListPreference(
@@ -554,7 +552,7 @@ fun CommsSettingsScreen() {
                         stringResource(I18nR.string.au3_commsfreeze_backend_root) to "root",
                     ),
                     value = networkBackend,
-                    onValueChanged = { if (it != null) viewModel.setNetworkBackend(it) },
+                    onValueChanged = { viewModel.setNetworkBackend(it) },
                 )
                 SwitchPreference(
                     title = stringResource(I18nR.string.hf_comms_lte_screen_off),
@@ -736,7 +734,7 @@ fun CommsSettingsScreen() {
                         stringResource(I18nR.string.au3_commsfreeze_rec_mic) to "unprivileged",
                     ),
                     value = recordingBackend,
-                    onValueChanged = { if (it != null) viewModel.setRecordingBackend(it) },
+                    onValueChanged = { viewModel.setRecordingBackend(it) },
                 )
                 val shizukuCaptureReady = remember { de.mm20.launcher2.comms.recording.RecordingCoordinator.isShizukuCaptureReady() }
                 val a11yCaptureReady = remember { de.mm20.launcher2.comms.recording.RecordingCoordinator.isAccessibilityCaptureReady() }
@@ -763,7 +761,7 @@ fun CommsSettingsScreen() {
                         stringResource(I18nR.string.au3_commsfreeze_quality_high) to "HIGH",
                     ),
                     value = recordingQuality,
-                    onValueChanged = { if (it != null) viewModel.setRecordingQuality(it) }
+                    onValueChanged = { viewModel.setRecordingQuality(it) }
                 )
                 SwitchPreference(
                     title = stringResource(I18nR.string.lock_call_recordings),
@@ -984,7 +982,7 @@ fun CommsSettingsScreen() {
                         stringResource(I18nR.string.au3_commsfreeze_sim_2) to "sim2"
                     ),
                     value = defaultSim,
-                    onValueChanged = { if (it != null) viewModel.setDefaultSim(it) }
+                    onValueChanged = { viewModel.setDefaultSim(it) }
                 )
             }
         }

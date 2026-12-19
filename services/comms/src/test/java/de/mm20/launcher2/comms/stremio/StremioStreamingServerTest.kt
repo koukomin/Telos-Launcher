@@ -28,8 +28,8 @@ class StremioStreamingServerTest {
         server.createContext("/settings") { exchange ->
             val reply = if (exchange.requestMethod == "POST") {
                 written = JSONObject(exchange.requestBody.bufferedReader().use { it.readText() })
-                current.put("cacheSize", written!!.getLong("cacheSize"))
-                written!!.optString("cacheRoot").takeIf { it.isNotEmpty() }?.let { current.put("cacheRoot", it) }
+                current.put("cacheSize", written.getLong("cacheSize"))
+                written.optString("cacheRoot").takeIf { it.isNotEmpty() }?.let { current.put("cacheRoot", it) }
                 "{\"success\":true}"
             } else JSONObject().put("values", current).toString()
             val data = reply.toByteArray()
@@ -43,7 +43,7 @@ class StremioStreamingServerTest {
             assertEquals(5L * 1024 * 1024 * 1024, result.cacheBytes)
             assertEquals("/shared/cache", result.cacheRoot)
             assertEquals(55, written!!.getInt("btMaxConnections"))
-            assertEquals(2048, written!!.getInt("btDownloadSpeedHardLimit"))
+            assertEquals(2048, written.getInt("btDownloadSpeedHardLimit"))
         } finally { server.stop(0) }
     }
 }

@@ -58,7 +58,7 @@ class WebDavClient(
         http.newCall(req).execute().use { response ->
             if (response.code == 401 || response.code == 403) throw IOException("Access denied. Check the user name and password.")
             if (!response.isSuccessful) throw IOException("The server answered ${response.code}")
-            return parse(response.body!!.byteStream(), path)
+            return parse(response.body.byteStream(), path)
         }
     }
 
@@ -111,7 +111,7 @@ class WebDavClient(
     override fun openRead(path: String): InputStream {
         val response = http.newCall(request(url(path), "GET")).execute()
         if (!response.isSuccessful) { response.close(); throw IOException("The server answered ${response.code}") }
-        return response.body!!.byteStream()
+        return response.body.byteStream()
     }
 
     /** The data is collected in a file and sent when the stream is closed */
@@ -139,7 +139,7 @@ class WebDavClient(
         val req = request(url("/").trimEnd('/') + "/", "PROPFIND", body.toRequestBody("application/xml".toMediaType()), mapOf("Depth" to "0"))
         http.newCall(req).execute().use { response ->
             if (!response.isSuccessful) return null
-            val text = response.body?.string().orEmpty()
+            val text = response.body.string()
             fun tag(name: String): Long? {
                 val m = Regex("<[^>]*$name[^>]*>([^<]+)</").find(text) ?: return null
                 return m.groupValues[1].trim().toLongOrNull()

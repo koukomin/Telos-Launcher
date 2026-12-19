@@ -5,7 +5,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import android.content.Intent
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -49,7 +47,7 @@ import de.mm20.launcher2.appmanagement.hardware.TelosContextHardwareEngine
 import de.mm20.launcher2.appmanagement.shizuku.TelosShizukuManager
 import de.mm20.launcher2.appmanagement.stealth.TelosDevOptsCloak
 import de.mm20.launcher2.appmanagement.stealth.TelosStealthBlacklist
-import de.mm20.launcher2.packages.TelosIconCache
+import de.mm20.launcher2.ui.settings.SettingsPackageIcon
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
@@ -199,7 +197,7 @@ fun TelosShizukuAppsPanel() {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HubIcon(row.packageName)
+                SettingsPackageIcon(row.packageName)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
                     Text(
@@ -305,7 +303,7 @@ private fun BankingCloakTab() {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HubIcon(row.packageName)
+                SettingsPackageIcon(row.packageName)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
                     Text(row.packageName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
@@ -377,7 +375,7 @@ private fun ClipboardShieldTab() {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HubIcon(row.packageName)
+                SettingsPackageIcon(row.packageName)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
                     Text(
@@ -444,7 +442,7 @@ private fun HardwareTriggersTab() {
         visible.forEach { row ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    HubIcon(row.packageName)
+                    SettingsPackageIcon(row.packageName)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(row.label, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
                         Text(row.packageName, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
@@ -493,18 +491,5 @@ private fun HardwareTriggersTab() {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun HubIcon(packageName: String) {
-    val context = LocalContext.current
-    var bitmap by remember(packageName) { mutableStateOf(TelosIconCache.getCached(packageName)) }
-    LaunchedEffect(packageName) {
-        if (bitmap == null) bitmap = TelosIconCache.getOrLoad(context, packageName)
-    }
-    val bmp = bitmap
-    if (bmp != null) {
-        Image(bitmap = bmp, contentDescription = null, modifier = Modifier.size(40.dp))
     }
 }

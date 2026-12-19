@@ -93,7 +93,7 @@ fun AppLockGateScreen(
     fun authenticate() {
         if (!authAvailable) return
         authenticateSettings(
-            activity!!,
+            activity,
             lockMethod,
             promptTitle,
             onAuthenticationFailed = ::onAuthenticationFailed,

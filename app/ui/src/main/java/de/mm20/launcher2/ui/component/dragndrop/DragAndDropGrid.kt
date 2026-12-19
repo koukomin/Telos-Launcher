@@ -17,7 +17,6 @@ import androidx.compose.ui.zIndex
 import de.mm20.launcher2.ui.ktx.animateTo
 import de.mm20.launcher2.ui.ktx.toIntOffset
 import kotlinx.coroutines.*
-import kotlinx.coroutines.android.awaitFrame
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -69,8 +68,8 @@ data class LazyDragAndDropGridState(
     var droppedItemKey by mutableStateOf<Any?>(null)
     val droppedItemOffset = mutableStateOf<IntOffset>(IntOffset.Zero)
 
-    private var currentDropPosition: Int? = null
-    private var dropJob: Job? = null
+    private val hover = DragHover()
+    private val scrolling = DragScrolling(gridState)
 
     fun startDrag(draggedItem: LazyGridItemInfo): Boolean {
         if (!onDragStart(draggedItem)) return false
@@ -85,22 +84,16 @@ data class LazyDragAndDropGridState(
      * is released or moved out of the dropTarget area during the 300ms time frame.
      */
     suspend fun attemptMove(dropTarget: LazyGridItemInfo) {
-        if (currentDropPosition != dropTarget.index) {
-            coroutineScope {
-                dropJob?.cancelAndJoin()
-                dropJob = launch {
-                    currentDropPosition = dropTarget.index
-                    delay(300)
-                    // Get a fresh copy of layout info because index in saved layout info might be outdated
-                    val dragged =
-                        gridState.layoutInfo.visibleItemsInfo.find { it.key == draggedItem?.key }
-                    if (dragged != null) {
-                        onItemMove(dragged, dropTarget)
-                    }
-                }
-            }
+        val sourceKey = draggedItem?.key ?: return
+        hover.over(dropTarget.key) {
+            val visible = gridState.layoutInfo.visibleItemsInfo
+            val source = visible.find { it.key == sourceKey }
+            val target = visible.find { it.key == dropTarget.key }
+            if (source != null && target != null) onItemMove(source, target)
         }
     }
+
+    internal fun leaveTarget() = hover.leave()
 
     suspend fun cancelDrag() {
         draggedItem?.let { onDragCancel(it) }
@@ -118,7 +111,7 @@ data class LazyDragAndDropGridState(
         val startOffset = draggedItemOffset
         draggedItem = null
         draggedItemAbsolutePosition = null
-        currentDropPosition = null
+        hover.leave()
 
         if (key == null || startOffset == null) return
         droppedItemKey = key
@@ -127,38 +120,9 @@ data class LazyDragAndDropGridState(
         droppedItemKey = null
     }
 
-    private var scrollJob: Job? = null
-    private var currentScrollDelta = 0.0f
+    suspend fun enableScrolling(delta: Float) = scrolling.enableScrolling(delta)
 
-    /**
-     * Scroll the lazy grid by `delta` px per second until [endScrolling] is called
-     */
-    suspend fun enableScrolling(delta: Float) {
-        if (currentScrollDelta == delta) return
-        coroutineScope {
-            scrollJob?.cancelAndJoin()
-            scrollJob = launch {
-                currentScrollDelta = delta
-                delay(500)
-                var lastFrame = awaitFrame()
-                while (isActive) {
-                    val frame = awaitFrame()
-                    val timeDelta = frame - lastFrame
-                    gridState.scrollBy(delta * timeDelta / 1000_000_000f)
-                    lastFrame = frame
-                }
-            }
-        }
-    }
-
-    /**
-     * Cancel scrolling
-     */
-    fun endScrolling() {
-        currentScrollDelta = 0f
-        scrollJob?.cancel()
-        scrollJob = null
-    }
+    fun endScrolling() = scrolling.endScrolling()
 }
 
 @Composable
@@ -244,7 +208,7 @@ fun Modifier.dragAndDrop(
                 val draggedItem = state.draggedItem
                 if (absPosition != null && draggedItem != null) {
                     state.draggedItemAbsolutePosition = absPosition + dragAmount
-                    val draggedCenter = Rect(absPosition, draggedItem.size.toSize()).center
+                    val draggedCenter = Rect(absPosition + dragAmount, draggedItem.size.toSize()).center
                     val dragOver = state.gridState.layoutInfo.visibleItemsInfo.find {
                         Rect(
                             it.offset.toOffset(),
@@ -253,9 +217,11 @@ fun Modifier.dragAndDrop(
                     }
 
                     if (dragOver != null && dragOver.key != draggedItem.key) {
-                        scope.launch {
+                        scope.launch(start = CoroutineStart.UNDISPATCHED) {
                             state.attemptMove(dragOver)
                         }
+                    } else {
+                        state.leaveTarget()
                     }
 
                     val toStart =

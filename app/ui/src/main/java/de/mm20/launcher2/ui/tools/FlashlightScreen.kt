@@ -125,7 +125,7 @@ fun FlashlightScreen() {
         val active = isMorsePlaying
         val alreadyKept = activity?.window?.attributes?.flags?.and(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0
         if (active) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        onDispose { if (active && !alreadyKept) activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+        onDispose { if (active && !alreadyKept) activity.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
 
     DisposableEffect(activity) {
@@ -172,7 +172,7 @@ fun FlashlightScreen() {
 
     val originalBrightness = remember(activity) { activity?.window?.attributes?.screenBrightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
     fun applyScreenBrightness(brightness: Float) {
-        activity?.window?.attributes = activity?.window?.attributes?.apply {
+        activity?.window?.attributes = activity.window?.attributes?.apply {
             screenBrightness = if (brightness == WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) originalBrightness else brightness.coerceIn(0.01f, 1.0f)
         }
     }

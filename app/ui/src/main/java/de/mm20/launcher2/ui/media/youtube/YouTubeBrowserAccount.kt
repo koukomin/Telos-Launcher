@@ -27,9 +27,7 @@ internal object YouTubeBrowserAccount {
         // An implicit fallback would return to Telos itself after it becomes the link handler.
         check(!targetPackage.isNullOrBlank() && targetPackage != context.packageName) { "Browser unavailable" }
         val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
-        if (targetPackage != null) {
-            tab.intent.setPackage(targetPackage)
-        }
+        tab.intent.setPackage(targetPackage)
         tab.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.tryStartActivity(tab.intent.setData(uri))
     } catch (_: Exception) {

@@ -35,7 +35,7 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
     protected fun execute(request: Request): Response {
         val response = http.newCall(request).execute()
         if (!response.isSuccessful) {
-            val text = response.body?.string().orEmpty().take(300)
+            val text = response.body.string().take(300)
             val code = response.code
             response.close()
             throw IOException(
@@ -51,7 +51,7 @@ abstract class CloudClient(private val tokens: AccessTokens, private val cacheDi
         return response
     }
 
-    protected fun json(request: Request): JSONObject = execute(request).use { JSONObject(it.body?.string().orEmpty().ifBlank { "{}" }) }
+    protected fun json(request: Request): JSONObject = execute(request).use { JSONObject(it.body.string().ifBlank { "{}" }) }
     protected fun ok(request: Request): Boolean = runCatching { execute(request).close(); true }.getOrDefault(false)
 
     protected abstract fun upload(path: String, file: File)
@@ -106,7 +106,7 @@ class DropboxClient(tokens: AccessTokens, private val cacheDir: File) : CloudCli
         execute(authorised("https://content.dropboxapi.com/2/files/download") {
             header("Dropbox-API-Arg", JSONObject().put("path", p(path)).toString())
             post(ByteArray(0).toRequestBody(null))
-        }).body!!.byteStream()
+        }).body.byteStream()
 
     override fun upload(path: String, file: File) {
         val commit = JSONObject().put("path", p(path)).put("mode", "overwrite").put("mute", true)
@@ -187,7 +187,7 @@ class OneDriveClient(tokens: AccessTokens, private val cacheDir: File) : CloudCl
         return ok(authorised(item(from)) { patch(body.toString().toRequestBody(JSON)) })
     }
 
-    override fun openRead(path: String): InputStream = execute(authorised(item(path) + "/content")).body!!.byteStream()
+    override fun openRead(path: String): InputStream = execute(authorised(item(path) + "/content")).body.byteStream()
 
     override fun upload(path: String, file: File) {
         if (file.length() <= 4L * 1024 * 1024) {
@@ -319,7 +319,7 @@ class GoogleDriveClient(tokens: AccessTokens, private val cacheDir: File) : Clou
         val info = json(authorised("$api/$id?fields=mimeType"))
         val export = exports[info.optString("mimeType")]
         val url = if (export != null) "$api/$id/export?mimeType=${Uri.encode(export.second)}" else "$api/$id?alt=media"
-        return execute(authorised(url)).body!!.byteStream()
+        return execute(authorised(url)).body.byteStream()
     }
 
     override fun upload(path: String, file: File) {

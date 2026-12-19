@@ -57,7 +57,7 @@ fun <T : Any> rememberVirtualTabHistory(current: T, onSelect: (T) -> Unit): Virt
     val dispatcher = LocalVirtualTabBackDispatcher.current
     DisposableEffect(dispatcher, route, history) {
         val token = dispatcher?.register(route) { history.back() }
-        onDispose { if (token != null) dispatcher?.unregister(token) }
+        onDispose { if (token != null) dispatcher.unregister(token) }
     }
     BackHandler(enabled = history.canGoBack && backStack.lastOrNull() == route) { history.back() }
     return history

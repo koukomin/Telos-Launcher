@@ -623,7 +623,7 @@ private fun DetailPage(
             item(key = "overview") {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                     Text(
-                        meta!!.overview,
+                        meta.overview,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = if (expanded) Int.MAX_VALUE else 3,
                         overflow = TextOverflow.Ellipsis,

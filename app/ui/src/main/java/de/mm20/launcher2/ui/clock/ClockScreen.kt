@@ -105,10 +105,10 @@ fun ClockScreen() {
         DisposableEffect(Unit) {
             val previous = activity?.window?.attributes?.screenBrightness
             activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            activity?.window?.attributes = activity?.window?.attributes?.apply { screenBrightness = .1f }
+            activity?.window?.attributes = activity.window?.attributes?.apply { screenBrightness = .1f }
             onDispose {
                 activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                activity?.window?.attributes = activity?.window?.attributes?.apply { screenBrightness = previous ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
+                activity?.window?.attributes = activity.window?.attributes?.apply { screenBrightness = previous ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
             }
         }
         val nightTimeFormat = remember { DateTimeFormatter.ofPattern("HH:mm:ss") }

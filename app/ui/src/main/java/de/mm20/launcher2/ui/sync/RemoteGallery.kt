@@ -134,7 +134,7 @@ internal fun RemoteEditor(type: String, save: (String, String, String?) -> Unit)
     }
     Button({
         attempted = true
-        if (valid) save(name, input!! + if (token.isBlank()) "" else "\ntoken=$token", password.takeIf { vault })
+        if (valid) save(name, input + if (token.isBlank()) "" else "\ntoken=$token", password.takeIf { vault })
     }) {
         Text(stringResource(I18nR.string.hf_files_create))
     }

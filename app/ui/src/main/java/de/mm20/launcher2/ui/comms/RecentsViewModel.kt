@@ -81,7 +81,7 @@ class RecentsViewModel : ViewModel(), KoinComponent {
         calls.map { call ->
             val result = if (enabled && call.displayName.isNullOrBlank())
                 results[de.mm20.launcher2.comms.callerid.CallerLookupParser.greekNumber(call.phoneNumber)] else null
-            if (result?.suggestedName.isNullOrBlank()) call else call.copy(displayName = result!!.suggestedName,
+            if (result?.suggestedName.isNullOrBlank()) call else call.copy(displayName = result.suggestedName,
                 callerNameSuggested = true, callerSourceUrl = result.sourceUrl)
         }
     }.flowOn(kotlinx.coroutines.Dispatchers.Default)

@@ -166,21 +166,21 @@ class FilesTransferQueue internal constructor(folder: File) {
             var plan = synchronized(guard) { decodePlan(read(file(item.id)))?.also { restoreCompleted(item.id, it) } }
             if (plan == null) {
                 plan = ResumableFileTransfer.plan(item.sources.map(::File), File(item.destination), item.move, ::checkpoint)
-                synchronized(guard) { val json = read(file(item.id)); encodePlan(json, plan!!); write(file(item.id), json) }
+                synchronized(guard) { val json = read(file(item.id)); encodePlan(json, plan); write(file(item.id), json) }
             }
             var lastUpdate = 0L
             var savedThrough = 0
-            while (savedThrough < plan!!.entries.size && plan!!.entries[savedThrough].committed) savedThrough++
-            ResumableFileTransfer.execute(plan!!, ::checkpoint, {
+            while (savedThrough < plan.entries.size && plan.entries[savedThrough].committed) savedThrough++
+            ResumableFileTransfer.execute(plan, ::checkpoint, {
                 // Append one small durable record per committed entry instead of rewriting a large manifest.
                 java.io.FileOutputStream(logFile(item.id), true).use { output ->
-                    while (savedThrough < plan!!.entries.size && plan!!.entries[savedThrough].committed) {
-                        val entry = plan!!.entries[savedThrough]
+                    while (savedThrough < plan.entries.size && plan.entries[savedThrough].committed) {
+                        val entry = plan.entries[savedThrough]
                         output.write(("$savedThrough C ${entry.digest ?: "-"}\n").toByteArray(Charsets.US_ASCII))
                         savedThrough++
                     }
-                    if (savedThrough < plan!!.entries.size) {
-                        val prepared = plan!!.entries[savedThrough]
+                    if (savedThrough < plan.entries.size) {
+                        val prepared = plan.entries[savedThrough]
                         if (!prepared.directory && !prepared.committed && prepared.digest != null)
                             output.write(("$savedThrough P ${prepared.digest}\n").toByteArray(Charsets.US_ASCII))
                     }

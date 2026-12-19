@@ -342,7 +342,7 @@ object PdfEngine {
             fun walk(node: PDOutlineNode, level: Int) {
                 var item: PDOutlineItem? = node.firstChild
                 while (item != null && list.size < limit) {
-                    val page = runCatching { item!!.findDestinationPage(doc) }.getOrNull()
+                    val page = runCatching { item.findDestinationPage(doc) }.getOrNull()
                     val idx = if (page != null) doc.pages.indexOf(page) else -1
                     list.add(Bookmark(item.title ?: "", max(idx, 0), level))
                     if (level < maxDepth) walk(item, level + 1)

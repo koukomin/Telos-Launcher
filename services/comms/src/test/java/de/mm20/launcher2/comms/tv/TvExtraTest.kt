@@ -156,8 +156,8 @@ class TvExtraTest {
         // 10:45 UTC: News (12:00 +0200 = 10:00-11:00 UTC) is on, "Next show" (11:00-12:00 UTC) follows
         val a = ert.nowNext(now0)!!
         assertEquals("News", a.current!!.title)
-        assertEquals("Long text", a.current!!.description)
-        assertEquals("News", a.current!!.category)
+        assertEquals("Long text", a.current.description)
+        assertEquals("News", a.current.category)
         assertEquals("Next show", a.next!!.title)
         // 11:30 UTC: "Next show" is on, nothing follows
         val b = ert.nowNext(now0 + 45 * 60_000L)!!

@@ -36,11 +36,11 @@ internal fun cameraCodeAction(code: CameraCode): CameraCodeAction {
         return CameraCodeAction(code.text, store = code.text)
     }
     if (raw?.scheme?.lowercase() !in setOf("http", "https") || raw?.host.isNullOrBlank() ||
-        raw?.userInfo != null) return CameraCodeAction(code.text)
+        raw.userInfo != null) return CameraCodeAction(code.text)
     val clean = TelosUrlSanitizer.sanitizeUrl(code.text)
-    val store = when (raw?.host?.lowercase()) {
-        "github.com" -> clean.takeIf { raw?.path.orEmpty().split('/').filter(String::isNotBlank).size >= 2 }
-        "f-droid.org", "www.f-droid.org" -> clean.takeIf { "/packages/" in raw?.path.orEmpty() }
+    val store = when (raw.host?.lowercase()) {
+        "github.com" -> clean.takeIf { raw.path.orEmpty().split('/').filter(String::isNotBlank).size >= 2 }
+        "f-droid.org", "www.f-droid.org" -> clean.takeIf { "/packages/" in raw.path.orEmpty() }
         else -> null
     }
     return CameraCodeAction(clean, Uri.parse(clean), store)

@@ -99,7 +99,7 @@ internal class DocxDoc(file: File) : OfficeDoc(file) {
         val numPr = pPr?.child(NS_W, "numPr")
         val numId = numPr?.child(NS_W, "numId")?.attr(NS_W, "val")
         if (numId != null && numId != "0") {
-            val ilvl = numPr!!.child(NS_W, "ilvl")?.attr(NS_W, "val")?.toIntOrNull() ?: 0
+            val ilvl = numPr.child(NS_W, "ilvl")?.attr(NS_W, "val")?.toIntOrNull() ?: 0
             indent = ilvl
             val fmt = numFmt[numId to ilvl] ?: "bullet"
             if (fmt == "bullet" || fmt == "none") marker = if (ilvl == 0) "•" else "–"

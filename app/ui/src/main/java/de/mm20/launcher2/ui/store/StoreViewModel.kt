@@ -206,7 +206,7 @@ class StoreViewModel : ViewModel(), KoinComponent {
         viewModelScope.launch {
             val result = runCatching { tools.addSource(app.source, app.name, app.packageName) }.getOrElse { Result.failure(it) }
             result.onSuccess { item ->
-                item?.let { performUpdates(listOf(it)) }
+                performUpdates(listOf(item))
                 onResult(null)
             }.onFailure { onResult(it.message ?: str(I18nR.string.au_store_msg_add_failed)) }
         }

@@ -211,7 +211,7 @@ internal object LegacyReaders {
             when (type) {
                 0x809 -> {
                     val dt = wb.u16(d + 2)
-                    if (dt == 0x10) { cur = HashMap(); sheets += cur!! } else if (dt != 0x05) cur = null
+                    if (dt == 0x10) { cur = HashMap(); sheets += cur } else if (dt != 0x05) cur = null
                 }
                 0xFC -> {
                     val segs = arrayListOf(wb.copyOfRange(d + 8, d + len))

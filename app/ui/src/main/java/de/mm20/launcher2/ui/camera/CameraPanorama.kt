@@ -73,7 +73,7 @@ internal object CameraPanorama {
             }
             val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Media storage unavailable")
             try {
-                context.contentResolver.openOutputStream(uri)!!.use { check(output!!.compress(Bitmap.CompressFormat.JPEG, 95, it)) }
+                context.contentResolver.openOutputStream(uri)!!.use { check(output.compress(Bitmap.CompressFormat.JPEG, 95, it)) }
                 if (Build.VERSION.SDK_INT >= 29) context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
                 return uri
             } catch (error: Exception) { context.contentResolver.delete(uri, null, null); throw error }

@@ -130,9 +130,9 @@ class EditFavoritesSheetVM : ViewModel(), KoinComponent {
     }
 
     fun moveItem(from: LazyGridItemInfo, to: LazyGridItemInfo) {
-        gridItems.value?.getOrNull(from.index)?.takeIf { it is FavoritesSheetGridItem.Favorite }
+        gridItems.value.getOrNull(from.index)?.takeIf { it is FavoritesSheetGridItem.Favorite }
             ?: return
-        gridItems.value?.getOrNull(to.index)
+        gridItems.value.getOrNull(to.index)
             ?.takeIf {
                 it is FavoritesSheetGridItem.Favorite ||
                         it is FavoritesSheetGridItem.EmptySection ||
@@ -180,7 +180,7 @@ class EditFavoritesSheetVM : ViewModel(), KoinComponent {
     private fun save() {
         favoritesService.updateFavorites(
             manuallySorted = buildList {
-                pinnedTags.value?.let { addAll(it) }
+                addAll(pinnedTags.value)
                 addAll(manuallySorted)
             },
             automaticallySorted = buildList {
@@ -241,7 +241,7 @@ class EditFavoritesSheetVM : ViewModel(), KoinComponent {
     }
 
     fun remove(key: String) {
-        val gridItems = gridItems.value?.toMutableList() ?: return
+        val gridItems = gridItems.value.toMutableList()
         val item =
             gridItems.find { it is FavoritesSheetGridItem.Favorite && it.item.key == key } as FavoritesSheetGridItem.Favorite?
         if (item != null) {
@@ -291,7 +291,7 @@ class EditFavoritesSheetVM : ViewModel(), KoinComponent {
     }
 
     fun addTag(key: String?, tag: String?) {
-        val gridItems = gridItems.value?.toMutableList() ?: return
+        val gridItems = gridItems.value.toMutableList()
         if (key == null || tag == null) return
         val item =
             gridItems.find { it is FavoritesSheetGridItem.Favorite && it.item.key == key } as FavoritesSheetGridItem.Favorite?

@@ -40,7 +40,7 @@ fun SyncedLyricsSheet(
     val activeIndex = remember(currentPositionMs, lyrics) {
         if (lyrics?.synced.isNullOrEmpty()) 0
         else {
-            val idx = lyrics!!.synced.indexOfLast { it.timeMs <= currentPositionMs }
+            val idx = lyrics.synced.indexOfLast { it.timeMs <= currentPositionMs }
             if (idx >= 0) idx else 0
         }
     }

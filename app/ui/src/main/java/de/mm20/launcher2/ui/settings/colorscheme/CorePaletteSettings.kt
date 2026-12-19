@@ -26,7 +26,7 @@ internal fun CorePaletteSettings(
                     onValueChange = {
                         viewModel.updateTheme(
                             theme!!.copy(
-                                corePalette = theme!!.corePalette.copy(
+                                corePalette = theme.corePalette.copy(
                                     primary = it
                                 )
                             )
@@ -40,7 +40,7 @@ internal fun CorePaletteSettings(
                     onValueChange = {
                         viewModel.updateTheme(
                             theme!!.copy(
-                                corePalette = theme!!.corePalette.copy(
+                                corePalette = theme.corePalette.copy(
                                     secondary = it
                                 )
                             )
@@ -61,7 +61,7 @@ internal fun CorePaletteSettings(
                     onValueChange = {
                         viewModel.updateTheme(
                             theme!!.copy(
-                                corePalette = theme!!.corePalette.copy(
+                                corePalette = theme.corePalette.copy(
                                     tertiary = it
                                 )
                             )
@@ -82,7 +82,7 @@ internal fun CorePaletteSettings(
                     onValueChange = {
                         viewModel.updateTheme(
                             theme!!.copy(
-                                corePalette = theme!!.corePalette.copy(
+                                corePalette = theme.corePalette.copy(
                                     neutral = it
                                 )
                             )
@@ -103,7 +103,7 @@ internal fun CorePaletteSettings(
                     onValueChange = {
                         viewModel.updateTheme(
                             theme!!.copy(
-                                corePalette = theme!!.corePalette.copy(
+                                corePalette = theme.corePalette.copy(
                                     neutralVariant = it
                                 )
                             )
@@ -124,7 +124,7 @@ internal fun CorePaletteSettings(
                     onValueChange = {
                         viewModel.updateTheme(
                             theme!!.copy(
-                                corePalette = theme!!.corePalette.copy(
+                                corePalette = theme.corePalette.copy(
                                     error = it
                                 )
                             )

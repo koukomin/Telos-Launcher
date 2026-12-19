@@ -103,7 +103,7 @@ fun WebAppsSettingsScreen() {
                             ListPreferenceItem(stringResource(I18nR.string.web_apps_panel_direction_right), PanelDirection.Right),
                         ),
                         value = direction ?: PanelDirection.Right,
-                        onValueChanged = { if (it != null) viewModel.setDirection(it) },
+                        onValueChanged = { viewModel.setDirection(it) },
                     )
                 }
             }
@@ -224,7 +224,7 @@ fun WebAppsSettingsScreen() {
                         ListPreferenceItem(stringResource(I18nR.string.search_bar_position_bottom), true),
                     ),
                     value = topBarAtBottom,
-                    onValueChanged = { if (it != null) viewModel.setTopBarAtBottom(it) },
+                    onValueChanged = { viewModel.setTopBarAtBottom(it) },
                 )
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_web_app_swipe_to_switch),
@@ -241,10 +241,8 @@ fun WebAppsSettingsScreen() {
                     ),
                     value = userAgentMode,
                     onValueChanged = {
-                        if (it != null) {
-                            viewModel.setUserAgentMode(it)
-                            if (it == WebAppUserAgents.MODE_CUSTOM) showCustomUserAgentDialog = true
-                        }
+                        viewModel.setUserAgentMode(it)
+                        if (it == WebAppUserAgents.MODE_CUSTOM) showCustomUserAgentDialog = true
                     },
                 )
                 if (userAgentMode == WebAppUserAgents.MODE_CUSTOM) {

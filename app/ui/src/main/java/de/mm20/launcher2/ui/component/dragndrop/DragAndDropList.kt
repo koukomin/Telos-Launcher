@@ -22,7 +22,6 @@ import de.mm20.launcher2.ui.ktx.animateTo
 import de.mm20.launcher2.ui.ktx.toIntOffset
 import de.mm20.launcher2.ui.ktx.toPixels
 import kotlinx.coroutines.*
-import kotlinx.coroutines.android.awaitFrame
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -82,8 +81,8 @@ data class LazyDragAndDropListState(
     var droppedItemKey by mutableStateOf<Any?>(null)
     val droppedItemOffset = mutableStateOf<IntOffset>(IntOffset.Zero)
 
-    private var currentDropPosition: Int? = null
-    private var dropJob: Job? = null
+    private val hover = DragHover()
+    private val scrolling = DragScrolling(listState)
 
     fun startDrag(offset: Offset): Boolean {
         val draggedItem = listState.layoutInfo.visibleItemsInfo.find {
@@ -104,7 +103,7 @@ data class LazyDragAndDropListState(
         val draggedItem = draggedItem
         if (absPosition != null && draggedItem != null) {
             draggedItemAbsolutePosition = absPosition + dragAmount
-            val draggedCenter = Rect(absPosition, draggedItem.size.toSize()).center
+            val draggedCenter = Rect(absPosition + dragAmount, draggedItem.size.toSize()).center
             val dragOver = listState.layoutInfo.visibleItemsInfo.find {
                 Rect(
                     it.offset.toOffset(),
@@ -114,6 +113,8 @@ data class LazyDragAndDropListState(
 
             if (dragOver != null && dragOver.key != draggedItem.key) {
                 attemptMove(dragOver)
+            } else {
+                hover.leave()
             }
 
             val toStart =
@@ -154,20 +155,12 @@ data class LazyDragAndDropListState(
      * is released or moved out of the dropTarget area during the 300ms time frame.
      */
     private suspend fun attemptMove(dropTarget: LazyListItemInfo) {
-        if (currentDropPosition != dropTarget.index) {
-            coroutineScope {
-                dropJob?.cancelAndJoin()
-                dropJob = launch {
-                    currentDropPosition = dropTarget.index
-                    delay(300)
-                    // Get a fresh copy of layout info because index in saved layout info might be outdated
-                    val dragged =
-                        listState.layoutInfo.visibleItemsInfo.find { it.key == draggedItem?.key }
-                    if (dragged != null) {
-                        onItemMove(dragged, dropTarget)
-                    }
-                }
-            }
+        val sourceKey = draggedItem?.key ?: return
+        hover.over(dropTarget.key) {
+            val visible = listState.layoutInfo.visibleItemsInfo
+            val source = visible.find { it.key == sourceKey }
+            val target = visible.find { it.key == dropTarget.key }
+            if (source != null && target != null) onItemMove(source, target)
         }
     }
 
@@ -187,7 +180,7 @@ data class LazyDragAndDropListState(
         val startOffset = draggedItemOffset
         draggedItem = null
         draggedItemAbsolutePosition = null
-        currentDropPosition = null
+        hover.leave()
 
         if (key == null || startOffset == null) return
         droppedItemKey = key
@@ -196,38 +189,9 @@ data class LazyDragAndDropListState(
         droppedItemKey = null
     }
 
-    private var scrollJob: Job? = null
-    private var currentScrollDelta = 0.0f
+    suspend fun enableScrolling(delta: Float) = scrolling.enableScrolling(delta)
 
-    /**
-     * Scroll the lazy grid by `delta` px per second until [endScrolling] is called
-     */
-    suspend fun enableScrolling(delta: Float) {
-        if (currentScrollDelta == delta) return
-        coroutineScope {
-            scrollJob?.cancelAndJoin()
-            scrollJob = launch {
-                currentScrollDelta = delta
-                delay(500)
-                var lastFrame = awaitFrame()
-                while (isActive) {
-                    val frame = awaitFrame()
-                    val timeDelta = frame - lastFrame
-                    listState.scrollBy(delta * timeDelta / 1000_000_000f)
-                    lastFrame = frame
-                }
-            }
-        }
-    }
-
-    /**
-     * Cancel scrolling
-     */
-    fun endScrolling() {
-        currentScrollDelta = 0f
-        scrollJob?.cancel()
-        scrollJob = null
-    }
+    fun endScrolling() = scrolling.endScrolling()
 }
 
 @Composable

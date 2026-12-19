@@ -128,7 +128,6 @@ internal object FitTrendData {
                 } while (token != null)
                 points.mapValues { (_, row) -> row.weight.inKilograms }
             }
-            else -> emptyMap()
         }
         return FitTrendHistory(values, limited = from != start)
     }

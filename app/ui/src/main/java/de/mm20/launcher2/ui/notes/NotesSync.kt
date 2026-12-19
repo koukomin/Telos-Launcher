@@ -273,7 +273,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
         val json = "application/json".toMediaType()
         val remote: JSONArray = http.newCall(ncRequest(ncBase()).build()).execute().use {
             if (!it.isSuccessful) error("Nextcloud ${it.code}")
-            JSONArray(it.body!!.string())
+            JSONArray(it.body.string())
         }
         var incomplete = false
         // notes deleted for good here are deleted on the server first
@@ -298,7 +298,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
                 if (n.trashed) continue
                 http.newCall(ncRequest(ncBase()).post(body).build()).execute().use { resp ->
                     if (resp.isSuccessful) {
-                        val created = JSONObject(resp.body!!.string())
+                        val created = JSONObject(resp.body.string())
                         val id = created.getLong("id").toString()
                         // the server sets the modification time: take it over, or the next sync reads the note back
                         store.update(n.id, expected = n.modifiedAt) { it.copy(ncId = id, modifiedAt = maxOf(it.modifiedAt, created.optLong("modified") * 1000)) }; up++
@@ -320,7 +320,7 @@ class NotesSync(private val context: Context, private val store: NotesStore) {
                 } else if (n.modifiedAt > rm + 1000) {
                     http.newCall(ncRequest("${ncBase()}/$tag").put(body).build()).execute().use { resp ->
                         if (resp.isSuccessful) {
-                            val newMod = runCatching { JSONObject(resp.body!!.string()).optLong("modified") * 1000 }.getOrDefault(0)
+                            val newMod = runCatching { JSONObject(resp.body.string()).optLong("modified") * 1000 }.getOrDefault(0)
                             store.update(n.id, expected = n.modifiedAt) { it.copy(modifiedAt = maxOf(it.modifiedAt, newMod)) }
                             up++
                         } else incomplete = true
