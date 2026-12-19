@@ -481,7 +481,7 @@
     <string name="floating_launcher_notification_title">Schwebender Launcher ist aktiv</string>
     <string name="floating_launcher_notification_text">Tippen, um Einstellungen zu ändern</string>
     <string name="preference_screen_dynamic_island">Dynamic Island</string>
-    <string name="preference_screen_dynamic_island_summary">Eine kleine Pille über anderen Apps für Live-Medien, Anrufe, Timer und Laden</string>
+    <string name="preference_screen_dynamic_island_summary">Eine kleine Leiste über anderen Apps für Anrufe, Timer, Medien, Ladevorgang, Taschenlampe, Wecker, Kalender, Benachrichtigungen, Ton und VPN</string>
     <string name="preference_dynamic_island">Dynamic Island aktivieren</string>
     <string name="missing_permission_dynamic_island">Zum Anzeigen der Dynamic Island-Pille über anderen Apps ist die Berechtigung „Über anderen Apps einblenden“ erforderlich.</string>
     <string name="missing_permission_dynamic_island_calls">Zum Erkennen eines aktiven Anrufs ist die Telefonstatus-Berechtigung erforderlich.</string>
