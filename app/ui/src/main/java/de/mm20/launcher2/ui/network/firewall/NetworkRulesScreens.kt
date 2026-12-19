@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.network.firewall
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -297,6 +298,7 @@ internal fun AddRuleDialog(
     val apps by directory.apps.collectAsState()
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(title ?: stringResource(if (isIp) I18nR.string.netfw_c_add_ip else I18nR.string.netfw_c_add_domain))  } },
         text = {
@@ -337,7 +339,7 @@ internal fun AddRuleDialog(
                     )
                 }
                 Box {
-                    DropdownMenu(expanded = pickApp, onDismissRequest = { pickApp = false }) {
+                    TelosDropdownMenu(expanded = pickApp, onDismissRequest = { pickApp = false }) {
                         var appQuery by remember { mutableStateOf("") }
                         de.mm20.launcher2.ui.component.TelosSearchBar(appQuery, { appQuery = it }, stringResource(I18nR.string.hc_search))
                         apps.filter { it.hasInternet && de.mm20.launcher2.comms.search.TelosSearch.matches(appQuery, it.label, it.packageName) }.forEach { app ->

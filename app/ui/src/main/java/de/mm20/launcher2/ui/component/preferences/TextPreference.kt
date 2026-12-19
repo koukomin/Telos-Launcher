@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.component.preferences
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,13 +26,10 @@ fun TextPreference(
 
     if (showDialog) {
         var textFieldValue by rememberSaveable { mutableStateOf(value) }
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { showDialog = false },
-            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
             title = {
-                TelosCyberHeading {
-                    Text(text = title, style = MaterialTheme.typography.titleLarge)
-                }
+                Text(text = title, style = MaterialTheme.typography.titleLarge)
             },
             text = {
                 OutlinedTextField(

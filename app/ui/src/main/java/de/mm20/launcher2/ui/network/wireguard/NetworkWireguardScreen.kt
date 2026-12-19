@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.network.wireguard
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -137,7 +138,7 @@ fun NetworkWireguardScreen() {
                 FloatingActionButton(onClick = { addMenu = true }) {
                     Icon(painterResource(IconsNetworkWireguardScreen.add_24px), contentDescription = stringResource(I18nR.string.nwg_add))
                 }
-                DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
+                TelosDropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(I18nR.string.nwg_add_new)) }, onClick = {
                         addMenu = false
                         editingIsNew = true
@@ -255,6 +256,7 @@ fun NetworkWireguardScreen() {
     if (pasting) {
         var text by remember { mutableStateOf("") }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { pasting = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.nwg_add_paste))  } },
             text = {

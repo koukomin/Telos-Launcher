@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.tv
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.animation.core.LinearEasing
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -247,7 +247,7 @@ fun TvChannelCard(
                 )
             }
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
                 text = {
                     Text(stringResource(if (favorite) I18nR.string.au12_tvui_favorite_remove else I18nR.string.au12_tvui_favorite_add))

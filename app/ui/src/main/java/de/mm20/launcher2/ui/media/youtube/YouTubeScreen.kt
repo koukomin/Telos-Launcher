@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.media.youtube
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.activity.compose.BackHandler
 import kotlin.ranges.*
 import kotlin.collections.*
@@ -501,6 +503,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
 
     playlistTarget?.let { entry ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { playlistTarget = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_youtube_add_playlist))  } },
             text = {
@@ -564,6 +567,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
         var importing by remember { mutableStateOf(false) }
 
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { accountPanel = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_account))  } },
             text = {
@@ -717,7 +721,7 @@ internal fun FlowMediaCard(
                         contentDescription = stringResource(I18nR.string.au10_music_more)
                     )
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                TelosDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (isFavorite) I18nR.string.hf_files_remove_favorite else I18nR.string.hc_add_to_favorites)) },
                         onClick = { onFavorite(); menuOpen = false }

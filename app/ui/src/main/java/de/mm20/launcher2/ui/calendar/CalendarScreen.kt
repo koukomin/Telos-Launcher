@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.calendar
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -316,6 +317,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
             onDelete = { id -> if (e.rrule != null) confirmDelete = id else { vm.io { vm.repo.delete(id) }; draft = null } })
         confirmDelete?.let { id ->
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { confirmDelete = null },
                 title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au_planner_delete_series_title))  } },
                 text = { Text(stringResource(I18nR.string.au_planner_delete_series_message)) },
@@ -337,6 +339,7 @@ private fun CalendarContent(vm: CalendarViewModel) {
                 
                 if (showQuickAdd) {
                     AlertDialog(
+                        containerColor = virtualAppPopup(),
                         onDismissRequest = { showQuickAdd = false },
                         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.quick_event_title))  } },
                         text = {
@@ -642,13 +645,13 @@ private fun EventEditor(d: Draft, writable: List<DeviceCalendar>, all: List<Devi
         OutlinedTextField(d.description, { onChange(d.copy(description = it)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(I18nR.string.cal_description)) }, minLines = 3)
         Box {
             OutlinedButton(onClick = { repeatMenu = true }) { Text(stringResource(I18nR.string.cal_repeat) + ": " + stringResource(repeatLabels[d.repeat])) }
-            DropdownMenu(repeatMenu, { repeatMenu = false }) { repeatLabels.forEachIndexed { i, r -> DropdownMenuItem(text = { Text(stringResource(r)) }, onClick = { repeatMenu = false; onChange(d.copy(repeat = i)) }) } }
+            TelosDropdownMenu(repeatMenu, { repeatMenu = false }) { repeatLabels.forEachIndexed { i, r -> DropdownMenuItem(text = { Text(stringResource(r)) }, onClick = { repeatMenu = false; onChange(d.copy(repeat = i)) }) } }
         }
         Box {
             OutlinedButton(onClick = { remMenu = true }) {
                 Text(stringResource(I18nR.string.cal_reminder) + ": " + (d.reminder?.let { if (it == 0) stringResource(I18nR.string.cal_reminder_at_time) else stringResource(I18nR.string.cal_reminder_before, it) } ?: stringResource(I18nR.string.cal_reminder_none)))
             }
-            DropdownMenu(remMenu, { remMenu = false }) {
+            TelosDropdownMenu(remMenu, { remMenu = false }) {
                 reminders.forEach { m -> DropdownMenuItem(text = { Text(m?.let { if (it == 0) stringResource(I18nR.string.cal_reminder_at_time) else stringResource(I18nR.string.cal_reminder_before, it) } ?: stringResource(I18nR.string.cal_reminder_none)) }, onClick = { remMenu = false; onChange(d.copy(reminder = m)) }) }
             }
         }
@@ -656,7 +659,7 @@ private fun EventEditor(d: Draft, writable: List<DeviceCalendar>, all: List<Devi
             OutlinedButton(onClick = { calMenu = true }, enabled = d.id == null) {
                 Box(Modifier.size(12.dp).clip(CircleShape).background(Color(cal?.color ?: 0))); Spacer(Modifier.width(8.dp)); Text(cal?.name ?: "")
             }
-            DropdownMenu(calMenu, { calMenu = false }) { writable.forEach { c -> DropdownMenuItem(text = { Text("${c.name} (${c.account})") }, onClick = { calMenu = false; onChange(d.copy(calendarId = c.id)) }) } }
+            TelosDropdownMenu(calMenu, { calMenu = false }) { writable.forEach { c -> DropdownMenuItem(text = { Text("${c.name} (${c.account})") }, onClick = { calMenu = false; onChange(d.copy(calendarId = c.id)) }) } }
         }
         if (d.repeat != 0 && d.id != null) Text(stringResource(I18nR.string.cal_series_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -666,6 +669,7 @@ private fun EventEditor(d: Draft, writable: List<DeviceCalendar>, all: List<Devi
 private fun CalendarsDialog(vm: CalendarViewModel, calendars: List<DeviceCalendar>, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.cal_calendars))  } },
         text = {
@@ -700,7 +704,7 @@ private fun MonthYearDialog(initial: YearMonth, onChoose: (YearMonth) -> Unit, o
     var chosenYear by remember { mutableIntStateOf(initial.year.coerceIn(1, 9999)) }
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val names = remember(locale) { java.text.DateFormatSymbols(locale).months.take(12).toTypedArray() }
-    AlertDialog(onDismissRequest = onDismiss,
+    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(initial.atDay(1).format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)))  } },
         text = {
             Row(Modifier.fillMaxWidth()) {

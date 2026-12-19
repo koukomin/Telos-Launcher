@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -109,6 +110,7 @@ internal fun StremioBackupDialog(onDismiss: () -> Unit) {
     }
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) close() },
         title = { Text(stringResource(I18nR.string.preference_screen_backup)) },
         text = {

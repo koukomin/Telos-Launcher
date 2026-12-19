@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.overlays.Overlay
@@ -139,22 +138,28 @@ fun <T>BottomSheet(
                     enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it },
                     exit = slideOutVertically { it },
                 ) {
-                    val maxSheetHeight = LocalConfiguration.current.screenHeightDp.dp * 0.85f
-                    Surface(
-                        shadowElevation = 1.dp,
-                        shape = BottomSheetDefaults.ExpandedShape,
-                        modifier = Modifier
-                            .statusBarsPadding()
-                            .imePadding()
-                            .fillMaxWidth()
-                            .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
-                            .align(Alignment.BottomCenter)
-                            .heightIn(max = maxSheetHeight)
-                            .wrapContentHeight()
+                    androidx.compose.foundation.layout.BoxWithConstraints(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.BottomCenter,
                     ) {
-                        content(
-                            if (expandedTarget) expandedState.targetState else expandedState.currentState
-                        )
+                        val maxSheetHeight = maxHeight * 0.85f
+                        Surface(
+                            color = virtualAppPopup(),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            shadowElevation = 1.dp,
+                            shape = BottomSheetDefaults.ExpandedShape,
+                            modifier = Modifier
+                                .statusBarsPadding()
+                                .imePadding()
+                                .fillMaxWidth()
+                                .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
+                                .heightIn(max = maxSheetHeight)
+                                .wrapContentHeight()
+                        ) {
+                            content(
+                                if (expandedTarget) expandedState.targetState else expandedState.currentState
+                            )
+                        }
                     }
                 }
             }

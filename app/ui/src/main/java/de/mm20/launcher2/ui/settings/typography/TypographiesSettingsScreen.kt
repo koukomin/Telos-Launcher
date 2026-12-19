@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.typography
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.ui.settings.appearance.BuiltInAppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
@@ -126,6 +127,7 @@ fun TypographiesSettingsScreen() {
     }
     if (deleteTypography != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { deleteTypography = null },
             text = {
                 Text(

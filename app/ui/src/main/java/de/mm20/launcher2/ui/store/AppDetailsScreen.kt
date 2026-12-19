@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.store
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -333,6 +334,7 @@ fun AppDetailsScreen(itemId: String) {
 
         if (confirmRemove) {
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { confirmRemove = false },
                 title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remove_item_question, item.displayName))  } },
                 text = { Text(stringResource(I18nR.string.hc_it_is_only_removed_from_this_list_the_in)) },
@@ -345,6 +347,7 @@ fun AppDetailsScreen(itemId: String) {
         if (renaming) {
             var name by remember { mutableStateOf(item.displayName) }
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { renaming = false },
                 title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_rename))  } },
                 text = { OutlinedTextField(name, { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },

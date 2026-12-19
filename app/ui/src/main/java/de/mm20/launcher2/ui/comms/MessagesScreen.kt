@@ -25,12 +25,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import de.mm20.launcher2.ui.component.TelosSearchBar
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -407,24 +412,38 @@ fun MessagesScreen(
 
     BackHandler(enabled = showArchived) { showArchived = false }
     var inboxMenuOpen by remember { mutableStateOf(false) }
+    val showRootBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
+    val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Column {
+            Column(
+                modifier = Modifier.windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+                    )
+                )
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .padding(start = if (showArchived || showRootBack) 4.dp else 16.dp, end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (showArchived) {
-                        IconButton(onClick = { showArchived = false }) {
+                    if (showArchived || showRootBack) {
+                        IconButton(onClick = { if (showArchived) showArchived = false else navigateBack() }) {
                             Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back))
                         }
                     }
-                    Text(
-                        stringResource(if (showArchived) I18nR.string.comms_archived else I18nR.string.hc_messages),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
+                    Box(Modifier.weight(1f)) {
+                        de.mm20.launcher2.ui.component.TelosCyberHeading {
+                            Text(
+                                stringResource(if (showArchived) I18nR.string.comms_archived else I18nR.string.hc_messages),
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                        }
+                    }
                     Box {
                         IconButton(onClick = { inboxMenuOpen = true }) {
                             Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.comms_menu))

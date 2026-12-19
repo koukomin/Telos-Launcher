@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlin.onSuccess
 import kotlin.onFailure
 
@@ -223,6 +224,7 @@ fun SystemShizukuTab() {
 
     if (showDevOptsDialog) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showDevOptsDialog = false },
             title = { Text(stringResource(I18nR.string.telos_shizuku_devopts_dialog_title)) },
             text = { Text(stringResource(devOptionsStepsRes())) },

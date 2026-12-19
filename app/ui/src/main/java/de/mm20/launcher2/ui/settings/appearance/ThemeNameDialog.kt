@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.appearance
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +22,7 @@ internal fun ThemeNameDialog(
 ) {
     var name by remember(themeKey) { mutableStateOf(initialName) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         text = {
             OutlinedTextField(

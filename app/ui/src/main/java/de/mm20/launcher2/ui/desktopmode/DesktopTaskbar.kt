@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.desktopmode
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -17,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -159,7 +159,7 @@ internal fun DesktopTaskbar(
                     )
 
                     val taskbarHeightPx = DesktopTaskbarHeight.toPixels().toInt()
-                    DropdownMenu(
+                    TelosDropdownMenu(
                         expanded = showTaskMenu,
                         onDismissRequest = { showTaskMenu = false }
                     ) {

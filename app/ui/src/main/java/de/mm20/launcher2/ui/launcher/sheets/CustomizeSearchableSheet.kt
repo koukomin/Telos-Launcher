@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package de.mm20.launcher2.ui.launcher.sheets
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
@@ -204,7 +204,7 @@ fun CustomizeSearchableSheet(
                     },
                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                 )
-                DropdownMenu(
+                TelosDropdownMenu(
                     expanded = showDropdown,
                     onDismissRequest = {
                         showDropdown = false

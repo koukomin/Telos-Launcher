@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.component
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -64,7 +64,7 @@ fun Icons(actions: List<ToolbarAction>, slots: Int) {
                     modifier = Modifier
                         .size(48.dp)
                 ) {
-                    DropdownMenu(
+                    TelosDropdownMenu(
                         expanded = showMenu,
                         onDismissRequest = { showMenu = false },
                         modifier = Modifier.animateContentSize()
@@ -109,7 +109,7 @@ fun Icons(actions: List<ToolbarAction>, slots: Int) {
                                     .size(48.dp)
                                     .offset(0.dp, LocalWindowPosition.current.toDp())
                             ) {
-                                DropdownMenu(
+                                TelosDropdownMenu(
                                     expanded = showMenu,
                                     onDismissRequest = { showMenu = false },
                                     modifier = Modifier.animateContentSize()

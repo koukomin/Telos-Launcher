@@ -182,4 +182,13 @@
     <string name="stremio_audio_media_default">Προεπιλεγμένο κανάλι ήχου του βίντεο</string>
     <string name="stremio_audio_no_primary">Χωρίς κύρια γλώσσα ήχου</string>
     <string name="stremio_audio_media_default_summary">Χρησιμοποιεί το κανάλι ήχου που έχει οριστεί ως προεπιλεγμένο στο βίντεο, όταν υπάρχει.</string>
+    <string name="telos_apps_tab_favorite_media">Αγαπημένα Πολυμέσα</string>
+    <string name="telos_apps_tab_virtual_apps">Εικονικές Εφαρμογές</string>
+    <string name="telos_cloned_apps_empty">Δεν βρέθηκαν κλωνοποιημένες εφαρμογές.</string>
+    <string name="telos_cloned_apps_engine">Μηχανή: %1$s</string>
+    <string name="telos_cloned_apps_launch">Άνοιγμα</string>
+    <string name="telos_cloned_apps_remove">Αφαίρεση</string>
+    <string name="telos_cloned_apps_create">Δημιουργία Κλώνου</string>
+    <string name="telos_settings_appearance_category">Εμφάνιση &amp; Μέγεθος Γραμματοσειράς</string>
+    <string name="telos_settings_security_category">Ασφάλεια &amp; Κλείδωμα</string>
 </resources>

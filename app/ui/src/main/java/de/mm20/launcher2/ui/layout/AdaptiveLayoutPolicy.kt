@@ -7,8 +7,21 @@ import kotlin.math.floor
  */
 object AdaptiveLayoutPolicy {
     const val MinimumTouchTarget = 48f
+    const val CompactHeightThreshold = 480f
     const val ContentWidth = 840f
     const val Gap = 12f
+
+    /** True on short viewports (phone landscape / split-screen) where vertical chrome must stay single-row. */
+    fun isCompactHeight(heightDp: Float): Boolean =
+        heightDp > 0f && heightDp < CompactHeightThreshold
+
+    /** Keeps modal navigation drawers within 82% of narrow screens so a visible scrim tap target always remains. */
+    fun boundedDrawerWidth(availableWidthDp: Float): Float =
+        minOf(320f, (availableWidthDp * 0.82f).coerceAtLeast(200f))
+
+    /** Wrap dialog action buttons vertically/flow when large font scales or narrow widths would clip labels. */
+    fun shouldWrapDialogActions(availableWidthDp: Float, fontScale: Float): Boolean =
+        fontScale >= 1.35f || availableWidthDp < 320f
 
     fun columns(width: Float, minimumCell: Float, preferred: Int = Int.MAX_VALUE): Int =
         minOf(preferred.coerceAtLeast(1), floor(width.coerceAtLeast(0f) / minimumCell.coerceAtLeast(MinimumTouchTarget)).toInt().coerceAtLeast(1))

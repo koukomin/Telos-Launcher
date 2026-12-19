@@ -3,9 +3,6 @@ package de.mm20.launcher2.ui.media.hub
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.media.video.VideoPrefs
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreferenceItem
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
@@ -44,11 +41,11 @@ fun MediaSettingsDialog(onDismiss: () -> Unit) {
     val defaultAudio = stringResource(I18nR.string.au3_appearance_font_default) + " · " + stringResource(I18nR.string.dl_category_audio)
     val choices = listOf(ListPreferenceItem(automatic, VideoPrefs.LANG_AUTO_USER)) + languages
 
-    AlertDialog(
+    TelosDialog(
+        title = stringResource(I18nR.string.telos_media_settings),
         onDismissRequest = onDismiss,
-        title = { TelosCyberHeading { Text(stringResource(I18nR.string.telos_media_settings), style = MaterialTheme.typography.titleLarge) } },
         text = {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(I18nR.string.media_settings_ui_appearance), style = MaterialTheme.typography.titleMedium)
                 SwitchPreference(
                     title = stringResource(I18nR.string.vn_match_frame_rate),

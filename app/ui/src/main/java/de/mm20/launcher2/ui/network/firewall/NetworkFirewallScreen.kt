@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.network.firewall
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -23,7 +25,6 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -170,6 +171,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
 
     pendingBulk?.let { kind ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { pendingBulk = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au4_confirms_bulk_title))  } },
             text = { Text(stringResource(when (kind) {
@@ -195,6 +197,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
 
     if (confirmReset) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmReset = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netfw_bulk_reset))  } },
             text = { Text(stringResource(I18nR.string.au2_netsec_reset_message, shown.size)) },
@@ -220,7 +223,7 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
                 IconButton(onClick = { menu = true }) {
                     Icon(painterResource(IconsNetworkFirewallScreen.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (packageName == null) {
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.netfw_filter_all)) }, onClick = { category = null; menu = false })
                         categories.forEach { (value, label) ->
@@ -497,7 +500,7 @@ private fun AppRuleRow(
                 Preference(title = stringResource(I18nR.string.hc_notes), summary = rule.note, onClick = { editNote = true })
                 if (editNote) {
                     var note by remember { mutableStateOf(rule.note) }
-                    AlertDialog(onDismissRequest = { editNote = false },
+                    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { editNote = false },
                         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_notes))  } },
                         text = { OutlinedTextField(note, { note = it }, modifier = Modifier.fillMaxWidth()) },
                         confirmButton = { TextButton(onClick = { onRule(rule.copy(note = note.trim())); editNote = false }) { Text(stringResource(I18nR.string.hc_save)) } },
@@ -519,7 +522,7 @@ private fun AppRuleRow(
                             icon = IconsNetworkFirewallScreen.timer_24px,
                             onClick = { open = true },
                         )
-                        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                        TelosDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                             listOf(
                                 I18nR.string.netfw_temp_15m to 15L * 60_000,
                                 I18nR.string.netfw_temp_1h to 60L * 60_000,

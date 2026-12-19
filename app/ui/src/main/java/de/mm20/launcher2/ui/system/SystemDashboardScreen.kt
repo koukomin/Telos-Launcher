@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.i18n.R as I18nR
@@ -47,7 +48,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.text.font.FontWeight
@@ -184,11 +184,14 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             drawCircle(scheme.tertiary.copy(alpha = 0.10f), r * 1.4f, c, style = Stroke(width = 3f))
         }
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (backStack.isNotEmpty() || currentTab != 0) {
+            val canNavigateBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
+            val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
+            val showBack = currentTab != 0 || canNavigateBack
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (showBack) {
                     IconButton(onClick = {
                         if (tabDispatcher?.back(backStack.lastOrNull()) != true) {
-                            if (currentTab != 0) currentTab = 0 else backStack.removeLastOrNull()
+                            if (currentTab != 0) currentTab = 0 else navigateBack()
                         }
                     }) {
                         Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back))
@@ -205,7 +208,7 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                     }),
                     status = stringResource(I18nR.string.net_hub_status),
                     statusColor = TelosCyber.NeonCyan,
-                    modifier = Modifier.weight(1f).padding(start = if (backStack.isNotEmpty()) 0.dp else 8.dp),
+                    modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 8.dp),
                 )
                 Box {
                     IconButton(onClick = { showMenu = true }) {
@@ -226,6 +229,10 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                     }
                 }
             }
+            androidx.compose.runtime.CompositionLocalProvider(
+                de.mm20.launcher2.ui.component.scaffold.LocalTelosChromeOwner provides true,
+            ) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
             if (currentTab == 1) {
                 de.mm20.launcher2.ui.settings.tweaks.TweaksSettingsScreen()
             } else if (currentTab == 2) {
@@ -380,6 +387,8 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                 }
             }
             }
+            }
+            }
         }
     }
     if (showFontSize) {
@@ -501,7 +510,7 @@ private fun BatteryCard() {
         }
 
         if (showDetails) {
-            ModalBottomSheet(onDismissRequest = { showDetails = false }, sheetState = rememberModalBottomSheetState()) {
+            TelosBottomSheet(onDismissRequest = { showDetails = false }, sheetState = rememberModalBottomSheetState()) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(I18nR.string.battery_details_health), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     InfoLine(stringResource(I18nR.string.battery_charge_level), "${info.percent}%")

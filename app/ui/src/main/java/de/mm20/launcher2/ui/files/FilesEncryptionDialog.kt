@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -38,7 +39,7 @@ fun FilesEncryptionDialog(source: File, decrypt: Boolean, onDismiss: () -> Unit,
     fun dismiss() {
         if (job?.isActive == true) job?.cancel() else { password = ""; confirmation = ""; onDismiss() }
     }
-    AlertDialog(onDismissRequest = { if (job?.isActive != true) dismiss() },
+    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (job?.isActive != true) dismiss() },
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn, dismissOnBackPress = job?.isActive != true, dismissOnClickOutside = job?.isActive != true),
         title = { TelosCyberHeading {  Text(stringResource(if (decrypt) I18nR.string.telos_files_decrypt else I18nR.string.telos_files_encrypt))  } },
         text = {

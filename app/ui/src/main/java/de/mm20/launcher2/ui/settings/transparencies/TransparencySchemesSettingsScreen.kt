@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.settings.transparencies
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.settings.appearance.AppearanceThemeControls
 import de.mm20.launcher2.ui.settings.appearance.BuiltInAppearanceThemeControls
 import de.mm20.launcher2.i18n.R as I18nR
@@ -135,6 +136,7 @@ fun TransparencySchemesSettingsScreen() {
     }
     if (deleteTransparencies != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { deleteTransparencies = null },
             text = {
                 Text(

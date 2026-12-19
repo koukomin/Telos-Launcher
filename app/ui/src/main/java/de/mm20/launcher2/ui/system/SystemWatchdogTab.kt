@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -181,7 +182,7 @@ fun SystemWatchdogTab() {
     }
 
     actionEvent?.let { ev ->
-        ModalBottomSheet(
+        TelosBottomSheet(
             onDismissRequest = { actionEvent = null },
             containerColor = virtualAppPopup()
         ) {
