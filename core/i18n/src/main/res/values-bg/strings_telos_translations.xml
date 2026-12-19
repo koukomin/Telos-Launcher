@@ -2689,4 +2689,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Снимки: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">супена лъжица (САЩ)</item>
+        <item quantity="other">супени лъжици (САЩ)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">чаена лъжичка (САЩ)</item>
+        <item quantity="other">чаени лъжички (САЩ)</item>
+    </plurals>
 </resources>

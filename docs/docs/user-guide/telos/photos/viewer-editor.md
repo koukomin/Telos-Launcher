@@ -15,13 +15,7 @@ Open a picture from the gallery, from Telos Files, or from another app's "Open w
 | Double tap | Zooms to 2.5x, or back to fit when already zoomed |
 | Drag while zoomed | Pans the picture, limited to its edges |
 | Swipe down (not zoomed) | Closes the viewer |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:92e82e949f87145649a0d51a11f68eb42117066c8eb1b563f5fc97c0ba126b04 -->
-
-| Tap once | Hides or shows the viewer controls |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:92e82e949f87145649a0d51a11f68eb42117066c8eb1b563f5fc97c0ba126b04 -->Tap once | Hides or shows the viewer controls<!-- /coderabbit-ai-generated:v1 --> |
 | Back arrow (top left) | Closes the viewer |
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -74,11 +68,7 @@ The floating bar offers Share, Favorite, Edit, Delete (when supported) and Detai
 | Edit | Opens the [editor](#the-editor) for a still picture |
 | Details | Shows and edits [metadata](#metadata-exif) |
 | Favorite | Stars the item in the Recents / Favorites strip of the gallery |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:e831a8bb5b594120f8446b4b9014c755ff6ef697debb2410701ffc390b12827b -->
-
-| Overflow | OCR for pictures, slideshow, wallpaper and other actions |
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:e831a8bb5b594120f8446b4b9014c755ff6ef697debb2410701ffc390b12827b -->Overflow | OCR for pictures, slideshow, wallpaper and other actions |
 | Delete | Requests deletion for media-library items on Android 11 and later |
 
 <!-- /coderabbit-ai-generated:v1 -->
@@ -234,13 +224,7 @@ Smaller images keep their size. Use the Perspective X and Y sliders to straighte
 | Item | Where | Default | Effect |
 | --- | --- | --- | --- |
 | Save folder of edits | fixed | `Pictures/Telos` | Not configurable |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:1f5dc4747a294fd62be32a135fb64183916713ad9f2b25f2961f5e996b2a12c3 -->
-
-| JPEG quality | editor slider | 95 | Choose 1–100 for each JPEG copy |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:1f5dc4747a294fd62be32a135fb64183916713ad9f2b25f2961f5e996b2a12c3 -->JPEG quality | editor slider | 95 | Choose 1–100 for each JPEG copy<!-- /coderabbit-ai-generated:v1 --> |
 | Maximum side of clean copies | fixed | about 4096 px | Not configurable |
 
 <!-- coderabbit-ai-generated:v1 -->

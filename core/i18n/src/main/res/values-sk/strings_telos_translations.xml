@@ -2642,4 +2642,14 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotky: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">polievková lyžica (USA)</item>
+        <item quantity="few">polievkové lyžice (USA)</item>
+        <item quantity="other">polievkových lyžíc (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">čajová lyžička (USA)</item>
+        <item quantity="few">čajové lyžičky (USA)</item>
+        <item quantity="other">čajových lyžičiek (USA)</item>
+    </plurals>
 </resources>

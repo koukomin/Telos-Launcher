@@ -44,15 +44,9 @@ Presets are bundles shipped with the app. A bundle can set colors, a layout, or 
 | Preset | What it changes |
 | --- | --- |
 | Telos | Glass transparencies, transparent search bar, drawer blur, glass widgets (listed first) |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:db5fe5dbe6033279a319997210fc54476ec1cae37f845b704352d10da15df254 -->
-
-| Telos Mint | Colors: deep teal and mint in dark mode, with a matching light palette |
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:db5fe5dbe6033279a319997210fc54476ec1cae37f845b704352d10da15df254 -->Telos Mint | Colors: deep teal and mint in dark mode, with a matching light palette |
 | Telos Mint AMOLED | Colors: mint with pure black surfaces in dark mode |
-| AMOLED Black | Colors |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| AMOLED Black | Colors<!-- /coderabbit-ai-generated:v1 --> |
 | AMOLED Red, Green, Yellow, Light Blue, Magenta, Orange | Colors: pure black, that accent, white type |
 | Cyberpunk | Colors |
 | Colorful Grid | Colors and layout |

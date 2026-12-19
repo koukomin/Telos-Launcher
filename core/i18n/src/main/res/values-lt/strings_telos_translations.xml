@@ -2009,4 +2009,14 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Nuotraukos: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">valgomasis šaukštas (JAV)</item>
+        <item quantity="few">valgomieji šaukštai (JAV)</item>
+        <item quantity="other">valgomųjų šaukštų (JAV)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">arbatinis šaukštelis (JAV)</item>
+        <item quantity="few">arbatiniai šaukšteliai (JAV)</item>
+        <item quantity="other">arbatinių šaukštelių (JAV)</item>
+    </plurals>
 </resources>

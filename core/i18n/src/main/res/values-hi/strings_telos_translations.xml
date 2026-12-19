@@ -2466,4 +2466,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">फ़ोटो: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">बड़ा चम्मच (अमेरिका)</item>
+        <item quantity="other">बड़े चम्मच (अमेरिका)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">छोटा चम्मच (अमेरिका)</item>
+        <item quantity="other">छोटे चम्मच (अमेरिका)</item>
+    </plurals>
 </resources>

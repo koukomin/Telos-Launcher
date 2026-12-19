@@ -810,4 +810,10 @@
     <string name="weather_dashboard_daily">Prakiraan harian</string>
     <string name="weather_dashboard_dew">Titik embun</string>
     <string name="weather_dashboard_probability">Peluang presipitasi</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">sendok makan (AS)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">sendok teh (AS)</item>
+    </plurals>
 </resources>
