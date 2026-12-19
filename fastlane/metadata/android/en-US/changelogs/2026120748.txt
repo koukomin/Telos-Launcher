@@ -2,7 +2,7 @@
 • Weather alerts, maps and interactive charts.
 • Stremio accounts, cache, audio and subtitles.
 • Viewer: crop handles, redo and export options.
-• Tor/WireGuard reader closes old WebViews.
+• Web app routing list; safer Tor/WG reader.
 • Faster YouTube startup and unified Media settings.
 • Add-on notice and torrent risks.
 • Recover creative videos when saving fails.
