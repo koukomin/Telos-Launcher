@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.webapp
 
 import de.mm20.launcher2.search.WebAppShortcut
 import java.util.UUID
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Android identifies notifications by (tag, id). Keep a website's replacement tag within its
@@ -18,3 +19,10 @@ internal fun webAppNotificationTag(shortcutKey: String?, shortcutUrl: String, ta
 internal fun canPostWebAppNotification(shortcut: WebAppShortcut?, openedUrl: String): Boolean =
     shortcut != null && shortcut.notificationsEnabled && shortcut.rendererPackage == null &&
         shortcut.url == openedUrl
+
+/** Scope early injection to the saved HTTP(S) origin, with no wildcard or URL credentials. */
+internal fun webAppNotificationOrigin(address: String): String? {
+    val url = address.toHttpUrlOrNull() ?: return null
+    if (url.username.isNotEmpty() || url.password.isNotEmpty()) return null
+    return url.newBuilder().encodedPath("/").query(null).fragment(null).build().toString().removeSuffix("/")
+}

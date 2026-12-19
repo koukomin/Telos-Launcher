@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutDeserializer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -20,6 +21,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class, sdk = [28])
 class WebAppNotificationIdentityTest {
+    @Test fun earlyInjectionUsesOnlyTheExactHttpOrigin() {
+        assertEquals("https://example.com:8443", webAppNotificationOrigin("https://example.com:8443/inbox?tab=1#top"))
+        assertEquals("https://[::1]", webAppNotificationOrigin("https://[::1]:443/home"))
+        assertNull(webAppNotificationOrigin("https://user@example.com/inbox"))
+        assertNull(webAppNotificationOrigin("file:///local.html"))
+    }
+
     @Test fun aLoadedPageCanOnlyPostWhileItsShortcutRemainsEnabledAndEmbedded() = runBlocking {
         val url = "https://example.com"
         val deserializer = WebAppShortcutDeserializer()
