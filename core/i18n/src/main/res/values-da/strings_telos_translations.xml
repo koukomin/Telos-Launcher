@@ -1798,4 +1798,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Billeder: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">spiseskefuld (USA)</item>
+        <item quantity="other">spiseskefulde (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teskefuld (USA)</item>
+        <item quantity="other">teskefulde (USA)</item>
+    </plurals>
 </resources>

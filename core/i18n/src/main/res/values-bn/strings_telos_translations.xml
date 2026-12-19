@@ -2192,4 +2192,10 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">ছবি: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">টেবিল চামচ (মার্কিন)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">চা চামচ (মার্কিন)</item>
+    </plurals>
 </resources>
