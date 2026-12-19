@@ -73,6 +73,8 @@ data class StoreDashboardRoute(
     val addUrl: String = "",
     val initialQuery: String = "",
     val recommendedCategory: RecommendedCategory? = null,
+    val openTelosChangelog: Boolean = false,
+    val changelogRequestId: Long = 0L,
 ) : NavKey
 
 @Composable
@@ -80,6 +82,8 @@ fun StoreDashboardScreen(
     initialLink: String = "",
     initialQuery: String = "",
     recommendedCategory: RecommendedCategory? = null,
+    openTelosChangelog: Boolean = false,
+    changelogRequestId: Long = 0L,
 ) {
     val viewModel: StoreViewModel = viewModel()
     val backStack = LocalBackStack.current
@@ -121,6 +125,14 @@ fun StoreDashboardScreen(
     var showInstalled by remember { mutableStateOf(false) }
     var showTerminal by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+
+    var changelogHandled by rememberSaveable(openTelosChangelog, changelogRequestId) { mutableStateOf(false) }
+    LaunchedEffect(openTelosChangelog, changelogRequestId) {
+        if (openTelosChangelog && !changelogHandled) {
+            changelogHandled = true
+            backStack.add(TelosReleaseNotesRoute)
+        }
+    }
 
     // an address that opened the Store is handled once, not again after a rotation
     var linkHandled by rememberSaveable(initialLink) { mutableStateOf(false) }

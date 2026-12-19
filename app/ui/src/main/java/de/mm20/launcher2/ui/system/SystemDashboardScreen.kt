@@ -241,7 +241,12 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
             ) {
                 item {
                     var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+                    var telosVersion by remember { mutableStateOf<String?>(null) }
                     LaunchedEffect(Unit) {
+                        telosVersion = withContext(Dispatchers.IO) {
+                            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+                                .getOrNull()?.takeIf { it.isNotBlank() }
+                        }
                         storage = withContext(Dispatchers.IO) {
                             runCatching {
                                 val stats = android.os.StatFs(android.os.Environment.getDataDirectory().path)
@@ -264,6 +269,13 @@ fun SystemDashboardScreen(initialTab: String = "", requestId: Long = 0L) {
                         ramLine = ramLine,
                         storageLine = storageLine,
                         batteryLine = null,
+                        versionLine = telosVersion?.let { "Telos $it" },
+                        onVersionClick = {
+                            context.startActivity(android.content.Intent(context, de.mm20.launcher2.ui.settings.SettingsActivity::class.java).apply {
+                                putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_ROUTE, de.mm20.launcher2.applock.SettingsDeepLinkContract.ROUTE_STORE)
+                                putExtra(de.mm20.launcher2.applock.SettingsDeepLinkContract.EXTRA_STORE_TELOS_CHANGELOG, true)
+                            })
+                        },
                     )
                 }
                 if (showHubSearch) item {

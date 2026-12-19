@@ -1,9 +1,10 @@
+• System: tap the Telos version for Store release notes.
 • YouTube Music retries expired audio links on resume.
-• Music keeps the correct song in long saved queues.
+• Music restores the current song in long queues.
 • Headset double tap resumes paused Telos Media.
-• Media: clearer mini player on phones with large text.
+• Media: clearer mini player with large text.
 • Stremio: unsupported sources no longer show Play.
-• Web apps: icon picker adapts to the available height.
-• Weather: clearer controls and a new expanded notification.
-• System: text size is under the display settings.
-• Shizuku: includes the upstream Binder and log fixes.
+• Web apps: adaptive icon picker.
+• Weather: expanded notification.
+• System: text size in display settings.
+• Shizuku: Binder and logging fixes.
