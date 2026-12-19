@@ -54,15 +54,13 @@ internal class WikipediaRepository(
             return null
         }
 
-        val page = result.query?.pages?.values?.toList()?.getOrNull(0) ?: return null
-
-        val image = result.query.pages.values.toList().getOrNull(0)?.thumbnail?.source
+        val page = result.query?.pages?.values?.firstOrNull() ?: return null
 
         return Wikipedia(
             label = page.title,
             id = page.pageid,
             text = page.extract,
-            imageUrl = image,
+            imageUrl = page.thumbnail?.source,
             sourceUrl = page.fullurl,
             wikipediaUrl = baseUrl,
             sourceName = context.getString(I18nR.string.wikipedia_source),
