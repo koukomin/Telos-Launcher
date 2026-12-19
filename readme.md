@@ -1896,9 +1896,9 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 <!-- /coderabbit-ai-generated:v1 -->
 - **Tor / Web3:** embedded Tor for `.onion` DNS and Tor-only app routing (TCP, blocked while Tor is unavailable within the running VPN); optional startup on visible onion queries. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:f486637c1d830bf35f3daa32e76fd0ee22e5459b4e2498579674052d6fb90c8c -->
+<!-- coderabbit-ai-generated-section:v1:93c8d55217e3b4a7de8d8f2bd9f8b84ff8814a3c2a9c75c6d15d2915feffc5d7 -->
 
-Telos itself remains outside the VPN. For individual HTTPS shortcuts, select the Tor or WireGuard plain text renderer. It requires the corresponding local proxy and does not open an interactive browser.
+Telos itself remains outside the VPN. For an individual HTTPS shortcut, choose the Tor or WireGuard plain text renderer. It can open same-site HTTPS links and clears the page when the selected local proxy disconnects. Scripts, sign-in forms and downloads are unavailable in this reader.
 
 <!-- /coderabbit-ai-generated:v1 --> Read-only ASCII Web3 lookup separates websites and wallet addresses: `.eth` through ENS Ideas / eth.limo, supported Unstoppable names through your own HTTPS API proxy. Explicit website gateways, no universal blockchain DNS claim. [Setup and limits](docs/docs/user-guide/telos/network/tor-web3.md).
 - **WireGuard:** import `.conf` files, from a QR code image or pasted text, or add tunnels by hand, a system default tunnel, a tunnel per app, "only on mobile data" and lockdown (block the app while its tunnel is down). The tunnels run inside the engine, no second VPN is needed

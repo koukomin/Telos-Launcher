@@ -61,6 +61,7 @@ import de.mm20.launcher2.ui.component.withPrivateKeyboard
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
 import de.mm20.launcher2.webappshortcuts.CustomTabsBrowsers
+import de.mm20.launcher2.webappshortcuts.webAppIconData
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -150,7 +151,7 @@ fun EditWebAppShortcutSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                val iconModel = iconUri ?: faviconUrl
+                val iconModel = webAppIconData(rendererPackage, iconUri, faviconUrl)
                 if (iconModel != null) {
                     AsyncImage(
                         model = iconModel,
