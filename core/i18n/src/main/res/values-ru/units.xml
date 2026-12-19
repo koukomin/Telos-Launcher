@@ -503,4 +503,10 @@
         <item quantity="other">жидких унций (имперских)</item>
     </plurals>
     <string name="unit_tablespoon_symbol">ст. л.</string>
+    <plurals name="unit_pint_imp">
+        <item quantity="one">британская пинта</item>
+        <item quantity="few">британские пинты</item>
+        <item quantity="many">британских пинт</item>
+        <item quantity="other">британской пинты</item>
+    </plurals>
 </resources>
