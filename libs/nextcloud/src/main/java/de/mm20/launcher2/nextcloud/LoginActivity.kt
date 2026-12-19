@@ -2,7 +2,6 @@ package de.mm20.launcher2.nextcloud
 import de.mm20.launcher2.i18n.R as I18nR
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge

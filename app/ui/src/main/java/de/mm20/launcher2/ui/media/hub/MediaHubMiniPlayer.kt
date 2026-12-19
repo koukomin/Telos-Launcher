@@ -1,8 +1,5 @@
 package de.mm20.launcher2.ui.media.hub
-import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.verticalScroll
@@ -21,27 +18,17 @@ import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.State
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.zIndex
-import de.mm20.launcher2.ui.media.music.rememberArtworkTint
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -50,6 +37,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,11 +45,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,15 +58,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import de.mm20.launcher2.ui.component.frostedGlass
-import de.mm20.launcher2.ui.component.TelosCyber
-import de.mm20.launcher2.ui.component.telosTechSurface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -88,9 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.media.music.MusicViewModel
 import de.mm20.launcher2.ui.media.tv.TvViewModel
@@ -169,122 +151,139 @@ internal fun HubMiniPlayer(
 
         val scheme = MaterialTheme.colorScheme
         val artUrl = if (isMusic) musicNow?.artUri?.toString() else null
-        val cardShape = RoundedCornerShape(8.dp)
         val haptic = LocalHapticFeedback.current
         val duration = musicNow?.durationMs ?: 0L
-        val miniAccent = when {
-            isMusic -> TelosCyber.NeonCyan
-            isTv -> TelosCyber.NeonMagenta
-            else -> TelosCyber.NeonGreen
+        val isRecordingLabel = if (isRecording) I18nR.string.au2_radio2_stop_recording else I18nR.string.au2_radio2_record
+        val recordIcon = if (isRecording) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px
+        val secondaryActions = when {
+            isMusic -> listOf(MiniPlayerAction(BaseR.drawable.skip_next_24px, I18nR.string.hc_next) { musicVm.next() })
+            isTv -> listOf(MiniPlayerAction(BaseR.drawable.close_24px, I18nR.string.hc_stop) { tvVm.stop() })
+            else -> listOf(
+                MiniPlayerAction(recordIcon, isRecordingLabel) {
+                    radioVm.toggleRecording(context)?.let {
+                        android.widget.Toast.makeText(context, context.getString(it), android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                },
+                MiniPlayerAction(BaseR.drawable.close_24px, I18nR.string.hc_stop) { radioVm.stop() },
+            )
         }
         val miniShape = RoundedCornerShape(24.dp)
+        var more by remember(display) { mutableStateOf(false) }
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Surface(
-            shape = miniShape,
-            color = Color.Transparent,
-            contentColor = scheme.onSurface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 640.dp)
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-                .telosTechSurface(borderColor = miniAccent, shape = miniShape),
-        ) {
-            Box {
-            Row(
-                Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Surface(
+                shape = miniShape,
+                color = scheme.surfaceContainerHigh,
+                contentColor = scheme.onSurface,
+                modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClickLabel = stringResource(I18nR.string.au9_mediahub_open_player)) { onOpen(display) }
-                        .padding(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (isTv && lastTv != null) {
-                        de.mm20.launcher2.ui.media.tv.TvLogo(
-                            lastTv!!,
-                            modifier = Modifier.size(48.dp),
-                            corner = 8.dp,
-                            plate = false,
-                        )
-                    } else {
-                    Box(
-                        Modifier.size(48.dp).clip(RoundedCornerShape(6.dp)).background(scheme.secondaryContainer),
-                        contentAlignment = Alignment.Center,
+                BoxWithConstraints {
+                    val compact = maxWidth < 320.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    Row(
+                        Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            painterResource(if (isMusic) BaseR.drawable.music_note_24px else BaseR.drawable.ic_glyph_radio),
-                            contentDescription = null,
-                            tint = scheme.onSecondaryContainer,
-                        )
-                        val art = artUrl
-                        if (art != null) AsyncImage(model = art, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    }
-                    }
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (subtitle.isNotEmpty()) {
-                            Text(
-                                subtitle,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (!isMusic && !isTv && radioError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        Row(
+                            modifier = Modifier.weight(1f)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable(onClickLabel = stringResource(I18nR.string.au9_mediahub_open_player)) { onOpen(display) }
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (!compact) {
+                                if (isTv && lastTv != null) {
+                                    de.mm20.launcher2.ui.media.tv.TvLogo(lastTv!!, modifier = Modifier.size(48.dp), corner = 8.dp, plate = false)
+                                } else {
+                                    Box(
+                                        Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(scheme.secondaryContainer),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            painterResource(if (isMusic) BaseR.drawable.music_note_24px else BaseR.drawable.ic_glyph_radio),
+                                            contentDescription = null,
+                                            tint = scheme.onSecondaryContainer,
+                                        )
+                                        if (artUrl != null) AsyncImage(
+                                            model = artUrl,
+                                            contentDescription = null,
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    }
+                                }
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                if (subtitle.isNotEmpty()) {
+                                    Text(
+                                        subtitle,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (!isMusic && !isTv && radioError != null) scheme.error else scheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                         }
-                    }
-                }
-                IconButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        when {
-                            isMusic -> musicVm.togglePlayPause()
-                            isTv -> if (tvPlaying) tvVm.controller.pause() else tvVm.controller.resume()
-                            else -> radioVm.togglePlayPause()
-                        }
-                    }
-                ) {
-                    Icon(
-                        painterResource(if (playing) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
-                        contentDescription = stringResource(if (playing) I18nR.string.au_music_pause else I18nR.string.hc_play),
-                    )
-                }
-                if (isMusic) {
-                    IconButton(onClick = { musicVm.next() }) {
-                        Icon(painterResource(BaseR.drawable.skip_next_24px), contentDescription = stringResource(I18nR.string.hc_next))
-                    }
-                } else {
-                    if (!isTv) {
                         IconButton(onClick = {
-                            radioVm.toggleRecording(context)?.let { android.widget.Toast.makeText(context, context.getString(it), android.widget.Toast.LENGTH_SHORT).show() }
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            when {
+                                isMusic -> musicVm.togglePlayPause()
+                                isTv -> if (tvPlaying) tvVm.controller.pause() else tvVm.controller.resume()
+                                else -> radioVm.togglePlayPause()
+                            }
                         }) {
                             Icon(
-                                painterResource(if (isRecording) BaseR.drawable.radio_button_checked_24px else BaseR.drawable.radio_button_unchecked_24px),
-                                contentDescription = stringResource(if (isRecording) I18nR.string.au2_radio2_stop_recording else I18nR.string.au2_radio2_record),
-                                tint = if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                painterResource(if (playing) BaseR.drawable.pause_24px else BaseR.drawable.play_arrow_24px),
+                                contentDescription = stringResource(if (playing) I18nR.string.au_music_pause else I18nR.string.hc_play),
                             )
                         }
+                        if (compact) {
+                            Box {
+                                IconButton(onClick = { more = true }) {
+                                    Icon(
+                                        painterResource(BaseR.drawable.more_vert_24px),
+                                        contentDescription = stringResource(I18nR.string.hc_more),
+                                        tint = if (isRecording) scheme.error else scheme.onSurface,
+                                    )
+                                }
+                                DropdownMenu(expanded = more, onDismissRequest = { more = false }, containerColor = virtualAppPopup()) {
+                                    secondaryActions.forEach { action ->
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(action.label)) },
+                                            leadingIcon = { Icon(painterResource(action.icon), contentDescription = null) },
+                                            onClick = { more = false; action.run() },
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            secondaryActions.forEach { action ->
+                                IconButton(onClick = action.run) {
+                                    Icon(
+                                        painterResource(action.icon),
+                                        contentDescription = stringResource(action.label),
+                                        tint = if (action.icon == BaseR.drawable.radio_button_checked_24px) scheme.error else scheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     }
-                    // a radio or TV stream has no next track: stop ends it and removes the bar
-                    IconButton(onClick = { if (isTv) tvVm.stop() else radioVm.stop() }) {
-                        Icon(painterResource(BaseR.drawable.close_24px), contentDescription = stringResource(I18nR.string.hc_stop))
+                    if (isMusic && duration > 0L) {
+                        val fraction = (positionMs.toFloat() / duration).coerceIn(0f, 1f)
+                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(scheme.onSurface.copy(alpha = 0.08f))) {
+                            Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(scheme.primary))
+                        }
                     }
                 }
             }
-            if (isMusic && duration > 0L) {
-                val frac = (positionMs.toFloat() / duration).coerceIn(0f, 1f)
-                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(scheme.onSurface.copy(alpha = 0.08f))) {
-                    Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(scheme.primary))
-                }
-            }
-            }
-        }
         }
     }
 }
+
+private data class MiniPlayerAction(val icon: Int, val label: Int, val run: () -> Unit)
 
 @Suppress("UNUSED_PARAMETER")
 internal fun Modifier.hubGlass(haze: de.mm20.launcher2.ui.component.VirtualAppBlur, blur: Int, color: Color): Modifier =

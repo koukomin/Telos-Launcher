@@ -4,7 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,13 +18,14 @@ import de.mm20.launcher2.comms.stremio.StremioStreamTargets
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.downloads.openInTelosDownloads
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun StremioStreamExtraActions(stream: StreamItem, title: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val viewUri = StremioStreamTargets.externalViewUri(stream, title)
     val download = StremioStreamTargets.downloadUrl(stream, title)
     if (viewUri == null && download == null) return
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (viewUri != null) {
             TextButton(onClick = {
                 runCatching {

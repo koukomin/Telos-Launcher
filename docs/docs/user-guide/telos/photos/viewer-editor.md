@@ -155,13 +155,13 @@ re-encoded and is the safe option.
 <!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:9aedaecc8486cc1c1ea3e6c5fdfbb4d668ec7fd2e2731e5df18a15a657a266f4 -->
+<!-- coderabbit-ai-generated-section:v1:194a2cec693a89d1e6b56365ec00c40761a5483ecdbe077594e0b215e6410852 -->
 
 | Tool | Options |
 | --- | --- |
 | Rotate | Left or right, in 90 degree steps |
 | Flip | Horizontal |
-| Crop ratio | No ratio, 1:1, 4:3, 3:4, 16:9, 9:16. Trim the four edges with the crop sliders, then apply a centered ratio if desired |
+| Crop ratio | No ratio, 1:1, 4:3, 3:4, 16:9, 9:16. With no ratio selected, drag a corner of the crop frame on the photo. Use the width and height sliders for precise changes or when a fixed ratio is selected |
 | Adjustments | Brightness, contrast and saturation sliders |
 | Filters | Original, Mono, Sepia, Warm, Cool, Invert |
 
@@ -170,9 +170,9 @@ re-encoded and is the safe option.
 - Rotation and flip are applied first, then the crop, then the colour adjustments and the filter.
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:a4896f21c7c6a135eeb4a6351581c57de81dfd1655c2ec47e83cf2f4edb08f82 -->
+<!-- coderabbit-ai-generated-section:v1:15b22c19e29e2cd0a67e9534185c1261a56dc34e27cda3fa4d84282fb33e21f8 -->
 
-- The preview shows the same crop and adjustments that are saved. Choose Original to compare it with the unedited picture. <!-- coderabbit-ai-generated:v1 -->
+- Free crop mode shows the full image with the crop frame. Close Crop to preview the exported crop and adjustments. Choose Original to compare it with the unedited picture. <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:fa748edf6aee71528b1b7dc790476e49458411853d09696466d41d6898700a7e -->
 
@@ -191,9 +191,9 @@ Undo restores up to 30 previous edits; Redo reapplies undone edits. Making a new
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:da523adb1289256e79e3fb30b6d9621499d2e57052d6b5273e5e62672bc36c8a -->
+<!-- coderabbit-ai-generated-section:v1:394bf5efd407e3725cb4cff6bc1b95312a15169f950106ae272c7abf9d696fcb -->
 
-- Use the lower tool strip to choose Crop, Color, Filters or Draw. Swipe the strip to reach Undo, Redo and Original. Tap the active tool again to make more room for the preview.
+- Use the lower tool strip to choose Crop, Perspective, Color, Filters or Draw. Swipe the strip to reach Undo, Redo and Original. Tap the active tool again to make more room for the preview.
 - Tap **Save copy** to choose JPEG or PNG, quality and resolution, then confirm. JPEG quality goes from 1 to 100 and defaults to 95.
 
 <!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
@@ -202,9 +202,9 @@ Undo restores up to 30 previous edits; Redo reapplies undone edits. Making a new
 
 PNG remains lossless and preserves transparency in the rendered copy. **Resolution** caps the longest side of the edited copy at 1080, 2048 or 4096 pixels. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:cbdfe6ac6f6fab1066dcaaa24cee9a69634d632e347a0cdefa1cea54d1330492 -->
+<!-- coderabbit-ai-generated-section:v1:a0cc86a6c10e781ef3a1ea50b87b6ca42f1ef4647afe49cdfbf5e36b58b06a62 -->
 
-Smaller images keep their size. Use the Perspective X and Y sliders to straighten a tilted frame before saving. Reset both sliders to the center for the original perspective. The correction applies to the cropped image before text and drawings.
+Smaller images keep their size. Open **Perspective** and use its X and Y sliders to straighten a tilted frame before saving. Reset both sliders to the center for the original perspective. The correction applies to the cropped image before text and drawings.
 
 <!-- /coderabbit-ai-generated:v1 --> **Automatic** uses the normal export resolution, which can be reduced when device memory is limited.
 

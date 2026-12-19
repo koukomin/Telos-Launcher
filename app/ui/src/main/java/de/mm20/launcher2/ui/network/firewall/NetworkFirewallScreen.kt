@@ -273,6 +273,14 @@ fun NetworkFirewallScreen(packageName: String? = null, embedInApps: Boolean = fa
         }
         item {
             PreferenceCategory {
+                if (!embedInApps) {
+                    Preference(
+                        title = stringResource(I18nR.string.preference_category_app_lock_web_apps),
+                        summary = stringResource(I18nR.string.preference_screen_web_app_shortcuts),
+                        icon = IconsNetworkFirewallScreen.language_24px,
+                        onClick = { backStack.add(de.mm20.launcher2.ui.network.NetworkWebAppsRoute) },
+                    )
+                }
                 Preference(
                     title = stringResource(I18nR.string.netfw_universal_rules),
                     summary = stringResource(I18nR.string.netfw_universal_rules_summary),

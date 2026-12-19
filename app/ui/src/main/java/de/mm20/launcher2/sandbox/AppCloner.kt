@@ -15,7 +15,6 @@ import kotlinx.coroutines.withContext
 import de.mm20.launcher2.search.Application
 import java.io.File
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 object AppCloner {
 

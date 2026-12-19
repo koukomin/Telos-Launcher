@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">جلوه‌های صوتی</string>
+    <string name="audio_fx_volume">تقویت بلندی صدا</string>
+    <string name="audio_fx_bass">تقویت باس</string>
+    <string name="audio_fx_pitch">زیر و بمی صدا</string>
+    <string name="audio_fx_spatial">صدای فضایی</string>
+</resources>
