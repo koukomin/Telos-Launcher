@@ -5,17 +5,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
-import de.mm20.launcher2.ui.component.preferences.TelosAppStandardSettingsSection
+import de.mm20.launcher2.ui.component.preferences.telosAppStandardSettingsItems
 import de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold
 
 /**
@@ -32,7 +29,7 @@ fun TemplateVirtualAppScreen(
 ) {
     TelosAppScaffold(
         title = stringResource(I18nR.string.preference_search_apps),
-        appId = "template",
+        appKey = "template",
         onOpenSettings = onOpenSettings,
     ) { innerPadding ->
         Box(
@@ -49,23 +46,18 @@ fun TemplateVirtualAppScreen(
 /**
  * Standard Cyber-Tech Virtual App Settings Screen Template for AI Agents.
  *
- * Always use [PreferenceScreen] + [TelosAppStandardSettingsSection] (never custom Scaffolds or
+ * Always use [PreferenceScreen] + [telosAppStandardSettingsItems] (never custom Scaffolds or
  * dialogs for Virtual App settings).
  */
 @Composable
-fun TemplateSettingsScreen() {
-    val viewModel = viewModel<TemplateSettingsScreenVM>()
-    val enabledState by viewModel.enabledState.collectAsStateWithLifecycle()
-
+fun TemplateSettingsScreen(
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+) {
     PreferenceScreen(
-        title = stringResource(I18nR.string.action_settings),
+        title = stringResource(I18nR.string.settings),
     ) {
-        item {
-            TelosAppStandardSettingsSection(
-                appKey = "template",
-                appName = stringResource(I18nR.string.preference_search_apps),
-            )
-        }
+        telosAppStandardSettingsItems(fontAppKey = "template")
         item {
             PreferenceCategory(
                 title = stringResource(I18nR.string.preference_search_apps),
@@ -73,8 +65,8 @@ fun TemplateSettingsScreen() {
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_search_apps),
                     summary = stringResource(I18nR.string.preference_search_apps_summary),
-                    value = enabledState == true,
-                    onValueChanged = viewModel::setEnabledState,
+                    value = enabled,
+                    onValueChanged = onEnabledChange,
                 )
             }
         }
