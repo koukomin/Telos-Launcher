@@ -87,7 +87,7 @@ class TelosPackageInstaller(
 
         val archive = context.packageManager.getPackageArchiveInfo(apk.path, 0)
             ?: return failed(IllegalArgumentException("Invalid APK"))
-        if (archive?.packageName != packageName) return failed(IllegalArgumentException("APK package does not match the selected app"))
+        if (archive.packageName != packageName) return failed(IllegalArgumentException("APK package does not match the selected app"))
         val selected = options.global.value.installer
         val selectedBackend = when (selected) { "shizuku" -> shizuku; "root" -> root; else -> null }
         val shizukuReady = shizuku.isAvailable()

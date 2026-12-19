@@ -115,7 +115,7 @@ internal class NetworkMonitor(context: Context) {
         }
         val sticky = lastGoodWifi
         val keepWifi = sticky != null && now - lastGoodWifiAt < WIFI_STICKY_MS
-        val merged = if (keepWifi && sticky != null) {
+        val merged = if (keepWifi) {
             val withoutUnvalidatedMobile = infos.filterNot {
                 it.type == ConnectionType.Mobile && !it.validated
             }

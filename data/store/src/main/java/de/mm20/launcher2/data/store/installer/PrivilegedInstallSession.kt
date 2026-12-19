@@ -32,7 +32,7 @@ internal suspend fun installPrivilegedSession(
     var created = run(args + if (preserveEnabled) listOf("--skip-enable") else emptyList(), null)
     if (created.exitCode != 0 && preserveEnabled) created = run(args, null)
     val session = parseInstallSessionId(created.output).takeIf { created.exitCode == 0 }
-    var sessionError: String? = created.output
+    val sessionError: String
     if (session != null) {
         var committed = false
         try {
@@ -55,7 +55,7 @@ internal suspend fun installPrivilegedSession(
     }
     val streamed = stdinInstall(apk, userId, preserveEnabled, allowDowngrade, replaceExisting, run)
     if (streamed is BackendInstallResult.Success) return streamed
-    return BackendInstallResult.Failed(sessionError ?: "install failed")
+    return BackendInstallResult.Failed(sessionError)
 }
 
 private suspend fun stdinInstall(
