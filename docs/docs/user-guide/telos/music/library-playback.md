@@ -129,11 +129,17 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db9ca46eb685d35fce96f703f54f3d0dc90bc24e6c58390777c4ec3924d0b168 -->
+
+- You can reorder songs in a saved playlist, but you cannot import playlists or edit the active queue. There is no crossfade, equalizer, gapless playback setting or folder view.
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
-- There is no saved queue: it exists only while the player service is running.
+- Music saves only the first 1,000 tracks of the queue. Searching a playlist narrows the visible songs, but tapping a match starts playback at its position in the full list of available songs.
 - Playback uses Media3 / ExoPlayer with official NextLib FFmpeg software decoders when the phone has no decoder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
 
@@ -149,6 +155,12 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Home, Now Playing and sharing
 
-The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums and Artists.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ed5bf84195181946f6584d069fdbc5b43eeefbdec0582251d059db373829c4c -->
+
+The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums, Artists and Playlists.
+
+<!-- /coderabbit-ai-generated:v1 -->
 **Now Playing** has large rounded artwork, a background gradient taken from the artwork colour and a handle that opens **Up next**, **Lyrics** and **Related**. Reduced animations switch the colour animation off.
 Long-press a song (or use its more icon) for **Play** and **Share** (the audio file); albums and artists share a list of titles.
