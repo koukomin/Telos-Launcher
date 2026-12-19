@@ -4,7 +4,6 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,12 +21,11 @@ import de.mm20.launcher2.ui.ktx.animateTo
 import de.mm20.launcher2.ui.ktx.toIntOffset
 import de.mm20.launcher2.ui.ktx.toPixels
 import kotlinx.coroutines.*
-import kotlinx.coroutines.android.awaitFrame
 import kotlin.coroutines.coroutineContext
 
 /**
- * Create and remember a [LazyDragAndDropGridState]
- * @param gridState the [LazyGridState] to use with the LazyGrid
+ * Create and remember a [LazyDragAndDropListState]
+ * @param listState the [LazyListState] used by the lazy list
  * @param onDragStart callback that will be called when an item is picked up. If the return value
  * is false, the drag operation will be canceled.
  */
@@ -196,38 +194,11 @@ data class LazyDragAndDropListState(
         droppedItemKey = null
     }
 
-    private var scrollJob: Job? = null
-    private var currentScrollDelta = 0.0f
+    private val autoScroller = DragAutoScroller(listState)
 
-    /**
-     * Scroll the lazy grid by `delta` px per second until [endScrolling] is called
-     */
-    suspend fun enableScrolling(delta: Float) {
-        if (currentScrollDelta == delta) return
-        coroutineScope {
-            scrollJob?.cancelAndJoin()
-            scrollJob = launch {
-                currentScrollDelta = delta
-                delay(500)
-                var lastFrame = awaitFrame()
-                while (isActive) {
-                    val frame = awaitFrame()
-                    val timeDelta = frame - lastFrame
-                    listState.scrollBy(delta * timeDelta / 1000_000_000f)
-                    lastFrame = frame
-                }
-            }
-        }
-    }
+    suspend fun enableScrolling(delta: Float) = autoScroller.enableScrolling(delta)
 
-    /**
-     * Cancel scrolling
-     */
-    fun endScrolling() {
-        currentScrollDelta = 0f
-        scrollJob?.cancel()
-        scrollJob = null
-    }
+    fun endScrolling() = autoScroller.endScrolling()
 }
 
 @Composable
