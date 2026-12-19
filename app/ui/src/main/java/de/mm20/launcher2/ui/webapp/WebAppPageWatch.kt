@@ -71,14 +71,22 @@ internal object WebAppPageWatch {
             .apply()
     }
 
+    private fun resetBaseline(context: Context, key: String) =
+        prefs(context).edit().remove("digest:$key").remove("etag:$key").remove("modified:$key")
+
+    @Synchronized
+    fun forget(context: Context, key: String, expectedToken: String? = null) {
+        if (expectedToken != null && token(context, key) != expectedToken) return
+        resetBaseline(context, key).remove("watch:$key").apply()
+    }
+
     @Synchronized
     fun setEnabled(context: Context, shortcut: WebAppShortcut, enabled: Boolean) {
         val key = shortcut.key
         val work = WorkManager.getInstance(context)
         val name = "telos-web-watch:$key"
-        val baselineReset = prefs(context).edit().remove("digest:$key").remove("etag:$key").remove("modified:$key")
         if (!enabled) {
-            baselineReset.remove("watch:$key").apply()
+            forget(context, key)
             work.cancelUniqueWork(name)
             return
         }
@@ -89,7 +97,7 @@ internal object WebAppPageWatch {
                 .setRequiresBatteryNotLow(true).build())
             .setInputData(workDataOf("key" to key, "token" to token, "address" to shortcut.url))
             .build()
-        baselineReset.putString("watch:$key", token).apply()
+        resetBaseline(context, key).putString("watch:$key", token).apply()
         work.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
     }
 }
@@ -102,11 +110,23 @@ class WebAppPageWatchWorker(context: Context, params: WorkerParameters) : Corout
         val address = inputData.getString("address") ?: return@withContext Result.success()
         val url = WebAppPageWatch.target(address) ?: return@withContext Result.success()
         val app = applicationContext
+        fun cancelThisWatch() {
+            // Another watch for this key may already have been scheduled.
+            WorkManager.getInstance(app).cancelWorkById(id)
+        }
         suspend fun current(): WebAppShortcut? {
-            if (WebAppPageWatch.token(app, key) != token) return null
+            if (WebAppPageWatch.token(app, key) != token) {
+                cancelThisWatch()
+                return null
+            }
             val koin = KoinJavaComponent.getKoin()
             val saved = koin.get<SavableSearchableRepository>()
-            val shortcut = saved.getByKeys(listOf(key)).first().singleOrNull() as? WebAppShortcut ?: return null
+            val shortcut = saved.getByKeys(listOf(key)).first().singleOrNull() as? WebAppShortcut
+            if (shortcut == null) {
+                WebAppPageWatch.forget(app, key, token)
+                cancelThisWatch()
+                return null
+            }
             if (!canPostWebAppNotification(shortcut, address) ||
                 saved.getVisibility(shortcut).first() != VisibilityLevel.Default ||
                 key in koin.get<AppLockSettings>().lockedWebAppShortcuts.first()
