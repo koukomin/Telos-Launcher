@@ -28,7 +28,12 @@ sealed interface LocalProxyState {
     data object Off : LocalProxyState
 
     /** The server listens on [endpoint] and every connection that enters it leaves through the tunnel of [configId]. */
-    data class Ready(val configId: Int, val endpoint: LocalProxyEndpoint) : LocalProxyState
+    data class Ready(
+        val configId: Int,
+        val endpoint: LocalProxyEndpoint,
+        /** Changes each time the server starts, even if the port and config are reused. */
+        val sessionId: Long = 0,
+    ) : LocalProxyState
 
     /** A config is selected but the server is not running. Apps must not connect directly. */
     data class Blocked(val reason: LocalProxyBlock) : LocalProxyState

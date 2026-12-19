@@ -48,7 +48,9 @@ public class RishTerminal {
     }
 
     private void createHost() throws ErrnoException, RemoteException {
-        Log.d(TAG, "createHost");
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "createHost");
+        }
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
 
@@ -87,14 +89,18 @@ public class RishTerminal {
     }
 
     public void start() {
-        Log.d(TAG, "start");
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "start");
+        }
 
         ttyFd = start(tty, getFd(stdin, 1), getFd(stdout, 0), getFd(stdout, 0));
 
         if (ttyFd != -1) {
             new Thread(() -> {
                 while (true) {
-                    Log.d(TAG, "waitForWindowSizeChange");
+                    if (Log.isLoggable(TAG, Log.DEBUG)) {
+                        Log.d(TAG, "waitForWindowSizeChange");
+                    }
 
                     try {
                         long size = waitForWindowSizeChange(ttyFd);
@@ -108,7 +114,9 @@ public class RishTerminal {
     }
 
     private void setWindowSize(long size) throws RemoteException {
-        Log.d(TAG, "setWindowSize");
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "setWindowSize");
+        }
 
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
@@ -125,7 +133,9 @@ public class RishTerminal {
     }
 
     private int requestExitCode() throws RemoteException {
-        Log.d(TAG, "requestExitCode");
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "requestExitCode");
+        }
 
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
@@ -142,7 +152,9 @@ public class RishTerminal {
     }
 
     public int waitFor() {
-        Log.d(TAG, "waitFor");
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "waitFor");
+        }
 
         waitForProcessExit();
         try {

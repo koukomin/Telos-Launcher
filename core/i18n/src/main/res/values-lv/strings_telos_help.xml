@@ -4,7 +4,6 @@
     <string name="telos_help_subtitle">Kā lietot Telos lietotnes un to funkcijas.</string>
     <string name="telos_help_start_tutorial">Sākt pamācību</string>
     <string name="telos_help_tutorial">Pamācība</string>
-    <string name="telos_help_preview_body">%1$s ceļvedis vēl nav gatavs. Lietotni var atvērt no šejienes.</string>
     <string name="telos_help_open_app">Atvērt %1$s</string>
     <string name="telos_calculator_help_desc">Aprēķini, mērvienību pārrēķins un PVN.</string>
     <string name="telos_media_help_desc">Mūzika, video un bibliotēka.</string>

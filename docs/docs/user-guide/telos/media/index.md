@@ -504,9 +504,9 @@ On narrow windows with large text, the current source name opens the source menu
 
 Stremio Fork’s overflow menu exposes the HTTP cache budget directly: 1, 2, 5, 10 or 20 GB per player process. The sheet also shows free space on the cache volume. HTTP data is stored in fragments, allowing older fragments to be evicted while streaming when the budget or available-space threshold is reached. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:c685ff3181b061c1f3c4ecd6d60d14a89d15acebb706514eb2e809072325b67b -->
+<!-- coderabbit-ai-generated-section:v1:c8fd452092ec324cc0b9f486c2afb5385be2802966ab0d613a1fa996491a5a99 -->
 
-Seeking back may download evicted data again. With automatic cleanup enabled at playback start, reaching the end clears that video and stream URL’s local HTTP fragments (including adaptive segments) after open sources close. Closing early keeps them under the normal budget. Older unscoped entries age out under the budget. Shared servers manage their own data.
+Seeking back may download evicted data again. With automatic cleanup enabled at playback start, reaching the end clears local HTTP fragments for that video and stream URL after open sources close. If you reopen the same stream while its fragments are being deleted, playback waits for that deletion to finish. Closing early keeps cached fragments under the normal budget. Older unscoped entries age out under the budget. Shared servers manage their own data.
 
 <!-- /coderabbit-ai-generated:v1 --> The cache tries to leave 5% of the volume free, with a 512 MiB minimum and 2 GiB maximum reserve (at most 10% on very small volumes); other apps and uncommitted writes can still use this space. The limit does not cover temporary torrent files or a shared streaming server’s storage. Another Stremio installation’s private cache is not opened or modified.
 
@@ -531,14 +531,15 @@ Delayed Trakt playback updates check remote watched history and newer resume tim
 
 ## Headset playback
 
-Open the Media source menu and choose **Headset playback**. The option is on by
-default. When Android delivers a play command from the headset, Telos resumes
-the most recently played, allowed session available in the receiving process.
-Music, Radio, TV, YouTube and YouTube Music are enabled by default. Local Video
-and Stremio can be enabled individually. Pause and track navigation retain
-their existing media-key routes.
+<!-- coderabbit-ai-generated:v1 -->
 
-The headset firmware decides what its double tap sends to Android. If it sends
-Next Track, Android treats it as a skip. Telos uses the sessions that are still
-available, so a closed stream or a session in a different player process may
-need to be reopened from Media.
+<!-- coderabbit-ai-generated-section:v1:4faea06afbbe374bc6d655c86195fdbdbf7d700bd6dfe1c5510380d9d0a6d62e -->
+
+Open Media's three-dot menu and choose **Headset playback**. This is on by default. A single tap that sends Play/Pause resumes or pauses playback. When Android delivers Play to Telos Media, the latest allowed session in the receiving process resumes. Music, Radio, TV, YouTube and YouTube Music are enabled by default. Local Video and Stremio can be enabled individually.
+
+Some headsets send **Next Track** on a double tap. When Telos is idle and the option is on, this resumes the latest allowed session that previously played and still has media. While playback is active, Next still skips. Two quick Play/Pause signals from the same headset during a resume are handled as one. Android must deliver the button to Telos; a session that has stopped or is in a different process may need to be reopened.
+
+If YouTube Music rejects an expired audio link when you resume, Telos asks for a fresh link once and keeps the same track and position.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
