@@ -818,4 +818,12 @@
     <string name="weather_dashboard_daily">Ĉiutaga prognozo</string>
     <string name="weather_dashboard_dew">Rosopunkto</string>
     <string name="weather_dashboard_probability">Probablo de precipitaĵo</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">kulerpleno (Usono)</item>
+        <item quantity="other">kulerplenoj (Usono)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tekulerpleno (Usono)</item>
+        <item quantity="other">tekulerplenoj (Usono)</item>
+    </plurals>
 </resources>

@@ -2642,4 +2642,14 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografije: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">jušna žlica (SAD)</item>
+        <item quantity="few">jušne žlice (SAD)</item>
+        <item quantity="other">jušnih žlica (SAD)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">čajna žličica (SAD)</item>
+        <item quantity="few">čajne žličice (SAD)</item>
+        <item quantity="other">čajnih žličica (SAD)</item>
+    </plurals>
 </resources>

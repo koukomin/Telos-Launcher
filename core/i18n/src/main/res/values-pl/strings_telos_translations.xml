@@ -1759,4 +1759,16 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Zdjęcia: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">łyżka stołowa (USA)</item>
+        <item quantity="few">łyżki stołowe (USA)</item>
+        <item quantity="many">łyżek stołowych (USA)</item>
+        <item quantity="other">łyżki stołowej (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">łyżeczka (USA)</item>
+        <item quantity="few">łyżeczki (USA)</item>
+        <item quantity="many">łyżeczek (USA)</item>
+        <item quantity="other">łyżeczki (USA)</item>
+    </plurals>
 </resources>

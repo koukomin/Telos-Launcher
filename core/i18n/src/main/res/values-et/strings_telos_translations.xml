@@ -2094,4 +2094,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotod: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">supilusikatäis (USA)</item>
+        <item quantity="other">supilusikatäit (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teelusikatäis (USA)</item>
+        <item quantity="other">teelusikatäit (USA)</item>
+    </plurals>
 </resources>
