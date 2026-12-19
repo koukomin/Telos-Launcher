@@ -30,6 +30,9 @@ jobs:
           if git diff --name-only HEAD~1 HEAD | grep -q 'version.properties'; then
             echo "Already bumped in HEAD, skipping."
             echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif python3 tools/release-version.py --is-ahead-of-tags; then
+            echo "version.properties is already ahead of the latest release tag, skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
