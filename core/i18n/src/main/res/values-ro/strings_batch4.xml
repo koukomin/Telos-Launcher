@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Descărcări</string>
+    <string name="dl_title">Telos Transferuri</string>
     <string name="dl_search">Caută în descărcări</string>
     <string name="dl_tab_all">Toate</string>
     <string name="dl_tab_active">Active</string>

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">下载</string>
+    <string name="dl_title">Telos 传输</string>
     <string name="dl_search">搜索下载</string>
     <string name="dl_tab_all">全部</string>
     <string name="dl_tab_active">进行中</string>

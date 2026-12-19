@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Завантаження</string>
+    <string name="dl_title">Telos Передавання</string>
     <string name="dl_search">Пошук завантажень</string>
     <string name="dl_tab_all">Усі</string>
     <string name="dl_tab_active">Активні</string>

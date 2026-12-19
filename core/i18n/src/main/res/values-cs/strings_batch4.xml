@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Stahování</string>
+    <string name="dl_title">Telos Přenosy</string>
     <string name="dl_search">Hledat ve stahováních</string>
     <string name="dl_tab_all">Vše</string>
     <string name="dl_tab_active">Aktivní</string>
