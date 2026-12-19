@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Lataukset</string>
     <string name="dl_search">Hae latauksista</string>
     <string name="dl_tab_all">Kaikki</string>
     <string name="dl_tab_active">Aktiiviset</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">Epäonnistuneet</string>
     <string name="dl_tab_torrents">Torrentit</string>
     <string name="dl_empty_title">Ei latauksia vielä</string>
-    <string name="dl_empty_text">Napauta Lisää ja liitä linkki tai jaa linkki Telos Downloadsille.</string>
+    <string name="dl_empty_text">Napauta Lisää ja liitä linkki tai jaa linkki Telos Transferille.</string>
     <string name="dl_empty_filter_title">Ei mitään</string>
     <string name="dl_empty_filter_text">Mikään lataus ei vastaa tätä suodatinta.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">Lataa</string>
     <string name="dl_t_add_without_list">Lisää ilman tiedostoluetteloa</string>
     <string name="dl_t_duplicate">Tämä torrentti on jo luettelossa</string>
-    <string name="dl_t_download_in_downloads">Lataa Telos Downloadsissa</string>
+    <string name="dl_t_download_in_downloads">Lataa Telos Transferissa</string>
     <string name="dl_t_prio_skip">Ohita</string>
     <string name="dl_t_prio_low">Matala</string>
     <string name="dl_t_prio_normal">Normaali</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">Tämän torrentin nopeusrajoitus (KB/s, 0 = ei rajaa)</string>
     <string name="dl_p3_file_missing">Tiedosto puuttuu</string>
     <string name="dl_p3_backup_group_downloads">Lataukset</string>
-    <string name="dl_p3_backup_group_downloads_summary">Latausluettelo ja Telos Downloadsin asetukset (ei ladattuja tiedostoja, ei evästeitä)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Latausluettelo ja Telos Transferin asetukset (ei ladattuja tiedostoja, ei evästeitä)</string>
     <string name="dl_p3_download_with_telos">Lataa Telosilla</string>
     <plurals name="dl_add_count">
         <item quantity="one">Lisää %1$d lataus</item>

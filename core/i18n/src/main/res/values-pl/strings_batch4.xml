@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Pobieranie</string>
     <string name="dl_search">Szukaj w pobranych</string>
     <string name="dl_tab_all">Wszystkie</string>
     <string name="dl_tab_active">Aktywne</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">Nieudane</string>
     <string name="dl_tab_torrents">Torrenty</string>
     <string name="dl_empty_title">Brak pobranych plików</string>
-    <string name="dl_empty_text">Stuknij Dodaj i wklej link albo udostępnij link do Telos Downloads.</string>
+    <string name="dl_empty_text">Stuknij Dodaj i wklej link albo udostępnij link do Telos Transfer.</string>
     <string name="dl_empty_filter_title">Nic tu nie ma</string>
     <string name="dl_empty_filter_text">Żadne pobieranie nie pasuje do tego filtra.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">Pobierz</string>
     <string name="dl_t_add_without_list">Dodaj bez listy plików</string>
     <string name="dl_t_duplicate">Ten torrent jest już na liście</string>
-    <string name="dl_t_download_in_downloads">Pobierz w Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Pobierz w Telos Transfer</string>
     <string name="dl_t_prio_skip">Pomiń</string>
     <string name="dl_t_prio_low">Niski</string>
     <string name="dl_t_prio_normal">Normalny</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">Limit prędkości tego torrenta (KB/s, 0 = brak)</string>
     <string name="dl_p3_file_missing">Brak pliku</string>
     <string name="dl_p3_backup_group_downloads">Pobieranie</string>
-    <string name="dl_p3_backup_group_downloads_summary">Lista pobrań i ustawienia Telos Downloads (bez pobranych plików i plików cookie)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Lista pobrań i ustawienia Telos Transfer (bez pobranych plików i plików cookie)</string>
     <string name="dl_p3_download_with_telos">Pobierz za pomocą Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Dodaj %1$d pobranie</item>

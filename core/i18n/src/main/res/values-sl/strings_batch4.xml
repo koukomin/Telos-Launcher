@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Prenosi</string>
     <string name="dl_search">Išči po prenosih</string>
     <string name="dl_tab_all">Vsi</string>
     <string name="dl_tab_active">Aktivni</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">Neuspeli</string>
     <string name="dl_tab_torrents">Torrenti</string>
     <string name="dl_empty_title">Še ni prenosov</string>
-    <string name="dl_empty_text">Tapnite Dodaj in prilepite povezavo ali delite povezavo z aplikacijo Telos Downloads.</string>
+    <string name="dl_empty_text">Tapnite Dodaj in prilepite povezavo ali delite povezavo z aplikacijo Telos Transfer.</string>
     <string name="dl_empty_filter_title">Tu ni ničesar</string>
     <string name="dl_empty_filter_text">Nobeden prenos ne ustreza temu filtru.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">Prenesi</string>
     <string name="dl_t_add_without_list">Dodaj brez seznama datotek</string>
     <string name="dl_t_duplicate">Ta torrent je že na seznamu</string>
-    <string name="dl_t_download_in_downloads">Prenesi v Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Prenesi v Telos Transfer</string>
     <string name="dl_t_prio_skip">Preskoči</string>
     <string name="dl_t_prio_low">Nizka</string>
     <string name="dl_t_prio_normal">Običajna</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">Omejitev hitrosti tega torrenta (KB/s, 0 = brez omejitve)</string>
     <string name="dl_p3_file_missing">Datoteka manjka</string>
     <string name="dl_p3_backup_group_downloads">Prenosi</string>
-    <string name="dl_p3_backup_group_downloads_summary">Seznam prenosov in nastavitve Telos Downloads (ne prenesene datoteke, ne piškotki)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Seznam prenosov in nastavitve Telos Transfer (ne prenesene datoteke, ne piškotki)</string>
     <string name="dl_p3_download_with_telos">Prenesi s Telosom</string>
     <plurals name="dl_add_count">
         <item quantity="one">Dodaj %1$d prenos</item>

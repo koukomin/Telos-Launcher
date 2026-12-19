@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">এই ওয়েব অ্যাপের কুকি ও সাইট ডেটা মুছুন</string>
     <string name="au5_webapps3_clear_done">কুকি ও সাইট ডেটা মুছে ফেলা হয়েছে</string>
     <string name="au5_wgtorrent_title">Telos Network WireGuard-এর মাধ্যমে টরেন্ট</string>
-    <string name="au5_wgtorrent_desc">টরেন্ট (Telos Downloads ও Telos Video) শুধুমাত্র Telos Network-এর নির্বাচিত WireGuard প্রক্সির মাধ্যমে সংযুক্ত হয়। এর জন্য Telos একটি লোকাল HTTP প্রক্সি খোলে, যা কেবল Telos Network চালু থাকলে এবং প্রক্সি সংযুক্ত থাকলে থাকে। অন্যথায় টরেন্ট অপেক্ষা করে এবং সরাসরি কিছুই সংযুক্ত হয় না। এটি টরেন্টের জন্য উপরের প্রক্সির পরিবর্তে কাজ করে। HTTP প্রক্সি শুধু TCP বহন করে, তাই DHT ও uTP বন্ধ থাকে। চলাকালীন এই ডিভাইসের অন্যান্য অ্যাপও লোকাল প্রক্সি ব্যবহার করতে পারে।</string>
+    <string name="au5_wgtorrent_desc">টরেন্ট (Telos Transfer ও Telos Video) শুধুমাত্র Telos Network-এর নির্বাচিত WireGuard প্রক্সির মাধ্যমে সংযুক্ত হয়। এর জন্য Telos একটি লোকাল HTTP প্রক্সি খোলে, যা কেবল Telos Network চালু থাকলে এবং প্রক্সি সংযুক্ত থাকলে থাকে। অন্যথায় টরেন্ট অপেক্ষা করে এবং সরাসরি কিছুই সংযুক্ত হয় না। এটি টরেন্টের জন্য উপরের প্রক্সির পরিবর্তে কাজ করে। HTTP প্রক্সি শুধু TCP বহন করে, তাই DHT ও uTP বন্ধ থাকে। চলাকালীন এই ডিভাইসের অন্যান্য অ্যাপও লোকাল প্রক্সি ব্যবহার করতে পারে।</string>
     <string name="au5_wgtorrent_none">ব্যবহার করা হচ্ছে না</string>
     <string name="au5_wgtorrent_no_configs">Telos Network-এ এখনও কোনো WireGuard প্রক্সি নেই।</string>
     <string name="au5_wgtorrent_summary">WireGuard-এর মাধ্যমে টরেন্ট: %1$s</string>
