@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Звуковые эффекты</string>
+    <string name="audio_fx_volume">Усиление громкости</string>
+    <string name="audio_fx_bass">Усиление басов</string>
+    <string name="audio_fx_pitch">Высота тона</string>
+    <string name="audio_fx_spatial">Пространственный звук</string>
+</resources>

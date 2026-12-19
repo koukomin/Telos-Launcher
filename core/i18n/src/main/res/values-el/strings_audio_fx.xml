@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Εφέ ήχου</string>
+    <string name="audio_fx_volume">Ενίσχυση έντασης</string>
+    <string name="audio_fx_bass">Ενίσχυση μπάσων</string>
+    <string name="audio_fx_pitch">Ύψος τόνου</string>
+    <string name="audio_fx_spatial">Χωρικός ήχος</string>
+</resources>

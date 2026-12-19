@@ -208,8 +208,7 @@ internal class PluginWeatherProvider(
                 return@suspendCancellableCoroutine
             }
 
-            val results = locationsFromCursor(cursor) ?: emptyList()
-            it.resume(results)
+            it.resume(locationsFromCursor(cursor))
         }
     }
 
