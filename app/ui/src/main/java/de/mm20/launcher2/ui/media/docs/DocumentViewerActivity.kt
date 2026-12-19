@@ -78,7 +78,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -101,6 +100,7 @@ import de.mm20.launcher2.ui.media.docs.office.OfficeLayoutPreview
 import de.mm20.launcher2.ui.media.docs.office.OfficePreview
 import de.mm20.launcher2.ui.media.docs.office.OfficeView
 import de.mm20.launcher2.ui.media.docs.office.PdfHit
+import de.mm20.launcher2.ui.media.docs.office.PdfGlyph
 import de.mm20.launcher2.ui.media.docs.office.PdfPageText
 import de.mm20.launcher2.ui.media.docs.office.PdfTextSearch
 import de.mm20.launcher2.ui.files.ArchiveRarUnavailableException
@@ -941,7 +941,9 @@ private fun PdfPage(
         )
     }
     val shown = bitmap
-    val glyphs by produceState(emptyList<de.mm20.launcher2.ui.media.docs.office.PdfGlyph>(), doc.file, index) {
+    // Reading and drawing existing marks only need the bitmap and normalized bounds.
+    val glyphs = produceState<List<PdfGlyph>?>(null, doc.file, index, highlight) {
+        if (!highlight || value != null) return@produceState
         value = withContext(Dispatchers.Default) { PdfPageText.glyphs(doc.file, index).glyphs }
     }
     var dragStart by remember { mutableStateOf<Offset?>(null) }
@@ -954,7 +956,7 @@ private fun PdfPage(
                 shown.asImageBitmap(),
                 contentDescription = stringResource(I18nR.string.hc_page_number, index + 1),
                 modifier = Modifier.fillMaxSize().then(
-                    if (highlight) Modifier.pointerInput(glyphs, fileKey, index) {
+                    if (highlight) Modifier.pointerInput(fileKey, index) {
                         detectDragGestures(
                             onDragStart = { p -> dragStart = p; dragEnd = p },
                             onDrag = { change, _ ->
@@ -967,12 +969,15 @@ private fun PdfPage(
                                 dragStart = null
                                 dragEnd = null
                                 if (a == null || b == null) return@detectDragGestures
-                                val l = (minOf(a.x, b.x) / boxW).coerceIn(0f, 1f)
-                                val r = (maxOf(a.x, b.x) / boxW).coerceIn(0f, 1f)
-                                val t = (minOf(a.y, b.y) / boxH).coerceIn(0f, 1f)
-                                val bot = (maxOf(a.y, b.y) / boxH).coerceIn(0f, 1f)
+                                // Zoom can resize this page without restarting the pointer handler.
+                                val pageWidth = size.width.coerceAtLeast(1)
+                                val pageHeight = size.height.coerceAtLeast(1)
+                                val l = (minOf(a.x, b.x) / pageWidth).coerceIn(0f, 1f)
+                                val r = (maxOf(a.x, b.x) / pageWidth).coerceIn(0f, 1f)
+                                val t = (minOf(a.y, b.y) / pageHeight).coerceIn(0f, 1f)
+                                val bot = (maxOf(a.y, b.y) / pageHeight).coerceIn(0f, 1f)
                                 if (r - l < 0.01f && bot - t < 0.01f) return@detectDragGestures
-                                val hit = PdfPageText.inRect(glyphs, l, t, r, bot)
+                                val hit = PdfPageText.inRect(glyphs.value.orEmpty(), l, t, r, bot)
                                 val u = PdfPageText.union(hit)
                                 val mark = if (u != null) ViewerLibrary.Mark(
                                     index, u[0], u[1], u[2], u[3], hit.joinToString("") { it.text }.trim(),
