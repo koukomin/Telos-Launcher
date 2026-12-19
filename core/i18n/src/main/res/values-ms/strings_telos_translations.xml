@@ -818,4 +818,7 @@
     <string name="weather_dashboard_daily">Ramalan harian</string>
     <string name="weather_dashboard_dew">Takat embun</string>
     <string name="weather_dashboard_probability">Kebarangkalian kerpasan</string>
+    <string name="video_tap_to_unlock">Ketik untuk membuka kunci</string>
+    <string name="profile_locked_hint">Dikunci - Ketik untuk membuka kunci</string>
+    <string name="profile_unlocked_hint">Tidak dikunci - Ketik untuk menyemak imbas</string>
 </resources>

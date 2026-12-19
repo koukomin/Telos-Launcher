@@ -2708,4 +2708,7 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Grianghraif: %1$d</item>
     </plurals>
+    <string name="video_tap_to_unlock">Tapáil chun díghlasáil</string>
+    <string name="profile_locked_hint">Glasáilte - Tapáil chun díghlasáil</string>
+    <string name="profile_unlocked_hint">Díghlasáilte - Tapáil chun brabhsáil</string>
 </resources>

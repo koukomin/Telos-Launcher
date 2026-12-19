@@ -818,4 +818,7 @@
     <string name="weather_dashboard_daily">Prevision quotidian</string>
     <string name="weather_dashboard_dew">Puncto de rore</string>
     <string name="weather_dashboard_probability">Probabilitate de precipitation</string>
+    <string name="video_tap_to_unlock">Tocca pro disblocar</string>
+    <string name="profile_locked_hint">Blocate - Tocca pro disblocar</string>
+    <string name="profile_unlocked_hint">Disblocate - Tocca pro navigar</string>
 </resources>

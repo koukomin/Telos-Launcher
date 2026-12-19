@@ -818,4 +818,7 @@
     <string name="weather_dashboard_daily">Gündəlik proqnoz</string>
     <string name="weather_dashboard_dew">Şeh nöqtəsi</string>
     <string name="weather_dashboard_probability">Yağıntı ehtimalı</string>
+    <string name="video_tap_to_unlock">Kilidi açmaq üçün toxunun</string>
+    <string name="profile_locked_hint">Kilidlidir - Kilidi açmaq üçün toxunun</string>
+    <string name="profile_unlocked_hint">Kilid açıqdır - Baxmaq üçün toxunun</string>
 </resources>

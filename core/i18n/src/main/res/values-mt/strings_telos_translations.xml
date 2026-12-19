@@ -2708,4 +2708,7 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Ritratti: %1$d</item>
     </plurals>
+    <string name="video_tap_to_unlock">Tektek biex tiftaħ is-serratura</string>
+    <string name="profile_locked_hint">Imsakkar - Tektek biex tiftaħ is-serratura</string>
+    <string name="profile_unlocked_hint">Mhux imsakkar - Tektek biex tibbrawżja</string>
 </resources>

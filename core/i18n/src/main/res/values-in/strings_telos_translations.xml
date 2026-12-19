@@ -810,4 +810,7 @@
     <string name="weather_dashboard_daily">Prakiraan harian</string>
     <string name="weather_dashboard_dew">Titik embun</string>
     <string name="weather_dashboard_probability">Peluang presipitasi</string>
+    <string name="video_tap_to_unlock">Ketuk untuk membuka kunci</string>
+    <string name="profile_locked_hint">Terkunci - Ketuk untuk membuka kunci</string>
+    <string name="profile_unlocked_hint">Tidak terkunci - Ketuk untuk menjelajah</string>
 </resources>

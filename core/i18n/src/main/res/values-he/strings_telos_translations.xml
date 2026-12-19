@@ -7004,4 +7004,7 @@
     <string name="weather_dashboard_daily">תחזית יומית</string>
     <string name="weather_dashboard_dew">נקודת הטל</string>
     <string name="weather_dashboard_probability">סיכוי למשקעים</string>
+    <string name="video_tap_to_unlock">הקישו לביטול הנעילה</string>
+    <string name="profile_locked_hint">נעול - הקישו לביטול הנעילה</string>
+    <string name="profile_unlocked_hint">לא נעול - הקישו לעיון</string>
 </resources>

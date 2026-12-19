@@ -2192,4 +2192,7 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">ছবি: %1$d</item>
     </plurals>
+    <string name="video_tap_to_unlock">লক খুলতে ট্যাপ করুন</string>
+    <string name="profile_locked_hint">লক করা আছে - লক খুলতে ট্যাপ করুন</string>
+    <string name="profile_unlocked_hint">লক খোলা আছে - ব্রাউজ করতে ট্যাপ করুন</string>
 </resources>

@@ -2466,4 +2466,7 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">फ़ोटो: %1$d</item>
     </plurals>
+    <string name="video_tap_to_unlock">अनलॉक करने के लिए टैप करें</string>
+    <string name="profile_locked_hint">लॉक है - अनलॉक करने के लिए टैप करें</string>
+    <string name="profile_unlocked_hint">अनलॉक है - ब्राउज़ करने के लिए टैप करें</string>
 </resources>

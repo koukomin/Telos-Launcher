@@ -818,4 +818,7 @@
     <string name="weather_dashboard_daily">پیش‌بینی روزانه</string>
     <string name="weather_dashboard_dew">نقطهٔ شبنم</string>
     <string name="weather_dashboard_probability">احتمال بارش</string>
+    <string name="video_tap_to_unlock">برای باز کردن قفل ضربه بزنید</string>
+    <string name="profile_locked_hint">قفل است - برای باز کردن قفل ضربه بزنید</string>
+    <string name="profile_unlocked_hint">قفل باز است - برای مرور ضربه بزنید</string>
 </resources>

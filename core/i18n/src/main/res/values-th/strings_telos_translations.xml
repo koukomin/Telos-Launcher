@@ -818,4 +818,7 @@
     <string name="weather_dashboard_daily">พยากรณ์รายวัน</string>
     <string name="weather_dashboard_dew">จุดน้ำค้าง</string>
     <string name="weather_dashboard_probability">โอกาสเกิดหยาดน้ำฟ้า</string>
+    <string name="video_tap_to_unlock">แตะเพื่อปลดล็อก</string>
+    <string name="profile_locked_hint">ล็อกอยู่ - แตะเพื่อปลดล็อก</string>
+    <string name="profile_unlocked_hint">ปลดล็อกแล้ว - แตะเพื่อเรียกดู</string>
 </resources>

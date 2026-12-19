@@ -818,4 +818,7 @@
     <string name="weather_dashboard_daily">Ĉiutaga prognozo</string>
     <string name="weather_dashboard_dew">Rosopunkto</string>
     <string name="weather_dashboard_probability">Probablo de precipitaĵo</string>
+    <string name="video_tap_to_unlock">Tuŝu por malŝlosi</string>
+    <string name="profile_locked_hint">Ŝlosita - Tuŝu por malŝlosi</string>
+    <string name="profile_unlocked_hint">Malŝlosita - Tuŝu por foliumi</string>
 </resources>
