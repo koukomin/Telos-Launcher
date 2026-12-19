@@ -1798,4 +1798,13 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Billeder: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Favoritmedier</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuelle apps</string>
+    <string name="telos_cloned_apps_empty">Ingen klonede apps fundet.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_launch">Start</string>
+    <string name="telos_cloned_apps_remove">Fjern</string>
+    <string name="telos_cloned_apps_create">Opret klon</string>
+    <string name="telos_settings_appearance_category">Udseende og skriftstørrelse</string>
+    <string name="telos_settings_security_category">Sikkerhed og applås</string>
 </resources>

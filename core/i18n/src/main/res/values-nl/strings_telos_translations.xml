@@ -1503,4 +1503,13 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Foto\'s: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Favoriete media</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuele apps</string>
+    <string name="telos_cloned_apps_empty">Geen gekloonde apps gevonden.</string>
+    <string name="telos_cloned_apps_engine">Engine: %1$s</string>
+    <string name="telos_cloned_apps_launch">Starten</string>
+    <string name="telos_cloned_apps_remove">Verwijderen</string>
+    <string name="telos_cloned_apps_create">Kloon maken</string>
+    <string name="telos_settings_appearance_category">Weergave en lettergrootte</string>
+    <string name="telos_settings_security_category">Beveiliging en appvergrendeling</string>
 </resources>
