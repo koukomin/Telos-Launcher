@@ -13,6 +13,12 @@ class TelosAppKeywordsTest {
             assertTrue(domain, "telos " + domain.replace('_', ' ') in aliases)
         }
     }
+    @Test fun downloadsRetainsBothNamesAcrossDisplayLanguages() {
+        val aliases = TelosAppKeywords.forKey("telos_downloads_app://downloads")
+        for (name in listOf("downloads", "telos downloads", "transfer", "telos transfer", "λήψεις")) {
+            assertTrue(name, name in aliases)
+        }
+    }
     @Test fun greekNamesRemainSearchableWhenDisplayLanguageIsDifferent() {
         assertTrue("τηλέφωνο" in TelosAppKeywords.forDomain("telos_phone_app"))
         assertTrue("μηνύματα" in TelosAppKeywords.forDomain("telos_messages_app"))
