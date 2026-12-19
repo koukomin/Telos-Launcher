@@ -715,7 +715,7 @@
     <string name="floating_launcher_notification_title">Floating launcher is active</string>
     <string name="floating_launcher_notification_text">Tap to change settings</string>
     <string name="preference_screen_dynamic_island">Dynamic Island</string>
-    <string name="preference_screen_dynamic_island_summary">A small pill over other apps for live media, calls, timers and charging</string>
+    <string name="preference_screen_dynamic_island_summary">חלונית קטנה בצורת גלולה מעל אפליקציות אחרות לשיחות, טיימרים, מדיה, טעינה, פנס, שעונים מעוררים, יומן, התראות, צליל ו-VPN</string>
     <string name="preference_dynamic_island">Enable Dynamic Island</string>
     <string name="preference_dynamic_island_summary">Shows a small pill near the top of the screen, even while using other apps, for whichever of media playback, an active call, a running timer or charging is most relevant right now</string>
     <string name="missing_permission_dynamic_island">Showing the Dynamic Island pill over other apps requires the display-over-other-apps permission.</string>
@@ -3728,7 +3728,7 @@
     <string name="desktop_wallpaper_tonal_enable">Accent from wallpaper</string>
     <string name="desktop_wallpaper_tonal_hint">Samples the vault or portable wallpaper on this device and derives a Material tonal seed locally. Pixels are never uploaded. If sampling fails, chrome falls back to neon cyan.</string>
     <string name="desktop_wallpaper_tonal_accent_wallpaper">theme.accent=wallpaper — local seed active</string>
-    <string name="dl_title">Telos Transfer</string>
+    <string name="dl_title">Telos העברות</string>
     <string name="dl_search">Search downloads</string>
     <string name="dl_tab_all">All</string>
     <string name="dl_tab_active">Active</string>
@@ -4272,7 +4272,7 @@
     <string name="freeze_hub_auto_update_help">Check UAD-NG for updates whenever Freeze Manager opens. Enabled by default.</string>
     <string name="freeze_hub_update_failed">Update failed. Keeping the last valid database.</string>
     <string name="freeze_hub_recents">Freeze after removal from Recents</string>
-    <string name="freeze_hub_recents_help">Refreeze managed or Telos-thawed apps after their last task is removed. Requires Shizuku / Root; usage exclusions still apply. Off by default.</string>
+    <string name="freeze_hub_recents_help">מקפיא מחדש יישומים מנוהלים או שהופשרו ב־Telos לאחר הסרת המשימה האחרונה. נדרש Shizuku / Root והחרגות שימוש נשמרות. מופעל כברירת מחדל.</string>
     <string name="freeze_hub_recents_unavailable">Recents detection unavailable. Start Shizuku / Root and grant permission.</string>
     <string name="freeze_desk_title">Freeze Desk</string>
     <string name="freeze_desk_filter_bloat">Bloat</string>

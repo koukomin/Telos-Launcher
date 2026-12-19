@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Nedlastinger</string>
+    <string name="dl_title">Telos Overføringer</string>
     <string name="dl_search">Søk i nedlastinger</string>
     <string name="dl_tab_all">Alle</string>
     <string name="dl_tab_active">Aktive</string>

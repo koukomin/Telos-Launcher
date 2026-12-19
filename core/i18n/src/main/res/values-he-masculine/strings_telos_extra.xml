@@ -29,7 +29,6 @@
   <string name="dl_cancel">@string/hc_cancel</string>
   <string name="dl_p3_clip_add">@string/hc_add</string>
   <string name="dl_save">@string/hc_save</string>
-  <string name="dl_title">Downloads</string>
   <string name="edit">@string/hc_edit</string>
   <string name="floating_launcher_add">@string/hc_add</string>
   <string name="floating_launcher_cancel">@string/hc_cancel</string>

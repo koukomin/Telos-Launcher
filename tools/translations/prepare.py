@@ -49,6 +49,27 @@ def previous(directory, base):
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
 
+def missing_resources(keys, current, localized):
+    """Follow inherited Android aliases, keeping unresolved references visible."""
+    missing = set()
+    for name in keys - localized.keys():
+        seen = set()
+        while name not in localized:
+            if name in seen:
+                missing.add(name)
+                break
+            seen.add(name)
+            text = current[name]['text'].strip()
+            if text.startswith('@android:') and is_string_alias(text):
+                break
+            target = text.removeprefix('@string/')
+            if target == text or target not in current:
+                missing.add(name)
+                break
+            name = target
+    return missing
+
+
 def inventory(base):
     current, old, core_sources = {}, {}, {}
     for module, root in RESOURCE_MODULES.items():
@@ -60,12 +81,11 @@ def inventory(base):
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
     keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
     keys &= current.keys()
-    # Inherit aliases through Android, but still flag stale localized overrides.
-    direct_keys = {key for key in keys if not is_string_alias(current[key]['text'])}
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))
     locales = {}
+    inventory_keys = keys.copy()
     for directory in directories:
         locale = directory.name.removeprefix('values-')
         core_localized = records(directory.glob('*.xml'),lambda p:p.read_text())
@@ -75,7 +95,8 @@ def inventory(base):
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
             old_localized.update(previous(path,base))
         stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
-        missing = sorted((direct_keys - localized.keys()) | stale)
+        missing = sorted(missing_resources(keys, current, localized) | stale)
+        inventory_keys.update(missing)
         rows = {}
         for key in missing:
             row = dict(current[key])
@@ -89,7 +110,7 @@ def inventory(base):
                             break
             rows[key] = row
         locales[locale] = rows
-    return {'base':base,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'strings':{k:current[k] for k in sorted(keys)},'locales':locales}
+    return {'base':base,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'strings':{k:current[k] for k in sorted(inventory_keys)},'locales':locales}
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser();p.add_argument('--base',default=BASE);p.add_argument('--output',default='translation-artifact/inventory.json');a=p.parse_args()

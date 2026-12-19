@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Downloads</string>
+    <string name="dl_title">Telos Trasferimenti</string>
     <string name="dl_search">Fittex fid-downloads</string>
     <string name="dl_tab_all">Kollha</string>
     <string name="dl_tab_active">Attivi</string>
