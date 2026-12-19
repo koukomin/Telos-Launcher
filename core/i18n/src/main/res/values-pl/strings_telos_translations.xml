@@ -1759,4 +1759,23 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Zdjęcia: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Ulubione multimedia</string>
+    <string name="telos_apps_tab_virtual_apps">Aplikacje wirtualne</string>
+    <string name="telos_cloned_apps_empty">Nie znaleziono sklonowanych aplikacji.</string>
+    <string name="telos_cloned_apps_engine">Silnik: %1$s</string>
+    <string name="telos_cloned_apps_create">Utwórz klon</string>
+    <string name="telos_settings_appearance_category">Wygląd i rozmiar czcionki</string>
+    <string name="telos_settings_security_category">Bezpieczeństwo i blokada aplikacji</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">łyżka stołowa (USA)</item>
+        <item quantity="few">łyżki stołowe (USA)</item>
+        <item quantity="many">łyżek stołowych (USA)</item>
+        <item quantity="other">łyżki stołowej (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">łyżeczka (USA)</item>
+        <item quantity="few">łyżeczki (USA)</item>
+        <item quantity="many">łyżeczek (USA)</item>
+        <item quantity="other">łyżeczki (USA)</item>
+    </plurals>
 </resources>

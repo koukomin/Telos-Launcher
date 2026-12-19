@@ -2642,4 +2642,21 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografije: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Omiljeni mediji</string>
+    <string name="telos_apps_tab_virtual_apps">Virtualne aplikacije</string>
+    <string name="telos_cloned_apps_empty">Nisu pronađene klonirane aplikacije.</string>
+    <string name="telos_cloned_apps_engine">Pogon: %1$s</string>
+    <string name="telos_cloned_apps_create">Izradi klon</string>
+    <string name="telos_settings_appearance_category">Izgled i veličina fonta</string>
+    <string name="telos_settings_security_category">Sigurnost i zaključavanje aplikacija</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">jušna žlica (SAD)</item>
+        <item quantity="few">jušne žlice (SAD)</item>
+        <item quantity="other">jušnih žlica (SAD)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">čajna žličica (SAD)</item>
+        <item quantity="few">čajne žličice (SAD)</item>
+        <item quantity="other">čajnih žličica (SAD)</item>
+    </plurals>
 </resources>

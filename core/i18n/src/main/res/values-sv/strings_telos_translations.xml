@@ -2245,4 +2245,19 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Foton: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Favoritmedier</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuella appar</string>
+    <string name="telos_cloned_apps_empty">Inga klonade appar hittades.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Skapa klon</string>
+    <string name="telos_settings_appearance_category">Utseende och teckenstorlek</string>
+    <string name="telos_settings_security_category">Säkerhet och applås</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">matsked (USA)</item>
+        <item quantity="other">matskedar (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">tesked (USA)</item>
+        <item quantity="other">teskedar (USA)</item>
+    </plurals>
 </resources>

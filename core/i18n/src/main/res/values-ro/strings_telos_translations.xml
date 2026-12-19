@@ -2020,4 +2020,19 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotografii: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Conținut media preferat</string>
+    <string name="telos_apps_tab_virtual_apps">Aplicații virtuale</string>
+    <string name="telos_cloned_apps_empty">Nu au fost găsite aplicații clonate.</string>
+    <string name="telos_cloned_apps_engine">Motor: %1$s</string>
+    <string name="telos_cloned_apps_create">Creează o clonă</string>
+    <string name="telos_settings_appearance_category">Aspect și dimensiunea fontului</string>
+    <string name="telos_settings_security_category">Securitate și blocarea aplicațiilor</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">lingură (SUA)</item>
+        <item quantity="other">linguri (SUA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">linguriță (SUA)</item>
+        <item quantity="other">lingurițe (SUA)</item>
+    </plurals>
 </resources>

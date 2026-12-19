@@ -818,4 +818,22 @@
     <string name="weather_dashboard_daily">پیش‌بینی روزانه</string>
     <string name="weather_dashboard_dew">نقطهٔ شبنم</string>
     <string name="weather_dashboard_probability">احتمال بارش</string>
+    <string name="telos_apps_tab_favorite_media">رسانه‌های دلخواه</string>
+    <string name="telos_apps_tab_virtual_apps">برنامه‌های مجازی</string>
+    <string name="telos_cloned_apps_empty">برنامهٔ شبیه‌سازی‌شده‌ای پیدا نشد.</string>
+    <string name="telos_cloned_apps_engine">موتور: %1$s</string>
+    <string name="telos_cloned_apps_create">ایجاد نسخهٔ مشابه</string>
+    <string name="telos_settings_appearance_category">ظاهر و اندازهٔ قلم</string>
+    <string name="telos_settings_security_category">امنیت و قفل برنامه‌ها</string>
+    <string name="video_tap_to_unlock">برای باز کردن قفل ضربه بزنید</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">قاشق غذاخوری (آمریکا)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">قاشق چای‌خوری (آمریکا)</item>
+    </plurals>
+    <string name="video_stats_video">ویدیو: %1$s</string>
+    <string name="video_stats_audio">صدا: %1$s (%2$d کانال)</string>
+    <string name="profile_locked_hint">قفل است - برای باز کردن قفل ضربه بزنید</string>
+    <string name="profile_unlocked_hint">قفل باز است - برای مرور ضربه بزنید</string>
 </resources>

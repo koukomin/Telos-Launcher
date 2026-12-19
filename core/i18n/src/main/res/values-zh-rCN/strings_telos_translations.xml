@@ -1626,4 +1626,11 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">照片：%1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">收藏的媒体</string>
+    <string name="telos_apps_tab_virtual_apps">虚拟应用</string>
+    <string name="telos_cloned_apps_empty">未找到克隆应用。</string>
+    <string name="telos_cloned_apps_engine">引擎: %1$s</string>
+    <string name="telos_cloned_apps_create">创建克隆</string>
+    <string name="telos_settings_appearance_category">外观和字体大小</string>
+    <string name="telos_settings_security_category">安全和应用锁</string>
 </resources>
