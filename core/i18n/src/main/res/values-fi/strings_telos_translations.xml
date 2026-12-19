@@ -2053,4 +2053,12 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Kuvat: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">ruokalusikka (Yhdysvallat)</item>
+        <item quantity="other">ruokalusikkaa (Yhdysvallat)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teelusikka (Yhdysvallat)</item>
+        <item quantity="other">teelusikkaa (Yhdysvallat)</item>
+    </plurals>
 </resources>

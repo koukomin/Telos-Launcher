@@ -818,4 +818,10 @@
     <string name="weather_dashboard_daily">Gündəlik proqnoz</string>
     <string name="weather_dashboard_dew">Şeh nöqtəsi</string>
     <string name="weather_dashboard_probability">Yağıntı ehtimalı</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">xörək qaşığı (ABŞ)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">çay qaşığı (ABŞ)</item>
+    </plurals>
 </resources>
