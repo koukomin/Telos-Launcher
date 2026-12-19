@@ -64,9 +64,9 @@ The daily strip starts with the current available forecast day and keeps that da
 
 <!-- /coderabbit-ai-generated:v1 --> <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:46a4356603cadb23e25ad3035f628444f93bb130f0fe56428066157f5206fddf -->
+<!-- coderabbit-ai-generated-section:v1:7dd5fc5ff101ccc191743aea1896f51ab82bba79056dfa32709918dad15a2102 -->
 
-The provider controls how frequently those entries are spaced and which measurements are available. Tap **Weather charts** for up to 24 hours of temperature, wind, humidity and UV readings. Missing readings are left blank.
+The provider controls how frequently the forecast entries are spaced and which measurements are available. Open **Weather charts** for a full screen view of the next 24 hours, including precipitation chance and rate, temperature, wind, humidity, UV and pressure. Move the time slider to highlight the same reading on every chart. **Details** opens that forecast entry; **Share** sends the available readings for the selected time as text. Missing readings appear as gaps, and measurements the provider does not supply are omitted.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

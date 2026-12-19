@@ -199,6 +199,19 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                     selectedDay = it
                 }
             }
+            if (showTrends) {
+                WeatherTrendDialog(
+                    location = title,
+                    forecasts = forecasts,
+                    imperial = isImperial,
+                    onDismiss = { showTrends = false },
+                    onDetails = { hour ->
+                        showTrends = false
+                        selectedHour = hour
+                        showHourlyDetails = true
+                    },
+                )
+            }
             if (showHourlyDetails) {
                 ForecastDetailsDialog(
                     stringResource(I18nR.string.weather_section_hourly), forecasts, isImperial,
@@ -400,10 +413,9 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                             }
                             item("precipitation") { PrecipitationChart(forecasts) }
                             item("trends") {
-                                TextButton(onClick = { showTrends = !showTrends }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                    Text(stringResource(if (showTrends) I18nR.string.hc_close else I18nR.string.weather_forecast_charts))
+                                TextButton(onClick = { showTrends = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                    Text(stringResource(I18nR.string.weather_forecast_charts))
                                 }
-                                if (showTrends) WeatherTrendCharts(forecasts, isImperial)
                             }
                             if (extra != null) {
                                 item("next-hour") { NextHourPrecipitation(extra.nextHour, isImperial) }
