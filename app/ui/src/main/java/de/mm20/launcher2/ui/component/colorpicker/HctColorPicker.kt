@@ -2,14 +2,9 @@ package de.mm20.launcher2.ui.component.colorpicker
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,25 +24,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.ktx.hct
 import de.mm20.launcher2.ui.ktx.toHexString
 import hct.Hct
-import kotlin.math.atan2
 import kotlin.math.roundToInt
 
 @Stable
@@ -110,81 +100,17 @@ fun HctColorPicker(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .widthIn(max = 300.dp)
-                .align(Alignment.CenterHorizontally)
-                .padding(horizontal = 32.dp)
-                .aspectRatio(1f)
-        ) {
-            val width = this.maxWidth
-            val height = this.maxHeight
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectDragGestures(
-                            onDrag = { change, it ->
-                                val (x, y) = change.position
-                                val angle = atan2(
-                                    y.toDouble() - height.toPx() / 2,
-                                    x.toDouble() - width.toPx() / 2,
-                                )
-                                val h = (Math.toDegrees(angle) + 360f) % 360f
-                                state.setHue(h.toFloat())
-                            }
-                        )
-                    }
-                    .pointerInput(Unit) {
-                        detectTapGestures {
-                            val (x, y) = it
-                            val angle = atan2(
-                                y.toDouble() - height.toPx() / 2,
-                                x.toDouble() - width.toPx() / 2,
-                            )
-                            val h = (Math.toDegrees(angle) + 360f) % 360f
-                            state.setHue(h.toFloat())
-
-                        }
-                    }
-                    .padding(8.dp)
-            ) {
-                drawCircle(
-                    brush = Brush.sweepGradient(
-                        colors = listOf(
-                            Color.hct(0f, state.chroma, state.tone),
-                            Color.hct(60f, state.chroma, state.tone),
-                            Color.hct(120f, state.chroma, state.tone),
-                            Color.hct(180f, state.chroma, state.tone),
-                            Color.hct(240f, state.chroma, state.tone),
-                            Color.hct(300f, state.chroma, state.tone),
-                            Color.hct(360f, state.chroma, state.tone),
-                        )
-                    ),
-                    style = Stroke(20.dp.toPx())
+        HueWheel(
+            modifier = Modifier.widthIn(max = 300.dp).align(Alignment.CenterHorizontally),
+            hue = state.hue,
+            color = state.color,
+            gradient = remember(state.chroma, state.tone) {
+                Brush.sweepGradient(
+                    colors = (0..360 step 60).map { Color.hct(it.toFloat(), state.chroma, state.tone) }
                 )
-                drawCircle(
-                    color = state.color,
-                    style = Fill,
-                    center = center,
-                    radius = size.minDimension / 2 - 18.dp.toPx()
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .rotate(state.hue),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .shadow(1.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(Color.White)
-                        .align(AbsoluteAlignment.CenterRight)
-                )
-            }
-        }
+            },
+            onHueChanged = state::setHue,
+        )
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)

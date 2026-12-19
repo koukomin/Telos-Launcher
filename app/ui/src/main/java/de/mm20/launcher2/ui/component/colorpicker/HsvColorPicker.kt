@@ -2,13 +2,8 @@ package de.mm20.launcher2.ui.component.colorpicker
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,20 +20,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.ktx.toHexString
-import kotlin.math.atan2
 import android.graphics.Color as AndroidColor
 
 @Stable
@@ -110,80 +100,17 @@ fun HsvColorPicker(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp)
-                .aspectRatio(1f)
-        ) {
-            val width = this.maxWidth
-            val height = this.maxHeight
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectDragGestures(
-                            onDrag = { change, it ->
-                                val (x, y) = change.position
-                                val angle = atan2(
-                                    y.toDouble() - height.toPx() / 2,
-                                    x.toDouble() - width.toPx() / 2,
-                                )
-                                val h = (Math.toDegrees(angle) + 360f) % 360f
-                                state.setHue(h.toFloat())
-                            }
-                        )
-                    }
-                    .pointerInput(Unit) {
-                        detectTapGestures {
-                            val (x, y) = it
-                            val angle = atan2(
-                                y.toDouble() - height.toPx() / 2,
-                                x.toDouble() - width.toPx() / 2,
-                            )
-                            val h = (Math.toDegrees(angle) + 360f) % 360f
-                            state.setHue(h.toFloat())
-
-                        }
-                    }
-                    .padding(8.dp)
-            ) {
-                drawCircle(
-                    brush = Brush.sweepGradient(
-                        colors = listOf(
-                            Color.hsv(0f, 1f, 1f),
-                            Color.hsv(60f, 1f, 1f),
-                            Color.hsv(120f, 1f, 1f),
-                            Color.hsv(180f, 1f, 1f),
-                            Color.hsv(240f, 1f, 1f),
-                            Color.hsv(300f, 1f, 1f),
-                            Color.hsv(360f, 1f, 1f),
-                        )
-                    ),
-                    style = Stroke(20.dp.toPx())
+        HueWheel(
+            modifier = Modifier.fillMaxWidth(),
+            hue = state.hue,
+            color = state.color,
+            gradient = remember {
+                Brush.sweepGradient(
+                    colors = (0..360 step 60).map { Color.hsv(it.toFloat(), 1f, 1f) }
                 )
-                drawCircle(
-                    color = state.color,
-                    style = Fill,
-                    center = center,
-                    radius = size.minDimension / 2 - 18.dp.toPx()
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .rotate(state.hue),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .shadow(1.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(Color.White)
-                        .align(AbsoluteAlignment.CenterRight)
-                )
-            }
-        }
+            },
+            onHueChanged = state::setHue,
+        )
         val satValue = state.sat
         Slider(
             modifier = Modifier.padding(top = 16.dp),
