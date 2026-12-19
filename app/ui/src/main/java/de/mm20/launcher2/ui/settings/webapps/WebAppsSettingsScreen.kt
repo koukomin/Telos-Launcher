@@ -382,17 +382,7 @@ fun WebAppsSettingsScreen() {
         onFindFavicon = { url -> viewModel.findFavicon(url) },
         onExportIconPackIcon = { customIcon, sizePx -> viewModel.exportIconPackIcon(customIcon, sizePx) },
     )
-    EditWebAppShortcutSheet(
-        expanded = editShortcut != null,
-        existing = editShortcut,
-        onSave = { label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions ->
-            viewModel.save(editShortcut, label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions)
-        },
-        onDismiss = { viewModel.dismissDialogs() },
-        onImportIcon = { uri, sizePx -> viewModel.importIcon(uri, sizePx) },
-        onFindFavicon = { url -> viewModel.findFavicon(url) },
-        onExportIconPackIcon = { customIcon, sizePx -> viewModel.exportIconPackIcon(customIcon, sizePx) },
-    )
+    SavedWebAppEditSheet(viewModel, editShortcut)
 
     if (showCustomUserAgentDialog) {
         var userAgentText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(customUserAgent) }
@@ -627,4 +617,25 @@ fun WebAppsSettingsScreen() {
             }
         )
     }
+}
+
+@Composable
+internal fun SavedWebAppEditSheet(
+    viewModel: WebAppsSettingsScreenVM,
+    editShortcut: de.mm20.launcher2.search.WebAppShortcut?,
+    onDismiss: () -> Unit = viewModel::dismissDialogs,
+    onSaved: () -> Unit = {},
+) {
+    EditWebAppShortcutSheet(
+        expanded = editShortcut != null,
+        existing = editShortcut,
+        onSave = { label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions ->
+            viewModel.save(editShortcut, label, url, iconUri, faviconUrl, rendererPackage, showInGrid, showInPanel, iconSource, customCss, notificationsEnabled, groupId, adBlockMode, cookieOptions)
+            onSaved()
+        },
+        onDismiss = onDismiss,
+        onImportIcon = { uri, sizePx -> viewModel.importIcon(uri, sizePx) },
+        onFindFavicon = { url -> viewModel.findFavicon(url) },
+        onExportIconPackIcon = { customIcon, sizePx -> viewModel.exportIconPackIcon(customIcon, sizePx) },
+    )
 }

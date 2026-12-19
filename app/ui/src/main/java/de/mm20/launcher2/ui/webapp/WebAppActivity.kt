@@ -99,6 +99,8 @@ import de.mm20.launcher2.ui.webappspanel.WebAppsPanelManager
 import de.mm20.launcher2.webapp.WebAppLaunchContract
 import de.mm20.launcher2.webapp.WebAppLockLaunchContract
 import de.mm20.launcher2.webappshortcuts.WebAppShortcutRepository
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
@@ -301,10 +303,7 @@ private fun WebAppScreen(
     var showMenu by remember { mutableStateOf(false) }
     var showAppMenu by remember { mutableStateOf(false) }
     var showEditSheet by remember { mutableStateOf(false) }
-    /** Index into [shortcuts] the user has swiped to, or null while still showing the shortcut
-     * this screen was originally launched with (see [WebAppScreen]'s doc on why the initial load
-     * doesn't just start from this list instead). */
-    var swipeIndex by remember { mutableStateOf<Int?>(null) }
+    var swipedKey by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
     val switchScope = rememberCoroutineScope()
@@ -348,15 +347,16 @@ private fun WebAppScreen(
     // only changes which already-created WebView is attached to the container below; it's never a
     // shared loadUrl() the way it used to be. Only shortcuts using the embedded renderer are
     // included - one configured for Custom Tabs can't be shown here at all.
-    val shortcuts by webAppShortcutRepository.search("", false)
-        .collectAsStateWithLifecycle(emptyList())
+    val shortcutUpdates = remember(webAppShortcutRepository) { webAppShortcutRepository.search("", false) }
+    val shortcuts by shortcutUpdates.collectAsStateWithLifecycle(emptyList())
     val savedItems: de.mm20.launcher2.searchable.SavableSearchableRepository = koinInject()
-    val visibleKeys by remember(savedItems) {
+    val visibilityUpdates = remember(savedItems) {
         savedItems.getKeys(
             includeTypes = listOf("webappshortcut"),
             minVisibility = de.mm20.launcher2.searchable.VisibilityLevel.Default,
         ).map { it.toSet() }
-    }.collectAsStateWithLifecycle(emptySet())
+    }
+    val visibleKeys by visibilityUpdates.collectAsStateWithLifecycle(emptySet())
     val embeddedShortcuts = remember(shortcuts, groups, groupsEnabled, shortcutKey, visibleKeys) {
         val allEmbedded = shortcuts.filter {
             it.rendererPackage == null && (it.key == shortcutKey || it.key in visibleKeys)
@@ -376,7 +376,7 @@ private fun WebAppScreen(
     val initialIndex = remember(embeddedShortcuts, shortcutKey) {
         embeddedShortcuts.indexOfFirst { it.key == shortcutKey }.coerceAtLeast(0)
     }
-    val activeShortcut = swipeIndex?.let { embeddedShortcuts.getOrNull(it) }?.takeIf {
+    val activeShortcut = embeddedShortcuts.firstOrNull { it.key == swipedKey }?.takeIf {
         it.key == shortcutKey || (lockedShortcuts != null && it.key !in lockedShortcuts!!)
     }
     val editTarget = activeShortcut
@@ -461,14 +461,40 @@ private fun WebAppScreen(
     var activeWebView by remember { mutableStateOf<WebView?>(null) }
     val activeKeyState = rememberUpdatedState(activeKey)
 
-    DisposableEffect(Unit) {
-        onDispose {
-            webViewEntries.values.forEach {
-                (it.parent as? ViewGroup)?.removeView(it)
-                it.destroy()
+    // Observe policy for the entire lifetime of these WebViews. An offscreen app can still
+    // have in-flight loads while the activity is stopped or another shortcut is displayed.
+    var permittedKeys by remember { mutableStateOf(emptySet<String>()) }
+    fun releaseView(key: String) {
+        val view = webViewEntries.remove(key) ?: return
+        if (activeWebView === view) activeWebView = null
+        profileCookieManagers.remove(key)
+        view.stopLoading()
+        view.removeJavascriptInterface("WebAppNotificationBridge")
+        (view.parent as? ViewGroup)?.removeView(view)
+        view.destroy()
+    }
+    LaunchedEffect(shortcutUpdates, visibilityUpdates, appLockSettings, shortcutKey, initialAuthenticated) {
+        combine(shortcutUpdates, visibilityUpdates, appLockSettings.lockedWebAppShortcuts) { apps, visible, locks ->
+            buildSet {
+                if (shortcutKey == null) add(initialKey)
+                apps.forEach { app ->
+                    if (canKeepEmbeddedWebApp(
+                            renderer = app.rendererPackage,
+                            isInitialShortcut = app.key == shortcutKey,
+                            visible = app.key in visible,
+                            locked = app.key in locks,
+                            initialAuthenticated = initialAuthenticated,
+                        )
+                    ) add(app.key)
+                }
             }
-            webViewEntries.clear()
+        }.catch { emit(emptySet()) }.collect { permitted ->
+            permittedKeys = permitted
+            webViewEntries.keys.filterNot(permitted::contains).forEach(::releaseView)
         }
+    }
+    DisposableEffect(Unit) {
+        onDispose { webViewEntries.keys.toList().forEach(::releaseView) }
     }
 
     BackHandler(enabled = true) {
@@ -485,15 +511,14 @@ private fun WebAppScreen(
     fun switchTo(index: Int) {
         val target = embeddedShortcuts.getOrNull(index) ?: return
         if (target.key == shortcutKey) {
-            swipeIndex = index
+            swipedKey = target.key
         } else {
             switchScope.launch {
                 try {
                     if (target.key in appLockSettings.lockedWebAppShortcuts.first()) {
                         target.launch(context, null)
                     } else {
-                        val currentIndex = currentEmbeddedShortcuts.value.indexOfFirst { it.key == target.key }
-                        if (currentIndex >= 0) swipeIndex = currentIndex
+                        if (currentEmbeddedShortcuts.value.any { it.key == target.key }) swipedKey = target.key
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -531,7 +556,7 @@ private fun WebAppScreen(
                         ) { change, dragAmount ->
                             change.consume()
                             dragAccumulator += dragAmount
-                            val base = swipeIndex ?: initialIndex
+                            val base = embeddedShortcuts.indexOfFirst { it.key == swipedKey }.takeIf { it >= 0 } ?: initialIndex
                             if (dragAccumulator > swipeThresholdPx) {
                                 dragAccumulator = 0f
                                 switchTo((base - 1 + embeddedShortcuts.size) % embeddedShortcuts.size)
@@ -602,14 +627,16 @@ private fun WebAppScreen(
                                 text = { Text(stringResource(I18nR.string.web_app_open_externally)) },
                                 onClick = {
                                     showMenu = false
-                                    onOpenExternally(currentUrl)
+                                    if (activeKey in permittedKeys && activeWebView != null) onOpenExternally(currentUrl)
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(I18nR.string.dl_p3_download_with_telos)) },
                                 onClick = {
                                     showMenu = false
-                                    de.mm20.launcher2.ui.downloads.openInTelosDownloads(context, currentUrl)
+                                    if (activeKey in permittedKeys && activeWebView != null) {
+                                        de.mm20.launcher2.ui.downloads.openInTelosDownloads(context, currentUrl)
+                                    }
                                 },
                             )
                             DropdownMenuItem(
@@ -671,6 +698,10 @@ private fun WebAppScreen(
                         applyCookiePolicy(entryKey, it)
                     }
                     val key = activeKey
+                    if (key !in permittedKeys) {
+                        container.removeAllViews()
+                        return@AndroidView
+                    }
                     val isNewWebView = key !in webViewEntries
                     val wv = webViewEntries.getOrPut(key) {
                         val keyNotificationsEnabled = notificationsEnabledForKey(key)
@@ -905,4 +936,17 @@ private fun notificationPolyfillScript(): String {
             }
         })();
     """.trimIndent()
+}
+
+
+internal fun canKeepEmbeddedWebApp(
+    renderer: String?,
+    isInitialShortcut: Boolean,
+    visible: Boolean,
+    locked: Boolean,
+    initialAuthenticated: Boolean,
+): Boolean {
+    if (de.mm20.launcher2.search.WebReader.reserved(renderer)) return false
+    if (isInitialShortcut) return !locked || initialAuthenticated
+    return renderer == null && visible && !locked
 }

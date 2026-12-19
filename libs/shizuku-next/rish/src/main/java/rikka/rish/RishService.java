@@ -50,7 +50,9 @@ public abstract class RishService {
 
         RishHost host = new RishHost(args, env, dir, tty, stdin, stdout, stderr);
         host.start();
-        Log.d(TAG, "Forked " + host.getPid());
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "Forked " + host.getPid());
+        }
 
         HOSTS.put(callingPid, host);
     }
@@ -60,7 +62,9 @@ public abstract class RishService {
 
         RishHost host = HOSTS.get(callingPid);
         if (host == null) {
-            Log.d(TAG, "Not existing host created by " + callingPid);
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "Not existing host created by " + callingPid);
+            }
             return;
         }
 
@@ -72,7 +76,9 @@ public abstract class RishService {
 
         RishHost host = HOSTS.get(callingPid);
         if (host == null) {
-            Log.d(TAG, "Not existing host created by " + callingPid);
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "Not existing host created by " + callingPid);
+            }
             return -1;
         }
 
@@ -83,7 +89,9 @@ public abstract class RishService {
 
     public boolean onTransact(int code, @NonNull Parcel data, @Nullable Parcel reply, int flags) {
         if (code == RishConfig.getTransactionCode(RishConfig.TRANSACTION_createHost)) {
-            Log.d(TAG, "TRANSACTION_createHost");
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "TRANSACTION_createHost");
+            }
 
             enforceCallingPermission("createHost");
 
@@ -109,7 +117,9 @@ public abstract class RishService {
             reply.writeNoException();
             return true;
         } else if (code == RishConfig.getTransactionCode(RishConfig.TRANSACTION_setWindowSize)) {
-            Log.d(TAG, "TRANSACTION_setWindowSize");
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "TRANSACTION_setWindowSize");
+            }
 
             enforceCallingPermission("setWindowSize");
 
@@ -121,7 +131,9 @@ public abstract class RishService {
             }
             return true;
         } else if (code == RishConfig.getTransactionCode(RishConfig.TRANSACTION_getExitCode)) {
-            Log.d(TAG, "TRANSACTION_getExitCode");
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "TRANSACTION_getExitCode");
+            }
 
             enforceCallingPermission("getExitCode");
 

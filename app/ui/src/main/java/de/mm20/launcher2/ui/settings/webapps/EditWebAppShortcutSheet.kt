@@ -290,7 +290,7 @@ fun EditWebAppShortcutSheet(
                 TextButton(onClick = { showRendererMenu = true }) {
                     Text(
                         WebReader.from(rendererPackage)?.let { it.network + " · " + stringResource(I18nR.string.ermis_text_view) }
-                            ?: rendererPackage?.let { appLabel(context, it) }
+                            ?: rendererPackage?.let { webAppBrowserLabel(context, it) }
                             ?: stringResource(I18nR.string.web_app_shortcut_renderer_embedded)
                     )
                 }
@@ -326,7 +326,7 @@ fun EditWebAppShortcutSheet(
                         }
                         for (pkg in supportedBrowsers) {
                             DropdownMenuItem(
-                                text = { Text(appLabel(context, pkg)) },
+                                text = { Text(webAppBrowserLabel(context, pkg)) },
                                 onClick = {
                                     rendererPackage = pkg
                                     showRendererMenu = false
@@ -648,7 +648,7 @@ fun EditWebAppShortcutSheet(
     }
 }
 
-private fun appLabel(context: Context, packageName: String): String {
+internal fun webAppBrowserLabel(context: Context, packageName: String): String {
     return try {
         context.packageManager.getApplicationInfo(packageName, 0)
             .loadLabel(context.packageManager)

@@ -44,14 +44,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloat
 
 import de.mm20.launcher2.ui.common.share.ShareActions
-import de.mm20.launcher2.ui.component.dragSelectList
 import org.koin.compose.koinInject
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -128,6 +123,9 @@ fun MusicScreen(
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var group by remember { mutableStateOf<TrackGroup?>(null) }
     var showNowPlaying by rememberSaveable { mutableStateOf(false) }
+    var playlistEditing by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(tab) { if (tab != MUSIC_PLAYLISTS_TAB) playlistEditing = false }
+    val showLibrarySearch = !showNowPlaying && group == null && !playlistEditing
     var consumedLibraryRequest by rememberSaveable { mutableLongStateOf(0L) }
     LaunchedEffect(openLibraryRequest) {
         if (openLibraryRequest != 0L && openLibraryRequest != consumedLibraryRequest) {
@@ -180,7 +178,7 @@ fun MusicScreen(
         askNotifications = true,
         guardKey = "telos_music_app://music",
         actions = {
-            if (hasPermission && group == null && !showNowPlaying) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
+            if (hasPermission && showLibrarySearch) de.mm20.launcher2.ui.media.MediaSearchAction(searchExpanded, query.isNotBlank()) {
                 if (searchExpanded) query = ""
                 searchExpanded = !searchExpanded
             }
@@ -402,7 +400,7 @@ fun MusicScreen(
                     AppPermissionSettingsButton { context.openPermissionSettings() }
                 }
             } else {
-                if (group == null && !showNowPlaying) {
+                if (showLibrarySearch) {
                     val commsSettings = koinInject<de.mm20.launcher2.preferences.comms.CommsSettings>()
                     val spectrumOn by commsSettings.mediaMusicSpectrum.collectAsState(true)
                     if (spectrumOn) de.mm20.launcher2.ui.media.AudioSpectrumVisualizer(isPlaying = playing, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
@@ -427,6 +425,15 @@ fun MusicScreen(
                     CyberTechMusicTabStrip(selectedTab = tab, onTabSelected = { tabHistory.select(it) })
                     when {
                         loading -> MusicHomeSkeleton(reduceAnimations)
+                        tab == MUSIC_PLAYLISTS_TAB -> MusicPlaylistsPane(
+                            tracks = tracks,
+                            query = query,
+                            editing = playlistEditing,
+                            onEditingChange = { playlistEditing = it },
+                            miniPlayerVisible = !de.mm20.launcher2.ui.media.LocalInMediaHub.current && nowPlaying != null,
+                            backEnabled = !showNowPlaying,
+                            onPlay = viewModel::play,
+                        )
                         tracks.isEmpty() -> MusicEmptyState(stringResource(I18nR.string.hc_no_music_found_on_this_device), Modifier.fillMaxSize())
                         filtered.isEmpty() && query.isNotBlank() -> de.mm20.launcher2.ui.component.SearchEmptyState(query, onClear = { query = "" })
                         tab == 0 -> MusicHome(

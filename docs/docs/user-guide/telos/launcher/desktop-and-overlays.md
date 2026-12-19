@@ -14,7 +14,7 @@ Context profiles allow customizing launcher gestures, widgets, and freeze profil
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:ddcd58ccc1a25a8eef85aba1e4aadfb5cea7b112ee6070f5c6087c994ce2f33f -->
+<!-- coderabbit-ai-generated-section:v1:de8ae94eac079c8f4715679c96a2ab698b03156292faddb6481e3b06dd908ee2 -->
 
 Web apps allow running progressive web applications directly inside Telos with custom CSS, isolated storage, and quick shortcuts.
 
@@ -22,6 +22,8 @@ In **Settings → Web app shortcuts → Browsing**, enable **Telos theme** to st
 browser controls and standard website form controls with the current launcher colors. It is off by
 default. Site-specific styles may override it; your custom CSS takes precedence. External Custom
 Tabs browsers are unaffected. Tap the web app name in the toolbar to choose another shortcut.
+
+Switching a shortcut to protected reading closes any previously embedded view of it. The viewer also discards cached views when a shortcut is removed or is no longer available for switching. Protected reading requires the selected Tor or WireGuard connection and displays HTTPS pages as text.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

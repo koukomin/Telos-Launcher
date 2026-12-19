@@ -6,6 +6,10 @@ the full player, the notification and the sleep timer. Lyrics, tags and scrobbli
 
 ## Library
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:23b7c887f34adba247763cff2bbbf35d11a50d725aa9ae7eb7418274c3739bd6 -->
+
 The library is read from Android's media library: every audio file that is marked as music and has a duration above
 zero, sorted by title without regard to case.
 
@@ -14,6 +18,7 @@ zero, sorted by title without regard to case.
 | **Songs** | Every track, sorted by title, with its duration |
 | **Albums** | Cover grid. The card title is the album and the subtitle the artist. Open an album to see its tracks in track-number order |
 | **Artists** | Artists with a song count ("N songs"). Open one to see all their tracks by title |
+| **Playlists** | Saved lists of local songs |
 
 - Tracks without an album or artist are grouped under "Unknown album" and "Unknown artist". The artist value
   `<unknown>` that Android uses is treated as empty.
@@ -27,12 +32,12 @@ zero, sorted by title without regard to case.
 
 ### Search
 
-The field "Search music" filters title, artist and album at once.
+The field "Search music" filters title, artist and album at once. It filters playlist names in the Playlists library and searches songs after you open a playlist.
 
 | Property | Behavior |
 | --- | --- |
 | Case and accents | Ignored. Greek text matches without stress marks and without regard to final sigma |
-| Scope | The current tab: songs, album names and artist names are filtered from the matching tracks |
+| Scope | The current tab or playlist. Album and artist results come from matching tracks. |
 | Clear | The X button in the field |
 
 ## Starting playback
@@ -44,9 +49,19 @@ Tap a track. The **list you tapped in becomes the play queue**, and playback sta
 | Songs tab | All songs of the current (filtered) list |
 | Inside an album | The album's tracks in track order |
 | Inside an artist | The artist's tracks by title |
+| Inside a playlist | Its available songs in the order you saved |
 
-The queue, the position, shuffle and repeat are saved, so playback comes back paused where you left it after the player stops. There are no user-defined playlists and no "play next" or "add to queue". To change the queue, start again from a
-different list.
+The queue, the position, shuffle and repeat are saved, so playback comes back paused where you left it after the player stops. There is no "play next" or "add to queue". To change the queue, start again from a different list.
+
+### Saved playlists
+
+Open **Playlists** and choose **New playlist**. Give it a name, select songs and tap **Save**. The selection follows the order in which you add the songs. In the editor, tap the selection count to remove songs or move them up and down before saving.
+
+You can open a playlist to play it in its saved order, shuffle it, edit it or delete it. Deleting a playlist leaves your audio files intact. If Android no longer lists a song in your library, playback skips it and the editor keeps its place so it can return when the song is available.
+
+Playlists are stored on this device and are separate from your YouTube Music library.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## The mini player
 
@@ -62,7 +77,15 @@ notifications from paused players. Tapping a Music/Radio session opens the match
 Built-in Music, Radio, TV and YouTube use separate notification IDs so one service cannot replace
 or cancel another service’s media notification.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d18313622c6616e8490796bd188ad4d99957b4c8443f00682e6929d217f59557 -->
+
 ## The full player
+
+Tap the settings icon for **Audio effects**. Speed and pitch change independently from 50% to 200%. Changes take effect as you drag. Set both to 100% for normal playback.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Control | Behavior |
 | --- | --- |
