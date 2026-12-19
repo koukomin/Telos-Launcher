@@ -1830,7 +1830,7 @@
     <string name="preference_dock_pages">Εφαρμογές dock</string>
     <string name="preference_dynamic_island_calls">Εμφάνιση ενεργών κλήσεων</string>
     <string name="preference_dynamic_island_calls_summary">Απαιτεί την άδεια κατάστασης τηλεφώνου, μόνο για να εντοπίζει αν υπάρχει ενεργή κλήση</string>
-    <string name="preference_dynamic_island_summary">Εμφανίζει μια μικρή κάψουλα κοντά στην κορυφή της οθόνης, ακόμη και όταν χρησιμοποιείτε άλλες εφαρμογές, για ό,τι είναι πιο σχετικό τη στιγμή εκείνη: αναπαραγωγή πολυμέσων, ενεργή κλήση, χρονόμετρο ή φόρτιση</string>
+    <string name="preference_dynamic_island_summary">Εμφανίζει την πιο σημαντική τρέχουσα δραστηριότητα σε μια μικρή κάψουλα στο πάνω μέρος της οθόνης, ακόμη και όταν χρησιμοποιείτε άλλες εφαρμογές</string>
     <string name="preference_feed_enable_summary">Swipe right on the home screen to open the feed</string>
     <string name="preference_feed_integration">Ροή</string>
     <string name="preference_floating_launcher_tools">Quick tools</string>

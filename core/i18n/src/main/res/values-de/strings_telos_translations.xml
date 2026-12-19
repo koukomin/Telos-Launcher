@@ -229,7 +229,7 @@
     <string name="freeze_island_notification_channel">Freeze via Island</string>
     <string name="freeze_island_notification_title">Tap to freeze apps</string>
     <string name="freeze_island_notification_text">%d app(s) ready to freeze in Island - Android blocks apps from doing this on their own in the background, so this needs a tap</string>
-    <string name="preference_dynamic_island_summary">Shows a small pill near the top of the screen, even while using other apps, for whichever of media playback, an active call, a running timer or charging is most relevant right now</string>
+    <string name="preference_dynamic_island_summary">Zeigt die wichtigste laufende Aktivität in einer kleinen Leiste am oberen Bildschirmrand an, auch wenn du andere Apps nutzt</string>
     <string name="preference_category_dynamic_island_sources">Sources</string>
     <string name="preference_dynamic_island_calls">Show active calls</string>
     <string name="preference_dynamic_island_calls_summary">Requires the phone state permission, used only to detect whether a call is active</string>
