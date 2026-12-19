@@ -22,7 +22,13 @@ CI checks changed strings against the pull request base (`TELOS_TRANSLATION_BASE
 
 ## Embedded AppOps coverage
 
-The inventory and final validation now cover both `core/i18n` and `libs/appops-next`, using the current release merge (`af228c22344bd1bd214db65d8bb16c502d654113`) as the default comparison base. All 49 host base locales are included, with Greek first. The original Simplified Chinese AppOps resources use their script-qualified folder; generated Traditional Chinese resources use `values-b+zh+Hant`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e3bf48f8cda3407472b894b52a5989796b35855e5b175d4e1292cc7e0fdd3a15 -->
+
+The inventory and final validation now cover both `core/i18n` and `libs/appops-next`, using the current release merge (`af228c22344bd1bd214db65d8bb16c502d654113`) as the default comparison base. The inventory discovers base locales from the host resource directories and checks Greek first. An inherited string alias is covered when its target has a current translation. The original Simplified Chinese AppOps resources use their script-qualified folder; generated Traditional Chinese resources use `values-b+zh+Hant`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Generation keeps module output separate: `translation-artifact/res` contains host resources and `translation-artifact/appops-res` contains embedded AppOps resources. Existing exact English matches can reuse already localized host wording without model inference. Placeholders, resource references, markup tokens and technical names are protected. The same explicit final-source activation gate remains required; no heavy inference runs merely because inventory support changed. Review and copy each module’s artifacts into its own resource root, then run coverage validation and Android builds.
 

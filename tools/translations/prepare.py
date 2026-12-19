@@ -34,8 +34,8 @@ def inventory(base):
         current.update(rows); old.update(previous(root/'values',base))
     delta = subprocess.check_output(['git','diff',base,'--','app/ui/src/main/java','libs/appops-next/src/main/java','core/base/src/main/java/de/mm20/launcher2/search/TelosAppLabels.kt'],text=True)
     surfaced = set(re.findall(r'R\.string\.(\w+)', '\n'.join(line for line in delta.splitlines() if line.startswith('+') and not line.startswith('+++'))))
-    keys = {k for k,v in current.items() if k not in old or v['text'] != old[k]['text']} | surfaced
-    keys &= current.keys()
+    changed = {k for k in current.keys() & old.keys() if current[k]['text'] != old[k]['text']}
+    keys = changed | (current.keys() - old.keys()) | (surfaced & current.keys())
     english_matches = {}
     for name,row in core_sources.items(): english_matches.setdefault(row['text'],[]).append(name)
     directories = sorted([p for p in RES.iterdir() if re.fullmatch(r'values-[a-z]{2,3}(?:-r[A-Z]{2})?',p.name) and not p.name.startswith('values-en-')],key=lambda p:(p.name != 'values-el',p.name))
@@ -47,9 +47,20 @@ def inventory(base):
         for module,root in RESOURCE_MODULES.items():
             path = locale_directory(root,locale)
             localized.update(core_localized if module == 'core' else records(path.glob('*.xml'),lambda p:p.read_text()))
-            old_localized.update(previous(path,base))
-        stale = {k for k in keys & localized.keys() & old_localized.keys() if k in old and current[k]['text'] != old[k]['text'] and localized[k]['text'] == old_localized[k]['text']}
-        missing = sorted((keys - localized.keys()) | stale)
+            # Only changed source text can make an existing translation stale.
+            if changed:
+                old_localized.update(previous(path,base))
+        stale = {k for k in changed & localized.keys() & old_localized.keys()
+                 if localized[k]['text'] == old_localized[k]['text']}
+        # Android resolves an inherited alias in the active locale. Do not
+        # generate a second translation that would shadow its localized target.
+        missing = []
+        for key in sorted((keys - localized.keys()) | stale):
+            if key not in localized:
+                alias = re.fullmatch(r'@string/([\w.]+)', current[key]['text'].strip())
+                if alias and alias[1] in localized and alias[1] not in stale:
+                    continue
+            missing.append(key)
         rows = {}
         for key in missing:
             row = dict(current[key])
