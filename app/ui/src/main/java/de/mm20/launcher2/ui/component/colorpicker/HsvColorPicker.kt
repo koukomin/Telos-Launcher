@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -37,7 +35,6 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import de.mm20.launcher2.ui.ktx.toHexString
 import kotlin.math.atan2
 import android.graphics.Color as AndroidColor
 
@@ -257,31 +254,10 @@ fun HsvColorPicker(
             }
         )
 
-        var hexValue by remember(state.color) {
-            mutableStateOf(
-                state.color.toHexString().substring(1)
-            )
-        }
-
-        OutlinedTextField(
+        HexColorField(
+            color = state.color,
+            onColorChange = state::setColor,
             modifier = Modifier.padding(top = 16.dp).padding(horizontal = 16.dp),
-            value = hexValue,
-            onValueChange = {
-                if (Regex("[0-9a-fA-F]{0,6}").matches(it)) {
-                    hexValue = it
-                    if (it.length == 6) {
-                        val hex = it.toIntOrNull(16) ?: return@OutlinedTextField
-                        val color = Color(hex).copy(alpha = 1f)
-                        state.setColor(color)
-                    }
-                }
-            },
-            prefix = {
-                Text(
-                    text = "#",
-                )
-            }
         )
     }
-
 }
