@@ -6,11 +6,14 @@ import de.mm20.launcher2.search.WebReader
 import java.net.InetAddress
 import java.net.Proxy
 import java.net.ServerSocket
+import java.net.URI
 import kotlin.concurrent.thread
 import org.junit.Assert.*
 import org.junit.Test
 
 class ProtectedReaderTest {
+    private val cleartextExampleUrl = URI("http", "example.invalid", null, null).toString()
+
     @Test fun absentRoutesNeverUseTheOtherProxyOrDirectMode() {
         val wg = LocalProxyState.Ready(1, LocalProxyEndpoint("127.0.0.1", 8080))
         assertNull(readerProxy(WebReader.Tor, false, 9050, wg))
@@ -19,7 +22,7 @@ class ProtectedReaderTest {
         assertNull(readerProxy(WebReader.from("telos-reader:unknown"), true, 9050, wg))
         assertThrows(IllegalArgumentException::class.java) { readerCall("https://example.invalid", Proxy.NO_PROXY) }
         val proxy = requireNotNull(readerProxy(WebReader.WireGuard, false, 0, wg))
-        assertThrows(IllegalArgumentException::class.java) { readerCall("http://example.invalid", proxy) }
+        assertThrows(IllegalArgumentException::class.java) { readerCall(cleartextExampleUrl, proxy) }
     }
 
     @Test fun connectSendsTheUnresolvedHostnameToTheWireguardProxy() {

@@ -47,16 +47,31 @@ internal object StremioStreamCache {
             readers[prefix] = (readers[prefix] ?: 0) + 1
         }
 
-        fun release() = synchronized(readers) {
-            val count = readers.getValue(prefix) - 1
-            if (count > 0) readers[prefix] = count else {
-                readers.remove(prefix)
-                if (pending.remove(prefix)) purge()
+        fun release() {
+            val shouldPurge = synchronized(readers) {
+                val current = readers[prefix] ?: return
+                val count = current - 1
+                if (count > 0) {
+                    readers[prefix] = count
+                    false
+                } else {
+                    readers.remove(prefix)
+                    pending.remove(prefix)
+                }
             }
+            if (shouldPurge) purge()
         }
 
-        fun completed() = synchronized(readers) {
-            if (prefix in readers) pending.add(prefix) else purge()
+        fun completed() {
+            val shouldPurge = synchronized(readers) {
+                if (prefix in readers) {
+                    pending.add(prefix)
+                    false
+                } else {
+                    true
+                }
+            }
+            if (shouldPurge) purge()
         }
 
         private fun purge() {
