@@ -52,6 +52,11 @@ def inventory(base):
         missing = sorted((keys - localized.keys()) | stale)
         rows = {}
         for key in missing:
+            # Android resolves an inherited alias against the active locale.
+            # Keep reporting stale locale overrides and untranslated targets.
+            alias = re.fullmatch(r'@string/([\w.]+)', current[key]['text'].strip())
+            if key not in localized and alias and alias[1] in localized:
+                continue
             row = dict(current[key])
             if row.get('module') == 'appops':
                 for match in english_matches.get(row['text'],[]):
