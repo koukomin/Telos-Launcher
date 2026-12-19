@@ -316,10 +316,16 @@ fun DownloadsScreen(initialUrls: List<String> = emptyList()) {
                 if (visible.isEmpty() && query.isNotBlank() && tasks.isNotEmpty()) {
                     SearchEmptyState(query, onClear = { query = "" })
                 } else if (filter == Filter.Torrents && visible.isEmpty()) {
-                    EmptyState(I18nR.string.dl_t_empty_title, I18nR.string.dl_t_empty_text)
+                    EmptyState(I18nR.string.dl_t_empty_title, stringResource(I18nR.string.dl_t_empty_text))
                 } else if (visible.isEmpty()) {
-                    if (tasks.isEmpty()) EmptyState(I18nR.string.dl_empty_title, I18nR.string.dl_empty_text)
-                    else EmptyState(I18nR.string.dl_empty_filter_title, I18nR.string.dl_empty_filter_text)
+                    if (tasks.isEmpty()) {
+                        EmptyState(
+                            I18nR.string.dl_empty_title,
+                            stringResource(I18nR.string.dl_empty_text, stringResource(I18nR.string.dl_title)),
+                        )
+                    } else {
+                        EmptyState(I18nR.string.dl_empty_filter_title, stringResource(I18nR.string.dl_empty_filter_text))
+                    }
                 } else {
                     LazyColumn(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
@@ -454,7 +460,7 @@ private fun SpeedHeader(tasks: List<DownloadTask>) {
 }
 
 @Composable
-private fun EmptyState(title: Int, text: Int) {
+private fun EmptyState(title: Int, text: String) {
     Column(
         Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -470,7 +476,7 @@ private fun EmptyState(title: Int, text: Int) {
         Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.size(6.dp))
         Text(
-            stringResource(text),
+            text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,

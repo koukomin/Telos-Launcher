@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">विफल</string>
     <string name="dl_tab_torrents">टोरेंट</string>
     <string name="dl_empty_title">अभी तक कोई डाउनलोड नहीं</string>
-    <string name="dl_empty_text">जोड़ें पर टैप करके लिंक पेस्ट करें, या कोई लिंक Telos डाउनलोड पर शेयर करें।</string>
+    <string name="dl_empty_text">जोड़ें पर टैप करके लिंक पेस्ट करें, या कोई लिंक %1$s पर शेयर करें।</string>
     <string name="dl_empty_filter_title">यहाँ कुछ नहीं है</string>
     <string name="dl_empty_filter_text">इस फ़िल्टर से कोई डाउनलोड मेल नहीं खाता।</string>
     <string name="dl_add">@string/hc_add</string>

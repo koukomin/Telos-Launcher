@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">С ошибкой</string>
     <string name="dl_tab_torrents">Торренты</string>
     <string name="dl_empty_title">Загрузок пока нет</string>
-    <string name="dl_empty_text">Нажмите «Добавить» и вставьте ссылку или поделитесь ссылкой с Telos Downloads.</string>
+    <string name="dl_empty_text">Нажмите «Добавить» и вставьте ссылку или поделитесь ссылкой с %1$s.</string>
     <string name="dl_empty_filter_title">Здесь пусто</string>
     <string name="dl_empty_filter_text">Нет загрузок, подходящих под этот фильтр.</string>
     <string name="dl_add">@string/hc_add</string>

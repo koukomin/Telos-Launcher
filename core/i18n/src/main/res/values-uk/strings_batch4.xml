@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">З помилкою</string>
     <string name="dl_tab_torrents">Торенти</string>
     <string name="dl_empty_title">Завантажень ще немає</string>
-    <string name="dl_empty_text">Натисніть «Додати» та вставте посилання або поділіться посиланням із Telos Downloads.</string>
+    <string name="dl_empty_text">Натисніть «Додати» та вставте посилання або поділіться посиланням із %1$s.</string>
     <string name="dl_empty_filter_title">Тут порожньо</string>
     <string name="dl_empty_filter_text">Немає завантажень, що відповідають цьому фільтру.</string>
     <string name="dl_add">@string/hc_add</string>

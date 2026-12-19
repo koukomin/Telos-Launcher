@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Mislyktes</string>
     <string name="dl_tab_torrents">Torrenter</string>
     <string name="dl_empty_title">Ingen nedlastinger ennå</string>
-    <string name="dl_empty_text">Trykk på Legg til og lim inn en lenke, eller del en lenke til Telos Downloads.</string>
+    <string name="dl_empty_text">Trykk på Legg til og lim inn en lenke, eller del en lenke til %1$s.</string>
     <string name="dl_empty_filter_title">Ingenting her</string>
     <string name="dl_empty_filter_text">Ingen nedlastinger samsvarer med dette filteret.</string>
     <string name="dl_add">@string/hc_add</string>

@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">失敗</string>
     <string name="dl_tab_torrents">種子</string>
     <string name="dl_empty_title">尚無下載項目</string>
-    <string name="dl_empty_text">點選「新增」並貼上連結，或將連結分享到 Telos 下載。</string>
+    <string name="dl_empty_text">點選「新增」並貼上連結，或將連結分享到 %1$s。</string>
     <string name="dl_empty_filter_title">這裡沒有內容</string>
     <string name="dl_empty_filter_text">沒有符合此篩選條件的下載項目。</string>
     <string name="dl_add">@string/hc_add</string>

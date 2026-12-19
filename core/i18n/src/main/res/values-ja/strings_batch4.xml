@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">失敗</string>
     <string name="dl_tab_torrents">トレント</string>
     <string name="dl_empty_title">ダウンロードはまだありません</string>
-    <string name="dl_empty_text">「追加」をタップしてリンクを貼り付けるか、リンクを Telos ダウンロードに共有してください。</string>
+    <string name="dl_empty_text">「追加」をタップしてリンクを貼り付けるか、リンクを %1$sに共有してください。</string>
     <string name="dl_empty_filter_title">該当なし</string>
     <string name="dl_empty_filter_text">このフィルターに一致するダウンロードはありません。</string>
     <string name="dl_add">@string/hc_add</string>

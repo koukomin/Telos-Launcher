@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Neuspjela</string>
     <string name="dl_tab_torrents">Torrenti</string>
     <string name="dl_empty_title">Još nema preuzimanja</string>
-    <string name="dl_empty_text">Dodirnite Dodaj i zalijepite poveznicu ili podijelite poveznicu s aplikacijom Telos Downloads.</string>
+    <string name="dl_empty_text">Dodirnite Dodaj i zalijepite poveznicu ili podijelite poveznicu s aplikacijom %1$s.</string>
     <string name="dl_empty_filter_title">Ovdje nema ničega</string>
     <string name="dl_empty_filter_text">Nijedno preuzimanje ne odgovara ovom filtru.</string>
     <string name="dl_add">@string/hc_add</string>

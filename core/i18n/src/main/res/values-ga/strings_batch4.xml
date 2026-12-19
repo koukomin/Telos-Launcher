@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Teipthe</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Níl aon íoslódáil ann fós</string>
-    <string name="dl_empty_text">Tapáil Cuir leis agus greamaigh nasc, nó comhroinn nasc le Telos Downloads.</string>
+    <string name="dl_empty_text">Tapáil Cuir leis agus greamaigh nasc, nó comhroinn nasc le %1$s.</string>
     <string name="dl_empty_filter_title">Rud ar bith anseo</string>
     <string name="dl_empty_filter_text">Níl aon íoslódáil ag teacht leis an scagaire seo.</string>
     <string name="dl_add">@string/hc_add</string>

@@ -1,4 +1,12 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e5649b186f87317af9ffd1c7a7d2e69b59b5cf440be07d095b0428062be9db61 -->
+
 # Telos Downloads
+
+Look for **Telos Transfer** in the launcher and Android share sheet. Some languages still show the local name for **Downloads**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ![Telos Downloads](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
 

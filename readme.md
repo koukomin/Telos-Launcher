@@ -874,13 +874,7 @@ Telos has built-in widgets, hosts any Android app widget and shows small widgets
 | At a Glance | One item: weather, next calendar event or battery state | none |
 | Weather | Forecast of the selected provider | Compact mode |
 | Calendar | Events of the day, previous and next day buttons | Hide completed tasks, per-calendar choice |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:0ff6a2d9a909ad6177dbaaa46237f9608683104906373a1a4e71335ab43e8c1c -->
-
-| Reminders | Tasks from the Tasks app within the widget’s date range | Hide completed tasks |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:0ff6a2d9a909ad6177dbaaa46237f9608683104906373a1a4e71335ab43e8c1c -->Reminders | Tasks from the Tasks app within the widget’s date range | Hide completed tasks<!-- /coderabbit-ai-generated:v1 --> |
 | Media | Playing media with controls | Interactive progress bar |
 | Note | Free text, optionally linked to an existing or new external text file with conflict handling | Link to file |
 | Battery | Charge state | none |
@@ -1773,7 +1767,15 @@ A calendar on the calendar storage of Android. [Docs](https://koukomin.github.io
 
 <!-- coderabbit-ai-generated-section:v1:69cc1d2b503c505783b5c793e90a9f881562c80659c60c0102362c6898c10bb6 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:17aba9b8fb1f1073d367deafae10ad2ca731df3933624d06e4ef9972cd9503aa -->
+
 ### Telos Downloads
+
+Look for **Telos Transfer** in the launcher and Android share sheet. Some languages still show the local name for **Downloads**.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Links from Video, Stremio and Telos web apps open the existing Downloads task for confirmation. Sending the same link again opens the sheet again.
 

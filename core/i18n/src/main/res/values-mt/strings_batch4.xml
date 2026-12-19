@@ -9,7 +9,7 @@
     <string name="dl_tab_failed">Falliti</string>
     <string name="dl_tab_torrents">Torrents</string>
     <string name="dl_empty_title">Għad m\'hemm l-ebda download</string>
-    <string name="dl_empty_text">Agħfas Żid u waħħal link, jew ixxerja link ma\' Telos Downloads.</string>
+    <string name="dl_empty_text">Agħfas Żid u waħħal link, jew ixxerja link ma\' %1$s.</string>
     <string name="dl_empty_filter_title">Xejn hawn</string>
     <string name="dl_empty_filter_text">L-ebda download ma jaqbel ma\' dan il-filtru.</string>
     <string name="dl_add">@string/hc_add</string>
