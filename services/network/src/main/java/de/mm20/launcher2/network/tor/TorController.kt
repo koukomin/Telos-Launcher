@@ -21,6 +21,9 @@ import java.net.ServerSocket
 
 enum class TorStatus { Off, Waiting, Starting, Ready, Unavailable }
 
+/** An active listener lifetime, independent of port reuse across reconnects. */
+data class TorSocksSession(val port: Int, val sessionId: Long)
+
 /** Tor shares Telos' excluded UID; its relay sockets never loop through our VPN. */
 class TorController internal constructor(private val context: Context, private val settings: NetworkSettings) : EngineComponent {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -40,7 +43,9 @@ class TorController internal constructor(private val context: Context, private v
     private var monitor: Job? = null
     private var dnsPort = 0
     @Volatile private var registeredPort = 0
-    val socksPort: Int get() = registeredPort
+    private val mutableSocksSession = MutableStateFlow<TorSocksSession?>(null)
+    val socksSession: StateFlow<TorSocksSession?> = mutableSocksSession
+    private var socksSessionId = 0L
     private var observingErrors = false
     private val errorReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -92,6 +97,7 @@ class TorController internal constructor(private val context: Context, private v
                         withContext(Dispatchers.IO) { tor?.getInfo("status/bootstrap-phase") }
                     } catch (cancel: CancellationException) { throw cancel }
                     catch (error: Exception) { unavailable(error); null }
+                    if (service !== tor) continue
                     mutableProgress.value = TorPolicy.bootstrapProgress(phase)
                     val bootstrapped = mutableProgress.value == 100
                     if (port > 0 && bootstrapped) {
@@ -101,11 +107,16 @@ class TorController internal constructor(private val context: Context, private v
                                     tunnel.proxies.addProxy(TorPolicy.PROXY, "socks5://127.0.0.1:$port")
                                     Intra.addDNSProxy(tunnel, TorPolicy.DNS, "127.0.0.1:$dnsPort")
                                 }
+                                if (service !== tor) continue
                                 registeredPort = port
                             }
                             ready = true
+                            if (mutableSocksSession.value?.port != port) {
+                                mutableSocksSession.value = TorSocksSession(port, ++socksSessionId)
+                            }
                             mutableStatus.value = TorStatus.Ready
-                        } catch (error: Exception) { unavailable(error) }
+                        } catch (cancel: CancellationException) { throw cancel }
+                        catch (error: Exception) { unavailable(error) }
                     } else {
                         if (ready) unavailable()
                     }
@@ -149,6 +160,7 @@ class TorController internal constructor(private val context: Context, private v
     }
 
     private fun unavailable(error: Throwable? = null) {
+        mutableSocksSession.value = null
         ready = false
         if (error != null) mutableError.value = error.message ?: error.javaClass.simpleName
         mutableStatus.value = TorStatus.Unavailable
@@ -158,6 +170,7 @@ class TorController internal constructor(private val context: Context, private v
     override suspend fun onTunnelDisconnected() = withContext(Dispatchers.Main.immediate) { shutdown() }
 
     private fun shutdown() {
+        mutableSocksSession.value = null
         ready = false
         monitor?.cancel()
         monitor = null

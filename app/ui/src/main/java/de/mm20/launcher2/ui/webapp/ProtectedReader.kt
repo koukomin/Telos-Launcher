@@ -12,13 +12,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.network.api.LocalProxyState
 import de.mm20.launcher2.network.api.WireguardLocalProxy
 import de.mm20.launcher2.network.tor.TorController
-import de.mm20.launcher2.network.tor.TorStatus
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.search.WebReader
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -27,26 +27,27 @@ import org.koin.compose.koinInject
 internal fun ProtectedReader(pin: WebAppShortcut, onClose: () -> Unit) {
     val tor: TorController = koinInject()
     val wireguard: WireguardLocalProxy = koinInject()
-    val status by tor.status.collectAsStateWithLifecycle()
+    val socksSession by tor.socksSession.collectAsStateWithLifecycle()
     val tunnel by wireguard.state.collectAsStateWithLifecycle()
     val reader = WebReader.from(pin.rendererPackage)
-    val proxy = readerProxy(reader, status == TorStatus.Ready, tor.socksPort, tunnel)
-    val profile = (tunnel as? LocalProxyState.Ready)?.configId.takeIf { reader == WebReader.WireGuard }
-    fun routeIsCurrent(): Boolean {
-        val activeTunnel = wireguard.state.value
-        val activeProxy = readerProxy(reader, tor.status.value == TorStatus.Ready, tor.socksPort, activeTunnel)
-        return proxy != null && activeProxy == proxy &&
-            (reader != WebReader.WireGuard || (activeTunnel as? LocalProxyState.Ready)?.configId == profile)
-    }
+    val route = readerRoute(reader, socksSession, tunnel)
+    fun routeIsCurrent(): Boolean = route != null &&
+        route == readerRoute(reader, tor.socksSession.value, wireguard.state.value)
     Surface(Modifier.fillMaxSize()) {
-        if (proxy == null) {
+        if (route == null) {
             Column(Modifier.safeDrawingPadding().padding(16.dp)) {
                 TextButton(onClick = onClose) { Text(stringResource(I18nR.string.hc_close)) }
-                Text(stringResource(I18nR.string.desktop_mode_display_not_connected))
+                Text(
+                    listOfNotNull(reader?.network, stringResource(I18nR.string.netfw_blocked))
+                        .joinToString(" · ")
+                )
+                if (reader == WebReader.WireGuard) {
+                    Text(stringResource(I18nR.string.nwg_vpn_off_hint))
+                }
             }
         } else {
             // History, displayed content and pending calls belong to this specific ready route.
-            key(pin.key, pin.url, proxy, profile) {
+            key(pin.key, pin.url, route) {
                 val history = remember { mutableStateListOf(pin.url) }
                 var attempt by remember { mutableIntStateOf(0) }
                 fun back() {
@@ -67,16 +68,36 @@ internal fun ProtectedReader(pin: WebAppShortcut, onClose: () -> Unit) {
                         val scope = rememberCoroutineScope()
                         DisposableEffect(Unit) {
                             val call = try {
-                                if (routeIsCurrent()) readerCall(url, proxy) else null
+                                if (routeIsCurrent()) readerCall(url, route.proxy) else null
                             } catch (_: IllegalArgumentException) {
                                 null
                             }
-                            val job = scope.launch {
-                                val result = withContext(Dispatchers.IO) { call?.readPage() }
-                                if (routeIsCurrent()) page = result
-                                loading = false
+                            val cancellation = call?.let {
+                                scope.launch {
+                                    // Observe the transports directly so a stopped activity does not
+                                    // wait for a new UI frame to cancel an old request.
+                                    combine(tor.socksSession, wireguard.state) { socks, localProxy ->
+                                        readerRoute(reader, socks, localProxy)
+                                    }.first { it != route }
+                                    call.cancel()
+                                }
                             }
-                            onDispose { call?.cancel(); job.cancel() }
+                            val job = scope.launch {
+                                try {
+                                    val result = withContext(Dispatchers.IO) {
+                                        if (routeIsCurrent()) call?.readPage() else null
+                                    }
+                                    if (routeIsCurrent()) page = result
+                                    loading = false
+                                } finally {
+                                    cancellation?.cancel()
+                                }
+                            }
+                            onDispose {
+                                call?.cancel()
+                                cancellation?.cancel()
+                                job.cancel()
+                            }
                         }
                         val result = page
                         when {

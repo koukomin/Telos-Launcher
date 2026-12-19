@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.webapp
 
 import de.mm20.launcher2.network.api.LocalProxyState
+import de.mm20.launcher2.network.tor.TorSocksSession
 import de.mm20.launcher2.search.WebReader
 import de.mm20.launcher2.webappshortcuts.parseWebReaderDocument
 import java.io.IOException
@@ -14,19 +15,21 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** No direct mode: every connection, including redirects, uses the selected local proxy. */
-internal fun readerProxy(reader: WebReader?, torReady: Boolean, socksPort: Int, wg: LocalProxyState): Proxy? {
-    val (type, port) = when (reader) {
-        WebReader.Tor -> if (torReady) Proxy.Type.SOCKS to socksPort else return null
-        WebReader.WireGuard -> {
-            val endpoint = (wg as? LocalProxyState.Ready)?.endpoint ?: return null
-            if (endpoint.host != "127.0.0.1") return null
-            Proxy.Type.HTTP to endpoint.port
+internal data class ReaderRoute(val proxy: Proxy, val sessionId: Long, val configId: Int? = null)
+
+/** No direct mode: the proxy and its lifetime always come from the selected connection. */
+internal fun readerRoute(reader: WebReader?, tor: TorSocksSession?, wg: LocalProxyState): ReaderRoute? {
+    return when (reader) {
+        WebReader.Tor -> tor?.takeIf { it.port in 1..65535 }?.let {
+            ReaderRoute(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", it.port)), it.sessionId)
         }
-        null -> return null
+        WebReader.WireGuard -> (wg as? LocalProxyState.Ready)?.takeIf {
+            it.endpoint.host == "127.0.0.1" && it.endpoint.port in 1..65535
+        }?.let {
+            ReaderRoute(Proxy(Proxy.Type.HTTP, InetSocketAddress(it.endpoint.host, it.endpoint.port)), it.sessionId, it.configId)
+        }
+        null -> null
     }
-    if (port !in 1..65535) return null
-    return Proxy(type, InetSocketAddress("127.0.0.1", port))
 }
 
 internal fun readerCall(url: String, proxy: Proxy): Call {

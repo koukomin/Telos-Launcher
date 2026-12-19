@@ -19,6 +19,8 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.comms.search.TelosSearch
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.network.api.WireguardLocalProxy
+import de.mm20.launcher2.network.tor.TorController
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.search.WebReader
 import de.mm20.launcher2.searchable.SavableSearchableRepository
@@ -30,6 +32,7 @@ import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.settings.webapps.SavedWebAppEditSheet
 import de.mm20.launcher2.ui.settings.webapps.WebAppsSettingsScreenVM
 import de.mm20.launcher2.ui.settings.webapps.webAppBrowserLabel
+import de.mm20.launcher2.ui.webapp.readerRoute
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -42,6 +45,10 @@ internal fun NetworkWebAppsScreen() {
     val saved: SavableSearchableRepository = koinInject()
     val editor: WebAppsSettingsScreenVM = viewModel()
     val context = LocalContext.current
+    val tor: TorController = koinInject()
+    val wireguard: WireguardLocalProxy = koinInject()
+    val torSession by tor.socksSession.collectAsStateWithLifecycle()
+    val localProxy by wireguard.state.collectAsStateWithLifecycle()
     val visible by remember(saved) {
         saved.get(includeTypes = listOf("webappshortcut"), minVisibility = VisibilityLevel.Default)
             .map { records -> records.filterIsInstance<WebAppShortcut>().sortedBy { (it.labelOverride ?: it.label).lowercase() } }
@@ -65,7 +72,14 @@ internal fun NetworkWebAppsScreen() {
             val renderer = shortcut.rendererPackage
             val reader = WebReader.from(renderer)
             val mode = when {
-                reader != null -> "${reader.network} · HTTPS · ${stringResource(I18nR.string.ermis_text_view)}"
+                reader != null -> {
+                    val status = if (readerRoute(reader, torSession, localProxy) != null) {
+                        I18nR.string.nwg_status_up
+                    } else {
+                        I18nR.string.netfw_blocked
+                    }
+                    "${reader.network} · ${stringResource(I18nR.string.ermis_text_view)} · ${stringResource(status)}"
+                }
                 WebReader.reserved(renderer) -> stringResource(I18nR.string.shortcut_label_unavailable)
                 renderer == null -> stringResource(I18nR.string.web_app_shortcut_renderer_embedded)
                 else -> remember(renderer, context) { webAppBrowserLabel(context, renderer) }

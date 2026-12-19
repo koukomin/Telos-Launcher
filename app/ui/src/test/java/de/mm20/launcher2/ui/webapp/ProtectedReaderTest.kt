@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.webapp
 
 import de.mm20.launcher2.network.api.LocalProxyEndpoint
 import de.mm20.launcher2.network.api.LocalProxyState
+import de.mm20.launcher2.network.tor.TorSocksSession
 import de.mm20.launcher2.search.WebReader
 import de.mm20.launcher2.webappshortcuts.parseWebReaderDocument
 import de.mm20.launcher2.webappshortcuts.webAppIconData
@@ -21,13 +22,13 @@ class ProtectedReaderTest {
 
     @Test fun absentRoutesNeverUseTheOtherProxyOrDirectMode() {
         val wg = LocalProxyState.Ready(1, LocalProxyEndpoint("127.0.0.1", 8080))
-        assertNull(readerProxy(WebReader.Tor, false, 9050, wg))
-        assertNull(readerProxy(WebReader.Tor, true, 0, wg))
-        assertNull(readerProxy(WebReader.WireGuard, true, 9050, LocalProxyState.Off))
-        assertNull(readerProxy(WebReader.from("telos-reader:unknown"), true, 9050, wg))
+        assertNull(readerRoute(WebReader.Tor, null, wg))
+        assertNull(readerRoute(WebReader.Tor, TorSocksSession(0, 1), wg))
+        assertNull(readerRoute(WebReader.WireGuard, TorSocksSession(9050, 1), LocalProxyState.Off))
+        assertNull(readerRoute(WebReader.from("telos-reader:unknown"), TorSocksSession(9050, 1), wg))
         val target = "https://example.invalid".toHttpUrl()
         assertThrows(IllegalArgumentException::class.java) { readerCall(target.toString(), Proxy.NO_PROXY) }
-        val proxy = requireNotNull(readerProxy(WebReader.WireGuard, false, 0, wg))
+        val proxy = requireNotNull(readerRoute(WebReader.WireGuard, null, wg)).proxy
         assertEquals(target, readerCall(target.toString(), proxy).request().url)
         assertThrows(IllegalArgumentException::class.java) { readerCall(cleartextExampleUrl, proxy) }
     }
@@ -36,7 +37,7 @@ class ProtectedReaderTest {
         ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
             server.soTimeout = 5000
             val wg = LocalProxyState.Ready(1, LocalProxyEndpoint("127.0.0.1", server.localPort))
-            val proxy = requireNotNull(readerProxy(WebReader.WireGuard, false, 0, wg))
+            val proxy = requireNotNull(readerRoute(WebReader.WireGuard, null, wg)).proxy
             val call = readerCall("https://fixture.invalid", proxy)
             val worker = thread { runCatching { call.execute().close() } }
             try {
@@ -54,7 +55,7 @@ class ProtectedReaderTest {
     @Test fun torSendsAnUnresolvedHostnameThroughSocks() {
         ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
             server.soTimeout = 5000
-            val proxy = requireNotNull(readerProxy(WebReader.Tor, true, server.localPort, LocalProxyState.Off))
+            val proxy = requireNotNull(readerRoute(WebReader.Tor, TorSocksSession(server.localPort, 1), LocalProxyState.Off)).proxy
             val call = readerCall("https://fixture.invalid:8443", proxy)
             val worker = thread { runCatching { call.execute().close() } }
             try {
@@ -75,9 +76,23 @@ class ProtectedReaderTest {
         }
     }
 
+    @Test fun reconnectingOnTheSamePortStartsANewReaderLifetime() {
+        val tor = TorSocksSession(9050, 1)
+        val wireguard = LocalProxyState.Ready(1, LocalProxyEndpoint("127.0.0.1", 8080), 1)
+        val modes = listOf(WebReader.Tor, WebReader.WireGuard)
+        for (mode in modes) {
+            val previous = requireNotNull(readerRoute(mode, tor, wireguard))
+            val reconnected = requireNotNull(readerRoute(mode, tor.copy(sessionId = 2), wireguard.copy(sessionId = 2)))
+            assertEquals(previous.proxy, reconnected.proxy)
+            assertNotEquals(previous, reconnected)
+        }
+        assertEquals(readerRoute(WebReader.Tor, tor, wireguard), readerRoute(WebReader.Tor, tor, LocalProxyState.Off))
+        assertEquals(readerRoute(WebReader.WireGuard, tor, wireguard), readerRoute(WebReader.WireGuard, null, wireguard))
+    }
+
     @Test fun readerDoesNotAcceptExternalProxyEndpoints() {
         val endpoint = LocalProxyEndpoint("192.0.2.10", 8080)
-        assertNull(readerProxy(WebReader.WireGuard, false, 0, LocalProxyState.Ready(1, endpoint)))
+        assertNull(readerRoute(WebReader.WireGuard, null, LocalProxyState.Ready(1, endpoint)))
         val external = Proxy(Proxy.Type.HTTP, InetSocketAddress.createUnresolved(endpoint.host, endpoint.port))
         assertThrows(IllegalArgumentException::class.java) { readerCall("https://fixture.invalid", external) }
     }
