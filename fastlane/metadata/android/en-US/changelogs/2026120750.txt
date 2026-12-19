@@ -1,6 +1,6 @@
 • Media: clearer mini player on phones with large text.
 • Stremio: unsupported sources no longer show Play.
 • Web apps: icon picker adapts to the available height.
-• Weather: secondary actions move to the menu when space is tight.
+• Weather: clearer controls and a redesigned expanded notification with the Weather badge.
 • System: text size is under the display settings.
 • Shizuku: includes the upstream Binder and log fixes.

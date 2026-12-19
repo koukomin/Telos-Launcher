@@ -1027,9 +1027,9 @@ Refreshing in Telos Weather keeps the last forecast while it waits for new data.
 
 <!-- /coderabbit-ai-generated:v1 --> The dashboard, launcher and ongoing notification select the current available forecast instead of the oldest stored hour. Breezy Weather sends its own updates. Tapping a weather alert opens Weather. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:535abb1b9f6931ce2602aec9a18314c0f19d02d305770a79830dc65a99160754 -->
+<!-- coderabbit-ai-generated-section:v1:287868bebbaef4f3c39db95c557007ceb1ca9d78efee2468d29309289cc3e16d -->
 
-The ongoing notification presents hourly forecasts in columns that adapt to text size. Expand it for refresh (except Breezy Weather), settings and the current day’s high/low. Windy maps include precipitation, UV, visibility and dew point, with animation and 12/24-hour forecast shortcuts.
+Expand the ongoing notification for the Weather badge, current conditions, daily highs and lows, weather metrics, and hourly columns that adapt to text size. Settings and Refresh stay available, except Refresh for Breezy Weather. The notification shade's system header still uses the app identity assigned by Android. Windy maps include precipitation, UV, visibility and dew point, with animation and 12/24-hour forecast shortcuts.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
