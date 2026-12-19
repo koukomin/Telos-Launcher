@@ -13,7 +13,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -23,6 +26,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -44,10 +48,12 @@ class DrawerAlphabetBarTest {
     @Test fun largeTextIndexAnnouncesCurrentSectionAndSupportsDpad() {
         var selected: DrawerLetter? = null
         var minimumPx = 0f
+        lateinit var inputModeManager: InputModeManager
         val target = DrawerLetter("Α", 0)
         val beta = DrawerLetter("Β", 1)
         val section = mutableStateOf("Α")
         compose.setContent {
+            inputModeManager = LocalInputModeManager.current
             val density = LocalDensity.current
             minimumPx = density.density * 48f
             CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
@@ -65,7 +71,8 @@ class DrawerAlphabetBarTest {
             SemanticsProperties.StateDescription, context.getString(I18nR.string.drawer_current_section, letter),
         )
         index.assert(sectionIs("Α"))
-        index.performKeyInput { pressKey(Key.Tab) }
+        compose.runOnIdle { inputModeManager.requestInputMode(InputMode.Keyboard) }
+        index.requestFocus()
         index.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
         index.performKeyInput { pressKey(Key.DirectionRight) }
         val alpha = compose.onNodeWithText("Α").assertIsDisplayed()

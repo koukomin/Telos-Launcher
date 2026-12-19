@@ -153,7 +153,7 @@ class SyncUiTest {
         compose.onNodeWithText(maxVersions).assertDoesNotExist()
         val versioning = InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.pdft_files) + " · " +
             InstrumentationRegistry.getInstrumentation().targetContext.getString(I18nR.string.hf_store_versions)
-        compose.onNode(isToggleable() and hasAnySibling(hasText(versioning))).performClick()
+        compose.onNode(isToggleable() and hasAnySibling(hasText(versioning))).performScrollTo().performClick()
         compose.onNodeWithText(maxVersions).performScrollTo().assertIsDisplayed()
     }
 }
