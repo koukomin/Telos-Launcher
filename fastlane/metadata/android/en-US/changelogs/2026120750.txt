@@ -4,7 +4,7 @@
 • Headset double tap resumes paused Telos Media.
 • Media: clearer mini player with large text.
 • Stremio: unsupported sources no longer show Play.
-• Web apps: adaptive icon picker.
+• Web apps: adaptive icon picker and separate notifications.
 • Weather: expanded notification.
 • System: text size in display settings.
 • Shizuku: Binder and logging fixes.

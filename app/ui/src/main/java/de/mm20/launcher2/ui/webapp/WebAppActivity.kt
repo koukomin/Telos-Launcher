@@ -275,7 +275,7 @@ class WebAppActivity : BaseActivity() {
                 .setAutoCancel(true)
                 .build()
 
-            nm.notify(tag?.hashCode() ?: (System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
+            nm.notify(webAppNotificationTag(shortcutKey, shortcutUrl, tag), 0, notification)
         }
     }
 
