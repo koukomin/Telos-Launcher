@@ -8,8 +8,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ktx.startActivitySafe
 
@@ -25,5 +25,7 @@ internal fun Context.openPermissionSettings() {
 
 @Composable
 internal fun AppPermissionSettingsButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(I18nR.string.au_video_open_settings)) }
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(I18nR.string.au_video_open_settings))
+    }
 }

@@ -37,38 +37,43 @@ class MediaChromeTest {
         var light by mutableStateOf(false)
         var wide by mutableStateOf(false)
         compose.setContent {
-            val density = LocalDensity.current
+            val baseDensity = LocalDensity.current
             val stack = androidx.navigation3.runtime.rememberNavBackStack(
                 de.mm20.launcher2.ui.settings.main.MainRoute
             )
-            CompositionLocalProvider(
-                LocalDensity provides Density(density.density, if (large) 2f else 1f),
-                de.mm20.launcher2.ui.locals.LocalBackStack provides stack,
-            ) {
-                MaterialTheme(colorScheme = if (light) lightColorScheme() else darkColorScheme()) {
-                    Surface(Modifier.requiredSize(if (wide) 720.dp else 320.dp, if (wide) 420.dp else 800.dp).testTag("media-chrome")) {
-                        Column {
-                            MediaToolbarHeader(source, {}, { sourceMenu = true }, sourceHasMenu = true, actions = {
-                                IconButton(onClick = {}) { Icon(painterResource(BaseR.drawable.autorenew_24px), context.getString(I18nR.string.hc_refresh)) }
-                                IconButton(onClick = { more = true }) {
-                                    Icon(painterResource(BaseR.drawable.more_vert_24px), context.getString(I18nR.string.hc_more))
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val targetWidth = if (wide) 720.dp else 320.dp
+                val targetHeight = if (wide) 420.dp else 800.dp
+                val scale = minOf(1f, maxWidth.value / targetWidth.value, maxHeight.value / targetHeight.value)
+                CompositionLocalProvider(
+                    LocalDensity provides Density(baseDensity.density * scale, if (large) 2f else 1f),
+                    de.mm20.launcher2.ui.locals.LocalBackStack provides stack,
+                ) {
+                    MaterialTheme(colorScheme = if (light) lightColorScheme() else darkColorScheme()) {
+                        Surface(Modifier.requiredSize(targetWidth, targetHeight).testTag("media-chrome")) {
+                            Column {
+                                MediaToolbarHeader(source, {}, { sourceMenu = true }, sourceHasMenu = true, actions = {
+                                    IconButton(onClick = {}) { Icon(painterResource(BaseR.drawable.autorenew_24px), context.getString(I18nR.string.hc_refresh)) }
+                                    IconButton(onClick = { more = true }) {
+                                        Icon(painterResource(BaseR.drawable.more_vert_24px), context.getString(I18nR.string.hc_more))
+                                    }
+                                    DropdownMenu(more, { more = false }) {
+                                        DropdownMenuItem(text = { Text(context.getString(I18nR.string.settings)) }, onClick = { more = false })
+                                        MediaHubSettingsItems { more = false }
+                                    }
+                                }, sourceMenu = {
+                                    DropdownMenu(sourceMenu, { sourceMenu = false }) {
+                                        DropdownMenuItem(text = { Text("TV") }, onClick = { source = "TV"; sourceMenu = false })
+                                    }
+                                })
+                                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    item { de.mm20.launcher2.ui.media.MediaFilterButton(true, {}, context.getString(I18nR.string.au9_mediahub_space_music), BaseR.drawable.music_note_24px) }
+                                    item { de.mm20.launcher2.ui.media.MediaFilterButton(false, {}, context.getString(I18nR.string.hc_radio), BaseR.drawable.ic_glyph_radio) }
+                                    item { de.mm20.launcher2.ui.media.MediaFilterButton(false, {}, context.getString(I18nR.string.telos_youtube_music_label), BaseR.drawable.play_arrow_24px) }
                                 }
-                                DropdownMenu(more, { more = false }) {
-                                    DropdownMenuItem(text = { Text(context.getString(I18nR.string.settings)) }, onClick = { more = false })
-                                    MediaHubSettingsItems { more = false }
-                                }
-                            }, sourceMenu = {
-                                DropdownMenu(sourceMenu, { sourceMenu = false }) {
-                                    DropdownMenuItem(text = { Text("TV") }, onClick = { source = "TV"; sourceMenu = false })
-                                }
-                            })
-                            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                item { de.mm20.launcher2.ui.media.MediaFilterButton(true, {}, context.getString(I18nR.string.au9_mediahub_space_music), BaseR.drawable.music_note_24px) }
-                                item { de.mm20.launcher2.ui.media.MediaFilterButton(false, {}, context.getString(I18nR.string.hc_radio), BaseR.drawable.ic_glyph_radio) }
-                                item { de.mm20.launcher2.ui.media.MediaFilterButton(false, {}, context.getString(I18nR.string.telos_youtube_music_label), BaseR.drawable.play_arrow_24px) }
+                                StremioBrowseControls(tab, { tab = it }, query, { query = it }, expanded, { expanded = it }, yearFilter = "All", onYearFilter = {}, typeFilter = "All", onTypeFilter = {})
+                                Text("Συνέχεια παρακολούθησης", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
                             }
-                            StremioBrowseControls(tab, { tab = it }, query, { query = it }, expanded, { expanded = it }, yearFilter = "All", onYearFilter = {}, typeFilter = "All", onTypeFilter = {})
-                            Text("Συνέχεια παρακολούθησης", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
                         }
                     }
                 }

@@ -1,11 +1,5 @@
-• Voice, Sync, φίλτρα: μεγάλα κουμπιά. System: έκδοση.
-• YouTube Music: ανανέωση ληγμένου συνδέσμου ήχου.
-• Μουσική: επαναφορά σε μεγάλες ουρές.
-• Ακουστικά: διπλό πάτημα συνεχίζει το Media.
-• Media: καλύτερος mini player με μεγάλα γράμματα.
-• Stremio: μη υποστηριζόμενες πηγές χωρίς Play.
-• Web apps: λιγότερα δεδομένα, παύση μετά διαγραφή.
-• Καιρός: ανανεωμένη ειδοποίηση με εικονίδιο.
-• System: μέγεθος κειμένου στην Οθόνη.
-• Tor: επανασύνδεση. Όριο ανακατευθύνσεων.
-• Shizuku: Binder.
+- fix(test): use rounded 48dp pixel target in DrawerAdaptiveContentTest
+- fix(deps): avoid Java 25 bytecode in tweetnacl-java 1.1.4 and osm-opening-hours 0.5.0
+- fix(ci,ui): install NDK in fast-check and fix 5 emulator UI test failures
+- chore(deps): bump the gradle group across 1 directory with 5 updates
+- fix(ci): prevent mismatched release tags and APK versions

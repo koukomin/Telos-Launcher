@@ -39,7 +39,7 @@ class DrawerAdaptiveContentTest {
                 // Fit a 900x480dp window inside the test host without changing layout ratios.
                 val scale = minOf(1f, maxWidth.value / 920f, maxHeight.value / 500f)
                 val density = Density(base.density * scale, fontScale)
-                targetPx = density.density * 48f
+                targetPx = with(density) { 48.dp.roundToPx().toFloat() }
                 CompositionLocalProvider(LocalDensity provides density) {
                     MaterialTheme {
                         Box(Modifier.size(900.dp, 480.dp)) {
@@ -61,8 +61,15 @@ class DrawerAdaptiveContentTest {
         val filter = compose.onNodeWithText(online).assertIsDisplayed()
         val result = compose.onNodeWithText("Drawer result").assertIsDisplayed()
         val bounds = filter.fetchSemanticsNode().boundsInRoot
-        assertTrue(bounds.width >= targetPx && bounds.height >= targetPx)
-        assertTrue(bounds.right < result.fetchSemanticsNode().boundsInRoot.left)
+        assertTrue(
+            "Expected filter bounds ${bounds.width}x${bounds.height} >= ${targetPx}px",
+            bounds.width >= targetPx && bounds.height >= targetPx
+        )
+        val resultBounds = result.fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "Expected filter right (${bounds.right}) < result left (${resultBounds.left})",
+            bounds.right < resultBounds.left
+        )
         filter.performClick().assertIsSelected()
     }
 
