@@ -1,9 +1,15 @@
-# Telos Downloads
+# Telos Transfer
 
-![Telos Downloads](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
+![Telos Transfer](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
 
 
-A download manager for links: several connections per file, resume, a queue and a folder of your choice.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5cc80d57eee4c1eefca4d7b4a821a7cd1b2e150d79dcae7e4ec0f0e0eb5c98f1 -->
+
+Look for **Transfer** on the launcher. Earlier versions called it **Downloads**. You can resume downloads, queue links and choose a destination folder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: tip At a glance
 Paste or share a link, Telos downloads it with up to 16 connections at once, keeps going after a restart or a lost
@@ -14,24 +20,36 @@ with file selection, seeding and IP block lists ([Torrents](torrents.md)), video
 
 ## What it is
 
-Telos Downloads is a [virtual app](../#how-the-built-in-apps-work), part of the launcher. The list of downloads is kept in
+Telos Transfer is a [virtual app](../#how-the-built-in-apps-work), part of the launcher. The list of downloads is kept in
 the private storage of Telos. Switching it off in [Telos Store](../store/) hides its icon.
 
 ## Adding downloads
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb04508761caa0a341ea6aa236da40912cc61e124c435a2fd3bc667560558b4a -->
+
 | Way | How |
 | --- | --- |
 | In the app | The **Add** button. Paste one or more links (one per line). A link in the clipboard is offered as a chip. A single video site link opens the [media sheet](media.md) |
-| Clipboard | Optional (Settings > **Detect links in the clipboard**, off by default): a link, video site link or magnet link that you copied is offered with an **Add** button when the Downloads screen opens |
+| Clipboard | Optional (Settings > **Detect links in the clipboard**, off by default): a link, video site link or magnet link that you copied is offered with an **Add** button when the Transfer screen opens |
 | From a web app | **Download with Telos** in the menu of a [web app](../launcher/desktop-and-overlays.md#web-apps) sends the current address |
-| From another app | **Share** a link or text to **Telos Downloads**. The add sheet opens with the links, nothing starts before you confirm |
-| Open with | Links to files that the browser hands over as zip, apk, 7z, rar, gz, iso or binary can be opened with Telos Downloads. Magnet links, `.torrent` addresses and `.torrent` files are offered too, next to [Telos Video](../video/streams-torrents-subtitles.md): you choose |
+| From another app | **Share** a link or text to **Telos Transfer**. The add sheet opens with the links, nothing starts before you confirm |
+| Open with | Links to files that the browser hands over as zip, apk, 7z, rar, gz, iso or binary can be opened with Telos Transfer. Magnet links, `.torrent` addresses and `.torrent` files are offered too, next to [Telos Video](../video/streams-torrents-subtitles.md): you choose |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:8964c2f01558d32d08f119b9dd3c410e698b7a6b57c1886419962d8b2611f7a9 -->
 
-Sending the same link again reopens the confirmation sheet in the existing Downloads task.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0066716c9d4c352e08d9df11cae5888c054ad8db6302aca202bed33f6dc75fca -->
+
+Sending the same link again reopens the confirmation sheet in the existing Transfer task.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 The add sheet also asks for the **folder** (any folder you pick, or `Downloads/Telos`), the **category** (automatic, or Video, Audio,
 Documents, Archives, Programs, Other) and the number of **connections** (default from the settings). **More options**: file name
@@ -40,12 +58,18 @@ download is done), a speed limit for this download, and adding it paused.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4527d79076c7f1cef112302956a2791b73b269a90c2b6fe103aea59c50ebfe4e -->
+
 ::: info Magnet links and .torrent files
 Paste a magnet link or a `.torrent` address into **Add** (or use the **Torrents** tab) and the torrent sheet opens, where you
 see the files and choose which to download. Details on the [Torrents page](torrents.md). When you open a magnet link from
-another app, Android may ask whether to use Telos Video (streams while it downloads, deletes everything afterwards) or Telos
-Downloads (keeps the files and can seed). The **Video** dialog "Play from the web" also has **Download in Telos Downloads**.
+another app, Android may ask whether to use Telos Video (streams while it downloads, deletes everything afterwards) or
+Telos Transfer (keeps the files and can seed). The **Video** dialog "Play from the web" also has **Download in Telos Transfer**.
 :::
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -87,6 +111,10 @@ The command strip groups search and filters. If the icons do not all fit on scre
 
 Menu > **Settings**.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bd26903df015b902fa83173cd8eca15348e1e06c0a78150ad30af36f6ddcd809 -->
+
 | Setting | What it does |
 | --- | --- |
 | Downloads at the same time | 1 to 10 (default 3), the others wait in the queue |
@@ -96,15 +124,17 @@ Menu > **Settings**.
 | Wi-Fi only | Downloads wait while only mobile data is available |
 | Pause when the battery is low | Waits at 15 % or less, unless the phone is charging |
 | Default folder | A folder you pick, or `Downloads/Telos` |
-| When a download finishes | Nothing, open or share the file. Works while the Downloads screen is open; the notification always has **Open** and **Share** |
+| When a download finishes | Nothing, open or share the file. Works while the Transfer screen is open; the notification always has **Open** and **Share** |
 | User agent | Empty means a browser-like default |
-| Proxy | HTTP or SOCKS host and port for HTTP and media downloads. **Torrents and magnet links use the proxy too** (Telos Downloads and Telos Video streaming): for peers, trackers and host name lookups, with anonymous mode on and local discovery, UPnP and NAT-PMP off. With an HTTP proxy, DHT and uTP are also off because HTTP cannot carry UDP; with SOCKS5 they work only if the proxy supports UDP. Proxy user name and password are not supported. **Torrents through Telos Network WireGuard:** the proxy dialog can instead send torrents (Telos Downloads and Telos Video) through one of your [WireGuard](../network/wireguard.md) configs of Telos Network, using a local HTTP proxy that exists only while Telos Network is on and that config is connected. The route is applied from the moment Telos starts, so Telos Video uses it too without Telos Downloads ever being opened. Otherwise torrents wait (the status is shown in the proxy dialog and the Add torrent sheet), Telos Video waits up to 10 seconds and then shows a message instead of playing, and nothing connects directly; a loopback address from an earlier session is never reused. The optional separate-process video player has no access to the tunnel, so with this route it refuses to stream torrents. This replaces the proxy above for torrents, HTTP and media downloads are unaffected, DHT and uTP are off, and other apps on the device could also use the local proxy while it runs. Not yet verified on a device If the host or port is missing, torrents stop with a validation error instead of connecting directly |
+| Proxy | HTTP or SOCKS host and port for HTTP and media downloads. **Torrents and magnet links use the proxy too** (Telos Transfer and Telos Video streaming): for peers, trackers and host name lookups, with anonymous mode on and local discovery, UPnP and NAT-PMP off. With an HTTP proxy, DHT and uTP are also off because HTTP cannot carry UDP; with SOCKS5 they work only if the proxy supports UDP. Proxy user name and password are not supported. **Torrents through Telos Network WireGuard:** the proxy dialog can instead send torrents (Telos Transfer and Telos Video) through one of your [WireGuard](../network/wireguard.md) configs of Telos Network, using a local HTTP proxy that exists only while Telos Network is on and that config is connected. The route is applied from the moment Telos starts, so Telos Video uses it too without Telos Transfer ever being opened. Otherwise torrents wait (the status is shown in the proxy dialog and the Add torrent sheet), Telos Video waits up to 10 seconds and then shows a message instead of playing, and nothing connects directly; a loopback address from an earlier session is never reused. The optional separate-process video player has no access to the tunnel, so with this route it refuses to stream torrents. This replaces the proxy above for torrents, HTTP and media downloads are unaffected, DHT and uTP are off, and other apps on the device could also use the local proxy while it runs. Not yet verified on a device If the host or port is missing, torrents stop with a validation error instead of connecting directly |
 | Schedule | Only download between two times of day on the days you tick (also over midnight, for example 22:00 to 07:00; the days are the days the window starts on). Outside the window downloads wait in the queue and a banner says so; they start at the opening time |
 | Extract archives | Unpacks finished **zip** files into a folder named like the file, next to it (the **Extract here** action does it for one download). Limits: 20 000 files and 20 GB per archive, unsafe paths (`..`) are dropped. tar.gz, 7z and rar are not supported |
 | Detect links in the clipboard | Off by default, see above |
 | Video and audio sites | Update yt-dlp, its version and last update, supported sites, cookies, see [Video and audio sites](media.md) |
 | Show notifications | Progress with **Pause** and **Cancel**, and the result |
 | Torrents | A section with the torrent settings, limits, seeding defaults and the peer block lists, see [Torrents](torrents.md#settings) |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 When downloads are waiting because of the network, Wi-Fi only or the battery, a banner on the list says so.
 
@@ -144,7 +174,13 @@ headers, and the default folder (its permission does not exist on another phone)
 
 <!-- coderabbit-ai-generated-section:v1:a99ef7ea2aa46e7bb362a798f1694200600c87dbd4e828a8f8c8ae40df418675 -->
 
-In Downloads, open the menu and choose the cloud upload option. Select a file and a hosting service to receive a sharing link. Changing either selection or starting another upload clears the previous link. While Downloads remains open, you can close the sheet or rotate the phone and reopen it to see the active transfer and its result. The upload uses a temporary private cache copy, so it needs free space equal to the file size. Telos removes the copy after the transfer completes or fails; an abrupt process termination can leave it until Android clears the cache.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:afd1783ec144eb1ba0d7f49b5790157849c7ce479f557778e7ae2a5fbbaa32b7 -->
+
+In Transfer, open the menu and choose the cloud upload option. Select a file and a hosting service to receive a sharing link. Changing either selection or starting another upload clears the previous link. While Transfer remains open, you can close the sheet or rotate the phone and reopen it to see the active transfer and its result. The upload uses a temporary private cache copy, so it needs free space equal to the file size. Telos removes the copy after the transfer completes or fails; an abrupt process termination can leave it until Android clears the cache.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
