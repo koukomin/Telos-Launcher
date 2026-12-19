@@ -9,6 +9,31 @@ from pathlib import Path
 
 
 class CatalogTest(unittest.TestCase):
+    def test_bulk_fill_preserves_catalog_and_rejects_malformed_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = root / 'tools/i18n'
+            tools.mkdir(parents=True)
+            for name in ('fill_all_translations.py', 'resource_catalog.py'):
+                shutil.copy(Path(__file__).with_name(name), tools)
+            locale = root / 'core/i18n/src/main/res/values-el'
+            locale.mkdir(parents=True)
+            target = locale / 'strings_telos_translations.xml'
+            original = '<resources><string name="old">Αρχικό</string></resources><!-- keep -->'
+            command = [sys.executable, tools / 'fill_all_translations.py']
+            target.write_text(original)
+            subprocess.run(command, cwd=root, check=True)
+            document = ET.parse(target)
+            self.assertEqual(document.findtext("string[@name='old']"), 'Αρχικό')
+            self.assertIsNotNone(document.find("string[@name='telos_link_router_label']"))
+            self.assertIn('<!-- keep -->', target.read_text())
+
+            broken = '<resources><string name="old">'
+            target.write_text(broken)
+            result = subprocess.run(command, cwd=root, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(target.read_text(), broken)
+
     def test_incremental_batch_preserves_prior_work_and_checks_plural_tokens(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
