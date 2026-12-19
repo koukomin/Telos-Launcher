@@ -60,9 +60,10 @@ only for the same station ID or the same stream and name; manually edited and im
 sent for this lookup. Disable that setting to stop automatic lookups. A generic icon remains when no
 matching image is available.
 
-| Tab | Contents |
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+| Tab | Contents |
 | --- | --- |
 | **Collection** | Your favorite stations listed alphabetically, with the last played station pinned at the top. Live audio spectrum visualizer bar at the top of the collection. Tap to play, long-press to rename or remove. |
 | **Search** | A search field "Search by station name" with a progress bar. Results show a heart that saves a station to your collection |
@@ -132,14 +133,8 @@ station. Tap it again to stop.
 | File name | `<Station> - yyyy-MM-dd HH-mm.ext` |
 | While recording | A foreground notification with a timer and a **Stop** action. The elapsed time and the size so far are shown in the app |
 | Ending | If the stream drops, the storage is nearly full, or you tap **Stop**, what was captured so far is saved |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:5c3743410d2ede26255f0465d59505c3217e5850af903b41af284ae231f75ae4 -->
-
-| Save failure | Radio reports the failure, removes the incomplete copy, and keeps the original capture in private app storage |
-| Too short | A recording under 1 KB saves nothing |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:5c3743410d2ede26255f0465d59505c3217e5850af903b41af284ae231f75ae4 -->Save failure | Radio reports the failure, removes the incomplete copy, and keeps the original capture in private app storage |
+| Too short | A recording under 1 KB saves nothing<!-- /coderabbit-ai-generated:v1 --> |
 | Recordings list | **Recordings** in the ⋮ menu of the Radio space opens a sheet with the saved files: open, share and delete (delete asks for confirmation) |
 
 ::: warning Closing the mini player does not stop a recording

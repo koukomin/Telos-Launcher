@@ -146,11 +146,7 @@ Telos Viewer has **no settings page of its own**. Its behavior depends on the sy
 | Item | Where | Default | Effect |
 | --- | --- | --- | --- |
 | Enable or disable the app | [Telos Store](../store/) | on | Hides or shows the icon and disables the screens |
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:4fcf13294308e6404495ae384e5d8bfc4ea647714b6f4387bf4a9659806708de -->
-
-| App lock | Launcher settings | off | Authentication protects Viewer or the selected locked tab |
+| <!-- coderabbit-ai-generated:v1 --><!-- coderabbit-ai-generated-section:v1:4fcf13294308e6404495ae384e5d8bfc4ea647714b6f4387bf4a9659806708de -->App lock | Launcher settings | off | Authentication protects Viewer or the selected locked tab |
 
 <!-- /coderabbit-ai-generated:v1 -->
 

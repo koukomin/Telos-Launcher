@@ -9,8 +9,12 @@ This plan aims to provide complete Greek and German translations for all strings
 
 ## Proposed Changes
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a7c6c78eff63998b3ea0f685fd763442ce07953f41a4b012f0f4c6d141d5e14 -->
+
 ### 1. Localization Update: Greek
-- **[MODIFY] [strings.xml](file:///home/koukos/Projects/Telos-Launcher/core/i18n/src/main/res/values-el/strings.xml)**:
+- **[MODIFY] [values-el](../../core/i18n/src/main/res/values-el/)**:
     - Add missing translations for all features:
         - Independent Grids (Home, Search, Dock).
         - Home Screen Folders (Creation, Covers, Management).
@@ -21,8 +25,10 @@ This plan aims to provide complete Greek and German translations for all strings
         - At a Glance, Dynamic Island, Desktop Mode, Context Profiles, etc.
 
 ### 2. Localization Update: German
-- **[MODIFY] [strings.xml](file:///home/koukos/Projects/Telos-Launcher/core/i18n/src/main/res/values-de/strings.xml)**:
+- **[MODIFY] [values-de](../../core/i18n/src/main/res/values-de/)**:
     - Perform the same updates as for Greek to ensure parity.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Verification Plan
 
