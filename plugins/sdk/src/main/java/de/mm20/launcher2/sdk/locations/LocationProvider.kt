@@ -10,13 +10,10 @@ import de.mm20.launcher2.plugin.contracts.LocationPluginContract.LocationColumns
 import de.mm20.launcher2.plugin.data.buildCursor
 import de.mm20.launcher2.plugin.data.get
 import de.mm20.launcher2.sdk.base.QueryPluginProvider
-import de.mm20.launcher2.serialization.Json
 
 abstract class LocationProvider(
     config: QueryPluginConfig,
 ) : QueryPluginProvider<LocationQuery, Location>(config) {
-
-    private val json = Json.Lenient
 
     final override fun getPluginType(): PluginType {
         return PluginType.LocationSearch

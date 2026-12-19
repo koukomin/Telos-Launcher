@@ -1,7 +1,14 @@
 # Online Results
 
-Kvaesitso integrates with several online services, for example Wikipedia and OpenStreetMap.
-Additional online services can be integrated via plugins.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f3464bbe5685acf85cf239470b836c8773628500f0c7fff83ee92190d32c9312 -->
+
+Telos integrates with Wikipedia and OpenStreetMap. Plugins can add other online services.
+
+OpenStreetMap places can have different opening hours on alternating weeks. Telos uses the current ISO week number to select the applicable hours. For example, a place open only on odd weeks will not show those hours in an even week.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 In order to protect your privacy and to avoid unnecessary network traffic, online results are
 disabled by default.

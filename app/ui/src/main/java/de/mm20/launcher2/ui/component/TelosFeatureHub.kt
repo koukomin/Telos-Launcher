@@ -196,6 +196,8 @@ fun TelosDeviceHero(
     storageLine: String?,
     batteryLine: String?,
     modifier: Modifier = Modifier,
+    versionLine: String? = null,
+    onVersionClick: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
@@ -217,6 +219,11 @@ fun TelosDeviceHero(
             color = scheme.onSurface,
         )
         Text(androidLine, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+        if (versionLine != null && onVersionClick != null) {
+            androidx.compose.material3.TextButton(onClick = onVersionClick) {
+                Text(versionLine)
+            }
+        }
         Text(uptime, style = MaterialTheme.typography.bodySmall, color = LocalContentColor.current.copy(alpha = 0.8f))
         FlowRow(
             Modifier.fillMaxWidth().padding(top = 8.dp),

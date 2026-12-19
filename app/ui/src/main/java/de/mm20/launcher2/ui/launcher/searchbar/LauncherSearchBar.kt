@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.searchactions.actions.SearchAction
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchBar
 import de.mm20.launcher2.ui.component.SearchBarLevel
 import de.mm20.launcher2.ui.launcher.search.SearchVM
@@ -184,7 +183,7 @@ fun LauncherSearchBar(
                         }
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.mic_24px),
+                            painter = painterResource(BaseR.drawable.mic_24px),
                             contentDescription = stringResource(I18nR.string.search_bar_voice),
                         )
                     }

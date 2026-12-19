@@ -4,7 +4,6 @@
     <string name="telos_magnifier_app_label">বিবর্ধক কাচ</string>
     <string name="telos_flashlight_app_label">টর্চ</string>
     <string name="hf_freeze_disconnect">Disconnected</string>
-    <string name="android_webview_name">Android WebView</string>
     <string name="confirmation_delete_shapes_scheme">%1$s আকৃতির স্কিম মুছবেন?</string>
     <string name="ermis_add_account_sum">Use a Google account from microG or Play services when it is installed, or a Gmail app password. Other providers: IMAP and SMTP with TLS. Passwords stay in the Android Keystore.</string>
     <string name="ermis_attach_cloud">Attach from Telos Files cloud</string>
@@ -158,4 +157,9 @@
     <string name="stremio_audio_media_default">ভিডিও ডিফল্ট অডিও ট্র্যাক</string>
     <string name="stremio_audio_no_primary">কোনো প্রাথমিক অডিও ভাষা নেই</string>
     <string name="stremio_audio_media_default_summary">ভিডিওতে ডিফল্ট হিসেবে চিহ্নিত অডিও ট্র্যাক ব্যবহার করে, যখন উপলব্ধ থাকে।</string>
+    <string name="au_media_pip_on_leave">বের হওয়ার সময় ছোট পর্দা</string>
+    <string name="telos_media_settings">Telos Media সেটিংস</string>
+    <string name="media_settings_ui_appearance">ইন্টারফেস ও চেহারা</string>
+    <string name="media_settings_search_youtube">অনুসন্ধান ও YouTube</string>
+    <string name="media_settings_playback_audio">প্লেব্যাক ও অডিও</string>
 </resources>
