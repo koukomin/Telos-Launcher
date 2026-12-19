@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wallpaper_apply">@string/hc_apply</string>
     <string name="photos_filter_all">Όλα</string>
     <string name="photos_filter_images">Εικόνες</string>
     <string name="photos_filter_video">Βίντεο</string>
