@@ -8,10 +8,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,11 +26,13 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -67,6 +69,7 @@ import org.koin.compose.koinInject
 
 private enum class IconPickerTab { IconPack, Photo, Favicon }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun EditWebAppShortcutSheet(
     expanded: Boolean,
@@ -562,12 +565,12 @@ fun EditWebAppShortcutSheet(
             }
         }
 
-        DismissableBottomSheet(
-            expanded = showIconPicker,
+        if (showIconPicker) ModalBottomSheet(
             onDismissRequest = { showIconPicker = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
-            Column(modifier = Modifier.navigationBarsPadding()) {
-                TabRow(selectedTabIndex = iconPickerTab.ordinal) {
+            Column {
+                PrimaryScrollableTabRow(selectedTabIndex = iconPickerTab.ordinal, edgePadding = 0.dp) {
                     Tab(
                         selected = iconPickerTab == IconPickerTab.IconPack,
                         onClick = { iconPickerTab = IconPickerTab.IconPack },
@@ -584,11 +587,8 @@ fun EditWebAppShortcutSheet(
                         text = { Text(stringResource(I18nR.string.web_app_icon_picker_tab_favicon)) },
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(420.dp),
-                ) {
+                // The lazy icon grid receives the space left after the tabs and system bars.
+                Box(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 560.dp)) {
                     when (iconPickerTab) {
                         IconPickerTab.IconPack -> {
                             IconPicker(

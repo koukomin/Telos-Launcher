@@ -228,7 +228,23 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
             }
 
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                val artworkMaxHeight = weatherArtworkMaxHeight(maxHeight.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
+                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val artworkMaxHeight = weatherArtworkMaxHeight(maxHeight.value, fontScale).dp
+                val compactHeader = maxWidth < 360.dp * fontScale.coerceAtLeast(1f)
+                val canGoBack = backStack.size > 1
+                fun shareForecast() {
+                    val forecast = currentForecast ?: return
+                    val degrees = if (isImperial) "F" else "C"
+                    val temp = formatTemp(forecast.temperature - 273.15, isImperial)
+                    runCatching {
+                        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, "$title · $temp$degrees · ${forecast.condition}")
+                        }, null))
+                    }.onFailure {
+                        Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_SHORT).show()
+                    }
+                }
                 var soundscape by remember { mutableStateOf(SoundscapeType.None) }
                 LaunchedEffect(Unit) { WeatherSoundscapes.stop() }
                 Scaffold(
@@ -244,40 +260,47 @@ fun WeatherScreen(startWithRadar: Boolean = false) {
                                     ?: stringResource(I18nR.string.widget_name_weather), maxLines = 1)
                             },
                             navigationIcon = {
-                                WeatherAction(BaseR.drawable.menu_24px, I18nR.string.hc_menu) { showCities = true }
-                                if (backStack.size > 1) {
+                                if (!compactHeader || !canGoBack) {
+                                    WeatherAction(BaseR.drawable.menu_24px, I18nR.string.hc_menu) { showCities = true }
+                                }
+                                if (canGoBack) {
                                     WeatherAction(BaseR.drawable.arrow_back_24px, I18nR.string.hc_back) {
                                         backStack.removeLastOrNull()
                                     }
                                 }
                             },
                             actions = {
-                                WeatherAction(BaseR.drawable.search_24px, I18nR.string.hc_search) {
-                                    showLocationSearch = true
-                                }
-                                WeatherAction(BaseR.drawable.share_24px, I18nR.string.search_action_share, currentForecast != null) {
-                                    if (currentForecast != null) {
-                                        val degrees = if (isImperial) "F" else "C"
-                                        val temp = formatTemp(currentForecast.temperature - 273.15, isImperial)
-                                        runCatching {
-                                            context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(Intent.EXTRA_TEXT, "$title · $temp$degrees · ${currentForecast.condition}")
-                                            }, null))
-                                        }.onFailure {
-                                            Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
+                                if (!compactHeader) {
+                                    WeatherAction(BaseR.drawable.search_24px, I18nR.string.hc_search) { showLocationSearch = true }
+                                    WeatherAction(BaseR.drawable.share_24px, I18nR.string.search_action_share, currentForecast != null, ::shareForecast)
                                 }
                                 Box {
-                                    WeatherAction(BaseR.drawable.settings_24px, I18nR.string.hc_settings) {
-                                        showSettings = true
-                                    }
+                                    WeatherAction(
+                                        if (compactHeader) BaseR.drawable.more_vert_24px else BaseR.drawable.settings_24px,
+                                        if (compactHeader) I18nR.string.hc_more else I18nR.string.hc_settings,
+                                    ) { showSettings = true }
                                     DropdownMenu(
                                         expanded = showSettings,
                                         onDismissRequest = { showSettings = false },
                                         containerColor = virtualAppPopup(),
                                     ) {
+                                        if (compactHeader) {
+                                            if (canGoBack) {
+                                                DropdownMenuItem(
+                                                    text = { Text(stringResource(I18nR.string.hc_menu)) },
+                                                    onClick = { showSettings = false; showCities = true },
+                                                )
+                                            }
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(I18nR.string.hc_search)) },
+                                                onClick = { showSettings = false; showLocationSearch = true },
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(I18nR.string.search_action_share)) },
+                                                enabled = currentForecast != null,
+                                                onClick = { showSettings = false; shareForecast() },
+                                            )
+                                        }
                                         DropdownMenuItem(
                                             text = { Text(stringResource(I18nR.string.hc_refresh)) },
                                             enabled = canRefresh,
