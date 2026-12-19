@@ -1,3 +1,4 @@
+• Music keeps the correct song in long saved queues.
 • Headset double tap resumes paused Telos Media.
 • Media: clearer mini player on phones with large text.
 • Stremio: unsupported sources no longer show Play.

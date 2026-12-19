@@ -51,7 +51,13 @@ Tap a track. The **list you tapped in becomes the play queue**, and playback sta
 | Inside an artist | The artist's tracks by title |
 | Inside a playlist | Its available songs in the order you saved |
 
-The queue, the position, shuffle and repeat are saved, so playback comes back paused where you left it after the player stops. There is no "play next" or "add to queue". To change the queue, start again from a different list.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a7c05fcd884a8722615f71b5f23dd9c406eccec308c399bcd734fb045df9746a -->
+
+Music saves up to 1,000 queue entries together with shuffle, repeat and the current song’s position. For longer queues it saves a section around the current song, and restores it paused when the player reopens. There is no "play next" or "add to queue". To change the queue, start again from a different list.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Saved playlists
 
