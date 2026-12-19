@@ -72,7 +72,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.RadioViewModel
 import de.mm20.launcher2.ui.media.music.MusicViewModel
 import de.mm20.launcher2.ui.media.tv.TvViewModel

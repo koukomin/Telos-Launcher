@@ -24,7 +24,6 @@ import de.mm20.launcher2.network.NetworkEngine
 import de.mm20.launcher2.network.api.IpMode
 import de.mm20.launcher2.network.api.NetworkSettings
 import de.mm20.launcher2.network.api.NotificationDetail
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory

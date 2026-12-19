@@ -65,7 +65,6 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.music.MusicService
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.settings.SettingsActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -2,7 +2,6 @@ package de.mm20.launcher2.ui.launcher.search.common.grid
 import de.mm20.launcher2.ui.launcher.search.common.SearchPopupVisibility
 import de.mm20.launcher2.i18n.R as I18nR
 
-import de.mm20.launcher2.ui.R
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

@@ -37,7 +37,6 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.network.scanner.DiscoveredHost
 import de.mm20.launcher2.network.scanner.NetworkScannerClient
 import de.mm20.launcher2.network.scanner.PingResult
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.Job

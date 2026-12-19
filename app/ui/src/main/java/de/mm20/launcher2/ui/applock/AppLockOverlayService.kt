@@ -41,7 +41,6 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import de.mm20.launcher2.applock.AppLockManager
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.base.ProvideCompositionLocals
 import de.mm20.launcher2.ui.settings.SettingsActivity
 import de.mm20.launcher2.ui.theme.LauncherTheme

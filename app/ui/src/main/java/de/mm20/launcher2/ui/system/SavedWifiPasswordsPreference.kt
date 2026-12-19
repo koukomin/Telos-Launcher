@@ -32,7 +32,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import de.mm20.launcher2.comms.AuthManager
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.comms.ContactQrImage
 import de.mm20.launcher2.ui.component.preferences.Preference
 import kotlinx.coroutines.Dispatchers

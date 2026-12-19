@@ -25,7 +25,6 @@ import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.data.store.security.AppInureInspector
 import de.mm20.launcher2.data.store.security.InureInspectionResult
 import de.mm20.launcher2.freeze.FreezeManager
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.share.ShareActions
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.locals.LocalBackStack

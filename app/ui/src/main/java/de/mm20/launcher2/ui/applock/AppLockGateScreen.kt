@@ -35,7 +35,6 @@ import de.mm20.launcher2.applock.IntruderPhotoManager
 import de.mm20.launcher2.applock.IntruderPhotoNotifier
 import de.mm20.launcher2.preferences.SettingsLockMethod
 import de.mm20.launcher2.preferences.applock.AppLockSettings
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.settings.protection.authenticateSettings
 import de.mm20.launcher2.ui.settings.protection.canAuthenticateSettings
 import kotlinx.coroutines.launch

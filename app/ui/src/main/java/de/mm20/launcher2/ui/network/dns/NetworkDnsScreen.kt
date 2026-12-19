@@ -44,7 +44,6 @@ import de.mm20.launcher2.network.NetState
 import de.mm20.launcher2.network.api.DnsKind
 import de.mm20.launcher2.network.api.DnsServer
 import de.mm20.launcher2.network.api.DnsTag
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen

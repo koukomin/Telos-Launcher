@@ -43,7 +43,6 @@ import de.mm20.launcher2.network.api.IpRule
 import de.mm20.launcher2.network.api.Protocol
 import de.mm20.launcher2.network.api.RuleAction
 import de.mm20.launcher2.network.api.RuleScope
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen

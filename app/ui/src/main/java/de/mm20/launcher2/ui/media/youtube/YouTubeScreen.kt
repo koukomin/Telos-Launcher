@@ -50,7 +50,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.mm20.launcher2.comms.youtube.YouTubePlaylistSummary
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
-import de.mm20.launcher2.ui.R
 
 @Composable
 fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = null, linkRequestId: Long = 0L, openLibraryRequest: Long = 0L) {

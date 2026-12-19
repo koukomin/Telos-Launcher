@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.sp
 import de.mm20.launcher2.comms.files.DiskCleaner
 import de.mm20.launcher2.comms.files.DiskCleanerWorker
 import de.mm20.launcher2.comms.files.TelosTrash
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.locals.LocalBackStack

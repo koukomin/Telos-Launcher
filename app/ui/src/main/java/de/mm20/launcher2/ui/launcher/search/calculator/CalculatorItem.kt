@@ -13,7 +13,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import android.os.Build
 import android.widget.Toast
-import de.mm20.launcher2.ui.R
 import java.math.BigDecimal
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
