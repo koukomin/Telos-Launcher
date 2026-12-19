@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.comms.radio
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.MediaShimmerBox
 import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.i18n.R as I18nR
@@ -34,7 +35,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -277,7 +277,7 @@ fun RadioNowPlayingSheet(
                     ) { player.toggleRecording(context)?.let { Toast.makeText(context, context.getString(it), Toast.LENGTH_SHORT).show() } }
                     Box {
                         chip(BaseR.drawable.timer_24px, stringResource(I18nR.string.hc_sleep_timer), if (sleepEndsAt > 0) MaterialTheme.colorScheme.primary else white) { sleepMenu = true }
-                        DropdownMenu(expanded = sleepMenu, onDismissRequest = { sleepMenu = false }, shape = RoundedCornerShape(20.dp)) {
+                        TelosDropdownMenu(expanded = sleepMenu, onDismissRequest = { sleepMenu = false }, shape = RoundedCornerShape(20.dp)) {
                             listOf(15, 30, 45, 60, 90).forEach { minutes ->
                                 DropdownMenuItem(
                                     text = { Text(stringResource(I18nR.string.hc_stop_playback_in_minutes, minutes)) },

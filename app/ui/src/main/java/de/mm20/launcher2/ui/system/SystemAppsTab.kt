@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.system
 
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import android.app.ActivityManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -24,7 +25,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -433,7 +433,7 @@ fun SystemAppsTab(
     val selectedApp =
         remember(apps, selectedPackage) { apps.firstOrNull { it.rowKey == selectedPackage } }
     selectedApp?.let { app ->
-        ModalBottomSheet(
+        TelosBottomSheet(
             onDismissRequest = { selectedPackage = null },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
             contentColor = MaterialTheme.colorScheme.onSurface,

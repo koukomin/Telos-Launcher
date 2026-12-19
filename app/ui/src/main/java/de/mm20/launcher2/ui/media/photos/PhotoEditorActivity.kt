@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.photos
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.ui.res.stringResource
@@ -332,6 +333,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
     }
 
     if (showExport) AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { showExport = false },
         title = { Text(stringResource(I18nR.string.au_viewer_save_copy)) },
         text = {

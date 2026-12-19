@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.comms.media.MusicTrack
 import de.mm20.launcher2.comms.search.TelosSearch
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -146,6 +147,7 @@ internal fun MusicPlaylistsPane(
         }
         if (confirmingDelete) {
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { confirmingDelete = false },
                 title = { Text(stringResource(I18nR.string.hc_remove_item_question, opened.name)) },
                 confirmButton = {

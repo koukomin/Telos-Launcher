@@ -145,39 +145,21 @@ fun NetworkHomeScreen() {
         is NetState.NeedsPermission -> I18nR.string.net_hub_state_permission
         else -> I18nR.string.net_hub_state_off
     }
-    val bar = MaterialTheme.colorScheme.surfaceContainer
-
-    de.mm20.launcher2.ui.component.VirtualAppWindow {
-    Box(Modifier.fillMaxSize()) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = WindowInsets.safeDrawing,
-            bottomBar = {
-                NetworkNavigationBar(NetworkSection.Home)
-            },
-            topBar = {
-                TopAppBar(
-                    title = {
-                        TelosCyberAppBarTitle(
-                            title = stringResource(I18nR.string.net_hub_title),
-                            status = stringResource(statusLabel),
-                            statusColor = when (state) {
-                                is NetState.On -> TelosCyber.NeonCyan
-                                is NetState.Starting -> TelosCyber.NeonOrange
-                                is NetState.Error, is NetState.NeedsPermission -> TelosCyber.NeonMagenta
-                                else -> TelosCyber.NeonOrange
-                            },
-                        )
-                    },
-                    actions = {
-                        IconButton(onClick = { backStack.add(NetworkSettingsRoute) }) {
-                            Icon(painterResource(Icons.settings_24px), contentDescription = stringResource(I18nR.string.net_hub_settings))
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = bar),
-                )
-            },
-        ) { pad ->
+    de.mm20.launcher2.ui.component.scaffold.TelosAppScaffold(
+        title = stringResource(I18nR.string.net_hub_title),
+        subtitle = stringResource(statusLabel),
+        accentColor = when (state) {
+            is NetState.On -> TelosCyber.NeonCyan
+            is NetState.Starting -> TelosCyber.NeonOrange
+            is NetState.Error, is NetState.NeedsPermission -> TelosCyber.NeonMagenta
+            else -> TelosCyber.NeonOrange
+        },
+        appKey = "network",
+        onOpenSettings = { backStack.add(NetworkSettingsRoute) },
+        bottomBar = {
+            NetworkNavigationBar(NetworkSection.Home)
+        },
+    ) { pad ->
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(240.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale),
                 modifier = Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).padding(horizontal = 16.dp),
@@ -440,8 +422,6 @@ fun NetworkHomeScreen() {
                     Spacer(Modifier.height(16.dp))
                 }
             }
-        }
-    }
     }
 }
 

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.help
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 
 import androidx.compose.material3.AlertDialog
@@ -21,6 +22,7 @@ fun HelpIntroHost() {
     val context = LocalContext.current
     if (shown) return
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { uiSettings.setHelpIntroShown(true) },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_help_intro_title))  } },
         text = { Text(stringResource(I18nR.string.telos_help_intro_body)) },

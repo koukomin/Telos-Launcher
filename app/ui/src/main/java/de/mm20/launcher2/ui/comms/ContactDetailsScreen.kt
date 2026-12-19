@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -689,6 +690,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
 
     if (showReminder && contact != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showReminder = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remind_me_to_call_back))  } },
             text = {
@@ -715,6 +717,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
 
     if (showQr && contact != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showQr = false },
             title = { TelosCyberHeading {  Text(contact.displayName)  } },
             text = {
@@ -729,6 +732,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
 
     if (showSpeedDial && contact != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showSpeedDial = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_assign_to_speed_dial))  } },
             text = {
@@ -761,6 +765,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     if (showMoveAccount && contact != null) {
         val accounts = remember { android.accounts.AccountManager.get(context).accounts }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showMoveAccount = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_account))  } },
             text = {
@@ -806,6 +811,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     if (editingNote && contact != null && primary.isNotEmpty()) {
         var draft by remember(primary) { mutableStateOf(notes[primary].orEmpty()) }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { editingNote = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_notes))  } },
             text = {
@@ -832,6 +838,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
 
     if (confirmDelete && contact != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { if (!deletingHistory) confirmDelete = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.comms_clear_history))  } },
             confirmButton = {

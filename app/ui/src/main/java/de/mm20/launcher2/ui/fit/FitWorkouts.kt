@@ -68,6 +68,7 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
     }
     if (discardDraft && savedDraft != null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { discardDraft = false },
             title = { Text(stringResource(I18nR.string.fit_discard_workout)) },
             confirmButton = { TextButton(onClick = {

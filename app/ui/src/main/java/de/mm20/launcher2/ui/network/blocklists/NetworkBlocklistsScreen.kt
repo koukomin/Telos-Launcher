@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.network.blocklists
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -201,6 +202,7 @@ fun NetworkBlocklistsScreen() {
                 var confirmResetCounts by remember { mutableStateOf(false) }
                 if (confirmResetCounts) {
                     AlertDialog(
+                        containerColor = virtualAppPopup(),
                         onDismissRequest = { confirmResetCounts = false },
                         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au4_confirms_counts_title))  } },
                         text = { Text(stringResource(I18nR.string.au4_confirms_counts_message)) },

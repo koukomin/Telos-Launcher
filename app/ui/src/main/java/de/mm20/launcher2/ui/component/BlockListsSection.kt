@@ -185,6 +185,7 @@ private fun AddCustomDialog(kind: BlockListKind, onDismiss: () -> Unit) {
     var url by remember { mutableStateOf("https://") }
     var invalid by remember { mutableStateOf(false) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.blocklists_add_custom))  } },
         text = {

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.store
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -63,6 +64,7 @@ internal fun StoreUpdateConsent(viewModel: StoreViewModel) {
     val pending by viewModel.pendingUpdates.collectAsStateWithLifecycle()
     if (pending.isEmpty()) return
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = viewModel::dismissUpdates,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_store_auto_title))  } },
         text = {

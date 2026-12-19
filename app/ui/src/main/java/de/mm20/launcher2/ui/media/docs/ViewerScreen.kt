@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.docs
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -398,15 +399,19 @@ fun ViewerScreen(initialTab: Int? = null) {
         onUnlocked = { appUnlocked = true },
         onCancelled = { backStack.removeLastOrNull() },
     ) {
+        val canShowBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
+        val navigateBack = de.mm20.launcher2.ui.component.scaffold.rememberTelosNavigateBack()
         Box(Modifier.fillMaxSize().background(virtualAppSurface()).statusBarsPadding()) {
             CompositionLocalProvider(
+                de.mm20.launcher2.ui.component.scaffold.LocalTelosChromeOwner provides true,
                 LocalViewerLibraryHeader provides { title, status, onBack, actions ->
                     MediaLibraryHeader(
                         title = title,
                         status = status,
                         leading = {
-                            if (onBack != null) {
-                                IconButton(onClick = onBack) {
+                            val resolvedBack = onBack ?: navigateBack.takeIf { canShowBack }
+                            if (resolvedBack != null) {
+                                IconButton(onClick = resolvedBack) {
                                     Icon(
                                         painterResource(BaseR.drawable.arrow_back_24px),
                                         stringResource(I18nR.string.hc_back),
@@ -579,7 +584,7 @@ private fun DocumentsScreen() {
                     IconButton(onClick = { sortMenu = true }) {
                         Icon(painterResource(BaseR.drawable.sort_24px), contentDescription = stringResource(I18nR.string.au20_viewer_sort))
                     }
-                    DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                    TelosDropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                         DocSort.entries.forEach { option ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(option.labelRes)) },
@@ -924,7 +929,7 @@ private fun DocMenu(
     onRemove: (() -> Unit)?,
     onDelete: (() -> Unit)? = null,
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    TelosDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
             text = { Text(stringResource(I18nR.string.au20_viewer_share)) },
             leadingIcon = { Icon(painterResource(BaseR.drawable.share_24px), contentDescription = null, modifier = Modifier.size(24.dp)) },

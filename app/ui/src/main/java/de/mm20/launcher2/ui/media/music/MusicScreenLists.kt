@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.media.music
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.media.MediaTabButton
 import de.mm20.launcher2.ui.component.PlaybackSleepTimerDialog
 import de.mm20.launcher2.ui.component.TelosCyberHeading
@@ -277,7 +280,7 @@ internal fun TrackRow(
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.au10_music_more),
                     tint = if (active || selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface)
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+            TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
                 DropdownMenuItem(
                     text = { Text(stringResource(I18nR.string.hc_play)) },
                     onClick = { menu = false; onPlay(index) },
@@ -479,7 +482,7 @@ internal fun NowPlayingScreen(viewModel: MusicViewModel, library: List<MusicTrac
     }
 
     if (sheet) {
-        ModalBottomSheet(
+        TelosBottomSheet(
             onDismissRequest = { sheet = false },
             containerColor = bottom.copy(alpha = 0.96f),
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -755,6 +758,7 @@ internal fun TagEditDialog(
     var year by remember { mutableStateOf(tags.year) }
     var track by remember { mutableStateOf(tags.trackNumber) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_edit_tags))  } },
         text = {
@@ -844,6 +848,7 @@ internal fun AudioFxDialog(
     var spatialPercent by remember { mutableStateOf(MediaAudioFx.spatialStrength / 10f) }
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.audio_fx_title))  } },
         text = {

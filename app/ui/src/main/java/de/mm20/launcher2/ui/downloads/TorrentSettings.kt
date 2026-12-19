@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.downloads
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -120,6 +121,7 @@ private fun TorrentNetworkCategory() {
         val value = text.toIntOrNull()
         val valid = text.isEmpty() || (value != null && value in 1024..65535)
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { editPort = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_t_set_port))  } },
             text = {

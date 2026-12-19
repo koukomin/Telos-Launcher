@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.downloads
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -17,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -101,7 +101,7 @@ internal fun TorrentFileList(
                     TextButton(onClick = { menu = true }, enabled = f.wanted || true) {
                         Text(stringResource(FilePriority.of(f.priority).label))
                     }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         for (p in FilePriority.entries) {
                             DropdownMenuItem(text = { Text(stringResource(p.label)) }, onClick = { menu = false; onChange(mapOf(f.index to p.value)) })
                         }

@@ -1,5 +1,8 @@
 # Telos Launcher — Active Session & Prompt Tracker
 
+> **COMPLETED ARCHITECTURE REFACTOR:**
+> Unified UI, Theme & Responsive Architecture ([.artifacts/UI_UNIFICATION_PLAN.md](UI_UNIFICATION_PLAN.md)) — Phases 1–6 completed and enforced by `tools/validation/check-ui-contract.py`.
+
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:df25bccb69bd990da41099560b38b79e8822259c66b29a3ba62f6b4964b72f06 -->

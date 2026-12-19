@@ -26,7 +26,6 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
@@ -58,6 +57,7 @@ import de.mm20.launcher2.search.WebReader
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.IconPicker
 import de.mm20.launcher2.ui.component.BottomSheet
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.withPrivateKeyboard
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.webapp.WebAppProfiles
@@ -564,7 +564,7 @@ fun EditWebAppShortcutSheet(
             }
         }
 
-        if (showIconPicker) ModalBottomSheet(
+        if (showIconPicker) TelosBottomSheet(
             onDismissRequest = { showIconPicker = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {

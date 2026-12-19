@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.network.logs
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -150,6 +151,7 @@ fun NetworkLogsScreen() {
 
     if (confirmClear) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmClear = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netfw_l_clear))  } },
             text = { Text(stringResource(I18nR.string.au2_netsec_clear_logs_message)) },
@@ -170,6 +172,7 @@ fun NetworkLogsScreen() {
     }
     confirmClearApp?.let { id ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmClearApp = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.netfw_l_clear_app, directory.labelFor(id)))  } },
             text = { Text(stringResource(I18nR.string.au2_netsec_clear_app_logs_message, directory.labelFor(id))) },
@@ -191,7 +194,7 @@ fun NetworkLogsScreen() {
                 IconButton(onClick = { menu = true }) {
                     Icon(painterResource(IconsNetworkLogsScreen.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (tab != TAB_APPS) {
                         DropdownMenuItem(
                             text = { Text(stringResource(I18nR.string.netfw_l_export)) },
@@ -408,6 +411,7 @@ private fun VerdictIcon(blocked: Boolean) {
 private fun DetailDialog(rows: List<Pair<String, String>>, actions: List<LogAction>, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },
         text = {

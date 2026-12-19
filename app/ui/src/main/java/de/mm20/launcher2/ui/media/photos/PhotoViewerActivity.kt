@@ -1,5 +1,8 @@
 package de.mm20.launcher2.ui.media.photos
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.utils.formatRecordingDuration
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -35,7 +38,6 @@ import de.mm20.launcher2.ui.component.telosTechCard
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.viewinterop.AndroidView
 import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
@@ -392,7 +394,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
     val wallpaperScope = rememberCoroutineScope()
     val wallpapers = org.koin.compose.koinInject<de.mm20.launcher2.wallpapers.WallpapersService>()
     wallpaperUri?.let { selectedUri ->
-        AlertDialog(onDismissRequest = { if (!settingWallpaper) wallpaperUri = null },
+        AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (!settingWallpaper) wallpaperUri = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.wallpaper_target_dialog_title))  } },
             text = { Column {
                 staticPhotoWallpaperTargets.forEach { (label, target) ->
@@ -479,7 +481,7 @@ private fun PhotoViewer(uris: List<Uri>, start: Int, items: List<PhotoItem>?, on
                     IconButton(onClick = { more = true }) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more), tint = onWhite)
                     }
-                    DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    TelosDropdownMenu(expanded = more, onDismissRequest = { more = false }) {
                         if (!isVideo) DropdownMenuItem(
                             text = { Text("OCR") },
                             onClick = { more = false; showOcr = true },
@@ -623,6 +625,7 @@ private fun ExifDialog(
     }
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_details))  } },
         text = {
@@ -710,7 +713,7 @@ private fun OcrSheet(uri: Uri, onDismiss: () -> Unit) {
         loading = false
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    TelosBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

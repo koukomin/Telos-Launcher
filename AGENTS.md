@@ -513,6 +513,19 @@ For every Telos app, pair text, icons and controls with their actual composited 
 Read [the adaptive UI contract](docs/docs/developer-guide/adaptive-ui.md) before UI changes and
 keep [validation evidence](docs/docs/developer-guide/ui-validation.md) accurate.
 
+### Unified UI & Theme Decision Table (Mandatory — Enforced by `check-ui-contract.py`)
+
+| UI Need | Required Canonical Primitive | Never Do |
+| --- | --- | --- |
+| Virtual App / Hub Root | `TelosAppScaffold` (`app/ui/.../component/scaffold/TelosAppScaffold.kt`) | Raw `Scaffold` + custom header + nested `VirtualAppWindow` |
+| Nested Tab / Embedded Child | Automatic via `LocalTelosChromeOwner` (`TelosAppScaffold` & `PreferenceScreen` suppress duplicate chrome) | Custom `embedInApps` booleans or rendering a 2nd header/back button inside tabs |
+| Back Button Visibility & Action | `canShowTelosBackButton(...)` + `rememberTelosNavigateBack()` (`TelosChromeLocals.kt`) | `backStack.isNotEmpty()` (shows phantom back arrows on embedded Launcher pages where `size == 1`) |
+| Settings Screen | `PreferenceScreen` + `TelosAppStandardSettingsSection` (`PerAppFontScalePreference` + `VirtualAppLockPreference`) | Custom settings `Scaffold`s, raw `Column` settings, or scattering lock toggles onto main tabs |
+| Modal Dialog | `TelosDialog` (or `AlertDialog` with `containerColor = virtualAppPopup()`) | Raw `AlertDialog` without `containerColor = virtualAppPopup()` |
+| Bottom Sheet / Dropdown | `TelosBottomSheet` (`640dp` max width, opaque) / `TelosDropdownMenu` (opaque) | Raw `ModalBottomSheet` or `DropdownMenu` without `virtualAppPopup()` |
+| Package Lists & App Icons | `TelosPackageListRow` + `TelosInstalledAppIcon` / `TelosPackageIconCache` | Per-screen uncached `packageManager.getApplicationIcon()` calls |
+| Responsive Sizing / Orientation | `BoxWithConstraints`, `LocalWindowInfo.current.containerSize`, `AdaptiveLayoutPolicy.isCompactHeight` / `boundedDrawerWidth` | `LocalConfiguration.current.orientation`, hardcoded `280.dp` drawers, or fixed `.height()` on text rows/bars |
+
 - Reuse `LauncherTheme` semantic colors/typography/shapes, `UiSpacing`, shared preference/search/
   navigation components and `LauncherCard` composited foregrounds. Preserve explicit theme,
   transparency and wallpaper-readability settings; do not introduce an independent palette.

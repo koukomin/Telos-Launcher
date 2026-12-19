@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.downloads
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
@@ -35,7 +37,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -591,7 +592,7 @@ private fun TaskCard(task: DownloadTask, manager: DownloadManager, onOpenDetails
             }
             Box {
                 IconButton(onClick = { menu = true }) { Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.action_more_actions)) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (task.state == DownloadState.Completed) {
                         DropdownMenuItem(text = { Text(stringResource(I18nR.string.dl_open)) }, onClick = {
                             menu = false
@@ -635,6 +636,7 @@ private fun DeleteDialog(task: DownloadTask, onDismiss: () -> Unit, onConfirm: (
         return
     }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_delete_title))  } },
         text = { Text(stringResource(if (done) I18nR.string.dl_delete_text_done else I18nR.string.dl_delete_text_partial, task.displayName)) },
@@ -664,7 +666,7 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
         if (uri != null) vm.controller.selectFile(uri)
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TelosBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -764,7 +766,7 @@ fun TransferTorrentCreatorSheet(onDismiss: () -> Unit) {
         if (uri != null) selectedUri = uri
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TelosBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier
                 .fillMaxWidth()

@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.youtube
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -68,7 +69,7 @@ internal fun YouTubeMusicPlayerSheet(vm: YouTubeViewModel, onDismiss: () -> Unit
     }
     val entry = remember(item, duration) { YouTubeEntry(item.mediaId, item.mediaMetadata.title?.toString().orEmpty(),
         item.mediaMetadata.artist?.toString().orEmpty(), item.mediaMetadata.artworkUri?.toString(), duration / 1000) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    TelosBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         YouTubeMusicPlayerContent(
             entry = entry,
             tracks = tracks,

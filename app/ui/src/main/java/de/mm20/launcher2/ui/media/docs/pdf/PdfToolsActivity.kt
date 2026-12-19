@@ -15,6 +15,7 @@
 
 package de.mm20.launcher2.ui.media.docs.pdf
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -382,6 +383,7 @@ fun PdfToolsApp(vm: PdfToolsViewModel, onFinish: () -> Unit) {
     if (vm.busy) {
         val p = vm.progress
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = {},
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.pdft_working))  } },
             text = {
@@ -403,6 +405,7 @@ fun PdfToolsApp(vm: PdfToolsViewModel, onFinish: () -> Unit) {
     }
     if (vm.loading && vm.passwordRequest == null) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = {},
             confirmButton = {},
             text = {
@@ -415,6 +418,7 @@ fun PdfToolsApp(vm: PdfToolsViewModel, onFinish: () -> Unit) {
     }
     vm.error?.let { msg ->
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { vm.error = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.pdft_error_title))  } },
             text = { Text(msg) },

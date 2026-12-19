@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.files
 
-import de.mm20.launcher2.ui.component.TelosCyberHeading
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -10,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import de.mm20.launcher2.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,28 +54,38 @@ internal fun FilesSettingsTransferButton(workspace: FilesWorkspaceViewModel) {
         }
     }
     Box {
-    ChromeIcon(
-        icon = de.mm20.launcher2.base.R.drawable.settings_24px,
-        label = stringResource(I18nR.string.telos_files_settings_transfer),
-        enabled = !busy,
-        selected = menu,
-        onClick = { menu = true },
-    )
-    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-        if (!importAllowed) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_busy)) }, enabled = false, onClick = {})
-        DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_export)) }, onClick = { menu = false; export.launch("telos-files-settings.json") })
-        DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_import)) }, enabled = importAllowed, onClick = { menu = false; import.launch(arrayOf("application/json", "text/plain")) })
-    }
+        ChromeIcon(
+            icon = de.mm20.launcher2.base.R.drawable.settings_24px,
+            label = stringResource(I18nR.string.telos_files_settings_transfer),
+            enabled = !busy,
+            selected = menu,
+            onClick = { menu = true },
+        )
+        TelosDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            if (!importAllowed) DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_busy)) }, enabled = false, onClick = {})
+            DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_export)) }, onClick = { menu = false; export.launch("telos-files-settings.json") })
+            DropdownMenuItem(text = { Text(stringResource(I18nR.string.telos_files_settings_import)) }, enabled = importAllowed, onClick = { menu = false; import.launch(arrayOf("application/json", "text/plain")) })
+        }
     }
     pending?.let { settings ->
-        AlertDialog(onDismissRequest = { pending = null }, title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_settings_import))  } },
+        TelosDialog(
+            title = stringResource(I18nR.string.telos_files_settings_import),
+            onDismissRequest = { pending = null },
             text = { Text(stringResource(I18nR.string.telos_files_settings_confirm) + if (!importAllowed) "\n\n" + stringResource(I18nR.string.telos_files_settings_busy) else "") },
-            confirmButton = { TextButton(enabled = importAllowed, onClick = {
-                result = runCatching { workspace.importSettings(settings) }.fold({ I18nR.string.telos_files_settings_imported }, { I18nR.string.telos_files_settings_failed })
-                pending = null
-            }) { Text(stringResource(I18nR.string.telos_files_settings_import)) } },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(I18nR.string.hc_cancel)) } })
+            confirmButton = {
+                TextButton(enabled = importAllowed, onClick = {
+                    result = runCatching { workspace.importSettings(settings) }.fold({ I18nR.string.telos_files_settings_imported }, { I18nR.string.telos_files_settings_failed })
+                    pending = null
+                }) { Text(stringResource(I18nR.string.telos_files_settings_import)) }
+            },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(I18nR.string.hc_cancel)) } },
+        )
     }
-    result?.let { message -> AlertDialog(onDismissRequest = { result = null }, text = { Text(stringResource(message)) },
-        confirmButton = { TextButton(onClick = { result = null }) { Text(stringResource(android.R.string.ok)) } }) }
+    result?.let { message ->
+        TelosDialog(
+            onDismissRequest = { result = null },
+            text = { Text(stringResource(message)) },
+            confirmButton = { TextButton(onClick = { result = null }) { Text(stringResource(android.R.string.ok)) } },
+        )
+    }
 }

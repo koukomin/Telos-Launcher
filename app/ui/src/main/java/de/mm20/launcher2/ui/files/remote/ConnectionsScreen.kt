@@ -1,5 +1,7 @@
 package de.mm20.launcher2.ui.files.remote
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -22,7 +24,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -86,7 +87,7 @@ fun ConnectionsScreen() {
         floatingActionButton = {
             Box {
                 FloatingActionButton(onClick = { picking = true }) { Icon(painterResource(Icons.add_24px), contentDescription = stringResource(I18nR.string.hc_add)) }
-                DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
+                TelosDropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
                     RemoteType.values().forEach { type ->
                         DropdownMenuItem(
                             text = { Text(type.label) },
@@ -143,6 +144,7 @@ private fun ConnectionEditor(initial: RemoteConnection, isNew: Boolean, onSave: 
     val type = c.type
 
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(if (isNew) stringResource(I18nR.string.hf_remote_new_connection, type.label) else c.name)  } },
         text = {

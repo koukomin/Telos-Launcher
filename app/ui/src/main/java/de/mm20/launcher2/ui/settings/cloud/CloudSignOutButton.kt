@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.cloud
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,7 @@ internal fun CloudSignOutButton(
     var confirmSignOut by remember { mutableStateOf(false) }
     if (confirmSignOut) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { confirmSignOut = false },
             title = { TelosCyberHeading { Text(stringResource(dialogTitle)) } },
             text = { Text(stringResource(dialogMessage)) },

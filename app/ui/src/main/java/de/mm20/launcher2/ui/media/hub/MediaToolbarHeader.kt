@@ -55,12 +55,13 @@ internal fun MediaToolbarHeader(
     val sharedSettings = remember {
         MediaHubSettingsActions(openMedia = { showGlobalSettings = true }, openHeadset = { showHeadsetSettings = true })
     }
+    val showBack = de.mm20.launcher2.ui.component.scaffold.rememberCanShowTelosBackButton()
     CompositionLocalProvider(LocalMediaHubSettingsActions provides sharedSettings) {
         MediaLibraryHeader(
             title = title,
             status = status,
             leading = {
-                if (backStack.size > 1) {
+                if (showBack) {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(BaseR.drawable.arrow_back_24px), stringResource(I18nR.string.hc_back))
                     }
@@ -94,7 +95,10 @@ internal fun MediaToolbarHeader(
                     IconButton(onClick = { showMenu = true }) {
                         Icon(painterResource(BaseR.drawable.more_vert_24px), stringResource(I18nR.string.hc_more))
                     }
-                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                    de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false },
+                    ) {
                         extraSettings { showMenu = false }
                         MediaHubSettingsItems { showMenu = false }
                     }

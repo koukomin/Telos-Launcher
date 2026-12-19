@@ -162,6 +162,7 @@ internal object TelosPages {
         entry<de.mm20.launcher2.ui.network.logs.NetworkLogsRoute> { de.mm20.launcher2.ui.network.logs.NetworkLogsScreen() }
         entry<de.mm20.launcher2.ui.system.SystemDashboardRoute> { de.mm20.launcher2.ui.system.SystemDashboardScreen(it.tab) }
         entry<de.mm20.launcher2.ui.apps.AppsRoute> { de.mm20.launcher2.ui.apps.AppsScreen() }
+        entry<de.mm20.launcher2.ui.apps.AppsSettingsRoute> { de.mm20.launcher2.ui.apps.AppsSettingsScreen() }
         entry<de.mm20.launcher2.ui.weather.WeatherRoute> { de.mm20.launcher2.ui.weather.WeatherScreen() }
         entry<de.mm20.launcher2.ui.settings.security.TelosSecurityHubRoute> { de.mm20.launcher2.ui.settings.security.TelosSecurityHubScreen() }
         entry<de.mm20.launcher2.ui.trash.TrashUnlockRoute> { de.mm20.launcher2.ui.trash.TrashUnlockScreen() }
@@ -304,7 +305,11 @@ internal class TelosAppPageComponent private constructor(
         }
 
         val tabDispatcher = remember { de.mm20.launcher2.ui.component.VirtualTabBackDispatcher() }
-        CompositionLocalProvider(LocalBackStack provides backStack, LocalVirtualTabBackDispatcher provides tabDispatcher) {
+        CompositionLocalProvider(
+            LocalBackStack provides backStack,
+            LocalVirtualTabBackDispatcher provides tabDispatcher,
+            de.mm20.launcher2.ui.component.scaffold.LocalTelosEmbeddedLauncherPage provides true,
+        ) {
             de.mm20.launcher2.ui.component.ProvidePerAppFontScale(
                 de.mm20.launcher2.ui.component.telosFontKeyFromPageKey(key),
             ) {

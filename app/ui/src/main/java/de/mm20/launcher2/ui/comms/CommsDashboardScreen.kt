@@ -165,12 +165,14 @@ fun CommsDashboardScreen(
             onDismiss = { showFontDialog = false }
         )
     }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val drawerWidth = de.mm20.launcher2.ui.layout.AdaptiveLayoutPolicy.boundedDrawerWidth(maxWidth.value).dp
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.width(280.dp),
+                modifier = Modifier.width(drawerWidth),
                 drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
             ) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -218,7 +220,7 @@ fun CommsDashboardScreen(
                         icon = {
                             Icon(painterResource(BaseR.drawable.text_fields_24px), contentDescription = null)
                         },
-                        label = { Text("Font Size / Γραμματοσειρά") },
+                        label = { Text(stringResource(I18nR.string.per_app_font_size)) },
                         selected = false,
                         onClick = {
                             coroutineScope.launch { drawerState.close() }
@@ -363,6 +365,9 @@ fun CommsDashboardScreen(
                 }
             },
         ) { contentPadding ->
+            androidx.compose.runtime.CompositionLocalProvider(
+                de.mm20.launcher2.ui.component.scaffold.LocalTelosChromeOwner provides true,
+            ) {
             Box(modifier = Modifier.padding(contentPadding).consumeWindowInsets(contentPadding).fillMaxSize()) {
                 when (selectedTab) {
                     CommsTab.Recents -> RecentsScreen(searchQuery = searchQuery, showFilters = showFilters, onClearSearch = { searchQuery = "" })
@@ -397,7 +402,9 @@ fun CommsDashboardScreen(
                     )
                 }
             }
+            }
         }
+    }
     }
 
     if (showClearHistoryDialog) {

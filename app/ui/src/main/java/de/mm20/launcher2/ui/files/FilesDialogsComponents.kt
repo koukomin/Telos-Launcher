@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.files
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -54,6 +55,7 @@ internal fun FilesDialogs(vm: FilesViewModel, dialog: FilesDialog?, onDismiss: (
             warning = if (dialog.entries.any { FileActions.isSystemPath(it.path, vm.rootMode) }) stringResource(I18nR.string.hf_files_delete_system_warning) else null,
         )
         is FilesDialog.ShareLarge -> AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = onDismiss,
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au9_share_large_title))  } },
             text = { Text(stringResource(I18nR.string.au9_share_large_message, formatSize(dialog.bytes))) },
@@ -63,6 +65,7 @@ internal fun FilesDialogs(vm: FilesViewModel, dialog: FilesDialog?, onDismiss: (
         FilesDialog.Sort -> SortDialog(vm, onDismiss)
         FilesDialog.EnableRoot -> RootWarningDialog(onDismiss) { vm.enableRoot { onDismiss() } }
         is FilesDialog.Archive -> AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = onDismiss,
             title = { TelosCyberHeading {  Text(dialog.entry.name)  } },
             text = { Text(stringResource(I18nR.string.hc_look_inside_the_archive_or_unpack_it_int)) },
@@ -88,6 +91,7 @@ internal fun ArchivePasswordDialog(vm: FilesViewModel, prompt: ArchivePrompt) {
     var error by remember(prompt) { mutableStateOf<String?>(null) }
     var busy by remember(prompt) { mutableStateOf(false) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) vm.cancelArchivePrompt() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au21_arch_pw_title))  } },
         text = {
@@ -127,6 +131,7 @@ internal fun CompressDialog(vm: FilesViewModel, entries: List<FsEntry>, onDismis
     val mismatch = format.supportsPassword && password.isNotEmpty() && password != repeat
     val hide = if (visible) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.PasswordVisualTransformation()
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au21_arch_compress))  } },
         text = {
@@ -183,6 +188,7 @@ internal fun CompressDialog(vm: FilesViewModel, entries: List<FsEntry>, onDismis
 internal fun NameDialog(title: String, initial: String, action: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(title)  } },
         text = { OutlinedTextField(text, { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
@@ -194,6 +200,7 @@ internal fun NameDialog(title: String, initial: String, action: String, onDismis
 @Composable
 internal fun SortDialog(vm: FilesViewModel, onDismiss: () -> Unit) {
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_sort_by))  } },
         text = {
@@ -228,6 +235,7 @@ internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> U
 internal fun RootWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     var understood by remember { mutableStateOf(false) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         icon = { Icon(painterResource(BaseR.drawable.terminal_24px), contentDescription = null, tint = MaterialTheme.colorScheme.error) },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_root_explorer))  } },
@@ -265,6 +273,7 @@ internal fun PropertiesDialog(vm: FilesViewModel, entry: FsEntry, onDismiss: () 
         if (entry.isDir) count = vm.childCount(entry)
     }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(entry.name, maxLines = 2, overflow = TextOverflow.Ellipsis)  } },
         text = {
@@ -324,6 +333,7 @@ internal fun UnlockVaultDialog(vm: FilesViewModel, entry: FsEntry, onDismiss: ()
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_unlock_vault))  } },
         text = {

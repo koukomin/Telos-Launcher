@@ -1,0 +1,2 @@
+- refactor(ui): unify scaffold chrome, settings, popups, and responsive layout contract
+- chore(ci): bump actions/upload-pages-artifact (#187)

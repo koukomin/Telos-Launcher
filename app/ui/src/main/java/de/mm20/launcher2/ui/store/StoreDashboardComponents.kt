@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.store
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -149,7 +150,7 @@ internal fun StoreItemRow(
             }
         }
     }
-    DropdownMenu(menu, { menu = false }) {
+    TelosDropdownMenu(menu, { menu = false }) {
         DropdownMenuItem(
             text = { Text(stringResource(I18nR.string.hc_share_link)) },
             onClick = {
@@ -206,12 +207,7 @@ internal fun AppIcon(packageName: String, name: String, size: Int, installedVers
 
     var localResolved by remember(packageName, installedVersion) { mutableStateOf(false) }
     val bitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, packageName, installedVersion) {
-        value = if (packageName.isBlank()) null else withContext(Dispatchers.IO) {
-            runCatching {
-                val d: Drawable = context.packageManager.getApplicationIcon(packageName)
-                d.toBitmap(size * 3, size * 3).asImageBitmap()
-            }.getOrNull()
-        }
+        value = de.mm20.launcher2.ui.component.TelosPackageIconCache.load(context, packageName, size * 3)
         localResolved = true
     }
     

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -23,7 +24,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -208,7 +208,7 @@ internal fun StreamsSheet(vm: StremioViewModel, state: StreamsState) {
     val visibleStreams = remember(state.items, preferences) {
         preferences?.let { de.mm20.launcher2.comms.stremio.StremioStreamFilter.apply(state.items, it) } ?: state.items
     }
-    ModalBottomSheet(onDismissRequest = { vm.closeStreams() }) {
+    TelosBottomSheet(onDismissRequest = { vm.closeStreams() }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Text(stringResource(I18nR.string.au22_stremio_streams), style = MaterialTheme.typography.titleLarge)
             Text(state.title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.dp))

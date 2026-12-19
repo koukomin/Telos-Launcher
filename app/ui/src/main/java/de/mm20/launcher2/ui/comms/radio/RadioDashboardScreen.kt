@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms.radio
 
+import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.PlaybackSleepTimerDialog
 import de.mm20.launcher2.ui.component.pressScale
 import de.mm20.launcher2.ui.component.rememberVirtualTabHistory
@@ -167,7 +168,7 @@ private fun RadioDashboardContent(
             IconButton(onClick = { menuOpen = true }) {
                 Icon(painterResource(BaseR.drawable.more_vert_24px), contentDescription = stringResource(I18nR.string.hc_more))
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            TelosDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 de.mm20.launcher2.ui.media.hub.MediaHubSettingsItems { menuOpen = false }
                 DropdownMenuItem(text = { Text(stringResource(I18nR.string.tsm_search_my_stations)) },
                     leadingIcon = { Icon(painterResource(BaseR.drawable.search_24px), null) },
@@ -399,6 +400,7 @@ private fun RadioDashboardContent(
         var name by remember { mutableStateOf("") }
         var address by remember { mutableStateOf("") }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showAdd = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_add_station))  } },
             text = {
@@ -447,6 +449,7 @@ private fun RadioDashboardContent(
         if (!renaming) {
             val saved = favorites.any { it.id == station.id }
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { editTarget = null },
                 title = { TelosCyberHeading {  Text(station.name)  } },
                 text = {
@@ -475,6 +478,7 @@ private fun RadioDashboardContent(
             )
         } else {
             AlertDialog(
+                containerColor = virtualAppPopup(),
                 onDismissRequest = { editTarget = null },
                 title = { TelosCyberHeading {  Text(stringResource(if (values.editMetadata || values.editStreamUrls) I18nR.string.hc_edit else I18nR.string.hc_rename_station))  } },
                 text = {

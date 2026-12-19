@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.media.stremio
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -30,6 +31,7 @@ internal fun StremioProfilesDialog(vm: StremioViewModel, onDismiss: () -> Unit) 
     var active by remember { mutableStateOf(vm.activeLocalProfile()) }
     var draft by remember { mutableStateOf("") }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(I18nR.string.au22_stremio_profiles)) },
         text = {

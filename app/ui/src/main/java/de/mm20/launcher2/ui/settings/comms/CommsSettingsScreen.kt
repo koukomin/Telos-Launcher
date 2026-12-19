@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.settings.comms
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -165,6 +166,7 @@ fun CommsSettingsScreen() {
     if (showPinDialog) {
         var pin by remember { mutableStateOf("") }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showPinDialog = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_hidden_contacts_pin))  } },
             text = {
@@ -191,6 +193,7 @@ fun CommsSettingsScreen() {
     if (showRejectSms) {
         var input by rememberSaveable { mutableStateOf(rejectSmsTemplate) }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showRejectSms = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_reject_with_sms))  } },
             text = {
@@ -888,6 +891,7 @@ fun CommsSettingsScreen() {
                     if (editClir) {
                         var input by rememberSaveable { mutableStateOf(clirPrefix) }
                         AlertDialog(
+                            containerColor = virtualAppPopup(),
                             onDismissRequest = { editClir = false },
                             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_custom_clir_prefix))  } },
                             text = {
@@ -1006,6 +1010,7 @@ fun CommsSettingsScreen() {
     showSpeedDialDialogFor?.let { digit ->
         var inputNumber by rememberSaveable(digit) { mutableStateOf(speedDials[digit] ?: "") }
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showSpeedDialDialogFor = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_set_speed_dial_digit, digit))  } },
             text = {
@@ -1042,6 +1047,7 @@ fun CommsSettingsScreen() {
 
     if (showExportPassword) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showExportPassword = false; pendingExportUri = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_backup_password))  } },
             text = {
@@ -1089,6 +1095,7 @@ fun CommsSettingsScreen() {
 
     if (showImportPassword) {
         AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { showImportPassword = false; pendingImportText = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_restore_password))  } },
             text = {

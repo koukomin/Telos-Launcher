@@ -15,6 +15,7 @@
 
 package de.mm20.launcher2.ui.media.docs.pdf
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
@@ -520,6 +521,7 @@ fun EmptyPick(text: String, button: String, onPick: () -> Unit) {
 fun PasswordDialog(name: String, wrong: Boolean, onSubmit: (String) -> Unit, onCancel: () -> Unit) {
     var password by remember { mutableStateOf("") }
     AlertDialog(
+        containerColor = virtualAppPopup(),
         onDismissRequest = onCancel,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.pdft_password_title))  } },
         text = {

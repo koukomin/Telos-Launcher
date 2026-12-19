@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.comms
 
+import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.i18n.R as I18nR
 
@@ -101,6 +102,7 @@ fun DuplicateContactsScreen() {
     pending?.takeIf { !contactsTask || it.all { group -> group.all { contact -> contact.id in visibleIds } } }?.let { toClean ->
         val count = viewModel.idsToDelete(toClean).size
         androidx.compose.material3.AlertDialog(
+            containerColor = virtualAppPopup(),
             onDismissRequest = { pending = null },
             title = { TelosCyberHeading {  Text(pluralStringResource(I18nR.plurals.hc_delete_contacts_question, count, count))  } },
             text = { Text(stringResource(I18nR.string.hc_delete_duplicates_message, count)) },

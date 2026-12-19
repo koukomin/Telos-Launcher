@@ -1,4 +1,5 @@
 package de.mm20.launcher2.ui.media.stremio
+import de.mm20.launcher2.ui.component.dialogs.TelosBottomSheet
 import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.foundation.layout.*
@@ -43,7 +44,7 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
     val languages = remember(locale) {
         Locale.getISOLanguages().map { it to Locale.forLanguageTag(it).getDisplayLanguage(locale) }.sortedBy { it.second }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    TelosBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { Text(stringResource(I18nR.string.au22_stremio_label) + " · " + stringResource(I18nR.string.settings), Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge) }
             settings?.let { s ->
