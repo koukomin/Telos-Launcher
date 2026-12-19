@@ -261,7 +261,7 @@ fun SavedHistoryScreen(
                     }
                 }
             }
-            if (range != null && earliest != null) {
+            if (range != null) {
                 item {
                     SavedHistorySectionTitle(stringResource(R.string.appopsnext_settings_saved_history_date_range_section))
                     Surface(
@@ -338,7 +338,7 @@ fun SavedHistoryScreen(
         )
     }
     val end = picking
-    if (end != null && range != null && earliest != null) {
+    if (end != null && range != null) {
         SavedHistoryDatePicker(
             initial = if (end == DateEnd.START) range.start else range.end,
             earliest = earliest,

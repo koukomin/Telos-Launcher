@@ -52,8 +52,8 @@ class CallerLookup internal constructor(
                         fetch(target.toString()) ?: return@outer null
                     } else it
                     final.use inner@{ page ->
-                        if (!page.isSuccessful || page.body == null) return@inner null
-                        val body = page.body!!
+                        if (!page.isSuccessful) return@inner null
+                        val body = page.body
                         if (body.contentLength() > 1_000_000L) return@inner null
                         val input = body.byteStream()
                         val output = java.io.ByteArrayOutputStream()
