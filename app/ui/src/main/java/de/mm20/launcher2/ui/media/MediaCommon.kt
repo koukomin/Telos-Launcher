@@ -1,7 +1,5 @@
 package de.mm20.launcher2.ui.media
 
-import de.mm20.launcher2.ui.component.LocalVirtualTabBackDispatcher
-import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.base.R as BaseR
 
@@ -17,14 +15,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.role
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Column
@@ -39,7 +35,6 @@ import de.mm20.launcher2.ui.component.rememberVirtualAppBlur
 import de.mm20.launcher2.ui.component.virtualAppElevated
 import de.mm20.launcher2.ui.component.virtualAppGlass
 import de.mm20.launcher2.ui.component.virtualAppSurface
-import de.mm20.launcher2.ui.locals.LocalBackStack
 
 /**
  * True inside Telos Media (the hub): the hub shows the top bar (space pill and back button) and
