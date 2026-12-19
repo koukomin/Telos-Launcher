@@ -44,16 +44,14 @@ internal class NextDnsHttpsTransport : NextDnsTransport {
                     val result = response.use {
                         val output = ByteArrayOutputStream()
                         val body = it.body
-                        if (body != null) {
-                            if (body.contentLength() > MAX_BYTES) throw NextDnsException(NextDnsErrorKind.API)
-                            body.byteStream().use { stream ->
-                                val buffer = ByteArray(8192)
-                                while (true) {
-                                    val count = stream.read(buffer)
-                                    if (count < 0) break
-                                    if (output.size() + count > MAX_BYTES) throw NextDnsException(NextDnsErrorKind.API)
-                                    output.write(buffer, 0, count)
-                                }
+                        if (body.contentLength() > MAX_BYTES) throw NextDnsException(NextDnsErrorKind.API)
+                        body.byteStream().use { stream ->
+                            val buffer = ByteArray(8192)
+                            while (true) {
+                                val count = stream.read(buffer)
+                                if (count < 0) break
+                                if (output.size() + count > MAX_BYTES) throw NextDnsException(NextDnsErrorKind.API)
+                                output.write(buffer, 0, count)
                             }
                         }
                         NextDnsResponse(it.code, output.toString("UTF-8"))

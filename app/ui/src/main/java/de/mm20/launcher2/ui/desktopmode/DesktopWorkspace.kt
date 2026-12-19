@@ -6,7 +6,6 @@ import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.view.Display
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -272,7 +271,7 @@ private fun launchOnDisplay(context: Context, app: Application, freeformActive: 
 
 private fun Context.displayIdCompat(): Int {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        display.displayId ?: Display.DEFAULT_DISPLAY
+        display.displayId
     } else {
         @Suppress("DEPRECATION")
         (getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.defaultDisplay?.displayId ?: 0
