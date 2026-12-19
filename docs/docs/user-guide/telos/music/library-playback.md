@@ -51,7 +51,13 @@ Tap a track. The **list you tapped in becomes the play queue**, and playback sta
 | Inside an artist | The artist's tracks by title |
 | Inside a playlist | Its available songs in the order you saved |
 
-The queue, the position, shuffle and repeat are saved, so playback comes back paused where you left it after the player stops. There is no "play next" or "add to queue". To change the queue, start again from a different list.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39f2c43c891ee73f98442b36c47edb962a713c1acc0999bde5f13b3f6a7f141e -->
+
+When the player stops, Music saves up to 1,000 tracks around the current song, along with your position, shuffle and repeat settings. Playback returns paused. For longer queues, start again from the library or a saved playlist to reach songs outside the restored section.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Saved playlists
 
@@ -129,10 +135,15 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
-- The library excludes non-music audio and files in `.nomedia` folders.
-- No sorting options: songs by title, albums by name and artists by name.
-- There is no saved queue: it exists only while the player service is running.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e76e148245789b8032edad8c3366422fd6cad586ef8b9cd536e68230d231bfa6 -->
+
+- You can reorder a saved playlist. To change the active queue, start playback from the updated list.
+- The folder and hidden-file filters only apply to songs Android has indexed. They cannot recover files skipped by the media scanner.
+- There are no crossfade or gapless playback settings.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Playback uses Media3 / ExoPlayer with official NextLib FFmpeg software decoders when the phone has no decoder.
 
 ## Troubleshooting
