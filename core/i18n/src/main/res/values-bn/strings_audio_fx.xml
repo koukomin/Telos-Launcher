@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">অডিও ইফেক্ট</string>
+    <string name="audio_fx_volume">ভলিউম বৃদ্ধি</string>
+    <string name="audio_fx_bass">বেস বৃদ্ধি</string>
+    <string name="audio_fx_pitch">স্বরের উচ্চতা</string>
+    <string name="audio_fx_spatial">স্থানিক অডিও</string>
+</resources>

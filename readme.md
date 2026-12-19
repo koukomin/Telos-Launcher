@@ -815,8 +815,14 @@ If you switch online results on in the default filter, every query is sent to ex
 - **Apps:** show all apps on empty search, show app information, list instead of grid, move or hide frozen apps, own search grid. With a work profile or private space the grid gets one tab per profile and a lock button (Telos must be the default home app).
 - **Files:** local file types (documents, images, videos, music, other), excluded folders, Nextcloud, ownCloud, file plugins. A query of three characters or fewer matches the start of a file name only. Needs storage permission (all files access on Android 10+).
 - **Contacts:** display, alternative, phonetic name and sort key; optional **tap to call**. **Calendar:** any synced account (including DAVx5 and Fossify Calendar), pick which calendars are searched. **Tasks:** Tasks.org.
-- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart.
-- **Wikipedia:** URL can point to another language edition or MediaWiki site. **Unit converter:** preferred currencies listed first; rates from the European Central Bank daily file, refreshed hourly in the background.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a97d38765f8077a164409a56615d0b002b9e6788a71f342b96abf154b6bc34e -->
+
+- **Places:** OpenStreetMap, radius 500 m to 10 km (default 1500 m), map preview with theming, hide uncategorized places, own Overpass and tile server URLs, deduplicates places under 100 m apart. Opening hours follow the current ISO week for places with alternating schedules.
+- **Wikipedia:** URL can point to another language edition or MediaWiki site. **Unit converter:** preferred currencies listed first; rates from the European Central Bank daily file, scheduled to refresh every 12 hours when connected and the battery is not low.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Search bar behavior:** open keyboard, **launch on enter** (best match order: apps, shortcuts, events, reminders, places, contacts, Wikipedia, websites, files, then quick actions), private keyboard, search bar style transparent, solid or hidden, top or bottom, fixed bar, remember scroll position.
 - **Hidden results:** per item **Show in** is app grid and search, search only, or never. Manage under Settings > Search > Excluded search results, optional reveal button (apps only, empty query only). Wikipedia, website and calculator results cannot be hidden.
 - **Permissions per source:** a missing permission never crashes search; the group shows **Grant** and **Turn off**.
@@ -1021,9 +1027,9 @@ Refreshing in Telos Weather keeps the last forecast while it waits for new data.
 
 <!-- /coderabbit-ai-generated:v1 --> The dashboard, launcher and ongoing notification select the current available forecast instead of the oldest stored hour. Breezy Weather sends its own updates. Tapping a weather alert opens Weather. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:535abb1b9f6931ce2602aec9a18314c0f19d02d305770a79830dc65a99160754 -->
+<!-- coderabbit-ai-generated-section:v1:287868bebbaef4f3c39db95c557007ceb1ca9d78efee2468d29309289cc3e16d -->
 
-The ongoing notification presents hourly forecasts in columns that adapt to text size. Expand it for refresh (except Breezy Weather), settings and the current day’s high/low. Windy maps include precipitation, UV, visibility and dew point, with animation and 12/24-hour forecast shortcuts.
+Expand the ongoing notification for the Weather badge, current conditions, daily highs and lows, weather metrics, and hourly columns that adapt to text size. Settings and Refresh stay available, except Refresh for Breezy Weather. The notification shade's system header still uses the app identity assigned by Android. Windy maps include precipitation, UV, visibility and dew point, with animation and 12/24-hour forecast shortcuts.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -1229,7 +1235,13 @@ Telos can draw things in other places than the home screen. Much of this is mark
 - **Context profile triggers:** manual, time of day, WiFi network name, Bluetooth device, Battery Saver, charging. Triggers are checked only while the launcher is open (on resume, then about once a minute), so a profile can lag behind the real situation.
 - **A profile can change:** gestures, the freeze profile, which home widget page opens, Do Not Disturb, brightness, and launch an app once. Profile icons: Home, Work, Car, Gaming, Battery saver, Sleep, Custom.
 - **Dynamic Island:** calls, notification timers, Telos Music/Radio sessions, charging, flashlight, next alarm, calendar, silent/vibrate, VPN, and badgeable notifications. Each source has a switch. Phone state, notification access and calendar are requested only for those sources.
-- **Web app browsing settings:** block ads and trackers (a built-in host blocklist plus optional downloadable block lists, domain rules only, not a full filter list engine), pinch to zoom, strip tracking parameters, top bar position, swipe to switch web apps, user agent (default, desktop or custom), cookie control (accept cookies, third-party cookies off by default, clear cookies and site data), also per web app (use global, accept or block) with isolated cookie and site storage per web app (WebView profiles), several web apps with the same URL for multiple accounts, a Duplicate button, and a choice of web app as the cookie source for downloads. The ad blocker can also be set per web app (global, on or off, embedded browser only). **Block lists:** optional lists (StevenBlack, AdGuard DNS, Peter Lowe, OISD small, EasyList domain rules, URLhaus) that are downloaded only after you switch them on, directly from the list's own server, with your own lists by https address or file, and automatic updates (off, daily or weekly, Wi-Fi only by default). Suggested category folders (Social, Email, Messaging, Video & Music, Productivity & Work) can be added with one tap; they are normal web apps and folders that can be edited or deleted, and nothing is added automatically. Web apps can be locked with App Lock and customized per item.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e2688002f23a3785fa0d218b2428c634cf265a382abba686964e1bda39eccc25 -->
+
+- **Web app browsing settings:** block ads and trackers (a built-in host blocklist plus optional downloadable block lists, domain rules only, not a full filter list engine), pinch to zoom, strip tracking parameters, top bar position, swipe to switch web apps, user agent (default, desktop or custom), cookie control (accept cookies, third-party cookies off by default, clear cookies and site data), also per web app (use global, accept or block) with isolated cookie and site storage per web app (WebView profiles), several web apps with the same URL for multiple accounts, a Duplicate button, and a choice of web app as the cookie source for downloads. The ad blocker can also be set per web app (global, on or off, embedded browser only). **Block lists:** optional lists (StevenBlack, AdGuard DNS, Peter Lowe, OISD small, EasyList domain rules, URLhaus) that are downloaded only after you switch them on, directly from the list's own server, with your own lists by https address or file, and automatic updates (off, daily or weekly, Wi-Fi only by default). Suggested category folders (Social, Email, Messaging, Video & Music, Productivity & Work) can be added with one tap; they are normal web apps and folders that can be edited or deleted, and nothing is added automatically. Web apps can be locked with App Lock and customized per item. Turning off a shortcut’s notifications also applies to its already open page. For public HTTPS web apps with notifications enabled, the web app menu can also check for page changes in the background. These checks use an unmetered connection and skip hidden, locked and protected reader shortcuts. Open web apps can post through existing service worker registrations, including during initial loading on supported WebViews.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Overlay services** (floating launcher, Dynamic Island, App Lock) are foreground services that only run while switched on and need the display-over-other-apps permission.
 
 </details>
@@ -1890,9 +1902,9 @@ A firewall and DNS filter that works through the Android VPN service, built on t
 <!-- /coderabbit-ai-generated:v1 -->
 - **Tor / Web3:** embedded Tor for `.onion` DNS and Tor-only app routing (TCP, blocked while Tor is unavailable within the running VPN); optional startup on visible onion queries. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:f486637c1d830bf35f3daa32e76fd0ee22e5459b4e2498579674052d6fb90c8c -->
+<!-- coderabbit-ai-generated-section:v1:bcf20262db8205c05e09a57433779136ddafdcc9ca1fbd3439886ada192489b0 -->
 
-Telos itself remains outside the VPN. For individual HTTPS shortcuts, select the Tor or WireGuard plain text renderer. It requires the corresponding local proxy and does not open an interactive browser.
+Telos itself remains outside the VPN. For an individual HTTPS shortcut, choose the Tor or WireGuard plain text renderer. It can open same-site HTTPS links, shows the protected route status under Network → Apps → Web apps, and clears the page when the selected proxy disconnects or reconnects. Scripts, sign-in forms and downloads are unavailable in this reader. If Android ends Tor’s service binding, Telos can retry while Tor is enabled and needed.
 
 <!-- /coderabbit-ai-generated:v1 --> Read-only ASCII Web3 lookup separates websites and wallet addresses: `.eth` through ENS Ideas / eth.limo, supported Unstoppable names through your own HTTPS API proxy. Explicit website gateways, no universal blockchain DNS claim. [Setup and limits](docs/docs/user-guide/telos/network/tor-web3.md).
 - **WireGuard:** import `.conf` files, from a QR code image or pasted text, or add tunnels by hand, a system default tunnel, a tunnel per app, "only on mobile data" and lockdown (block the app while its tunnel is down). The tunnels run inside the engine, no second VPN is needed
@@ -2013,11 +2025,13 @@ Telos Video offers **Open with** after a local video playback error, so you can 
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:471e2f3f32d2415d523cf4dc208680403f9fd60e1436845e50964230d54889e1 -->
+<!-- coderabbit-ai-generated-section:v1:ea8ec767995d63c86efe1fcd5cb51c3d49fee6abe5f391bf892b501b0fca6bae -->
 
 ### Telos Music
 
 The local library follows the saved folder and hidden-file filters. Music checks Android’s audio permission again when you return to the app.
+
+In Music and Video, open **Audio effects** to adjust playback speed and pitch independently. Set both to 100% for normal playback.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -2025,9 +2039,16 @@ A music player for the songs stored on your phone. It plays local files only: th
 
 **Library and playback**
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:94754744bb5ca52d5701abc567c36fed84e6845304f69308f5332268b864f28f -->
+
 - Library by songs, albums and artists, accent-insensitive search (also for Greek)
+- Saved playlists with editing, song ordering, and shuffle
 - Play queue from the list you tapped, shuffle, repeat (off, all, one), seek, sleep timer (15 to 90 minutes)
 - Mini player and full player; notification, lock screen and headset button controls; pauses when headphones are unplugged; shows up in the launcher's media control
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Lyrics**
 
@@ -2318,9 +2339,16 @@ Files, Ermis, Store and Downloads offer separate Compact and Comfort list spacin
 
 ## Build
 
-Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). It needs a JDK 21
-toolchain and Gradle 9.8.2 via the wrapper. Build variants combine a build type (`debug`, `release`,
-`nightly`) with a product flavor (`default`, `fdroid`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:90a0fa615010577e6c066003e1741df3603378753cd469e2c1ddb6b3c4744b7e -->
+
+Telos is a Kotlin/Gradle multi-module Android project (package `de.mm20.launcher2`). Use JDK 21
+for the Android build and make JDK 17 available for `:libs:kotpass`. The Gradle wrapper selects
+the [pinned Gradle version](gradle/wrapper/gradle-wrapper.properties). Build variants combine
+a build type (`debug`, `release`, `nightly`) with a product flavor (`default`, `fdroid`).
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Dependency resolution keeps Guava 33.8.0 (`-android` in the app, `-jre` in build
 tools) and jsoup 1.24.1 aligned across the version catalog and transitive pins.
@@ -2571,9 +2599,9 @@ TV/video controls and system bars respond to taps across portrait letterbox area
 
 Stremio Fork adds ordered primary/secondary audio and subtitle preferences (including None), a 1/2/5/10/20 GB LRU HTTP cache per player process, and access to existing shared torrent speed/network settings. <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:eb4659ae2d7a0e73a98e1a0e58474239fe3a43b67b2db9e78c5ffa4217e588ac -->
+<!-- coderabbit-ai-generated-section:v1:e2f62c82a62717f836fc045a5945c5061b6d80a12f17dceff65d081938ea0f97 -->
 
-Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments at the end of a stream, after active reads finish.
+Temporary torrent staging is separate from that HTTP cache budget. The watched-cache option clears local HTTP fragments after the stream ends and active reads finish. Reopening the same stream while its cache is being cleared waits for that cleanup to finish.
 
 <!-- /coderabbit-ai-generated:v1 --> Stream rows can open http(s) or magnet links in another player or send them to Telos Downloads. <!-- coderabbit-ai-generated:v1 -->
 

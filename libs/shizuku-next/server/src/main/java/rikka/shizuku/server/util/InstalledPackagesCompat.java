@@ -49,7 +49,9 @@ public final class InstalledPackagesCompat {
                 return viaPackageManagerObject(applicationPackageManager, flags, userId);
             } catch (NoSuchMethodException ignored) {
             } catch (Exception e) {
-                Log.d(TAG, "getInstalledPackagesAsUser failed, falling back to hidden API", e);
+                if (Log.isLoggable(TAG, Log.DEBUG)) {
+                    Log.d(TAG, "getInstalledPackagesAsUser failed, falling back to hidden API", e);
+                }
             }
             return viaHiddenService(flags, userId);
         }
@@ -57,7 +59,9 @@ public final class InstalledPackagesCompat {
         try {
             return viaHiddenService(flags, userId);
         } catch (Exception e) {
-            Log.d(TAG, "the package manager service would not list packages, trying a system context", e);
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Log.d(TAG, "the package manager service would not list packages, trying a system context", e);
+            }
         }
         return viaPackageManagerObject(getSystemContextPackageManager(), flags, userId);
     }

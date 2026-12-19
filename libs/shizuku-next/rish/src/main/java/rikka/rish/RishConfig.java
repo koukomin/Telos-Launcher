@@ -47,14 +47,18 @@ public class RishConfig {
     }
 
     public static void init(String interfaceToken, int transactionCodeStart) {
-        Log.d(TAG, "init (server) " + interfaceToken + " " + transactionCodeStart);
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "init (server) " + interfaceToken + " " + transactionCodeStart);
+        }
         RishConfig.interfaceToken = interfaceToken;
         RishConfig.transactionCodeStart = transactionCodeStart;
         loadLibrary();
     }
 
     public static void init(IBinder binder, String interfaceToken, int transactionCodeStart) {
-        Log.d(TAG, "init (client) " + binder + " " + interfaceToken + " " + transactionCodeStart);
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "init (client) " + binder + " " + interfaceToken + " " + transactionCodeStart);
+        }
         RishConfig.binder = binder;
         RishConfig.interfaceToken = interfaceToken;
         RishConfig.transactionCodeStart = transactionCodeStart;

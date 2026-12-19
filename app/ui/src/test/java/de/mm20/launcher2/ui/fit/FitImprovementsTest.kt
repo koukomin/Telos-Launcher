@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.fit
 
-import android.content.Context
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test

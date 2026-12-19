@@ -938,4 +938,7 @@
     <string name="tsync_capability_server">Zerbitzariaren aldeko mugimenduak eta kopiak biltegiratze-zerbitzuaren eta zure baimenen araberakoak dira.</string>
     <string name="tsync_capability_history">Bertsioen historia hautazkoa da eta gaituta egon behar da lan honetarako. Fitxategiak leheneratzeko idazteko sarbidea eta gordetako kopiak behar dira.</string>
     <string name="tsync_capability_comparison">Bi zerbitzuek ez badute egiaztapen batura bera ematen, fitxategien konparaketak tamaina edo aldaketa denbora erabil dezake.</string>
+    <string name="weather_dashboard_daily">Eguneko iragarpena</string>
+    <string name="weather_dashboard_dew">Ihintz-puntua</string>
+    <string name="weather_dashboard_probability">Prezipitazio-probabilitatea</string>
 </resources>

@@ -4,15 +4,18 @@ sidebar_position: 3
 
 # Modules
 
-The project contains of multiple Gradle modules. The structure is kinda scuffed because I didn't
-know shit when I
-started this project so future refactorings are to be expected. This is the current structure:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ce25cc0f1c695bebd1d939391f6df582dc68b5c33573ca6cf2345f8dfa294aaf -->
+
+The Gradle paths below are grouped by parent. For example, the UI module under
+`:app` is `:app:ui`. Run `./gradlew projects` for the configured project tree.
 
 - `:app`:
-    - `:app`: The app module. Contains almost nothing except the `Application` class (
-      `de.mm20.launcher2.LauncherApplication`)
-    - `:ui`: Contains almost the entire user interface (except for account sign-in UIs). The only
-      module that uses Jetpack Compose.
+    - `:app`: Android application, including `de.mm20.launcher2.LauncherApplication`
+    - `:ui`: Launcher screens, settings and built-in app interfaces
+- `:baselineprofile`: Startup and performance profiles
+- `:plugins:sdk`: Public plugin interfaces
 - `:services`: Higher level APIs for the app's business logic. Each module represents a specific
   functionality of the launcher
     - `:accounts`: Common APIs to manage different account types (Nextcloud, Owncloud)
@@ -29,6 +32,11 @@ started this project so future refactorings are to be expected. This is the curr
     - `:search`: Search service
     - `:tags`: Edit, copy and delete tags
     - `:widgets`: High-level APIs to manage widgets
+    - `:app-management`, `:applock`, `:freeze`: App management, locking and freezing
+    - `:context-profiles`, `:desktop-mode`: Context profiles and Android window management
+    - `:downloads`, `:network`, `:store`: Downloads, networking and store services
+    - `:feed`, `:wallpapers`: Feed integration and wallpaper management
+    - `:keepasstl`: KeePass integration
 - `:data`: Lower level APIs. Usually, these modules implement interfaces from the `:core:base`
   module, so that `:services` don't need to depend on `:data` modules directly.
     - `:applications`: Implements APIs for app grid and app search
@@ -49,6 +57,11 @@ started this project so future refactorings are to be expected. This is the curr
     - `:websites`: Implements website search
     - `:widgets`: CRUD operations to store and retrieve widgets in/from the database
     - `:wikipedia`: Implements Wikipedia search
+    - `:comms`: Contacts and call logs
+    - `:i18n`: Text normalization
+    - `:search-actions`, `:searchable`: Search action builders and saved search items
+    - `:store`: Store update scheduling
+    - `:themes`, `:webappshortcuts`: Themes and web app shortcuts
 - `:core`
     - `:base`: Interface definitions for the most commonly used data types. Commonly used data
       classes, helper functions and utilities.
@@ -61,8 +74,10 @@ started this project so future refactorings are to be expected. This is the curr
     - `:permissions`: Request and observe permission status for this app
     - `:preferences`: Store user preferences; uses AndroidX Datastore
     - `:profiles`: Manage user profiles on the device
-- `:ui-kmp`: Compose Multiplatform (`commonMain`, JVM, Android) shared screens and palette. Hosted from `:app:ui`. **Not** a direct dependency of `:app:app`.
-- `:libs`: Somewhat standalone modules and 3rd party libraries that do not depend on `:core:base`
+    - `:shared`: Shared serialization utilities
+- `:ui-kmp`: JVM library compiling Compose screens, theme and calculator code from
+  `commonMain`. The Android UI consumes it through `:app:ui`.
+- `:libs`: Libraries and integrations. Nextcloud and Owncloud both depend on `:core:base`.
     - `:address-formatter`: Fork of https://github.com/woheller69/AndroidAddressFormatter (because
       the upstream library is only available as a `-SNAPSHOT` version)
     - `:material-color-utilities`: This
@@ -71,6 +86,10 @@ started this project so future refactorings are to be expected. This is the curr
     - `:nextcloud`: Nextcloud APIs and Nextcloud sign-in; used by `:accounts` and `:files`
     - `:owncloud`: Owncloud APIs and Owncloud sign-in; used by `:accounts` and `:files`
     - `:webdav`: common APIs for WebDAV search, used by `:nextcloud` and `:owncloud`
+    - `:appops-next`, `:shizuku-next`: App operations and Shizuku integration
+    - `:kotpass`: KeePass database library
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Most of the modules have a `Module.kt` file in their root which contains Koin definitions to make
 the APIs accessible to other modules.
