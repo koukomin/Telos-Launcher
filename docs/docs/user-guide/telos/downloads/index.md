@@ -3,7 +3,13 @@
 ![Telos Downloads](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
 
 
-A download manager for links: several connections per file, resume, a queue and a folder of your choice.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b9b3990ce6d5b47fa7c830b0d27bc14bb7afb24ad7fbb430b70da8bcba716cc -->
+
+Open **Telos Transfer** in the English app drawer. Some languages label the same app **Downloads** in translation. You can queue and resume downloads, choose a destination folder or [upload a file](#upload-a-file) to get a sharing link.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: tip At a glance
 Paste or share a link, Telos downloads it with up to 16 connections at once, keeps going after a restart or a lost
