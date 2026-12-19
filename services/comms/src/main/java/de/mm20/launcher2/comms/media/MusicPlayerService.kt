@@ -115,9 +115,10 @@ class MusicPlayerService : MediaSessionService() {
                 return
             }
             val items = JSONArray()
-            for (i in 0 until minOf(count, MAX_SAVED_ITEMS)) {
+            val savedIndex = copyMusicQueue(count, player.currentMediaItemIndex) { i ->
                 val item = player.getMediaItemAt(i)
-                val uri = item.localConfiguration?.uri ?: continue
+                val uri = item.localConfiguration?.uri?.takeIf { it.toString().isNotBlank() }
+                    ?: return@copyMusicQueue false
                 items.put(
                     JSONObject()
                         .put("id", item.mediaId)
@@ -127,11 +128,12 @@ class MusicPlayerService : MediaSessionService() {
                         .put("album", item.mediaMetadata.albumTitle?.toString().orEmpty())
                         .put("art", item.mediaMetadata.artworkUri?.toString().orEmpty())
                 )
+                true
             }
             prefs.edit()
                 .putString("items", items.toString())
-                .putInt("index", player.currentMediaItemIndex)
-                .putLong("position", player.currentPosition.coerceAtLeast(0L))
+                .putInt("index", savedIndex.coerceAtLeast(0))
+                .putLong("position", if (savedIndex >= 0) player.currentPosition.coerceAtLeast(0L) else 0L)
                 .putBoolean("shuffle", player.shuffleModeEnabled)
                 .putInt("repeat", player.repeatMode)
                 .apply()
@@ -142,10 +144,12 @@ class MusicPlayerService : MediaSessionService() {
         runCatching {
             val prefs = getSharedPreferences(STATE_PREFS, MODE_PRIVATE)
             val array = JSONArray(prefs.getString("items", null) ?: return)
-            val items = (0 until array.length()).mapNotNull { i ->
-                val o = array.optJSONObject(i) ?: return@mapNotNull null
-                val uri = o.optString("uri").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                MediaItem.Builder()
+            val items = mutableListOf<MediaItem>()
+            val savedIndex = prefs.getInt("index", 0)
+            val restoredIndex = copyMusicQueue(array.length(), savedIndex) { i ->
+                val o = array.optJSONObject(i) ?: return@copyMusicQueue false
+                val uri = o.optString("uri").takeIf { it.isNotBlank() } ?: return@copyMusicQueue false
+                items += MediaItem.Builder()
                     .setUri(Uri.parse(uri))
                     .setMediaId(o.optString("id"))
                     .setMediaMetadata(
@@ -157,13 +161,14 @@ class MusicPlayerService : MediaSessionService() {
                             .build()
                     )
                     .build()
+                true
             }
             if (items.isEmpty()) return
             player.shuffleModeEnabled = prefs.getBoolean("shuffle", false)
             player.repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_OFF)
-            val index = prefs.getInt("index", 0).coerceIn(0, items.size - 1)
+            val index = if (restoredIndex >= 0) restoredIndex else savedIndex.coerceIn(items.indices)
             // paused: the person decides when the music starts again
-            player.setMediaItems(items, index, prefs.getLong("position", 0L))
+            player.setMediaItems(items, index, if (restoredIndex >= 0) prefs.getLong("position", 0L) else 0L)
             player.prepare()
         }
     }
@@ -190,6 +195,5 @@ class MusicPlayerService : MediaSessionService() {
     private companion object {
         const val IDLE_STOP_MS = 5 * 60 * 1000L
         const val STATE_PREFS = "music_player_state"
-        const val MAX_SAVED_ITEMS = 1000
     }
 }

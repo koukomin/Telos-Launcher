@@ -127,13 +127,25 @@ Android 13 and later ask for the notification permission when Music opens.
 | Sleep timer | Full player | off | 15, 30, 45, 60, 90 minutes |
 | Allow access | Library | not granted | Reads the music library |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:88c9d9603ee2779e505871a40be3fb2c4fca00cf9d431e9fba1e1961515acb01 -->
+
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+- No playlist import, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
-- There is no saved queue: it exists only while the player service is running.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:62612477906510b5f40022b0f8a389e330495dfde409c80b93992a2e02bfe123 -->
+
+- Music saves up to 1,000 queue entries, including the current song. This limit does not shorten your saved playlists.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Playback uses Media3 / ExoPlayer with official NextLib FFmpeg software decoders when the phone has no decoder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
 
@@ -149,6 +161,12 @@ Android 13 and later ask for the notification permission when Music opens.
 
 ## Home, Now Playing and sharing
 
-The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums and Artists.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ed5bf84195181946f6584d069fdbc5b43eeefbdec0582251d059db373829c4c -->
+
+The first tab is **Home**: genre chips (from the tags of your files, Android 11 or newer), **Quick picks** (a grid of album tiles from what you played recently or most, and the newest albums) and shelves for recently played, albums, artists and decades. The play history is kept only on the device. The other tabs are Songs, Albums, Artists and Playlists.
+
+<!-- /coderabbit-ai-generated:v1 -->
 **Now Playing** has large rounded artwork, a background gradient taken from the artwork colour and a handle that opens **Up next**, **Lyrics** and **Related**. Reduced animations switch the colour animation off.
 Long-press a song (or use its more icon) for **Play** and **Share** (the audio file); albums and artists share a list of titles.
