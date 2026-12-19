@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Rect as CanvasRect
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -364,9 +365,14 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
                 if (bmp != null) {
                     val a = adjust()
-                    val preview = remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom, perspectiveX, perspectiveY) {
-                        render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom,
-                            perspectiveX = perspectiveX, perspectiveY = perspectiveY))
+                    val showCropFrame = pane == EditorPane.Crop && a.aspect == null && !compare
+                    val preview = if (showCropFrame) {
+                        remember(bmp, rotation, flipH) { render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, null)) }
+                    } else {
+                        remember(bmp, rotation, flipH, aspectIndex, left, right, top, bottom, perspectiveX, perspectiveY) {
+                            render(bmp, Adjust(rotation, flipH, 0f, 1f, 1f, 0, a.aspect, left, right, top, bottom,
+                                perspectiveX = perspectiveX, perspectiveY = perspectiveY))
+                        }
                     }
                     Image(
                         bitmap = (if (compare) bmp else preview).asImageBitmap(),
@@ -375,7 +381,18 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                         colorFilter = if (compare) null else ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(matrixFor(a).array)),
                         modifier = Modifier.fillMaxSize().graphicsLayer(),
                     )
-                    if (!compare) {
+                    if (showCropFrame) {
+                        PhotoCropHandles(
+                            aspect = preview.width.toFloat() / preview.height,
+                            frame = CanvasRect(left, top, right, bottom),
+                            onDrag = { frame ->
+                                beginDrag()
+                                left = frame.left; top = frame.top
+                                right = frame.right; bottom = frame.bottom
+                            },
+                            onDragFinished = { dragging = false },
+                        )
+                    } else if (!compare) {
                         MarkupLayer(preview.width.toFloat() / preview.height, a.marks, tools) { mark ->
                             record()
                             marks = ArrayList(marks.take(markCount) + mark)
@@ -405,6 +422,8 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
                             RangeSlider(value = left..right, onValueChange = { beginDrag(); left = it.start.coerceIn(0f, 0.99f); right = it.endInclusive.coerceIn(left + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
                             Text(stringResource(I18nR.string.camera_scan_crop_height), style = MaterialTheme.typography.labelMedium)
                             RangeSlider(value = top..bottom, onValueChange = { beginDrag(); top = it.start.coerceIn(0f, 0.99f); bottom = it.endInclusive.coerceIn(top + 0.01f, 1f) }, onValueChangeFinished = { dragging = false })
+                        }
+                        EditorPane.Perspective -> {
                             val perspective = stringResource(I18nR.string.viewer_perspective)
                             Text(perspective, style = MaterialTheme.typography.labelMedium)
                             for (axis in listOf("X", "Y")) {
@@ -469,6 +488,7 @@ private fun PhotoEditor(uri: Uri, onClose: () -> Unit) {
 
 private enum class EditorPane(val label: Int) {
     Crop(I18nR.string.screenshot_tool_crop),
+    Perspective(I18nR.string.viewer_perspective),
     Color(I18nR.string.pdft_color),
     Filters(I18nR.string.telos_store_filters),
     Markup(I18nR.string.screenshot_tool_draw),

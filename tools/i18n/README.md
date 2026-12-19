@@ -1,16 +1,33 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2113dbc164a84167c78e9fcf92ce3f61eeb1286c87378810066253ad11a3f0ef -->
+
 # Translating new strings
 
-Every user-visible string of a new or changed feature must be translated into all supported languages
-(the `values-*` folders of `core/i18n`). English is in `values/`, Greek and the others in `values-<code>/`.
+Every user-visible string must be translated into the supported locales in `core/i18n/src/main/res`. English resources live in `values/`; translated resources live in `values-<code>/`.
 
-1. Work in a scratch folder with `missing/` and `done/` subfolders and run, for every language code:
-   `python3 tools/i18n/extract.py <code>` (writes `missing/<code>.json`: key -> English text, only keys the language does not have yet).
-2. Translate each key (a tool or a person), write `done/<code>.part1.json` (key -> translation),
-   and for plurals `done/<code>.plurals.json` (key -> {quantity: text}).
-3. `python3 tools/i18n/build.py <code>` checks that the placeholders (%s, %d, %1$s, tags) are unchanged and writes
-   `core/i18n/src/main/res/values-<code>/strings_telos_translations.xml`.
+## Prepare a batch
 
-Do not add a new `strings_<feature>.xml` per locale. Put English in `values/strings_telos_extra.xml` (or the generated translations catalog) and the same keys in each `values-*/strings_telos_extra.xml` or `strings_telos_translations.xml`.
+From the repository root, start a scratch directory outside the checkout:
 
-Run both scripts from the folder that has `missing/` and `done/`. Languages: el, de, es, fr, it, pt, pt-rBR, ru, tr, nl, pl, cs, sk, sl,
-hr, bg, ro, hu, da, sv, fi, et, lv, lt, ga, mt, uk, nb-rNO, zh-rCN, zh-rTW, ja, ko, ar, hi, bn (and the older ones that came with the project).
+```bash
+telos_repo="$(pwd)"
+telos_batch="$(mktemp -d)"
+cd "$telos_batch"
+mkdir -p missing done
+python3 "$telos_repo/tools/i18n/extract.py" el
+```
+
+Repeat extraction for each target locale. It writes the strings and plurals to `missing/<code>.json` and `missing/<code>.plurals.json` and leaves `done/` untouched.
+
+## Add translations
+
+1. Write translated strings in `done/<code>.part1.json` as key-to-text pairs. You can use several numbered part files. Write plurals in `done/<code>.plurals.json` as a map from each key to its quantity forms. Include an `other` form for each plural.
+2. From the same batch directory, run `python3 "$telos_repo/tools/i18n/build.py" el` for Greek, and repeat for each locale. Check its output for invalid placeholders and plurals.
+3. Review the changes under `core/i18n/src/main/res` and run `./gradlew :core:i18n:packageDebugResources` from the repository root.
+
+Translate the target of a string alias such as `@string/hc_apply`. The extractor omits aliases because Android resolves the translated target at runtime.
+
+The builder appends only missing keys to `values-<code>/strings_telos_translations.xml`; it preserves existing entries in all locale XML files. To revise existing text, edit its source resource. For new manual entries use `strings_telos_extra.xml` or the translation catalog, with the same keys in English and the supported locales.
+
+<!-- /coderabbit-ai-generated:v1 -->

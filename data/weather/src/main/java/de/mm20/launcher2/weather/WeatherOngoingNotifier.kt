@@ -23,9 +23,8 @@ import de.mm20.launcher2.search.VirtualAppAppearance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import java.util.Date
 import kotlin.math.roundToInt
 
 class WeatherOngoingNotifier(
@@ -65,10 +64,8 @@ class WeatherOngoingNotifier(
 
         val tempStr = formatTemp(tempC, isImperial)
 
-        val today = notificationDay(cached, current, ZoneId.systemDefault())
-        val todayMin = today.minOfOrNull { it.temperature - KELVIN } ?: tempC
-        val todayMax = today.maxOfOrNull { it.temperature - KELVIN } ?: tempC
-        val minMaxStr = "${formatTemp(todayMax, isImperial)}/${formatTemp(todayMin, isImperial)}"
+        val (todayMin, todayMax) = notificationTemperatureRange(cached, current, ZoneId.systemDefault())
+        val minMaxStr = "${formatTemp(todayMax - KELVIN, isImperial)}/${formatTemp(todayMin - KELVIN, isImperial)}"
 
         val humidity = current.humidity?.let { "${it.roundToInt()}%" }
         val windSpeed = current.windSpeed?.let { speed ->
@@ -80,7 +77,8 @@ class WeatherOngoingNotifier(
         val pressure = current.pressure?.let {
             "${context.getString(I18nR.string.weather_metric_pressure)}: ${it.roundToInt()} hPa"
         }
-        val metrics = listOfNotNull(wind, humidity, uv, pressure).joinToString("  ·  ")
+        val humidityDescription = humidity?.let { "${context.getString(I18nR.string.weather_metric_humidity)}: $it" }
+        val metrics = listOfNotNull(wind, humidityDescription, uv, pressure).joinToString("  ·  ")
 
         manager.deleteNotificationChannel("weather_ongoing_channel")
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
@@ -100,7 +98,7 @@ class WeatherOngoingNotifier(
         val title = "$tempStr - $locationName"
         val summaryLine = listOfNotNull(minMaxStr, current.precipProbability?.let { "$it%" }).joinToString(" | ")
         val conditionLine = listOf(current.condition, minMaxStr).filter { it.isNotBlank() }.joinToString(" · ")
-        val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+        val timeFormat = android.text.format.DateFormat.getTimeFormat(context)
         val pendingIntent = weatherNotificationIntent(context, NOTIFICATION_ID)
         val smallIconRes = de.mm20.launcher2.base.R.drawable.ic_glyph_weather
         val fontScale = context.resources.configuration.fontScale
@@ -111,18 +109,24 @@ class WeatherOngoingNotifier(
             setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_summary, conditionLine)
         }
         val canRefresh = settings.providerId.first() != de.mm20.launcher2.weather.breezy.BreezyWeatherProvider.Id
+        val inlineControls = fontScale <= 1.25f && context.resources.configuration.screenWidthDp >= 360
+        val settingsIntent = weatherSettingsIntent(context)
+        val refreshIntent = if (canRefresh) {
+            val intent = Intent(context, WeatherRefreshReceiver::class.java)
+            PendingIntent.getBroadcast(context, NOTIFICATION_ID, intent, PendingIntent.FLAG_IMMUTABLE)
+        } else null
         val expanded = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_expanded).apply {
             setImageViewResource(de.mm20.launcher2.weather.R.id.weather_notif_icon, notificationWeatherIcon(current.icon, current.night))
             setContentDescription(de.mm20.launcher2.weather.R.id.weather_notif_icon, current.condition)
             setTextViewText(de.mm20.launcher2.weather.R.id.weather_notif_title, title)
-            setTextViewText(R.id.weather_notif_summary, summaryLine)
-            setViewVisibility(R.id.weather_notif_settings, View.VISIBLE)
-            setOnClickPendingIntent(R.id.weather_notif_settings, weatherSettingsIntent(context))
-            if (canRefresh) {
-                setViewVisibility(R.id.weather_notif_refresh, View.VISIBLE)
-                val intent = Intent(context, WeatherRefreshReceiver::class.java)
-                val refresh = PendingIntent.getBroadcast(context, NOTIFICATION_ID, intent, PendingIntent.FLAG_IMMUTABLE)
-                setOnClickPendingIntent(R.id.weather_notif_refresh, refresh)
+            setTextViewText(R.id.weather_notif_summary, listOf(current.condition, summaryLine).filter { it.isNotBlank() }.joinToString(" · "))
+            if (inlineControls) {
+                setViewVisibility(R.id.weather_notif_settings, View.VISIBLE)
+                setOnClickPendingIntent(R.id.weather_notif_settings, settingsIntent)
+                if (refreshIntent != null) {
+                    setViewVisibility(R.id.weather_notif_refresh, View.VISIBLE)
+                    setOnClickPendingIntent(R.id.weather_notif_refresh, refreshIntent)
+                }
             }
             if (fontScale <= 1.15f && context.resources.configuration.screenWidthDp >= 360 && metrics.isNotEmpty()) {
                 setViewVisibility(R.id.weather_notif_metrics, View.GONE)
@@ -136,17 +140,19 @@ class WeatherOngoingNotifier(
                     addView(R.id.weather_notif_values, cell)
                 }
                 if (windSpeed != null && wind != null) metric(BaseR.drawable.air_20px, windSpeed, wind)
-                humidity?.let { metric(BaseR.drawable.humidity_percentage_20px, it,
-                    context.getString(I18nR.string.weather_metric_humidity) + " " + it) }
+                if (humidity != null && humidityDescription != null) {
+                    metric(BaseR.drawable.humidity_percentage_20px, humidity, humidityDescription)
+                }
                 uv?.let { metric(BaseR.drawable.light_mode_20px, current.uvIndex?.roundToInt().toString(), it) }
                 pressure?.let { metric(BaseR.drawable.speed_24px, current.pressure?.roundToInt().toString(), it) }
             } else {
+                setViewVisibility(R.id.weather_notif_metrics, if (metrics.isBlank()) View.GONE else View.VISIBLE)
                 setTextViewText(R.id.weather_notif_metrics, metrics)
             }
             removeAllViews(de.mm20.launcher2.weather.R.id.weather_notif_hours)
             forecasts.take(notificationHourCount(context.resources.configuration.screenWidthDp, fontScale)).forEach { fc ->
                 val hour = android.widget.RemoteViews(context.packageName, de.mm20.launcher2.weather.R.layout.weather_notification_hour)
-                val time = runCatching { Instant.ofEpochMilli(fc.timestamp).atZone(ZoneId.systemDefault()).format(timeFormat) }.getOrDefault("—")
+                val time = timeFormat.format(Date(fc.timestamp))
                 val probability = fc.precipProbability?.let { "$it%" }.orEmpty()
                 val temp = formatTemp(fc.temperature - KELVIN, isImperial)
                 hour.setTextViewText(de.mm20.launcher2.weather.R.id.weather_hour_time, time)
@@ -179,6 +185,13 @@ class WeatherOngoingNotifier(
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pendingIntent)
+            .apply {
+                // Let Android lay out the actions below the content at larger font sizes.
+                if (!inlineControls) {
+                    if (refreshIntent != null) addAction(R.drawable.weather_refresh, context.getString(I18nR.string.hc_refresh), refreshIntent)
+                    addAction(BaseR.drawable.settings_24px, context.getString(I18nR.string.widget_config_weather_integration_settings), settingsIntent)
+                }
+            }
             .build()
 
         manager.notify(NOTIFICATION_ID, notification)

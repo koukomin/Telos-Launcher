@@ -1,6 +1,7 @@
 """Shared location of the launcher resource catalog for manual i18n tools."""
 
 import os
+import re
 
 RESOURCE_ROOT = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '..', '..', 'core', 'i18n', 'src', 'main', 'res'
@@ -18,3 +19,8 @@ def escape_translation(text: str, *, preserve_markup: bool) -> str:
     if text.startswith(('@', '?')):
         text = '\\' + text
     return text
+
+
+def is_string_alias(value: str) -> bool:
+    """Android resolves these through the target resource in the active locale."""
+    return re.fullmatch(r'@(?:android:)?string/[\w.]+', value.strip()) is not None

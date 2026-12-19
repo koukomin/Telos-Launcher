@@ -352,15 +352,21 @@ source gives up.
 
 ### Wikipedia, calculator and unit converter
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cfc7f97fe8a460e39791098d4e286e0f34182c04ed85cf04588553e894a4bc45 -->
+
 | Setting | Where | Default | Effect |
 | --- | --- | --- | --- |
 | Wikipedia | Settings > Search > Wikipedia | On | Enable Wikipedia search |
 | Wikipedia URL | Settings > Search > Wikipedia | `https://en.wikipedia.org` | Another language edition or a MediaWiki site. Empty means the default |
 | Calculator | Settings > Search | On | Evaluate expressions |
 | Unit converter | Settings > Search > Unit converter | On | Convert units |
-| Currency converter | Settings > Search > Unit converter | On | Download exchange rates hourly in the background (network connected, battery not low) |
+| Currency converter | Settings > Search > Unit converter | On | Schedule exchange rate updates every 12 hours (network connected, battery not low) |
 | Supported units | Settings > Search > Unit converter | n/a | Help page listing units |
 | Currency settings | Settings > Search > Unit converter | By system locale | Choose and order preferred currencies, which are listed first |
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Quick actions, excluded results, tags, filters
 

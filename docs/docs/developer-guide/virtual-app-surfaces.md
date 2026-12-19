@@ -52,17 +52,14 @@ Use this guidance with [the adaptive UI contract](./adaptive-ui.md) and
 [UI validation](./ui-validation.md). It applies to built-in app screens, including
 their standalone and embedded hosts. External app and web content keep their own UI.
 
-- **Identity and hierarchy:** Use the existing Material 3 Expressive
-  `LauncherTheme` and Cyber-Tech components. Make the screen title, its main action,
-  status and secondary actions easy to distinguish. Use neon, borders, dot-matrix
-  text and motion in the established chrome; keep dense lists, note and mail text,
-  viewfinders and playback content readable and appropriate to their purpose.
-- **Theme and contrast:** Respect the user's colors, shapes, typography, font and
-  animation choices. Use semantic surface and foreground pairs and the existing
-  wallpaper-aware compositing. Check normal text at 4.5:1 and meaningful controls
-  and icons at 3:1 against their actual composited backgrounds, including selected,
-  disabled, overlay and custom-theme states. Use a readable foreground when a neon
-  accent lacks contrast. Keep status and selection understandable without color alone.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ba874285ed4ede732926da78e95f3fb9137ef3c498ed15e892e95d39b3ee7140 -->
+
+- **Identity and hierarchy:** Keep a recognizable Telos header, commands and navigation around task-specific content. Use the existing Material 3 Expressive LauncherTheme. Neon, borders, dot-matrix text, blur and motion can highlight selection or status. Normal reading content, lists and forms use stable tonal surfaces. Leave camera, photo and media canvases suited to their tasks.
+- **Theme and contrast:** Preserve the user's colors, shapes, typography, text size and motion settings. Pair semantic surface and foreground colors against the actual composited background. Require 4.5:1 for normal text and 3:1 for meaningful icons and controls. Keep unavailable actions disabled and selection understandable without color alone.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:141a4353b5647ae113317ee3b5f851dfd1c92f58ced284756951302e41468ac8 -->
