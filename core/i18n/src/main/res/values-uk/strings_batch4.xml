@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Завантаження</string>
     <string name="dl_search">Пошук завантажень</string>
     <string name="dl_tab_all">Усі</string>
     <string name="dl_tab_active">Активні</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">З помилкою</string>
     <string name="dl_tab_torrents">Торенти</string>
     <string name="dl_empty_title">Завантажень ще немає</string>
-    <string name="dl_empty_text">Натисніть «Додати» та вставте посилання або поділіться посиланням із Telos Downloads.</string>
+    <string name="dl_empty_text">Натисніть «Додати» та вставте посилання або поділіться посиланням із Telos Transfer.</string>
     <string name="dl_empty_filter_title">Тут порожньо</string>
     <string name="dl_empty_filter_text">Немає завантажень, що відповідають цьому фільтру.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">Завантажити</string>
     <string name="dl_t_add_without_list">Додати без списку файлів</string>
     <string name="dl_t_duplicate">Цей торент уже є в списку</string>
-    <string name="dl_t_download_in_downloads">Завантажити в Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Завантажити в Telos Transfer</string>
     <string name="dl_t_prio_skip">Пропустити</string>
     <string name="dl_t_prio_low">Низький</string>
     <string name="dl_t_prio_normal">Звичайний</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">Обмеження швидкості цього торента (КБ/с, 0 = без обмеження)</string>
     <string name="dl_p3_file_missing">Файл відсутній</string>
     <string name="dl_p3_backup_group_downloads">Завантаження</string>
-    <string name="dl_p3_backup_group_downloads_summary">Список завантажень і налаштування Telos Downloads (без завантажених файлів і cookies)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Список завантажень і налаштування Telos Transfer (без завантажених файлів і cookies)</string>
     <string name="dl_p3_download_with_telos">Завантажити через Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Додати %1$d завантаження</item>

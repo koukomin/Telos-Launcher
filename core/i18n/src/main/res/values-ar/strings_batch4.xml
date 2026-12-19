@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">التنزيلات</string>
     <string name="dl_search">البحث في التنزيلات</string>
     <string name="dl_tab_all">الكل</string>
     <string name="dl_tab_active">النشطة</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">الفاشلة</string>
     <string name="dl_tab_torrents">التورنت</string>
     <string name="dl_empty_title">لا توجد تنزيلات بعد</string>
-    <string name="dl_empty_text">اضغط على «إضافة» والصق رابطًا، أو شارك رابطًا مع تنزيلات Telos.</string>
+    <string name="dl_empty_text">اضغط على «إضافة» والصق رابطًا، أو شارك رابطًا مع Telos Transfer.</string>
     <string name="dl_empty_filter_title">لا يوجد شيء هنا</string>
     <string name="dl_empty_filter_text">لا توجد تنزيلات تطابق هذا الفلتر.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">تنزيل</string>
     <string name="dl_t_add_without_list">إضافة دون قائمة الملفات</string>
     <string name="dl_t_duplicate">هذا التورنت موجود في القائمة بالفعل</string>
-    <string name="dl_t_download_in_downloads">التنزيل في تنزيلات Telos</string>
+    <string name="dl_t_download_in_downloads">التنزيل في Telos Transfer</string>
     <string name="dl_t_prio_skip">تخطي</string>
     <string name="dl_t_prio_low">منخفضة</string>
     <string name="dl_t_prio_normal">عادية</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">حد سرعة هذا التورنت (كيلوبايت/ث، 0 = بلا حد)</string>
     <string name="dl_p3_file_missing">الملف مفقود</string>
     <string name="dl_p3_backup_group_downloads">التنزيلات</string>
-    <string name="dl_p3_backup_group_downloads_summary">قائمة التنزيلات وإعدادات تنزيلات Telos (دون الملفات المنزَّلة ودون ملفات تعريف الارتباط)</string>
+    <string name="dl_p3_backup_group_downloads_summary">قائمة التنزيلات وإعدادات Telos Transfer (دون الملفات المنزَّلة ودون ملفات تعريف الارتباط)</string>
     <string name="dl_p3_download_with_telos">التنزيل باستخدام Telos</string>
     <plurals name="dl_add_count">
         <item quantity="zero">إضافة %1$d تنزيل</item>

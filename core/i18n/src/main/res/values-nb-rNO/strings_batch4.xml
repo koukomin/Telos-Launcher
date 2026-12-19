@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Nedlastinger</string>
     <string name="dl_search">Søk i nedlastinger</string>
     <string name="dl_tab_all">Alle</string>
     <string name="dl_tab_active">Aktive</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">Mislyktes</string>
     <string name="dl_tab_torrents">Torrenter</string>
     <string name="dl_empty_title">Ingen nedlastinger ennå</string>
-    <string name="dl_empty_text">Trykk på Legg til og lim inn en lenke, eller del en lenke til Telos Downloads.</string>
+    <string name="dl_empty_text">Trykk på Legg til og lim inn en lenke, eller del en lenke til Telos Transfer.</string>
     <string name="dl_empty_filter_title">Ingenting her</string>
     <string name="dl_empty_filter_text">Ingen nedlastinger samsvarer med dette filteret.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">Last ned</string>
     <string name="dl_t_add_without_list">Legg til uten filliste</string>
     <string name="dl_t_duplicate">Denne torrenten er allerede i listen</string>
-    <string name="dl_t_download_in_downloads">Last ned i Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Last ned i Telos Transfer</string>
     <string name="dl_t_prio_skip">Hopp over</string>
     <string name="dl_t_prio_low">Lav</string>
     <string name="dl_t_prio_normal">Normal</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">Hastighetsgrense for denne torrenten (KB/s, 0 = ingen)</string>
     <string name="dl_p3_file_missing">Filen mangler</string>
     <string name="dl_p3_backup_group_downloads">Nedlastinger</string>
-    <string name="dl_p3_backup_group_downloads_summary">Listen over nedlastinger og innstillingene til Telos Downloads (ikke de nedlastede filene, ikke informasjonskapsler)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Listen over nedlastinger og innstillingene til Telos Transfer (ikke de nedlastede filene, ikke informasjonskapsler)</string>
     <string name="dl_p3_download_with_telos">Last ned med Telos</string>
     <plurals name="dl_add_count">
         <item quantity="one">Legg til %1$d nedlasting</item>

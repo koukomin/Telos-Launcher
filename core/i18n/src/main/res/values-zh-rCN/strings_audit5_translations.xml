@@ -11,7 +11,7 @@
     <string name="au5_webapps3_clear_this">清除此网页应用的 Cookie 和网站数据</string>
     <string name="au5_webapps3_clear_done">Cookie 和网站数据已清除</string>
     <string name="au5_wgtorrent_title">通过 Telos Network WireGuard 使用种子</string>
-    <string name="au5_wgtorrent_desc">种子(Telos Downloads 和 Telos Video)仅通过 Telos Network 中所选的 WireGuard 代理连接。Telos 会为此打开一个本地 HTTP 代理,该代理仅在 Telos Network 开启且代理已连接时存在。否则种子将等待,不会直接连接。这会替代上方用于种子的代理。HTTP 代理仅支持 TCP,因此 DHT 和 uTP 会被关闭。运行期间,此设备上的其他应用也可能使用该本地代理。</string>
+    <string name="au5_wgtorrent_desc">种子(Telos Transfer 和 Telos Video)仅通过 Telos Network 中所选的 WireGuard 代理连接。Telos 会为此打开一个本地 HTTP 代理,该代理仅在 Telos Network 开启且代理已连接时存在。否则种子将等待,不会直接连接。这会替代上方用于种子的代理。HTTP 代理仅支持 TCP,因此 DHT 和 uTP 会被关闭。运行期间,此设备上的其他应用也可能使用该本地代理。</string>
     <string name="au5_wgtorrent_none">不使用</string>
     <string name="au5_wgtorrent_no_configs">Telos Network 中尚无 WireGuard 代理。</string>
     <string name="au5_wgtorrent_summary">通过 WireGuard 使用种子:%1$s</string>

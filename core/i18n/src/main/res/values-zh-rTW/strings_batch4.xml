@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">下載</string>
     <string name="dl_search">搜尋下載項目</string>
     <string name="dl_tab_all">全部</string>
     <string name="dl_tab_active">進行中</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">失敗</string>
     <string name="dl_tab_torrents">種子</string>
     <string name="dl_empty_title">尚無下載項目</string>
-    <string name="dl_empty_text">點選「新增」並貼上連結，或將連結分享到 Telos 下載。</string>
+    <string name="dl_empty_text">點選「新增」並貼上連結，或將連結分享到 Telos Transfer。</string>
     <string name="dl_empty_filter_title">這裡沒有內容</string>
     <string name="dl_empty_filter_text">沒有符合此篩選條件的下載項目。</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">下載</string>
     <string name="dl_t_add_without_list">不含檔案清單直接新增</string>
     <string name="dl_t_duplicate">此種子已在清單中</string>
-    <string name="dl_t_download_in_downloads">在 Telos 下載中下載</string>
+    <string name="dl_t_download_in_downloads">在 Telos Transfer中下載</string>
     <string name="dl_t_prio_skip">略過</string>
     <string name="dl_t_prio_low">低</string>
     <string name="dl_t_prio_normal">一般</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">此種子的速度限制（KB/s，0 表示不限制）</string>
     <string name="dl_p3_file_missing">檔案遺失</string>
     <string name="dl_p3_backup_group_downloads">下載</string>
-    <string name="dl_p3_backup_group_downloads_summary">Telos 下載的下載清單與設定（不含已下載的檔案和 Cookies）</string>
+    <string name="dl_p3_backup_group_downloads_summary">Telos Transfer的下載清單與設定（不含已下載的檔案和 Cookies）</string>
     <string name="dl_p3_download_with_telos">使用 Telos 下載</string>
     <plurals name="dl_add_count">
         <item quantity="other">新增 %1$d 個下載</item>

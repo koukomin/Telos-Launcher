@@ -1,9 +1,15 @@
-# Telos Downloads
+# Telos Transfer
 
-![Telos Downloads](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
+![Telos Transfer](https://raw.githubusercontent.com/koukomin/Telos-Launcher/main/docs/public/img/telos-development-12-downloads.webp)
 
 
-A download manager for links: several connections per file, resume, a queue and a folder of your choice.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99c900f33510bfcf20c72f91f9eeb48c6534cd54a23ef25e5791328779e49477 -->
+
+Telos Transfer (formerly Telos Downloads) manages downloads with multiple connections per file, a queue, resume support and a destination folder you choose.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ::: tip At a glance
 Paste or share a link, Telos downloads it with up to 16 connections at once, keeps going after a restart or a lost
@@ -14,7 +20,7 @@ with file selection, seeding and IP block lists ([Torrents](torrents.md)), video
 
 ## What it is
 
-Telos Downloads is a [virtual app](../#how-the-built-in-apps-work), part of the launcher. The list of downloads is kept in
+Telos Transfer is a [virtual app](../#how-the-built-in-apps-work), part of the launcher. The list of downloads is kept in
 the private storage of Telos. Switching it off in [Telos Store](../store/) hides its icon.
 
 ## Adding downloads
@@ -24,8 +30,8 @@ the private storage of Telos. Switching it off in [Telos Store](../store/) hides
 | In the app | The **Add** button. Paste one or more links (one per line). A link in the clipboard is offered as a chip. A single video site link opens the [media sheet](media.md) |
 | Clipboard | Optional (Settings > **Detect links in the clipboard**, off by default): a link, video site link or magnet link that you copied is offered with an **Add** button when the Downloads screen opens |
 | From a web app | **Download with Telos** in the menu of a [web app](../launcher/desktop-and-overlays.md#web-apps) sends the current address |
-| From another app | **Share** a link or text to **Telos Downloads**. The add sheet opens with the links, nothing starts before you confirm |
-| Open with | Links to files that the browser hands over as zip, apk, 7z, rar, gz, iso or binary can be opened with Telos Downloads. Magnet links, `.torrent` addresses and `.torrent` files are offered too, next to [Telos Video](../video/streams-torrents-subtitles.md): you choose |
+| From another app | **Share** a link or text to **Telos Transfer**. The add sheet opens with the links, nothing starts before you confirm |
+| Open with | Links to files that the browser hands over as zip, apk, 7z, rar, gz, iso or binary can be opened with Telos Transfer. Magnet links, `.torrent` addresses and `.torrent` files are offered too, next to [Telos Video](../video/streams-torrents-subtitles.md): you choose |
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -44,7 +50,7 @@ download is done), a speed limit for this download, and adding it paused.
 Paste a magnet link or a `.torrent` address into **Add** (or use the **Torrents** tab) and the torrent sheet opens, where you
 see the files and choose which to download. Details on the [Torrents page](torrents.md). When you open a magnet link from
 another app, Android may ask whether to use Telos Video (streams while it downloads, deletes everything afterwards) or Telos
-Downloads (keeps the files and can seed). The **Video** dialog "Play from the web" also has **Download in Telos Downloads**.
+Transfer (keeps the files and can seed). The **Video** dialog "Play from the web" also has **Download in Telos Transfer**.
 :::
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -98,7 +104,7 @@ Menu > **Settings**.
 | Default folder | A folder you pick, or `Downloads/Telos` |
 | When a download finishes | Nothing, open or share the file. Works while the Downloads screen is open; the notification always has **Open** and **Share** |
 | User agent | Empty means a browser-like default |
-| Proxy | HTTP or SOCKS host and port for HTTP and media downloads. **Torrents and magnet links use the proxy too** (Telos Downloads and Telos Video streaming): for peers, trackers and host name lookups, with anonymous mode on and local discovery, UPnP and NAT-PMP off. With an HTTP proxy, DHT and uTP are also off because HTTP cannot carry UDP; with SOCKS5 they work only if the proxy supports UDP. Proxy user name and password are not supported. **Torrents through Telos Network WireGuard:** the proxy dialog can instead send torrents (Telos Downloads and Telos Video) through one of your [WireGuard](../network/wireguard.md) configs of Telos Network, using a local HTTP proxy that exists only while Telos Network is on and that config is connected. The route is applied from the moment Telos starts, so Telos Video uses it too without Telos Downloads ever being opened. Otherwise torrents wait (the status is shown in the proxy dialog and the Add torrent sheet), Telos Video waits up to 10 seconds and then shows a message instead of playing, and nothing connects directly; a loopback address from an earlier session is never reused. The optional separate-process video player has no access to the tunnel, so with this route it refuses to stream torrents. This replaces the proxy above for torrents, HTTP and media downloads are unaffected, DHT and uTP are off, and other apps on the device could also use the local proxy while it runs. Not yet verified on a device If the host or port is missing, torrents stop with a validation error instead of connecting directly |
+| Proxy | HTTP or SOCKS host and port for HTTP and media downloads. **Torrents and magnet links use the proxy too** (Telos Transfer and Telos Video streaming): for peers, trackers and host name lookups, with anonymous mode on and local discovery, UPnP and NAT-PMP off. With an HTTP proxy, DHT and uTP are also off because HTTP cannot carry UDP; with SOCKS5 they work only if the proxy supports UDP. Proxy user name and password are not supported. **Torrents through Telos Network WireGuard:** the proxy dialog can instead send torrents (Telos Transfer and Telos Video) through one of your [WireGuard](../network/wireguard.md) configs of Telos Network, using a local HTTP proxy that exists only while Telos Network is on and that config is connected. The route is applied from the moment Telos starts, so Telos Video uses it too without Telos Transfer ever being opened. Otherwise torrents wait (the status is shown in the proxy dialog and the Add torrent sheet), Telos Video waits up to 10 seconds and then shows a message instead of playing, and nothing connects directly; a loopback address from an earlier session is never reused. The optional separate-process video player has no access to the tunnel, so with this route it refuses to stream torrents. This replaces the proxy above for torrents, HTTP and media downloads are unaffected, DHT and uTP are off, and other apps on the device could also use the local proxy while it runs. Not yet verified on a device If the host or port is missing, torrents stop with a validation error instead of connecting directly |
 | Schedule | Only download between two times of day on the days you tick (also over midnight, for example 22:00 to 07:00; the days are the days the window starts on). Outside the window downloads wait in the queue and a banner says so; they start at the opening time |
 | Extract archives | Unpacks finished **zip** files into a folder named like the file, next to it (the **Extract here** action does it for one download). Limits: 20 000 files and 20 GB per archive, unsafe paths (`..`) are dropped. tar.gz, 7z and rar are not supported |
 | Detect links in the clipboard | Off by default, see above |

@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">Lejupielādes</string>
     <string name="dl_search">Meklēt lejupielādēs</string>
     <string name="dl_tab_all">Visas</string>
     <string name="dl_tab_active">Aktīvās</string>
@@ -9,7 +8,7 @@
     <string name="dl_tab_failed">Neizdevušās</string>
     <string name="dl_tab_torrents">Torrenti</string>
     <string name="dl_empty_title">Lejupielāžu vēl nav</string>
-    <string name="dl_empty_text">Pieskaries Pievienot un ielīmē saiti vai kopīgo saiti ar Telos Downloads.</string>
+    <string name="dl_empty_text">Pieskaries Pievienot un ielīmē saiti vai kopīgo saiti ar Telos Transfer.</string>
     <string name="dl_empty_filter_title">Šeit nekā nav</string>
     <string name="dl_empty_filter_text">Neviena lejupielāde neatbilst šim filtram.</string>
     <string name="dl_add">@string/hc_add</string>
@@ -158,7 +157,7 @@
     <string name="dl_t_download_button">Lejupielādēt</string>
     <string name="dl_t_add_without_list">Pievienot bez failu saraksta</string>
     <string name="dl_t_duplicate">Šis torrents jau ir sarakstā</string>
-    <string name="dl_t_download_in_downloads">Lejupielādēt programmā Telos Downloads</string>
+    <string name="dl_t_download_in_downloads">Lejupielādēt programmā Telos Transfer</string>
     <string name="dl_t_prio_skip">Izlaist</string>
     <string name="dl_t_prio_low">Zema</string>
     <string name="dl_t_prio_normal">Parasta</string>
@@ -336,7 +335,7 @@
     <string name="dl_p3_torrent_limit">Šī torrenta ātruma ierobežojums (KB/s, 0 = nav)</string>
     <string name="dl_p3_file_missing">Fails trūkst</string>
     <string name="dl_p3_backup_group_downloads">Lejupielādes</string>
-    <string name="dl_p3_backup_group_downloads_summary">Lejupielāžu saraksts un Telos Downloads iestatījumi (nevis lejupielādētie faili, nevis sīkdatnes)</string>
+    <string name="dl_p3_backup_group_downloads_summary">Lejupielāžu saraksts un Telos Transfer iestatījumi (nevis lejupielādētie faili, nevis sīkdatnes)</string>
     <string name="dl_p3_download_with_telos">Lejupielādēt ar Telos</string>
     <plurals name="dl_add_count">
         <item quantity="zero">Pievienot %1$d lejupielāžu</item>
