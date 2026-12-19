@@ -138,8 +138,8 @@ class WeatherOngoingNotifier(
                 if (windSpeed != null && wind != null) metric(BaseR.drawable.air_20px, windSpeed, wind)
                 humidity?.let { metric(BaseR.drawable.humidity_percentage_20px, it,
                     context.getString(I18nR.string.weather_metric_humidity) + " " + it) }
-                uv?.let { metric(BaseR.drawable.light_mode_20px, current.uvIndex?.roundToInt().toString(), it) }
-                pressure?.let { metric(BaseR.drawable.speed_24px, current.pressure?.roundToInt().toString(), it) }
+                uv?.let { metric(BaseR.drawable.light_mode_20px, current.uvIndex.roundToInt().toString(), it) }
+                pressure?.let { metric(BaseR.drawable.speed_24px, current.pressure.roundToInt().toString(), it) }
             } else {
                 setTextViewText(R.id.weather_notif_metrics, metrics)
             }
