@@ -14,6 +14,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 
 internal data class ReaderRoute(val proxy: Proxy, val sessionId: Long, val configId: Int? = null)
 
@@ -47,9 +48,28 @@ internal fun readerCall(url: String, proxy: Proxy): Call {
                 if (hostname == "127.0.0.1") listOf(java.net.InetAddress.getByName(hostname))
                 else throw java.net.UnknownHostException()
         })
-        .followSslRedirects(false).retryOnConnectionFailure(false)
+        .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
+        .addInterceptor { chain -> followReaderRedirects(chain.request(), chain::proceed) }
         .callTimeout(30, TimeUnit.SECONDS).build()
     return client.newCall(Request.Builder().url(target).build())
+}
+
+private const val MAX_READER_REDIRECTS = 5
+
+// Keep all hops in a single Call so disconnects can cancel the entire navigation.
+internal fun followReaderRedirects(initial: Request, exchange: (Request) -> Response): Response {
+    var request = initial
+    val visited = mutableSetOf(initial.url.newBuilder().fragment(null).build())
+    repeat(MAX_READER_REDIRECTS) {
+        val response = exchange(request)
+        val next = response.header("Location")
+            ?.takeIf { response.code in setOf(301, 302, 303, 307, 308) }
+            ?.let { readerLink(request.url, it) }
+        if (next == null || !visited.add(next)) return response
+        response.close()
+        request = request.newBuilder().url(next).build()
+    }
+    return exchange(request)
 }
 
 internal data class ReaderPage(val text: String, val links: List<ReaderLink>)

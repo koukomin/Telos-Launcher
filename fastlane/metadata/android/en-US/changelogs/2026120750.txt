@@ -7,5 +7,5 @@
 • Web apps: background page checks use less data.
 • Weather: expanded notification.
 • System: text size in display settings.
-• Tor: retry service binding after failure.
+• Tor: reconnect. Reader: limit redirects.
 • Shizuku: Binder and logging fixes.

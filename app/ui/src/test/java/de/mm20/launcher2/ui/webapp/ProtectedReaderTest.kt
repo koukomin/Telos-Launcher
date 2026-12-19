@@ -14,6 +14,10 @@ import java.net.ServerSocket
 import java.net.URI
 import kotlin.concurrent.thread
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -125,6 +129,41 @@ class ProtectedReaderTest {
         assertFalse("Secret script" in document.text)
         assertFalse("Form link" in document.text)
     }
+
+    @Test fun redirectsStopBeforeRequestingADifferentOrigin() {
+        for (external in listOf("//other.invalid/page", "//fixture.invalid:8443/page", cleartextExampleUrl)) {
+            val requested = mutableListOf<String>()
+            followReaderRedirects(readerRequest()) { request ->
+                requested += request.url.encodedPath
+                redirect(request, if (requested.size == 1) "/canonical" else external)
+            }.use { assertEquals(302, it.code) }
+            assertEquals(listOf("/initial", "/canonical"), requested)
+        }
+    }
+
+    @Test fun redirectLoopsDoNotSendDuplicateRequests() {
+        val requested = mutableListOf<String>()
+        followReaderRedirects(readerRequest()) { request ->
+            requested += request.url.encodedPath
+            redirect(request, if (requested.size == 1) "/canonical" else "/initial#top")
+        }.use { assertEquals(302, it.code) }
+        assertEquals(listOf("/initial", "/canonical"), requested)
+    }
+
+    @Test fun distinctRedirectChainHasABoundedNumberOfRequests() {
+        var requests = 0
+        followReaderRedirects(readerRequest()) { request ->
+            requests++
+            redirect(request, "/hop-$requests")
+        }.use { assertEquals(302, it.code) }
+        assertEquals(6, requests)
+    }
+
+    private fun readerRequest() = Request.Builder().url("https://fixture.invalid/initial").build()
+
+    private fun redirect(request: Request, destination: String) = Response.Builder()
+        .request(request).protocol(Protocol.HTTP_1_1).code(302).message("Found")
+        .header("Location", destination).body("".toResponseBody()).build()
 
     @Test fun protectedIconsDoNotLoadPersistedNetworkImages() {
         val remote = "https://fixture.invalid/icon.png"
