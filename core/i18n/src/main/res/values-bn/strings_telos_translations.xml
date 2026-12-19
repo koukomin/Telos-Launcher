@@ -2192,4 +2192,7 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">ছবি: %1$d</item>
     </plurals>
+    <string name="video_tap_to_unlock">লক খুলতে ট্যাপ করুন</string>
+    <string name="video_stats_video">ভিডিও: %1$s</string>
+    <string name="video_stats_audio">অডিও: %1$s (%2$d চ্যানেল)</string>
 </resources>

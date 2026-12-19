@@ -2466,4 +2466,7 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">फ़ोटो: %1$d</item>
     </plurals>
+    <string name="video_tap_to_unlock">लॉक खोलने के लिए टैप करें</string>
+    <string name="video_stats_video">वीडियो: %1$s</string>
+    <string name="video_stats_audio">ऑडियो: %1$s (%2$d चैनल)</string>
 </resources>

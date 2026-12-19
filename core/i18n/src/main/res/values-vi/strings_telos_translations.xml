@@ -810,4 +810,7 @@
     <string name="weather_dashboard_daily">Dự báo hằng ngày</string>
     <string name="weather_dashboard_dew">Điểm sương</string>
     <string name="weather_dashboard_probability">Khả năng có mưa hoặc tuyết</string>
+    <string name="video_tap_to_unlock">Nhấn để mở khóa</string>
+    <string name="video_stats_video">Video: %1$s</string>
+    <string name="video_stats_audio">Âm thanh: %1$s (%2$d kênh)</string>
 </resources>

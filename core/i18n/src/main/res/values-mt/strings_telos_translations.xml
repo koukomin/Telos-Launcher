@@ -2708,4 +2708,7 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Ritratti: %1$d</item>
     </plurals>
+    <string name="video_tap_to_unlock">Tektek biex tiftaħ</string>
+    <string name="video_stats_video">Vidjo: %1$s</string>
+    <string name="video_stats_audio">Awdjo: %1$s (%2$d kanali)</string>
 </resources>
