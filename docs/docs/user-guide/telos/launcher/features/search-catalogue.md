@@ -157,8 +157,13 @@ Time span unit symbols are the localized second, minute, hour and day symbols (E
 
 ### Custom quick actions
 
-Create them in Settings > Search > Quick actions with the **+** button. Drag to reorder. Each can be
-edited or deleted from its menu. Built-in actions that are not in the list can be added back.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9e262446b26ff5fd121a0b03d1f60d6699c1cd0202fba30c14bcdce6f41ca53 -->
+
+Create an action in **Settings > Search > Quick actions** with the **+** button. To reorder it, drag it over another action and hold it there for 300 ms. Moving away or releasing sooner cancels that move. Use the menu to edit or delete an action. You can add built-in actions back to the list.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Kind | Needs | Notes |
 | --- | --- | --- |
