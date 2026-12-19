@@ -652,7 +652,7 @@
     <string name="floating_launcher_notification_title">Floating launcher is active</string>
     <string name="floating_launcher_notification_text">Tap to change settings</string>
     <string name="preference_screen_dynamic_island">Dynamic Island</string>
-    <string name="preference_screen_dynamic_island_summary">A small pill over other apps for live media, calls, timers and charging</string>
+    <string name="preference_screen_dynamic_island_summary">कॉल, टाइमर, मीडिया, चार्जिंग, फ़्लैशलाइट, अलार्म, कैलेंडर, सूचनाओं, ध्वनि और VPN के लिए दूसरे ऐप्लिकेशन के ऊपर एक छोटा कैप्सूल</string>
     <string name="preference_dynamic_island">Enable Dynamic Island</string>
     <string name="preference_dynamic_island_summary">Shows a small pill near the top of the screen, even while using other apps, for whichever of media playback, an active call, a running timer or charging is most relevant right now</string>
     <string name="missing_permission_dynamic_island">Showing the Dynamic Island pill over other apps requires the display-over-other-apps permission.</string>

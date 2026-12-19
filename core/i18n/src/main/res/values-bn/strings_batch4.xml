@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="dl_title">ডাউনলোড</string>
+    <string name="dl_title">Telos স্থানান্তর</string>
     <string name="dl_search">ডাউনলোড খুঁজুন</string>
     <string name="dl_tab_all">সব</string>
     <string name="dl_tab_active">সক্রিয়</string>
