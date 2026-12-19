@@ -2094,4 +2094,21 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Fotod: %1$d</item>
     </plurals>
+    <string name="telos_apps_tab_favorite_media">Lemmikmeedia</string>
+    <string name="telos_apps_tab_virtual_apps">Virtuaalsed rakendused</string>
+    <string name="telos_cloned_apps_empty">Kloonitud rakendusi ei leitud.</string>
+    <string name="telos_cloned_apps_engine">Mootor: %1$s</string>
+    <string name="telos_cloned_apps_launch">Käivita</string>
+    <string name="telos_cloned_apps_remove">Eemalda</string>
+    <string name="telos_cloned_apps_create">Loo kloon</string>
+    <string name="telos_settings_appearance_category">Välimus ja fondi suurus</string>
+    <string name="telos_settings_security_category">Turvalisus ja rakenduste lukustus</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">supilusikatäis (USA)</item>
+        <item quantity="other">supilusikatäit (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teelusikatäis (USA)</item>
+        <item quantity="other">teelusikatäit (USA)</item>
+    </plurals>
 </resources>
