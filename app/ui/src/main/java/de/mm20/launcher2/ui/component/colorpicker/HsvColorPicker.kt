@@ -2,8 +2,6 @@ package de.mm20.launcher2.ui.component.colorpicker
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -35,10 +33,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.ui.ktx.toHexString
-import kotlin.math.atan2
 import android.graphics.Color as AndroidColor
 
 @Stable
@@ -116,36 +112,10 @@ fun HsvColorPicker(
                 .padding(horizontal = 32.dp)
                 .aspectRatio(1f)
         ) {
-            val width = this.maxWidth
-            val height = this.maxHeight
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectDragGestures(
-                            onDrag = { change, it ->
-                                val (x, y) = change.position
-                                val angle = atan2(
-                                    y.toDouble() - height.toPx() / 2,
-                                    x.toDouble() - width.toPx() / 2,
-                                )
-                                val h = (Math.toDegrees(angle) + 360f) % 360f
-                                state.setHue(h.toFloat())
-                            }
-                        )
-                    }
-                    .pointerInput(Unit) {
-                        detectTapGestures {
-                            val (x, y) = it
-                            val angle = atan2(
-                                y.toDouble() - height.toPx() / 2,
-                                x.toDouble() - width.toPx() / 2,
-                            )
-                            val h = (Math.toDegrees(angle) + 360f) % 360f
-                            state.setHue(h.toFloat())
-
-                        }
-                    }
+                    .hueGestures(maxWidth, maxHeight, state::setHue)
                     .padding(8.dp)
             ) {
                 drawCircle(
