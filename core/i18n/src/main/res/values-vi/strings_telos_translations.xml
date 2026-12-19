@@ -810,4 +810,14 @@
     <string name="weather_dashboard_daily">Dự báo hằng ngày</string>
     <string name="weather_dashboard_dew">Điểm sương</string>
     <string name="weather_dashboard_probability">Khả năng có mưa hoặc tuyết</string>
+    <string name="telos_apps_tab_favorite_media">Nội dung đa phương tiện yêu thích</string>
+    <string name="telos_apps_tab_virtual_apps">Ứng dụng ảo</string>
+    <string name="telos_cloned_apps_empty">Không tìm thấy ứng dụng nhân bản.</string>
+    <string name="telos_cloned_apps_engine">Công cụ: %1$s</string>
+    <string name="telos_cloned_apps_launch">Khởi chạy</string>
+    <string name="telos_cloned_apps_remove">Xóa</string>
+    <string name="telos_cloned_apps_create">Tạo bản sao</string>
+    <string name="telos_settings_appearance_category">Giao diện và cỡ chữ</string>
+    <string name="telos_settings_security_category">Bảo mật và khóa ứng dụng</string>
+    <string name="video_tap_to_unlock">Nhấn để mở khóa</string>
 </resources>
