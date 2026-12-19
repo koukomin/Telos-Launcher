@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inventory changed host and embedded AppOps resources without running inference."""
-import argparse, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
+import argparse, io, json, pathlib, re, subprocess, xml.etree.ElementTree as ET
 from android_resources import locale_folder
 
 BASE = 'af228c22344bd1bd214db65d8bb16c502d654113'
@@ -19,8 +19,30 @@ def records(paths, reader, module=None):
     return result
 
 def previous(directory, base):
-    paths = subprocess.check_output(['git','ls-tree','-r','--name-only',base,str(directory)], text=True).splitlines()
-    return records([p for p in paths if p.endswith('.xml')], lambda p: subprocess.check_output(['git','show',base+':'+str(p)],text=True))
+    # Read one directory at a time: thousands of individual git show calls
+    # otherwise dominate the cost of inventorying every locale.
+    listing = subprocess.check_output(['git', 'ls-tree', '-rz', base, '--', str(directory)])
+    blobs = {}
+    for entry in listing.split(b'\0'):
+        if entry.endswith(b'.xml'):
+            metadata, path = entry.split(b'\t', 1)
+            blobs[path] = metadata.split()[2]
+    if not blobs:
+        return {}
+
+    requests = b''.join(blobs[path] + b'\n' for path in sorted(blobs))
+    batch = io.BytesIO(subprocess.check_output(['git', 'cat-file', '--batch'], input=requests))
+
+    def read_blob(path):
+        header = batch.readline().split()
+        if len(header) != 3 or header[:2] != [blobs[path], b'blob']:
+            raise ValueError(f'Expected XML blob for {path!r} at {base}')
+        content = batch.read(int(header[2]))
+        if batch.read(1) != b'\n':
+            raise ValueError(f'Truncated XML blob for {path!r} at {base}')
+        return content.decode('utf-8')
+
+    return records(blobs, read_blob)
 
 def locale_directory(root, locale):
     return root / locale_folder(locale, appops=root == APP_OPS_RES)
