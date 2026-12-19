@@ -1798,4 +1798,96 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">Billeder: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">spiseskefuld (USA)</item>
+        <item quantity="other">spiseskefulde (USA)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teskefuld (USA)</item>
+        <item quantity="other">teskefulde (USA)</item>
+    </plurals>
+    <plurals name="calendar_widget_running_tasks">
+        <item quantity="one">+%1$d uafsluttet opgave</item>
+        <item quantity="other">+%1$d uafsluttede opgaver</item>
+    </plurals>
+    <plurals name="unit_long_ton">
+        <item quantity="one">britisk ton</item>
+        <item quantity="other">britiske ton</item>
+    </plurals>
+    <plurals name="unit_stone">
+        <item quantity="one">stone</item>
+        <item quantity="other">stone</item>
+    </plurals>
+    <plurals name="unit_pound">
+        <item quantity="one">pund</item>
+        <item quantity="other">pund</item>
+    </plurals>
+    <plurals name="unit_ounce">
+        <item quantity="one">unse</item>
+        <item quantity="other">unser</item>
+    </plurals>
+    <plurals name="unit_short_ton">
+        <item quantity="one">amerikansk ton</item>
+        <item quantity="other">amerikanske ton</item>
+    </plurals>
+    <plurals name="unit_liter">
+        <item quantity="one">liter</item>
+        <item quantity="other">liter</item>
+    </plurals>
+    <plurals name="unit_milliliter">
+        <item quantity="one">milliliter</item>
+        <item quantity="other">milliliter</item>
+    </plurals>
+    <plurals name="unit_cubic_meter">
+        <item quantity="one">kubikmeter</item>
+        <item quantity="other">kubikmeter</item>
+    </plurals>
+    <plurals name="unit_cubic_centimeter">
+        <item quantity="one">kubikcentimeter</item>
+        <item quantity="other">kubikcentimeter</item>
+    </plurals>
+    <plurals name="unit_cubic_millimeter">
+        <item quantity="one">kubikmillimeter</item>
+        <item quantity="other">kubikmillimeter</item>
+    </plurals>
+    <plurals name="unit_cubic_inch">
+        <item quantity="one">kubiktomme</item>
+        <item quantity="other">kubiktommer</item>
+    </plurals>
+    <plurals name="unit_cubic_foot">
+        <item quantity="one">kubikfod</item>
+        <item quantity="other">kubikfod</item>
+    </plurals>
+    <plurals name="unit_cubic_yard">
+        <item quantity="one">kubikyard</item>
+        <item quantity="other">kubikyard</item>
+    </plurals>
+    <plurals name="unit_gallon_us">
+        <item quantity="one">amerikansk gallon</item>
+        <item quantity="other">amerikanske gallons</item>
+    </plurals>
+    <plurals name="unit_gallon_imp">
+        <item quantity="one">britisk gallon</item>
+        <item quantity="other">britiske gallons</item>
+    </plurals>
+    <plurals name="unit_pint_us">
+        <item quantity="one">amerikansk pint</item>
+        <item quantity="other">amerikanske pints</item>
+    </plurals>
+    <plurals name="unit_pint_imp">
+        <item quantity="one">britisk pint</item>
+        <item quantity="other">britiske pints</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+        <item quantity="one">amerikansk væskeunse</item>
+        <item quantity="other">amerikanske væskeunser</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+        <item quantity="one">britisk væskeunse</item>
+        <item quantity="other">britiske væskeunser</item>
+    </plurals>
+    <plurals name="unit_cup">
+        <item quantity="one">kop (USA)</item>
+        <item quantity="other">kopper (USA)</item>
+    </plurals>
 </resources>
