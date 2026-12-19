@@ -127,13 +127,19 @@ Android 13 and later ask for the notification permission when Music opens.
 | Sleep timer | Full player | off | 15, 30, 45, 60, 90 minutes |
 | Allow access | Library | not granted | Reads the music library |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:681069b333677cf82255bd379943dd38b068698d976761003aa671a21e78b1f3 -->
+
 ## Limitations
 
-- No playlists, no queue editing, no crossfade, no equalizer, no gapless settings, no folder view.
+- You can reorder songs in a saved playlist. To replace the current queue, start playback from another list.
 - The library excludes non-music audio and files in `.nomedia` folders.
 - No sorting options: songs by title, albums by name and artists by name.
-- There is no saved queue: it exists only while the player service is running.
+- The player saves up to 1,000 tracks from the queue, including the current track. When the player restarts, it restores the queue paused.
 - Playback uses Media3 / ExoPlayer with official NextLib FFmpeg software decoders when the phone has no decoder.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Troubleshooting
 
