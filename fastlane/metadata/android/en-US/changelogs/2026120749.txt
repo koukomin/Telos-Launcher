@@ -1,0 +1,4 @@
+- Shizuku: Fix infinite BinderSender IPC loop and high CPU usage on Android 17 / OnePlus
+- Shizuku: Cap and rotate starter.log at 512 KB to prevent multi-GB storage growth
+- Shizuku: Prevent Wireless ADB auto-disable from tearing down adbd when USB debugging is off, and recover automatically after Developer Options cloak restore
+- Shizuku: Skip slow binder retries for locked secondary user profiles and cleanly exit the binder nudge process
