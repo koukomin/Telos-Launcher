@@ -69,8 +69,7 @@ data class LazyDragAndDropGridState(
     var droppedItemKey by mutableStateOf<Any?>(null)
     val droppedItemOffset = mutableStateOf<IntOffset>(IntOffset.Zero)
 
-    private var currentDropPosition: Int? = null
-    private var dropJob: Job? = null
+    private val hover = DropHover()
 
     fun startDrag(draggedItem: LazyGridItemInfo): Boolean {
         if (!onDragStart(draggedItem)) return false
@@ -85,22 +84,15 @@ data class LazyDragAndDropGridState(
      * is released or moved out of the dropTarget area during the 300ms time frame.
      */
     suspend fun attemptMove(dropTarget: LazyGridItemInfo) {
-        if (currentDropPosition != dropTarget.index) {
-            coroutineScope {
-                dropJob?.cancelAndJoin()
-                dropJob = launch {
-                    currentDropPosition = dropTarget.index
-                    delay(300)
-                    // Get a fresh copy of layout info because index in saved layout info might be outdated
-                    val dragged =
-                        gridState.layoutInfo.visibleItemsInfo.find { it.key == draggedItem?.key }
-                    if (dragged != null) {
-                        onItemMove(dragged, dropTarget)
-                    }
-                }
-            }
+        hover.enter(dropTarget.key) {
+            val visible = gridState.layoutInfo.visibleItemsInfo
+            val dragged = visible.find { it.key == draggedItem?.key } ?: return@enter
+            val target = visible.find { it.key == dropTarget.key } ?: return@enter
+            onItemMove(dragged, target)
         }
     }
+
+    internal fun leaveDropTarget() = hover.clear()
 
     suspend fun cancelDrag() {
         draggedItem?.let { onDragCancel(it) }
@@ -118,7 +110,7 @@ data class LazyDragAndDropGridState(
         val startOffset = draggedItemOffset
         draggedItem = null
         draggedItemAbsolutePosition = null
-        currentDropPosition = null
+        hover.clear()
 
         if (key == null || startOffset == null) return
         droppedItemKey = key
@@ -244,7 +236,7 @@ fun Modifier.dragAndDrop(
                 val draggedItem = state.draggedItem
                 if (absPosition != null && draggedItem != null) {
                     state.draggedItemAbsolutePosition = absPosition + dragAmount
-                    val draggedCenter = Rect(absPosition, draggedItem.size.toSize()).center
+                    val draggedCenter = Rect(absPosition + dragAmount, draggedItem.size.toSize()).center
                     val dragOver = state.gridState.layoutInfo.visibleItemsInfo.find {
                         Rect(
                             it.offset.toOffset(),
@@ -253,9 +245,9 @@ fun Modifier.dragAndDrop(
                     }
 
                     if (dragOver != null && dragOver.key != draggedItem.key) {
-                        scope.launch {
-                            state.attemptMove(dragOver)
-                        }
+                        scope.launch(start = CoroutineStart.UNDISPATCHED) { state.attemptMove(dragOver) }
+                    } else {
+                        state.leaveDropTarget()
                     }
 
                     val toStart =
