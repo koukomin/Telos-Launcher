@@ -52,23 +52,42 @@ class TorController internal constructor(private val context: Context, private v
             if (intent.action != TorService.ACTION_ERROR ||
                 intent.getStringExtra(TorService.EXTRA_SERVICE_PACKAGE_NAME) != context.packageName) return
             unavailable(IllegalStateException(intent.getStringExtra(Intent.EXTRA_TEXT) ?: TorStatus.Unavailable.name))
-            // A bound service stays alive after stopSelf(), even if its native thread has failed.
-            // Release it before the monitor's next bounded retry.
-            if (bound) {
-                bound = false
-                runCatching { context.unbindService(connection) }
-            }
-            service = null
-            registeredPort = 0
+            // The native thread can stop while Android still holds this binding.
+            releaseBinding()
         }
     }
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            if (!bound) return
             service = (binder as? TorService.LocalBinder)?.service
+            if (service == null) onNullBinding(name)
         }
-        override fun onServiceDisconnected(name: ComponentName?) { service = null; unavailable() }
-        override fun onBindingDied(name: ComponentName?) { service = null; unavailable() }
-        override fun onNullBinding(name: ComponentName?) { unavailable() }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            // Android may reconnect a temporarily disconnected service on the same binding.
+            service = null
+            unavailable()
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
+            unavailable()
+            releaseBinding()
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            unavailable()
+            releaseBinding()
+        }
+    }
+
+    /** Permanent binding failures must release the record before the next bounded retry. */
+    private fun releaseBinding() {
+        service = null
+        registeredPort = 0
+        if (bound) {
+            bound = false
+            runCatching { context.unbindService(connection) }
+        }
     }
 
     /** Called without blocking a DNS callback. The first request is blocked; the app may retry. */
@@ -176,11 +195,8 @@ class TorController internal constructor(private val context: Context, private v
         monitor = null
         if (observingErrors) runCatching { context.unregisterReceiver(errorReceiver) }
         observingErrors = false
-        if (bound) try { context.unbindService(connection) } catch (_: Exception) { }
-        bound = false
-        service = null
+        releaseBinding()
         tunnel = null
-        registeredPort = 0
         nextStartAt = 0
         mutableProgress.value = 0
         mutableError.value = null

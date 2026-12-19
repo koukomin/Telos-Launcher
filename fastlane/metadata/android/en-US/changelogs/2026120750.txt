@@ -1,10 +1,11 @@
-• System: tap the Telos version for Store release notes.
+• System: tap the version for release notes.
 • YouTube Music retries expired audio links on resume.
-• Music restores the current song in long queues.
+• Music restores songs in long queues.
 • Headset double tap resumes paused Telos Media.
 • Media: clearer mini player with large text.
 • Stremio: unsupported sources no longer show Play.
 • Web apps: separate notifications and VPN/Tor status.
 • Weather: expanded notification.
 • System: text size in display settings.
+• Tor: retry service binding after failure.
 • Shizuku: Binder and logging fixes.

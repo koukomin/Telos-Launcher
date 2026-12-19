@@ -2,13 +2,16 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:7213ba775ab1c2d0a630039654b6f742817aec04412a7c74832bdc03da132dac -->
+<!-- coderabbit-ai-generated-section:v1:a7fb3b5e8f31168fc12dc2a2ab96d49b62786d92ab595ac9da10288714109981 -->
 
 Open **Telos Network → Tor / Web3**. Tor routes network connections; Web3 lookup reads website and wallet records.
 
 For an HTTPS web app, open **Telos Network → Apps → Web apps** and choose **Tor** or **WireGuard** with **Plain text** in its renderer menu. Start Tor or select a WireGuard local proxy in Network first. Tap **Links** in the reader to open HTTPS links on the displayed site's origin, and use **Back** to return to the previous page. Each request, including HTTPS redirects, goes through the selected proxy. The reader clears its page and history if the route disappears or reconnects, even if it reuses the same local port. The shortcut list shows whether the protected route is connected or blocked. Site icons are not fetched for these shortcuts; imported local icons still work.
 
 This mode displays text. It does not run scripts, submit forms, download attachments or hand off links to a browser. Other shortcuts keep their configured routes. Close any sessions already open in an external browser before changing a shortcut's mode.
+
+If Android ends the Tor service binding and Tor is still enabled and needed, Telos releases the old binding so it can retry. The protected reader stays blocked until the replacement Tor session is ready.
+
 
 <!-- /coderabbit-ai-generated:v1 -->
 
