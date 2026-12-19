@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
-import de.mm20.launcher2.ui.R
 import kotlinx.serialization.Serializable
 
 @Serializable

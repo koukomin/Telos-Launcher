@@ -1,7 +1,6 @@
 package de.mm20.launcher2.data.store.installer
 
 import android.content.Context
-import de.mm20.launcher2.i18n.R
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.store.installer.AppInstaller

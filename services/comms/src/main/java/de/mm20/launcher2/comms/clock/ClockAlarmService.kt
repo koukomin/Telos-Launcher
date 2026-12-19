@@ -14,7 +14,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
-import de.mm20.launcher2.comms.R
 
 /** Owns the alarm independently of the Clock composable or launcher process UI lifecycle. */
 class ClockAlarmService : Service() {

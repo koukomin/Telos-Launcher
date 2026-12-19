@@ -52,7 +52,6 @@ import de.mm20.launcher2.network.api.AppEntry
 import de.mm20.launcher2.network.api.WgAssignment
 import de.mm20.launcher2.network.api.WireguardConfig
 import de.mm20.launcher2.network.api.WireguardController
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject

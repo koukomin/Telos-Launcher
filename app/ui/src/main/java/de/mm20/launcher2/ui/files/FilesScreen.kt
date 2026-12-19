@@ -5,7 +5,6 @@ import de.mm20.launcher2.base.R as BaseR
 
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.TelosCyberAppBarTitle
-import de.mm20.launcher2.ui.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Intent

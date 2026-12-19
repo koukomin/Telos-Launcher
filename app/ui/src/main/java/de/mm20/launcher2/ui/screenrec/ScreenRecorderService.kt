@@ -32,7 +32,6 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import de.mm20.launcher2.applock.SettingsDeepLinkContract
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.settings.SettingsActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

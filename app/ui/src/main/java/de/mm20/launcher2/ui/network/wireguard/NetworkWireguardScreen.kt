@@ -64,7 +64,6 @@ import de.mm20.launcher2.network.api.WgPeer
 import de.mm20.launcher2.network.api.WgStatus
 import de.mm20.launcher2.network.api.WireguardConfig
 import de.mm20.launcher2.network.api.WireguardController
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

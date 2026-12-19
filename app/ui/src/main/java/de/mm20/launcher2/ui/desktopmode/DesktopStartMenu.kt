@@ -55,7 +55,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.desktopmode.DesktopModeManager
 import de.mm20.launcher2.preferences.ui.DesktopModeSettings
 import de.mm20.launcher2.search.Application
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.ShapedLauncherIcon
 import de.mm20.launcher2.ui.ktx.toPixels
 import org.koin.compose.koinInject

@@ -58,7 +58,6 @@ import de.mm20.launcher2.network.api.AppEntry
 import de.mm20.launcher2.network.api.isFirewallCandidate
 import de.mm20.launcher2.network.api.AppRule
 import de.mm20.launcher2.network.api.FirewallController
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen

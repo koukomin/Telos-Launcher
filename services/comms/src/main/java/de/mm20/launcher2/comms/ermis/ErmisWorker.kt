@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.work.*
-import de.mm20.launcher2.comms.R
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 

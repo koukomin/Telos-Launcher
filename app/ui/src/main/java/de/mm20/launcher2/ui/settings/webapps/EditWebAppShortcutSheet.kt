@@ -55,10 +55,8 @@ import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.preferences.ui.WebAppBrowsingSettings
 import de.mm20.launcher2.search.WebAppShortcut
 import de.mm20.launcher2.search.WebReader
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.common.IconPicker
 import de.mm20.launcher2.ui.component.BottomSheet
-import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.withPrivateKeyboard
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.webapp.WebAppProfiles

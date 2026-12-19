@@ -36,7 +36,6 @@ import de.mm20.launcher2.network.api.BlocklistController
 import de.mm20.launcher2.network.api.BlocklistGroup
 import de.mm20.launcher2.network.api.BlocklistUpdateState
 import de.mm20.launcher2.network.api.RuleScope
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen

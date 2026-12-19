@@ -33,7 +33,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.compose.viewModel
-import de.mm20.launcher2.ui.R
 import java.io.File
 
 internal data class FilesTab(val id: Long, val browser: FilesViewModel, val store: ViewModelStore)

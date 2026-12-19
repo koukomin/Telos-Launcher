@@ -53,7 +53,6 @@ import de.mm20.launcher2.comms.akou.RecognizedSong
 import de.mm20.launcher2.comms.media.ItunesArtwork
 import de.mm20.launcher2.comms.youtube.YouTubeRepository
 import de.mm20.launcher2.i18n.R as I18nR
-import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.TelosCyber
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.locals.LocalBackStack
