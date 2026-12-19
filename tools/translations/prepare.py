@@ -46,7 +46,11 @@ def missing_keys(keys, current, localized, stale):
     for key in tuple(missing):
         # Android resolves an inherited alias in the active locale. Only accept
         # a concrete translation; unresolved references still need review.
-        alias = re.fullmatch(r'@string/(\w+)', current[key]['text'].strip())
+        text = current[key]['text'].strip()
+        if re.fullmatch(r'@android:string/[\w.]+', text):
+            missing.remove(key)
+            continue
+        alias = re.fullmatch(r'@string/([\w.]+)', text)
         if not alias:
             continue
         target = alias[1]
