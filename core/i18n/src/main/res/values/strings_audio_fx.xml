@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Audio effects</string>
+    <string name="audio_fx_volume">Volume boost</string>
+    <string name="audio_fx_bass">Bass boost</string>
+    <string name="audio_fx_pitch">Pitch</string>
+    <string name="audio_fx_spatial">Spatial audio</string>
+</resources>

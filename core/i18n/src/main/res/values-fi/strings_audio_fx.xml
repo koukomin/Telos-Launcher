@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Äänitehosteet</string>
+    <string name="audio_fx_volume">Äänenvoimakkuuden vahvistus</string>
+    <string name="audio_fx_bass">Basson korostus</string>
+    <string name="audio_fx_pitch">Sävelkorkeus</string>
+    <string name="audio_fx_spatial">Tilaääni</string>
+</resources>

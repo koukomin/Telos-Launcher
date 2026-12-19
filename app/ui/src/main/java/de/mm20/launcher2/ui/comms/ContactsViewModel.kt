@@ -7,7 +7,6 @@ import de.mm20.launcher2.comms.PhoneNumbers
 import de.mm20.launcher2.comms.model.DialerContact
 import de.mm20.launcher2.comms.repository.ContactDirectoryRepository
 import de.mm20.launcher2.comms.repository.SpamRepository
-import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.preferences.comms.CommsSettings
 import de.mm20.launcher2.comms.privacy.CallGuard
 import de.mm20.launcher2.comms.privacy.HiddenContacts

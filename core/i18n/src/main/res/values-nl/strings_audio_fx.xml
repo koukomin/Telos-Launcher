@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_fx_title">Audio-effecten</string>
+    <string name="audio_fx_volume">Volumeversterking</string>
+    <string name="audio_fx_bass">Basversterking</string>
+    <string name="audio_fx_pitch">Toonhoogte</string>
+    <string name="audio_fx_spatial">Ruimtelijke audio</string>
+</resources>
