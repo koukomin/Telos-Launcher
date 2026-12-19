@@ -1632,4 +1632,44 @@
     <plurals name="intruder_photo_count">
         <item quantity="other">الصور: %1$d</item>
     </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="zero">ملعقة طعام أمريكية</item>
+        <item quantity="one">ملعقة طعام أمريكية</item>
+        <item quantity="two">ملعقتا طعام أمريكيتان</item>
+        <item quantity="few">ملاعق طعام أمريكية</item>
+        <item quantity="many">ملعقة طعام أمريكية</item>
+        <item quantity="other">ملعقة طعام أمريكية</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="zero">ملعقة شاي أمريكية</item>
+        <item quantity="one">ملعقة شاي أمريكية</item>
+        <item quantity="two">ملعقتا شاي أمريكيتان</item>
+        <item quantity="few">ملاعق شاي أمريكية</item>
+        <item quantity="many">ملعقة شاي أمريكية</item>
+        <item quantity="other">ملعقة شاي أمريكية</item>
+    </plurals>
+    <plurals name="unit_pint_imp">
+        <item quantity="zero">باينت إمبراطوري</item>
+        <item quantity="one">باينت إمبراطوري</item>
+        <item quantity="two">باينتان إمبراطوريان</item>
+        <item quantity="few">باينتات إمبراطورية</item>
+        <item quantity="many">باينت إمبراطوري</item>
+        <item quantity="other">باينت إمبراطوري</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+        <item quantity="zero">أونصة سائلة أمريكية</item>
+        <item quantity="one">أونصة سائلة أمريكية</item>
+        <item quantity="two">أونصتان سائلتان أمريكيتان</item>
+        <item quantity="few">أونصات سائلة أمريكية</item>
+        <item quantity="many">أونصة سائلة أمريكية</item>
+        <item quantity="other">أونصة سائلة أمريكية</item>
+    </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+        <item quantity="zero">أونصة سائلة إمبراطورية</item>
+        <item quantity="one">أونصة سائلة إمبراطورية</item>
+        <item quantity="two">أونصتان سائلتان إمبراطوريتان</item>
+        <item quantity="few">أونصات سائلة إمبراطورية</item>
+        <item quantity="many">أونصة سائلة إمبراطورية</item>
+        <item quantity="other">أونصة سائلة إمبراطورية</item>
+    </plurals>
 </resources>

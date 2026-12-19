@@ -818,4 +818,10 @@
     <string name="weather_dashboard_daily">Ramalan harian</string>
     <string name="weather_dashboard_dew">Takat embun</string>
     <string name="weather_dashboard_probability">Kebarangkalian kerpasan</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">sudu besar (AS)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">sudu kecil (AS)</item>
+    </plurals>
 </resources>

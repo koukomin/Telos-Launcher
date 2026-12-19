@@ -818,4 +818,10 @@
     <string name="weather_dashboard_daily">پیش‌بینی روزانه</string>
     <string name="weather_dashboard_dew">نقطهٔ شبنم</string>
     <string name="weather_dashboard_probability">احتمال بارش</string>
+    <plurals name="unit_tablespoon">
+        <item quantity="other">قاشق غذاخوری (آمریکا)</item>
+    </plurals>
+    <plurals name="unit_teaspoon">
+        <item quantity="other">قاشق چای‌خوری (آمریکا)</item>
+    </plurals>
 </resources>
